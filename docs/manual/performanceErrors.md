@@ -207,10 +207,11 @@ The faster versions are available for all release versions, but only for some `.
 ### Performance of the releases
 
 The performance models of `python/PerformanceModels` are run for every release with `runPerformanceTests.py`. The
-tables give the wall-clock time in seconds of each model file - several simulations each, with Python and the setup of
-the model included -, measured on the maintainer's computer; lower is better. A model added later has empty cells, and
-a model changed between two releases - more bodies, other solver settings - is not comparable across that change; the
-last row adds the models present in every release.
+tables give **the wall-clock time in seconds of each model file - lower is better** -, several simulations each, with
+Python and the setup of the model included, measured on the maintainer's computer. The column marked with `*` holds the
+expected values of the next release: the newest development version measured, given in parentheses. A model added
+later has empty cells, and a model changed between two versions - more bodies, other solver settings - is not
+comparable across that change; the last row sums only the models that have a time in every column.
 
 ```{include} /docs/generated/performanceReleases.md
 ```

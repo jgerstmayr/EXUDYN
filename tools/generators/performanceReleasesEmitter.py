@@ -3,8 +3,9 @@
 #
 # Details:  Emits the table of the performance of the releases, docs/generated/performanceReleases.md, from
 #           python/logs/performance/performanceHistory.json (#3493): one table per module (regular, fast), one
-#           row per performance model, one column per release - the versions without .dev -, Windows only,
-#           the computer of the newest release run. The whole history with the development versions, the
+#           row per performance model, one column per release - the versions without .dev -, and a last column
+#           with the newest development run after the last release, labelled as the expected next minor release,
+#           e.g. "1.14* (1.13.548)"; Windows only, the computer of the newest release run. The whole history with the development versions, the
 #           single runs and the solver timers is python/logs/performance/performanceHistory.md, written by
 #           python/testing/performanceHistory.py.
 #
@@ -39,27 +40,40 @@ def VersionKey(version):
 
 
 def ReleaseEntries(history, module):
-    """the release entries of one module on Windows, of the computer of the newest release run, by version"""
-    entries = [entry for entry in history['entries'] if entry['system'] == 'win32' and entry['module'] == module
-               and 'dev' not in entry['version']]
+    """the release entries of one module on Windows, of the computer of the newest release run, by version, followed by
+    the newest development run after the last release on that computer, labelled as the expected next minor release"""
+    windows = [entry for entry in history['entries'] if entry['system'] == 'win32' and entry['module'] == module]
+    entries = [entry for entry in windows if 'dev' not in entry['version']]
     if not entries:
         return []
     newest = max(entries, key=lambda entry: VersionKey(entry['version']))
-    entries = [entry for entry in entries if entry['machine'] == newest['machine'] and entry['python'] == newest['python']]
-    return sorted(entries, key=lambda entry: VersionKey(entry['version']))
+    sameComputer = lambda entry: entry['machine'] == newest['machine'] and entry['python'] == newest['python']
+    entries = sorted([entry for entry in entries if sameComputer(entry)], key=lambda entry: VersionKey(entry['version']))
+    for entry in entries:
+        entry['label'] = entry['version']
+    development = [entry for entry in windows if 'dev' in entry['version'] and sameComputer(entry)
+                   and VersionKey(entry['version']) > VersionKey(newest['version'])]
+    if development:
+        latest = dict(max(development, key=lambda entry: (VersionKey(entry['version']), entry.get('date', ''))))
+        (major, minor) = VersionKey(newest['version'])[0:2]
+        latest['label'] = str(major) + '.' + str(minor + 1) + '* (' + '.'.join(latest['version'].split('.')[0:3]) + ')'
+        entries.append(latest)
+    return entries
 
 
 def Table(entries):
-    """a Markdown table: one row per model, one column per release, and the total of the models in every release"""
+    """a Markdown table of the times in seconds: one row per model, one column per entry, and the sum of the models
+    that have a time in every column"""
     names = sorted(set(name for entry in entries for name in entry['files']), key=str.lower)
     common = [name for name in names if all(name in entry['files'] for entry in entries)]
-    lines = ['| model | ' + ' | '.join(entry['version'] for entry in entries) + ' |',
+    lines = ['| model, time [s] | ' + ' | '.join(entry['label'] for entry in entries) + ' |',
              '|---|' + '---:|'*len(entries)]
     for name in names:
         lines.append('| `' + name + '` | ' + ' | '.join('%.2f' % entry['files'][name] if name in entry['files'] else ''
                                                        for entry in entries) + ' |')
-    lines.append('| total of the models in every release | '
-                 + ' | '.join('%.2f' % sum(entry['files'][name] for name in common) for entry in entries) + ' |')
+    if len(entries) > 1:
+        lines.append('| sum of the ' + str(len(common)) + ' models present in every column | '
+                     + ' | '.join('%.2f' % sum(entry['files'][name] for name in common) for entry in entries) + ' |')
     return '\n'.join(lines) + '\n'
 
 
