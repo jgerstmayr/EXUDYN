@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 612 | 1.13.641 |
+| 1.13 | Newborn | 613 | 1.13.642 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.642** <span class="textred">`BUG`</span> `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam reports its type name with the prefix Object (#3502)
+  - description: Found in revision2026c step RG4.22.2: MainObjectANCFBeam::GetTypeName returns 'ObjectANCFBeam', while every other object omits the prefix (ObjectANCFCable: 'ANCFCable'); messages then read 'ObjectObjectANCFBeam', and a check by type name must spell it differently (checkPreAssembleConsistenciesMarkers.cpp lists 'ANCFCable', 'ObjectANCFBeam'). The objectType of mbs.GetObject is 'ObjectANCFBeam' as well; a change must keep loading stored dictionaries.
+  - **notes:** The objectType of mbs.GetObject (and the type in messages and in the renderer) is the name AddObject takes: ANCFBeam for ObjectANCFBeam (was ObjectANCFBeam), BeamGeometricallyExact (was BeamGeometricallyExact3D), ConnectorHydraulicActuatorSimple (was HydraulicActuatorSimple), ContactPrimitiveConvex (was ContactConvexConvex) and, for MarkerBodiesRelativeRotationCoordinate, BodiesRelativeRotationCoordinate (was BodiesRelativeTranslationCoordinate); the dictionaries of these items can be added again.
+  - date resolved: **2026-11-13 22:39**, date raised: 2026-11-13
 - **1.13.641** `EXTENSION` `HIGH EFF` `resolved by: Claude-JG` Add ObjectJointSliding (#2317)
   - description: Add implementation and tests for SlidingJoint with thick ANCF beam
   - **notes:** ObjectJointSliding and MarkerBodyBeamShape also work on ObjectANCFBeam; there constrainRotations\[0\] locks the rotation of the sliding body about the beam axis (torsion), in addition to y and z.

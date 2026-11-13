@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.641.dev1
+- Exudyn version = 1.13.642.dev1
 - last change = 2026-11-13
 - Number of issues = 3503
-- Number of resolved issues = 3418 (641 in current version)
+- Number of resolved issues = 3419 (642 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9345,6 +9345,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ObjectANCFBeam reports its type name with the prefix Object (#3502)
-  - description: Found in revision2026c step RG4.22.2: MainObjectANCFBeam::GetTypeName returns 'ObjectANCFBeam', while every other object omits the prefix (ObjectANCFCable: 'ANCFCable'); messages then read 'ObjectObjectANCFBeam', and a check by type name must spell it differently (checkPreAssembleConsistenciesMarkers.cpp lists 'ANCFCable', 'ObjectANCFBeam'). The objectType of mbs.GetObject is 'ObjectANCFBeam' as well; a change must keep loading stored dictionaries.
-  - date raised: 2026-11-13

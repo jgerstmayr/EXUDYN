@@ -1123,7 +1123,7 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('PostNewtonStep'),
         ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
             pythonName='GetTypeName',
-            implementation='return "BodiesRelativeTranslationCoordinate";',
+            implementation='return "BodiesRelativeRotationCoordinate";',
             description=r"Get type name of marker (without keyword 'Marker'...!); could also be realized via a string -> type conversion?"),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemParameter(type=TBool, destination=DestVisu, fromParent=True,

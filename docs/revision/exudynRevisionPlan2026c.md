@@ -527,6 +527,12 @@ CLOSED 2026-11-12 (#3466): scipy was missing in WSL's venvExuP313; the performan
 
 CLOSED 2026-11-13 (#3499): MEMORY_ORDER_SYNCLOAD in Threading.cpp is std::memory_order_acquire (the stores were already seq_cst); both test suites and pytest pass on Windows; the aarch64 check is the next run of the Wheels workflow. [log](exudynRevisionLog2026c.md#rg4-32)
 
+### **CLOSED_RG4.33** ObjectANCFBeam reports the type name ANCFBeam
+
+#3502. GetTypeName of ObjectANCFBeam returns 'ObjectANCFBeam', every other object omits the prefix and the factory registers 'ANCFBeam'; so the objectType of mbs.GetObject cannot be added again, and messages read 'ObjectObjectANCFBeam'.
+
+CLOSED 2026-11-13 (#3502): five items returned a type name the factory does not know (ObjectANCFBeam, ObjectBeamGeometricallyExact, ObjectConnectorHydraulicActuatorSimple, ObjectContactPrimitiveConvex, MarkerBodiesRelativeRotationCoordinate); all return the class name without the kind; test_itemTypeNames.py checks every definition against the factory. [log](exudynRevisionLog2026c.md#rg4-33)
+
 ## **OPEN_RG5** Performance
 
 Measurement first, then the code that is actually hot.

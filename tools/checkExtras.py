@@ -110,6 +110,9 @@ exemptImports = {
     'itemDefsNodes': 'a module of definitions/, imported by name by '
                      'python/testing/test_itemRequiredMemberFunctions.py, for the definitions it checks (#2866)',
     'itemDefsMarkers': 'a module of definitions/, imported by name by the same test (#2866)',
+    'itemDefsLoads': 'a module of definitions/, imported by name by '
+                     'python/testing/test_itemTypeNames.py, for the type names it checks (#3502)',
+    'itemDefsSensors': 'a module of definitions/, imported by name by the same test (#3502)',
     'itemModel':     'a module of tools/generators/, imported by name by '
                      'python/testing/test_itemParameterDeprecation.py, which reads what the item '
                      'generators emit for a renamed parameter (#2589)',

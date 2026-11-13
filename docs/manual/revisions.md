@@ -725,6 +725,11 @@ function (#3324).
 **ObjectContactSphereTriangle and ObjectContactSphereTorus report their own type**: `mbs.GetObject(i)['objectType']`
 gave `ContactSphereSphere` for both, so that the dictionary of such an item, added again, created a sphere-sphere
 contact (#3325).
+**Every item reports the type under which it can be added again**: `mbs.GetObject(i)['objectType']` of ObjectANCFBeam,
+ObjectBeamGeometricallyExact and ObjectConnectorHydraulicActuatorSimple was a name no factory knows, that of
+ObjectContactPrimitiveConvex was `ContactConvexConvex`, and `mbs.GetMarker(i)['markerType']` of MarkerBodiesRelativeRotationCoordinate
+`BodiesRelativeTranslationCoordinate`; it is now `ANCFBeam`, `BeamGeometricallyExact`, `ConnectorHydraulicActuatorSimple`,
+`ContactPrimitiveConvex` and `BodiesRelativeRotationCoordinate` (#3502).
 **The output Torque of the sphere contacts has the sign of the torque on marker 0** (#3328): ObjectContactSphereSphere,
 SphereTriangle, SphereTorus and SphereCylinder gave the negative of the friction torque on marker 0 that their output
 Force goes with; a ball sliding in +x showed a torque about -y while it starts to turn about +y. The simulation was

@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-33"></a>
+### RG4.33 — the type name of an item is its class name without the kind (2026-11-13, #3502)
+
+*(Maintainer 2026-11-13: do #3502.)*
+
+- `GetTypeName` is written by hand in every item definition; the generated factory registers each item under its class
+  name without the kind (`ObjectANCFBeam` as `ANCFBeam`), and `mbs.GetObject` (GetNode, ...) returns `GetTypeName` as
+  the objectType, so that the dictionary can be added again. A test of all 112 definitions found five that differ:
+  ObjectANCFBeam ('ObjectANCFBeam'), ObjectBeamGeometricallyExact ('BeamGeometricallyExact3D'),
+  ObjectConnectorHydraulicActuatorSimple ('HydraulicActuatorSimple'), ObjectContactPrimitiveConvex
+  ('ContactConvexConvex', copied) and MarkerBodiesRelativeRotationCoordinate ('BodiesRelativeTranslationCoordinate',
+  copied). The dictionaries of the first three could not be added again (the factory knows no such name), those of
+  the last two were added as the other item (ObjectContactConvexConvex, MarkerBodiesRelativeTranslationCoordinate); messages and the item names of
+  the renderer named the wrong or a doubled type ('ObjectObjectANCFBeam'); the symbolic user function of
+  ObjectContactPrimitiveConvex was dispatched as that of ObjectContactConvexConvex, which is the same function.
+- All five return the registered name; the check of MarkerBodyBeamShape lists `{ "ANCFCable", "ANCFBeam" }`.
+- `python/testing/test_itemTypeNames.py` (new): every explicit `GetTypeName` returns the class name without its kind
+  and the factory registers it; slidingJointRotationTest.py checks the objectType of the cable and the beam.
+
 <a id="rg4-22-2"></a>
 ### RG4.22.2 — the sliding joint on the ANCF beam, with the torsion locked (2026-11-13, #2317)
 

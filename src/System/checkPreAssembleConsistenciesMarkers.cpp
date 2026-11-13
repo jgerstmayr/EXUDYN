@@ -499,7 +499,7 @@ bool MainMarkerBodyCable2DCoordinates::CheckPreAssembleConsistency(const MainSys
 
 bool MainMarkerBodyBeamShape::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
-	return BodyIsOneOf(mainSystem, GetCMarker()->GetObjectNumber(), { "ANCFCable", "ObjectANCFBeam" }, "MarkerBodyBeamShape", errorString);
+	return BodyIsOneOf(mainSystem, GetCMarker()->GetObjectNumber(), { "ANCFCable", "ANCFBeam" }, "MarkerBodyBeamShape", errorString);
 }
 
 //! at least one body, the positionUserFunction (#3065) and the user functions of providedMarkerType (#3103); the objects are

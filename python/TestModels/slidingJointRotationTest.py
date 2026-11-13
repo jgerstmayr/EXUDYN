@@ -122,6 +122,8 @@ for (element, locks) in [('cable', [0,1,1]), ('cable', [0,0,0]), ('beam', [1,1,1
     show = (element == 'beam' and locks[0] == 1 and not testIsActive)
     simulationSettings.solution.file.write = show
     mbs = model['mbs']
+    objectType = mbs.GetObject(model['elements'][0])['objectType'] #the name AddObject takes back (#3502)
+    Check(objectType == {'cable': 'ANCFCable', 'beam': 'ANCFBeam'}[element], 'objectType ' + objectType)
     mbs.SolveDynamic(simulationSettings)
     (slope, rY, A) = Frames(element, model)
     misalignment = cMath.norm(np.cross(A[:,0], slope))
