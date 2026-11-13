@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg5-14-8"></a>
+### RG5.14.8 — the trace of the parallel regions behind a compile switch (2026-11-13, #3501)
+
+*(Maintainer 2026-11-13: low-level timers with compiler switches, Paje-trace like, to see the low-level effects; the
+default timers keep showing the main parts; measuring code welcome if well documented.)*
+
+- Threading.cpp: `EXUDYN_TRACE_PARALLEL` (a commented `#define` next to `PRINTDEBUGINFORMATION`, off). With it,
+  `TaskManager::RunTask` (new, replaces the four direct calls of the job function) records start and end of every
+  task per thread; `CreateJob` records each region and its call site, named by the function that calls `ParallelFor`
+  (from the type name of its lambda, `TraceSiteName`); `ReleaseWorkers` prints the summary per site to stderr and, with
+  `EXUDYN_PARALLEL_TRACE=<file>`, appends the tasks as `region,site,thread,task,start_us,end_us`. The instrumentation
+  of RG5.14.1, which was not committed, in a documented form.
+- Built with the switch on and checked: rigidBodyJoints50 on 4 threads 1623 regions of ComputeResidualPartsParallel
+  (13.8 µs), 105 of ComputeMassMatrix and JacobianAE, 104 of JacobianODE2RHS - one region per residual, the mass
+  matrix for the Jacobians only; contactSpheres RK44 per stage the residual and the five regions of GeneralContact.
+  Then built with it off; both suites pass.
+- parallelRegions.md section 10: how to switch it on and how to read a trace with pandas.
+- With this, RG5.14 is complete.
+
 <a id="rg4-22-1"></a>
 ### RG4.22.1 — ObjectJointSliding with locked rotations about y and z on the ANCF cable (2026-11-13, #2315, #2316)
 

@@ -248,6 +248,8 @@ namespace ExuThreading {
 		inline static Index GetThreadId() { return task_manager ? task_manager->thread_id : 0; }
 
 		void CreateJob(const std::function<void(TaskInfo&)>& afunc, Index numberOfJobTasks = task_manager->GetNumThreads());
+		//! one task of the current job; recorded in the trace of the parallel regions if EXUDYN_TRACE_PARALLEL (#3501)
+		void RunTask(TaskInfo& ti);
 
 		inline void Loop(Index threadID);
 

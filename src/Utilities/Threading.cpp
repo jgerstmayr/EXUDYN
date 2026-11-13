@@ -45,6 +45,51 @@
 
 //#define PRINTDEBUGINFORMATION
 
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//TRACE OF THE PARALLEL REGIONS (#3501), for measuring the threading, off in the released modules:
+//  build with EXUDYN_TRACE_PARALLEL defined (uncomment the next line, or add it to the compiler flags in setup.py);
+//  then every computation that releases its threads (the end of a solver) prints to stderr, per call site of
+//  ParallelFor, the number of regions, their total and mean time; if the environment variable
+//  EXUDYN_PARALLEL_TRACE names a file, every task is appended to it as a line
+//      region,site,thread,task,start_us,end_us
+//  with the times since the first region of the computation - one bar per task and thread, as in a Paje trace,
+//  to see the start of a region, the load balance and the waiting at its end. The site is the type name of the
+//  lambda of ParallelFor, which names the enclosing function (MSVC; mangled with gcc). The tasks of up to 2 million
+//  are kept; the overhead is two clock readings per task.
+//#define EXUDYN_TRACE_PARALLEL
+#ifdef EXUDYN_TRACE_PARALLEL
+#include <map>
+#include <string>
+#include <cstdio>
+#include <cstdlib>
+namespace ExuThreading {
+	struct TraceTask { int region; int thread; int task; double start; double end; };
+	struct TraceSite { Index count = 0; double time = 0.; };
+	static std::map<std::string, TraceSite> traceSites;		//!< per call site: regions and their time
+	static std::vector<std::string> traceRegionSites;		//!< the site of each region
+	static std::vector<TraceTask> traceTasks[256];			//!< the tasks of each thread
+	static std::chrono::steady_clock::time_point traceStart;
+	static bool traceStarted = false;
+	static const size_t traceMaxTasks = 2000000;
+	static inline double TraceTime() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - traceStart).count(); }
+	//! the function that calls ParallelFor, from the type name of its lambda: the last "__cdecl X::F(" that is not
+	//! ParallelFor itself (MSVC); other compilers: the whole (mangled) name
+	static std::string TraceSiteName(const char* typeName)
+	{
+		std::string name(typeName), site;
+		size_t position = 0;
+		while ((position = name.find("__cdecl ", position)) != std::string::npos)
+		{
+			position += 8;
+			size_t end = name.find('(', position);
+			std::string candidate = name.substr(position, end == std::string::npos ? std::string::npos : end - position);
+			if (candidate.find("ParallelFor") == std::string::npos) { site = candidate; }
+		}
+		return site.size() ? site : name;
+	}
+}
+#endif
+
 #include "Main/Experimental.h"
 extern PySpecial pySpecial;			//! special features; affects exudyn globally; treat with care
 
@@ -374,9 +419,48 @@ namespace ExuThreading {
 		return workersSerial;
 	}
 
+#ifdef EXUDYN_TRACE_PARALLEL
+	//! the summary per call site to stderr, the tasks to the file of EXUDYN_PARALLEL_TRACE; then the trace starts anew (#3501)
+	static void TraceReport()
+	{
+		if (traceRegionSites.empty()) { return; }
+		Index regions = 0;
+		double time = 0.;
+		for (auto& item : traceSites) { regions += item.second.count; time += item.second.time; }
+		fprintf(stderr, "parallel trace: %d threads, %d regions, %.6f s in regions\n", (int)TaskManager::GetNumThreads(), (int)regions, time);
+		for (auto& item : traceSites)
+		{
+			fprintf(stderr, "  %8d regions %10.6f s %9.3f us per region  %s\n", (int)item.second.count, item.second.time,
+				1e6 * item.second.time / (double)std::max((Index)1, item.second.count), item.first.c_str());
+		}
+		const char* fileName = std::getenv("EXUDYN_PARALLEL_TRACE");
+		FILE* file = fileName ? fopen(fileName, "a") : nullptr;
+		if (file)
+		{
+			for (std::vector<TraceTask>& tasks : traceTasks)
+			{
+				for (const TraceTask& task : tasks)
+				{
+					fprintf(file, "%d,\"%s\",%d,%d,%.3f,%.3f\n", task.region, traceRegionSites[task.region].c_str(), task.thread, task.task,
+						1e6 * task.start, 1e6 * task.end);
+				}
+			}
+			fclose(file);
+		}
+		fflush(stderr);
+		traceSites.clear();
+		traceRegionSites.clear();
+		for (std::vector<TraceTask>& tasks : traceTasks) { tasks.clear(); }
+		traceStarted = false;
+	}
+#endif
+
 	void TaskManager::ReleaseWorkers(WorkersAcquired acquired, Index ticket)
 	{
 		std::lock_guard<std::mutex> lock(poolMutex);
+#ifdef EXUDYN_TRACE_PARALLEL
+		if (task_manager && attachedTicket == ticket) { TraceReport(); }
+#endif
 		if (task_manager && attachedTicket != ticket) { return; } //another computation took the threads over
 		if (acquired == workersPersistent || acquired == workersOwn) { UnplaceMainThread(); }
 		if (acquired == workersPersistent && task_manager) { ParkLocked(); }
@@ -401,8 +485,29 @@ namespace ExuThreading {
 		suspendCondition.notify_all();
 	}
 
+	//! one task of the current job, with its start and end in the trace if EXUDYN_TRACE_PARALLEL (#3501)
+	void TaskManager::RunTask(TaskInfo& ti)
+	{
+#ifdef EXUDYN_TRACE_PARALLEL
+		double start = TraceTime();
+		(*func)(ti);
+		std::vector<TraceTask>& tasks = traceTasks[thread_id & 255];
+		if (tasks.size() < traceMaxTasks)
+		{
+			tasks.push_back({ (int)traceRegionSites.size() - 1, (int)thread_id, (int)ti.task_nr, start, TraceTime() });
+		}
+#else
+		(*func)(ti);
+#endif
+	}
+
 	void TaskManager::CreateJob(const std::function<void(TaskInfo&)>& afunc, Index numberOfJobTasks)
 	{
+#ifdef EXUDYN_TRACE_PARALLEL
+		if (!traceStarted) { traceStart = std::chrono::steady_clock::now(); traceStarted = true; }
+		double traceRegionStart = TraceTime();
+		traceRegionSites.push_back(TraceSiteName(afunc.target_type().name())); //before the workers start: they read its index
+#endif
 		if (WorkersSuspended()) { ResumeWorkers(); } //a job never waits for workers that sleep (#3428)
 		func = &afunc;
 		ex = nullptr;
@@ -439,7 +544,7 @@ namespace ExuThreading {
 			{
 				// Static range splitting
 				ti.ntasks = ti.nthreads; //not needed, as ti.task_nr == 0
-				(*func)(ti);
+				RunTask(ti);
 			}
 			else
 			{
@@ -450,7 +555,7 @@ namespace ExuThreading {
 					Index task_id = next_task.fetch_add(1, std::memory_order_relaxed);
 					if (task_id >= ti.ntasks) { break; }
 					ti.task_nr = task_id;
-					(*func)(ti);
+					RunTask(ti);
 				}
 			}
 		}
@@ -470,6 +575,11 @@ namespace ExuThreading {
 			}
 		}
 		jobIsRunning.store(false, MEMORY_ORDER_SYNCSTORE);
+#ifdef EXUDYN_TRACE_PARALLEL
+		TraceSite& site = traceSites[traceRegionSites.back()];
+		site.count++;
+		site.time += TraceTime() - traceRegionStart;
+#endif
 
 		if (ex) throw Exception(*ex);
 	}
@@ -536,7 +646,7 @@ namespace ExuThreading {
 				if (!loadBalancing)
 				{
 					ti.ntasks = ti.nthreads;
-					(*func)(ti);  // Static range assignment
+					RunTask(ti);  // Static range assignment
 				}
 				else
 				{
@@ -547,7 +657,7 @@ namespace ExuThreading {
 						Index task_id = next_task.fetch_add(1, std::memory_order_relaxed); 
 						if (task_id >= ti.ntasks) { break; }
 						ti.task_nr = task_id;
-						(*func)(ti);
+						RunTask(ti);
 					}
 				}
 			}

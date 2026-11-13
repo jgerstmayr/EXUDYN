@@ -70,7 +70,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-  - RG5.14 Run the main tasks of a residual and of an explicit stage in fewer parallel regions (1 open sub-step)
 - **RG7** Python user items
   - RG7.18 Add MarkerNodeUser, a marker on the coordinates of nodes by Python user functions, for the coordinate constraint as user item
 - **RG8** Compiled C++ user items
@@ -113,7 +112,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 5 | Implementation problems and bugs |
-| RG5 | OPEN | 4 | Performance |
+| RG5 | OPEN | 2 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | OPEN | 1 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -1006,11 +1005,13 @@ CLOSED 2026-11-12 (#3454), no change: the arrays are the cells of the search tre
 
 CLOSED 2026-11-13 (#3493): performanceReleasesEmitter.py, the fragment included in performanceErrors.md, section Performance of the releases. [log](exudynRevisionLog2026c.md#rg5-13)
 
-### **OPEN_RG5.14** Run the main tasks of a residual and of an explicit stage in fewer parallel regions
+### **CLOSED_RG5.14** Run the main tasks of a residual and of an explicit stage in fewer parallel regions
 
 #3494. Maintainer 2026-11-13: the ParallelFor loops are called several times in a solver - mass matrix, ODE2, constraints, loads; critical for the medium-small systems that are used most; the single ParallelFor calls done once or in parallel right away (or at least more tasks done in parallel), possibly by an elegant change of the structure of CSystem; the Jacobians and the rare ODE1 cases need not be included. Facts: CSystem.cpp has ParallelFor loops for the mass matrix, the ODE2 right-hand side, the loads, the algebraic equations, ODE1 and the reaction forces, CSolverExplicit.cpp three per stage; in the solver baseline (#3002, 1.13.577 fast) 4 threads are slower than 1 below about 300 coordinates (massOscillator 1.29-1.45, nPendulum 1.14, rigidBodySpringDampers 1.04-1.12) and faster from 400 (0.5-0.9).
 
 Maintainer 2026-11-13 on parallelRegions.md section 6: (1) option A, one region per residual and per explicit stage, GeneralContact left as it is (with many contacts its work outweighs the region starts); (2) option C as its own step (#3500): a method of each body adds M q_tt inside ComputeSystemODE2RHS, directly for the simple bodies, by the local mass matrix for beams and superelements; (3) the solver timers show the main parts (residual, mass matrix, Jacobian, factorization) in parallel mode, the details only serially; low-level trace timers behind a compile switch, well documented (#3501); (4) RG5.14.6 first; (5) measuring code welcome if documented. Goal: tiny models serial, large models scale on many cores, medium models (the most common) benefit from threads within the known limits.
+
+CLOSED 2026-11-13 (#3494, #3500, #3501): all sub-steps; parallelRegions.md.
 
 #### **CLOSED_RG5.14.1** Measure the cost of a parallel region and count the regions per Newton iteration and per stage
 
@@ -1054,9 +1055,11 @@ CLOSED 2026-11-13 (#3494): exu.special.solver.pinThreadsToCores (default True: t
 
 CLOSED 2026-11-13 (#3500): the implicit residual adds M q_tt per body in the object's task when the mass matrix is not constant (CSystem::massTimesAccelerationInLHS, AddMassTimesAcceleration), the Jacobian computes the mass matrix itself; CObjectBody::AddMassTimesAcceleration without forming M for ObjectMassPoint and ObjectRigidBody, the local mass matrix for the others; beam3D60 on 1/4/8/16 threads 214/76/54/57 -> 204/71/49/45 ms, rigidBodySpringDampers50 on 1 thread 68.6 -> 64.4 ms; about 30 references moved in the last bits (contacts more). [log](exudynRevisionLog2026c.md#rg5-14-7)
 
-#### **OPEN_RG5.14.8** Trace timers of the parallel regions behind a compile switch
+#### **CLOSED_RG5.14.8** Trace timers of the parallel regions behind a compile switch
 
 #3501. Per call site the count and time of the regions, optionally a per-thread trace of the tasks written to a file (Paje-like); off in the released modules; documented in the code and in the design note.
+
+CLOSED 2026-11-13 (#3501): EXUDYN_TRACE_PARALLEL in Threading.cpp (off): per call site the regions and their time to stderr, with EXUDYN_PARALLEL_TRACE every task per thread to a file; parallelRegions.md section 10. [log](exudynRevisionLog2026c.md#rg5-14-8)
 
 ## **CLOSED_RG6** Graphics and rendering
 

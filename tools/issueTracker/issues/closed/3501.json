@@ -2,12 +2,16 @@
   "number": 3501,
   "title": "Low-level trace timers of the parallel regions behind a compile switch",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "Found in revision2026c step RG5.14.1: measuring the parallel regions needed a temporary instrumentation of TaskManager::CreateJob (count and time per call site). A documented trace facility behind a compile switch, off in the released modules: per call site the count and time of the regions, optionally a per-thread trace of the start and end of each task (Paje-like) written to a file, to see the low-level effects of the threading. The solver timers stay as they are; in parallel mode they show the main parts (residual, mass matrix, Jacobian, factorization), not every part of a merged region.",
   "dateRaised": "2026-11-13",
   "deadline": "2027-05-12",
-  "file": "src/Utilities/Threading.h"
+  "dateResolved": "2026-11-13 20:25",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Utilities/Threading.h",
+  "releaseNotes": "For measuring the threading: built with EXUDYN_TRACE_PARALLEL (off in the released modules), each computation prints the parallel regions per call site with their time, and EXUDYN_PARALLEL_TRACE=<file> writes every task per thread with its start and end.",
+  "resolvedInVersion": "1.13.640"
 }

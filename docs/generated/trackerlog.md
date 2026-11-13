@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.639.dev1
+- Exudyn version = 1.13.640.dev1
 - last change = 2026-11-13
 - Number of issues = 3502
-- Number of resolved issues = 3416 (639 in current version)
+- Number of resolved issues = 3417 (640 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Low-level trace timers of the parallel regions behind a compile switch (#3501)
-  - description: Found in revision2026c step RG5.14.1: measuring the parallel regions needed a temporary instrumentation of TaskManager::CreateJob (count and time per call site). A documented trace facility behind a compile switch, off in the released modules: per call site the count and time of the regions, optionally a per-thread trace of the start and end of each task (Paje-like) written to a file, to see the low-level effects of the threading. The solver timers stay as they are; in parallel mode they show the main parts (residual, mass matrix, Jacobian, factorization), not every part of a merged region.
-  - date raised: 2026-11-13
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
   - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
   - date raised: 2026-11-13

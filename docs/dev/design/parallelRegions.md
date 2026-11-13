@@ -301,3 +301,28 @@ rigidBodyJoints50 to 78 ms on one thread). The performance tests of `python/Perf
 module, s): total 46.4 at 1.13.548 -> 38.2 at 1.13.635, perf3DRigidBodies 1.94 -> 1.04, perfObjectFFRFreducedOrder 2.97
 -> 1.11, generalContactSpheresPerf 9.68 -> 8.56, perfLargeMassSpringChain 10.63 -> 9.46; fast module 31.4 -> 27.9
 (the 9 models of both) - in the manual's table as 1.14*.
+
+## 10. RG5.14.8: the trace of the parallel regions (done)
+
+`src/Utilities/Threading.cpp` has a compile switch `EXUDYN_TRACE_PARALLEL` (a commented `#define` next to
+`PRINTDEBUGINFORMATION`), off in the released modules. Built with it, each computation that releases its threads
+prints to stderr, per call site of `ParallelFor`, the number of regions and their total and mean time; with the
+environment variable `EXUDYN_PARALLEL_TRACE=<file>`, every task is appended to the file as
+`region,site,thread,task,start_us,end_us`, the times since the first region of the computation - a bar per task and
+thread, as in a Paje trace. The site is the function that calls `ParallelFor` (from the type name of its lambda with
+MSVC; the mangled name with gcc). Up to 2 million tasks are kept; the cost is two clock readings per task.
+
+Reading a trace, e.g. the waiting at the end of each region and the busy time of each thread:
+
+```python
+import pandas as pd
+t = pd.read_csv('trace.csv', names=['region', 'site', 'thread', 'task', 'start', 'end'])
+r = t.groupby('region').agg(site=('site', 'first'), start=('start', 'min'), end=('end', 'max'))
+busy = t.assign(work=t.end - t.start).groupby(['region', 'thread']).work.sum().unstack()
+print((r.end - r.start).groupby(r.site).describe())       #duration of the regions per site [us]
+print(1 - busy.mean(axis=1) / (r.end - r.start))          #share of a region the threads wait, per region
+```
+
+Example, rigidBodyJoints50 on 4 threads: 1623 regions of `ComputeResidualPartsParallel` (13.8 µs each), 105 of
+`ComputeMassMatrix` and of `JacobianAE` (for the Jacobians only), 104 of `JacobianODE2RHS`; contactSpheres with RK44:
+per stage one region of the residual and five of GeneralContact.
