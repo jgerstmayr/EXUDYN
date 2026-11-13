@@ -60,6 +60,9 @@ public:
 	ArrayIndex tempIndex4;					//!< for ComputeODE2SingleLoad, multi-object markers
 	ArrayIndex tempIndex5;					//!< for JacobianODE1Loads: the ODE1 rows of a load
 	EXUmath::SparseVector sparseVector;		//!< used for temporary assembly of ode2RHS, contact, etc.
+	EXUmath::SparseVector sparseVectorLoads;	//!< the loads of a thread, kept apart from the objects (#3494)
+	EXUmath::SparseVector sparseVectorReactions; //!< the reaction forces C_q^T lambda of a thread (#3494)
+	EXUmath::SparseVector sparseVectorAE;	//!< the algebraic equations of a thread (#3494)
 
 	//these sparsetriplets are either filled directly or as a buffer, if the regular section in the global sparse matrix is full
 	SparseTripletVector sparseTriplets;		//!< used for temporary assembly of jacobian, mass matrix, etc.

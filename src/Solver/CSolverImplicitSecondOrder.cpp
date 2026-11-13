@@ -700,7 +700,11 @@ Real CSolverImplicitSecondOrderTimeInt::ComputeNewtonResidual(CSystem& computati
 		STOPTIMER(timer.massMatrix);
 	}
 
+	Vector& solutionAE = computationalSystem.GetSystemData().GetCData().currentState.AECoords;
 	STARTTIMER(timer.ODE2RHS);
+	//the objects, loads, reaction forces and algebraic equations in one parallel region; the functions below merge them
+	//and add the items with user functions; the timer ODE2RHS includes that region (#3494)
+	computationalSystem.ComputeResidualPartsParallel(data.tempCompDataArray, &solutionAE, true, simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints);
 	computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, data.tempODE2); //tempODE2 contains ODE2 RHS (linear case: tempODE2 = F_applied - K*u - D*v)
 
 	//systemMassMatrix.FinalizeMatrix(); //MultMatrixVector is faster? if directly applied to triplets ...
@@ -709,7 +713,6 @@ Real CSolverImplicitSecondOrderTimeInt::ComputeNewtonResidual(CSystem& computati
 	ode2Residual -= data.tempODE2; //systemResidual contains residual (linear: residual = M*a + K*u+D*v-F )
 	STOPTIMER(timer.ODE2RHS); //include also M*a computation, otherwise not counted!
 
-	Vector& solutionAE = computationalSystem.GetSystemData().GetCData().currentState.AECoords;
 	//compute CqT*lambda:
 	STARTTIMER(timer.reactionForces);
 	computationalSystem.ComputeODE2ProjectedReactionForces(data.tempCompDataArray, solutionAE, ode2Residual); //add the forces directly!
@@ -728,6 +731,7 @@ Real CSolverImplicitSecondOrderTimeInt::ComputeNewtonResidual(CSystem& computati
 	STARTTIMER(timer.AERHS);
 	computationalSystem.ComputeAlgebraicEquations(data.tempCompDataArray, aeResidual, simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints);
 	STOPTIMER(timer.AERHS);
+	computationalSystem.ResetResidualParts(); //none may be left for a later call (#3494)
 
 	Real scalarResidual = data.systemResidual.GetL2Norm(); //compute residual BEFORE scaling, otherwise residual shrinks with h^2!!!
 	if (useScaling)

@@ -271,6 +271,39 @@ public:
 	//! compute system right-hand-side (RHS) of second order ordinary differential equations (ODE) to 'systemODE2Rhs' for ODE2 part
 	void ComputeSystemODE2RHS(TemporaryComputationDataArray& tempArray, Vector& systemODE2Rhs);
 
+	//! the parts of a residual computed ahead by ComputeResidualPartsParallel; each flag is reset by the function that
+	//! merges the part (#3494)
+	struct ResidualParts
+	{
+		bool objects = false;				//!< ODE2 objects without user functions, in tempArray[i].sparseVector
+		bool loads = false;					//!< loads without user functions, in sparseVectorLoads
+		bool reactionForces = false;		//!< C_q^T lambda, in sparseVectorReactions
+		bool algebraicEquations = false;	//!< in sparseVectorAE
+		const Vector* lambda = nullptr;		//!< the multipliers of reactionForces
+		bool velocityLevel = false;			//!< of algebraicEquations
+	};
+	ResidualParts residualParts;
+	ArrayIndex residualTaskOrder;			//!< the tasks of ComputeResidualPartsParallel with the parts interleaved (#3494)
+	Index residualTaskSizes[4] = { -1, -1, -1, -1 }; //!< the sizes of the parts residualTaskOrder was built for
+
+	//! the parts of a residual that run in parallel - the ODE2 objects, the loads, the reaction forces C_q^T lambda if
+	//! reactionForces != nullptr, the algebraic equations if computeAE - in one parallel region instead of one each; the
+	//! functions that merge them must follow: ComputeSystemODE2RHS, ComputeODE2ProjectedReactionForces with the same
+	//! reactionForces, ComputeAlgebraicEquations with the same velocityLevel (#3494)
+	void ComputeResidualPartsParallel(TemporaryComputationDataArray& tempArray, const Vector* reactionForces, bool computeAE, bool velocityLevel);
+	//! forget the parts computed ahead and not merged (#3494)
+	void ResetResidualParts() { residualParts = ResidualParts(); }
+
+	//! the tasks of the parallel loops of the residual (#3494)
+	void ComputeODE2ObjectTask(Index j, TemporaryComputationData& temp);
+	void ComputeAlgebraicEquationsTask(Index j, TemporaryComputationData& temp, bool velocityLevel);
+	void ComputeReactionForcesTask(Index j, TemporaryComputationData& temp, const Vector& reactionForces);
+	//! true if the part runs in parallel: more than one thread and at least the lower limit of items (#3494)
+	bool ParallelObjectsODE2() const;
+	bool ParallelLoads() const;
+	bool ParallelAlgebraicEquations() const;
+	bool ParallelReactionForces() const;
+
 	//! compute system right-hand-side (RHS) of first order ordinary differential equations (ODE) to 'systemODE1Rhs' for ODE1 part
 	void ComputeSystemODE1RHS(TemporaryComputationData& temp, Vector& systemODE1Rhs);
 

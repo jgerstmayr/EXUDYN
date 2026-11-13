@@ -148,6 +148,8 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
 
 	//now compute the new residual with updated system vectors:
     STARTTIMER(timer.ODE2RHS);
+    //the objects, loads, reaction forces and algebraic equations in one parallel region; merged below (#3494)
+    computationalSystem.ComputeResidualPartsParallel(data.tempCompDataArray, &solutionAE, true, false);
     computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, ode2Residual); //ode2Residual contains RHS (linear case: ode2Residual = F_applied - K*u - D*v)
     STOPTIMER(timer.ODE2RHS);
 
@@ -215,6 +217,7 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
 	timer.reactionForces -= EXUstd::GetTimeInSeconds();
 	computationalSystem.ComputeODE2ProjectedReactionForces(data.tempCompDataArray, solutionAE, ode2Residual); //add the forces directly!
 	timer.reactionForces += EXUstd::GetTimeInSeconds();
+	computationalSystem.ResetResidualParts(); //none may be left for a later call (#3494)
 
 	return data.systemResidual.GetL2Norm() / conv.errorCoordinateFactor;
 }

@@ -295,39 +295,26 @@ void CSystem::ComputeSystemODE2RHS(TemporaryComputationDataArray& tempArray, Vec
 
 	int nItems = cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems();
 	Index nThreads = ExuThreading::TaskManager::GetNumThreads();
-	if (nThreads > 1 && (nItems >= solverData.multithreadedLowerLimitResiduals) )
+	if (ParallelObjectsODE2())
 	{
-		//std::mutex mtx;           // mutex for critical section
-		outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
-
-        tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
-		for (Index i = 0; i < nThreads; i++)
+		//computed by ComputeResidualPartsParallel, or here in a region of its own (#3494)
+		if (residualParts.objects) { residualParts.objects = false; }
+		else
 		{
-			tempArray[i].sparseVector.SetAllZero();
-		}
-
-		//STARTGLOBALTIMER(TScomputeObjectODE2);
-		Index taskSplit = GetTaskSplit(nItems, nThreads);
-		ExuThreading::ParallelFor(nItems, [this, &systemODE2Rhs, &tempArray, &nItems](ParallelSizeType j) //&temp,&systemODE2Rhs,&cSystemData
-		{
-			Index i = cSystemData.listComputeObjectODE2LhsNoUF[(Index)j];
-			Index threadID = ExuThreading::TaskManager::GetThreadId();
-
-			TemporaryComputationData& temp = tempArray[threadID];
-			ArrayIndex& ltgODE2 = cSystemData.GetLocalToGlobalODE2()[i];
-
-			if (ComputeObjectODE2LHS(temp, cSystemData.GetCObjects()[i], temp.localODE2LHS))
+			outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
+			tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
+			for (Index i = 0; i < nThreads; i++)
 			{
-				//now add RHS to system vector
-				for (Index k = 0; k < temp.localODE2LHS.NumberOfItems(); k++)
-				{
-					tempArray[threadID].sparseVector.AddIndexAndValue(ltgODE2[k], temp.localODE2LHS[k]);
-					//systemODE2Rhs[ltgODE2[k]] -= temp.localODE2LHS[k]; //negative sign ==> stiffness/damping on LHS of equations
-				}
+				tempArray[i].sparseVector.SetAllZero();
 			}
-		}, taskSplit);
-		//STOPGLOBALTIMER(TScomputeObjectODE2);
-		outputBuffer.SetSuspendWriting(false);
+
+			Index taskSplit = GetTaskSplit(nItems, nThreads);
+			ExuThreading::ParallelFor(nItems, [this, &tempArray](ParallelSizeType j)
+			{
+				ComputeODE2ObjectTask((Index)j, tempArray[ExuThreading::TaskManager::GetThreadId()]);
+			}, taskSplit);
+			outputBuffer.SetSuspendWriting(false);
+		}
 
 		//serial section for writing into system vector //for 3D bodies, using 12 threads, this is still less than 1% of overall time!
 		for (Index i = 0; i < nThreads; i++)
@@ -497,30 +484,32 @@ void CSystem::ComputeODE2LoadsRHS(TemporaryComputationDataArray& tempArray, Vect
 	Index nThreads = ExuThreading::TaskManager::GetNumThreads();
 	Index nItems = cSystemData.listOfLoadsNoUF.NumberOfItems(); 
 
-	if (nThreads > 1 && nItems >= solverData.multithreadedLowerLimitLoads)
+	if (ParallelLoads())
 	{
-        tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
-		for (Index i = 0; i < nThreads; i++)
+		//computed by ComputeResidualPartsParallel, or here in a region of its own (#3494)
+		if (residualParts.loads) { residualParts.loads = false; }
+		else
 		{
-			tempArray[i].sparseVector.SetAllZero();
+			tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
+			for (Index i = 0; i < nThreads; i++)
+			{
+				tempArray[i].sparseVectorLoads.SetAllZero();
+			}
+			outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
+
+			Index taskSplit = GetTaskSplit(nItems, nThreads);
+			ExuThreading::ParallelFor(nItems, [this, &systemODE2Rhs, &tempArray, &currentTime](ParallelSizeType i)
+			{
+				const bool fillSparseVector = true;
+				ComputeODE2SingleLoad(cSystemData.listOfLoadsNoUF[(Index)i], tempArray[ExuThreading::TaskManager::GetThreadId()], currentTime, systemODE2Rhs, fillSparseVector);
+			}, taskSplit);
+			outputBuffer.SetSuspendWriting(false); //may not write to python during parallel computation
 		}
-		outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
-
-
-		Index taskSplit = GetTaskSplit(nItems, nThreads);
-		ExuThreading::ParallelFor(nItems, [this, &systemODE2Rhs, &tempArray, &currentTime, &nItems](ParallelSizeType i) //&temp,&systemODE2Rhs,&cSystemData
-		{
-			Index threadID = ExuThreading::TaskManager::GetThreadId();
-			const bool fillSparseVector = true;
-
-			ComputeODE2SingleLoad(cSystemData.listOfLoadsNoUF[(Index)i], tempArray[threadID], currentTime, systemODE2Rhs, fillSparseVector);
-		}, taskSplit);
-		outputBuffer.SetSuspendWriting(false); //may not write to python during parallel computation
 
 		//serial section for writing sparseVectors into system vector
 		for (Index i = 0; i < nThreads; i++)
 		{
-			for (const EXUmath::IndexValue& item : tempArray[i].sparseVector.GetSparseIndexValues())
+			for (const EXUmath::IndexValue& item : tempArray[i].sparseVectorLoads.GetSparseIndexValues())
 			{
 				systemODE2Rhs[item.GetIndex()] += item.GetValue(); //minus: LHS->RHS
 			}
@@ -708,7 +697,7 @@ void CSystem::ComputeODE2SingleLoad(Index loadIndex, TemporaryComputationData& t
                 {
                     for (Index k = 0; k < temp.generalizedLoad.NumberOfItems(); k++)
                     {
-                        temp.sparseVector.AddIndexAndValue((*ltg)[k], loadFactor * temp.generalizedLoad[k]);
+                        temp.sparseVectorLoads.AddIndexAndValue((*ltg)[k], loadFactor * temp.generalizedLoad[k]);
                         //systemODE2Rhs[(*ltg)[k]] += loadFactor * temp.generalizedLoad[k];
                     }
                 }
@@ -716,7 +705,7 @@ void CSystem::ComputeODE2SingleLoad(Index loadIndex, TemporaryComputationData& t
                 {
                     for (Index k = 0; k < temp.generalizedLoad.NumberOfItems(); k++)
                     {
-                        temp.sparseVector.AddIndexAndValue(nodeCoordinate + k, loadFactor * temp.generalizedLoad[k]);
+                        temp.sparseVectorLoads.AddIndexAndValue(nodeCoordinate + k, loadFactor * temp.generalizedLoad[k]);
                         //systemODE2Rhs[nodeCoordinate + k] += loadFactor * temp.generalizedLoad[k];
                     }
                 }
@@ -925,82 +914,37 @@ void CSystem::ComputeAlgebraicEquations(TemporaryComputationDataArray& tempArray
 	int nItemsNodesObjectsNoUF = nItemsObjectsNoUF + nItemsNodes;
 
 	Index nThreads = ExuThreading::TaskManager::GetNumThreads();
-	bool doParallel = (nThreads > 1) && (nItemsNodesObjectsNoUF >= solverData.multithreadedLowerLimitResiduals);
+	bool doParallel = ParallelAlgebraicEquations();
 
 	//+++++++++++++++++++++++++++++++++++++++
 	//parallel objects, no user function
 	if (doParallel)
 	{
-		//std::mutex mtx;           // mutex for critical section
-		outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
-        tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
-
-		for (Index i = 0; i < nThreads; i++)
+		//computed by ComputeResidualPartsParallel with the same velocityLevel, or here in a region of its own (#3494)
+		if (residualParts.algebraicEquations && residualParts.velocityLevel == velocityLevel) { residualParts.algebraicEquations = false; }
+		else
 		{
-			tempArray[i].sparseVector.SetAllZero();
+			outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
+			tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
+			for (Index i = 0; i < nThreads; i++)
+			{
+				tempArray[i].sparseVectorAE.SetAllZero();
+			}
+
+			//gives factor 7.5 for 12 threads with taskSplit nThreads*16, 100 bodies-revolute joint chain
+			Index taskSplit = GetTaskSplit(nItemsNodesObjectsNoUF, nThreads);
+			ExuThreading::ParallelFor(nItemsNodesObjectsNoUF, [this, &velocityLevel, &tempArray](ParallelSizeType j)
+			{
+				ComputeAlgebraicEquationsTask((Index)j, tempArray[ExuThreading::TaskManager::GetThreadId()], velocityLevel);
+			}, taskSplit);
+
+			outputBuffer.SetSuspendWriting(false);
 		}
 
-		//gives factor 7.5 for 12 threads with taskSplit nThreads*16, 100 bodies-revolute joint chain
-		Index taskSplit = GetTaskSplit(nItemsNodesObjectsNoUF, nThreads);
-		ExuThreading::ParallelFor(nItemsNodesObjectsNoUF, [this, &algebraicEquations, &velocityLevel, &tempArray, 
-			&nItemsNodes, &nItemsObjectsNoUF, &nItemsNodesObjectsNoUF](ParallelSizeType j) 
-		{
-			Index threadID = ExuThreading::TaskManager::GetThreadId();
-			TemporaryComputationData& temp = tempArray[threadID];
-
-			if ((Index)j < nItemsNodes)
-			{
-				Index i = cSystemData.nodesODE2WithAE[(Index)j];
-				//for (Index i : cSystemData.nodesODE2WithAE)
-				{
-					Index aeIndex = cSystemData.GetCNode(i).GetGlobalAECoordinateIndex();
-
-					((CNodeODE2&)(cSystemData.GetCNode(i))).ComputeAlgebraicEquations(temp.localAE, velocityLevel);
-
-					//now add RHS to system vector
-					for (Index k = 0; k < temp.localAE.NumberOfItems(); k++)
-					{
-						//algebraicEquations[k + aeIndex] += temp.localAE[k];
-						tempArray[threadID].sparseVector.AddIndexAndValue(k + aeIndex, temp.localAE[k]);
-					}
-				}
-			}
-			else
-			{
-				Index i = cSystemData.objectsConstraintWithAENoUF[(Index)j - nItemsNodes];
-				//for (Index j : listObjectsSerial)
-				{
-					CObjectConstraint* constraint = (CObjectConstraint*)(cSystemData.GetCObjects()[i]);
-					ArrayIndex& ltg = cSystemData.GetLocalToGlobalAE()[i];
-
-					if (!constraint->ComputeAlgebraicEquationsConnector(cSystemData, temp, velocityLevel, temp.localAE))
-					{
-						const bool computeJacobian = false;
-						cSystemData.ComputeMarkerDataStructure(constraint, computeJacobian, temp.markerDataStructure);
-
-						constraint->ComputeAlgebraicEquations(temp.localAE, temp.markerDataStructure, cSystemData.GetCData().currentState.time, velocityLevel);
-					}
-
-					//CHECKandTHROW(ltg.NumberOfItems() == temp.localAE.NumberOfItems(), "CSystem::ComputeAlgebraicEquations: ltg size mismatch");
-					//now add RHS to system vector
-					for (Index k = 0; k < temp.localAE.NumberOfItems(); k++)
-					{
-						//algebraicEquations[ltg[k]] += temp.localAE[k]; //negative sign ==> check sign of Lagrange multipliers
-						tempArray[threadID].sparseVector.AddIndexAndValue(ltg[k], temp.localAE[k]);
-					}
-				}
-			}
-
-		}, taskSplit);
-
-
-		outputBuffer.SetSuspendWriting(false);
-
-		//STARTGLOBALTIMER(TSreactionForces1);
 		//serial section for writing into system vector //currently makes up 6 percent of total time for 1000 body-revolute chain!
 		for (Index i = 0; i < nThreads; i++)
 		{
-			for (const EXUmath::IndexValue& item : tempArray[i].sparseVector.GetSparseIndexValues())
+			for (const EXUmath::IndexValue& item : tempArray[i].sparseVectorAE.GetSparseIndexValues())
 			{
 				algebraicEquations[item.GetIndex()] += item.GetValue(); //minus: LHS->RHS
 			}
@@ -1224,114 +1168,39 @@ void CSystem::ComputeODE2ProjectedReactionForces(TemporaryComputationDataArray& 
 	int nItemsNodesObjectsNoUF = nItemsObjectsNoUF + cSystemData.nodesODE2WithAE.NumberOfItems();
 
 	Index nThreads = ExuThreading::TaskManager::GetNumThreads();
-	bool doParallel = (nThreads > 1) && (nItemsNodesObjectsNoUF >= solverData.multithreadedLowerLimitResiduals);
+	bool doParallel = ParallelReactionForces();
 
 	//+++++++++++++++++++++++++++++++++++++++
 	//parallel objects, no user function
 	if (doParallel)
 	{
-		//std::mutex mtx;           // mutex for critical section
-		outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
-        tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
-
-		for (Index i = 0; i < nThreads; i++)
+		//computed by ComputeResidualPartsParallel with the same multipliers, or here in a region of its own (#3494)
+		if (residualParts.reactionForces && residualParts.lambda == &reactionForces) { residualParts.reactionForces = false; }
+		else
 		{
-			tempArray[i].sparseVector.SetAllZero();
+			outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
+			tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
+			for (Index i = 0; i < nThreads; i++)
+			{
+				tempArray[i].sparseVectorReactions.SetAllZero();
+			}
+
+			//gives factor 7.5 for 12 threads with taskSplit nThreads*16, 100 bodies-revolute joint chain
+			Index taskSplit = GetTaskSplit(nItemsNodesObjectsNoUF, nThreads);
+			ExuThreading::ParallelFor(nItemsNodesObjectsNoUF, [this, &reactionForces, &tempArray](ParallelSizeType j)
+			{
+				ComputeReactionForcesTask((Index)j, tempArray[ExuThreading::TaskManager::GetThreadId()], reactionForces);
+			}, taskSplit);
+
+			outputBuffer.SetSuspendWriting(false);
 		}
 
-		//gives factor 7.5 for 12 threads with taskSplit nThreads*16, 100 bodies-revolute joint chain
-		Index taskSplit = GetTaskSplit(nItemsNodesObjectsNoUF, nThreads);
-		ExuThreading::ParallelFor(nItemsNodesObjectsNoUF, [this, &reactionForces, &ode2ReactionForces, &tempArray, &nItemsNodesObjectsNoUF, &nItemsObjectsNoUF](ParallelSizeType j) //&temp,&systemODE2Rhs,&cSystemData
-		{
-			JacobianType::Type filledJacobians;
-			Index threadID = ExuThreading::TaskManager::GetThreadId();
-			TemporaryComputationData& temp = tempArray[threadID];
-
-			//OBJECTS WITH AE
-			if ((Index)j < nItemsObjectsNoUF)
-			{
-				Index i = cSystemData.listObjectProjectedReactionForcesODE2NoUF[(Index)j];
-
-				ArrayIndex& ltgAE = cSystemData.GetLocalToGlobalAE()[i];
-				ArrayIndex& ltgODE2 = cSystemData.GetLocalToGlobalODE2()[i];
-				//ArrayIndex& ltgODE1 = cSystemData.GetLocalToGlobalODE1()[i];
-
-				const CObject* object = cSystemData.GetCObjects()[i];
-				if (((Index)object->GetType() & (Index)CObjectType::Constraint) &&
-					((const CObjectConstraint*)object)->ComputeReactionForcesConnector(cSystemData, temp, reactionForces, temp.localODE2LHS))
-				{
-					for (Index jj = 0; jj < temp.localODE2LHS.NumberOfItems(); jj++)
-					{
-						tempArray[threadID].sparseVector.AddIndexAndValue(ltgODE2[jj], temp.localODE2LHS[jj]);
-					}
-					return;
-				}
-
-				bool objectUsesVelocityLevel;// = false;
-
-				ComputeObjectJacobianAE(i, temp, objectUsesVelocityLevel, filledJacobians/*, flagAE_ODE2filled, flagAE_ODE2_tFilled, flagAE_ODE1filled, flagAE_AEfilled*/);
-
-				if (filledJacobians & (JacobianType::AE_ODE2 + JacobianType::AE_ODE2_t)) //(flagAE_ODE2filled || flagAE_ODE2_tFilled) //otherwise, no jacobians exist
-				{
-					if (((filledJacobians & JacobianType::AE_ODE2) && !objectUsesVelocityLevel) || (filledJacobians & JacobianType::AE_ODE2_t)) //((flagAE_ODE2filled && !objectUsesVelocityLevel) || flagAE_ODE2_tFilled) //must be consistent
-					{
-						const ResizableMatrix& jac = (filledJacobians & JacobianType::AE_ODE2) ? temp.localJacobianAE_ODE2 : temp.localJacobianAE_ODE2_t;
-
-						//multiply Cq^T * lambda:
-						for (Index jj = 0; jj < jac.NumberOfColumns(); jj++)
-						{
-							Real total = 0.;
-							for (Index ii = 0; ii < jac.NumberOfRows(); ii++)
-							{
-								total += reactionForces[ltgAE[ii]] * jac(ii, jj);
-								//ode2ReactionForces[ltgODE2[jj]] += reactionForces[ltgAE[ii]] * jac(ii, jj);  //add terms to existing residual forces
-							}
-							tempArray[threadID].sparseVector.AddIndexAndValue(ltgODE2[jj], total);
-						}
-					}
-				}
-			}
-			else //NODES WITH AE
-			{
-				Index i = cSystemData.nodesODE2WithAE[(Index)j- nItemsObjectsNoUF];
-				CNode& node = *(cSystemData.GetCNodes()[i]);
-
-				if (node.GetAlgebraicEquationsSize()) //currently, only used for Euler Parameter constraints
-				{
-					((CNodeODE2&)node).ComputeJacobianAE(temp.localJacobianAE_ODE2, temp.localJacobianAE_ODE2_t, temp.localJacobianAE_ODE1, temp.localJacobianAE_AE,
-						filledJacobians); //for objects, all jacobians need to be set!
-
-					if (filledJacobians & JacobianType::AE_ODE2) //must have ODE size
-					{
-						Index rowOffset = node.GetGlobalAECoordinateIndex();
-						Index columnOffset = node.GetGlobalODE2CoordinateIndex();
-
-						const ResizableMatrix& jac = temp.localJacobianAE_ODE2;
-						for (Index jj = 0; jj < jac.NumberOfColumns(); jj++)
-						{
-							Real total = 0.;
-							for (Index ii = 0; ii < jac.NumberOfRows(); ii++)
-							{
-								total += reactionForces[rowOffset + ii] * jac(ii, jj);  //add terms to existing residual forces
-								//ode2ReactionForces[columnOffset + jj] += reactionForces[rowOffset + ii] * jac(ii, jj);  //add terms to existing residual forces
-							}
-							tempArray[threadID].sparseVector.AddIndexAndValue(columnOffset + jj, total);
-						}
-					}
-				}
-			}
-
-		}, taskSplit);
-
-		outputBuffer.SetSuspendWriting(false);
-
-		//STARTGLOBALTIMER(TSreactionForces1);
 		//serial section for writing into system vector //currently makes up 6 percent of total time for 1000 body-revolute chain!
 		for (Index i = 0; i < nThreads; i++)
 		{
-			for (const EXUmath::IndexValue& item : tempArray[i].sparseVector.GetSparseIndexValues())
+			for (const EXUmath::IndexValue& item : tempArray[i].sparseVectorReactions.GetSparseIndexValues())
 			{
-				ode2ReactionForces[item.GetIndex()] += item.GetValue(); 
+				ode2ReactionForces[item.GetIndex()] += item.GetValue();
 			}
 		}
 		//STOPGLOBALTIMER(TSreactionForces1);
@@ -1418,6 +1287,239 @@ void CSystem::ComputeODE2ProjectedReactionForces(TemporaryComputationDataArray& 
 		}
 	}//for cSystemData.nodesODE2WithAE
 	//STOPGLOBALTIMER(TSreactionForces2);
+}
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//the parts of a residual in one parallel region (#3494, docs/dev/design/parallelRegions.md)
+
+//! object j of listComputeObjectODE2LhsNoUF: its ODE2 left-hand side into temp.sparseVector
+void CSystem::ComputeODE2ObjectTask(Index j, TemporaryComputationData& temp)
+{
+	Index i = cSystemData.listComputeObjectODE2LhsNoUF[j];
+	ArrayIndex& ltgODE2 = cSystemData.GetLocalToGlobalODE2()[i];
+
+	if (ComputeObjectODE2LHS(temp, cSystemData.GetCObjects()[i], temp.localODE2LHS))
+	{
+		for (Index k = 0; k < temp.localODE2LHS.NumberOfItems(); k++)
+		{
+			temp.sparseVector.AddIndexAndValue(ltgODE2[k], temp.localODE2LHS[k]);
+		}
+	}
+}
+
+//! item j of the nodes with algebraic equations, followed by objectsConstraintWithAENoUF: its algebraic equations
+//! into temp.sparseVectorAE
+void CSystem::ComputeAlgebraicEquationsTask(Index j, TemporaryComputationData& temp, bool velocityLevel)
+{
+	Index nItemsNodes = cSystemData.nodesODE2WithAE.NumberOfItems();
+	if (j < nItemsNodes)
+	{
+		Index i = cSystemData.nodesODE2WithAE[j];
+		Index aeIndex = cSystemData.GetCNode(i).GetGlobalAECoordinateIndex();
+		((CNodeODE2&)(cSystemData.GetCNode(i))).ComputeAlgebraicEquations(temp.localAE, velocityLevel);
+		for (Index k = 0; k < temp.localAE.NumberOfItems(); k++)
+		{
+			temp.sparseVectorAE.AddIndexAndValue(k + aeIndex, temp.localAE[k]);
+		}
+	}
+	else
+	{
+		Index i = cSystemData.objectsConstraintWithAENoUF[j - nItemsNodes];
+		CObjectConstraint* constraint = (CObjectConstraint*)(cSystemData.GetCObjects()[i]);
+		ArrayIndex& ltg = cSystemData.GetLocalToGlobalAE()[i];
+
+		if (!constraint->ComputeAlgebraicEquationsConnector(cSystemData, temp, velocityLevel, temp.localAE))
+		{
+			const bool computeJacobian = false;
+			cSystemData.ComputeMarkerDataStructure(constraint, computeJacobian, temp.markerDataStructure);
+			constraint->ComputeAlgebraicEquations(temp.localAE, temp.markerDataStructure, cSystemData.GetCData().currentState.time, velocityLevel);
+		}
+		for (Index k = 0; k < temp.localAE.NumberOfItems(); k++)
+		{
+			temp.sparseVectorAE.AddIndexAndValue(ltg[k], temp.localAE[k]);
+		}
+	}
+}
+
+//! item j of listObjectProjectedReactionForcesODE2NoUF, followed by the nodes with algebraic equations: its reaction
+//! forces C_q^T lambda into temp.sparseVectorReactions
+void CSystem::ComputeReactionForcesTask(Index j, TemporaryComputationData& temp, const Vector& reactionForces)
+{
+	JacobianType::Type filledJacobians;
+	Index nItemsObjectsNoUF = cSystemData.listObjectProjectedReactionForcesODE2NoUF.NumberOfItems();
+
+	if (j < nItemsObjectsNoUF) //OBJECTS WITH AE
+	{
+		Index i = cSystemData.listObjectProjectedReactionForcesODE2NoUF[j];
+		ArrayIndex& ltgAE = cSystemData.GetLocalToGlobalAE()[i];
+		ArrayIndex& ltgODE2 = cSystemData.GetLocalToGlobalODE2()[i];
+
+		const CObject* object = cSystemData.GetCObjects()[i];
+		if (((Index)object->GetType() & (Index)CObjectType::Constraint) &&
+			((const CObjectConstraint*)object)->ComputeReactionForcesConnector(cSystemData, temp, reactionForces, temp.localODE2LHS))
+		{
+			for (Index jj = 0; jj < temp.localODE2LHS.NumberOfItems(); jj++)
+			{
+				temp.sparseVectorReactions.AddIndexAndValue(ltgODE2[jj], temp.localODE2LHS[jj]);
+			}
+			return;
+		}
+
+		bool objectUsesVelocityLevel;
+		ComputeObjectJacobianAE(i, temp, objectUsesVelocityLevel, filledJacobians);
+
+		if (filledJacobians & (JacobianType::AE_ODE2 + JacobianType::AE_ODE2_t)) //otherwise, no jacobians exist
+		{
+			if (((filledJacobians & JacobianType::AE_ODE2) && !objectUsesVelocityLevel) || (filledJacobians & JacobianType::AE_ODE2_t)) //must be consistent
+			{
+				const ResizableMatrix& jac = (filledJacobians & JacobianType::AE_ODE2) ? temp.localJacobianAE_ODE2 : temp.localJacobianAE_ODE2_t;
+
+				//multiply Cq^T * lambda:
+				for (Index jj = 0; jj < jac.NumberOfColumns(); jj++)
+				{
+					Real total = 0.;
+					for (Index ii = 0; ii < jac.NumberOfRows(); ii++)
+					{
+						total += reactionForces[ltgAE[ii]] * jac(ii, jj);
+					}
+					temp.sparseVectorReactions.AddIndexAndValue(ltgODE2[jj], total);
+				}
+			}
+		}
+	}
+	else //NODES WITH AE
+	{
+		Index i = cSystemData.nodesODE2WithAE[j - nItemsObjectsNoUF];
+		CNode& node = *(cSystemData.GetCNodes()[i]);
+
+		if (node.GetAlgebraicEquationsSize()) //currently, only used for Euler Parameter constraints
+		{
+			((CNodeODE2&)node).ComputeJacobianAE(temp.localJacobianAE_ODE2, temp.localJacobianAE_ODE2_t, temp.localJacobianAE_ODE1, temp.localJacobianAE_AE,
+				filledJacobians); //for objects, all jacobians need to be set!
+
+			if (filledJacobians & JacobianType::AE_ODE2) //must have ODE size
+			{
+				Index rowOffset = node.GetGlobalAECoordinateIndex();
+				Index columnOffset = node.GetGlobalODE2CoordinateIndex();
+
+				const ResizableMatrix& jac = temp.localJacobianAE_ODE2;
+				for (Index jj = 0; jj < jac.NumberOfColumns(); jj++)
+				{
+					Real total = 0.;
+					for (Index ii = 0; ii < jac.NumberOfRows(); ii++)
+					{
+						total += reactionForces[rowOffset + ii] * jac(ii, jj);
+					}
+					temp.sparseVectorReactions.AddIndexAndValue(columnOffset + jj, total);
+				}
+			}
+		}
+	}
+}
+
+bool CSystem::ParallelObjectsODE2() const
+{
+	return ExuThreading::TaskManager::GetNumThreads() > 1 &&
+		cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitResiduals;
+}
+
+bool CSystem::ParallelLoads() const
+{
+	return ExuThreading::TaskManager::GetNumThreads() > 1 && cSystemData.listOfLoadsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitLoads;
+}
+
+bool CSystem::ParallelAlgebraicEquations() const
+{
+	return ExuThreading::TaskManager::GetNumThreads() > 1 && (cSystemData.objectsConstraintWithAENoUF.NumberOfItems() +
+		cSystemData.nodesODE2WithAE.NumberOfItems()) >= solverData.multithreadedLowerLimitResiduals;
+}
+
+bool CSystem::ParallelReactionForces() const
+{
+	return ExuThreading::TaskManager::GetNumThreads() > 1 && (cSystemData.listObjectProjectedReactionForcesODE2NoUF.NumberOfItems() +
+		cSystemData.nodesODE2WithAE.NumberOfItems()) >= solverData.multithreadedLowerLimitResiduals;
+}
+
+//! the parts of a residual that run in parallel, in one parallel region instead of one each: the ODE2 objects and the
+//! loads, the reaction forces C_q^T lambda if reactionForces != nullptr, the algebraic equations if computeAE; each
+//! part only if it would run in parallel on its own (the lower limits); the items with user functions follow serially
+//! in the functions that merge the parts, which must be called next, in any order: ComputeSystemODE2RHS (it calls
+//! ComputeODE2LoadsRHS), ComputeODE2ProjectedReactionForces with the same reactionForces, ComputeAlgebraicEquations
+//! with the same velocityLevel. Every part runs on other items than the others, and its items are those of its own
+//! parallel loop, so the results are the same.
+void CSystem::ComputeResidualPartsParallel(TemporaryComputationDataArray& tempArray, const Vector* reactionForces,
+	bool computeAE, bool velocityLevel)
+{
+	residualParts = ResidualParts();
+	ResidualParts parts;
+	parts.objects = ParallelObjectsODE2();
+	parts.loads = ParallelLoads();
+	parts.reactionForces = reactionForces != nullptr && ParallelReactionForces();
+	parts.algebraicEquations = computeAE && ParallelAlgebraicEquations();
+	if ((Index)parts.objects + (Index)parts.loads + (Index)parts.reactionForces + (Index)parts.algebraicEquations < 2)
+	{
+		return; //nothing to merge: each part runs in its own region, if at all
+	}
+	parts.lambda = reactionForces;
+	parts.velocityLevel = velocityLevel;
+
+	PreComputeItems();
+	Index nThreads = ExuThreading::TaskManager::GetNumThreads();
+	tempArray.SetNumberOfItems(nThreads); //only affected, if nThreads changed
+	for (Index i = 0; i < nThreads; i++)
+	{
+		tempArray[i].sparseVector.SetAllZero();
+		tempArray[i].sparseVectorLoads.SetAllZero();
+		tempArray[i].sparseVectorReactions.SetAllZero();
+		tempArray[i].sparseVectorAE.SetAllZero();
+	}
+
+	//the tasks: the objects, the loads, the reaction forces, the algebraic equations, one after the other
+	Index nObjects = parts.objects ? cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems() : 0;
+	Index nLoads = parts.loads ? cSystemData.listOfLoadsNoUF.NumberOfItems() : 0;
+	Index nReactions = parts.reactionForces ? cSystemData.listObjectProjectedReactionForcesODE2NoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems() : 0;
+	Index nAE = parts.algebraicEquations ? cSystemData.objectsConstraintWithAENoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems() : 0;
+	Index nItems = nObjects + nLoads + nReactions + nAE;
+	Real currentTime = cSystemData.GetCData().currentState.time;
+	Vector dummyRhs; //not used with fillSparseVector
+
+	outputBuffer.SetSuspendWriting(true); //may not write to python during parallel computation
+	//the parts interleaved, so that each range of tasks of a thread holds its share of every part: the parts differ in
+	//cost, e.g. 60 beams and their 60 mass proportional loads, and contiguous parts gave some threads only the loads
+	Index sizes[4] = { nObjects, nLoads, nReactions, nAE };
+	if (sizes[0] != residualTaskSizes[0] || sizes[1] != residualTaskSizes[1] || sizes[2] != residualTaskSizes[2] || sizes[3] != residualTaskSizes[3])
+	{
+		Index offsets[4] = { 0, nObjects, nObjects + nLoads, nObjects + nLoads + nReactions };
+		Index next[4] = { 0, 0, 0, 0 };
+		residualTaskOrder.SetNumberOfItems(0);
+		for (Index k = 0; k < nItems; k++)
+		{
+			Index part = 0;
+			Real smallestKey = 2.;
+			for (Index p = 0; p < 4; p++) //the part whose next item lies earliest within its own part
+			{
+				if (next[p] < sizes[p] && (next[p] + 0.5) / sizes[p] < smallestKey) { smallestKey = (next[p] + 0.5) / sizes[p]; part = p; }
+			}
+			residualTaskOrder.Append(offsets[part] + next[part]++);
+		}
+		for (Index p = 0; p < 4; p++) { residualTaskSizes[p] = sizes[p]; }
+	}
+
+	Index taskSplit = GetTaskSplit(nItems, nThreads);
+	ExuThreading::ParallelFor(nItems, [this, &tempArray, &parts, nObjects, nLoads, nReactions, currentTime, &dummyRhs](ParallelSizeType task)
+	{
+		TemporaryComputationData& temp = tempArray[ExuThreading::TaskManager::GetThreadId()];
+		Index j = residualTaskOrder[(Index)task];
+		if (j < nObjects) { ComputeODE2ObjectTask(j, temp); return; }
+		j -= nObjects;
+		if (j < nLoads) { ComputeODE2SingleLoad(cSystemData.listOfLoadsNoUF[j], temp, currentTime, dummyRhs, true); return; }
+		j -= nLoads;
+		if (j < nReactions) { ComputeReactionForcesTask(j, temp, *parts.lambda); return; }
+		j -= nReactions;
+		ComputeAlgebraicEquationsTask(j, temp, parts.velocityLevel);
+	}, taskSplit);
+	outputBuffer.SetSuspendWriting(false);
+
+	residualParts = parts;
 }
 
 //! the reaction terms C_y^T lambda of the algebraic equations of objects by ODE1 coordinates, times factor, ADDed to

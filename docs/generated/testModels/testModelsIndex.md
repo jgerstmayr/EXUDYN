@@ -187,6 +187,7 @@ objectGenericODE2Test
 ode1LoadsJacobianTest
 orientTrianglesTest
 outputInterpolationOrderTest
+parallelResidualTest
 parallelSubstitutionTest
 parameterConversionTest
 pardisoSolverTest

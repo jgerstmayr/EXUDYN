@@ -660,7 +660,9 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 		STOPTIMER(timer.massMatrix);
 	}
 	STARTTIMER(timer.ODE2RHS);
+	computationalSystem.ComputeResidualPartsParallel(data.tempCompDataArray, nullptr, false, false); //objects and loads in one parallel region (#3494)
 	computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, ode2Rhs); //tempODE2 contains RHS (linear case: tempODE2 = F_applied - K*u - D*v)
+	computationalSystem.ResetResidualParts();
 	STOPTIMER(timer.ODE2RHS);
 
 	if (IsVerbose(3))

@@ -6520,6 +6520,41 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg5-14-3"></a>
+### RG5.14.3-RG5.14.4 — the parts of a residual and of an explicit stage in one parallel region (2026-11-13, #3494)
+
+*(Maintainer 2026-11-13: option A of parallelRegions.md, GeneralContact left out; start with the parallelization
+right away.)*
+
+- CSystem.cpp/.h: `ComputeResidualPartsParallel(tempArray, reactionForces, computeAE, velocityLevel)` builds one task
+  list of the parts that qualify on their own (`ParallelObjectsODE2`, `ParallelLoads`, `ParallelReactionForces`,
+  `ParallelAlgebraicEquations`, the lower limits as before) and runs it in one region when at least two qualify; the
+  task bodies are member functions (`ComputeODE2ObjectTask`, `ComputeReactionForcesTask`,
+  `ComputeAlgebraicEquationsTask`) used by the merged and by the separate regions; the loads write into
+  `sparseVectorLoads`, the reaction forces into `sparseVectorReactions`, the algebraic equations into `sparseVectorAE`
+  (new in TemporaryComputationData.h), so that GeneralContact, which uses `sparseVector` within ComputeSystemODE2RHS,
+  leaves them alone. `residualParts` tells the merging functions what is done; they check the multipliers and the
+  velocity level, and the solvers call `ResetResidualParts()` after the merges.
+- First version gave beam3D60 on 4 threads 104 ms instead of 77: the parts lay one after the other in the task list,
+  60 beams then 60 mass-proportional loads, and the ranges of two threads held only loads; `residualTaskOrder`
+  interleaves the parts in proportion to their sizes: 76 ms.
+- Not merged, with the reason in parallelRegions.md section 8: the mass matrix - ObjectFFRF, ObjectFFRFreducedOrder,
+  ObjectKinematicTree and ObjectGenericODE2 use the same mutable scratch members in ComputeMassMatrix and in their
+  ODE2 left-hand side, so the mass matrix and the objects of the same body must not run at the same time (RG5.14.7
+  puts M q_tt into the object's task); the implicit Runge-Kutta solvers; GeneralContact; the update loops of the
+  explicit stage.
+- Callers: CSolverImplicitSecondOrder::ComputeNewtonResidual (the AE coordinates and useIndex2Constraints),
+  CSolverStatic::ComputeNewtonResidual, CSolverExplicitTimeInt::ComputeODE2Acceleration (objects and loads).
+- parallelResidualTest.py (new): chains of 30 bricks, revolute joints with Euler parameters by GeneralizedAlpha,
+  rigid body spring-dampers with Euler parameters by the static solver, with rotation vectors by RK44, 4 threads
+  bitwise equal to 1 thread without load balancing. Found while writing it: with load balancing the joint chain
+  differs between runs by up to 5e-6, as the order of summation follows the scheduling and Newton iterates
+  differently; the test switches load balancing off. Reference -7.298045513530521 (fast module -7.298045513530516).
+- Results in parallelRegions.md section 8: rigidBodyJoints50 on 4/8/16 threads 66/58/75 -> 58/50/62 ms,
+  rigidBodySpringDampers50 38/32/57 -> 36.5/29/45 ms, beam3D60 77.5/56/59 -> 76/54/57 ms, contactSpheres RK44 on
+  4/8 threads 100/80 -> 94/72-75 ms; small models unchanged.
+- Gates: both modules built, both suites, pytest, parallel suite with 32 processes.
+
 <a id="rg5-14-6"></a>
 ### RG5.14.6 — the threads on cores of their own, and idle workers that sleep (2026-11-13, #3494)
 

@@ -52,8 +52,9 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **One parallel region per residual and per explicit stage** (RG5.14.3, RG5.14.4), then **the product M q_tt per
-   body** (RG5.14.7): the design is decided (parallelRegions.md); the threads are placed on cores of their own.
+2. **The product M q_tt per body** (RG5.14.7), then **the serial threshold measured again** (RG5.14.5): the mass
+   matrix is the last part of a residual with a region of its own, and the small models still pay the start of the
+   workers per solve.
 3. **A real training run of spotReinforcementLearning.py** (RG19.14.4): 5 hours in the evening, on the maintainer's
    signal; the quick try works.
 4. **Add the 3D sliding joint with rotation** (RG4.22): the locked rotations are decided - switchable, axial and the
@@ -70,7 +71,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-  - RG5.14 Run the main tasks of a residual and of an explicit stage in fewer parallel regions (5 open sub-steps)
+  - RG5.14 Run the main tasks of a residual and of an explicit stage in fewer parallel regions (3 open sub-steps)
 - **RG7** Python user items
   - RG7.18 Add MarkerNodeUser, a marker on the coordinates of nodes by Python user functions, for the coordinate constraint as user item
 - **RG8** Compiled C++ user items
@@ -113,7 +114,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 4 | Implementation problems and bugs |
-| RG5 | OPEN | 8 | Performance |
+| RG5 | OPEN | 6 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | OPEN | 1 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -1016,13 +1017,17 @@ CLOSED 2026-11-13 (#3494): docs/dev/design/parallelRegions.md sections 1-3: an e
 
 CLOSED 2026-11-13 (#3494): docs/dev/design/parallelRegions.md sections 4-6: option A (one task list over the five parts, per-thread buffers per output, the existing functions as callers) recommended, B (one region with barriers) for GeneralContact, C (the product M q_tt per body, without the global mass matrix) as an option; five decisions for the maintainer. [log](exudynRevisionLog2026c.md#rg5-14-1)
 
-#### **OPEN_RG5.14.3** The residual of the implicit solvers in one parallel region
+#### **CLOSED_RG5.14.3** The residual of the implicit solvers in one parallel region
 
 #3494. ODE2 right-hand side, loads and algebraic equations (and the mass matrix where it is computed with them), bitwise or within rounding; the test suite and the solver baseline on 1-16 threads.
 
-#### **OPEN_RG5.14.4** The explicit stage in one parallel region
+CLOSED 2026-11-13 (#3494): CSystem::ComputeResidualPartsParallel - the ODE2 objects, loads, reaction forces and algebraic equations as one interleaved task list in one region, per-thread buffers per part, merged by the existing functions in their order; called by GeneralizedAlpha, TrapezoidalIndex2 and the static solver; not the implicit Runge-Kutta solvers; the mass matrix stays apart (shared mutable scratch members of FFRF, KinematicTree, GenericODE2), RG5.14.7; rigidBodyJoints50 on 4/8/16 threads 66/58/75 -> 58/50/62 ms, rigidBodySpringDampers50 on 16 threads 57 -> 45 ms; without load balancing bitwise the result of one thread; parallelResidualTest.py; parallelRegions.md section 8. [log](exudynRevisionLog2026c.md#rg5-14-3)
+
+#### **CLOSED_RG5.14.4** The explicit stage in one parallel region
 
 #3494. The right-hand side, the loads and the mass matrix of a stage, and the update loops of CSolverExplicit.cpp.
+
+CLOSED 2026-11-13 (#3494): the explicit stage calls ComputeResidualPartsParallel for the objects and loads (contactSpheres RK44 on 4/8 threads 100/80 -> 94/72-75 ms); its mass matrix goes with RG5.14.7, its update loops stay (serial below 100 nodes, dependent on the stage). [log](exudynRevisionLog2026c.md#rg5-14-3)
 
 #### **OPEN_RG5.14.5** The threshold below which a solver runs serially, measured again
 

@@ -206,3 +206,44 @@ The times are now the same from run to run; before, the same configuration gave 
 test suite (32 processes, some of them with threads) passes in 19-20 s. The 16 threads remain slower than 8 on this
 machine: they span both dies (section 1). With several processes computing with threads at the same time, their threads
 are placed on the same cores; `pinThreadsToCores = False` is then the better choice (manual, performanceErrors.md).
+
+## 8. RG5.14.3 and RG5.14.4: one region per residual (done)
+
+`CSystem::ComputeResidualPartsParallel` runs the parts that would each run in parallel - the ODE2 objects, the loads,
+the reaction forces $\Cm_q\tp \lambda$, the algebraic equations - as one task list in one region, if at least two of
+them qualify. Each part writes into its own per-thread buffer (`sparseVector`, and the new `sparseVectorLoads`,
+`sparseVectorReactions`, `sparseVectorAE` of `TemporaryComputationData`). The functions that merge the parts are
+unchanged in their order: `ComputeSystemODE2RHS` (objects, the objects with user functions, GeneralContact, then the
+loads), `ComputeODE2ProjectedReactionForces`, `ComputeAlgebraicEquations`; each finds its part done
+(`residualParts`, with the same multipliers and the same velocity level) or runs its own region as before. The bodies
+of the tasks are member functions shared by both ways (`ComputeODE2ObjectTask`, `ComputeReactionForcesTask`,
+`ComputeAlgebraicEquationsTask`, `ComputeODE2SingleLoad`).
+
+- **Callers**: the residual of GeneralizedAlpha and TrapezoidalIndex2, of the static solver, and the stage of the
+  explicit solvers (objects and loads); each calls `ResetResidualParts()` after the merges. Not merged: the implicit
+  Runge-Kutta solvers (several multipliers per step), the mass matrix (it runs concurrently with nothing else: objects
+  such as ObjectFFRF, ObjectKinematicTree and ObjectGenericODE2 use the same mutable scratch members in their mass
+  matrix and in their ODE2 left-hand side; RG5.14.7 moves $\Mm \ddot\qv$ into the object's own task), GeneralContact
+  (maintainer), the update loops of the explicit stage (serial below 100 nodes, and they depend on the stage).
+- **Interleaved tasks**: contiguous parts gave some threads only the cheap tasks - beam3D60 on 4 threads went from 77
+  to 104 ms with 60 beams followed by 60 mass-proportional loads; the task order interleaves the parts in proportion
+  to their sizes (`residualTaskOrder`, rebuilt when a size changes).
+- **Results**: without load balancing, 4 threads give bitwise the result of 1 thread (parallelResidualTest.py, new).
+  With load balancing (the default), the order of summation changes from run to run, and with it the iterations of
+  Newton: the chain of 30 bricks on joints differs by up to 5e-6 between runs; the order depended on the scheduling
+  in the separate regions as well (not measured before this step).
+- **Timers**: `ODE2RHS` includes the merged region; `reactionForces` and `AERHS` measure their merges and serial items.
+
+Smallest of 7 runs [ms] after RG5.14.6 and after this step:
+
+| model | 1 thread | 4 threads | 8 threads | 16 threads |
+|---|---:|---:|---:|---:|
+| rigidBodySpringDampers50 | 68 | 38.0 -> 36.5 | 32.0 -> 28.9 | 57.1 -> 44.6 |
+| rigidBodyJoints50 | 89 | 66.4 -> 58.0 | 57.5 -> 50.4 | 75.4 -> 62.3 |
+| beam3D60 | 214 | 77.5 -> 76.2 | 55.7 -> 54.2 | 59.0 -> 56.7 |
+| contactSpheres, RK44 | 213 | 100 -> 94 | 80 -> 72-75 | 114-128 -> 124-134 |
+| massOscillator, nPendulum | 0.36, 8.2 | unchanged | unchanged | unchanged |
+
+Against the state before RG5.14.6, rigidBodyJoints50 on 8 threads went from 76-85 to 50 ms, beam3D60 from 76-81 to
+54 ms. 16 threads still lose against 8 on this machine (two dies), and the small models still pay the start of the
+workers per solve: RG5.14.5.
