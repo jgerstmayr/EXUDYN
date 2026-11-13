@@ -6520,6 +6520,34 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-22-1"></a>
+### RG4.22.1 — ObjectJointSliding with locked rotations about y and z on the ANCF cable (2026-11-13, #2315, #2316)
+
+*(Maintainer 2026-11-13: a switchable option which rotations to lock, the axial one and the other two separately; as
+in other joints, switching changes the algebraic equations, not their number.)*
+
+- Found: the joint already had `constrainRotations=[x,y,z]` and 7 algebraic coordinates when any flag is set, the
+  equations of y and z, but `ComputeAlgebraicEquations` refused any flag ("must be all zero for now") and the Jacobian
+  was a commented-out 2D remnant. The three flags stay: they lock the axial rotation and the two others separately.
+- CObjectJointSliding.cpp: g_k = r'(s) . n_k with n_k the z-axis (lock about y) or y-axis (lock about z) of marker
+  m0; the sliding equation, the derivative of lambda . g by the sliding coordinate, gets lambda_k r''(s) . n_k (without
+  it the sliding coordinate would not be determined by the torques). Jacobian: by marker m0 through its global rotation
+  Jacobian, d n/dq = omega_q x n; by the cable through SV_x and SV_xx; by the sliding coordinate through r'' and r'''
+  (ComputeShapeFunctions_xxx); the terms of the sliding row are added to those of the translations (which were set).
+  Torsion (flag x) stays refused on the cable.
+- Checked against central differences of the algebraic equations by all ODE2 and AE coordinates: 1.8e-10 with Rxyz
+  rotations of the body; with Euler parameters the columns of single parameters differ, as a single parameter cannot
+  be varied without leaving the unit constraint (the G-matrix relation holds only along it).
+  `newton.numericalDifferentiation.forAE` did not change the Jacobian of this joint (the difference was exactly 0), so
+  it was not a check; and `ComputeJacobianAE` of MainSolverImplicitSecondOrder adds to the Jacobian of
+  InitializeSolver, so the comparison zeroes it first.
+- Full Newton fails for this joint with or without the new flags (its discontinuous iteration), so the convergence of
+  Newton was no check either; modified Newton converges.
+- slidingJointRotationTest.py (new): a brick pushed along a sagging cable and loaded by a torque; with [0,1,1] its
+  x-axis stays parallel to the slope (2e-11), with [0,0,0] the torque turns it by 0.4; the Jacobian check; reference
+  1.8416811111953024. The description of the joint (equations, the flags).
+- Left for RG4.22.2 (#2317): the thick ANCF beam, which allows the torsion to be locked.
+
 <a id="rg5-14-7"></a>
 ### RG5.14.7, RG5.14.5 — M q_tt per body, the serial threshold, the performance tests (2026-11-13, #3500, #3494)
 

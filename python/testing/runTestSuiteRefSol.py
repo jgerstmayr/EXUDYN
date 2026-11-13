@@ -344,6 +344,7 @@ def TestExamplesReferenceSolution():
         'persistentThreadsTest.py':9.803795126547822, #new 2026-11-11: exu.special.solver.StartPersistentThreads (#3437)
         'threadPlacementTest.py':-5.988047563090855, #new 2026-11-13: exu.special.solver.pinThreadsToCores and workersIdleSpinTime (#3494)
         'parallelResidualTest.py':-7.298045513530521, #new 2026-11-13: objects, loads, reaction forces and algebraic equations of a residual in one parallel region (#3494)
+        'slidingJointRotationTest.py':1.8416811111953024, #new 2026-11-13: ObjectJointSliding with locked rotations about y and z on an ANCF cable (#2315, #2316)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)
         'linearSolverDropThresholdTest.py':0.8802969138878017, #new 2026-11-12: linearSolver.dropThreshold, the near-zero entries of the sparse Newton Jacobian left out (#3448)

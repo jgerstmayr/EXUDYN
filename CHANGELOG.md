@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 608 | 1.13.637 |
+| 1.13 | Newborn | 610 | 1.13.639 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.639** `EXTENSION` `MEDIUM EFF` `resolved by: Claude-JG` Add ObjectJointSliding (#2316)
+  - description: Add tests for SlidingJoint with thin ANCF cable
+  - **notes:** Test model slidingJointRotationTest.py: a rigid body sliding with locked rotations along a sagging ANCF cable, and the analytical Jacobian of the joint checked against central differences.
+  - date resolved: **2026-11-13 19:35**, date raised: 2026-03-02
+- **1.13.638** `EXTENSION` `HIGH EFF` `resolved by: Claude-JG` Add ObjectJointSliding (#2315)
+  - description: Extend SlidingJoint for rotation case
+  - **notes:** ObjectJointSliding: constrainRotations\[1\] and \[2\] lock the rotations of the sliding body about its local y- and z-axis on an ANCF cable, so that its local x-axis follows the slope of the cable; the rotation about x (torsion) cannot be locked on the cable.
+  - date resolved: **2026-11-13 19:35**, date raised: 2026-03-02
 - **1.13.637** `IMPROVEMENT` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The residual computes the product of mass matrix and accelerations per body instead of building the global mass matrix (#3500)
   - description: Found in revision2026c step RG5.14.1: the implicit residual needs only M q\_tt, but builds the triplets of the global mass matrix in every Newton iteration when the mass matrix is not constant (beam3D60: 76 of 204 ms on one thread). Each body gets a method that adds M\_local q\_tt\_local to its residual: simple bodies (mass point, rigid body, ...) compute it directly without forming the matrix, larger bodies (beams, superelements, FFRF) multiply their local mass matrix; it runs within ComputeSystemODE2RHS, so it is parallel with the objects. The global mass matrix is then built only for a Jacobian. Results agree within rounding.
   - **notes:** With a mass matrix that changes, the implicit solvers add the mass matrix times the accelerations per body, in parallel, instead of building the global mass matrix in every Newton iteration; ObjectMassPoint and ObjectRigidBody compute the product directly. Results differ in the last bits.

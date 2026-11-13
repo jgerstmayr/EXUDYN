@@ -252,6 +252,7 @@ sliderCrank3Dbenchmark
 sliderCrank3Dtest
 sliderCrankFloatingTest
 SlidingJoint2DTest
+slidingJointRotationTest
 solutionFileWithoutCoordinatesTest
 solverExplicitODE1ODE2test
 solverFailureMessageTest

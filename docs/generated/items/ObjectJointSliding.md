@@ -24,7 +24,7 @@ The parameters of the item; in a dictionary, its type is 'JointSliding':
 | **slidingMarkerNumbers** | ArrayMarkerIndex |  | [] | (symbol: $[m_{s0}, \ldots, m_{sn}]\tp$) these markers are used to update marker m1, if the sliding position exceeds the current cable's range; the markers must be sorted such that marker $m_{si}$ at x=cable(i).length is equal to marker(i+1) at x=0 of cable(i+1) |
 | **slidingMarkerOffsets** | Vector |  | [] | (symbol: $[d_{s0}, \ldots, d_{sn}]$) this list contains the offsets of every sliding object (given by slidingMarkerNumbers) w.r.t. to the initial position (0): marker m0: offset=0, marker m1: offset=Length(cable0), marker m2: offset=Length(cable0)+Length(cable1), ... |
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_{GD}$) node number of a NodeGenericData for 1 dataCoordinate showing the according marker number which is currently active and the start-of-step (global) sliding position |
-| **constrainRotations** | ArrayIndex | 3 | [1,1,1] | flags for constrained rotation about x, y and z-axis: if flag=1, add constraint on rotation of marker m0 relative to respective axis; flag=0: sliding body can rotate freely about this axis; for ANCFCable, rotation about x-axis cannot be constrained |
+| **constrainRotations** | ArrayIndex | 3 | [1,1,1] | flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) cannot be locked on the ANCF cable (#2315) |
 | **constrainTranslations** | ArrayIndex | 3 | [1,1,1] | flags for constrained translation in x, y and z-direction: if flag=1, add constraint on translation of marker m0 relative to respective axis; flag=0: sliding body can translate freely about this axis; along x-axis this should be usually 0, except for driven motion |
 | **axialForce** | Real |  | 0 | (symbol: $f_\mathrm{ax}$) ONLY APPLIES if useClassicalFormulation==True; axialForce represents an additional sliding force acting between beam and marker m0 body in axial (beam) direction; this force can be used to drive a body on a beam, but can only be changed with user functions. |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
@@ -134,30 +134,35 @@ s &= 0
 \end{aligned}
 $$
 
-In case that `constrainRotations=[0,0,0]`, the Lagrange multipliers for rotations are set
-
-$$
-\left[\lambda_3,\lambda_4,\lambda_5\right] = \Null
-$$
-
-In case that any flag in `constrainRotations` is equal to 1, the constraints read
-for `constrainRotations[0] = 1`:
-
-$$
-\LURU{0}{\rv}{ANCF,y}{\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0
-$$
-
+In case that `constrainRotations=[0,0,0]`, the joint has 4 algebraic equations and no Lagrange multipliers for
+rotations. If any flag is 1, it has 7, and the multiplier of each rotation that is not locked is set to zero,
+$\lambda_{3+k} = 0$. The rotations about the local $y$- and $z$-axis of marker $m0$ are locked by keeping the slope
+of the beam perpendicular to the other two axes of marker $m0$, so that its local $x$-axis follows the beam,
 for `constrainRotations[1] = 1`:
 
 $$
 \LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0
 $$
 
-for `constrainRotations[2] = 0`:
+for `constrainRotations[2] = 1`:
 
 $$
 \LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{1}{0} = 0
 $$
+
+The equation of the sliding coordinate is the derivative of the constraints, weighted with their multipliers, by
+the sliding coordinate, so it contains the locked rotations as well:
+
+$$
+\vr{\lambda_0}{\lambda_1}{\lambda_2} \cdot \LURU{0}{\rv}{ANCF}{\prime}
++ \lambda_4 \, \LURU{0}{\rv}{ANCF}{\prime\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1}
++ \lambda_5 \, \LURU{0}{\rv}{ANCF}{\prime\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{1}{0}
+- |\LURU{0}{\rv}{ANCF}{\prime}| \cdot f_\mathrm{ax} = 0,
+$$
+
+with the terms of $\lambda_4$ and $\lambda_5$ only for locked rotations. Marker $m0$ must then be a rigid body
+marker. The rotation about the local $x$-axis (`constrainRotations[0]`) needs a beam with torsion; the ANCF cable has
+none, so it must be 0 (#2315).
 
 ### Post Newton Step
 
@@ -210,4 +215,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Position
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)

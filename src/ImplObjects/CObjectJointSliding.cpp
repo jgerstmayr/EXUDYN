@@ -35,6 +35,14 @@ Real CObjectJointSliding::ComputeLocalSlidingCoordinate() const
 	return slidingPos;
 }
 
+//! the axis of marker m0 that the slope of the beam must stay perpendicular to, for the locked rotation about local
+//! axis k: k=1 (y): the z-axis, k=2 (z): the y-axis (#2315)
+static Vector3D SlidingJointLockAxis(const Matrix3D& A0, Index k)
+{
+	Index column = (k == 1) ? 2 : 1;
+	return Vector3D({ A0(0, column), A0(1, column), A0(2, column) });
+}
+
 //! Computational function: compute algebraic equations and write residual into "algebraicEquations"
 void CObjectJointSliding::ComputeAlgebraicEquations(Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel) const
 {
@@ -97,37 +105,27 @@ void CObjectJointSliding::ComputeAlgebraicEquations(Vector& algebraicEquations, 
 		//{
 		//	//check SlidingJoint2D
 		//}
-		CHECKandTHROW(!HasRotationConstraints(), "CObjectJointSliding::ComputeAlgebraicEquations: constrainRotations must be all zero for now!", ExudynNotImplementedError);
 		if (HasRotationConstraints())
 		{
+			//the slope r' stays perpendicular to the z-axis (locked about y) and to the y-axis (locked about z) of marker
+			//m0; the sliding equation, the derivative of lambda . g by the sliding coordinate, then also contains
+			//lambda_k r'' . n_k of the locked rotations (#2315)
 			CHECKandTHROW(beamHasTorsion || !parameters.constrainRotations[0], "CObjectJointSliding::ComputeAlgebraicEquations: for torsion-free beam elements, constrainRotations[0] must be zero!", ExudynModelError);
+			const Matrix3D& A0 = markerData.GetMarkerData(0).orientation;
 
 			algebraicEquations[torquesStartIndex + 0] = GetCurrentAEcoordinate(torquesStartIndex);
-			if (parameters.constrainRotations[1]) //rotation around y-axis
+			for (Index k = 1; k < EXUstd::dim3D; k++)
 			{
-				Vector3D nZ({
-				markerData.GetMarkerData(0).orientation(0,2),
-				markerData.GetMarkerData(0).orientation(1,2),
-				markerData.GetMarkerData(0).orientation(2,2),
-					});
-				algebraicEquations[torquesStartIndex + 1] = slopeVector * nZ;
-			}
-			else
-			{
-				algebraicEquations[torquesStartIndex + 1] = GetCurrentAEcoordinate(torquesStartIndex + 1);
-			}
-			if (parameters.constrainRotations[2]) //rotation around z-axis
-			{
-				Vector3D nY({
-					markerData.GetMarkerData(0).orientation(0,1),
-					markerData.GetMarkerData(0).orientation(1,1),
-					markerData.GetMarkerData(0).orientation(2,1),
-					});
-				algebraicEquations[torquesStartIndex + 2] = slopeVector * nY;
-			}
-			else
-			{
-				algebraicEquations[torquesStartIndex + 2] = GetCurrentAEcoordinate(torquesStartIndex+2);
+				if (parameters.constrainRotations[k])
+				{
+					Vector3D n = SlidingJointLockAxis(A0, k);
+					algebraicEquations[torquesStartIndex + k] = slopeVector * n;
+					algebraicEquations[slidingCoordinateIndex] += GetCurrentAEcoordinate(torquesStartIndex + k) * (slopeVector_x * n);
+				}
+				else
+				{
+					algebraicEquations[torquesStartIndex + k] = GetCurrentAEcoordinate(torquesStartIndex + k);
+				}
 			}
 		}
 
@@ -190,28 +188,42 @@ void CObjectJointSliding::ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, Resi
 
 		if (HasRotationConstraints())
 		{
-			CHECKandTHROWstring("CObjectJointSliding::ComputeJacobianAE: case with constrainRotations[i]!=0 not implemented!", ExudynNotImplementedError);
-			//const ResizableMatrix& rotJac0 = markerData.GetMarkerData(0).rotationJacobian;
-			//Matrix3D A0 = markerData.GetMarkerData(0).orientation;
+			//rows of the locked rotations g_k = r'(s) . n_k and the terms lambda_k r''(s) . n_k of the sliding equation;
+			//d n_k/dq = omega_q x n_k with the global rotation Jacobian of marker m0 (#2315)
+			const Matrix3D& A0 = markerData.GetMarkerData(0).orientation;
+			const ResizableMatrix& rotJac0 = markerData.GetMarkerData(0).rotationJacobian;
+			CHECKandTHROW(rotJac0.NumberOfColumns() == columnsOffset, "CObjectJointSliding: constrainRotations needs a rigid body marker m0", ExudynModelError);
+			const Index nnc = CObjectANCFCable::nNodalCoordinates;
+			LinkedDataVector qNode0(markerData.GetMarkerData(1).vectorValue, 0, nnc);
+			LinkedDataVector qNode1(markerData.GetMarkerData(1).vectorValue, nnc, nnc);
+			Vector4D SV_xxx = CObjectANCFCable::ComputeShapeFunctions_xxx(slidingCoordinate, lBeam);
+			Vector3D slopeVector_xx = CObjectANCFCable::MapCoordinates(SV_xxx, qNode0, qNode1);
 
-			//Vector3D n0({ markerData.GetMarkerData(0).orientation(0,1), markerData.GetMarkerData(0).orientation(1,1), 0 }); //equivalent to A0*[0,1,0], but much faster
-			//Vector3D ln0({ 0., 1., 0. }); //local normal vector
-			////algebraicEquations[3] = slopeVector * (A0*ln0);
-
-			//for (Index i = 0; i < columnsOffset; i++)
-			//{
-			//	Vector3D vRotJac0({ rotJac0(0,i), rotJac0(1,i), rotJac0(2,i) }); //temporary vector
-			//	Vector3D n0_q = A0*ln0.CrossProduct(vRotJac0); // d/dq(A*v) = -A tilde(v) G 
-			//	jacobian_ODE2(3, i) = -(slopeVector[0] * n0_q[0] + slopeVector[1] * n0_q[1]);// d/dtq(A*v) = -A tilde(v) G ==> negative sign
-			//}
-			//for (Index i = 0; i < ns; i++)
-			//{
-			//	jacobian_ODE2(3, 2 * i + columnsOffset) = SV_x[i] * n0[0];
-			//	jacobian_ODE2(3, 2 * i + 1 + columnsOffset) = SV_x[i] * n0[1];
-			//}
-
+			for (Index k = 1; k < EXUstd::dim3D; k++)
+			{
+				if (!parameters.constrainRotations[k]) { continue; }
+				Index row = torquesStartIndex + k;
+				Real lambda = GetCurrentAEcoordinate(row);
+				Vector3D n = SlidingJointLockAxis(A0, k);
+				for (Index i = 0; i < columnsOffset; i++)
+				{
+					Vector3D n_q = rotJac0.GetColumnVector<3>(i).CrossProduct(n);
+					jacobian_ODE2(row, i) = slopeVector * n_q;
+					jacobian_ODE2(slidingCoordinateIndex, i) += lambda * (slopeVector_x * n_q);
+				}
+				for (Index i = 0; i < ns; i++)
+				{
+					for (Index j = 0; j < EXUstd::dim3D; j++)
+					{
+						jacobian_ODE2(row, EXUstd::dim3D * i + j + columnsOffset) = SV_x[i] * n[j];
+						jacobian_ODE2(slidingCoordinateIndex, EXUstd::dim3D * i + j + columnsOffset) += lambda * SV_xx[i] * n[j];
+					}
+				}
+				jacobian_AE(row, slidingCoordinateIndex) = slopeVector_x * n;
+				jacobian_AE(slidingCoordinateIndex, row) = slopeVector_x * n;
+				jacobian_AE(slidingCoordinateIndex, slidingCoordinateIndex) += lambda * (slopeVector_xx * n);
+			}
 		}
-
 
 		if (true) //(parameters.useClassicalFormulation)
 		{
@@ -238,7 +250,7 @@ void CObjectJointSliding::ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, Resi
 				jacobian_AE(forcesStartIndex+i, slidingCoordinateIndex) = slopeVector[i];
 			}
 
-			jacobian_AE(slidingCoordinateIndex, slidingCoordinateIndex) = slopeVector_x * force;
+			jacobian_AE(slidingCoordinateIndex, slidingCoordinateIndex) += slopeVector_x * force;
 
 			//jacobian for marker0 (sliding body):
 			for (Index i = 0; i < columnsOffset; i++)
@@ -260,7 +272,7 @@ void CObjectJointSliding::ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, Resi
 					if (parameters.constrainTranslations[j])
 					{
 						jacobian_ODE2(forcesStartIndex + j, EXUstd::dim3D * i + j + columnsOffset) = SV[i];
-						jacobian_ODE2(slidingCoordinateIndex, EXUstd::dim3D * i + j + columnsOffset) = SV_x[i] * force[j];
+						jacobian_ODE2(slidingCoordinateIndex, EXUstd::dim3D * i + j + columnsOffset) += SV_x[i] * force[j];
 					}
 				}
 			}

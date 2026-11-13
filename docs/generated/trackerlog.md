@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.637.dev1
+- Exudyn version = 1.13.639.dev1
 - last change = 2026-11-13
 - Number of issues = 3502
-- Number of resolved issues = 3414 (637 in current version)
+- Number of resolved issues = 3416 (639 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9116,14 +9116,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-09-18
 - `EXTENSION` `HIGH EFF` Add ObjectJointSliding (#2317)
   - description: Add implementation and tests for SlidingJoint with thick ANCF beam
-  - **remarks:** planned as revision2026b step RG4.22 (triage 2026-10-07)
-  - date raised: 2026-03-02
-- `EXTENSION` `MEDIUM EFF` Add ObjectJointSliding (#2316)
-  - description: Add tests for SlidingJoint with thin ANCF cable
-  - **remarks:** planned as revision2026b step RG4.22 (triage 2026-10-07)
-  - date raised: 2026-03-02
-- `EXTENSION` `HIGH EFF` Add ObjectJointSliding (#2315)
-  - description: Extend SlidingJoint for rotation case
   - **remarks:** planned as revision2026b step RG4.22 (triage 2026-10-07)
   - date raised: 2026-03-02
 - `EXTENSION` `MEDIUM EFF` explicit solver (#2238)

@@ -1,0 +1,15 @@
+{
+  "number": 2316,
+  "title": "Add ObjectJointSliding",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Add tests for SlidingJoint with thin ANCF cable",
+  "dateRaised": "2026-03-02",
+  "deadline": "2026-08-29",
+  "dateResolved": "2026-11-13 19:35",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Test model slidingJointRotationTest.py: a rigid body sliding with locked rotations along a sagging ANCF cable, and the analytical Jacobian of the joint checked against central differences.",
+  "resolvedInVersion": "1.13.639"
+}

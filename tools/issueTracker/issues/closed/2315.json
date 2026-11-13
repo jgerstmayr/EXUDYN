@@ -1,0 +1,15 @@
+{
+  "number": 2315,
+  "title": "Add ObjectJointSliding",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "Extend SlidingJoint for rotation case",
+  "dateRaised": "2026-03-02",
+  "deadline": "2026-08-29",
+  "dateResolved": "2026-11-13 19:35",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectJointSliding: constrainRotations[1] and [2] lock the rotations of the sliding body about its local y- and z-axis on an ANCF cable, so that its local x-axis follows the slope of the cable; the rotation about x (torsion) cannot be locked on the cable.",
+  "resolvedInVersion": "1.13.638"
+}

@@ -18277,21 +18277,10 @@ definitions.append(ItemDefinition(
     for (useClassicalFormulation=False), see 2D case!
     +++++++++++++++++++++++++++++++++++++++++++++
     -->
-    In case that `constrainRotations=[0,0,0]`, the Lagrange multipliers for rotations are set
-
-
-    $$
-                        \left[\lambda_3,\lambda_4,\lambda_5\right] = \Null
-                        $$
-
-    In case that any flag in `constrainRotations` is equal to 1, the constraints read 
-    for `constrainRotations[0] = 1`:
-
-
-    $$
-                        \LURU{0}{\rv}{ANCF,y}{\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0
-                        $$
-
+    In case that `constrainRotations=[0,0,0]`, the joint has 4 algebraic equations and no Lagrange multipliers for
+    rotations. If any flag is 1, it has 7, and the multiplier of each rotation that is not locked is set to zero,
+    $\lambda_{3+k} = 0$. The rotations about the local $y$- and $z$-axis of marker $m0$ are locked by keeping the slope
+    of the beam perpendicular to the other two axes of marker $m0$, so that its local $x$-axis follows the beam,
     for `constrainRotations[1] = 1`:
 
 
@@ -18299,23 +18288,27 @@ definitions.append(ItemDefinition(
                         \LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0
                         $$
 
-    for `constrainRotations[2] = 0`:
+    for `constrainRotations[2] = 1`:
 
 
     $$
                         \LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{1}{0} = 0
                         $$
 
+    The equation of the sliding coordinate is the derivative of the constraints, weighted with their multipliers, by
+    the sliding coordinate, so it contains the locked rotations as well:
 
-    <!--
-     The index 2 case follows straightforward to
-    \be
-      \LURU{0}{\dot \rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vp{0}{1}  +
-      \LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \LU{0}{\tilde \tomega}_{m0} \vp{0}{1} = 0
-    \ee
-    again assuming, that $\LU{0}{\tilde \tomega}_{m0}$ is only a $2 \times 2$ matrix.
-    +++++++++++++++++++++++++++++++++++++++++++++
-    -->
+
+    $$
+                        \vr{\lambda_0}{\lambda_1}{\lambda_2} \cdot \LURU{0}{\rv}{ANCF}{\prime}
+                        + \lambda_4 \, \LURU{0}{\rv}{ANCF}{\prime\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1}
+                        + \lambda_5 \, \LURU{0}{\rv}{ANCF}{\prime\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{1}{0}
+                        - |\LURU{0}{\rv}{ANCF}{\prime}| \cdot f_\mathrm{ax} = 0,
+                        $$
+
+    with the terms of $\lambda_4$ and $\lambda_5$ only for locked rotations. Marker $m0$ must then be a rigid body
+    marker. The rotation about the local $x$-axis (`constrainRotations[0]`) needs a beam with torsion; the ANCF cable has
+    none, so it must be 0 (#2315).
 
     #### Post Newton Step
 
@@ -18376,7 +18369,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(size=3), destination=DestComp+DestParam,
             pythonName='constrainRotations',
             defaultValue='ArrayIndex({1,1,1})',
-            description=r'flags for constrained rotation about x, y and z-axis: if flag=1, add constraint on rotation of marker m0 relative to respective axis; flag=0: sliding body can rotate freely about this axis; for ANCFCable, rotation about x-axis cannot be constrained'),
+            description=r'flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) cannot be locked on the ANCF cable (#2315)'),
         ItemParameter(type=TArrayIndex(size=3), destination=DestComp+DestParam,
             pythonName='constrainTranslations',
             defaultValue='ArrayIndex({1,1,1})',
