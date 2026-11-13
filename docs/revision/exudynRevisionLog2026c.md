@@ -6520,6 +6520,27 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg19-14-4-trials"></a>
+### RG19.14.4, trials — three short training runs of spotReinforcementLearning.py (2026-11-13, #3388)
+
+*(Maintainer 2026-11-13: first trials of at most 2 hours together, to see whether the reward is fine; check and adjust
+the model so that it is a good demo and trains faster; the 5-hour run on his signal.)*
+
+- Current Exudyn installed into venvP313 (torch 2.11 CPU, stable-baselines3 2.7.1, gym 0.26.2); a scratch driver
+  imports SpotEnv from the example, trains with SubprocVecEnv (20 environments, one thread each), prints the episodes
+  every 2 minutes and evaluates 3 deterministic episodes every 10 minutes, without any window.
+- Example: `timeoutTime`, `timeoutVelocity` (the rule that ends an episode after 1.5 s without 0.75 m of progress)
+  and `aliveReward` are attributes of SpotEnv, so that a run can change them.
+- Trial 1, the example as it was (SAC, gradient_steps 1): rewards around 0 for 16 minutes, every episode ended by the
+  timeout at 76 steps; then it learned: mean episode reward 58 at 22 min, 76 at 40 min (4.8 million steps, 2000/s);
+  final evaluations 1.0-5.3 m towards the target, one of five over the full 300 steps.
+- Trial 2, aliveReward=0.05: learning from about 20 min as well; mean 90 at 40 min (episodes 243 steps), final
+  evaluations three of five over the full 300 steps, 5.3-6.1 m.
+- Trial 3, aliveReward=0.05 and gradient_steps=4: mean 75 at 20 min (trial 2: 16) and 90 at 40 min with 1.7 million
+  steps (724/s; builds and test suites ran alongside); final evaluations 1.0-5.7 m, four of five beyond 3 m.
+- The example uses both now (SpotEnv.aliveReward = 0.05, SAC gradient_steps=4). Remaining failures are falls and
+  tilts beyond 30 degrees; the 5-hour run with this setup on an idle machine is next.
+
 <a id="rg5-14-8"></a>
 ### RG5.14.8 — the trace of the parallel regions behind a compile switch (2026-11-13, #3501)
 

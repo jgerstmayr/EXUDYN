@@ -253,6 +253,9 @@ class SpotEnv(OpenAIGymInterfaceEnv):
         #self.stepUpdateTime = 1 #sek step size for RL-method TOO LARGE!
         self.stepUpdateTime = 0.02 #0.02 works; sek step size for RL-method
         self.episodeMaxLen = 300   #250 works; max number of steps before time (e.g. timeout or avoid long episodes where nothing happens)
+        self.timeoutTime = 1.5     #after this time [s], an episode ends if the robot has not come closer to the target ...
+        self.timeoutVelocity = 0.5 #... by timeoutVelocity*time [m]
+        self.aliveReward = 0.05   #reward per step for not having fallen; 0.05 gave more episodes without a fall (#3388)
         
         #to track mean reward:
         self.rewardCnt = 0
@@ -379,8 +382,7 @@ class SpotEnv(OpenAIGymInterfaceEnv):
 
         #timeout if it does not walk
         distance_to_target = np.linalg.norm(np.array(self.state[:2]) - np.array(self.target_position[:2]))  # Zielzustand
-        if ((time > 1.5 and self.maxDistTarget-distance_to_target < 0.5*time)
-            ):
+        if time > self.timeoutTime and self.maxDistTarget-distance_to_target < self.timeoutVelocity*time:
             done = True
             # print('timeout, dist=',round(self.maxDistTarget-distance_to_target,2),
             #       ', rew=',round(self.getReward(),2), ', t=',round(time,1))
@@ -485,7 +487,7 @@ class SpotEnv(OpenAIGymInterfaceEnv):
 
     def getReward(self):
         # Berechne eine Belohnung basierend auf dem Zustand und der Aktion
-        reward = 0
+        reward = self.aliveReward
         pos = self.state[:2]
         vel = self.state[self.nTotalLinks:self.nTotalLinks+2]
         vecTarget = np.array(self.target_position[:2]) - np.array(pos)
@@ -590,6 +592,7 @@ if __name__ == '__main__': #this is only executed when file is direct called in 
                   batch_size=128, #default:256
                   #target_entropy=0.1,  #default: 'auto'
                   ent_coef = 'auto_500.',     #default: 'auto'
+                  gradient_steps=4, #4 updates per step of the 20 environments: the same reward with a third of the samples (#3388)
                   tensorboard_log=tensorboard_log,
                   verbose=verbose)
         elif modelType == 'PPO':

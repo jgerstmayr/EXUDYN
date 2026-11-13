@@ -4421,6 +4421,8 @@ Maintainer 2026-11-08: design section 3.3, decision 14. Maintainer 2026-11-09: l
 
 2026-11-13: current Exudyn installed into venvP313; a quick try with SAC, 8 environments, 4000 steps: 841 steps/s, model saved and evaluated without renderer (scratch driver, no windows). Maintainer: the real run gets 5 hours this evening, started on his signal.
 
+2026-11-13, three trials of 40 minutes (SAC, 20 environments, scratch driver without windows; the environment's timeout and a reward for staying upright made attributes of SpotEnv): (1) the example as it was: learns after about 20 min, mean episode reward 76 at 40 min, 1 of 5 final evaluations walks the 300 steps; (2) aliveReward=0.05: mean 90, 3 of 5 walk the 300 steps (5.3-6.1 m towards the target); (3) also gradient_steps=4: mean 90 with 1.7 instead of 4.6 million samples, 4 of 5 walk 3-5.7 m (slowed by builds running alongside). The example now uses aliveReward=0.05 and gradient_steps=4. For the 5-hour run: this setup, the machine otherwise idle. [log](exudynRevisionLog2026c.md#rg19-14-4-trials)
+
 #### **CLOSED_RG19.14.5** quadrupedsFloatingBase.py: all links and the body of ANYmal drawn
 
 CLOSED 2026-11-09 (#3392): the default graphics of a link ends at the joint of its child, so the shanks were missing, and the base had no graphics. [log](exudynRevisionLog2026c.md#rg21-6-1)
