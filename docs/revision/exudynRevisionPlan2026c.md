@@ -52,9 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The product M q_tt per body** (RG5.14.7), then **the serial threshold measured again** (RG5.14.5): the mass
-   matrix is the last part of a residual with a region of its own, and the small models still pay the start of the
-   workers per solve.
+2. **The 3D sliding joint with switchable locked rotations** (RG4.22): the flags exist in ObjectJointSliding, the
+   equations and Jacobians do not; the equation of the sliding coordinate must take the torque multipliers.
 3. **A real training run of spotReinforcementLearning.py** (RG19.14.4): 5 hours in the evening, on the maintainer's
    signal; the quick try works.
 4. **Add the 3D sliding joint with rotation** (RG4.22): the locked rotations are decided - switchable, axial and the
@@ -71,7 +70,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-  - RG5.14 Run the main tasks of a residual and of an explicit stage in fewer parallel regions (3 open sub-steps)
+  - RG5.14 Run the main tasks of a residual and of an explicit stage in fewer parallel regions (1 open sub-step)
 - **RG7** Python user items
   - RG7.18 Add MarkerNodeUser, a marker on the coordinates of nodes by Python user functions, for the coordinate constraint as user item
 - **RG8** Compiled C++ user items
@@ -114,7 +113,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 4 | Implementation problems and bugs |
-| RG5 | OPEN | 6 | Performance |
+| RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | OPEN | 1 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -1029,9 +1028,11 @@ CLOSED 2026-11-13 (#3494): CSystem::ComputeResidualPartsParallel - the ODE2 obje
 
 CLOSED 2026-11-13 (#3494): the explicit stage calls ComputeResidualPartsParallel for the objects and loads (contactSpheres RK44 on 4/8 threads 100/80 -> 94/72-75 ms); its mass matrix goes with RG5.14.7, its update loops stay (serial below 100 nodes, dependent on the stage). [log](exudynRevisionLog2026c.md#rg5-14-3)
 
-#### **OPEN_RG5.14.5** The threshold below which a solver runs serially, measured again
+#### **CLOSED_RG5.14.5** The threshold below which a solver runs serially, measured again
 
 #3494. With fewer regions the system size from which threads pay drops; the cost threshold of ParallelFor (costs < 1000) and the advice for numberOfThreads measured and adjusted.
+
+CLOSED 2026-11-13 (#3494): CSystem::HasParallelWork - no workers for a model in which no parallel loop would run (massOscillator on 4 threads 0.52 -> 0.37 ms, as on one); threads pay from 10 objects with work (5 rigid bodies, 5 connectors: 0.75 on 4 threads), parallel.multithreadedLowerLimitResiduals 20 -> 10; performanceErrors.md: the advice for numberOfThreads; performance tests 46.4 -> 38.2 s regular, in the manual as 1.14*. [log](exudynRevisionLog2026c.md#rg5-14-7)
 
 #### **CLOSED_RG5.14.6** Keep the waiting workers from slowing the main thread
 
@@ -1039,9 +1040,11 @@ CLOSED 2026-11-13 (#3494): the explicit stage calls ComputeResidualPartsParallel
 
 CLOSED 2026-11-13 (#3494): exu.special.solver.pinThreadsToCores (default True: the main thread and the workers each on a physical core, those sharing the main thread's L3 cache first; Windows group 0 and Linux; the main thread's affinity restored after the computation) and exu.special.solver.workersIdleSpinTime (default 1 ms, then the worker sleeps until the next task); a pause instruction in the spin did not help; rigidBodyJoints50 on 4/8 threads 89/76-85 -> 66/58 ms, beam3D60 110/76-81 -> 78/56 ms, contactSpheres on 8 threads 93-136 -> 80 ms, all lower limits at 1e9 now as fast as one thread; threadPlacementTest.py; parallelRegions.md section 7; performanceErrors.md. [log](exudynRevisionLog2026c.md#rg5-14-6)
 
-#### **OPEN_RG5.14.7** The product of mass matrix and accelerations per body, without the global mass matrix in the residual
+#### **CLOSED_RG5.14.7** The product of mass matrix and accelerations per body, without the global mass matrix in the residual
 
 #3500. Option C of parallelRegions.md: a method of the bodies adds M q_tt to the residual within ComputeSystemODE2RHS (parallel with the objects); the simple bodies compute it directly, the beams, superelements and FFRF bodies multiply their local mass matrix; the global mass matrix only for a Jacobian; within rounding.
+
+CLOSED 2026-11-13 (#3500): the implicit residual adds M q_tt per body in the object's task when the mass matrix is not constant (CSystem::massTimesAccelerationInLHS, AddMassTimesAcceleration), the Jacobian computes the mass matrix itself; CObjectBody::AddMassTimesAcceleration without forming M for ObjectMassPoint and ObjectRigidBody, the local mass matrix for the others; beam3D60 on 1/4/8/16 threads 214/76/54/57 -> 204/71/49/45 ms, rigidBodySpringDampers50 on 1 thread 68.6 -> 64.4 ms; about 30 references moved in the last bits (contacts more). [log](exudynRevisionLog2026c.md#rg5-14-7)
 
 #### **OPEN_RG5.14.8** Trace timers of the parallel regions behind a compile switch
 

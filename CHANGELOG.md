@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 606 | 1.13.635 |
+| 1.13 | Newborn | 608 | 1.13.637 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.637** `IMPROVEMENT` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The residual computes the product of mass matrix and accelerations per body instead of building the global mass matrix (#3500)
+  - description: Found in revision2026c step RG5.14.1: the implicit residual needs only M q\_tt, but builds the triplets of the global mass matrix in every Newton iteration when the mass matrix is not constant (beam3D60: 76 of 204 ms on one thread). Each body gets a method that adds M\_local q\_tt\_local to its residual: simple bodies (mass point, rigid body, ...) compute it directly without forming the matrix, larger bodies (beams, superelements, FFRF) multiply their local mass matrix; it runs within ComputeSystemODE2RHS, so it is parallel with the objects. The global mass matrix is then built only for a Jacobian. Results agree within rounding.
+  - **notes:** With a mass matrix that changes, the implicit solvers add the mass matrix times the accelerations per body, in parallel, instead of building the global mass matrix in every Newton iteration; ObjectMassPoint and ObjectRigidBody compute the product directly. Results differ in the last bits.
+  - date resolved: **2026-11-13 19:04**, date raised: 2026-11-13
+- **1.13.636** `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Fewer parallel regions per Newton iteration and per explicit stage (#3494)
+  - description: CSystem runs a separate ParallelFor for the mass matrix, the ODE2 right-hand side of the objects, the loads, the algebraic equations, ODE1 and the reaction forces, and the explicit solver three more per stage; each starts and joins the workers. For the small and medium systems that are used most, this overhead dominates: in the solver baseline (\#3002) 4 threads are slower than one for all models below about 300 coordinates (1.04-1.45 times). The main tasks of a residual (and of an explicit stage) shall run in one parallel region, or at least with more work per region; Jacobians and the rare ODE1 cases may stay as they are.
+  - **notes:** The parts of a residual (objects, loads, reaction forces, algebraic equations) and of an explicit stage run in one parallel region; the threads of a computation run each on a core of their own (exu.special.solver.pinThreadsToCores) and sleep when waiting (exu.special.solver.workersIdleSpinTime); a model with too few items runs serially whatever parallel.numberOfThreads is; parallel.multithreadedLowerLimitResiduals is 10 (was 20). Medium-sized models gain from threads: e.g. 50 rigid bodies on joints 1.6 times faster on 8 threads.
+  - date resolved: **2026-11-13 19:04**, date raised: 2026-11-13
 - **1.13.635** `FIX` `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The workers of the TaskManager read a job without acquire ordering, which crashes on ARM (#3499)
   - description: Found in the release rehearsal of 1.14 (\#3495): the tests of the Ubuntu aarch64 wheel for Python 3.13 ended with a segmentation fault (exit code 139) in persistentThreadsTest.py, while the same tests passed on aarch64 in the run before. The flags by which the main thread starts a job and by which a worker reports it finished are loaded with std::memory\_order\_relaxed (MEMORY\_ORDER\_SYNCLOAD). On x86 every load has acquire semantics, so this never showed; on ARM a worker may see the start flag before the new job pointer (TaskManager::func) and call the std::function of the previous job, which no longer exists, and the main thread may read the results of a worker before they are visible. The loads get std::memory\_order\_acquire, which costs nothing on x86.
   - **notes:** The worker threads load the start and end flags of a parallel job with acquire ordering instead of relaxed ordering; on ARM (Linux aarch64, macOS on Apple silicon) a worker could otherwise run the previous, already destroyed job and crash, or the main thread could read results not yet visible. No change on x86.

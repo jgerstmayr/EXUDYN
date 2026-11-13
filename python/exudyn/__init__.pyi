@@ -1641,7 +1641,7 @@ class Parallel:
     multithreadedLowerLimitMassMatrices: int
     """compute bodies mass matrices multi-threaded; this is the limit number of bodies from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...)."""
     multithreadedLowerLimitResiduals: int
-    """compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...)."""
+    """compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads (#3494); flag is copied into MainSystem internal flag at InitializeSolverData(...)."""
     numberOfThreads: int
     """number of threads used for parallel computation (1 == scalar processing); do not use more threads than available threads (in most cases it is good to restrict to the number of cores); currently, only one solver can be started with multithreading; if you use several mbs in parallel (co-simulation), you should use serial computing."""
     taskSplitMinItems: int

@@ -1657,7 +1657,7 @@ inline py::dict GetDictionaryWithTypeInfo(const Parallel& data) {
     d["value"] = data.multithreadedLowerLimitResiduals;
     d["type"] = "PInt";
     d["size"] = std::vector<int>{1};
-    d["description"] = "compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...)";
+    d["description"] = "compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads (#3494); flag is copied into MainSystem internal flag at InitializeSolverData(...)";
     structureDict["multithreadedLowerLimitResiduals"] = d;
 
     d = py::dict(); //reset local dict

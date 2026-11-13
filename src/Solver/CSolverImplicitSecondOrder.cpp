@@ -537,6 +537,7 @@ void CSolverImplicitSecondOrderTimeInt::PreInitializeSolverSpecific(CSystem& com
 	}
 
 	hasConstantMassMatrix = false;
+	massTimesAccelerationPerBody = false;
 
 	//do solver-specific tasks and initialization:
 	newmarkBeta = timeint.generalizedAlpha.newmarkBeta; //0.25 ... trapezoidal rule
@@ -591,6 +592,8 @@ void CSolverImplicitSecondOrderTimeInt::PostInitializeSolverSpecific(CSystem& co
 	}
 
 	if (!simulationSettings.timeIntegration.reuseConstantMassMatrix) { hasConstantMassMatrix = false; }
+	//a mass matrix that changes: the residual takes M q_tt from the bodies, in their parallel tasks (#3500)
+	massTimesAccelerationPerBody = !hasConstantMassMatrix && computationalSystem.MassTimesAccelerationPerBodyAvailable();
 
 	if (hasConstantMassMatrix)
 	{
@@ -692,7 +695,7 @@ Real CSolverImplicitSecondOrderTimeInt::ComputeNewtonResidual(CSystem& computati
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//ODE2:
 	//now compute the new residual with updated system vectors:
-	if (!hasConstantMassMatrix)
+	if (!hasConstantMassMatrix && !massTimesAccelerationPerBody)
 	{
 		STARTTIMER(timer.massMatrix);
 		data.systemMassMatrix->SetAllZero();
@@ -704,13 +707,20 @@ Real CSolverImplicitSecondOrderTimeInt::ComputeNewtonResidual(CSystem& computati
 	STARTTIMER(timer.ODE2RHS);
 	//the objects, loads, reaction forces and algebraic equations in one parallel region; the functions below merge them
 	//and add the items with user functions; the timer ODE2RHS includes that region (#3494)
+	computationalSystem.massTimesAccelerationInLHS = massTimesAccelerationPerBody;
 	computationalSystem.ComputeResidualPartsParallel(data.tempCompDataArray, &solutionAE, true, simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints);
 	computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, data.tempODE2); //tempODE2 contains ODE2 RHS (linear case: tempODE2 = F_applied - K*u - D*v)
+	computationalSystem.massTimesAccelerationInLHS = false;
 
-	//systemMassMatrix.FinalizeMatrix(); //MultMatrixVector is faster? if directly applied to triplets ...
-	data.systemMassMatrix->MultMatrixVector(solutionODE2_tt, ode2Residual);
-	//EXUmath::MultMatrixVector(systemMassMatrix, solutionODE2_tt, ode2Residual);
-	ode2Residual -= data.tempODE2; //systemResidual contains residual (linear: residual = M*a + K*u+D*v-F )
+	if (massTimesAccelerationPerBody) //tempODE2 = F_applied - K*u - D*v - M*a (#3500)
+	{
+		for (Index i = 0; i < data.nODE2; i++) { ode2Residual[i] = -data.tempODE2[i]; }
+	}
+	else
+	{
+		data.systemMassMatrix->MultMatrixVector(solutionODE2_tt, ode2Residual);
+		ode2Residual -= data.tempODE2; //systemResidual contains residual (linear: residual = M*a + K*u+D*v-F )
+	}
 	STOPTIMER(timer.ODE2RHS); //include also M*a computation, otherwise not counted!
 
 	//compute CqT*lambda:
@@ -1150,8 +1160,12 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 			data.systemJacobian->MultiplyWithFactor(1. / (betaPrime * scalODE2)); //NOT NICE; HACK!!!
 		}
 		STARTTIMER(timer.massMatrix);
+		if (massTimesAccelerationPerBody) //the residual computes no mass matrix (#3500)
+		{
+			data.systemMassMatrix->SetAllZero();
+			computationalSystem.ComputeMassMatrix(data.tempCompDataArray, *(data.systemMassMatrix));
+		}
 		//M*betaPrime:
-		//mass matrix is not updated for jacobian ...! //add a flag?
 		data.systemJacobian->AddSubmatrix(*(data.systemMassMatrix)); //systemMassMatrix used from initial step or from previous step; 
 		data.systemJacobian->MultiplyWithFactor(betaPrime * scalODE2);
 		STOPTIMER(timer.massMatrix);
@@ -1160,8 +1174,12 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 	else
 	{
 		STARTTIMER(timer.massMatrix);
+		if (massTimesAccelerationPerBody) //the residual computes no mass matrix (#3500)
+		{
+			data.systemMassMatrix->SetAllZero();
+			computationalSystem.ComputeMassMatrix(data.tempCompDataArray, *(data.systemMassMatrix));
+		}
 		//M*betaPrime:
-		//mass matrix is not updated for jacobian ...! //add a flag?
 		data.systemJacobian->AddSubmatrix(*(data.systemMassMatrix)); //systemMassMatrix used from initial step or from previous step; 
 		data.systemJacobian->MultiplyWithFactor(betaPrime * scalODE2);
 		STOPTIMER(timer.massMatrix);

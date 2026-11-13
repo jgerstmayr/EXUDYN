@@ -306,6 +306,12 @@ objectFunctions = [
         args='EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse=false',
         description='Computational function: compute mass matrix'),
 
+    ItemFunctionLib(classType='Object', pythonName='AddMassTimesAcceleration',
+        type=Tbool, destination=DestComp,
+        cFlags=CFConst,
+        args='const Vector& systemAccelerations, const ArrayIndex& ltg, Vector& localODE2Lhs',
+        description='add the mass matrix times the accelerations of the body, taken from systemAccelerations by ltg, to localODE2Lhs, without forming the mass matrix; false: not available, the caller multiplies the mass matrix (#3500)'),
+
     ItemFunctionLib(classType='Object', pythonName='ComputeRigidBodyMarkerData',
         type=Tvoid, destination=DestComp,
         cFlags=CFConst,

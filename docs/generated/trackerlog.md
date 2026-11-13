@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.635.dev1
+- Exudyn version = 1.13.637.dev1
 - last change = 2026-11-13
 - Number of issues = 3502
-- Number of resolved issues = 3412 (635 in current version)
+- Number of resolved issues = 3414 (637 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9042,14 +9042,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Low-level trace timers of the parallel regions behind a compile switch (#3501)
   - description: Found in revision2026c step RG5.14.1: measuring the parallel regions needed a temporary instrumentation of TaskManager::CreateJob (count and time per call site). A documented trace facility behind a compile switch, off in the released modules: per call site the count and time of the regions, optionally a per-thread trace of the start and end of each task (Paje-like) written to a file, to see the low-level effects of the threading. The solver timers stay as they are; in parallel mode they show the main parts (residual, mass matrix, Jacobian, factorization), not every part of a merged region.
   - date raised: 2026-11-13
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The residual computes the product of mass matrix and accelerations per body instead of building the global mass matrix (#3500)
-  - description: Found in revision2026c step RG5.14.1: the implicit residual needs only M q\_tt, but builds the triplets of the global mass matrix in every Newton iteration when the mass matrix is not constant (beam3D60: 76 of 204 ms on one thread). Each body gets a method that adds M\_local q\_tt\_local to its residual: simple bodies (mass point, rigid body, ...) compute it directly without forming the matrix, larger bodies (beams, superelements, FFRF) multiply their local mass matrix; it runs within ComputeSystemODE2RHS, so it is parallel with the objects. The global mass matrix is then built only for a Jacobian. Results agree within rounding.
-  - date raised: 2026-11-13
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
   - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
-  - date raised: 2026-11-13
-- `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` Fewer parallel regions per Newton iteration and per explicit stage (#3494)
-  - description: CSystem runs a separate ParallelFor for the mass matrix, the ODE2 right-hand side of the objects, the loads, the algebraic equations, ODE1 and the reaction forces, and the explicit solver three more per stage; each starts and joins the workers. For the small and medium systems that are used most, this overhead dominates: in the solver baseline (\#3002) 4 threads are slower than one for all models below about 300 coordinates (1.04-1.45 times). The main tasks of a residual (and of an explicit stage) shall run in one parallel region, or at least with more work per region; Jacobians and the rare ODE1 cases may stay as they are.
   - date raised: 2026-11-13
 - `IDEA` `MEDIUM EFF` `raised by: Claude-JG` Expression templates for the small linear algebra: which to enable (#3461)
   - description: Evaluated in docs/dev/design/expressionTemplates.md: full expression templates are not recommended (debugging in VS2022, dangling auto, small measured gain); recommended are a transposed view Transposed(A) \* x without a copy, SlimVectorBase::MultAdd, and fused elementwise expressions on SlimVector only if the measurements M1 show a gain; all keep the order of the sums.

@@ -442,9 +442,9 @@
    "fingerprint": "ddf0569c1bfb"
   },
   "ObjectMassPoint": {
-   "checked": "2026-11-02",
+   "checked": "2026-11-13",
    "by": "Claude-JG",
-   "fingerprint": "e5c27fca945e"
+   "fingerprint": "57b965611005"
   },
   "ObjectMassPoint2D": {
    "checked": "2026-11-02",
@@ -454,7 +454,7 @@
   "ObjectRigidBody": {
    "checked": "2026-11-13",
    "by": "Claude-JG",
-   "fingerprint": "236cda188a17"
+   "fingerprint": "34795d42c153"
   },
   "ObjectRigidBody2D": {
    "checked": "2026-11-13",

@@ -6520,6 +6520,44 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg5-14-7"></a>
+### RG5.14.7, RG5.14.5 — M q_tt per body, the serial threshold, the performance tests (2026-11-13, #3500, #3494)
+
+*(Maintainer 2026-11-13: do RG5.14.7; M q_tt directly for the simple objects as their own methods, by the local mass
+matrix for beams and superelements; RG5.14.5 with the performance tests; the release table in the manual with seconds,
+"lower is better", a clear sum and the current values as 1.14* - committed before as a follow-up of RG5.13.)*
+
+- RG5.14.7: `CSystem::AddMassTimesAcceleration` adds M q_tt of a body to its ODE2 left-hand side in the three loops of
+  `ComputeSystemODE2RHS` (the object task, the serial loop, the items with user functions) when
+  `massTimesAccelerationInLHS`; `CSolverImplicitSecondOrder` sets it around its residual if the mass matrix is not
+  constant and every body has its ODE2 left-hand side computed (`MassTimesAccelerationPerBodyAvailable`), the residual
+  is then -tempODE2, and the two Jacobian branches compute the mass matrix (they used the one of the last residual).
+  `CObjectBody::AddMassTimesAcceleration` (new body function, itemFunctions.py, ItemFunctionDef in ObjectMassPoint and
+  ObjectRigidBody): without forming M; otherwise the local mass matrix of `ComputeMassMatrix` (`massMatrixLocal`,
+  dense, or triplets mapped to local rows by `globalToLocalODE2`, new in TemporaryComputationData).
+- Found on the way: the flag was first set after `ComputeResidualPartsParallel`, so the merged region computed the
+  objects without M q_tt and Newton failed in parallelResidualTest and kinematicTreeMarkerCacheTest (4 threads); the
+  flag is set before the merged region.
+- The generic path cost rigidBodySpringDampers50 on 1 thread 3 ms (68.6 -> 71.6 ms, 95 000 mass matrices formed); the
+  direct product of the rigid body: 64.4 ms; rigidBodyJoints50 81.8 -> 77.9 ms.
+- References: two rounds of both suites (generic, then direct product): about 30 regular test models and mini examples
+  moved by 1e-14 to 1e-9 (journalBearingTest 1e-5, contactPrimitivesTableTest 4e-4, createSphereQuadContact 1e-7), the
+  AVX2 list likewise, 5 entries added there (ANCFmovingRigidBodyTest, createRollingDiscPenaltyTest,
+  sphericalJointTest, rollingCoinTest, sphereTrianglePlaneTest); a script of the session wrote them from the suite
+  logs. No model failed to solve; the larger differences are the contact models, which are
+  known to amplify the last bits (contactPrimitivesTableTest differs by 8.5e-4 on macOS, #3496).
+- RG5.14.5: `CSystem::HasParallelWork`, used in `CSolverBase::InitializeSolverData`: without a list at its lower
+  limit, a GeneralContact, 100 nodes or a linear solver using the threads (PARDISO, parallelSubstitution), the solver
+  runs serially (verboseMode 1 says so). Chains with every lower limit at 1 (parallelRegions.md section 9): threads pay
+  from 5 rigid bodies with 5 connectors (0.75 on 4 threads), not for 5 mass points with 5 springs (1.05-1.16);
+  `parallel.multithreadedLowerLimitResiduals` 20 -> 10 (structureDefsSimulationSettings.py); the suites pass unchanged.
+- Performance tests (exudev perf, both modules, added with --history-add): regular 38.2 s (1.13.548: 46.4), fast 32.0
+  s; perf3DRigidBodies 1.94 -> 1.04 s, perfObjectFFRFreducedOrder 2.97 -> 1.11 s; the release table shows them as
+  "1.14* (1.13.635)".
+- performanceErrors.md: the advice for numberOfThreads; revisions.md: a paragraph for users; parallelRegions.md
+  section 9.
+- RG5.14.8 (trace timers, #3501) stays open.
+
 <a id="rg5-14-3"></a>
 ### RG5.14.3-RG5.14.4 — the parts of a residual and of an explicit stage in one parallel region (2026-11-13, #3494)
 

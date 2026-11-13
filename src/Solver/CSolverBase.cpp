@@ -471,6 +471,14 @@ void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const Simul
 	//otherwise a task manager of this solver; parallel.numberOfThreads wins (#3437)
 	Index nThreads = simulationSettings.parallel.numberOfThreads;
 	pySpecial.solver.multiThreadingLoadBalancing = simulationSettings.parallel.useLoadBalancing;
+	//a model in which no parallel loop would run: the threads would only start, wait and stop (#3494); the linear
+	//solvers that use the threads themselves keep them
+	if (nThreads > 1 && !computationalSystem.HasParallelWork() && !pySpecial.solver.parallelSubstitution &&
+		simulationSettings.linearSolver.solverType != LinearSolverType::PardisoMKL)
+	{
+		VerboseWrite(1, "parallel.numberOfThreads = " + EXUstd::ToString(nThreads) + ": the model has too few items for parallel loops, the solver runs serially\n");
+		nThreads = 1;
+	}
 	STDstring threadsMessage;
 	if (workersAcquired != ExuThreading::workersNotAcquired) //a run of this solver that did not finish
 	{

@@ -294,6 +294,12 @@ public:
 	//! forget the parts computed ahead and not merged (#3494)
 	void ResetResidualParts() { residualParts = ResidualParts(); }
 
+	//! if true, ComputeSystemODE2RHS adds M q_tt of every body to its ODE2 left-hand side, so that the right-hand side
+	//! contains -M q_tt and the residual needs no global mass matrix; set by the implicit solver around its residual (#3500)
+	bool massTimesAccelerationInLHS = false;
+	void AddMassTimesAcceleration(Index i, TemporaryComputationData& temp, Vector& localODE2Lhs);
+	bool MassTimesAccelerationPerBodyAvailable() const;
+
 	//! the tasks of the parallel loops of the residual (#3494)
 	void ComputeODE2ObjectTask(Index j, TemporaryComputationData& temp);
 	void ComputeAlgebraicEquationsTask(Index j, TemporaryComputationData& temp, bool velocityLevel);
@@ -303,6 +309,10 @@ public:
 	bool ParallelLoads() const;
 	bool ParallelAlgebraicEquations() const;
 	bool ParallelReactionForces() const;
+	//! true if a parallel loop of the solvers may run with several threads: a list of items reaches its lower limit
+	//! (parallel.multithreadedLowerLimit...), there is a GeneralContact, or 100 nodes for the loops of the explicit
+	//! solvers; false: the threads would only wait, and the solver runs serially (#3494)
+	bool HasParallelWork() const;
 
 	//! compute system right-hand-side (RHS) of first order ordinary differential equations (ODE) to 'systemODE1Rhs' for ODE1 part
 	void ComputeSystemODE1RHS(TemporaryComputationData& temp, Vector& systemODE1Rhs);

@@ -29,6 +29,8 @@ class TemporaryComputationData
 public:
 	//ResizableMatrix localMass;          //!< body mass matrix
 	EXUmath::MatrixContainer massMatrix; //!< DENSE: body mass matrix, SPARSE: (linked) system mass matrix
+	EXUmath::MatrixContainer massMatrixLocal; //!< the mass matrix of one body for M q_tt in the residual (#3500)
+	ArrayIndex globalToLocalODE2;			//!< the local index of a global ODE2 coordinate, -1 elsewhere; for the triplets of massMatrixLocal (#3500)
 	ResizableVector localODE2LHS;       //!< body ODE2LHS vector
 	ResizableVector localODE1RHS;       //!< body ODE1LHS vector
 	ResizableVector localAE;			//!< object (local) algebraic equations evaluation

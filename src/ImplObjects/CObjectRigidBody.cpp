@@ -129,6 +129,41 @@ bool CObjectRigidBody::HasConstantMassMatrix() const
 }
 
 //! Computational function: compute mass matrix
+//! M q_tt without forming M, the blocks of ComputeMassMatrix applied to the accelerations a (#3500): with w = Glocal a_rot
+//! and c = -m*centerOfMass, the translational rows m a_pos + A (c x w), the rotational rows Glocal^T (J w + (A^T a_pos) x c)
+bool CObjectRigidBody::AddMassTimesAcceleration(const Vector& systemAccelerations, const ArrayIndex& ltg, Vector& localODE2Lhs) const
+{
+	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * nDim3D> Glocal;
+	((CNodeRigidBody*)GetCNode(0))->GetGlocal(Glocal);
+	Index nRotationCoordinates = Glocal.NumberOfColumns();
+
+	Vector3D aPos({ systemAccelerations[ltg[0]], systemAccelerations[ltg[1]], systemAccelerations[ltg[2]] });
+	Vector3D w(0.);
+	for (Index j = 0; j < nRotationCoordinates; j++)
+	{
+		Real aRot = systemAccelerations[ltg[nDisplacementCoordinates + j]];
+		for (Index k = 0; k < nDim3D; k++) { w[k] += Glocal(k, j) * aRot; }
+	}
+	const Vector6D& J6D = parameters.inertia;
+	Vector3D Jw({ J6D[0] * w[0] + J6D[5] * w[1] + J6D[4] * w[2],
+				  J6D[5] * w[0] + J6D[1] * w[1] + J6D[3] * w[2],
+				  J6D[4] * w[0] + J6D[3] * w[1] + J6D[2] * w[2] });
+	Vector3D translational = parameters.mass * aPos;
+	if (!(parameters.centerOfMass == 0.)) //component-wise compare
+	{
+		Vector3D c = (-parameters.mass) * parameters.centerOfMass;
+		const Matrix3D& A = ((CNodeRigidBody*)GetCNode(0))->GetRotationMatrix();
+		translational += A * c.CrossProduct(w);
+		Jw += (A.GetTransposed() * aPos).CrossProduct(c);
+	}
+	for (Index i = 0; i < nDim3D; i++) { localODE2Lhs[i] += translational[i]; }
+	for (Index j = 0; j < nRotationCoordinates; j++)
+	{
+		localODE2Lhs[nDisplacementCoordinates + j] += Glocal(0, j) * Jw[0] + Glocal(1, j) * Jw[1] + Glocal(2, j) * Jw[2];
+	}
+	return true;
+}
+
 void CObjectRigidBody::ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse) const
 {
 	Matrix& massMatrix = massMatrixC.GetInternalDenseMatrix();

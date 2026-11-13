@@ -37,6 +37,7 @@ public: //made public for access via pybind
 
 	bool useScaling; //scaling for ODE2 and AE part to ensure good conditioning of Jacobian
 	bool hasConstantMassMatrix; //!< avoid recomputation of mass matrix, if constant
+	bool massTimesAccelerationPerBody; //!< the residual adds M q_tt per body, without the global mass matrix; it is then computed for a Jacobian (#3500)
 
 	bool useLieGroupIntegration;			//!< only used internally to speed up in case of no Lie group nodes
 	bool constraintDriftWarned;				//!< the drift of the constraints has exceeded the level of the warning in this run (#565)

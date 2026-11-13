@@ -247,3 +247,57 @@ Smallest of 7 runs [ms] after RG5.14.6 and after this step:
 Against the state before RG5.14.6, rigidBodyJoints50 on 8 threads went from 76-85 to 50 ms, beam3D60 from 76-81 to
 54 ms. 16 threads still lose against 8 on this machine (two dies), and the small models still pay the start of the
 workers per solve: RG5.14.5.
+
+## 9. RG5.14.7 and RG5.14.5: M q_tt per body, the serial threshold (done)
+
+**M q_tt per body (#3500).** When the mass matrix is not constant, the implicit residual no longer builds the global
+mass matrix: `ComputeSystemODE2RHS` adds $\Mm_b \ddot\qv_b$ of every body to its ODE2 left-hand side, in the object's
+own task (flag `CSystem::massTimesAccelerationInLHS`, set by `CSolverImplicitSecondOrder` around its residual), and the
+residual is $-$(the right-hand side). `CObjectBody::AddMassTimesAcceleration` computes the product without forming the
+matrix - ObjectMassPoint and ObjectRigidBody (the blocks of `ComputeMassMatrix` applied to the accelerations, the
+center of mass included); every other body falls back to its local mass matrix from `ComputeMassMatrix`, dense, or as
+triplets with global indices mapped to the local rows. The Jacobian computes the mass matrix itself (with modified
+Newton, rarely). Being in the object's task, the mass matrix runs neither concurrently with the same object's ODE2
+left-hand side, nor in a region of its own. The order of summation changes: about 30 test model references and the corresponding entries of the
+fast module moved by 1e-14 to 1e-9, the contact models journalBearingTest (1e-5) and contactPrimitivesTableTest (4e-4)
+more, as before when the last bits change.
+
+Without the direct product of the rigid body, rigidBodySpringDampers50 on one thread went from 68.6 to 71.6 ms (95 000
+mass matrices per run formed and multiplied); with it, 64.4 ms.
+
+**The serial threshold (RG5.14.5).** The workers are started only if some parallel loop may run
+(`CSystem::HasParallelWork`: a list reaching its lower limit, a GeneralContact, 100 nodes for the explicit loops, or a
+linear solver using the threads); otherwise the solver runs serially and says so at verboseMode 1. Chains with every
+lower limit at 1, per step, ratio to one thread:
+
+| model | n | 1 thread [µs/step] | 2 | 4 | 8 threads |
+|---|---:|---:|---:|---:|---:|
+| mass points on springs | 5 | 6.1 | 1.16 | 1.05 | 1.09 |
+| | 10 | 11.8 | 0.88 | 0.73 | 0.72 |
+| | 20 | 22.9 | 0.76 | 0.53 | 0.53 |
+| | 50 | 56.0 | 0.71 | 0.45 | 0.39 |
+| rigid bodies on spring-dampers | 5 | 23.2 | 0.90 | 0.75 | 0.76 |
+| | 10 | 42.8 | 0.81 | 0.60 | 0.59 |
+| | 50 | 210.2 | 0.75 | 0.50 | 0.37 |
+| rigid bodies on revolute joints | 5 | 26.2 | 0.96 | 0.76 | 0.77 |
+| | 10 | 49.0 | 0.93 | 0.71 | 0.67 |
+| | 50 | 249.6 | 0.85 | 0.62 | 0.52 |
+
+Threads pay from about 10 objects with some work each (5 rigid bodies and 5 connectors); 10 cheap ones (5 mass points,
+5 springs) still lose 5-16 %. `parallel.multithreadedLowerLimitResiduals` is now 10 (was 20); the other limits stay at
+20, as their lists follow the objects. A count of items is a crude measure of work; a limit by cost would be next.
+
+**After RG5.14.3-RG5.14.7**, smallest of 7 runs [ms]:
+
+| model | 1 thread | 4 threads | 8 threads | 16 threads |
+|---|---:|---:|---:|---:|
+| rigidBodySpringDampers50 | 68 -> 71 | 36.5 -> 35.3 | 28.9 -> 27.0 | 44.6 -> 36.8 |
+| rigidBodyJoints50 | 89 -> 85 | 58.0 -> 56 | 50.4 -> 48 | 62.3 -> 57 |
+| beam3D60 | 214 -> 204 | 76.2 -> 71.3 | 54.2 -> 48.6 | 56.7 -> 45 |
+| massOscillator, nPendulum (4 threads) | 0.36, 8.2 | 0.52 -> 0.37, 8.5 -> 8.3 | | |
+
+(these with the generic product; the rigid body's direct product took rigidBodySpringDampers50 to 64.4 ms and
+rigidBodyJoints50 to 78 ms on one thread). The performance tests of `python/PerformanceModels` (Windows, regular
+module, s): total 46.4 at 1.13.548 -> 38.2 at 1.13.635, perf3DRigidBodies 1.94 -> 1.04, perfObjectFFRFreducedOrder 2.97
+-> 1.11, generalContactSpheresPerf 9.68 -> 8.56, perfLargeMassSpringChain 10.63 -> 9.46; fast module 31.4 -> 27.9
+(the 9 models of both) - in the manual's table as 1.14*.

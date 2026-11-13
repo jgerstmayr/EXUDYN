@@ -285,6 +285,61 @@ bool CSystem::ComputeObjectODE2LHS(TemporaryComputationData& temp, CObject* obje
 	return false;
 }
 
+
+//! add M q_tt of object i to localODE2Lhs, its ODE2 left-hand side, if it is a body; the local mass matrix by
+//! ComputeMassMatrix, dense or as triplets with global indices; q_tt are the current accelerations (#3500)
+void CSystem::AddMassTimesAcceleration(Index i, TemporaryComputationData& temp, Vector& localODE2Lhs)
+{
+	const CObject* object = cSystemData.GetCObjects()[i];
+	if (!EXUstd::IsOfType(object->GetType(), CObjectType::Body)) { return; }
+	const ArrayIndex& ltg = cSystemData.GetLocalToGlobalODE2()[i];
+	const Vector& q_tt = cSystemData.GetCData().currentState.ODE2Coords_tt;
+	if (((const CObjectBody*)object)->AddMassTimesAcceleration(q_tt, ltg, localODE2Lhs)) { return; } //without forming M
+	EXUmath::MatrixContainer& massMatrix = temp.massMatrixLocal;
+	CHECKandTHROW(localODE2Lhs.NumberOfItems() == ltg.NumberOfItems(), "CSystem::AddMassTimesAcceleration: size mismatch");
+
+	massMatrix.ClearAllMatrices();
+	massMatrix.SetUseDenseMatrix(true);
+	((const CObjectBody*)object)->ComputeMassMatrix(massMatrix, ltg, false);
+	if (massMatrix.UseDenseMatrix())
+	{
+		const ResizableMatrix& matrix = massMatrix.GetInternalDenseMatrix();
+		for (Index r = 0; r < matrix.NumberOfRows(); r++)
+		{
+			Real value = 0.;
+			for (Index c = 0; c < matrix.NumberOfColumns(); c++) { value += matrix(r, c) * q_tt[ltg[c]]; }
+			localODE2Lhs[r] += value;
+		}
+	}
+	else //triplets with the global rows and columns; their rows mapped to the local rows
+	{
+		ArrayIndex& globalToLocal = temp.globalToLocalODE2;
+		Index nODE2 = q_tt.NumberOfItems();
+		if (globalToLocal.NumberOfItems() != nODE2)
+		{
+			globalToLocal.SetNumberOfItems(nODE2);
+			for (Index k = 0; k < nODE2; k++) { globalToLocal[k] = -1; }
+		}
+		for (Index k = 0; k < ltg.NumberOfItems(); k++) { globalToLocal[ltg[k]] = k; }
+		for (const EXUmath::Triplet& triplet : massMatrix.GetInternalSparseTripletMatrix().GetTriplets())
+		{
+			localODE2Lhs[globalToLocal[triplet.row()]] += triplet.value() * q_tt[triplet.col()];
+		}
+		for (Index k = 0; k < ltg.NumberOfItems(); k++) { globalToLocal[ltg[k]] = -1; }
+	}
+}
+
+//! true if every body with ODE2 coordinates has its ODE2 left-hand side computed, so that M q_tt can be added there (#3500)
+bool CSystem::MassTimesAccelerationPerBodyAvailable() const
+{
+	Index nBodies = 0;
+	for (Index i : cSystemData.listComputeObjectODE2Lhs)
+	{
+		if (EXUstd::IsOfType(cSystemData.GetCObjects()[i]->GetType(), CObjectType::Body)) { nBodies++; }
+	}
+	return nBodies == cSystemData.objectsBodyWithODE2Coords.NumberOfItems();
+}
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! compute system right-hand-side (RHS) of second order ordinary differential equations (ODE) to 'ode2rhs' for ODE2 part
 void CSystem::ComputeSystemODE2RHS(TemporaryComputationDataArray& tempArray, Vector& systemODE2Rhs)
@@ -335,6 +390,7 @@ void CSystem::ComputeSystemODE2RHS(TemporaryComputationDataArray& tempArray, Vec
 
 			if (ComputeObjectODE2LHS(temp, cSystemData.GetCObjects()[j], temp.localODE2LHS))
 			{
+				if (massTimesAccelerationInLHS) { AddMassTimesAcceleration(j, temp, temp.localODE2LHS); } //M q_tt of a body (#3500)
 				//now add RHS to system vector
 				for (Index k = 0; k < temp.localODE2LHS.NumberOfItems(); k++)
 				{
@@ -357,6 +413,7 @@ void CSystem::ComputeSystemODE2RHS(TemporaryComputationDataArray& tempArray, Vec
 
 			if (ComputeObjectODE2LHS(temp, cSystemData.GetCObjects()[j], temp.localODE2LHS))
 			{
+				if (massTimesAccelerationInLHS) { AddMassTimesAcceleration(j, temp, temp.localODE2LHS); } //M q_tt of a body (#3500)
 				//now add RHS to system vector
 				for (Index k = 0; k < temp.localODE2LHS.NumberOfItems(); k++)
 				{
@@ -1299,6 +1356,7 @@ void CSystem::ComputeODE2ObjectTask(Index j, TemporaryComputationData& temp)
 
 	if (ComputeObjectODE2LHS(temp, cSystemData.GetCObjects()[i], temp.localODE2LHS))
 	{
+		if (massTimesAccelerationInLHS) { AddMassTimesAcceleration(i, temp, temp.localODE2LHS); } //M q_tt of a body (#3500)
 		for (Index k = 0; k < temp.localODE2LHS.NumberOfItems(); k++)
 		{
 			temp.sparseVector.AddIndexAndValue(ltgODE2[k], temp.localODE2LHS[k]);
@@ -1414,6 +1472,24 @@ void CSystem::ComputeReactionForcesTask(Index j, TemporaryComputationData& temp,
 			}
 		}
 	}
+}
+
+bool CSystem::HasParallelWork() const
+{
+	const Index nodesOfExplicitLoops = 100; //the loops of CSolverExplicit run in parallel from this number of nodes
+	Index nAE = cSystemData.objectsConstraintWithAENoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems();
+	Index nReactions = cSystemData.listObjectProjectedReactionForcesODE2NoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems();
+	Index nObjects = cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems();
+	return generalContacts.NumberOfItems() != 0
+		|| cSystemData.GetCNodes().NumberOfItems() >= nodesOfExplicitLoops
+		|| nObjects >= solverData.multithreadedLowerLimitResiduals
+		|| nObjects >= solverData.multithreadedLowerLimitJacobians
+		|| nAE >= solverData.multithreadedLowerLimitResiduals
+		|| nAE >= solverData.multithreadedLowerLimitJacobians
+		|| nReactions >= solverData.multithreadedLowerLimitResiduals
+		|| cSystemData.listOfLoadsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitLoads
+		|| cSystemData.objectsBodyWithODE2CoordsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitMassMatrix
+		|| cSystemData.listDiscontinuousIteration.NumberOfItems() >= solverData.multithreadedLowerLimitResiduals;
 }
 
 bool CSystem::ParallelObjectsODE2() const

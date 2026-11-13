@@ -827,6 +827,8 @@ rendering as well (#3003).
 **`SystemContainer(attachToRenderer=False)`** creates a container only to compute, which leaves the render window with
 the container of the model; `InverseKinematicsNumerical` uses it (#2259).
 
+**Multithreading pays for medium-sized models** (`parallel.numberOfThreads > 1`): the objects, loads, constraints and, for a mass matrix that changes, the product of mass matrix and accelerations of a residual run in one parallel region, so that 5 rigid bodies with 5 connectors already run about 25 % faster on 4 threads; a model with too few items in every list runs serially, whatever `numberOfThreads` is, and `parallel.multithreadedLowerLimitResiduals` is 10 instead of 20 (#3494, #3500). The threads of a computation run each on a physical core of their own (`exu.special.solver.pinThreadsToCores`, True by default; set it False if several processes compute with threads at the same time), and a waiting thread sleeps after `exu.special.solver.workersIdleSpinTime` (1 ms) (#3494). Results of implicit solvers with bodies whose mass matrix changes differ in the last bits, as the sums are taken in another order; sensitive models, such as contacts, may differ more.
+
 (sec-revisions-1-13)=
 (sec-revisions-1-12)=
 ## Version 1.13

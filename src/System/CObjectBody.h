@@ -205,6 +205,10 @@ public:
 	//! compute object massmatrix to massMatrix; offers interface to dense and sparse mass matrix computation; standard is dense mode; ltg only used in sparse mode; only possible for bodies
 	virtual void ComputeMassMatrix(EXUmath::MatrixContainer& massMatrix, const ArrayIndex& ltg, bool computeInverse=false) const { CHECKandTHROWstring("ERROR: illegal call to CObjectBody::ComputeMassMatrix"); }
 
+	//! add M q_tt of the body to localODE2Lhs, with q_tt taken from systemAccelerations by ltg, without forming M; false:
+	//! not available, the caller multiplies the matrix of ComputeMassMatrix (#3500)
+	virtual bool AddMassTimesAcceleration(const Vector& systemAccelerations, const ArrayIndex& ltg, Vector& localODE2Lhs) const { return false; }
+
 	//! add J_pos^T force at localPosition to ode2Lhs, the body's coordinates (#2745); the default forms the Jacobian of the
 	//! access function, a body may project without forming it
 	virtual void AddPositionForce(const Vector3D& localPosition, const Vector3D& force, ResizableMatrix& tempMatrix, LinkedDataVector& ode2Lhs) const

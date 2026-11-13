@@ -2,10 +2,14 @@
   "number": 3494,
   "title": "Fewer parallel regions per Newton iteration and per explicit stage",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "HIGH",
   "description": "CSystem runs a separate ParallelFor for the mass matrix, the ODE2 right-hand side of the objects, the loads, the algebraic equations, ODE1 and the reaction forces, and the explicit solver three more per stage; each starts and joins the workers. For the small and medium systems that are used most, this overhead dominates: in the solver baseline (#3002) 4 threads are slower than one for all models below about 300 coordinates (1.04-1.45 times). The main tasks of a residual (and of an explicit stage) shall run in one parallel region, or at least with more work per region; Jacobians and the rare ODE1 cases may stay as they are.",
   "dateRaised": "2026-11-13",
-  "deadline": "2027-05-12"
+  "deadline": "2027-05-12",
+  "dateResolved": "2026-11-13 19:04",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The parts of a residual (objects, loads, reaction forces, algebraic equations) and of an explicit stage run in one parallel region; the threads of a computation run each on a core of their own (exu.special.solver.pinThreadsToCores) and sleep when waiting (exu.special.solver.workersIdleSpinTime); a model with too few items runs serially whatever parallel.numberOfThreads is; parallel.multithreadedLowerLimitResiduals is 10 (was 20). Medium-sized models gain from threads: e.g. 50 rigid bodies on joints 1.6 times faster on 8 threads.",
+  "resolvedInVersion": "1.13.636"
 }
