@@ -6520,6 +6520,36 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-22-2"></a>
+### RG4.22.2 — the sliding joint on the ANCF beam, with the torsion locked (2026-11-13, #2317)
+
+*(Maintainer 2026-11-13: do the next steps; the locked rotations switchable, the axial one and the other two
+separately.)*
+
+- CObjectJointSliding.cpp rewritten around `SlidingBeamData`: the shape-function vectors of position, slope, their
+  derivatives by the sliding coordinate, and, for the beam, of the cross-section vector r_y; every shape function acts
+  on 3 consecutive coordinates, for the cable (4 functions, 12 coordinates) as for the beam (6 functions, 18
+  coordinates), so equations and Jacobian are one code; the element is recognized by the number of coordinates. The
+  beam's functions on the axis are written out (linear in xi = s/L - 1/2), as CObjectANCFBeam.h needs the Python
+  matrix types. `SlidingLock` gives each locked rotation its vector and axis: torsion r_y . n_z, about y r' . n_z,
+  about z r' . n_y; the sliding equation adds lambda_k dv/ds . n_k for each.
+- MarkerBodyBeamShape: `ComputeMarkerData` fills the 18 coordinates and the length of an ObjectANCFBeam; the check
+  before Assemble accepts it. Found: the beam's type name is "ObjectANCFBeam" (other objects omit "Object"), so the
+  check lists it so and messages read "ObjectObjectANCFBeam"; raised as #3502.
+- Found in the Jacobian check of RG4.22.1: `InitializeSolver` sets the current algebraic coordinates to zero, so that
+  check ran with zero multipliers and did not test the terms lambda_k dv/ds; the test model sets them back from the
+  initial state and checks that the multipliers of the locked rotations differ from zero. With them, the Jacobian
+  agrees with central differences to 7.6e-11 (cable) and 4.2e-11 (beam); the beam's sliding row with lambda included.
+- Results (slidingJointRotationTest.py, extended): on 16 ANCF beam elements with [1,1,1] the x-axis of the body follows
+  the slope (5e-14) and r_y stays perpendicular to its z-axis (4e-11); with [0,1,1] the torque about the axis turns it
+  (0.83). A torque of 0.5 Nm about the axis on the free body needed 4700 steps (the brick turns fast, inertia 2e-4
+  kg m^2), so the test uses 0.002 Nm: 1 s for the whole test. Reference 5.471677575472659; the cable values are
+  unchanged by the rewrite (4e-16).
+- Descriptions of ObjectJointSliding (overall text, the torsion equation, constrainRotations) and of
+  MarkerBodyBeamShape (attached to the cable or the beam).
+- The slope of the ANCF beam changes from element to element, so does the orientation of a body with locked
+  rotations; with fine elements this is small, a smooth beam would need ANCF elements with slopes along the axis.
+
 <a id="rg19-14-4-trials"></a>
 ### RG19.14.4, trials — three short training runs of spotReinforcementLearning.py (2026-11-13, #3388)
 

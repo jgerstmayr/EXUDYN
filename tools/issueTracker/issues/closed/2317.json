@@ -1,0 +1,15 @@
+{
+  "number": 2317,
+  "title": "Add ObjectJointSliding",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "Add implementation and tests for SlidingJoint with thick ANCF beam",
+  "dateRaised": "2026-03-02",
+  "deadline": "2026-08-29",
+  "dateResolved": "2026-11-13 20:52",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectJointSliding and MarkerBodyBeamShape also work on ObjectANCFBeam; there constrainRotations[0] locks the rotation of the sliding body about the beam axis (torsion), in addition to y and z.",
+  "resolvedInVersion": "1.13.641"
+}

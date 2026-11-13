@@ -18148,7 +18148,7 @@ definitions.append(ItemDefinition(
     static constexpr Index torquesStartIndex = 4; //!< starting index of alqebraic coordinates for torques (if existing)
 """,
     cParentClass=ParentClassCObjectConstraint,
-    overallDescription=r'A specialized 3D sliding joint between a list of beam elements (updated marker1) and a position-based marker (marker0); the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the cable element at the beginning of the timestep.',
+    overallDescription=r'A specialized 3D sliding joint between a list of beam elements - ANCF cable or ANCF beam - (updated marker1) and a position-based or rigid body marker (marker0), which may lock the rotations of marker0 relative to the beam; the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the beam element at the beginning of the timestep.',
     classType=ClassTypeObject,
     miniExample=r"""    #the shape of 3D ANCF cable elements for a sliding joint: a mass point slides along a clamped, stiff cable
     from exudyn.beams import GenerateBeamElementsAlongLine
@@ -18307,8 +18307,12 @@ definitions.append(ItemDefinition(
                         $$
 
     with the terms of $\lambda_4$ and $\lambda_5$ only for locked rotations. Marker $m0$ must then be a rigid body
-    marker. The rotation about the local $x$-axis (`constrainRotations[0]`) needs a beam with torsion; the ANCF cable has
-    none, so it must be 0 (#2315).
+    marker. The rotation about the local $x$-axis (`constrainRotations[0]`) needs a beam with a cross-section: on an ANCF
+    beam (`ObjectANCFBeam`) the cross-section vector $\rv_y$ stays perpendicular to the $z$-axis of marker $m0$,
+    $\rv_y\tp \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0$, and its sliding equation gets
+    $\lambda_3 \, \rv_y^{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1}$; the ANCF cable has no cross-section, so the flag
+    must be 0 on it. The axis of the ANCF beam is linear in each element, so its slope - and with it a body with locked
+    rotations - changes from one element to the next (#2315, #2317).
 
     #### Post Newton Step
 
@@ -18369,7 +18373,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(size=3), destination=DestComp+DestParam,
             pythonName='constrainRotations',
             defaultValue='ArrayIndex({1,1,1})',
-            description=r'flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) cannot be locked on the ANCF cable (#2315)'),
+            description=r'flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) can be locked on the ANCF beam, not on the ANCF cable (#2315, #2317)'),
         ItemParameter(type=TArrayIndex(size=3), destination=DestComp+DestParam,
             pythonName='constrainTranslations',
             defaultValue='ArrayIndex({1,1,1})',

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 611 | 1.13.640 |
+| 1.13 | Newborn | 612 | 1.13.641 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.641** `EXTENSION` `HIGH EFF` `resolved by: Claude-JG` Add ObjectJointSliding (#2317)
+  - description: Add implementation and tests for SlidingJoint with thick ANCF beam
+  - **notes:** ObjectJointSliding and MarkerBodyBeamShape also work on ObjectANCFBeam; there constrainRotations\[0\] locks the rotation of the sliding body about the beam axis (torsion), in addition to y and z.
+  - date resolved: **2026-11-13 20:52**, date raised: 2026-03-02
 - **1.13.640** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Low-level trace timers of the parallel regions behind a compile switch (#3501)
   - description: Found in revision2026c step RG5.14.1: measuring the parallel regions needed a temporary instrumentation of TaskManager::CreateJob (count and time per call site). A documented trace facility behind a compile switch, off in the released modules: per call site the count and time of the regions, optionally a per-thread trace of the start and end of each task (Paje-like) written to a file, to see the low-level effects of the threading. The solver timers stay as they are; in parallel mode they show the main parts (residual, mass matrix, Jacobian, factorization), not every part of a merged region.
   - **notes:** For measuring the threading: built with EXUDYN\_TRACE\_PARALLEL (off in the released modules), each computation prints the parallel regions per call site with their time, and EXUDYN\_PARALLEL\_TRACE=\<file\> writes every task per thread with its start and end.

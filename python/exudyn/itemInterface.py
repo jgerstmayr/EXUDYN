@@ -9526,7 +9526,7 @@ class VObjectJointSliding:
         return str(dict(self))
 
 class ObjectJointSliding:
-    """A specialized 3D sliding joint between a list of beam elements (updated marker1) and a position-based marker (marker0); the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the cable element at the beginning of the timestep.
+    """A specialized 3D sliding joint between a list of beam elements - ANCF cable or ANCF beam - (updated marker1) and a position-based or rigid body marker (marker0), which may lock the rotations of marker0 relative to the beam; the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the beam element at the beginning of the timestep.
     
     Args:
         name: constraints's unique name
@@ -9539,7 +9539,7 @@ class ObjectJointSliding:
 
         nodeNumber: node number of a NodeGenericData for 1 dataCoordinate showing the according marker number which is currently active and the start-of-step (global) sliding position; type: NodeIndex
 
-        constrainRotations: flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) cannot be locked on the ANCF cable (#2315); type: array_like
+        constrainRotations: flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) can be locked on the ANCF beam, not on the ANCF cable (#2315, #2317); type: array_like
 
         constrainTranslations: flags for constrained translation in x, y and z-direction: if flag=1, add constraint on translation of marker m0 relative to respective axis; flag=0: sliding body can translate freely about this axis; along x-axis this should be usually 0, except for driven motion; type: array_like
 

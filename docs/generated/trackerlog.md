@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.640.dev1
+- Exudyn version = 1.13.641.dev1
 - last change = 2026-11-13
-- Number of issues = 3502
-- Number of resolved issues = 3417 (640 in current version)
+- Number of issues = 3503
+- Number of resolved issues = 3418 (641 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9111,10 +9111,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` the ROS examples were last tested in 2023 and nobody can run them (#2511)
   - description: ROSMassPoint.py; ROSTurtle.py and ROSMobileManipulator.py were written and tested in 2023 against ROS1 noetic. They have not been run since: the maintainer has no ROS installation; and ExampleSkipReason() skips anything importing rospy; so the automated example run never touches them either. Their supplementary files - the ROS nodes; the launch file and the STL geometry - had been in an Examples/supplementary folder that no longer exists; the headers still pointed at it until revision2026 step R5.18.4 moved them to python/Examples/testData/ROS/ and said so. Each file now carries a STATUS note: it is a working illustration of how the coupling is put together; not something that runs unchanged - topic names; message types and the node layout have to be adapted to the installation and the ROS version. ROS1 noetic reached end of life in May 2025; so the open question is whether these should be ported to ROS2 or marked historical. Needs somebody with a ROS installation.
   - date raised: 2026-09-18
-- `EXTENSION` `HIGH EFF` Add ObjectJointSliding (#2317)
-  - description: Add implementation and tests for SlidingJoint with thick ANCF beam
-  - **remarks:** planned as revision2026b step RG4.22 (triage 2026-10-07)
-  - date raised: 2026-03-02
 - `EXTENSION` `MEDIUM EFF` explicit solver (#2238)
   - description: add adaptive step refinement for case of divergence - define limit for velocities/solution increment to decide step refinement (+ nan/inf)
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -9349,3 +9345,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ObjectANCFBeam reports its type name with the prefix Object (#3502)
+  - description: Found in revision2026c step RG4.22.2: MainObjectANCFBeam::GetTypeName returns 'ObjectANCFBeam', while every other object omits the prefix (ObjectANCFCable: 'ANCFCable'); messages then read 'ObjectObjectANCFBeam', and a check by type name must spell it differently (checkPreAssembleConsistenciesMarkers.cpp lists 'ANCFCable', 'ObjectANCFBeam'). The objectType of mbs.GetObject is 'ObjectANCFBeam' as well; a change must keep loading stored dictionaries.
+  - date raised: 2026-11-13

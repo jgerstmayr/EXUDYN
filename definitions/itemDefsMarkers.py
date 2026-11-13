@@ -2058,14 +2058,15 @@ definitions.append(ItemDefinition(
     miniExamplePerformanceTest={'numberOfSteps': 27920},
     detailedDescription=r"""    #### Attached to
 
-    A spatial ANCF cable element, `ObjectANCFCable`; the marker is made for `ObjectJointSliding`, which
-    evaluates the shape functions itself, and it serves no other beam: the implementation evaluates the
-    shape functions of `ObjectANCFCable`. `Assemble()` refuses it on any other body.
+    A spatial ANCF cable element, `ObjectANCFCable`, or a spatial ANCF beam element, `ObjectANCFBeam`; the
+    marker is made for `ObjectJointSliding`, which evaluates the shape functions itself. `Assemble()` refuses it on
+    any other body.
 
     #### Marker quantities
 
-    The coordinates of the element - position and slope of both nodes, **including** their reference
-    values - and their velocities, and the length of the element.
+    The coordinates of the element - of both nodes, **including** their reference values: position and slope for the
+    cable, position and the cross-section vectors $\rv_y$, $\rv_z$ for the beam - and their velocities, and the
+    length of the element.
 
     #### Jacobians
 

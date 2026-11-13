@@ -344,7 +344,7 @@ def TestExamplesReferenceSolution():
         'persistentThreadsTest.py':9.803795126547822, #new 2026-11-11: exu.special.solver.StartPersistentThreads (#3437)
         'threadPlacementTest.py':-5.988047563090855, #new 2026-11-13: exu.special.solver.pinThreadsToCores and workersIdleSpinTime (#3494)
         'parallelResidualTest.py':-7.298045513530521, #new 2026-11-13: objects, loads, reaction forces and algebraic equations of a residual in one parallel region (#3494)
-        'slidingJointRotationTest.py':1.8416811111953024, #new 2026-11-13: ObjectJointSliding with locked rotations about y and z on an ANCF cable (#2315, #2316)
+        'slidingJointRotationTest.py':5.471677575472659, #new 2026-11-13: ObjectJointSliding with locked rotations on an ANCF cable (y, z) and on an ANCF beam (x, y, z) (#2315, #2316, #2317)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)
         'linearSolverDropThresholdTest.py':0.8802969138878017, #new 2026-11-12: linearSolver.dropThreshold, the near-zero entries of the sparse Newton Jacobian left out (#3448)
@@ -904,6 +904,7 @@ def AVX2ReferenceSolutionUpdate():
         'rollingCoinTest.py':                      1.068186970681236,         #M q_tt per body (#3500)
         'createRollingDiscPenaltyTest.py':         2.112992719992146,         #M q_tt per body (#3500)
         'sphericalJointTest.py':                   4.409080445924432,         #M q_tt per body (#3500)
+        'slidingJointRotationTest.py':             5.471677575472522,         #the sums of the AVX2 module (#2317)
         }
 
     return refSolAVX2
