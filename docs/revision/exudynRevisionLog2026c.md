@@ -6520,6 +6520,40 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg5-14-6"></a>
+### RG5.14.6 — the threads on cores of their own, and idle workers that sleep (2026-11-13, #3494)
+
+*(Maintainer 2026-11-13, on parallelRegions.md section 6: RG5.14.6 first; option A, one region per residual and per
+explicit stage, GeneralContact left out; option C as a step of its own (#3500, RG5.14.7); the solver timers show the
+main parts in parallel mode, low-level trace timers behind a compile switch (#3501, RG5.14.8); measuring code welcome
+if documented. Goal: tiny models serial, large models scale, medium models benefit within the known limits. Also
+decided: RG4.22 with switchable locked rotations; RG19.14.4 gets 5 hours this evening.)*
+
+- Tried first, not kept (temporary builds): a pause instruction in the spin loops, 100 to 10 000 pauses per yield -
+  the medians with all lower limits at 1e9 stayed at 84-100 ms against 69 ms on one thread; a sleep after an idle time
+  alone (20 µs to 1 ms) - fixed the runs without regions (74 ms), not the runs with regions (rigidBodyJoints50 on 4
+  threads still 90-97 ms); placing the workers next to the main thread's core - stable, but rigidBodyJoints50 on 4
+  threads 88-90 ms, as the cores following core 7 lie on the other die; ordered by the L3 cache of the main thread:
+  66 ms. Process affinity 0x55555555 (one logical processor per core) gave the same 66 ms, which pointed to the cause.
+- Threading.cpp: `PlaceThreads` in `AcquireWorkers` (own and persistent workers) pins the main thread to its core and
+  orders the cores (its own, those sharing its L3 cache, the others), a worker takes its core at its next task by a
+  generation counter, `ReleaseWorkers` restores the main thread's affinity; topology read once per process (Windows
+  `GetLogicalProcessorInformationEx`, group 0, process affinity; Linux sysfs of the allowed processors; nothing on
+  macOS or with more threads than cores). A worker without a task for `workersIdleSpinTime` sleeps on
+  `suspendCondition`; `CreateJob` notifies when `sleepingWorkers` > 0 (seq_cst on both sides, no lost wake-up).
+- Settings `exu.special.solver.pinThreadsToCores` (True) and `workersIdleSpinTime` (1e-3 s): Experimental.h,
+  Pybind_manual_classes.cpp, pybindModule.py; in special, as the threads act outside the solver (persistent workers)
+  and the placement concerns the process.
+- Results (smallest of 7, regions on): rigidBodyJoints50 on 4/8 threads 89/76-85 -> 66/58 ms (1 thread 89),
+  beam3D60 110/76-81 -> 78/56 ms (218), contactSpheres RK44 on 8 threads 93-136 -> 80 ms (219), rigidBodySpringDampers50
+  on 16 threads 60-65 -> 57 ms; massOscillator unchanged; with all lower limits at 1e9 every thread count as fast as
+  one thread. parallelRegions.md section 7 has the table.
+- threadPlacementTest.py (new): 30 hanging mass points with 4 threads for both placements and spin times 1e-3, 0
+  (sleeps after every task) and -1, and with persistent threads: each equal to the run with one thread; reference
+  -5.988047563090855 in runTestSuiteRefSol.py. performanceErrors.md: a bullet in the ways to speed up.
+- Gates: both modules built, both suites passed, pytest exit 0, the parallel suite with 32 processes 19-20 s.
+- #3494 stays open for RG5.14.3-RG5.14.5.
+
 <a id="rg4-32"></a>
 ### RG4.32 — the workers of the TaskManager read a job with acquire ordering (2026-11-13, #3499)
 

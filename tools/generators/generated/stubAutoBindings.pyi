@@ -1666,6 +1666,10 @@ class SpecialSolver:
     """if True, the worker threads of a multithreaded simulation (parallel.numberOfThreads > 1) sleep on a condition variable while a sparse matrix of at least suspendWorkersMinimumSize unknowns is factorized, instead of spinning; this frees the cores for the threads of MKL PARDISO and for other processes, and the first parallel task after the factorization pays the wake-up of the threads; default=False (#3428)."""
     suspendWorkersMinimumSize:int
     """the number of unknowns from which suspendWorkersDuringFactorization lets the workers sleep; default=1000 (#3428)."""
+    pinThreadsToCores:bool
+    """if True (=default), the threads of a multithreaded simulation (parallel.numberOfThreads > 1) run each on a physical core of their own while it computes, the cores sharing the L3 cache of the main thread first; the main thread keeps its core and gets its previous affinity back at the end; a thread on the second logical processor of the main thread's core would slow the main thread by up to half; only on Windows (processor group 0) and Linux, and only if there are at least as many cores as threads; set False if several processes compute with threads at the same time (#3494)."""
+    workersIdleSpinTime:float
+    """the time in seconds that a worker thread waits for its next task by spinning, then it sleeps until the next task wakes it; this keeps waiting threads from slowing the main thread and other processes during long serial parts, e.g. a factorization or Python user functions; < 0: the workers never sleep; default=1e-3 (#3494)."""
     pardisoNumberOfThreads:int
     """the threads of MKL PARDISO (LinearSolverType.PardisoMKL); 0 (=default): parallel.numberOfThreads of the simulation (#3431)."""
     pardisoCheckPeriod:int

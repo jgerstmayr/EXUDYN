@@ -168,3 +168,41 @@ Jacobians and ODE1 stay as they are (maintainer, #3494).
    measurement of A is only reliable once it is solved or controlled (affinity during the measurement).
 5. **A counter of regions per call site**, as used for this note, kept behind a compile switch for RG5.14.3-.6, or
    left out (it was 60 lines)?
+
+## 7. RG5.14.6: the placement and the waiting of the threads (done)
+
+Two causes, two remedies, both in `src/Utilities/Threading.cpp`:
+
+- **Placement** (`exu.special.solver.pinThreadsToCores`, True by default): `AcquireWorkers` pins the main thread to the
+  physical core it is on and orders the other cores - those sharing its L3 cache first (one die of the 9950X), then
+  the rest; worker `i` takes core `i` at its next task (a generation counter); `ReleaseWorkers` restores the main
+  thread's affinity. The topology is read once per process (Windows: `GetLogicalProcessorInformationEx`, processor
+  group 0 and the process affinity; Linux: sysfs `topology/` and `cache/index3/id` of the allowed processors); no
+  placement on macOS (Apple silicon has no SMT), nor with more threads than cores.
+- **Waiting** (`exu.special.solver.workersIdleSpinTime`, 1 ms by default): a worker without a task for that time sleeps
+  on the condition variable; `CreateJob` wakes it if `sleepingWorkers` > 0 (the worker counts itself before it checks
+  its flag again, both seq_cst, so no wake-up is lost). A pause instruction in the spin instead of
+  `std::this_thread::yield` did not help (tried: 100-10 000 pauses per yield, medians unchanged): any running thread
+  on the sibling logical processor takes half the core.
+
+Smallest of 7 runs [ms], regions on / all lower limits at 1e9, before (no placement, no sleeping) and after:
+
+| model | threads | before | after |
+|---|---:|---:|---:|
+| rigidBodySpringDampers50 (1 thread: 68) | 4 | 38.1 / 68.5 | 38.0 / 68.3 |
+| | 8 | 32.9 / 72.8-84.4 | 32.0 / 69.3 |
+| | 16 | 59.9-64.7 / 79-88 | 57.1 / 74.3 |
+| rigidBodyJoints50 (1 thread: 89) | 2 | 75.0 / 90.3 | 75.2 / 88.8 |
+| | 4 | 89.1 / 107.6 | 66.4 / 89.0 |
+| | 8 | 76.2-84.6 / 93-112 | 57.5 / 89.5 |
+| beam3D60 (1 thread: 218) | 4 | 109.6 / 222.9 | 77.5 / 217.6 |
+| | 8 | 75.9-81.2 / 221-250 | 55.7 / 217.8 |
+| | 16 | 71.0 / 229-256 | 59.0 / 218.8 |
+| contactSpheres, RK44 (1 thread: 219) | 4 | 100-149 | 100-101 |
+| | 8 | 93-136 | 80.4 |
+| massOscillator (1 thread: 0.36) | 4 | 0.47-0.51 | 0.48-0.54 |
+
+The times are now the same from run to run; before, the same configuration gave times up to 40 % apart. The parallel
+test suite (32 processes, some of them with threads) passes in 19-20 s. The 16 threads remain slower than 8 on this
+machine: they span both dies (section 1). With several processes computing with threads at the same time, their threads
+are placed on the same cores; `pinThreadsToCores = False` is then the better choice (manual, performanceErrors.md).

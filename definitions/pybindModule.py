@@ -353,6 +353,10 @@ pb.DefDataAccess('special.solver.suspendWorkersDuringFactorization','if True, th
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.solver.suspendWorkersMinimumSize','the number of unknowns from which suspendWorkersDuringFactorization lets the workers sleep; default=1000 (#3428)',
                         dataType='int', isTopLevel = True)
+pb.DefDataAccess('special.solver.pinThreadsToCores','if True (=default), the threads of a multithreaded simulation (parallel.numberOfThreads > 1) run each on a physical core of their own while it computes, the cores sharing the L3 cache of the main thread first; the main thread keeps its core and gets its previous affinity back at the end; a thread on the second logical processor of the main thread\'s core would slow the main thread by up to half; only on Windows (processor group 0) and Linux, and only if there are at least as many cores as threads; set False if several processes compute with threads at the same time (#3494)',
+                        dataType='bool', isTopLevel = True)
+pb.DefDataAccess('special.solver.workersIdleSpinTime','the time in seconds that a worker thread waits for its next task by spinning, then it sleeps until the next task wakes it; this keeps waiting threads from slowing the main thread and other processes during long serial parts, e.g. a factorization or Python user functions; < 0: the workers never sleep; default=1e-3 (#3494)',
+                        dataType='float', isTopLevel = True)
 pb.DefDataAccess('special.solver.pardisoNumberOfThreads','the threads of MKL PARDISO (LinearSolverType.PardisoMKL); 0 (=default): parallel.numberOfThreads of the simulation (#3431)',
                         dataType='int', isTopLevel = True)
 pb.DefDataAccess('special.solver.pardisoCheckPeriod','the residual of a solve with PARDISO is checked after the first factorization of a pattern and after every pardisoCheckPeriod-th factorization; 0: never; default=1, every factorization (#3431)',

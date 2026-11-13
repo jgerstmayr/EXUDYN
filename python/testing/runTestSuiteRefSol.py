@@ -342,6 +342,7 @@ def TestExamplesReferenceSolution():
         'pardisoSolverTest.py':6.488142024986682, #new 2026-11-11: LinearSolverType.PardisoMKL and the sleeping workers (#3431, #3428); the same with and without MKL
         'parallelSubstitutionTest.py':119.33631608827318, #new 2026-11-11: exu.special.solver.parallelSubstitution (#3432)
         'persistentThreadsTest.py':9.803795126547822, #new 2026-11-11: exu.special.solver.StartPersistentThreads (#3437)
+        'threadPlacementTest.py':-5.988047563090855, #new 2026-11-13: exu.special.solver.pinThreadsToCores and workersIdleSpinTime (#3494)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)
         'linearSolverDropThresholdTest.py':0.8802969138878017, #new 2026-11-12: linearSolver.dropThreshold, the near-zero entries of the sparse Newton Jacobian left out (#3448)

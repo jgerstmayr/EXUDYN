@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.635.dev1
 - last change = 2026-11-13
-- Number of issues = 3500
+- Number of issues = 3502
 - Number of resolved issues = 3412 (635 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Low-level trace timers of the parallel regions behind a compile switch (#3501)
+  - description: Found in revision2026c step RG5.14.1: measuring the parallel regions needed a temporary instrumentation of TaskManager::CreateJob (count and time per call site). A documented trace facility behind a compile switch, off in the released modules: per call site the count and time of the regions, optionally a per-thread trace of the start and end of each task (Paje-like) written to a file, to see the low-level effects of the threading. The solver timers stay as they are; in parallel mode they show the main parts (residual, mass matrix, Jacobian, factorization), not every part of a merged region.
+  - date raised: 2026-11-13
+- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The residual computes the product of mass matrix and accelerations per body instead of building the global mass matrix (#3500)
+  - description: Found in revision2026c step RG5.14.1: the implicit residual needs only M q\_tt, but builds the triplets of the global mass matrix in every Newton iteration when the mass matrix is not constant (beam3D60: 76 of 204 ms on one thread). Each body gets a method that adds M\_local q\_tt\_local to its residual: simple bodies (mass point, rigid body, ...) compute it directly without forming the matrix, larger bodies (beams, superelements, FFRF) multiply their local mass matrix; it runs within ComputeSystemODE2RHS, so it is parallel with the objects. The global mass matrix is then built only for a Jacobian. Results agree within rounding.
+  - date raised: 2026-11-13
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
   - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
   - date raised: 2026-11-13

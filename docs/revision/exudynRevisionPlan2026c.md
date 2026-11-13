@@ -52,13 +52,12 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **Decide the design of fewer parallel regions** (RG5.14.3, RG5.14.6): docs/dev/design/parallelRegions.md, section
-   6 - one task list per residual, the product M q_tt without the global matrix, the timers, and the workers that slow
-   the main thread by up to 50 % while they wait.
-3. **A real training run of spotReinforcementLearning.py** (RG19.14.4): torch, gym and stable-baselines3 are now in
-   venvP313.
-4. **Add the 3D sliding joint with rotation** (RG4.22): tested with the ANCF cable and beam; needs the decision which
-   rotations the joint locks.
+2. **One parallel region per residual and per explicit stage** (RG5.14.3, RG5.14.4), then **the product M q_tt per
+   body** (RG5.14.7): the design is decided (parallelRegions.md); the threads are placed on cores of their own.
+3. **A real training run of spotReinforcementLearning.py** (RG19.14.4): 5 hours in the evening, on the maintainer's
+   signal; the quick try works.
+4. **Add the 3D sliding joint with rotation** (RG4.22): the locked rotations are decided - switchable, axial and the
+   two others separately.
 5. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -71,7 +70,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-  - RG5.14 Run the main tasks of a residual and of an explicit stage in fewer parallel regions (4 open sub-steps)
+  - RG5.14 Run the main tasks of a residual and of an explicit stage in fewer parallel regions (5 open sub-steps)
 - **RG7** Python user items
   - RG7.18 Add MarkerNodeUser, a marker on the coordinates of nodes by Python user functions, for the coordinate constraint as user item
 - **RG8** Compiled C++ user items
@@ -114,7 +113,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 4 | Implementation problems and bugs |
-| RG5 | OPEN | 7 | Performance |
+| RG5 | OPEN | 8 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | OPEN | 1 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -422,6 +421,8 @@ CLOSED 2026-11-06 (#303, #574): the initial accelerations with C_q v + C_t of th
 ### **OPEN_RG4.22** Add a 3D sliding joint with rotation, tested with the ANCF cable and beam
 
 #2315, #2316, #2317.
+
+Maintainer 2026-11-13: the locked rotations are switchable, one option for the axial rotation and one for the two others; as in the other joints, the switch changes the algebraic equations, not their number.
 
 ### **CLOSED_RG4.23** Compute the Jacobian of ODE1 loads, with a test model
 
@@ -1001,6 +1002,8 @@ CLOSED 2026-11-13 (#3493): performanceReleasesEmitter.py, the fragment included 
 
 #3494. Maintainer 2026-11-13: the ParallelFor loops are called several times in a solver - mass matrix, ODE2, constraints, loads; critical for the medium-small systems that are used most; the single ParallelFor calls done once or in parallel right away (or at least more tasks done in parallel), possibly by an elegant change of the structure of CSystem; the Jacobians and the rare ODE1 cases need not be included. Facts: CSystem.cpp has ParallelFor loops for the mass matrix, the ODE2 right-hand side, the loads, the algebraic equations, ODE1 and the reaction forces, CSolverExplicit.cpp three per stage; in the solver baseline (#3002, 1.13.577 fast) 4 threads are slower than 1 below about 300 coordinates (massOscillator 1.29-1.45, nPendulum 1.14, rigidBodySpringDampers 1.04-1.12) and faster from 400 (0.5-0.9).
 
+Maintainer 2026-11-13 on parallelRegions.md section 6: (1) option A, one region per residual and per explicit stage, GeneralContact left as it is (with many contacts its work outweighs the region starts); (2) option C as its own step (#3500): a method of each body adds M q_tt inside ComputeSystemODE2RHS, directly for the simple bodies, by the local mass matrix for beams and superelements; (3) the solver timers show the main parts (residual, mass matrix, Jacobian, factorization) in parallel mode, the details only serially; low-level trace timers behind a compile switch, well documented (#3501); (4) RG5.14.6 first; (5) measuring code welcome if documented. Goal: tiny models serial, large models scale on many cores, medium models (the most common) benefit from threads within the known limits.
+
 #### **CLOSED_RG5.14.1** Measure the cost of a parallel region and count the regions per Newton iteration and per stage
 
 #3494. The start and join of one ParallelFor on 1-16 threads (empty and with little work), the number of regions per residual, Jacobian and explicit stage in the small and medium models of the solver baseline; how much of a step they cost.
@@ -1025,9 +1028,19 @@ CLOSED 2026-11-13 (#3494): docs/dev/design/parallelRegions.md sections 4-6: opti
 
 #3494. With fewer regions the system size from which threads pay drops; the cost threshold of ParallelFor (costs < 1000) and the advice for numberOfThreads measured and adjusted.
 
-#### **OPEN_RG5.14.6** Keep the waiting workers from slowing the main thread
+#### **CLOSED_RG5.14.6** Keep the waiting workers from slowing the main thread
 
 #3494. Found in RG5.14.1: with every lower limit at 1e9 (no region starts) rigidBodySpringDampers50 takes 105 ms on 4 or 8 threads against 69 ms on one (median of 7), 74 ms when the process runs on one logical processor per core: a worker spinning on the second logical processor of the main thread's core slows the factorization, the Newton update, the merges and the user functions by up to 50 %, depending on where Windows puts the threads. To try: a pause instruction instead of std::this_thread::yield in the spin, a bounded spin followed by a wait, the workers placed on other cores than the main thread; measured with the solver timers on 1-16 threads, regions on and off.
+
+CLOSED 2026-11-13 (#3494): exu.special.solver.pinThreadsToCores (default True: the main thread and the workers each on a physical core, those sharing the main thread's L3 cache first; Windows group 0 and Linux; the main thread's affinity restored after the computation) and exu.special.solver.workersIdleSpinTime (default 1 ms, then the worker sleeps until the next task); a pause instruction in the spin did not help; rigidBodyJoints50 on 4/8 threads 89/76-85 -> 66/58 ms, beam3D60 110/76-81 -> 78/56 ms, contactSpheres on 8 threads 93-136 -> 80 ms, all lower limits at 1e9 now as fast as one thread; threadPlacementTest.py; parallelRegions.md section 7; performanceErrors.md. [log](exudynRevisionLog2026c.md#rg5-14-6)
+
+#### **OPEN_RG5.14.7** The product of mass matrix and accelerations per body, without the global mass matrix in the residual
+
+#3500. Option C of parallelRegions.md: a method of the bodies adds M q_tt to the residual within ComputeSystemODE2RHS (parallel with the objects); the simple bodies compute it directly, the beams, superelements and FFRF bodies multiply their local mass matrix; the global mass matrix only for a Jacobian; within rounding.
+
+#### **OPEN_RG5.14.8** Trace timers of the parallel regions behind a compile switch
+
+#3501. Per call site the count and time of the regions, optionally a per-thread trace of the tasks written to a file (Paje-like); off in the released modules; documented in the code and in the design note.
 
 ## **CLOSED_RG6** Graphics and rendering
 
@@ -4386,6 +4399,8 @@ Maintainer 2026-11-08: design section 3.3, decision 14. Maintainer 2026-11-09: l
 #### **OPEN_RG19.14.4** A real training run of spotReinforcementLearning.py
 
 #3388. Maintainer 2026-11-09: to be done later, needs gym and stable_baselines3.
+
+2026-11-13: current Exudyn installed into venvP313; a quick try with SAC, 8 environments, 4000 steps: 841 steps/s, model saved and evaluated without renderer (scratch driver, no windows). Maintainer: the real run gets 5 hours this evening, started on his signal.
 
 #### **CLOSED_RG19.14.5** quadrupedsFloatingBase.py: all links and the body of ANYmal drawn
 

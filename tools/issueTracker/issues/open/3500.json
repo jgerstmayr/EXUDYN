@@ -1,0 +1,13 @@
+{
+  "number": 3500,
+  "title": "The residual computes the product of mass matrix and accelerations per body instead of building the global mass matrix",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "Found in revision2026c step RG5.14.1: the implicit residual needs only M q_tt, but builds the triplets of the global mass matrix in every Newton iteration when the mass matrix is not constant (beam3D60: 76 of 204 ms on one thread). Each body gets a method that adds M_local q_tt_local to its residual: simple bodies (mass point, rigid body, ...) compute it directly without forming the matrix, larger bodies (beams, superelements, FFRF) multiply their local mass matrix; it runs within ComputeSystemODE2RHS, so it is parallel with the objects. The global mass matrix is then built only for a Jacobian. Results agree within rounding.",
+  "dateRaised": "2026-11-13",
+  "deadline": "2027-05-12",
+  "file": "src/Main/CSystem.cpp"
+}

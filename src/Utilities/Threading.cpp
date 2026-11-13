@@ -21,6 +21,23 @@
 #include "Utilities/Parallel.h"
 
 #include <thread> //needed on MacOS, automatic elsewhere
+#include <chrono>
+#include <vector>
+#if defined(_WIN32)
+	#ifndef NOMINMAX
+		#define NOMINMAX
+	#endif
+	#ifndef WIN32_LEAN_AND_MEAN
+		#define WIN32_LEAN_AND_MEAN
+	#endif
+	#include <windows.h>
+#elif defined(__linux__)
+	#include <sched.h>
+	#include <pthread.h>
+	#include <fstream>
+	#include <map>
+	#include <utility>
+#endif
 
 
 #define MEMORY_ORDER_SYNCLOAD std::memory_order_acquire //a worker must see the job (func) before it runs it, the main thread the results; relaxed crashed on ARM; free on x86 (#3499)
@@ -44,6 +61,205 @@ namespace ExuThreading {
 	bool TaskManager::loadBalancing = false;
 
 	thread_local int TaskManager::thread_id;
+
+	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//the placement of the threads and the waiting of the workers (#3494, docs/dev/design/parallelRegions.md):
+	//- a worker spinning on the second logical processor of the main thread's core slows the main thread by up to 50 %,
+	//  and threads on different dies pay more for every parallel task; with special.solver.pinThreadsToCores, the main
+	//  thread and the workers of a computation each get a physical core of their own, those sharing the L3 cache of the
+	//  main thread first; AcquireWorkers pins the main thread to its current core and ReleaseWorkers restores its
+	//  previous affinity; a worker takes its core at its next task (pinGeneration);
+	//- a worker without a task for special.solver.workersIdleSpinTime sleeps until the next task wakes it
+	static std::atomic<Index> sleepingWorkers{ 0 };		//!< workers sleeping on suspendCondition until the next task
+	static std::atomic<double> idleSpinTime{ -1. };		//!< copy of special.solver.workersIdleSpinTime, read by the workers
+	static std::vector<std::vector<Index>> topologyCores; //!< the logical processors of each core allowed for the process
+	static std::vector<Index> topologyL3;				//!< the L3 cache of each core of topologyCores; -1: unknown
+	static std::vector<std::vector<Index>> coreOrder;	//!< the cores in the order of use; [0]: the main thread's core
+	static std::atomic<Index> pinGeneration{ 0 };		//!< changes with every placement; a worker compares it at each task
+	static bool threadsPinned = false;					//!< the placement in coreOrder is active
+	static thread_local Index workerPinGeneration = 0;	//!< the placement this worker has applied
+
+#if defined(_WIN32)
+	static DWORD_PTR mainPreviousAffinity = 0;			//!< the affinity of the main thread before AcquireWorkers
+
+	static DWORD_PTR AffinityMask(const std::vector<Index>& processors)
+	{
+		DWORD_PTR mask = 0;
+		for (Index i : processors) { mask |= ((DWORD_PTR)1) << i; }
+		return mask;
+	}
+
+	//once per process: the cores of processor group 0 allowed for the process, with the index of their L3 cache
+	static bool ReadTopology()
+	{
+		DWORD_PTR processMask = 0, systemMask = 0;
+		if (!GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask)) { return false; }
+		std::vector<DWORD_PTR> l3Masks;
+		for (LOGICAL_PROCESSOR_RELATIONSHIP relation : { RelationCache, RelationProcessorCore })
+		{
+			DWORD length = 0;
+			GetLogicalProcessorInformationEx(relation, nullptr, &length);
+			std::vector<char> buffer(length);
+			if (!GetLogicalProcessorInformationEx(relation, (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)buffer.data(), &length)) { return false; }
+			for (DWORD offset = 0; offset < length;)
+			{
+				auto info = (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)(buffer.data() + offset);
+				if (relation == RelationCache && info->Cache.Level == 3 && info->Cache.GroupMask.Group == 0)
+				{
+					l3Masks.push_back(info->Cache.GroupMask.Mask);
+				}
+				else if (relation == RelationProcessorCore && info->Processor.GroupMask[0].Group == 0)
+				{
+					DWORD_PTR mask = info->Processor.GroupMask[0].Mask & processMask;
+					if (mask)
+					{
+						std::vector<Index> processors;
+						for (Index i = 0; i < (Index)(8 * sizeof(DWORD_PTR)); i++) { if (mask & (((DWORD_PTR)1) << i)) { processors.push_back(i); } }
+						Index l3 = -1;
+						for (size_t k = 0; k < l3Masks.size(); k++) { if (l3Masks[k] & mask) { l3 = (Index)k; } }
+						topologyCores.push_back(processors);
+						topologyL3.push_back(l3);
+					}
+				}
+				offset += info->Size;
+			}
+		}
+		return topologyCores.size() != 0;
+	}
+
+	//the logical processor of the calling thread; -1 outside processor group 0
+	static Index CurrentProcessor()
+	{
+		PROCESSOR_NUMBER current;
+		GetCurrentProcessorNumberEx(&current);
+		return current.Group == 0 ? (Index)current.Number : -1;
+	}
+
+	static void PinCurrentThread(const std::vector<Index>& processors) { SetThreadAffinityMask(GetCurrentThread(), AffinityMask(processors)); }
+	static void PinMainThread() { mainPreviousAffinity = SetThreadAffinityMask(GetCurrentThread(), AffinityMask(coreOrder[0])); }
+	static void UnpinMainThread() { if (mainPreviousAffinity) { SetThreadAffinityMask(GetCurrentThread(), mainPreviousAffinity); mainPreviousAffinity = 0; } }
+	static void UnpinCurrentThread()
+	{
+		DWORD_PTR processMask = 0, systemMask = 0;
+		if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask)) { SetThreadAffinityMask(GetCurrentThread(), processMask); }
+	}
+
+#elif defined(__linux__)
+	static cpu_set_t mainPreviousAffinity;
+	static bool mainPreviousAffinityStored = false;
+
+	static Index ReadIndexFile(const std::string& fileName)
+	{
+		std::ifstream file(fileName);
+		Index value = -1;
+		if (file) { file >> value; }
+		return file ? value : -1;
+	}
+
+	//once per process: the cores of the logical processors allowed for the calling thread (sysfs), with their L3 cache
+	static bool ReadTopology()
+	{
+		cpu_set_t allowed;
+		if (pthread_getaffinity_np(pthread_self(), sizeof(cpu_set_t), &allowed) != 0) { return false; }
+		std::map<std::pair<Index, Index>, std::vector<Index>> cores; //(package, core) -> logical processors
+		std::map<std::pair<Index, Index>, Index> coreL3;
+		for (Index i = 0; i < CPU_SETSIZE; i++)
+		{
+			if (!CPU_ISSET(i, &allowed)) { continue; }
+			std::string path = "/sys/devices/system/cpu/cpu" + std::to_string(i) + "/";
+			std::pair<Index, Index> key(ReadIndexFile(path + "topology/physical_package_id"), ReadIndexFile(path + "topology/core_id"));
+			if (key.first < 0 || key.second < 0) { return false; }
+			cores[key].push_back(i);
+			Index l3 = ReadIndexFile(path + "cache/index3/id");
+			coreL3[key] = l3 < 0 ? -1 : 1000000 * key.first + l3; //the id of a cache is unique within its package
+		}
+		for (auto& item : cores)
+		{
+			topologyCores.push_back(item.second);
+			topologyL3.push_back(coreL3[item.first]);
+		}
+		return topologyCores.size() != 0;
+	}
+
+	//the logical processor of the calling thread
+	static Index CurrentProcessor() { return (Index)sched_getcpu(); }
+
+	static void PinCurrentThread(const std::vector<Index>& processors)
+	{
+		cpu_set_t set;
+		CPU_ZERO(&set);
+		for (Index i : processors) { CPU_SET(i, &set); }
+		pthread_setaffinity_np(pthread_self(), sizeof(cpu_set_t), &set);
+	}
+	static void PinMainThread()
+	{
+		mainPreviousAffinityStored = pthread_getaffinity_np(pthread_self(), sizeof(cpu_set_t), &mainPreviousAffinity) == 0;
+		PinCurrentThread(coreOrder[0]);
+	}
+	static void UnpinMainThread()
+	{
+		if (mainPreviousAffinityStored) { pthread_setaffinity_np(pthread_self(), sizeof(cpu_set_t), &mainPreviousAffinity); mainPreviousAffinityStored = false; }
+	}
+	static void UnpinCurrentThread()
+	{
+		cpu_set_t set;
+		CPU_ZERO(&set);
+		for (const std::vector<Index>& core : coreOrder) { for (Index i : core) { CPU_SET(i, &set); } }
+		if (coreOrder.size()) { pthread_setaffinity_np(pthread_self(), sizeof(cpu_set_t), &set); }
+	}
+
+#else //macOS and others: no placement (Apple silicon has one logical processor per core)
+	static bool ReadTopology() { return false; }
+	static Index CurrentProcessor() { return -1; }
+	static void PinCurrentThread(const std::vector<Index>& processors) {}
+	static void PinMainThread() {}
+	static void UnpinMainThread() {}
+	static void UnpinCurrentThread() {}
+#endif
+
+	//coreOrder from the topology, read once: the core of the main thread, the cores sharing its L3 cache, the others;
+	//false if the topology or the processor of the main thread is unknown
+	static bool ComputeCoreOrder()
+	{
+		static bool topologyRead = false, topologyAvailable = false;
+		if (!topologyRead) { topologyAvailable = ReadTopology(); topologyRead = true; }
+		Index cpu = CurrentProcessor();
+		if (!topologyAvailable || cpu < 0) { return false; }
+		Index mainCore = -1;
+		for (Index k = 0; k < (Index)topologyCores.size(); k++)
+		{
+			for (Index i : topologyCores[k]) { if (i == cpu) { mainCore = k; } }
+		}
+		if (mainCore < 0) { return false; }
+		coreOrder.clear();
+		coreOrder.push_back(topologyCores[mainCore]);
+		for (Index pass = 1; pass < 3; pass++)
+		{
+			for (Index k = 0; k < (Index)topologyCores.size(); k++)
+			{
+				bool sameL3 = topologyL3[k] >= 0 && topologyL3[k] == topologyL3[mainCore];
+				if (k != mainCore && (pass == 1) == sameL3) { coreOrder.push_back(topologyCores[k]); }
+			}
+		}
+		return true;
+	}
+
+	//poolMutex is locked, no task runs: the placement of a computation with numberOfThreads threads, main thread included
+	static void PlaceThreads(Index numberOfThreads)
+	{
+		idleSpinTime.store(pySpecial.solver.workersIdleSpinTime, std::memory_order_relaxed);
+		bool pin = pySpecial.solver.pinThreadsToCores && numberOfThreads > 1 && ComputeCoreOrder() &&
+			(Index)coreOrder.size() >= numberOfThreads;
+		if (pin) { PinMainThread(); }
+		if (pin || threadsPinned) { pinGeneration.fetch_add(1, std::memory_order_relaxed); } //the workers follow at their next task
+		threadsPinned = pin;
+	}
+
+	//poolMutex is locked: the main thread gets its previous affinity back; the workers keep theirs until the next placement
+	static void UnplaceMainThread()
+	{
+		if (threadsPinned) { UnpinMainThread(); }
+	}
 
 	const std::function<void(TaskInfo&)>* TaskManager::func;
 
@@ -131,6 +347,7 @@ namespace ExuThreading {
 		{
 			if (numberOfThreads == persistentNumberOfThreads)
 			{
+				PlaceThreads(numberOfThreads);
 				task_manager = parkedManager;
 				parkedManager = nullptr;
 				num_threads = numberOfThreads;
@@ -146,6 +363,7 @@ namespace ExuThreading {
 		}
 		if (numberOfThreads > 1)
 		{
+			PlaceThreads(numberOfThreads);
 			num_threads = numberOfThreads;
 			EnterTaskManager();
 			loadBalancing = balance; //read by the workers at every job
@@ -160,6 +378,7 @@ namespace ExuThreading {
 	{
 		std::lock_guard<std::mutex> lock(poolMutex);
 		if (task_manager && attachedTicket != ticket) { return; } //another computation took the threads over
+		if (acquired == workersPersistent || acquired == workersOwn) { UnplaceMainThread(); }
 		if (acquired == workersPersistent && task_manager) { ParkLocked(); }
 		else if (acquired == workersOwn && task_manager)
 		{
@@ -203,6 +422,13 @@ namespace ExuThreading {
 		for (Index i = 1; i < sync.NumberOfItems(); i++) //not for main thread!
 		{
 			sync[i]->value.store(0, MEMORY_ORDER_SYNCSTORE);
+		}
+		//wake the workers sleeping after workersIdleSpinTime: a worker counts itself in sleepingWorkers before it checks
+		//its flag again, both seq_cst, so either it sees the flag set above or it is counted here (#3494)
+		if (sleepingWorkers.load(std::memory_order_seq_cst))
+		{
+			{ std::lock_guard<std::mutex> lock(suspendMutex); }
+			suspendCondition.notify_all();
 		}
 
 
@@ -265,8 +491,25 @@ namespace ExuThreading {
 		bool stop = !isRunning;
 		while (!stop)
 		{
+			auto idleStart = std::chrono::steady_clock::now();
+			Index idleChecks = 0;
 			while (sync[thread_id]->value.load(MEMORY_ORDER_SYNCLOAD) && !stop)
 			{
+				//without a task for workersIdleSpinTime: sleep until CreateJob or StopWorkers wakes it (#3494)
+				if (++idleChecks >= 16)
+				{
+					idleChecks = 0;
+					double spinTime = idleSpinTime.load(std::memory_order_relaxed);
+					if (spinTime >= 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - idleStart).count() > spinTime)
+					{
+						std::unique_lock<std::mutex> lock(suspendMutex);
+						sleepingWorkers.fetch_add(1, std::memory_order_seq_cst);
+						suspendCondition.wait(lock, [this] { return !sync[thread_id]->value.load(std::memory_order_seq_cst) ||
+							!isRunning.load(std::memory_order_seq_cst); });
+						sleepingWorkers.fetch_sub(1, std::memory_order_seq_cst);
+						idleStart = std::chrono::steady_clock::now();
+					}
+				}
 				stop = !isRunning.load(std::memory_order_relaxed);
 				if (workersSuspended.load(std::memory_order_relaxed) && !stop) //sleep instead of spinning (#3428)
 				{
@@ -278,6 +521,15 @@ namespace ExuThreading {
 				std::this_thread::yield();
 			}
 			if (stop) { break; }
+
+			//the core of this worker in the placement of the current computation (#3494)
+			Index generation = pinGeneration.load(std::memory_order_relaxed);
+			if (generation != workerPinGeneration)
+			{
+				workerPinGeneration = generation;
+				if (threadsPinned && thread_id < (Index)coreOrder.size()) { PinCurrentThread(coreOrder[thread_id]); }
+				else { UnpinCurrentThread(); }
+			}
 
 			try
 			{

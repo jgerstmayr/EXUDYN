@@ -85,6 +85,8 @@ public:
     Real parallelSubstitutionPivotThreshold; //!< the diagonal pivot threshold of that factorization (#3432)
     Index parallelSubstitutionSerial;       //!< factorizations solved serially: a pivot coupled the subtrees, or the factorization failed (#3432)
     bool sparseSolveByRows;                 //!< EigenSparse solves with the rows of its factors instead of Eigen's supernodal solve (#3441)
+    bool pinThreadsToCores;                 //!< the threads of a multithreaded computation each on a physical core of their own (#3494)
+    Real workersIdleSpinTime;               //!< seconds a worker waits spinning for the next task before it sleeps; < 0: never sleeps (#3494)
 
     PySpecialSolver()
     {
@@ -109,6 +111,8 @@ public:
         parallelSubstitutionPivotThreshold = 1e-3;
         parallelSubstitutionSerial = 0;
         sparseSolveByRows = true;
+        pinThreadsToCores = true;
+        workersIdleSpinTime = 1e-3;
     }
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -134,6 +138,8 @@ public:
         os << "  parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
         os << "  parallelSubstitutionSerial = " << parallelSubstitutionSerial << "\n";
         os << "  sparseSolveByRows = " << sparseSolveByRows << "\n";
+        os << "  pinThreadsToCores = " << pinThreadsToCores << "\n";
+        os << "  workersIdleSpinTime = " << workersIdleSpinTime << "\n";
 
         os << "\n";
     }

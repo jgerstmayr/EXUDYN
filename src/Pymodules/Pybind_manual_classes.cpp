@@ -653,6 +653,8 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("initialConstraintsViolations", &PySpecialSolver::initialConstraintsViolations)
 		.def_readwrite("suspendWorkersDuringFactorization", &PySpecialSolver::suspendWorkersDuringFactorization)
 		.def_readwrite("suspendWorkersMinimumSize", &PySpecialSolver::suspendWorkersMinimumSize)
+		.def_readwrite("pinThreadsToCores", &PySpecialSolver::pinThreadsToCores)
+		.def_readwrite("workersIdleSpinTime", &PySpecialSolver::workersIdleSpinTime)
 		.def_readwrite("pardisoNumberOfThreads", &PySpecialSolver::pardisoNumberOfThreads)
 		.def_readwrite("pardisoCheckPeriod", &PySpecialSolver::pardisoCheckPeriod)
 		.def_readwrite("pardisoResidualTolerance", &PySpecialSolver::pardisoResidualTolerance)

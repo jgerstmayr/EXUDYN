@@ -329,6 +329,7 @@ systemUtilitiesTest
 taskmanagerTest
 textureGraphicsTest
 textureTest
+threadPlacementTest
 trajectoryBlendingCartesianTest
 trajectoryBlendingTest
 typeInformationTest
