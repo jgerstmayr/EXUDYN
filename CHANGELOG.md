@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 625 | 1.13.654 |
+| 1.13 | Newborn | 626 | 1.13.655 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.655** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Vector2DList, Vector3DList and Vector6DList read an index out of range, and the lists cannot be built from a list of their own type (#3512)
+  - description: Reading an index out of range in Vector2DList, Vector3DList or Vector6DList ends in an InternalError from the range check of ResizableArray (undefined behaviour in exudynCPPfast). So a for loop over such a list ends with an InternalError instead of stopping, because Python iterates through \_\_getitem\_\_ until IndexError. The matrix lists raise IndexError. Also, none of the five lists (Vector2D/3D/6DList, Matrix3D/6DList) can be built from a list of its own type: Vector3DList(x) with x a Vector3DList raises a TypeError. Found in revision2026c step RG7.19.3.
+  - **notes:** Vector2DList, Vector3DList and Vector6DList raise IndexError for an index out of range, as the matrix lists do, so that a for loop over them stops at the end; Vector2D/3D/6DList, Matrix3DList and Matrix6DList are built from a list of their own type as a copy, e.g. Vector3DList(x).
+  - date resolved: **2026-11-14 22:52**, date raised: 2026-11-14
 - **1.13.654** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.CreateKinematicTree with a floating base on NodeRigidBodyEP (#3511)
   - description: The user kinematic tree takes baseNodeNumber, a NodeRigidBodyEP, as ObjectKinematicTree does: the root links in the frame of the base node, shifted by the base offset; the rows of the base by the motion subspace of the node (translations A f, Euler parameters GLocal^T n), so that the Euler-parameter constraint of the node is handled by the solvers; the gravity as acceleration of the base. With a test model against ObjectKinematicTree with the same base node, implicit and explicit.
   - **notes:** UserItemCreator.CreateKinematicTree takes baseNodeNumber, a NodeRigidBodyEP, as floating base, as ObjectKinematicTree: the root links in the frame of the node, shifted by baseOffset, the rows of the base by its motion subspace, so that the Euler-parameter constraint of the node is handled by the implicit and explicit solvers. userKinematicTreeFloatingBaseTest.py: against ObjectKinematicTree with the same base node, mass matrix 4e-16 and forces 0 at random states, generalized-alpha 1.3e-14 and RK44 2e-15 after 0.4 s.

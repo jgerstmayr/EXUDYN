@@ -886,6 +886,7 @@ class Vector3DList:
     - Create ``Vector3DList`` with list of numpy arrays:``x = Vector3DList([ numpy.array([1.,2.,3.]), numpy.array([4.,5.,6.]) ])``
     - Create ``Vector3DList`` with list of lists ``x = Vector3DList([[1.,2.,3.], [4.,5.,6.]])``
     - Append item: ``x.Append([0.,2.,4.])``
+    - Copy: ``y = Vector3DList(x)``; iterate: ``for v in x: ...``
     - Convert into list of numpy arrays: ``x.GetPythonObject()``
     """
     @overload

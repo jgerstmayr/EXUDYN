@@ -111,6 +111,11 @@ global origin; a force now acts at the origin of its link, with the result of a 
 `MarkerKinematicTreeRigid` there (#3510). `mbs.CreateKinematicTree` passes its arguments `linkForces`, `linkTorques`
 and `forceUserFunction` to the tree, which it left out (#3509). A tree with link forces has no potential energy.
 
+**The lists of vectors and matrices are Python sequences**: a `for` loop over a `Vector2DList`, `Vector3DList` or
+`Vector6DList` stops at its end and an index out of range raises `IndexError`, as for the matrix lists; before, both
+ended in an `InternalError`. Each of the five lists is built from a list of its own type as a copy,
+`Vector3DList(x)` (#3512).
+
 **Faster 3D joints.** `ObjectJointGeneric`, `ObjectJointRevoluteZ` and `ObjectJointPrismaticX` compute their equations
 on the relative frame of their joint frames with analytic derivatives, see {ref}`sec-constraintjacobian`; their
 reaction forces take half the time, a chain of revolute joints with modified Newton about 20 % less in all. The results

@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-34"></a>
+### RG4.34 — Vector lists raise IndexError for an index out of range and copy a list of their own type (2026-11-14, #3512)
+
+- **Found** in RG7.19.3: `for v in aVector3DList` ended with an InternalError, the range check of ResizableArray in
+  `__getitem__` (in exudynCPPfast without range checks a read past the end); Python iterates through `__getitem__`
+  until IndexError. `Vector3DList(aVector3DList)` raised a TypeError: the constructor took None, a list or a numpy
+  array only. Measured on all five lists: the three vector lists had both problems, Matrix3DList and Matrix6DList
+  already raised IndexError (their PyGetItem) and had the copy problem.
+- **PyMatrixVector.h**: `PyVectorList::PyGetItem` with the range check and PyErrorType::indexError, as in
+  PyMatrixList; the `__getitem__` of the three vector lists in pybindDataStructures.py calls it. Both constructors
+  copy an instance of their own class (`py::isinstance<PyVectorList<n>>`). Negative indices stay an IndexError, as
+  for the matrix lists.
+- `mbs.CreateKinematicTree` converts linkForces/linkTorques with `Vector3DList(...)` only, without the isinstance
+  check of RG7.19.3. The Vector3DList docstring names the copy and the iteration.
+- **vectorListsTest.py** (new): for each of the five lists the for loop and list() over 3 items and an empty list,
+  IndexError for 3, 100, -1, the copy equal and independent.
+- Docs: revisions.md.
+- Gates: see the commit.
+
 <a id="rg7-19-4"></a>
 ### RG7.19.4 — The floating base on NodeRigidBodyEP in the user kinematic tree (2026-11-14, #3511)
 

@@ -1,0 +1,16 @@
+{
+  "number": 3512,
+  "title": "Vector2DList, Vector3DList and Vector6DList read an index out of range, and the lists cannot be built from a list of their own type",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Reading an index out of range in Vector2DList, Vector3DList or Vector6DList ends in an InternalError from the range check of ResizableArray (undefined behaviour in exudynCPPfast). So a for loop over such a list ends with an InternalError instead of stopping, because Python iterates through __getitem__ until IndexError. The matrix lists raise IndexError. Also, none of the five lists (Vector2D/3D/6DList, Matrix3D/6DList) can be built from a list of its own type: Vector3DList(x) with x a Vector3DList raises a TypeError. Found in revision2026c step RG7.19.3.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13",
+  "dateResolved": "2026-11-14 22:52",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Pymodules/PyMatrixVector.h",
+  "releaseNotes": "Vector2DList, Vector3DList and Vector6DList raise IndexError for an index out of range, as the matrix lists do, so that a for loop over them stops at the end; Vector2D/3D/6DList, Matrix3DList and Matrix6DList are built from a list of their own type as a copy, e.g. Vector3DList(x).",
+  "resolvedInVersion": "1.13.655"
+}

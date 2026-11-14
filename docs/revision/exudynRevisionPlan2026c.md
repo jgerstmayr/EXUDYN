@@ -544,6 +544,12 @@ CLOSED 2026-11-13 (#3499): MEMORY_ORDER_SYNCLOAD in Threading.cpp is std::memory
 
 CLOSED 2026-11-13 (#3502): five items returned a type name the factory does not know (ObjectANCFBeam, ObjectBeamGeometricallyExact, ObjectConnectorHydraulicActuatorSimple, ObjectContactPrimitiveConvex, MarkerBodiesRelativeRotationCoordinate); all return the class name without the kind; test_itemTypeNames.py checks every definition against the factory. [log](exudynRevisionLog2026c.md#rg4-33)
 
+### **CLOSED_RG4.34** Vector lists raise IndexError for an index out of range and copy a list of their own type
+
+#3512. Found in revision2026c step RG7.19.3: a for loop over a Vector3DList ends with an InternalError (the range check of ResizableArray; undefined behaviour in exudynCPPfast), and Vector3DList(aVector3DList) raises a TypeError. The same in Vector2DList and Vector6DList; the copy also in Matrix3DList and Matrix6DList.
+
+CLOSED 2026-11-14 (#3512): PyVectorList::PyGetItem with the range check raises IndexError as the matrix lists do, so a for loop stops at the end; all five lists copy an instance of their own class; vectorListsTest.py. [log](exudynRevisionLog2026c.md#rg4-34)
+
 ## **OPEN_RG5** Performance
 
 Measurement first, then the code that is actually hot.

@@ -50,6 +50,10 @@ public:
 			this->SetNumberOfItems(1);
 			PySetItem(0, listOfArrays); //this is now a single matrix!
 		}
+		else if (py::isinstance<PyVectorList<dataSize>>(listOfArrays)) //a copy of a list of the same type (#3512)
+		{
+			*this = py::cast<const PyVectorList<dataSize>&>(listOfArrays);
+		}
 		else
 		{
 			PyError(STDstring("Vector" + EXUstd::ToString(dataSize) + "DList: Expected empty list, None, or list of " + EXUstd::ToString(dataSize) + "D numpy arrays, but received '" +
@@ -131,6 +135,18 @@ public:
 		}
 	}
 
+	//! copy of item 'index' as numpy array; an index out of range raises IndexError, which also ends a Python for loop (#3512)
+	virtual py::object PyGetItem(Index index) const
+	{
+		if (index < 0 || index >= this->NumberOfItems())
+		{
+			PyError("Vector" + EXUstd::ToString(dataSize) + "DList::GetItem operator[]: trying to access list with size " +
+				EXUstd::ToString(this->NumberOfItems()) + " with index " + EXUstd::ToString(index), PyErrorType::indexError);
+			return py::none();
+		}
+		return py::array_t<Real>(dataSize, this->GetItemUnsafe(index).GetDataPointer());
+	}
+
 	//! append single vector to list
 	virtual void PyAppend(const py::object& pyArray)
 	{
@@ -199,6 +215,10 @@ public:
 			this->SetNumberOfItems(1);
 			PySetItem(0, listOfArrays); //this is now a single matrix!
 
+		}
+		else if (py::isinstance<PyMatrixList<numberOfRowsColumns>>(listOfArrays)) //a copy of a list of the same type (#3512)
+		{
+			*this = py::cast<const PyMatrixList<numberOfRowsColumns>&>(listOfArrays);
 		}
 		else
 		{

@@ -578,6 +578,7 @@ Usage:
 - Create `Vector3DList` with list of numpy arrays:`x = Vector3DList([ numpy.array([1.,2.,3.]), numpy.array([4.,5.,6.]) ])`
 - Create `Vector3DList` with list of lists `x = Vector3DList([[1.,2.,3.], [4.,5.,6.]])`
 - Append item: `x.Append([0.,2.,4.])`
+- Copy: `y = Vector3DList(x)`; iterate: `for v in x: ...`
 - Convert into list of numpy arrays: `x.GetPythonObject()`
 
 """, subSection=True)
@@ -611,7 +612,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='__setitem__',
                        )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='__getitem__', 
-                       cName='[](const PyVector3DList &item, Index index) {\n            return py::array_t<Real>(item[index].NumberOfItems(), item[index].GetDataPointer()); }', 
+                       cName='[](const PyVector3DList &item, Index index) {\n            return item.PyGetItem(index); }', 
                        description="get copy of list item with 'index' as vector",
                        isLambdaFunction = True,
                        )
@@ -692,7 +693,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='__setitem__',
                        )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='__getitem__', 
-                       cName='[](const PyVector2DList &item, Index index) {\n            return py::array_t<Real>(item[index].NumberOfItems(), item[index].GetDataPointer()); }', 
+                       cName='[](const PyVector2DList &item, Index index) {\n            return item.PyGetItem(index); }', 
                        description="get copy of list item with 'index' as vector",
                        isLambdaFunction = True,
                        )
@@ -762,7 +763,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='__setitem__',
                        )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='__getitem__', 
-                       cName='[](const PyVector6DList &item, Index index) {\n            return py::array_t<Real>(item[index].NumberOfItems(), item[index].GetDataPointer()); }', 
+                       cName='[](const PyVector6DList &item, Index index) {\n            return item.PyGetItem(index); }', 
                        description="get copy of list item with 'index' as vector",
                        isLambdaFunction = True,
                        )

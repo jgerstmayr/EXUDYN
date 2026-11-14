@@ -358,6 +358,7 @@ userParametersTest
 userRigidBodyTest
 userTetrahedronTest
 userTypesTest
+vectorListsTest
 velocityVerletTest
 viewHideMbsTest
 zoomToItemTest
