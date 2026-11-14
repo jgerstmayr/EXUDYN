@@ -346,6 +346,7 @@ userConnectorTest
 userFunctionTimerTest
 userGraphicsDataTest
 userJointTest
+userKinematicTreeTest
 userMarkerTest
 userMassIntegralTest
 userNodeMarkerTest

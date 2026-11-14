@@ -151,8 +151,9 @@ CoordinateConstraint converges more slowly in Newton (#3236).
 `UserItemCreator(mbs)` of `exudyn.symbolics.userItems` has Create functions with the names and arguments of those of
 `mbs` - CreateGround, CreateMassPoint, CreateRigidBody, CreateSpringDamper, CreateTorsionalSpringDamper,
 CreateCartesianSpringDamper, CreateRigidBodySpringDamper, CreateSphereSphereContact, CreateRevoluteJoint,
-CreatePrismaticJoint, CreateSphericalJoint, CreateDistanceConstraint, CreateCoordinateConstraint, CreateForce and
-CreateTorque - and creates user items instead of the built-in objects, with the same nodes, markers and loads. A script
+CreatePrismaticJoint, CreateSphericalJoint, CreateDistanceConstraint, CreateCoordinateConstraint, CreateForce,
+CreateTorque and CreateKinematicTree - and creates user items instead of the built-in objects, with the same nodes,
+markers and loads. A script
 written with `creator = mbs` builds the same system of user items with `creator = UserItemCreator(mbs)`:
 
 - the user functions are Python functions, so that the system runs in Exudyn as built, with the results of the
@@ -160,6 +161,13 @@ written with `creator = mbs` builds the same system of user items with `creator 
 - `creator.Record()` replaces them by symbolic user functions, one recording per kind of item, which run at C++ speed
   and which the {ref}`symbolic system <sec-symbolicsystem>` takes;
 - an argument a user item does not support raises, naming it; a parameter may be a named `exudyn.symbolic.Real`.
+
+`CreateKinematicTree` creates a kinematic tree with a fixed base as one user body on the node of its joint coordinates
+(#3508): its mass matrix by composite rigid bodies and its forces by the recursive Newton-Euler algorithm - gravity,
+joint forces, P and D control -, as `ObjectKinematicTree` computes them. The joint types and the parents of the links
+are constants of the user functions, so there is one recording per topology; the link data, the gravity and the joint
+forces, gains and offsets are the parameters of the body. The links are drawn by a `graphicsDataUserFunction`.
+Markers on the links are not available yet.
 
 The functions are described in {ref}`sec-module-symbolics.useritems`.
 

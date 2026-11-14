@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 621 | 1.13.650 |
+| 1.13 | Newborn | 622 | 1.13.651 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.651** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.CreateKinematicTree: the kinematic tree as symbolic user item, fixed base (#3508)
+  - description: UserItemCreator.CreateKinematicTree with the arguments of mbs.CreateKinematicTree creates an ObjectUserBody on the NodeGenericODE2 of the joints: the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler (gravity, joint forces, PD control), written once for numbers and for exudyn.symbolic and recorded by Record, one recording per topology; the link data, gains and offsets are its parameters. The six joint types of ObjectKinematicTree; a fixed base. The argument processing and the graphics of the links shared with mbs.CreateKinematicTree; the links drawn by a graphicsDataUserFunction. A test model compares it with mbs.CreateKinematicTree at random states and with explicit and implicit solvers, before and after Record.
+  - **notes:** UserItemCreator.CreateKinematicTree of exudyn.symbolics.userItems creates a kinematic tree with a fixed base as ObjectUserBody on the NodeGenericODE2 of its joints, with the arguments of mbs.CreateKinematicTree: the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler - gravity, joint forces, P and D control - as ObjectKinematicTree computes them, written once for numbers and recordings; one recording per topology, the link data, gravity and joint forces, gains and offsets as parameters; the links drawn by a graphicsDataUserFunction. The argument processing and the link graphics are shared with mbs.CreateKinematicTree. Test model userKinematicTreeTest.py.
+  - date resolved: **2026-11-14 15:32**, date raised: 2026-11-14
 - **1.13.650** `EXTENSION` `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Explicit solvers integrate NodeRigidBodyEP with its Euler-parameter constraint (#3507)
   - description: The explicit solvers refuse a node NodeRigidBodyEP with its constraint (algebraic variable) and, with addConstraintEquation=False, stop at a singular mass matrix. They are to integrate it as exudyn.symbolics SolveExplicit does (\#3238): the constraint on the acceleration level, theta^T theta\_tt = -theta\_t^T theta\_t, as the term s theta theta^T in the mass matrix and -s theta theta\_t^T theta\_t in the right-hand side, exact because the rows of the Euler parameters are G^T-projected; the parameters projected onto the unit norm and their velocities onto its tangent after each step. Valid for every object on the node - ObjectRigidBody, the floating base of ObjectKinematicTree, FFRF. A test model compares explicit and implicit integration of a rigid body and of a kinematic tree with a floating base; the solver documentation on explicit integrators and constraints is adapted.
   - **notes:** The explicit solvers integrate NodeRigidBodyEP with its Euler-parameter constraint - ObjectRigidBody, the floating base of ObjectKinematicTree, FFRF: the constraint on the acceleration level as the term s theta theta^T in the mass matrix and -s theta theta\_t^T theta\_t in the right-hand side, and the Euler parameters projected onto the unit norm and their velocities onto its tangent after each step; the Runge-Kutta methods keep their order, the norm holds to rounding. computeMassMatrixInversePerBody is refused with such nodes. Test model explicitEulerParametersTest.py; solver documentation section 'Euler parameters with explicit solvers'.

@@ -6520,6 +6520,41 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19-2"></a>
+### RG7.19.2 — UserItemCreator.CreateKinematicTree with a fixed base; the concept revised (2026-11-14, #3508, #3509)
+
+*(Maintainer 2026-11-14, answers to the questions of the concept: start without a floating base - the two codes are
+separate, most models can be recorded without one, Spot also on 3P3R joints; Q1 only the arguments of
+mbs.CreateKinematicTree, a conversion in Robot later; Q2 the six types first; Q3 the Euler parameters first in C++
+(RG7.19.1); Q4 Euler parameters by projection, in C++ users would use Lie group nodes, other constraints implicit or by
+spring-dampers; Q5 the mass matrix solve is a question for the C++ explicit solvers first, inverses are hard to include
+in the symbolic system; Q6 the user item in symbolics as the other user items; the programs over many states, Numba and
+GPU, are not part of this development.)*
+
+- **userItems.py**: `_TreeLinks` (placements, velocities, bias accelerations with the gravity as acceleration of the
+  base, inertias), `_TreeInertia` (`Mult`, `AddChild` without a division by the mass, so massless links work),
+  `_TreeFunctions(jointTypes, linkParents)` (massMatrixUserFunction by composite rigid bodies, forceUserFunction by
+  recursive Newton-Euler plus joint forces and P/D control as AddJointForces), `_TreeGraphicsFunction` (the graphics of
+  each link moved into its global frame, root links by baseOffset), `_TreeParameters` (gravity 3, per link 22, per joint
+  5); all on Python lists of scalars with `_Mul`/`_Add` that skip a known zero, for numbers (cMath) and recordings
+  alike. `UserItemCreator.CreateKinematicTree` with the arguments of mbs.CreateKinematicTree; one variant per topology
+  in `_treeVariants`, kind 'kinematicTree'.
+- **mainSystemExtensions.py**: the argument processing and the link graphics of MainSystemCreateKinematicTree moved
+  unchanged into `_KinematicTreeData`, used by both; `where` set before the checks of the regular module, so that the
+  fast module, which skips them, has it too. Found there (#3509): forceUserFunction, linkForces and linkTorques are
+  documented but not passed to ObjectKinematicTree; the user tree refuses them until RG7.19.3.
+- **Measured** (userKinematicTreeTest.py, five links: RevoluteZ root with a rotated joint frame, RevoluteX, PrismaticZ,
+  a second branch RevoluteY and PrismaticX, centers of mass off the axes, gravity, joint forces, PD with offsets):
+  mass matrix 1.4e-16 relative, forces 0 against the built-in tree at three random states, with the Python functions and
+  recorded; RK44 1.1e-16 and generalized-alpha 1.4e-15 after 400 steps of 0.4 s (the Jacobian of the user body by
+  differences); the frames of the drawing against MarkerKinematicTreeRigid of the built-in tree 1.1e-16 (scratch).
+- **Found, not raised** (proposed to the maintainer): iterating an exu.Vector3DList ends with InternalError
+  "ResizableArray<T>::const operator[], i >= numberOfItems" instead of IndexError, so `list(vector3DList)` fails.
+- **Concept** docs/dev/design/kinematicTreeUserItem.md revised: the answers, the item as built, §4 the floating base by
+  the solvers (no term in the item, no Baumgarte), the programs over many states removed, the steps as plan sub-steps
+  RG7.19.1 to RG7.19.6. Docs: userItems.md (manual) and docs/dev/internals/userItems.md, revisions.md.
+- Gates: build regular and fast; test suite 352 + 109 and fast PASSED; pytest exit 0; generate --all-checks; docs.
+
 <a id="rg7-19-1"></a>
 ### RG7.19.1 — NodeRigidBodyEP in the explicit C++ solvers (2026-11-14, #3507)
 

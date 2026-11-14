@@ -3398,87 +3398,12 @@ def MainSystemCreatePrimitiveConvexContact(mbs, name='', itemNumbers=[None, None
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-@extends(exudyn.MainSystem)
-def MainSystemCreateKinematicTree(mbs,
-                           name = '',
-                           listOfTreeLinks = [],
-                           referenceCoordinates = None,
-                           initialCoordinates = None,
-                           initialCoordinates_t = None,
-                           gravity = [0.,0.,0.],
-                           baseOffset = [0.,0.,0.],
-                           linkForces  = None,
-                           linkTorques  = None,
-                           jointForceVector = None,
-                           jointPositionOffsetVector = None,
-                           jointVelocityOffsetVector  = None,
-                           forceUserFunction = 0,
-                           jointRadius = 0.05,
-                           jointWidth = 0.12,
-                           colors = exudyn.graphics.color.default,
-                           colorsJoints = exudyn.graphics.color.default,
-                           baseGraphicsDataList = None,
-                           linkRoundness = 0.2,
-                           show = True, 
-                           ) -> exudyn.ObjectIndex: 
-    """helper function to create 2D or 3D mass point object and node, using arguments as in NodePoint and MassPoint; uses TreeLink as defined in exudyn.rigidBodyUtilities
-
-    Args:
-        mbs: the MainSystem where items are created
-        name: name string for object, node is 'Node:'+name
-        listOfTreeLinks: list of TreeLink (from exudyn.rigidBodyUtilities) which characterize the KinematicTree
-        referenceCoordinates: reference coordinates all kinematic tree coordinates (e.g., joint angles); i.e., configuration where displacements are zero
-        initialCoordinates: initial deviation from reference coordinates (= displacements)
-        initialCoordinates_t: initial velocities (e.g., of joint angles)
-        gravity: gravity vevtor applied to kinematic tree (always a 3D vector, no matter if 2D or 3D mass)
-        baseOffset: constant 3D vector representing the origin of the kinematic tree
-        linkForces: Vector3DList of forces per link (at joint origin) or None
-        linkTorques: Vector3DList of torques per link or None
-        jointForceVector: a list or numpy array of scalar forces per joint, representing joint forces (prismatic joint) or joint torques (revolute joint)
-        jointPositionOffsetVector: a list or numpy array of scalar set coordinates per joint; use PreStepUserFunction to change values over time
-        jointVelocityOffsetVector: a list or numpy array of scalar set velocities per joint; use PreStepUserFunction to change values over time
-        forceUserFunction: A Python user function which computes the generalized force vector on RHS with identical action as jointForceVector; for description see ObjectKinematicTree
-        show: show kinematic tree
-        showLinks: set true, if links shall be shown; if graphicsDataList is empty, a standard drawing for links is used (drawing a cylinder from previous joint or base to next joint; size relative to frame size in KinematicTree visualization settings); else graphicsDataList are used per link; NOTE visualization of joint and COM frames can be modified via visualizationSettings.bodies.kinematicTree
-        showJoints: set true, if joints shall be shown; if graphicsDataList is empty, a standard drawing for joints is used (drawing a cylinder for revolute joints; size relative to frame size in KinematicTree visualization settings)
-        jointRadius: for generic visualization of joints and links
-        jointWidth: for generic visualization of joints and links
-        colors: either one general color for kinematic tree, or list with one color per link
-        colorsJoints: either one color for all joints or list with one color per joint
-        baseGraphicsDataList: graphics for base; if None, it is computed automatically; otherwise a list of graphicsData or empty list
-        linkRoundness: for automatic generation of graphics for links, roundness=0 give brick-shape, roundness<1 give transition of brick to ellipsoid and roundness=1 give cylinders
-        show: show kinematic tree
-
-    Returns:
-        :ObjectIndex: returns kinematic tree object index
-    """
-    nLinks = len(listOfTreeLinks)
-
-    #error checks:        
-    if not exudyn.__useExudynFast:
-        where='MainSystem.CreateKinematicTree(...)'
-        if not isinstance(name, str):
-            RaiseTypeError(where=where, argumentName='name', received = name, expectedType = ExpectedType.String)
-        if not IsVector(baseOffset, 3):
-            RaiseTypeError(where=where, argumentName='baseOffset', received = baseOffset, expectedType = ExpectedType.Vector, dim=3)
-        if not IsVector(gravity, 3):
-            RaiseTypeError(where=where, argumentName='gravity', received = gravity, expectedType = ExpectedType.Vector, dim=3)
-    
-        if not IsValidRealInt(jointRadius):
-            RaiseTypeError(where=where, argumentName='jointRadius', received = jointRadius, expectedType = ExpectedType.Real)
-        if not IsValidRealInt(jointWidth):
-            RaiseTypeError(where=where, argumentName='jointWidth', received = jointWidth, expectedType = ExpectedType.Real)
-        if not IsValidRealInt(linkRoundness):
-            RaiseTypeError(where=where, argumentName='linkRoundness', received = linkRoundness, expectedType = ExpectedType.Real)
-
-        if not IsValidBool(show):
-            RaiseTypeError(where=where, argumentName='show', received = show, expectedType = ExpectedType.Bool)
-
-    
-    nodeName = ''
-    if name != '':
-        nodeName = 'Node:'+name
-
+def _KinematicTreeData(where, listOfTreeLinks, referenceCoordinates, initialCoordinates, initialCoordinates_t,
+                      jointForceVector, jointPositionOffsetVector, jointVelocityOffsetVector, jointRadius, jointWidth,
+                      colors, colorsJoints, baseGraphicsDataList, linkRoundness):
+    """the data of a kinematic tree from the arguments of CreateKinematicTree: the checked coordinates and joint
+    vectors, the link data, parents and joint transformations of the TreeLinks, the graphics of the links and of the
+    base; shared by mbs.CreateKinematicTree and UserItemCreator.CreateKinematicTree (#3508)"""
     nLinks = len(listOfTreeLinks)
 
     def CheckAndGetDefault(var, argName, default):
@@ -3661,6 +3586,96 @@ def MainSystemCreateKinematicTree(mbs,
     else:
         if len(jointVelocityOffsetVector)!=0:
             raise ValueError(where+': arg jointVelocityOffsetVector must None if no PDcontrol given in TreeLinks')
+
+    return {'nLinks': nLinks, 'referenceCoordinates': referenceCoordinates, 'initialCoordinates': initialCoordinates, 'initialCoordinates_t': initialCoordinates_t, 'jointForceVector': jointForceVector, 'jointPositionOffsetVector': jointPositionOffsetVector, 'jointVelocityOffsetVector': jointVelocityOffsetVector, 'linkMasses': linkMasses, 'linkCOMs': linkCOMs, 'linkInertiasCOM': linkInertiasCOM, 'jointTypes': jointTypes, 'jointHTs': jointHTs, 'graphicsDataList': graphicsDataList, 'baseGraphicsDataList0': baseGraphicsDataList0, 'jointPControlVector': jointPControlVector, 'jointDControlVector': jointDControlVector, 'linkParents': linkParents, 'hasPDcontrol': hasPDcontrol}
+
+
+@extends(exudyn.MainSystem)
+def MainSystemCreateKinematicTree(mbs,
+                           name = '',
+                           listOfTreeLinks = [],
+                           referenceCoordinates = None,
+                           initialCoordinates = None,
+                           initialCoordinates_t = None,
+                           gravity = [0.,0.,0.],
+                           baseOffset = [0.,0.,0.],
+                           linkForces  = None,
+                           linkTorques  = None,
+                           jointForceVector = None,
+                           jointPositionOffsetVector = None,
+                           jointVelocityOffsetVector  = None,
+                           forceUserFunction = 0,
+                           jointRadius = 0.05,
+                           jointWidth = 0.12,
+                           colors = exudyn.graphics.color.default,
+                           colorsJoints = exudyn.graphics.color.default,
+                           baseGraphicsDataList = None,
+                           linkRoundness = 0.2,
+                           show = True, 
+                           ) -> exudyn.ObjectIndex: 
+    """helper function to create 2D or 3D mass point object and node, using arguments as in NodePoint and MassPoint; uses TreeLink as defined in exudyn.rigidBodyUtilities
+
+    Args:
+        mbs: the MainSystem where items are created
+        name: name string for object, node is 'Node:'+name
+        listOfTreeLinks: list of TreeLink (from exudyn.rigidBodyUtilities) which characterize the KinematicTree
+        referenceCoordinates: reference coordinates all kinematic tree coordinates (e.g., joint angles); i.e., configuration where displacements are zero
+        initialCoordinates: initial deviation from reference coordinates (= displacements)
+        initialCoordinates_t: initial velocities (e.g., of joint angles)
+        gravity: gravity vevtor applied to kinematic tree (always a 3D vector, no matter if 2D or 3D mass)
+        baseOffset: constant 3D vector representing the origin of the kinematic tree
+        linkForces: Vector3DList of forces per link (at joint origin) or None
+        linkTorques: Vector3DList of torques per link or None
+        jointForceVector: a list or numpy array of scalar forces per joint, representing joint forces (prismatic joint) or joint torques (revolute joint)
+        jointPositionOffsetVector: a list or numpy array of scalar set coordinates per joint; use PreStepUserFunction to change values over time
+        jointVelocityOffsetVector: a list or numpy array of scalar set velocities per joint; use PreStepUserFunction to change values over time
+        forceUserFunction: A Python user function which computes the generalized force vector on RHS with identical action as jointForceVector; for description see ObjectKinematicTree
+        show: show kinematic tree
+        showLinks: set true, if links shall be shown; if graphicsDataList is empty, a standard drawing for links is used (drawing a cylinder from previous joint or base to next joint; size relative to frame size in KinematicTree visualization settings); else graphicsDataList are used per link; NOTE visualization of joint and COM frames can be modified via visualizationSettings.bodies.kinematicTree
+        showJoints: set true, if joints shall be shown; if graphicsDataList is empty, a standard drawing for joints is used (drawing a cylinder for revolute joints; size relative to frame size in KinematicTree visualization settings)
+        jointRadius: for generic visualization of joints and links
+        jointWidth: for generic visualization of joints and links
+        colors: either one general color for kinematic tree, or list with one color per link
+        colorsJoints: either one color for all joints or list with one color per joint
+        baseGraphicsDataList: graphics for base; if None, it is computed automatically; otherwise a list of graphicsData or empty list
+        linkRoundness: for automatic generation of graphics for links, roundness=0 give brick-shape, roundness<1 give transition of brick to ellipsoid and roundness=1 give cylinders
+        show: show kinematic tree
+
+    Returns:
+        :ObjectIndex: returns kinematic tree object index
+    """
+    nLinks = len(listOfTreeLinks)
+
+    #error checks:        
+    where='MainSystem.CreateKinematicTree(...)'
+    if not exudyn.__useExudynFast:
+        if not isinstance(name, str):
+            RaiseTypeError(where=where, argumentName='name', received = name, expectedType = ExpectedType.String)
+        if not IsVector(baseOffset, 3):
+            RaiseTypeError(where=where, argumentName='baseOffset', received = baseOffset, expectedType = ExpectedType.Vector, dim=3)
+        if not IsVector(gravity, 3):
+            RaiseTypeError(where=where, argumentName='gravity', received = gravity, expectedType = ExpectedType.Vector, dim=3)
+    
+        if not IsValidRealInt(jointRadius):
+            RaiseTypeError(where=where, argumentName='jointRadius', received = jointRadius, expectedType = ExpectedType.Real)
+        if not IsValidRealInt(jointWidth):
+            RaiseTypeError(where=where, argumentName='jointWidth', received = jointWidth, expectedType = ExpectedType.Real)
+        if not IsValidRealInt(linkRoundness):
+            RaiseTypeError(where=where, argumentName='linkRoundness', received = linkRoundness, expectedType = ExpectedType.Real)
+
+        if not IsValidBool(show):
+            RaiseTypeError(where=where, argumentName='show', received = show, expectedType = ExpectedType.Bool)
+
+    
+    nodeName = ''
+    if name != '':
+        nodeName = 'Node:'+name
+
+    data = _KinematicTreeData(where, listOfTreeLinks, referenceCoordinates, initialCoordinates, initialCoordinates_t,
+                              jointForceVector, jointPositionOffsetVector, jointVelocityOffsetVector, jointRadius,
+                              jointWidth, colors, colorsJoints, baseGraphicsDataList, linkRoundness)
+    (nLinks, referenceCoordinates, initialCoordinates, initialCoordinates_t, jointForceVector, jointPositionOffsetVector, jointVelocityOffsetVector, linkMasses, linkCOMs, linkInertiasCOM, jointTypes, jointHTs, graphicsDataList, baseGraphicsDataList0, jointPControlVector, jointDControlVector, linkParents, hasPDcontrol) = (
+        data['nLinks'], data['referenceCoordinates'], data['initialCoordinates'], data['initialCoordinates_t'], data['jointForceVector'], data['jointPositionOffsetVector'], data['jointVelocityOffsetVector'], data['linkMasses'], data['linkCOMs'], data['linkInertiasCOM'], data['jointTypes'], data['jointHTs'], data['graphicsDataList'], data['baseGraphicsDataList0'], data['jointPControlVector'], data['jointDControlVector'], data['linkParents'], data['hasPDcontrol'])
 
 
     if len(baseGraphicsDataList0) != 0:

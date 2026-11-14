@@ -164,6 +164,7 @@ center of a user mass point, is on a marker of the body (#3207).
 | CreateRevoluteJoint, CreatePrismaticJoint, CreateSphericalJoint, CreateDistanceConstraint | ObjectJointUser on the rigid markers of the built-in joints, drawn by a graphicsDataUserFunction (#3140, #3147); the constraint functions written, their Jacobians by `JointJacobianUserFunction` (#3235) |
 | CreateCoordinateConstraint | ObjectGenericDAE with a NodeGenericAE (#3193) |
 | CreateForce, CreateTorque | the built-in loads on a marker of the user body |
+| CreateKinematicTree | ObjectUserBody on the NodeGenericODE2 of the joints, fixed base (#3508): the recursions of CObjectKinematicTree (placements, velocities, bias accelerations with gravity, recursive Newton-Euler, composite rigid bodies) on Python lists of scalars, so that a known zero is no operation; the composite inertia added without a division by the mass; one variant per topology (`_treeVariants`), the link data, gravity and joint forces, gains and offsets as parameters (`_TreeParameters`); the argument processing and the graphics of the links shared with mbs.CreateKinematicTree (`_KinematicTreeData`), drawn by a graphicsDataUserFunction; linkForces, linkTorques and forceUserFunction refused (#3509) |
 
 **The Jacobian of a user joint** (#3235): `JointJacobianUserFunction` builds once per number of parameters, for
 numbers and for recordings, an `esym.Function` of the derivative of the constraints by the 12 variations of the two

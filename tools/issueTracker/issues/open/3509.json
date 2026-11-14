@@ -1,0 +1,12 @@
+{
+  "number": 3509,
+  "title": "mbs.CreateKinematicTree ignores forceUserFunction, linkForces and linkTorques",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "MainSystemCreateKinematicTree (python/exudyn/misc/mainSystemExtensions.py) takes forceUserFunction, linkForces and linkTorques and documents them, but does not pass them to ObjectKinematicTree, so they have no effect without a message. They are to be passed (forceUserFunction, and linkForces/linkTorques as Vector3DList), with a test model.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13"
+}

@@ -52,9 +52,11 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The design notes of RG22.1 and RG7.19** - the maintainer's answers to their open questions decide the first
-   implementation steps (nonlinear tetrahedra, the kinematic tree as user item for fast RL training).
-3. **The larger open work**, after the release: the plugin interface (RG8).
+2. **The kinematic tree as user item, RG7.19** - the floating base on Euler parameters (RG7.19.4), then markers on
+   the links (RG7.19.5); RG7.19.3 is a small fix of mbs.CreateKinematicTree that can be done now.
+3. **The design note of RG22.1** - the maintainer's answers to its open questions decide the first implementation
+   steps of the nonlinear tetrahedra.
+4. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
 
@@ -65,7 +67,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
 - **RG7** Python user items
-  - RG7.19 A concept for ObjectKinematicTree as a user item
+  - RG7.19 A concept for ObjectKinematicTree as a user item (4 open sub-steps)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -108,7 +110,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 2 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
-| RG7 | OPEN | 1 | Python user items |
+| RG7 | OPEN | 5 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 1 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
@@ -1908,11 +1910,35 @@ CLOSED 2026-11-14 (#3236): MarkerNodeUser with coordinateUserFunction and coordi
 
 2026-11-14, maintainer: the symbolic tree is not primarily for RL but a kinematic tree as symbolic item; Euler parameters work also with explicit integration, no Lie group needed. Concept revised: the Euler-parameter constraint on the acceleration level as the rank-1 term s theta theta^T in the mass matrix (regular, ODE2, exact), checked in a numpy prototype (free top, RK4 order 4, norm to 1e-12 without correction; first-order methods drift at their own error, Baumgarte optional); measured that the built-in rigid body on NodeRigidBodyEP refuses the explicit solvers; sub-steps reordered (recording, item, floating base, markers, SymbolicSystem; ensembles later), new questions Q1-Q6 in docs/dev/design/kinematicTreeUserItem.md.
 
+2026-11-14, maintainer's answers to Q1-Q6: start without a floating base, Euler parameters in the explicit C++ solvers first (RG7.19.1), only the arguments of mbs.CreateKinematicTree, the six joint types, Euler parameters by projection, the mass matrix solved by the solvers, the item in symbolics like the other user items; programs over many states not part of this development. Concept revised, steps RG7.19.1-RG7.19.6. [log](exudynRevisionLog2026c.md#rg7-19-2)
+
 #### **CLOSED_RG7.19.1** Integrate NodeRigidBodyEP in the explicit C++ solvers by the constraint on the acceleration level and a projection
 
 #3507 (maintainer 2026-11-14): Euler parameters in explicit integration never went into the C++ code - first, before the user item; the docs on explicit integrators and constraints adapted, a test model comparing explicit and implicit integration of a rigid body, and the kinematic tree with a floating base checked.
 
 CLOSED 2026-11-14 (#3507 resolved): the term s theta theta^T in the mass matrix and the projection after each step in CSolverExplicit, for every object on the node; explicitEulerParametersTest.py (RK44 to 2e-9 against generalized-alpha, the kinematic tree with a floating base on Euler parameters to 1e-8, RK44 equal to SolveExplicit of exudyn.symbolics to 9e-16); solver.md section on Euler parameters with explicit solvers. [log](exudynRevisionLog2026c.md#rg7-19-1)
+
+#### **CLOSED_RG7.19.2** Create the kinematic tree with a fixed base as user body by UserItemCreator.CreateKinematicTree
+
+#3508 (maintainer 2026-11-14): start without a floating base - the built-in and the user tree are separate codes, and most models can be recorded without one (Spot also on 3P3R joints); only the arguments of mbs.CreateKinematicTree (a conversion function in Robot later); the six joint types first; the user item in exudyn.symbolics like the other user items.
+
+CLOSED 2026-11-14 (#3508 resolved): composite rigid bodies and recursive Newton-Euler on lists of scalars, one recording per topology, the link data as parameters; _KinematicTreeData shared with mbs.CreateKinematicTree; userKinematicTreeTest.py (mass matrix and forces to 1e-16 at random states, recorded and not; RK44 to 1e-16, generalized-alpha to 1e-15 after 0.4 s). [log](exudynRevisionLog2026c.md#rg7-19-2)
+
+#### **OPEN_RG7.19.3** Pass forceUserFunction, linkForces and linkTorques of mbs.CreateKinematicTree to the tree
+
+#3509: found in RG7.19.2 - MainSystemCreateKinematicTree documents them but does not pass them to ObjectKinematicTree; the user tree refuses them until then.
+
+#### **OPEN_RG7.19.4** Add the floating base on NodeRigidBodyEP to the user kinematic tree
+
+The base rows by the motion subspace of the base node as in CObjectKinematicTree (BaseMotionColumn, BaseForce); the node's Euler-parameter constraint handled by the solvers - the explicit C++ solvers since RG7.19.1, SolveExplicit of exudyn.symbolics by its projection; against the built-in tree with a floating base, explicit and implicit.
+
+#### **OPEN_RG7.19.5** Add markers on the links of the user kinematic tree
+
+A recorded marker on a link (userItems2.md section 4.7, extension E3), for joints, connectors, loads, sensors and contacts on the tree.
+
+#### **OPEN_RG7.19.6** Compose the user kinematic tree in SymbolicSystem
+
+The tree with other recorded items in SymbolicSystem, its one-pass Jacobian, export as code; the mass matrix solved by the solvers (maintainer 2026-11-14, Q5: a direct inverse along the tree first in C++ if it pays, as inverses are hard to include in the symbolic system).
 
 ## **OPEN_RG8** Compiled C++ user items
 

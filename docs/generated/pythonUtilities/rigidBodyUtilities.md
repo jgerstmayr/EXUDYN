@@ -483,7 +483,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 - **function description**: {ref}`HT <HT>` for rotation around axis X (first axis)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexConvexContactTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM), [`homogeneousTransformationParameterTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationParameterTest.py) (TM), [`sphereCylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereCylinderContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexConvexContactTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM), [`homogeneousTransformationParameterTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationParameterTest.py) (TM), [`sphereCylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereCylinderContactTest.py) (TM), [`userKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userKinematicTreeTest.py) (TM)
 
 
 (sec-rigidbodyutilities-htrotatey)=
@@ -494,7 +494,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
 - **function description**: {ref}`HT <HT>` for rotation around axis X (first axis)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`coneContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coneContactTest.py) (TM), [`contactUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactUserFunctionTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hollowContactTest.py) (TM), [`sphereCylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereCylinderContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`coneContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coneContactTest.py) (TM), [`contactUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactUserFunctionTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hollowContactTest.py) (TM), [`sphereCylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereCylinderContactTest.py) (TM), [`userKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userKinematicTreeTest.py) (TM)
 
 
 (sec-rigidbodyutilities-htrotatez)=
@@ -813,7 +813,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
   - `graphicsData`: graphicsDataList link; None automatically adds a suitable graphical object from next joint to this joint; use empty list [] to add no graphics for link
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py) (TM), [`modelLibrary.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py) (TM), [`modelLibrary.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py) (TM), [`userKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userKinematicTreeTest.py) (TM)
 
 
 (sec-module-rigidbodyutilities-class-rigidbodyinertia)=

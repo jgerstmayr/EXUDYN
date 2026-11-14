@@ -1,289 +1,165 @@
 # The kinematic tree as a user item: concept (revision2026c step RG7.19, #3504)
 
-A design note for the maintainer's evaluation: a kinematic tree written as a **symbolic user item** - its kinematics
-and dynamics recorded by `exudyn.symbolic`, created by `UserItemCreator`, with the arguments of the built-in
-ObjectKinematicTree. It covers what the item is, how a floating base on Euler parameters works with explicit and
-implicit solvers, what is hard, and a staged proposal. It builds on [userItems2.md](userItems2.md) §4.7 (the tree as
-ObjectUserBody and the marker extension E3), [uniformEvaluation.md](uniformEvaluation.md) and
-[cudaRoadmap.md](cudaRoadmap.md) stage 6; those are not repeated. It leaves the repository when the steps it proposes
-close; what is decided goes into docs/dev/internals/userItems.md.
+A design note for the kinematic tree as a **symbolic user item**: its kinematics and dynamics recorded by
+`exudyn.symbolic`, created by `UserItemCreator.CreateKinematicTree` with the arguments of `mbs.CreateKinematicTree`.
+It covers what the item is, how a floating base on Euler parameters works with explicit and implicit solvers, what is
+hard, and the steps. It builds on [userItems2.md](userItems2.md) §4.7 (the tree as ObjectUserBody and the marker
+extension E3); that is not repeated. It leaves the repository when its steps close; what is decided goes into
+docs/dev/internals/userItems.md.
 
 **Decided (maintainer 2026-11-14):**
-- The item is **not primarily for reinforcement learning**. It is first of all a kinematic tree as a symbolic item.
-  Performance on ensembles is one later use.
-- **Euler parameters** carry the floating base, also with explicit integration, so no Lie group node is needed (§4).
+- The item is **a kinematic tree as symbolic item**, available in `exudyn.symbolics` like the user rigid body, the
+  spring-dampers and the contacts. It is not primarily for reinforcement learning; programs over many states (Numba,
+  GPU) are **not part of this development**.
+- **Euler parameters in the explicit C++ solvers come first**, before the user item: done in RG7.19.1 (#3507), for
+  ObjectRigidBody, the floating base of ObjectKinematicTree and the FFRF objects (§4).
+- **The user tree starts without a floating base.** The built-in and the user tree are separate codes, and most models
+  can be recorded without one (Spot also on 3P3R joints). Done in RG7.19.2 (#3508).
+- **Q1:** only the arguments of `mbs.CreateKinematicTree`; a conversion function in `Robot` later.
+- **Q2:** the six joint types of ObjectKinematicTree first; new joint types as an extension point later.
+- **Q3:** the Euler parameters in the built-in items: RG7.19.1.
+- **Q4:** the Euler-parameter constraint by projection, which works well usually; in C++ users would use the Lie group
+  nodes; other constraints lead to implicit equations or are realized by spring-dampers. No Baumgarte term.
+- **Q5:** the mass matrix is solved by the solvers. A direct inverse along the tree is a question for the C++ explicit
+  solvers first; inverses are hard to include in the symbolic system.
+- **Q6:** the user item in `exudyn.symbolics.userItems`, as the other user items.
 
 ## 1. What exists
 
 **ObjectKinematicTree** (definitions/itemDefsObjects.py; src/ImplObjects/CObjectKinematicTree.cpp).
 - **Coordinates:** one NodeGenericODE2 of the $n$ joint coordinates. With `baseNodeNumber`, a rigid-body node is the
   floating base (#1549).
-- **Per link:** `jointTypes` (revolute or prismatic about the local X, Y or Z axis), `linkParents`,
-  `jointTransformations`, `jointOffsets`, `linkMasses`, `linkCOMs`, `linkInertiasCOM`.
+- **Per link:** `jointTypes` (revolute or prismatic about the local X, Y or Z axis), `linkParents`, `jointHTs`
+  (`jointTransformations`, `jointOffsets`), `linkMasses`, `linkCOMs`, `linkInertiasCOM`.
 - **Algorithms:** Featherstone's, written on placements $(\mathbf R,\mathbf p)$ of a link in its parent and on pairs
-  of 3-vectors instead of 6x6 Plücker matrices (#2829):
-  - `RelativePlacement`, `JointMotion`, `JointForce`, `MotionToLink`, `AddForceToParent`, and `Inertia` with
-    `AddChild`: the per-link building blocks, a `switch` on the joint type;
-  - `ComputeMassMatrixAndODE2LHS`: from the base to the leaves the placements, velocities and bias accelerations
-    (gravity as an acceleration of the base); from the leaves to the base the joint forces (recursive Newton-Euler);
-    the mass matrix by composite rigid bodies; with a floating base, the base rows by `BaseMotionColumn` and
-    `BaseForce`;
-  - `AddJointForces`: `jointForceVector`, P and D control towards `jointPositionOffsetVector` and
-    `jointVelocityOffsetVector`, `forceUserFunction(mbs, t, itemNumber, q, q_t)` (recordable), and `linkForces`,
-    `linkTorques`;
-  - `ComputeJacobianODE2_ODE2` (#3211): forward differences of the inverse dynamics.
-- **Markers and sensors:** MarkerKinematicTreeRigid (`ComputeRigidBodyMarkerDataKT`, `ComputeJacobian`,
-  `GetLinkChain`) and SensorKinematicTree.
+  of 3-vectors instead of 6x6 Plücker matrices (#2829): `RelativePlacement`, `JointMotion`, `JointForce`,
+  `MotionToLink`, `AddForceToParent`, `Inertia`; `ComputeMassMatrixAndODE2LHS` (recursive Newton-Euler, composite
+  rigid bodies, the base rows by `BaseMotionColumn` and `BaseForce`); `AddJointForces`; `ComputeJacobianODE2_ODE2`.
+- **Markers and sensors:** MarkerKinematicTreeRigid and SensorKinematicTree.
 
 **Python:**
-- `Robot.CreateKinematicTree(mbs, forceUserFunction, floatingBase)` (python/exudyn/robotics/roboticsCore.py); a
-  floating base is a rigid body on a node of the user's choice (the examples take the rotation-vector Lie group node
-  for explicit solvers).
+- `mbs.CreateKinematicTree(listOfTreeLinks, ...)` (python/exudyn/misc/mainSystemExtensions.py), fixed base; its
+  argument processing and the graphics of the links are `_KinematicTreeData`, shared with the user item.
+- `Robot.CreateKinematicTree(mbs, forceUserFunction, floatingBase)` (python/exudyn/robotics/roboticsCore.py).
 - python/exudyn/kinematicTree.py: `KinematicTree33`, `KinematicTree66`, Featherstone's algorithms in numpy.
 
-**User items** (userItems2.md §3):
-- **ObjectUserBody:** mass matrix, forces, position, rotation and their Jacobians, as user functions of `qRef`,
-  `qTotal`, `q_t`, `parameters`; one recording per kind, the parameters per body.
-- **MarkerBodyUser:** a point of several bodies (#3065); not recorded yet (E3).
-- **`UserItemCreator`** (python/exudyn/symbolics/userItems.py): creates items with the arguments of the built-in
-  Create functions, and `Record()` replaces the Python functions by symbolic recordings. The functions are written once
-  for numbers and for `exudyn.symbolic`. `CreateRigidBody` takes NodeRigidBodyEP (with its constraint) or
-  NodeRigidBodyRxyz and refuses the Lie group node.
-- **`SymbolicSystem`** composes the recordings, and `SolveExplicit` integrates them.
+**User items** (userItems2.md §3): ObjectUserBody, `UserItemCreator`, `Record()`, `SymbolicSystem` and its solvers.
 
 ## 2. What the symbolic tree gives
-
-The built-in tree is compiled C++ and fast, but it is closed. The symbolic tree is the same model as an open program.
 
 | property | built-in ObjectKinematicTree | symbolic tree (user item) |
 |---|---|---|
 | speed of one evaluation | compiled, fastest | recording interpreted by C++ (slower), Python (much slower) |
-| joints | six types, fixed | the six types; a new joint type (e.g. a helical joint, a coupled pair) is a Python function |
-| forces | joint forces, PD, one user function | any recordable expression of $\mathbf q$, $\dot{\mathbf q}$, $t$, the parameters, inside the item |
-| floating base | rigid-body node; explicit only on the Lie group node | Euler parameters, explicit and implicit (§4) |
+| joints | six types, fixed | the six types; later a new joint type as a Python function |
+| forces | joint forces, PD, one user function | later any recordable expression inside the item |
+| floating base | rigid-body node; explicit on the Lie group node and on NodeRigidBodyEP (#3507) | NodeRigidBodyEP, its constraint handled by the solvers (§4) |
 | in `SymbolicSystem` | no | yes: composed with other recorded items, exported as code |
-| derivatives | numerical (forward differences) | one-pass derivative of the recording; Jacobians, sensitivities by parameters |
-| as numbers in numpy | `KinematicTree33/66` (separate code) | the same function with `functions=numpy` |
+| derivatives | numerical (forward differences) | one-pass derivative of the recording |
+| as numbers | `KinematicTree33/66` (separate code) | the same functions with numbers |
 | validation | - | compared with the built-in tree on the same arguments |
-| ensembles, GPU | no | the recording as one program over many states (§6, later) |
 
-What the symbolic tree is for:
-- **Modelling:** trees with joints, forces or controllers beyond the built-in item, without writing C++.
-- **Symbolic systems:** the tree inside `SymbolicSystem`, exported, differentiated.
-- **A second implementation:** checks the built-in tree.
-- **One source for later uses:** the numpy and compiled versions.
+## 3. The item (RG7.19.2, #3508)
 
-Fast reinforcement learning (§6) is one of those later uses, not the reason for the item.
+`UserItemCreator.CreateKinematicTree(...)` takes the arguments of `mbs.CreateKinematicTree` and creates:
+- an ObjectUserBody on the NodeGenericODE2 of the joints;
+- **its mass matrix:** composite rigid bodies;
+- **its forces:** recursive Newton-Euler with the bias accelerations - gravity as an acceleration of the base -, plus
+  the joint forces and the P and D control, as `AddJointForces`;
+- **the topology** (joint types, parents): Python constants of the user functions, one variant and one recording per
+  topology (`_treeVariants`);
+- **the parameters:** the gravity, per link the joint transformation and offset, mass, center of mass and inertia, per
+  joint the force, the gains and the offsets (`_TreeParameters`), changed by `SetObjectParameter` without a new
+  recording;
+- **the drawing:** a graphicsDataUserFunction that moves the graphics of `_KinematicTreeData` into the frames of the
+  links.
 
-## 3. The item
+The recursions follow `CObjectKinematicTree` in the same order, on Python lists of scalars - numbers, or
+`exudyn.symbolic.Real` while recorded -, so that a known zero (most components of a joint motion) is no operation. The
+composite inertia of a child is added without a division by its mass,
+$\mathbf J \mathrel{+}= \mathbf R\mathbf J_c\mathbf R\tp - \tilde{\mathbf p}\widetilde{\mathbf R\mathbf c_m} -
+\widetilde{\mathbf R\mathbf c_m}\tilde{\mathbf p} - m_c\tilde{\mathbf p}\tilde{\mathbf p}$, so massless links are
+allowed. `linkForces`, `linkTorques` and `forceUserFunction` are refused, as `mbs.CreateKinematicTree` does not pass
+them to the tree (#3509).
 
-`UserItemCreator.CreateKinematicTree(...)` takes the arguments of `mbs.CreateKinematicTree` (and of
-`Robot.CreateKinematicTree`):
-- an ObjectUserBody on the NodeGenericODE2 of the joints, plus the base node if there is a floating base;
-- **its mass matrix:** the composite-rigid-body recording;
-- **its forces:** the Newton-Euler recording with $\ddot{\mathbf q} = 0$, minus the joint forces (userItems2.md §4.7);
-- **the topology** (`linkParents`, `jointTypes`): Python constants of the recording, one variant per topology (R1 of
-  userItems2.md);
-- **the link data, gains and offsets:** `parameters`, changed by `SetObjectParameter` without a new recording.
-
-The recursions are Python loops, run once at the recording. Unrolled for one topology, they give a flat program whose
-inputs are $\mathbf q$, $\dot{\mathbf q}$ and the parameters, and whose outputs are $\mathbf M$, $\mathbf f$ and the
-frames of the links.
-
-**Algorithm:** the recording follows `CObjectKinematicTree` in the same order: placements, velocities, bias
-accelerations, Newton-Euler, composite inertias. The two then agree to rounding and can be compared directly.
-
-**Size:**
-- the mass matrix walks to the root once per joint, $O(n\,d)$ ($d$ the depth);
-- Spot (18 coordinates, depth 3): about $5\cdot10^3$ to $10^4$ operations before `Optimize`;
-- a humanoid of 30 joints: maybe $3\cdot10^4$;
-- the recordings of #3085 handle such sizes (the 10-bar chain of uniformEvaluation.md has 7700).
+**Measured** (userKinematicTreeTest.py, five links with all joint types and two branches): the mass matrix and the
+forces agree with the built-in tree to 1e-16 at random states, with the Python functions and recorded; RK44 to 1e-16
+and generalized-alpha to 1e-15 after 0.4 s; the frames of the drawing agree with the markers of the built-in tree to
+1e-16.
 
 ## 4. The floating base on Euler parameters
 
-### 4.1 The problem
+### 4.1 In the C++ solvers (RG7.19.1, #3507)
 
-A rigid body on Euler parameters $\boldsymbol\theta$ (4 coordinates for 3 rotations) has the rotational mass matrix
-$\mathbf G\tp\mathbf J\mathbf G$, with $\boldsymbol\omega = \mathbf G\dot{\boldsymbol\theta}$ in body coordinates and
-$\mathbf G = 2\,[\,-\theta_1, \theta_0, \theta_3, -\theta_2;\ \dots]$ (`EulerParameters2GLocal`). Because
-$\mathbf G\boldsymbol\theta = \mathbf 0$, this $4\times4$ matrix is singular. The constraint
-$\boldsymbol\theta\tp\boldsymbol\theta = 1$ supplies the missing equation. Built-in, it is an algebraic equation of the
-node (`addConstraintEquation`), so only the implicit solvers can use it.
+A rigid body on Euler parameters $\boldsymbol\theta$ has the rotational mass matrix $\mathbf G\tp\mathbf J\mathbf G$,
+singular since $\mathbf G\boldsymbol\theta = \mathbf 0$; the constraint $\boldsymbol\theta\tp\boldsymbol\theta = 1$
+supplies the missing equation. Until 1.13.649 the explicit solvers refused the node with its constraint and stopped at
+the singular mass matrix without it.
 
-Measured with 1.13.649 (a free top on NodeRigidBodyEP):
-- RK44 with the constraint refuses the node: "contains algebraic variables";
-- RK44 and ExplicitEuler without it fail: "mass matrix seems to be singular".
-
-### 4.2 The constraint in the mass matrix
-
-The constraint on the acceleration level is
-$\boldsymbol\theta\tp\ddot{\boldsymbol\theta} = -\dot{\boldsymbol\theta}\tp\dot{\boldsymbol\theta}$. It enters as a
-rank-1 term in the direction in which the mass matrix is singular:
+The explicit solvers now take the constraint on the acceleration level as a term of rank one in the mass matrix of the
+system, for every node NodeRigidBodyEP with its constraint,
 
 $$
-\left(\mathbf G\tp\mathbf J\mathbf G + s\,\boldsymbol\theta\boldsymbol\theta\tp\right)\ddot{\boldsymbol\theta}
-= \mathbf f_\theta - s\,\boldsymbol\theta\,(\dot{\boldsymbol\theta}\tp\dot{\boldsymbol\theta}),
-\qquad s > 0 .
+\left(\mathbf M + s\,\boldsymbol\theta\boldsymbol\theta\tp\right)\ddot{\mathbf q}
+= \mathbf f - s\,\boldsymbol\theta\,(\dot{\boldsymbol\theta}\tp\dot{\boldsymbol\theta}),
 $$
 
-Why this is exact:
-- **The two parts are independent.** All rotational forces of a rigid body enter as $\mathbf G\tp(\cdot)$: torques,
-  $\boldsymbol\omega\times\mathbf J\boldsymbol\omega$, and the tree's base forces. So $\boldsymbol\theta\tp\mathbf
-  f_\theta = 0$. The bias term $\dot{\mathbf G}\dot{\boldsymbol\theta}$ vanishes for Euler parameters.
-- **The component along $\boldsymbol\theta$:** multiplied by $\boldsymbol\theta\tp$, the equation gives exactly
-  $\boldsymbol\theta\tp\ddot{\boldsymbol\theta} = -\dot{\boldsymbol\theta}\tp\dot{\boldsymbol\theta}$ (for
-  $|\boldsymbol\theta| = 1$).
-- **The components orthogonal to $\boldsymbol\theta$** are the unchanged equations of motion, because $\mathbf G$ has
-  the null space $\boldsymbol\theta$.
+exact because the rows of the Euler parameters in $\mathbf M$ and $\mathbf f$ are $\mathbf G\tp$-projected for every
+object (rigid body, tree base, FFRF), and project $\boldsymbol\theta$ onto the unit norm and $\dot{\boldsymbol\theta}$
+onto its tangent after each step. $s$ is a third of the trace of the node's block of the mass matrix at the start. The
+result equals `SolveExplicit` of `exudyn.symbolics`, which uses a Lagrange multiplier and the same projection, to
+9e-16. Documented in the solver section *Euler parameters with explicit solvers*.
 
-As a result, the matrix is regular (positive definite), the equations are ODE2, and there is no algebraic variable and
-no Lie group. The value of $s$ only scales that one row. $s = \tfrac43\,\mathrm{tr}\,\mathbf J$ matches the eigenvalues
-$4J_i$ of $\mathbf G\tp\mathbf J\mathbf G$ and keeps the matrix well conditioned.
+### 4.2 Consequences for the item (RG7.19.4)
 
-**The whole tree:** the base rotation couples to the joints only through $\boldsymbol\omega_b = \mathbf G\dot{\boldsymbol
-\theta}$. The full mass matrix therefore has the same single null vector $(\mathbf 0, \boldsymbol\theta, \mathbf 0)$, and
-the same term on the $\boldsymbol\theta$ block regularizes it.
-
-### 4.3 Measured (numpy prototype, 2026-11-14)
-
-The test: a free asymmetric top ($0.4 \times 0.2 \times 0.1$ m, 8 kg, $\boldsymbol\omega_0 = [2, 10, 0.5]$ rad/s
-near the unstable middle axis), integrated over 2 s against Euler's equations with $4\cdot10^5$ RK4 steps and
-normalized quaternions.
-
-| integrator | steps | $\lvert\boldsymbol\theta\rvert - 1$ | error of $\mathbf A$ | error of $\boldsymbol\omega$ | energy (rel.) |
-|---|---|---|---|---|---|
-| RK4 | 2000 | 9.5e-10 | 1.2e-8 | 1.8e-8 | -3.8e-9 |
-| RK4 | 10000 | 1.5e-12 | 1.9e-11 | 3.0e-11 | -6.1e-12 |
-| explicit Euler | 10000 | 6.4e-3 | 0.12 | 1.05 | -2.2e-3 |
-| explicit Euler + Baumgarte $a = 200$ 1/s | 10000 | 2.7e-5 | 0.13 | 1.09 | 2.4e-2 |
-| symplectic Euler | 10000 | -4.6e-3 | 0.11 | 0.12 | 2.4e-2 |
-
-What the table shows:
-- **RK4** converges with order 4. The norm stays 1 to the integration error, with no correction.
-- **First-order methods** at Spot's step ($h = 2\cdot10^{-4}$ s) let the norm drift at the level of their own error.
-  - A Baumgarte term on the acceleration level, $\boldsymbol\theta\tp\ddot{\boldsymbol\theta} =
-    -\dot{\boldsymbol\theta}\tp\dot{\boldsymbol\theta} - 2a\,\boldsymbol\theta\tp\dot{\boldsymbol\theta} -
-    \tfrac{a^2}{2}(\boldsymbol\theta\tp\boldsymbol\theta - 1)$, holds the norm.
-  - The accuracy of the motion is the method's own and does not change.
-
-### 4.4 Consequences for the item
-
-- **The base node** is a NodeRigidBodyEP with `addConstraintEquation = False`. The item's mass matrix and forces
-  contain the term of §4.2; the Baumgarte constant $a$ is an optional parameter (0 by default).
-- **The same item works in every solver:**
-  - explicit (RK44, DOPRI5, ExplicitEuler);
-  - implicit (generalized-alpha, the Runge-Kutta solvers) without an algebraic equation;
-  - also with the node's constraint switched on, which then fixes the norm on the position level.
-- **The kinematics use normalized parameters:** the rotation matrix $\mathbf A(\boldsymbol\theta/|\boldsymbol\theta|)$
-  and $\boldsymbol\omega = \mathbf G\dot{\boldsymbol\theta}/|\boldsymbol\theta|^2$, so a small drift does not distort
-  the frames.
-- **Euler parameters have no singularity:** the Rxyz base of the explicit solvers is singular at $\pm 90°$ pitch.
-- **`UserItemCreator.CreateRigidBody`** on NodeRigidBodyEP gets the same option, so a single user rigid body also runs
-  explicitly.
-- **Built-in items, not part of this step:** the built-in ObjectRigidBody and the base of ObjectKinematicTree could
-  take the same term, and Euler parameters would then work explicitly there too (Q3).
+- **The base node** is a NodeRigidBodyEP with its constraint. The item has no term of its own: the solvers handle the
+  constraint - the implicit ones as algebraic equation, the explicit C++ solvers by §4.1, `SolveExplicit` of
+  `exudyn.symbolics` by its multiplier and the projection.
+- **The base rows** follow `BaseMotionColumn` and `BaseForce`, which are $\mathbf G\tp$-projected, so the solvers'
+  treatment is exact.
+- **The numpy prototype** of 2026-11-14 (a free asymmetric top) showed the same: RK4 of order 4 with the norm to 1e-12
+  without correction; first-order methods drift at their own error, which the projection removes.
 
 ## 5. The hard parts
 
 ### 5.1 Joint types
 
-The six types of `RelativePlacement` are a Python `if` at the recording. A revolute joint about Z gives
-$\mathbf R = \mathbf A\,\mathbf R_z(q)$; a prismatic one gives a translation along a column of $\mathbf A$. A new joint
-type is a further function returning a placement and a motion subspace, which the built-in tree cannot offer.
-Spherical joints inside the tree remain three revolute joints, or Euler parameters by §4 if wanted.
+The six types are a Python `if` at the recording. A new joint type is a further function returning a placement and a
+motion subspace (later, Q2).
 
-### 5.2 Markers and sensors on links
+### 5.2 Markers and sensors on links (RG7.19.5)
 
-A marker on a link is the missing interface (userItems2.md §4.7, extension **E3**): a recorded MarkerBodyUser, with
-the link a Python constant of its variant.
-- **Connections:** joints, connectors, loads and contacts on the tree all need it.
-- **Sensors:** SensorKinematicTree becomes a SensorMarker on such a marker.
-- **Jacobians:** a position Jacobian of a link point is the recorded column walk of `ComputeJacobian`, or the one-pass
-  derivative of the marker's position program.
+A marker on a link is the missing interface (userItems2.md §4.7, extension **E3**): a recorded marker with the link a
+Python constant of its variant. Joints, connectors, loads and contacts on the tree need it; SensorKinematicTree becomes
+a SensorMarker on such a marker; the position Jacobian of a link point is the recorded column walk of
+`ComputeJacobian` or the one-pass derivative of the marker's position.
 
 ### 5.3 Contact
 
-GeneralContact is not recordable, but its spheres sit on markers (`AddSphereWithMarker`), so with E3 the symbolic
-tree could use the existing contacts like the built-in tree. Whether GeneralContact accepts a user marker is to be
-checked in step 5. A recorded contact, e.g. a sphere on a plane (about 100 operations per foot; the user contacts
-of userItems2.md §4.5), is needed only for the program over many states (§6).
+GeneralContact is not recordable, but its spheres sit on markers (`AddSphereWithMarker`), so with 5.2 the symbolic tree
+could use the existing contacts like the built-in tree; whether GeneralContact accepts a user marker is to be checked
+in RG7.19.5.
 
-### 5.4 Derivatives for implicit solvers
+### 5.4 Derivatives and the mass matrix (RG7.19.6)
 
-The user body's Jacobian is numerical (ObjectUserBody), or the one-pass derivative of the recordings in
-`SymbolicSystem` (symbolicSystem.md §5, option C). The derivative of $\mathbf M\ddot{\mathbf q}$ by $\mathbf q$ comes
-from differentiating the recorded inverse dynamics with a named `q_tt` (option D, `esym.Jacobian`), the analogue of
-`jacobianMassMatrixDerivative` (#3211). The term $s\,\boldsymbol\theta\boldsymbol\theta\tp$ differentiates like any
-other term.
+The user body's Jacobian is numerical in Exudyn, or the one-pass derivative of the recordings in `SymbolicSystem`
+(symbolicSystem.md §5). The mass matrix is solved by the solvers (Q5). A direct inverse along the tree, an $O(n)$
+factorization or the articulated-body algorithm, would be a change of the C++ explicit solvers first: ObjectKinematicTree
+already gives its inverse with `computeMassMatrixInversePerBody`, by a dense inversion; whether a factorization along the
+tree pays is a measurement of its own, not part of this development.
 
 ### 5.5 Loops
 
-A tree has none. Loops (a parallel leg, a four-bar) are joints between links, i.e. markers (5.2) and ObjectJointUser or
-the built-in joints, solved by the implicit solvers. Not in the first stages.
+A tree has none. Loops are joints between links, i.e. markers (5.2) and joints solved by the implicit solvers.
 
-## 6. Later: the recording over many states
+## 6. Steps
 
-The recording is one flat program per topology, so it can run for many states at once:
-- with the states as the parallel dimension (SIMD on the CPU, threads on the GPU);
-- compiled by Numba (RG14.4) or exported as C++ (RG14.5).
+| step | what | status |
+|---|---|---|
+| RG7.19.1 | NodeRigidBodyEP in the explicit C++ solvers (#3507) | done |
+| RG7.19.2 | `UserItemCreator.CreateKinematicTree`, fixed base (#3508) | done |
+| RG7.19.3 | `mbs.CreateKinematicTree` passes forceUserFunction, linkForces, linkTorques (#3509) | open |
+| RG7.19.4 | the floating base on NodeRigidBodyEP in the user tree | open |
+| RG7.19.5 | markers on the links (E3), SensorMarker, contacts | open |
+| RG7.19.6 | the tree in `SymbolicSystem`: composed, one-pass Jacobian, export | open |
 
-This is how large ensembles become fast: parameter studies, optimization, sampling, and reinforcement learning with
-many environments.
-
-**Measured in RG19.14.4 (Spot):**
-- one SpotEnv takes 1.17 ms per RL step, 95 % of it the C++ solver;
-- SAC's learner limits that training, not the simulator;
-- a gain needs many environments with a learner that uses them (PPO, batched policies).
-
-**Estimate:** about the speed of the built-in tree for one state on the CPU, a factor of 2 to 5 with SIMD over states,
-and 30 to 100 on a GPU with thousands of states.
-
-The Euler-parameter base of §4 serves this use directly: one explicit step per state, no Lie group update, and the
-quaternion as observation. It is a stage after the item (§7 step 7), justified by its own measurement.
-
-## 7. Proposed sub-steps (proposals, not plan steps)
-
-1. **This concept**, decided by the maintainer.
-2. **The tree recording, fixed base**:
-   - `exudyn.symbolics.kinematicTree`: placements, Newton-Euler forces, composite-rigid-body mass matrix and P/D joint
-     forces of a topology, with a `functions` argument (numbers or `exudyn.symbolic`);
-   - checked against `ComputeMassMatrixAndODE2LHS` at random states, for a 3-link chain and Spot's topology;
-   - the number of operations after `Optimize` reported.
-3. **`UserItemCreator.CreateKinematicTree`, fixed base**: an ObjectUserBody on the NodeGenericODE2, with a test model
-   comparing `SolveDynamic` of both creators (`creator = mbs` and `creator = UserItemCreator(mbs)`).
-4. **The floating base on Euler parameters** (§4):
-   - the regularized mass matrix and forces, with optional Baumgarte;
-   - test models with RK44 and generalized-alpha against the built-in tree (on the Lie group node, explicit; on Euler
-     parameters, implicit);
-   - a free top and a floating chain;
-   - `CreateRigidBody` of the creator with the same option.
-5. **Markers on links (E3)** and SensorMarker on them: joints, connectors, loads and GeneralContact on a symbolic tree.
-6. **In `SymbolicSystem`**: the tree composed with other recorded items, the one-pass Jacobian, export as code.
-7. **Later, by its own measurement**: the program over many states (§6), first on the CPU (Numba), then on the GPU;
-   a vectorized environment only if a training needs it.
-
-Steps 2 to 5 give the item. Step 6 makes it part of symbolic systems. Step 7 is optional.
-
-## 8. Open questions
-
-**Q1 - the API: `UserItemCreator.CreateKinematicTree` with the arguments of `mbs.CreateKinematicTree`, or also from a
-`Robot` (`Robot.CreateKinematicTree(creator=...)`)?** *Recommendation*: both. The first is the item; the second passes
-the creator through, so the robotics models get the symbolic tree without new code.
-
-**Q2 - new joint types in the symbolic tree**: as Python functions passed to the creator (placement and motion
-subspace), or only the six built-in types first? *Recommendation*: the six types first, so that it compares with the
-built-in tree; the extension point is designed in, and used in a later step.
-
-**Q3 - the regularized Euler parameters also in the built-in items?** The term of §4.2 in ObjectRigidBody and in the
-base of ObjectKinematicTree would let NodeRigidBodyEP run with explicit solvers (today they refuse it).
-*Recommendation*: a separate issue after step 4 has shown it in the user item, with `addConstraintEquation = False`
-as the switch.
-
-**Q4 - $s$ and the Baumgarte constant**: $s = \tfrac43\,\mathrm{tr}\,\mathbf J$ of the base (of the composite inertia
-for the tree), and $a = 0$ by default? *Recommendation*: yes. The user sets $a$ for long runs with first-order methods.
-
-**Q5 - the mass matrix solve**: dense, or along the tree ($\mathbf L\tp\mathbf D\mathbf L$)? *Recommendation*: dense
-in the item, as the solvers factorize the system matrix anyway; the factorization along the tree only for §6.
-
-**Q6 - where the code lives**: the recording and the creator function in exudyn.symbolics, the program over many
-states in docs/dev/design until it serves every user (cudaRoadmap.md). *Recommendation*: as stated.
+Later, not in this development: a conversion function in `Robot`, new joint types, forces inside the item.

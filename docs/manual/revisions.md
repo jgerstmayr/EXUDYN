@@ -100,6 +100,10 @@ by all explicit solvers - for `ObjectRigidBody`, the floating base of `ObjectKin
 the constraint on the acceleration level in the mass matrix and the Euler parameters projected onto the unit norm after
 each step; before, the solver refused the node. See {ref}`sec-explicitsolver-eulerparameters` (#3507).
 
+**The kinematic tree as user item**: `UserItemCreator.CreateKinematicTree` of `exudyn.symbolics.userItems` creates a
+kinematic tree with a fixed base as a user body with the arguments of `mbs.CreateKinematicTree`, recorded symbolically
+with one recording per topology, see {ref}`sec-useritemcreator` (#3508).
+
 **Faster 3D joints.** `ObjectJointGeneric`, `ObjectJointRevoluteZ` and `ObjectJointPrismaticX` compute their equations
 on the relative frame of their joint frames with analytic derivatives, see {ref}`sec-constraintjacobian`; their
 reaction forces take half the time, a chain of revolute joints with modified Newton about 20 % less in all. The results

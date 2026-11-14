@@ -1,0 +1,16 @@
+{
+  "number": 3508,
+  "title": "UserItemCreator.CreateKinematicTree: the kinematic tree as symbolic user item, fixed base",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "HIGH",
+  "description": "UserItemCreator.CreateKinematicTree with the arguments of mbs.CreateKinematicTree creates an ObjectUserBody on the NodeGenericODE2 of the joints: the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler (gravity, joint forces, PD control), written once for numbers and for exudyn.symbolic and recorded by Record, one recording per topology; the link data, gains and offsets are its parameters. The six joint types of ObjectKinematicTree; a fixed base. The argument processing and the graphics of the links shared with mbs.CreateKinematicTree; the links drawn by a graphicsDataUserFunction. A test model compares it with mbs.CreateKinematicTree at random states and with explicit and implicit solvers, before and after Record.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13",
+  "dateResolved": "2026-11-14 15:32",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "UserItemCreator.CreateKinematicTree of exudyn.symbolics.userItems creates a kinematic tree with a fixed base as ObjectUserBody on the NodeGenericODE2 of its joints, with the arguments of mbs.CreateKinematicTree: the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler - gravity, joint forces, P and D control - as ObjectKinematicTree computes them, written once for numbers and recordings; one recording per topology, the link data, gravity and joint forces, gains and offsets as parameters; the links drawn by a graphicsDataUserFunction. The argument processing and the link graphics are shared with mbs.CreateKinematicTree. Test model userKinematicTreeTest.py.",
+  "resolvedInVersion": "1.13.651"
+}
