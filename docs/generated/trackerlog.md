@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.645.dev1
+- Exudyn version = 1.13.647.dev1
 - last change = 2026-11-14
 - Number of issues = 3505
-- Number of resolved issues = 3422 (645 in current version)
+- Number of resolved issues = 3424 (647 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9042,9 +9042,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` A concept for ObjectKinematicTree as a user item (#3504)
   - description: The symbolic and Python user items have no kinematic tree; a user item of the kinematic tree (minimal coordinates, recursive mass matrix and forces) recorded symbolically could make the training of legged robots by reinforcement learning much faster. First a concept and design file: how the tree, its joints, markers, sensors and the Jacobians map onto user items, and what is not straightforward.
   - date raised: 2026-11-14
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Re-check the performance comparisons of the Exudyn paper with the current version (#3503)
-  - description: The Exudyn paper (tmp/finalFilesExudynPaper.zip) compares the performance of a spring-damper mesh, robots, ObjectFFRFreducedOrder, a belt drive and particles, also with several threads. Re-run these comparisons with the current version and the revised multithreading, on the present processor, in tmp/ExudynPaperRechecked, and write a markdown file of the observations compared to the paper.
-  - date raised: 2026-11-14
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
   - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
   - date raised: 2026-11-13
@@ -9060,9 +9057,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` Solve the systems of one SystemContainer in parallel (#3433)
   - description: A model of independent parts can be split by the user into several MainSystems of one SystemContainer; they are solved one after the other today. Solving them in parallel, each on its own thread with its own solver, needs the shared resources of the SystemContainer (renderer, visualization data, Python user functions and the GIL, output files, the TaskManager) to be sorted out first; a study of what is shared, then a design.
   - date raised: 2026-11-11
-- `CHECK` `raised by: Claude-JG` A real training run of spotReinforcementLearning.py (#3388)
-  - description: The example on the floating base has been run with stubs of gym and stable\_baselines3 only. Decided: installed and trained later.
-  - date raised: 2026-11-09
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Remove the deprecated joint torque loads of CreateRedundantCoordinateMBS at the end of their deprecation period (#3361)
   - description: jointLoadUserFunctionList and createJointTorqueLoads are tested by serialRobotTest.py and movingGroundRobotTest.py. Decided: when the deprecation period ends they are removed and the two test models move to SetControl.
   - **remarks:** deferred until 2027-01-01 (Claude-JG, 2026-11-09): the arguments are deprecated with a warning by \#3386, one release before 2027 contains both, then they are removed

@@ -52,8 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The 5-hour training run** (RG19.14.4): SAC with aliveReward 0.05 and 4 gradient steps, on an idle machine, on
-   the maintainer's signal.
+2. **The design notes of RG22.1 and RG7.19** - the maintainer's answers to their open questions decide the first
+   implementation steps (nonlinear tetrahedra, the kinematic tree as user item for fast RL training).
 3. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -64,7 +64,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-  - RG5.15 Re-check the performance comparisons of the Exudyn paper with the current version
 - **RG7** Python user items
   - RG7.19 A concept for ObjectKinematicTree as a user item
 - **RG8** Compiled C++ user items
@@ -89,7 +88,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests
   - RG14.6 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
 - **RG19** Revision of the robotics submodule
-  - RG19.14 A floating base for legged robots; wheeled robots keep their joints x, y and the rotation (1 open sub-step)
+  - RG19.14 A floating base for legged robots; wheeled robots keep their joints x, y and the rotation
   - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
@@ -107,7 +106,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
-| RG5 | OPEN | 3 | Performance |
+| RG5 | OPEN | 2 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | OPEN | 1 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -117,7 +116,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG12 | OPEN | 4 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
 | RG14 | OPEN | 6 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG19 | OPEN | 4 | Revision of the robotics submodule |
+| RG19 | OPEN | 3 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
 | RG22 | OPEN | 2 | Nonlinear finite elements: tetrahedra |
@@ -1076,9 +1075,11 @@ CLOSED 2026-11-13 (#3500): the implicit residual adds M q_tt per body in the obj
 
 CLOSED 2026-11-13 (#3501): EXUDYN_TRACE_PARALLEL in Threading.cpp (off): per call site the regions and their time to stderr, with EXUDYN_PARALLEL_TRACE every task per thread to a file; parallelRegions.md section 10. [log](exudynRevisionLog2026c.md#rg5-14-8)
 
-### **OPEN_RG5.15** Re-check the performance comparisons of the Exudyn paper with the current version
+### **CLOSED_RG5.15** Re-check the performance comparisons of the Exudyn paper with the current version
 
 #3503 (maintainer 2026-11-14): the spring-damper mesh, the robots, ObjectFFRFreducedOrder, the belt drive and the particles of the Exudyn paper (tmp/finalFilesExudynPaper.zip), re-run with the current version and the revised multithreading on the present processor, in tmp/ExudynPaperRechecked; a markdown file of the observations compared to the paper. Timed after the training run of RG19.14.4, on an idle machine.
+
+CLOSED 2026-11-14 (#3503): ported and run on the idle Ryzen 9 9950X (threads 1-32); serial 2.3-4.9 times faster than the paper, the engine 21 times (6.7 of it precomputeMarkerModes, #3450); about 8 threads best below some 10000 unknowns (two CCDs), 24/32 never; tmp/ExudynPaperRechecked/comparison.md. [log](exudynRevisionLog2026c.md#rg5-15)
 
 ## **CLOSED_RG6** Graphics and rendering
 
@@ -4442,13 +4443,15 @@ Maintainer 2026-11-08: design section 3.3, decision 14. Maintainer 2026-11-09: l
 
 (#3381)
 
-#### **OPEN_RG19.14.4** A real training run of spotReinforcementLearning.py
+#### **CLOSED_RG19.14.4** A real training run of spotReinforcementLearning.py
 
 #3388. Maintainer 2026-11-09: to be done later, needs gym and stable_baselines3.
 
 2026-11-13: current Exudyn installed into venvP313; a quick try with SAC, 8 environments, 4000 steps: 841 steps/s, model saved and evaluated without renderer (scratch driver, no windows). Maintainer: the real run gets 5 hours this evening, started on his signal.
 
 2026-11-13, three trials of 40 minutes (SAC, 20 environments, scratch driver without windows; the environment's timeout and a reward for staying upright made attributes of SpotEnv): (1) the example as it was: learns after about 20 min, mean episode reward 76 at 40 min, 1 of 5 final evaluations walks the 300 steps; (2) aliveReward=0.05: mean 90, 3 of 5 walk the 300 steps (5.3-6.1 m towards the target); (3) also gradient_steps=4: mean 90 with 1.7 instead of 4.6 million samples, 4 of 5 walk 3-5.7 m (slowed by builds running alongside). The example now uses aliveReward=0.05 and gradient_steps=4. For the 5-hour run: this setup, the machine otherwise idle. [log](exudynRevisionLog2026c.md#rg19-14-4-trials)
+
+CLOSED 2026-11-14 (#3388): 330 min, 20 environments, 14.8 million steps at 747 steps/s; the final model walks the full 300 steps in 24 of 30 unseen seeds (mean reward 151), the checkpoints scatter strongly; the example keeps its settings, the rate and result in the comment of total_timesteps. [log](exudynRevisionLog2026c.md#rg19-14-4)
 
 #### **CLOSED_RG19.14.5** quadrupedsFloatingBase.py: all links and the body of ANYmal drawn
 

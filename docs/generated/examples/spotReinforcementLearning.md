@@ -664,7 +664,7 @@ if __name__ == '__main__': #this is only executed when file is direct called in 
     
             ts = -time.time()
     
-            model.learn(total_timesteps=int(20e6), #A2C starts working above 250k; SAC similar
+            model.learn(total_timesteps=int(20e6), #SAC, 20 environments: about 750 steps/s; after 15e6 steps (5.5 h) 24 of 30 deterministic episodes walk the full 300 steps (#3388)
                         progress_bar=True, #requires tqdm and rich package; set True to only see progress and set log_interval very high (100_000_000)
                         log_interval=log_interval, #logs per episode; influences local output and tensorboard
                         callback = rewardCallback,

@@ -6520,6 +6520,73 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg19-14-4"></a>
+### RG19.14.4 — the 5.5-hour training run of spotReinforcementLearning.py (2026-11-14, #3388)
+
+*(Maintainer 2026-11-14: do the training run; 8 hours in total, may be split for good results.)*
+
+- SAC as in the example (aliveReward 0.05, gradient_steps 4, batch 128, ent_coef 'auto_500.'), 20 environments
+  (SubprocVecEnv), 330 min on the otherwise idle Ryzen 9 9950X, scratch driver without windows: 14.8 million steps,
+  747 steps/s, 69663 episodes; a checkpoint every 30 min.
+- Mean reward of the last 200 training episodes (length in steps, at most 300):
+
+  | min | 30 | 60 | 120 | 180 | 240 | 270 | 300 | 328 |
+  |---|---|---|---|---|---|---|---|---|
+  | reward | 88 | 97 | 102 | 119 | 129 | 142 | 133 | 136 |
+  | length | 218 | 229 | 237 | 251 | 263 | 268 | 259 | 259 |
+
+  It still rises slowly at the end, with a spread of +-10 between 2-minute windows.
+- Deterministic evaluation of every checkpoint on 30 seeds the training did not use (100-129):
+
+  | model | reward mean | median | full 300 steps | metres towards the target |
+  |---|---|---|---|---|
+  | 30 min | 84 | 67 | 18/30 | 3.42 |
+  | 60 min | 93 | 98 | 16/30 | 3.66 |
+  | 120 min | 104 | 109 | 8/30 | 4.10 |
+  | 150 min | 116 | 134 | 20/30 | 4.10 |
+  | 210 min | 130 | 144 | 27/30 | 4.78 |
+  | 240 min | 107 | 117 | 22/30 | 4.28 |
+  | 270 min | 108 | 122 | 14/30 | 3.38 |
+  | 300 min | 85 | 65 | 12/30 | 2.97 |
+  | 330 min (final) | 151 | 169 | 24/30 | 4.05 |
+
+  The checkpoints scatter much more than the training mean: one deterministic policy can lose the gait for a few
+  minutes (300 min) and regain it. The final model is the best by reward, the one of 210 min the best by distance;
+  a single 3-seed evaluation during training (as the scratch driver printed) does not pick the best one, 30 seeds do.
+- The example keeps its settings; the comment of `total_timesteps=20e6` gives the rate and the result after 15e6 steps.
+
+<a id="rg5-15"></a>
+### RG5.15 — the performance comparisons of the Exudyn paper re-checked (2026-11-14, #3503)
+
+*(Maintainer 2026-11-14: re-do the paper's multithreading and performance study (spring-dampers, robots,
+FFRFreducedOrder, belt drive, particles) on the present processor, in tmp/ExudynPaperRechecked, with a markdown file of
+the observations compared to the paper.)*
+
+- **Port (agent)**: the experiments of `tmp/finalFilesExudynPaper.zip` ported to 1.13 in
+  `tmp/ExudynPaperRechecked/scripts/` (paperParameterVariation, paperPARTS, paperBeltDrive, paperPistonEngine,
+  paperParticlesSilo, the driver runAll.py, compareResults.py); the paper's numbers in `paperResults.md`. Same
+  Newton iterations as 1.6.0 for PARTS (11661/2) and the belt drive (43028/325), the support force to 1e-12. The Puma560
+  keeps the inertia of 1.6.0 (link 2 has changed since; every robot warns). Paper text: "4.67 with 14 threads" is 12
+  threads in the data (4.73 at 14).
+- **Runs** on the idle Ryzen 9 9950X (16 cores in two CCDs, 32 logical), threads 1, 2, 4, 8, 12, 16, 24, 32: primary
+  series as the paper (44 min), secondary (other module, no load balancing, 20 min).
+- **Results** (`tmp/ExudynPaperRechecked/comparison.md`):
+  - **Serial**: 2.3-4.9 times faster than the paper's i9-7940X (robots and kinematic tree the most), the particles 1.3
+    against LEO5.
+  - **Engine** 21 times faster: `precomputeMarkerModes` of #3450 accounts for a factor of 6.7; without it 24.6 s
+    (paper 76.7 s), the same 13832 Newton iterations, the crank speed to 1e-12.
+  - **Overhead** of the threads: 0.8 us per step at 4 threads (paper about 3.5-4 us); break-even of 4 threads still at
+    20-50 masses.
+  - **Best thread count** about 8 below some 10000 unknowns; 12 threads slower again (the second CCD), only the large
+    models gain up to 16; 24 and 32 threads never.
+  - **Speedups** lower than in the paper where the serial part fell more (mass-spring-dampers 3.98 against 4.67,
+    kinematic tree 5.27 against 6.28, engine 2.79 against 4.30), higher for the redundant robots (3.13 against 2.58),
+    PARTS (5.48 against 3.87) and the particles (8.37 against 6.95 at 16).
+  - Without load balancing the mass-spring-dampers are 6-10 % faster at 8 threads.
+  - The fast module is 1.1-2.4 times faster than the regular one, which has no AVX2 (the paper's regular module had).
+- The study is in `tmp/` (not tracked); nothing in the repository changed.
+- Not re-run: the particles over 2 s, the engine's parameter variation, the flyball governor.
+
 <a id="rg4-20-5-3"></a>
 ### RG4.20.5.3 — the plate rolled into a quarter cylinder and the pinched hemisphere (2026-11-14, #2229, #2230)
 

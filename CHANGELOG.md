@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 616 | 1.13.645 |
+| 1.13 | Newborn | 618 | 1.13.647 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.647** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Re-check the performance comparisons of the Exudyn paper with the current version (#3503)
+  - description: The Exudyn paper (tmp/finalFilesExudynPaper.zip) compares the performance of a spring-damper mesh, robots, ObjectFFRFreducedOrder, a belt drive and particles, also with several threads. Re-run these comparisons with the current version and the revised multithreading, on the present processor, in tmp/ExudynPaperRechecked, and write a markdown file of the observations compared to the paper.
+  - **notes:** the performance results of the Exudyn paper re-run with 1.13 on a 16-core Ryzen 9 9950X: one thread is 2.3 to 4.9 times faster than in the paper, the 18-piston engine 21 times (precomputed superelement marker modes); about 8 threads are best below some 10000 unknowns
+  - date resolved: **2026-11-14 05:19**, date raised: 2026-11-14
+- **1.13.646** `CHECK` `raised by: Claude-JG` `resolved by: Claude-JG` A real training run of spotReinforcementLearning.py (#3388)
+  - description: The example on the floating base has been run with stubs of gym and stable\_baselines3 only. Decided: installed and trained later.
+  - **notes:** spotReinforcementLearning.py trained for 5.5 hours with SAC and 20 environments: after 15 million steps, 24 of 30 deterministic episodes walk the full 300 steps; the example rewards staying upright (SpotEnv.aliveReward) and does 4 gradient steps per step
+  - date resolved: **2026-11-14 05:19**, date raised: 2026-11-09
 - **1.13.645** `TESTING` `MEDIUM EFF` `resolved by: Claude-JG` ANCFThinPlate (#2230)
   - description: add hemispheric test problem; compare to literature
   - **notes:** Test model ANCFThinPlateBenchmarkTest.py: the pinched hemisphere of MacNeal and Harder with ObjectANCFThinPlate; the radial displacement 0.0929 (12 x 12 elements on a quarter) and 0.0935 (24 x 24) against 0.094 and 0.0924 of the literature.

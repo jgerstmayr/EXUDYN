@@ -1,0 +1,14 @@
+{
+  "number": 3388,
+  "title": "A real training run of spotReinforcementLearning.py",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "description": "The example on the floating base has been run with stubs of gym and stable_baselines3 only. Decided: installed and trained later.",
+  "dateRaised": "2026-11-09",
+  "deadline": "2027-05-08",
+  "dateResolved": "2026-11-14 05:19",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "spotReinforcementLearning.py trained for 5.5 hours with SAC and 20 environments: after 15 million steps, 24 of 30 deterministic episodes walk the full 300 steps; the example rewards staying upright (SpotEnv.aliveReward) and does 4 gradient steps per step",
+  "resolvedInVersion": "1.13.646"
+}
