@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 627 | 1.13.656 |
+| 1.13 | Newborn | 628 | 1.13.657 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.657** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The velocity of a link point of ObjectKinematicTree on a floating base is not its Jacobian times the velocities off the unit norm of the Euler parameters (#3514)
+  - description: MarkerKinematicTreeRigid and the Velocity output of a link point compute the velocity by the recursion of the tree, with the base velocity A^T p\_t rotated back by A: A A^T p\_t, and A (omega x r) for the moment of the base rotation. With Euler parameters off the unit norm, as in the stages of the explicit solvers before the projection, A is not orthogonal and this velocity differs from J q\_t, the Jacobian of the same marker times the velocities, which the loads and connectors use for the forces. Found in revision2026c step RG7.19.5 (\#3513): the user marker on the same tree, which takes J q\_t, differs by 1.9e-9 after 0.2 s with RK44.
+  - **notes:** The velocity of MarkerKinematicTreeRigid and of the Velocity output of a link point of ObjectKinematicTree on a floating base is the position Jacobian times the velocities, also with the Euler parameters of the base off the unit norm, as in the stages of the explicit solvers; before, it was A A^T p\_t + A (omega x r) for the base there, inconsistent with the Jacobian the loads and connectors use.
+  - date resolved: **2026-11-15 00:08**, date raised: 2026-11-14
 - **1.13.656** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.CreateKinematicTreeMarker: a rigid marker on a link of the user kinematic tree (#3513)
   - description: A marker on a link of the kinematic tree of UserItemCreator.CreateKinematicTree, as MarkerKinematicTreeRigid on ObjectKinematicTree: a MarkerBodyUser on the tree whose position, rotation and Jacobians are user functions, recorded by Record, one recording per link and topology, so that joints, connectors, loads and sensors act on the links of the user tree (extension E3 of userItems2.md). CreateSymbolicUserFunction records the user functions of a marker given by its MarkerIndex. revision2026c step RG7.19.5. \[2026-11-14, Claude-JG\]: The function is named UserItemCreator.AddKinematicTreeMarker: the Create functions of the creator are those of mbs with their names and arguments (symbolicUserItemsCreateExamplesTest.py runs the example of each), and a marker is added, as with mbs.AddMarker.
   - **notes:** UserItemCreator.AddKinematicTreeMarker(tree, linkNumber, localPosition) puts a rigid marker on a link of the user kinematic tree, as MarkerKinematicTreeRigid on ObjectKinematicTree: a MarkerBodyUser with the frame of the link and its Jacobians, recorded by Record with one recording per link and topology; joints, connectors, loads, sensors and the spheres of GeneralContact act on the links through it. CreateSymbolicUserFunction records the user functions of a marker given by its MarkerIndex.

@@ -549,6 +549,12 @@ CLOSED 2026-11-13 (#3502): five items returned a type name the factory does not 
 
 CLOSED 2026-11-14 (#3512): PyVectorList::PyGetItem with the range check raises IndexError as the matrix lists do, so a for loop stops at the end; all five lists copy an instance of their own class; vectorListsTest.py. [log](exudynRevisionLog2026c.md#rg4-34)
 
+### **CLOSED_RG4.35** The velocity of a link point of ObjectKinematicTree on a floating base is its Jacobian times the velocities
+
+#3514. Found in revision2026c step RG7.19.5 (#3513): off the unit norm of the Euler parameters, MarkerKinematicTreeRigid on a floating base gives A A^T p_t + A (omega x r) for the base, not J q_t, which its loads and connectors use.
+
+CLOSED 2026-11-14 (#3514): CObjectKinematicTree::ComputePointVelocityFloatingBase, the Jacobian columns times the velocities, for the markers and the Velocity output on a floating base; RK44 against the user marker 3e-15 (before 1.9e-9); userKinematicTreeMarkerTest.py with a state off the unit norm. [log](exudynRevisionLog2026c.md#rg4-35)
+
 ## **OPEN_RG5** Performance
 
 Measurement first, then the code that is actually hot.

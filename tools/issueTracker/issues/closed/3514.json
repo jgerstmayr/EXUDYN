@@ -1,0 +1,16 @@
+{
+  "number": 3514,
+  "title": "The velocity of a link point of ObjectKinematicTree on a floating base is not its Jacobian times the velocities off the unit norm of the Euler parameters",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "MarkerKinematicTreeRigid and the Velocity output of a link point compute the velocity by the recursion of the tree, with the base velocity A^T p_t rotated back by A: A A^T p_t, and A (omega x r) for the moment of the base rotation. With Euler parameters off the unit norm, as in the stages of the explicit solvers before the projection, A is not orthogonal and this velocity differs from J q_t, the Jacobian of the same marker times the velocities, which the loads and connectors use for the forces. Found in revision2026c step RG7.19.5 (#3513): the user marker on the same tree, which takes J q_t, differs by 1.9e-9 after 0.2 s with RK44.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13",
+  "dateResolved": "2026-11-15 00:08",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectKinematicTree.cpp",
+  "releaseNotes": "The velocity of MarkerKinematicTreeRigid and of the Velocity output of a link point of ObjectKinematicTree on a floating base is the position Jacobian times the velocities, also with the Euler parameters of the base off the unit norm, as in the stages of the explicit solvers; before, it was A A^T p_t + A (omega x r) for the base there, inconsistent with the Jacobian the loads and connectors use.",
+  "resolvedInVersion": "1.13.657"
+}

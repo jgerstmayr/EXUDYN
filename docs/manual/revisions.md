@@ -117,6 +117,11 @@ and `forceUserFunction` to the tree, which it left out (#3509). A tree with link
 ended in an `InternalError`. Each of the five lists is built from a list of its own type as a copy,
 `Vector3DList(x)` (#3512).
 
+**The velocity of a link of a kinematic tree on a floating base** - of `MarkerKinematicTreeRigid` and of the output
+`Velocity` - is the Jacobian of the link point times the velocities, also when the Euler parameters of the base are off
+the unit norm, as in the stages of the explicit solvers; before, it differed there from the Jacobian that the loads and
+connectors use (#3514).
+
 **Faster 3D joints.** `ObjectJointGeneric`, `ObjectJointRevoluteZ` and `ObjectJointPrismaticX` compute their equations
 on the relative frame of their joint frames with analytic derivatives, see {ref}`sec-constraintjacobian`; their
 reaction forces take half the time, a chain of revolute joints with modified Newton about 20 % less in all. The results

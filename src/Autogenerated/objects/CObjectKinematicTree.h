@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-14  17:02:23 (last modified)
+* @date         2026-11-14  23:51:20 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -436,6 +436,9 @@ public: // AUTO:
 
     //! AUTO:  compute rot+pos jacobian of (global) position at linkNumber, using pre-computed joint transformations
     void ComputeJacobian(Index linkNumber, const Vector3D& position, const HomogeneousTransformationList& jointTransformations, ResizableMatrix& positionJacobian, ResizableMatrix& rotationJacobian) const;
+
+    //! AUTO:  the global velocity of the point at position of linkNumber on a floating base as the position Jacobian times the velocities, also off the unit norm of Euler parameters (#3514)
+    Vector3D ComputePointVelocityFloatingBase(Index linkNumber, const Vector3D& position, const HomogeneousTransformationList& jointTransformations, ConfigurationType configuration) const;
 
     //! AUTO:  the links from linkNumber to the base, the link first (#3216)
     void GetLinkChain(Index linkNumber, ArrayIndex& chain) const;

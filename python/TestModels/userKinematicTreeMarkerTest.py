@@ -3,7 +3,8 @@
 #
 # Details:  Markers on the links of the user kinematic tree, UserItemCreator.AddKinematicTreeMarker (#3513), against
 #           MarkerKinematicTreeRigid on ObjectKinematicTree, with a fixed and with a floating base: the position, velocity,
-#           rotation and angular velocity of a marker on every link at random states, Python and recorded; then the
+#           rotation and angular velocity of a marker on every link at random states, Python and recorded, also off the
+#           unit norm of the Euler parameters of the base (#3514); then the
 #           tree with a CartesianSpringDamper, a spherical joint closing a loop, a force and a torque and a
 #           SensorMarker on its markers, simulated with generalized-alpha and, without the joint, with RK44; a sphere
 #           of GeneralContact on a marker against a ground triangle.
@@ -103,12 +104,14 @@ for floating in [False, True]:
     nODE2 = len(mbs0.systemData.GetODE2Coordinates())
     qRef = np.array(mbs0.systemData.GetODE2Coordinates(configuration=exu.ConfigurationType.Reference))
     difference = 0.
-    for k in range(3):
+    #the norm of the Euler parameters 1, and 1.001 as in the stages of an explicit solver before the projection, where
+    #the velocity of a marker is its Jacobian times the velocities as well (#3514)
+    for (k, norm) in [(0, 1.), (1, 1.), (2, 1.), (3, 1.001)]:
         (q, q_t) = (rng.standard_normal(nODE2), rng.standard_normal(nODE2))
         if floating:
             i0 = mbs0.GetNodeODE2Index(mbs0.variables['baseNode']) + 3 #the Euler parameters of the base node
             theta = q[i0:i0 + 4] + qRef[i0:i0 + 4]
-            q[i0:i0 + 4] = theta/cMath.norm(theta) - qRef[i0:i0 + 4]
+            q[i0:i0 + 4] = norm*theta/cMath.norm(theta) - qRef[i0:i0 + 4]
         values = []
         for (SC, mbs, markers) in models:
             mbs.systemData.SetODE2Coordinates(q)
@@ -142,11 +145,7 @@ for (floating, joint, solverType) in [(False, False, exu.DynamicSolverType.RK44)
     difference = np.max(np.abs(results[1] - results[0]))
     exu.Print(str(solverType).split('.')[-1], ', floating base' if floating else ', fixed base', ', joint' if joint else '',
               ': the user tree against ObjectKinematicTree after 0.2 s:', difference)
-    #RK44 on a floating base: the stages are off the unit norm of the Euler parameters, where the velocity of
-    #MarkerKinematicTreeRigid (by the recursion of the tree, A A^T p_t for the base) differs from J q_t of the user
-    #marker, which the damping of the spring-damper reads; on the unit norm both agree (the random states above)
-    tolerance = 1e-8 if floating and solverType == exu.DynamicSolverType.RK44 else 1e-10
-    Check(difference < tolerance, str(solverType) + ', floating=' + str(floating) + ': ' + str(difference))
+    Check(difference < 1e-10, str(solverType) + ', floating=' + str(floating) + ': ' + str(difference))
     u += float(np.sum(np.abs(results[0])))
 
 #a sphere of GeneralContact on the marker of link 2, against a ground triangle

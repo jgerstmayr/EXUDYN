@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-35"></a>
+### RG4.35 — The velocity of a link point of ObjectKinematicTree on a floating base is its Jacobian times the velocities (2026-11-14, #3514)
+
+- **Found** in RG7.19.5 (#3513): the user marker differed from MarkerKinematicTreeRigid by 1.9e-9 after 0.2 s with RK44
+  on a floating base. The velocity of a link point came from the recursion of the tree: the base velocity A^T p_t and
+  the angular velocity in the base frame, rotated back by A, i.e. A A^T p_t + A (omega x r); the Jacobian, which the
+  loads and connectors use for the forces, gives p_t + (A omega) x (A r). Both agree for an orthogonal A only; with
+  Euler parameters off the unit norm, as in the stages of the explicit solvers before the projection, they differ
+  (forces 3.4e-3 apart at Euler parameters scaled by 1.0001, all through the damping of a spring-damper).
+- **CObjectKinematicTree.cpp**: `ComputePointVelocityFloatingBase`, the columns of ComputeJacobian times the velocities
+  (base p_t + (A GLocal theta_t) x (x - p), joints e q_t or (e x (x - p_j)) q_t), for the configuration asked for;
+  ComputeRigidBodyMarkerDataKT and GetVelocityKinematicTree take it with a floating base. The fixed base keeps the
+  recursion, where both are equal. Declared in itemDefsObjects.py.
+- **Measured**: userKinematicTreeMarkerTest.py against the user marker (J q_t): RK44 on a floating base 3.1e-15 (before
+  1.9e-9), the special tolerance removed; a random state with the Euler parameters at norm 1.001 added, 8.9e-16. The
+  forces off the unit norm are equal (were 3.4e-3 apart). No reference value changed.
+- Docs: revisions.md; internals/userItems.md and kinematicTreeUserItem.md §5.2 say what is now so.
+- Gates: see the commit.
+
 <a id="rg7-19-5"></a>
 ### RG7.19.5 — Markers on the links of the user kinematic tree (2026-11-14, #3513)
 

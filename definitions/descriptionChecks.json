@@ -62,7 +62,7 @@
    "fingerprint": "5943e7653ddc"
   },
   "MarkerKinematicTreeRigid": {
-   "checked": "2026-11-02",
+   "checked": "2026-11-15",
    "by": "Claude-JG",
    "fingerprint": "d43c5ba8710e"
   },
@@ -432,9 +432,9 @@
    "fingerprint": "0a9e911fba4d"
   },
   "ObjectKinematicTree": {
-   "checked": "2026-11-14",
+   "checked": "2026-11-15",
    "by": "Claude-JG",
-   "fingerprint": "f9f44afea59f"
+   "fingerprint": "633c6f274d00"
   },
   "ObjectMass1D": {
    "checked": "2026-10-17",

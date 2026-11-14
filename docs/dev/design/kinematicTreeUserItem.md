@@ -137,9 +137,9 @@ MarkerBodyUser on the tree with the four user functions of a rigid marker, the l
 per link and topology), the parameters a copy of those of the tree. SensorMarker replaces SensorKinematicTree. The
 position Jacobian is the column walk of `ComputeJacobian`, not a derivative. Measured (userKinematicTreeMarkerTest.py):
 position, velocity, rotation and angular velocity against MarkerKinematicTreeRigid 2e-15 at random states; spring-damper,
-loads, sensor and a spherical joint closing a loop 1e-11 with generalized-alpha. With RK44 on a floating base 1.9e-9:
-the stages are off the unit norm of the Euler parameters, where the velocity of MarkerKinematicTreeRigid, A A^T p_t for
-the base, differs from J q_t. MarkerBodyUser is not yet taken by `SymbolicSystem` (RG7.19.6).
+loads, sensor and a spherical joint closing a loop 1e-11 with generalized-alpha, 3e-15 with RK44 on a floating base,
+whose stages are off the unit norm of the Euler parameters: there the velocity of MarkerKinematicTreeRigid is J q_t as
+well (#3514). MarkerBodyUser is not yet taken by `SymbolicSystem` (RG7.19.6).
 
 ### 5.3 Contact
 

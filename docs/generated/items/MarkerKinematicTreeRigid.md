@@ -54,6 +54,10 @@ transformations of `ObjectKinematicTree`, evaluated from the base to the link.
 | marker rotation matrix | $\LU{0m}{\Rot} = \LU{0l}{\Rot} \LU{lm}{\Rot}$ | the rotation of the link frame, turned by the rotation $\LU{lm}{\Rot}$ of `localHT`; the local position does not rotate the marker |
 | marker angular velocity | $\LU{0}{\tomega}_{m} = \LU{0l}{\Rot} \LU{l}{\tomega}_{l}$ | global; the local angular velocity is $\LU{lm}{\Rot}\tp \LU{l}{\tomega}_{l}$ |
 
+With a floating base, the marker velocity is $\Jm_{pos}\dot\qv$, with the columns of the base coordinates in
+$\Jm_{pos}$; it equals the velocity of the table while the Euler parameters of the base have unit norm, and stays
+consistent with the Jacobian when they do not, as in the stages of an explicit solver (#3514).
+
 ### Jacobians
 
 The Jacobians have one column per link of the tree, $\qv$ being the joint coordinates. Only the link

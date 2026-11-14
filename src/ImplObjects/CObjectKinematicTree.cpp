@@ -829,6 +829,7 @@ Vector3D CObjectKinematicTree::GetVelocityKinematicTree(const Vector3D& localPos
 	Vector3D velLocal({ jointVelocities[linkNumber][3], jointVelocities[linkNumber][4], jointVelocities[linkNumber][5] });
 	Vector3D angVelLocal({ jointVelocities[linkNumber][0], jointVelocities[linkNumber][1], jointVelocities[linkNumber][2] });
 
+	if (HasFloatingBase()) { return ComputePointVelocityFloatingBase(linkNumber, pos3D + rot3D * localPosition, jointTransformations, configuration); }
 	return rot3D * (velLocal + angVelLocal.CrossProduct(localPosition));
 }
 
@@ -1017,7 +1018,14 @@ void CObjectKinematicTree::ComputeRigidBodyMarkerDataKT(const Vector3D& localPos
 	Vector3D velLocal({ jointVelocitiesTemp[linkNumber][3], jointVelocitiesTemp[linkNumber][4], jointVelocitiesTemp[linkNumber][5] });
 	Vector3D angVelLocal({ jointVelocitiesTemp[linkNumber][0], jointVelocitiesTemp[linkNumber][1], jointVelocitiesTemp[linkNumber][2] });
 
-	markerData.velocity = markerData.orientation * (velLocal + angVelLocal.CrossProduct(localPosition));
+	if (HasFloatingBase())
+	{
+		markerData.velocity = ComputePointVelocityFloatingBase(linkNumber, markerData.position, jointTransformationsTemp, ConfigurationType::Current);
+	}
+	else
+	{
+		markerData.velocity = markerData.orientation * (velLocal + angVelLocal.CrossProduct(localPosition));
+	}
 	markerData.angularVelocityLocal = angVelLocal;
 	markerData.velocityAvailable = true;
 
@@ -1086,6 +1094,37 @@ void CObjectKinematicTree::ComputeJacobian(Index linkNumber, const Vector3D& pos
 		i = parameters.linkParents[i];
 	}
 	CHECKandTHROW(cnt <= n, "CObjectKinematicTree::ComputeJacobian: too many iterations when computing jacobian; check parent indices", ExudynValueError);
+}
+
+//! the velocity of a point of linkNumber on a floating base, the columns of ComputeJacobian times the velocities: the
+//! base p_t + (A Glocal theta_t) x (x - p), the joints e q_t or (e x (x - p_j)) q_t; the recursion of the tree gives the
+//! base as A A^T p_t + A (omega x r), which equals it only for an orthogonal A, i.e. Euler parameters on the unit norm
+//! (#3514)
+Vector3D CObjectKinematicTree::ComputePointVelocityFloatingBase(Index linkNumber, const Vector3D& position,
+	const HomogeneousTransformationList& jointTransformations, ConfigurationType configuration) const
+{
+	const CNodeODE2& base = *(const CNodeODE2*)GetCNode(1);
+	const Vector3D omega = base.GetRotationMatrix(configuration) * base.GetAngularVelocityLocal(configuration);
+	Vector3D velocity = base.GetVelocity(configuration) + omega.CrossProduct(position - base.GetPosition(configuration));
+	const LinkedDataVector q_t = ((const CNodeODE2*)GetCNode(0))->GetCoordinateVector_t(configuration);
+	const Index n = NumberOfLinks();
+	Index cnt = 0;
+	for (Index i = linkNumber; i != noParent && cnt++ < n; i = parameters.linkParents[i])
+	{
+		Vector3D localAxis(0.);
+		localAxis[Joint::AxisNumber(parameters.jointTypes[i])] = 1.;
+		const Vector3D axis = jointTransformations[i].GetRotation() * localAxis;
+		if (Joint::IsRevolute(parameters.jointTypes[i]))
+		{
+			velocity += q_t[i] * axis.CrossProduct(position - jointTransformations[i].GetTranslation());
+		}
+		else
+		{
+			velocity += q_t[i] * axis;
+		}
+	}
+	CHECKandTHROW(cnt <= n, "CObjectKinematicTree::ComputePointVelocityFloatingBase: too many iterations; check parent indices", ExudynValueError);
+	return velocity;
 }
 
 //! the global axis of the joint of link i in its joint frame
