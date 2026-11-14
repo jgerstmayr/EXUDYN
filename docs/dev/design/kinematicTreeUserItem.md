@@ -109,13 +109,17 @@ onto its tangent after each step. $s$ is a third of the trace of the node's bloc
 result equals `SolveExplicit` of `exudyn.symbolics`, which uses a Lagrange multiplier and the same projection, to
 9e-16. Documented in the solver section *Euler parameters with explicit solvers*.
 
-### 4.2 Consequences for the item (RG7.19.4)
+### 4.2 The base in the item (RG7.19.4, #3511)
 
+- **The argument** `baseNodeNumber`, a NodeRigidBodyEP, as in ObjectKinematicTree; the mass of the base is a body of
+  its own on the node, the base offset a parameter. The user body is on both nodes, the joints first.
 - **The base node** is a NodeRigidBodyEP with its constraint. The item has no term of its own: the solvers handle the
   constraint - the implicit ones as algebraic equation, the explicit C++ solvers by §4.1, `SolveExplicit` of
   `exudyn.symbolics` by its multiplier and the projection.
 - **The base rows** follow `BaseMotionColumn` and `BaseForce`, which are $\mathbf G\tp$-projected, so the solvers'
   treatment is exact.
+- **Measured** (userKinematicTreeFloatingBaseTest.py, four links, two roots, link forces): mass matrix 4e-16 and forces
+  0 against ObjectKinematicTree at random states, generalized-alpha 1.3e-14 and RK44 2e-15 after 0.4 s.
 - **The numpy prototype** of 2026-11-14 (a free asymmetric top) showed the same: RK4 of order 4 with the norm to 1e-12
   without correction; first-order methods drift at their own error, which the projection removes.
 
@@ -158,7 +162,7 @@ A tree has none. Loops are joints between links, i.e. markers (5.2) and joints s
 | RG7.19.1 | NodeRigidBodyEP in the explicit C++ solvers (#3507) | done |
 | RG7.19.2 | `UserItemCreator.CreateKinematicTree`, fixed base (#3508) | done |
 | RG7.19.3 | `mbs.CreateKinematicTree` passes forceUserFunction, linkForces, linkTorques (#3509); the link forces of ObjectKinematicTree corrected and in the user tree (#3510) | done |
-| RG7.19.4 | the floating base on NodeRigidBodyEP in the user tree | open |
+| RG7.19.4 | the floating base on NodeRigidBodyEP in the user tree (#3511) | done |
 | RG7.19.5 | markers on the links (E3), SensorMarker, contacts | open |
 | RG7.19.6 | the tree in `SymbolicSystem`: composed, one-pass Jacobian, export | open |
 

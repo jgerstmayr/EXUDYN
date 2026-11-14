@@ -102,7 +102,8 @@ each step; before, the solver refused the node. See {ref}`sec-explicitsolver-eul
 
 **The kinematic tree as user item**: `UserItemCreator.CreateKinematicTree` of `exudyn.symbolics.userItems` creates a
 kinematic tree with a fixed base as a user body with the arguments of `mbs.CreateKinematicTree`, recorded symbolically
-with one recording per topology, see {ref}`sec-useritemcreator` (#3508).
+with one recording per topology, see {ref}`sec-useritemcreator` (#3508); with `baseNodeNumber`, a `NodeRigidBodyEP`,
+its base floats, for the implicit and the explicit solvers (#3511).
 
 **The forces and torques per link of a kinematic tree act as documented**: `linkForces` and `linkTorques` of
 `ObjectKinematicTree` acted in the opposite direction, and a force at the origin of a link gave a moment about the

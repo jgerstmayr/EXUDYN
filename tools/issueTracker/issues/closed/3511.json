@@ -1,0 +1,16 @@
+{
+  "number": 3511,
+  "title": "UserItemCreator.CreateKinematicTree with a floating base on NodeRigidBodyEP",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The user kinematic tree takes baseNodeNumber, a NodeRigidBodyEP, as ObjectKinematicTree does: the root links in the frame of the base node, shifted by the base offset; the rows of the base by the motion subspace of the node (translations A f, Euler parameters GLocal^T n), so that the Euler-parameter constraint of the node is handled by the solvers; the gravity as acceleration of the base. With a test model against ObjectKinematicTree with the same base node, implicit and explicit.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13",
+  "dateResolved": "2026-11-14 17:41",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/userItems.py",
+  "releaseNotes": "UserItemCreator.CreateKinematicTree takes baseNodeNumber, a NodeRigidBodyEP, as floating base, as ObjectKinematicTree: the root links in the frame of the node, shifted by baseOffset, the rows of the base by its motion subspace, so that the Euler-parameter constraint of the node is handled by the implicit and explicit solvers. userKinematicTreeFloatingBaseTest.py: against ObjectKinematicTree with the same base node, mass matrix 4e-16 and forces 0 at random states, generalized-alpha 1.3e-14 and RK44 2e-15 after 0.4 s.",
+  "resolvedInVersion": "1.13.654"
+}

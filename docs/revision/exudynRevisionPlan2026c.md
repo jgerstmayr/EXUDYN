@@ -52,8 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The kinematic tree as user item, RG7.19** - the floating base on Euler parameters (RG7.19.4), then markers on
-   the links (RG7.19.5).
+2. **The kinematic tree as user item, RG7.19** - markers on the links (RG7.19.5), then the tree in SymbolicSystem
+   (RG7.19.6).
 3. **The design note of RG22.1** - the maintainer's answers to its open questions decide the first implementation
    steps of the nonlinear tetrahedra.
 4. **The larger open work**, after the release: the plugin interface (RG8).
@@ -67,7 +67,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
 - **RG7** Python user items
-  - RG7.19 A concept for ObjectKinematicTree as a user item (3 open sub-steps)
+  - RG7.19 A concept for ObjectKinematicTree as a user item (2 open sub-steps)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -110,7 +110,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 2 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
-| RG7 | OPEN | 4 | Python user items |
+| RG7 | OPEN | 3 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 1 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
@@ -1930,9 +1930,11 @@ CLOSED 2026-11-14 (#3508 resolved): composite rigid bodies and recursive Newton-
 
 CLOSED 2026-11-14 (#3509, #3510 resolved): mbs.CreateKinematicTree passes the three arguments (lists converted to Vector3DList); CObjectKinematicTree subtracts the link forces and torques rotated into the link, PotentialEnergy not available with them; the user tree takes them as parameters of a variant of its own, a forceUserFunction refused as not recordable. kinematicTreeLinkForcesTest.py (against LoadForceVector/LoadTorqueVector on MarkerKinematicTreeRigid at the link origins 5e-16, RK44 2e-16); userKinematicTreeTest.py with link forces. [log](exudynRevisionLog2026c.md#rg7-19-3)
 
-#### **OPEN_RG7.19.4** Add the floating base on NodeRigidBodyEP to the user kinematic tree
+#### **CLOSED_RG7.19.4** Add the floating base on NodeRigidBodyEP to the user kinematic tree
 
-The base rows by the motion subspace of the base node as in CObjectKinematicTree (BaseMotionColumn, BaseForce); the node's Euler-parameter constraint handled by the solvers - the explicit C++ solvers since RG7.19.1, SolveExplicit of exudyn.symbolics by its projection; against the built-in tree with a floating base, explicit and implicit.
+#3511: the base rows by the motion subspace of the base node as in CObjectKinematicTree (BaseMotionColumn, BaseForce); the node's Euler-parameter constraint handled by the solvers - the explicit C++ solvers since RG7.19.1, SolveExplicit of exudyn.symbolics by its projection; against the built-in tree with a floating base, explicit and implicit.
+
+CLOSED 2026-11-14 (#3511 resolved): UserItemCreator.CreateKinematicTree(baseNodeNumber=...) on a NodeRigidBodyEP, the user body on both nodes, the base offset a parameter, a variant of its own; userKinematicTreeFloatingBaseTest.py (mass matrix 4e-16, forces 0 at random states, generalized-alpha 1.3e-14, RK44 2e-15 after 0.4 s against ObjectKinematicTree). [log](exudynRevisionLog2026c.md#rg7-19-4)
 
 #### **OPEN_RG7.19.5** Add markers on the links of the user kinematic tree
 

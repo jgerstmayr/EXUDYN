@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 624 | 1.13.653 |
+| 1.13 | Newborn | 625 | 1.13.654 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.654** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.CreateKinematicTree with a floating base on NodeRigidBodyEP (#3511)
+  - description: The user kinematic tree takes baseNodeNumber, a NodeRigidBodyEP, as ObjectKinematicTree does: the root links in the frame of the base node, shifted by the base offset; the rows of the base by the motion subspace of the node (translations A f, Euler parameters GLocal^T n), so that the Euler-parameter constraint of the node is handled by the solvers; the gravity as acceleration of the base. With a test model against ObjectKinematicTree with the same base node, implicit and explicit.
+  - **notes:** UserItemCreator.CreateKinematicTree takes baseNodeNumber, a NodeRigidBodyEP, as floating base, as ObjectKinematicTree: the root links in the frame of the node, shifted by baseOffset, the rows of the base by its motion subspace, so that the Euler-parameter constraint of the node is handled by the implicit and explicit solvers. userKinematicTreeFloatingBaseTest.py: against ObjectKinematicTree with the same base node, mass matrix 4e-16 and forces 0 at random states, generalized-alpha 1.3e-14 and RK44 2e-15 after 0.4 s.
+  - date resolved: **2026-11-14 17:41**, date raised: 2026-11-14
 - **1.13.653** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectKinematicTree applies linkForces and linkTorques with the opposite sign and a wrong moment (#3510)
   - description: ObjectKinematicTree added the forces and torques per link to the inertial forces of the recursive Newton-Euler algorithm instead of subtracting them, so a force in +x accelerated a prismatic link in -x, and it took the moment of the force about the global origin (without the base offset) instead of the force acting at the origin of the link as documented: a force at the origin of a link gave a torque on its own revolute joint. The documented algorithm subtracts the applied force. The forces and torques per link are to act as documented, with a test model against loads on MarkerKinematicTreeRigid at the link origins; PotentialEnergy is not available while they are given.
   - **notes:** linkForces and linkTorques of ObjectKinematicTree act as documented: subtracted from the inertial forces, the force acting at the origin of its link; they agree with LoadForceVector and LoadTorqueVector on MarkerKinematicTreeRigid at the link origins (kinematicTreeLinkForcesTest.py). PotentialEnergy is not available while they are given. UserItemCreator.CreateKinematicTree takes them as parameters.

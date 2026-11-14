@@ -6520,6 +6520,29 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19-4"></a>
+### RG7.19.4 — The floating base on NodeRigidBodyEP in the user kinematic tree (2026-11-14, #3511)
+
+- **userItems.py**: `UserItemCreator.CreateKinematicTree(..., baseNodeNumber=None)`, the name of ObjectKinematicTree;
+  a node other than NodeRigidBodyEP raises. The ObjectUserBody is on [joint node, base node], the joints first as in
+  the built-in tree. `_TreeBase`: A and GLocal of the Euler parameters (exudyn.symbolics.kinematics), omega = GLocal
+  theta_t, v = A^T p_t, the bias acceleration (0, A^T(-g) - omega x v) - GLocal(theta_t) theta_t = 0 for Euler
+  parameters, so the angular part is a known zero. `_TreeLinks` takes the base as the parent of the root links, shifted
+  by the base offset, which is a parameter (3, at the end) only with a floating base, as the offset changes the dynamics
+  only then. `_TreeBaseMotion`/`_TreeBaseForce` follow BaseMotionColumn/BaseForce: the base rows A f and GLocal^T n,
+  the block S^T I S of the composite inertia of the root links, the coupling of joint i by the force of its composite
+  inertia carried into the base. The link forces rotate with the base. The graphics place the root links by the base
+  node; baseGraphicsDataList is not drawn with a floating base (the body of the base draws itself). The topology key
+  and `_TreeFunctions` get the flag `floating`.
+- **The constraint** of the node is the solvers' (RG7.19.1): no term in the item.
+- **Measured** (userKinematicTreeFloatingBaseTest.py, new: the base an ObjectRigidBody on NodeRigidBodyEP with initial
+  velocity and angular velocity, four links with two roots, PD, joint and link forces, gravity): the mass matrix 4.0e-16
+  relative and the forces 0 against ObjectKinematicTree with the same base node at three random states (Euler
+  parameters normalized), Python and recorded; generalized-alpha 1.3e-14 and RK44 2.1e-15 after 400 steps of 0.4 s, the
+  norm of the Euler parameters to 1e-10 in both.
+- Docs: userItems.md (manual and internals), revisions.md, kinematicTreeUserItem.md §4.2 and the steps.
+- Gates: see the commit.
+
 <a id="rg7-19-3"></a>
 ### RG7.19.3 — The arguments of mbs.CreateKinematicTree passed; the link forces of ObjectKinematicTree corrected (2026-11-14, #3509, #3510)
 

@@ -162,14 +162,18 @@ written with `creator = mbs` builds the same system of user items with `creator 
   and which the {ref}`symbolic system <sec-symbolicsystem>` takes;
 - an argument a user item does not support raises, naming it; a parameter may be a named `exudyn.symbolic.Real`.
 
-`CreateKinematicTree` creates a kinematic tree with a fixed base as one user body on the node of its joint coordinates
-(#3508): its mass matrix by composite rigid bodies and its forces by the recursive Newton-Euler algorithm - gravity,
+`CreateKinematicTree` creates a kinematic tree as one user body on the node of its joint coordinates (#3508): its mass
+matrix by composite rigid bodies and its forces by the recursive Newton-Euler algorithm - gravity,
 joint forces, P and D control -, as `ObjectKinematicTree` computes them. The joint types and the parents of the links
 are constants of the user functions, so there is one recording per topology; the link data, the gravity, the joint
 forces, gains and offsets and the forces and torques per link (`linkForces`, `linkTorques`) are the parameters of the
 body. The links are drawn by a `graphicsDataUserFunction`. A `forceUserFunction` is refused, as a Python function
-cannot be recorded with the tree; forces on the joints over time are loads on the coordinates of its node. Markers on
-the links are not available yet.
+cannot be recorded with the tree; forces on the joints over time are loads on the coordinates of its node.
+With `baseNodeNumber`, a `NodeRigidBodyEP`, the base floats as in `ObjectKinematicTree` (#3511): the root links sit in
+the frame of the node, shifted by `baseOffset`, and the body adds the rows of the node's seven coordinates; the mass of
+the base is a rigid body of its own on the node. The Euler-parameter constraint of the node is handled by the solvers,
+the implicit ones as algebraic equation and the explicit ones as described in
+{ref}`sec-explicitsolver-eulerparameters`. Markers on the links are not available yet.
 
 The functions are described in {ref}`sec-module-symbolics.useritems`.
 
