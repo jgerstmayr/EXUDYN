@@ -835,7 +835,7 @@ definitions.append(ItemDefinition(
     static constexpr Index nDisplacementCoordinates = 3; //code currently implemented for 3 displacemnet coordinates; this constant used to change this in future implementation
 """,
     cParentClass=ParentClassCObjectBody,
-    overallDescription=r"""A 3D rigid body which is attached to a 3D rigid body node. The rotation parametrization of the rigid body follows the rotation parametrization of the node. Use Euler parameters in the general case (no singularities) in combination with implicit solvers (GeneralizedAlpha or TrapezoidalIndex2), Tait-Bryan angles for special cases, e.g., rotors where no singularities occur if you rotate about $x$ or $z$ axis, or use Lie-group formulation with rotation vector together with explicit solvers. REMARK: Use the class `RigidBodyInertia`, see [](#sec-rigidbodyutilities-rigidbodyinertia---init--) of `exudyn.rigidBodyUtilities` to handle inertia, ABRV:COM and mass.""",
+    overallDescription=r"""A 3D rigid body which is attached to a 3D rigid body node. The rotation parametrization of the rigid body follows the rotation parametrization of the node. Use Euler parameters in the general case (no singularities), with implicit solvers (GeneralizedAlpha or TrapezoidalIndex2) and with explicit solvers, Tait-Bryan angles for special cases, e.g., rotors where no singularities occur if you rotate about $x$ or $z$ axis, or the Lie-group formulation with rotation vector together with explicit Lie group solvers. REMARK: Use the class `RigidBodyInertia`, see [](#sec-rigidbodyutilities-rigidbodyinertia---init--) of `exudyn.rigidBodyUtilities` to handle inertia, ABRV:COM and mass.""",
     classType=ClassTypeObject,
     miniExample=r"""    #a rigid body thrown with a spin about a principal axis, under gravity
     inertia = InertiaCuboid(density=1000, sideLengths=[0.4,0.2,0.1])
@@ -3180,8 +3180,10 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     it one -; the recursions of the forces and of the mass matrix start at the motion of the base, its velocity and
     angular velocity in its frame, $\vv_b = \LU{b,0}{\Rot}\,\dot\pv_b$, $\tomega_b = \LU{b}{\Gm}\,\dot\ttheta_b$, and
     the forces of the root links act on the base by $\LU{0,b}{\Rot}\,\fv_b$ on its translation and $\LU{b}{\Gm\tp}\nv_b$
-    on its rotation coordinates. NodeRigidBodyRotVecLG, the Lie group node, is the one for the explicit solvers;
-    there, the inverse of the mass matrix per body may not be used together with another body on the base node.
+    on its rotation coordinates. The explicit solvers integrate a base on NodeRigidBodyEP with the constraint of
+    its Euler parameters, see [](#sec-explicitsolver-eulerparameters), and on NodeRigidBodyRotVecLG by the Lie group
+    integration; there, the inverse of the mass matrix per body may not be used together with another body on the base
+    node, and not with NodeRigidBodyEP.
     Connectors on markers of a tree with a floating base have the Jacobian of the system, as the markers do not give
     the derivatives of their Jacobians by the coordinates of the base (#1549).
 

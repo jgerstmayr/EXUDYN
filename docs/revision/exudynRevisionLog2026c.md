@@ -6520,6 +6520,39 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19-1"></a>
+### RG7.19.1 — NodeRigidBodyEP in the explicit C++ solvers (2026-11-14, #3507)
+
+*(Maintainer 2026-11-14, on the revised concept of RG7.19: Euler parameters in explicit integration never went into the
+C++ code - to be done first; the docs on explicit integrators and constraints adapted, a test model comparing explicit
+and implicit integration of a rigid body, the kinematic tree checked. Q4: Euler parameters by projection, which works
+well usually.)*
+
+- **Solver** `CSolverExplicit`: `PrecomputeEulerParameterNodes` lists the nodes with `RotationEulerParameters` and their
+  constraint (`GetNumberOfAECoordinates() != 0`) and sets s per node to a third of the trace of its 4 x 4 block in the
+  mass matrices of the bodies at the start (4/3 tr J for a rigid body; 1 if no body gives one). `ComputeODE2Acceleration`
+  adds s theta theta^T to the mass matrix of the system (dense or sparse, `AddSubmatrix` before the factorization) and
+  -s theta (theta_t^T theta_t) to the right-hand side; `ProjectEulerParameters` normalizes theta and removes the part
+  of theta_t along it at the end of each step, of the second approximation of the embedded methods, and after velocity
+  Verlet. The constraint elimination skips these nodes; the warning of `eliminateConstraints=False` comes only for
+  other algebraic equations; the mass matrix is not constant with such nodes; `computeMassMatrixInversePerBody` raises
+  (the per-body inverse would need s inside the object; refused rather than inconsistent).
+- Exact because the rows of the Euler parameters in M and f are G^T-projected for every object (rigid body, the
+  floating base of the kinematic tree, FFRF), and G theta = 0, G_t theta_t = 0. The same equations as `SolveExplicit`
+  of exudyn.symbolics (#3238), which uses a Lagrange multiplier: the two agree to 9e-16 after 100 RK44 steps.
+- **Measured** (explicitEulerParametersTest.py, a body with offset center of mass on a spring-damper under gravity,
+  0.5 s, against generalized-alpha with 50000 steps): RK44 400 steps 2.0e-9, RK67 100 steps 4.1e-9, DOPRI5 4.3e-9,
+  midpoint 2000 steps 4.6e-6, explicit Euler 2000 steps 5.7e-3; RK44 on the Lie group node 3.6e-9; RK44 order 4.02;
+  |theta| - 1 below 2.3e-16 for all. The kinematic tree with a floating base on NodeRigidBodyEP (the model of
+  kinematicTreeFloatingBaseTest) with RK44 400 steps against generalized-alpha 1.0e-8. A free asymmetric top (scratch,
+  2 s): velocity Verlet 2.5e-2 at 10000 steps, order 1 with the gyroscopic forces, as documented.
+- **Docs**: solver.md - the table of the solvers, the introduction of the explicit solvers, new section *Euler
+  parameters with explicit solvers* (`sec-explicitsolver-eulerparameters`); theoryRotations.md; the descriptions of
+  NodeRigidBodyEP, ObjectRigidBody, ObjectKinematicTree and the node table and constraint section of
+  itemKindDefinitions.py; revisions.md.
+- Gates: build regular and fast; test suite 351 + 109 regular and fast PASSED; pytest exit 0; generate --all-checks
+  (Tier 1 drift: the generated pages); docs strict.
+
 <a id="rg5-16"></a>
 ### RG5.16 — the re-checked performance of the Exudyn paper in the manual; RG19.14.6 — the trained Spot policy (2026-11-14, #3505, #3506)
 

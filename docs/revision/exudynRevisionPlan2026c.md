@@ -1908,6 +1908,12 @@ CLOSED 2026-11-14 (#3236): MarkerNodeUser with coordinateUserFunction and coordi
 
 2026-11-14, maintainer: the symbolic tree is not primarily for RL but a kinematic tree as symbolic item; Euler parameters work also with explicit integration, no Lie group needed. Concept revised: the Euler-parameter constraint on the acceleration level as the rank-1 term s theta theta^T in the mass matrix (regular, ODE2, exact), checked in a numpy prototype (free top, RK4 order 4, norm to 1e-12 without correction; first-order methods drift at their own error, Baumgarte optional); measured that the built-in rigid body on NodeRigidBodyEP refuses the explicit solvers; sub-steps reordered (recording, item, floating base, markers, SymbolicSystem; ensembles later), new questions Q1-Q6 in docs/dev/design/kinematicTreeUserItem.md.
 
+#### **CLOSED_RG7.19.1** Integrate NodeRigidBodyEP in the explicit C++ solvers by the constraint on the acceleration level and a projection
+
+#3507 (maintainer 2026-11-14): Euler parameters in explicit integration never went into the C++ code - first, before the user item; the docs on explicit integrators and constraints adapted, a test model comparing explicit and implicit integration of a rigid body, and the kinematic tree with a floating base checked.
+
+CLOSED 2026-11-14 (#3507 resolved): the term s theta theta^T in the mass matrix and the projection after each step in CSolverExplicit, for every object on the node; explicitEulerParametersTest.py (RK44 to 2e-9 against generalized-alpha, the kinematic tree with a floating base on Euler parameters to 1e-8, RK44 equal to SolveExplicit of exudyn.symbolics to 9e-16); solver.md section on Euler parameters with explicit solvers. [log](exudynRevisionLog2026c.md#rg7-19-1)
+
 ## **OPEN_RG8** Compiled C++ user items
 
 Plugins: user items compiled against the shipped headers. A plugin author builds Exudyn from source once and the

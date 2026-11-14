@@ -87,6 +87,7 @@ emptySystemTest
 energiesFlexibleBodiesTest
 energiesTest
 exceptionTypesTest
+explicitEulerParametersTest
 explicitLieGroupIntegratorPythonTest
 explicitLieGroupIntegratorTest
 explicitLieGroupMBSTest

@@ -136,6 +136,10 @@ $$
 or on the velocity level (index 2) $2\,\ttheta\tp \dot\ttheta = 0$. With
 `addConstraintEquation = False` it is left to the model, e.g. a `CoordinateVectorConstraint`.
 
+The explicit solvers use the constraint on the acceleration level, $\ttheta\tp \ddot\ttheta = -\dot\ttheta\tp\dot\ttheta$,
+as a term of rank one in the mass matrix, and project the Euler parameters onto the unit norm after each step; the
+multiplier stays zero there, see [](#sec-explicitsolver-eulerparameters) (#3507).
+
 For creating a `NodeRigidBodyEP` together with a rigid body, use `CreateRigidBody`, see
 [](#sec-mainsystemextensions-createrigidbody).
 

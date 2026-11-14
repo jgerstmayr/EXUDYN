@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 620 | 1.13.649 |
+| 1.13 | Newborn | 621 | 1.13.650 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.650** `EXTENSION` `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Explicit solvers integrate NodeRigidBodyEP with its Euler-parameter constraint (#3507)
+  - description: The explicit solvers refuse a node NodeRigidBodyEP with its constraint (algebraic variable) and, with addConstraintEquation=False, stop at a singular mass matrix. They are to integrate it as exudyn.symbolics SolveExplicit does (\#3238): the constraint on the acceleration level, theta^T theta\_tt = -theta\_t^T theta\_t, as the term s theta theta^T in the mass matrix and -s theta theta\_t^T theta\_t in the right-hand side, exact because the rows of the Euler parameters are G^T-projected; the parameters projected onto the unit norm and their velocities onto its tangent after each step. Valid for every object on the node - ObjectRigidBody, the floating base of ObjectKinematicTree, FFRF. A test model compares explicit and implicit integration of a rigid body and of a kinematic tree with a floating base; the solver documentation on explicit integrators and constraints is adapted.
+  - **notes:** The explicit solvers integrate NodeRigidBodyEP with its Euler-parameter constraint - ObjectRigidBody, the floating base of ObjectKinematicTree, FFRF: the constraint on the acceleration level as the term s theta theta^T in the mass matrix and -s theta theta\_t^T theta\_t in the right-hand side, and the Euler parameters projected onto the unit norm and their velocities onto its tangent after each step; the Runge-Kutta methods keep their order, the norm holds to rounding. computeMassMatrixInversePerBody is refused with such nodes. Test model explicitEulerParametersTest.py; solver documentation section 'Euler parameters with explicit solvers'.
+  - date resolved: **2026-11-14 15:08**, date raised: 2026-11-14
 - **1.13.649** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` spotReinforcementLearning.py loads the trained SAC policy of the repository (#3506)
   - description: The SAC policy trained for 5.5 hours (\#3388) is stored beside the example, so that it can be loaded and shown without a training run. The robot data spotData.h5 stays in CommonData\_git, as its URDF has no license.
   - **notes:** robotics/spotReinforcementLearning.py shows the trained SAC policy spotReinforcementLearningSAC.zip stored beside it (useStoredPolicy = True); False trains a new policy

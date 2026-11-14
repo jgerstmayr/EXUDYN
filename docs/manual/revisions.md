@@ -95,6 +95,11 @@ moves its lines, a double click resets it (#3401).
 {ref}`sec-overview-basics-performancepaper` (#3505). **The Spot example** `robotics/spotReinforcementLearning.py`
 shows a trained SAC policy, `spotReinforcementLearningSAC.zip`, without a training run (#3506).
 
+**Rigid bodies on Euler parameters with the explicit solvers**: `NodeRigidBodyEP` with its constraint is integrated
+by all explicit solvers - for `ObjectRigidBody`, the floating base of `ObjectKinematicTree` and the FFRF objects -, with
+the constraint on the acceleration level in the mass matrix and the Euler parameters projected onto the unit norm after
+each step; before, the solver refused the node. See {ref}`sec-explicitsolver-eulerparameters` (#3507).
+
 **Faster 3D joints.** `ObjectJointGeneric`, `ObjectJointRevoluteZ` and `ObjectJointPrismaticX` compute their equations
 on the relative frame of their joint frames with analytic derivatives, see {ref}`sec-constraintjacobian`; their
 reaction forces take half the time, a chain of revolute joints with modified Newton about 20 % less in all. The results

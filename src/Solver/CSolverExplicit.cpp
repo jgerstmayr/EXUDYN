@@ -81,7 +81,8 @@ void CSolverExplicitTimeInt::PostInitializeSolverSpecific(CSystem& computational
 	//++++++++++++++++++++++++++++++++++++++++++++++
 	//create list of constrained coordinates
 	eliminatedCoordinates.SetNumberOfItems(0);
-	if (data.nAE != 0)
+	PrecomputeEulerParameterNodes(computationalSystem); //their constraint is no algebraic equation for the explicit solver (#3507)
+	if (data.nAE > eulerParameterNodes.NumberOfItems())
 	{
 		PrecomputeConstraintElimination(computationalSystem, simulationSettings);
 	}
@@ -97,6 +98,15 @@ void CSolverExplicitTimeInt::PostInitializeSolverSpecific(CSystem& computational
 	computeMassMatrixInversePerBody = simulationSettings.timeIntegration.explicitSettings.computeMassMatrixInversePerBody;
 
 	if (!simulationSettings.timeIntegration.reuseConstantMassMatrix) { hasConstantMassMatrix = false; }
+	if (eulerParameterNodes.NumberOfItems() != 0) //(#3507)
+	{
+		hasConstantMassMatrix = false;
+		if (computeMassMatrixInversePerBody)
+		{
+			PyError("SolverExplicit: timeIntegration.explicit.computeMassMatrixInversePerBody = True cannot be used with nodes NodeRigidBodyEP, "
+				"whose Euler-parameter constraint enters the mass matrix of the system; set it False or use NodeRigidBodyRotVecLG", PyErrorType::valueError);
+		}
+	}
 
 	if (hasConstantMassMatrix)
 	{
@@ -360,6 +370,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 		//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		//the eliminated coordinates at the end of the step:
 		FixEliminatedCoordinates(computationalSystem, it.currentTime, &solutionODE2, &solutionODE2_t, nullptr);
+		ProjectEulerParameters(solutionODE2, solutionODE2_t); //(#3507)
 		STOPTIMER(timer.integrationFormula);
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++
@@ -422,6 +433,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 
 		//v(t+h) = v(t+0.5h) + 0.5*h*a(t+h)
 		solutionODE2_t.MultAdd(0.5 * it.currentStepSize, solutionODE2_tt); //as solutionODE2_tt fulfills constraints, no further action on constraints needed
+		ProjectEulerParameters(solutionODE2, solutionODE2_t); //(#3507)
 		STOPTIMER(timer.integrationFormula);
 
 		if (IsVerbose(2))
@@ -472,6 +484,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 		}
 		//eliminate constraints for second approximation (otherwise problems with error control ...):
 		FixEliminatedCoordinates(computationalSystem, it.currentTime, &rk.solutionSecondApproxODE2, &rk.solutionSecondApproxODE2_t, nullptr);
+		ProjectEulerParameters(rk.solutionSecondApproxODE2, rk.solutionSecondApproxODE2_t); //(#3507)
 		STOPTIMER(timer.errorEstimator);
 	}
 
@@ -659,10 +672,38 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 		computationalSystem.ComputeMassMatrix(data.tempCompDataArray, *massMatrix, computeMassMatrixInversePerBody);
 		STOPTIMER(timer.massMatrix);
 	}
+	//the Euler-parameter constraint on the acceleration level, theta^T theta_tt = -theta_t^T theta_t, by the term
+	//s theta theta^T in the mass matrix and -s theta theta_t^T theta_t in the right-hand side (#3507); exact, as theta
+	//is in the null space of the rows of the Euler parameters in the mass matrix and the forces, G^T projected
+	const Vector& q = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords;
+	const Vector& q_t = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords_t;
+	if (eulerParameterNodes.NumberOfItems() != 0)
+	{
+		Matrix term(4, 4);
+		ArrayIndex ltg;
+		ltg.SetNumberOfItems(4);
+		for (const EulerParameterNode& node : eulerParameterNodes)
+		{
+			Real theta[4];
+			for (Index k = 0; k < 4; k++) { theta[k] = node.reference[k] + q[node.coordinate + k]; }
+			for (Index i = 0; i < 4; i++)
+			{
+				ltg[i] = node.coordinate + i;
+				for (Index j = 0; j < 4; j++) { term(i, j) = node.factor * theta[i] * theta[j]; }
+			}
+			massMatrix->AddSubmatrix(term, 1., ltg, ltg);
+		}
+	}
 	STARTTIMER(timer.ODE2RHS);
 	computationalSystem.ComputeResidualPartsParallel(data.tempCompDataArray, nullptr, false, false); //objects and loads in one parallel region (#3494)
 	computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, ode2Rhs); //tempODE2 contains RHS (linear case: tempODE2 = F_applied - K*u - D*v)
 	computationalSystem.ResetResidualParts();
+	for (const EulerParameterNode& node : eulerParameterNodes) //(#3507)
+	{
+		Real gamma = 0.;
+		for (Index k = 0; k < 4; k++) { gamma += q_t[node.coordinate + k] * q_t[node.coordinate + k]; }
+		for (Index k = 0; k < 4; k++) { ode2Rhs[node.coordinate + k] -= node.factor * (node.reference[k] + q[node.coordinate + k]) * gamma; }
+	}
 	STOPTIMER(timer.ODE2RHS);
 
 	if (IsVerbose(3))
@@ -885,7 +926,8 @@ void CSolverExplicitTimeInt::PrecomputeConstraintElimination(CSystem& computatio
 		Index cnt = 0;
 		for (CNode* node : computationalSystem.GetSystemData().GetCNodes())
 		{
-			if (node->GetNumberOfAECoordinates() != 0)
+			//the Euler-parameter constraint is handled on the acceleration level (#3507)
+			if (node->GetNumberOfAECoordinates() != 0 && !EXUstd::IsOfType(node->GetType(), Node::RotationEulerParameters))
 			{
 				PyError(STDstring("SolverExplicit: explicit integrator detected node ") + EXUstd::ToString(cnt) + " which contains algebraic variables; aborting solver", PyErrorType::modelError);
 			}
@@ -988,6 +1030,80 @@ void CSolverExplicitTimeInt::PrecomputeConstraintElimination(CSystem& computatio
 		//SysError("SolverExplicit: eliminateCoordinateConstraints = True not implemented");
 	}
 
+}
+
+//! the nodes with Euler parameters and their constraint (#3507); s is a third of the trace of the 4 x 4 block of the
+//! node in the mass matrix, 4/3 trace(J) for a rigid body, of the size of its eigenvalues 4 J_i, so that the
+//! regularized matrix is as well conditioned as the mass matrix; any s > 0 gives the same accelerations
+void CSolverExplicitTimeInt::PrecomputeEulerParameterNodes(CSystem& computationalSystem)
+{
+	eulerParameterNodes.SetNumberOfItems(0);
+	CSystemData& systemData = computationalSystem.GetSystemData();
+	for (CNode* node : systemData.GetCNodes())
+	{
+		if (EXUstd::IsOfType(node->GetType(), Node::RotationEulerParameters) && node->GetNumberOfAECoordinates() != 0)
+		{
+			const Index nDisplacements = CNodeRigidBody::maxDisplacementCoordinates;
+			EulerParameterNode epNode;
+			epNode.coordinate = node->GetGlobalODE2CoordinateIndex() + nDisplacements;
+			LinkedDataVector reference = node->GetReferenceCoordinateVector();
+			for (Index k = 0; k < 4; k++) { epNode.reference[k] = reference[nDisplacements + k]; }
+			epNode.factor = 0.;
+			eulerParameterNodes.Append(epNode);
+		}
+	}
+	if (eulerParameterNodes.NumberOfItems() == 0) { return; }
+
+	//the diagonal of the mass matrix of the bodies, at the initial state
+	computationalSystem.PreComputeItems();
+	TemporaryComputationData& temp = data.tempCompDataArray[0];
+	for (Index objectIndex : systemData.objectsBodyWithODE2Coords)
+	{
+		temp.massMatrix.ClearAllMatrices();
+		temp.massMatrix.SetUseDenseMatrix(true);
+		const ArrayIndex& ltg = systemData.GetLocalToGlobalODE2()[objectIndex];
+		((CObjectBody*)(systemData.GetCObjects()[objectIndex]))->ComputeMassMatrix(temp.massMatrix, ltg, false);
+		if (!temp.massMatrix.UseDenseMatrix()) { continue; } //a body that fills sparse triplets: s from the other bodies, or 1
+		const Matrix& localMass = temp.massMatrix.GetInternalDenseMatrix();
+		for (Index i = 0; i < ltg.NumberOfItems() && i < localMass.NumberOfRows(); i++)
+		{
+			for (EulerParameterNode& epNode : eulerParameterNodes)
+			{
+				if (ltg[i] >= epNode.coordinate && ltg[i] < epNode.coordinate + 4) { epNode.factor += localMass(i, i) / 3.; }
+			}
+		}
+	}
+	temp.massMatrix.ClearAllMatrices();
+	for (EulerParameterNode& epNode : eulerParameterNodes)
+	{
+		if (!(epNode.factor > 0.)) { epNode.factor = 1.; }
+	}
+}
+
+//! the Euler parameters onto the unit norm and their velocities onto its tangent (#3507), as SolveExplicit of
+//! exudyn.symbolics does it (#3238)
+void CSolverExplicitTimeInt::ProjectEulerParameters(Vector& q, Vector& q_t) const
+{
+	for (const EulerParameterNode& node : eulerParameterNodes)
+	{
+		Real theta[4];
+		Real norm = 0.;
+		for (Index k = 0; k < 4; k++)
+		{
+			theta[k] = node.reference[k] + q[node.coordinate + k];
+			norm += theta[k] * theta[k];
+		}
+		norm = sqrt(norm);
+		if (norm == 0.) { continue; }
+		Real thetaTv = 0.;
+		for (Index k = 0; k < 4; k++)
+		{
+			theta[k] /= norm;
+			q[node.coordinate + k] = theta[k] - node.reference[k];
+			thetaTv += theta[k] * q_t[node.coordinate + k];
+		}
+		for (Index k = 0; k < 4; k++) { q_t[node.coordinate + k] -= thetaTv * theta[k]; }
+	}
 }
 
 //! the eliminated coordinates at time t (#3240): the value of factor1 value1 - value0 - offset = 0 with the other marker

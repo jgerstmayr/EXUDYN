@@ -74,6 +74,18 @@ public: //made public for access via pybind
 	};
 	ResizableArray<EliminatedCoordinate> eliminatedCoordinates;
 
+	//! a node with Euler parameters and their constraint (#3507): the constraint on the acceleration level as the term
+	//! s theta theta^T in the mass matrix and -s theta (theta_t^T theta_t) in the right-hand side, the parameters
+	//! projected after each step
+	class EulerParameterNode
+	{
+	public:
+		Index coordinate;	//!< the global ODE2 coordinate of the first Euler parameter
+		Real reference[4];	//!< the reference values of the Euler parameters
+		Real factor;		//!< s, of the size of the rotational entries of the mass matrix
+	};
+	ResizableArray<EulerParameterNode> eulerParameterNodes;
+
 	bool hasConstantMassMatrix; //!< avoid recomputation of mass matrix
 	bool computeMassMatrixInversePerBody;
 
@@ -172,6 +184,12 @@ public:
 	//! the eliminated coordinates at time t (#3240): in q the value of their constraint equation, in q_t its time
 	//! derivative (by offsetUserFunction_t, else 0), in q_tt 0; nullptr leaves a vector unchanged
 	void FixEliminatedCoordinates(CSystem& computationalSystem, Real t, Vector* q, Vector* q_t, Vector* q_tt);
+
+	//! the nodes with Euler parameters and their constraint, and the factor s of each (#3507)
+	void PrecomputeEulerParameterNodes(CSystem& computationalSystem);
+
+	//! the Euler parameters onto the unit norm and their velocities onto its tangent, theta^T theta_t = 0 (#3507)
+	void ProjectEulerParameters(Vector& q, Vector& q_t) const;
 
 	//++++++++++++++++++++++++++++++
 	//! precompute non-Lie group coordinates and Lie-group node indices

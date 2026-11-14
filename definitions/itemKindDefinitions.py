@@ -76,7 +76,7 @@ definitions.append(ItemKindDefinition(
 
     | node | rotation coordinates | constraint | singularity | suited for |
     |---|---|---|---|---|
-    | `NodeRigidBodyEP` | 4 Euler parameters | one, $\ttheta\tp\ttheta = 1$, added by the node | none | general 3D motion, implicit integration |
+    | `NodeRigidBodyEP` | 4 Euler parameters | one, $\ttheta\tp\ttheta = 1$, added by the node | none | general 3D motion, implicit and explicit integration |
     | `NodeRigidBodyRxyz` | 3 Tait-Bryan angles | none | at $\theta_1 = \pm\pi/2$ | small or planar-like rotations, readable angles |
     | `NodeRigidBodyRotVecLG` | rotation vector | none | none in the Lie group update | arbitrary rotations, explicit and implicit Lie group integration |
     | `NodeRigidBody2D` | 1 angle about $z$ | none | none | planar motion |
@@ -413,7 +413,8 @@ definitions.append(ItemKindDefinition(
     position may drift over long simulations, which the output variables of some joints show.
     Constraints need an **implicit** time integration (generalized-alpha, trapezoidal) or the static
     solver; the explicit integrators do not solve algebraic equations - they can only eliminate
-    `ObjectConnectorCoordinate` constraints to the ground, such as fixed nodes (`timeIntegration.explicit.eliminateConstraints`).
+    `ObjectConnectorCoordinate` constraints to the ground, such as fixed nodes (`timeIntegration.explicit.eliminateConstraints`),
+    and take the constraint of the Euler parameters of `NodeRigidBodyEP` on the acceleration level.
 
     ## `activeConnector`
 

@@ -61,7 +61,7 @@ measured.
 | `LobattoIIIC4GGL` | implicit Runge-Kutta | 4 / 2 | positions and velocities at each stage (GGL) | L-stable | constant or automatic |
 | `Radau3` | implicit Runge-Kutta | 3 / 2 | positions and velocities at the end of the step | L-stable | constant or automatic |
 | `Radau5` | implicit Runge-Kutta | 5 / 3 | positions and velocities at the end, velocities at the middle stage | L-stable | constant or automatic |
-| `ExplicitEuler`, `ExplicitMidpoint`, `RK33`, `RK44`, `RK67` | explicit Runge-Kutta | 1, 2, 3, 4, 6 | `CoordinateConstraint` to the ground only | none | constant |
+| `ExplicitEuler`, `ExplicitMidpoint`, `RK33`, `RK44`, `RK67` | explicit Runge-Kutta | 1, 2, 3, 4, 6 | `CoordinateConstraint` to the ground and the constraint of Euler parameters only | none | constant |
 | `ODE23`, `DOPRI5` | explicit, embedded | 3, 5 | as above | none | automatic |
 | `VelocityVerlet` | explicit | 2 (1) | as above | none | constant |
 
@@ -320,7 +320,7 @@ same rule (#3241), see {ref}`sec-symbolicsolvers`.
 (sec-explicitsolver)=
 ## Explicit solvers
 
-Explicit solvers are in general only applicable for systems without constraints (i.e., no joints!). However, some solvers accept simple `CoordinateConstraint`, e.g., fixing coordinates to the ground.
+Explicit solvers are in general only applicable for systems without constraints (i.e., no joints!). However, they accept simple `CoordinateConstraint`, e.g., fixing coordinates to the ground, and the constraint of the Euler parameters of `NodeRigidBodyEP`, see {ref}`sec-explicitsolver-eulerparameters`.
 Nevertheless, for constraint-free systems, e.g., with penalty constraints, can be solved for very high order and with great efficiency.
 A list of explicit solvers is available, see {ref}`sec-dynamicsolvertype`, for an overview of all implicit and explicit solvers.
 
@@ -471,6 +471,40 @@ $\dot q_j$, and $\ddot q_j = 0$ (#3240). So the Runge-Kutta methods keep their o
 `CoordinateConstraint` with `velocityLevel=True` is not eliminated and raises.
 
 NOTE that, if `explicit.eliminateConstraints == False`, constraints are ignored by the explicit solver (and all algebraic variables are set to zero). This may be wanted (e.g. to investigate the free motion of bodies), but in general leads to wrong and meaningless solution.
+The constraint of the Euler parameters is not affected by this setting.
+
+(sec-explicitsolver-eulerparameters)=
+### Euler parameters with explicit solvers
+
+The explicit solvers integrate rigid bodies on `NodeRigidBodyEP` - `ObjectRigidBody`, the floating base of
+`ObjectKinematicTree`, the FFRF objects - with the constraint of the node, `addConstraintEquation = True`
+(the default), without a Lie group method (#3507). The constraint $\ttheta\tp\ttheta - 1 = 0$ of the Euler parameters
+$\ttheta$ is used on the acceleration level,
+
+$$
+  \ttheta\tp \ddot \ttheta = - \dot \ttheta\tp \dot \ttheta ,
+$$
+
+which enters the mass matrix $\Mm$ and the right-hand side $\fv$ of the {ref}`ODE2 <ODE2>` equations as a term of rank one
+in the rows and columns of the Euler parameters,
+
+$$
+  \left(\Mm + s\, \ttheta \ttheta\tp \right) \ddot \qv = \fv - s\, \ttheta \left(\dot \ttheta\tp \dot \ttheta\right) .
+$$
+
+The equations are not changed by it: the rows of the Euler parameters in the mass matrix and in the forces are
+multiplied by $\Gm\tp$, and $\Gm \ttheta = \Null$, so $\ttheta$ is in their null space; the row $\ttheta\tp$ of the equations
+gives the constraint, the others the equations of motion. The mass matrix of a rigid body, $\Gm\tp \Jm \Gm$ in the
+Euler parameters, is singular without the term and regular with it. The solver sets $s$ for each node to a third of
+the trace of its $4 \times 4$ block of the mass matrix at the start, $\frac43 \mathrm{tr}(\Jm)$ for a rigid body; any
+$s>0$ gives the same accelerations. The Lagrange multiplier of the node stays zero.
+
+After each step, the Euler parameters are projected onto the unit norm and their velocities onto its tangent,
+$\dot \ttheta\tp \ttheta = 0$, so that the norm holds to rounding. The Runge-Kutta methods keep their order;
+`SolveExplicit` of `exudyn.symbolics` integrates such nodes in the same way, with a Lagrange multiplier in place of
+$s$, and gives the same results to rounding. `computeMassMatrixInversePerBody` cannot be used with such nodes, as the
+term is added to the mass matrix of the system. The test model `explicitEulerParametersTest.py` compares the explicit
+solvers with generalized-alpha, for a rigid body and a kinematic tree with a floating base.
 
 (sec-implicittrapezoidalsolver)=
 ## Implicit trapezoidal rule-based, Newmark and Generalized-alpha solver

@@ -45,7 +45,7 @@ parametrized; `CreateRigidBody(..., nodeType=...)` chooses it.
 
 | node | rotation coordinates | constraint | singularity | suited for |
 |---|---|---|---|---|
-| `NodeRigidBodyEP` | 4 Euler parameters | one, $\ttheta\tp\ttheta = 1$, added by the node | none | general 3D motion, implicit integration |
+| `NodeRigidBodyEP` | 4 Euler parameters | one, $\ttheta\tp\ttheta = 1$, added by the node | none | general 3D motion, implicit and explicit integration |
 | `NodeRigidBodyRxyz` | 3 Tait-Bryan angles | none | at $\theta_1 = \pm\pi/2$ | small or planar-like rotations, readable angles |
 | `NodeRigidBodyRotVecLG` | rotation vector | none | none in the Lie group update | arbitrary rotations, explicit and implicit Lie group integration |
 | `NodeRigidBody2D` | 1 angle about $z$ | none | none | planar motion |
