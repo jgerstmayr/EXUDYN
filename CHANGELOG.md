@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 622 | 1.13.651 |
+| 1.13 | Newborn | 624 | 1.13.653 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.653** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectKinematicTree applies linkForces and linkTorques with the opposite sign and a wrong moment (#3510)
+  - description: ObjectKinematicTree added the forces and torques per link to the inertial forces of the recursive Newton-Euler algorithm instead of subtracting them, so a force in +x accelerated a prismatic link in -x, and it took the moment of the force about the global origin (without the base offset) instead of the force acting at the origin of the link as documented: a force at the origin of a link gave a torque on its own revolute joint. The documented algorithm subtracts the applied force. The forces and torques per link are to act as documented, with a test model against loads on MarkerKinematicTreeRigid at the link origins; PotentialEnergy is not available while they are given.
+  - **notes:** linkForces and linkTorques of ObjectKinematicTree act as documented: subtracted from the inertial forces, the force acting at the origin of its link; they agree with LoadForceVector and LoadTorqueVector on MarkerKinematicTreeRigid at the link origins (kinematicTreeLinkForcesTest.py). PotentialEnergy is not available while they are given. UserItemCreator.CreateKinematicTree takes them as parameters.
+  - date resolved: **2026-11-14 17:20**, date raised: 2026-11-14
+- **1.13.652** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` mbs.CreateKinematicTree ignores forceUserFunction, linkForces and linkTorques (#3509)
+  - description: MainSystemCreateKinematicTree (python/exudyn/misc/mainSystemExtensions.py) takes forceUserFunction, linkForces and linkTorques and documents them, but does not pass them to ObjectKinematicTree, so they have no effect without a message. They are to be passed (forceUserFunction, and linkForces/linkTorques as Vector3DList), with a test model.
+  - **notes:** mbs.CreateKinematicTree passes linkForces, linkTorques (a list of 3D vectors is converted to Vector3DList) and forceUserFunction to ObjectKinematicTree; test model kinematicTreeLinkForcesTest.py.
+  - date resolved: **2026-11-14 17:20**, date raised: 2026-11-14
 - **1.13.651** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.CreateKinematicTree: the kinematic tree as symbolic user item, fixed base (#3508)
   - description: UserItemCreator.CreateKinematicTree with the arguments of mbs.CreateKinematicTree creates an ObjectUserBody on the NodeGenericODE2 of the joints: the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler (gravity, joint forces, PD control), written once for numbers and for exudyn.symbolic and recorded by Record, one recording per topology; the link data, gains and offsets are its parameters. The six joint types of ObjectKinematicTree; a fixed base. The argument processing and the graphics of the links shared with mbs.CreateKinematicTree; the links drawn by a graphicsDataUserFunction. A test model compares it with mbs.CreateKinematicTree at random states and with explicit and implicit solvers, before and after Record.
   - **notes:** UserItemCreator.CreateKinematicTree of exudyn.symbolics.userItems creates a kinematic tree with a fixed base as ObjectUserBody on the NodeGenericODE2 of its joints, with the arguments of mbs.CreateKinematicTree: the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler - gravity, joint forces, P and D control - as ObjectKinematicTree computes them, written once for numbers and recordings; one recording per topology, the link data, gravity and joint forces, gains and offsets as parameters; the links drawn by a graphicsDataUserFunction. The argument processing and the link graphics are shared with mbs.CreateKinematicTree. Test model userKinematicTreeTest.py.

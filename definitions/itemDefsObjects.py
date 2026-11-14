@@ -3103,7 +3103,10 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
            $\vv_i = \vv_{p(i)} + \tPhi_i \, \dot q_i$ and
            $\av_i = \av_{p(i)} + \vv_i \times \tPhi_i \, \dot q_i$, where $\tPhi_i \, \ddot q_i$ is put
            on the right hand side; then the forces
-           $\fv_i = \Im_i \av_i + \vv_i \times \Im_i \vv_i - \LU{i,\mathrm{-1}}{\Xm\tp} \!\cdot\! \LU{\mathrm{-1}}{\fv}^a_i$.
+           $\fv_i = \Im_i \av_i + \vv_i \times \Im_i \vv_i - \LU{i,\mathrm{-1}}{\Xm\tp} \!\cdot\! \LU{\mathrm{-1}}{\fv}^a_i$;
+           the applied force $\LU{\mathrm{-1}}{\fv}^a_i$ consists of `linkTorques` and `linkForces` in global
+           coordinates, the force acting at the origin of link $i$, so only the rotation of $\LU{i,\mathrm{-1}}{\Xm}$
+           acts on it.
         3. **Backward pass**, $i=N_B-1$ down to $0$: the joint force (torque)
            $\tau_i = \tPhi_i\tp \cdot \fv_i$, and
            $\fv_{p(i)} \mathrel{+}= \LU{i,p(i)}{\Xm\tp} \fv_i$ if $p(i) \neq \mathrm{-1}$.
@@ -3386,8 +3389,8 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
             defaultValue='Vector6DList()',
             description=r"""$\Am_j \in \Rcal^{n \times 6}$temporary list containing 6D accelerations per joint; for visualization!"""),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
-            pythonName='PotentialEnergyAvailable', implementation='return !parameters.forceUserFunction;',
-            description=r'no PotentialEnergy while a user function defines the force (#2202)'),
+            pythonName='PotentialEnergyAvailable', implementation='return !parameters.forceUserFunction && parameters.linkForces.NumberOfItems() == 0 && parameters.linkTorques.NumberOfItems() == 0;',
+            description=r'no PotentialEnergy while a user function or the link forces and torques define forces (#2202, #3510)'),
         ItemFunctionDef('HasUserFunction',
             destination=DestComp,
             implementation='return (parameters.forceUserFunction!=0);'),

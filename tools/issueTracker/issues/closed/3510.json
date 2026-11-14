@@ -1,0 +1,16 @@
+{
+  "number": 3510,
+  "title": "ObjectKinematicTree applies linkForces and linkTorques with the opposite sign and a wrong moment",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "ObjectKinematicTree added the forces and torques per link to the inertial forces of the recursive Newton-Euler algorithm instead of subtracting them, so a force in +x accelerated a prismatic link in -x, and it took the moment of the force about the global origin (without the base offset) instead of the force acting at the origin of the link as documented: a force at the origin of a link gave a torque on its own revolute joint. The documented algorithm subtracts the applied force. The forces and torques per link are to act as documented, with a test model against loads on MarkerKinematicTreeRigid at the link origins; PotentialEnergy is not available while they are given.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13",
+  "dateResolved": "2026-11-14 17:20",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectKinematicTree.cpp",
+  "releaseNotes": "linkForces and linkTorques of ObjectKinematicTree act as documented: subtracted from the inertial forces, the force acting at the origin of its link; they agree with LoadForceVector and LoadTorqueVector on MarkerKinematicTreeRigid at the link origins (kinematicTreeLinkForcesTest.py). PotentialEnergy is not available while they are given. UserItemCreator.CreateKinematicTree takes them as parameters.",
+  "resolvedInVersion": "1.13.653"
+}

@@ -6520,6 +6520,34 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19-3"></a>
+### RG7.19.3 — The arguments of mbs.CreateKinematicTree passed; the link forces of ObjectKinematicTree corrected (2026-11-14, #3509, #3510)
+
+- **mainSystemExtensions.py** (#3509): MainSystemCreateKinematicTree passes `linkForces`, `linkTorques` (a list of 3D
+  vectors converted to Vector3DList, which the item interface requires) and `forceUserFunction`.
+- **Found (#3510)** while checking the sign before passing them: CObjectKinematicTree added
+  $(\mathbf R_a\tp(\boldsymbol\tau - \mathbf p_a\times\mathbf f),\,\mathbf R_a\tp\mathbf f)$ to the inertial forces of
+  the recursive Newton-Euler algorithm. Measured: a force +x on a prismatic X link accelerated it in -x, a torque +z
+  turned a revolute Z link negative; on two revolute Z links, a force at the origin of link 0 gave 0.24 on its own joint
+  (the moment about the global origin, the base offset left out), on link 1 [0.24, 1.04] instead of $\mathbf J\tp\mathbf f$
+  = [0.80, 0]. The documented algorithm subtracts the applied force, and the parameter says the force acts at the origin
+  of the link. Now $(\mathbf n,\mathbf f) \mathrel{-}= (\mathbf R_a\tp\boldsymbol\tau,\,\mathbf R_a\tp\mathbf f)$;
+  PotentialEnergyAvailable is false with link forces or torques (the energy ignored them); the description of the
+  algorithm says what the applied force is. Only zeros were used in the examples and test models, so nothing moves.
+- **userItems.py**: the user tree takes `linkForces`/`linkTorques` as 6 parameters per link after the joint block, in a
+  variant of its own (the topology key has a flag), subtracted in the link frame with the global rotations of the links;
+  a wrong size raises. `forceUserFunction` stays refused, with the reason that a Python function is not recordable
+  (loads on the node's coordinates instead).
+- **Measured**: kinematicTreeLinkForcesTest.py (new; five links, two branches, base offset, gravity): the link forces
+  against LoadForceVector and LoadTorqueVector on MarkerKinematicTreeRigid at the link origins 5.2e-16 relative at
+  random states, RK44 after 0.3 s 2.2e-16; forceUserFunction of mbs.CreateKinematicTree equal to the same
+  jointForceVector; PotentialEnergy raises. userKinematicTreeTest.py: the user tree with link forces against the
+  built-in tree, mass matrix 1.4e-16, forces 0, Python and recorded; reference unchanged.
+- Found, not raised: `exu.Vector3DList(aVector3DList)` raises a TypeError (copy construction not accepted).
+- Docs: userItems.md (manual and internals), revisions.md, the concept kinematicTreeUserItem.md, the description of
+  ObjectKinematicTree.
+- Gates: see the commit.
+
 <a id="rg7-19-2"></a>
 ### RG7.19.2 — UserItemCreator.CreateKinematicTree with a fixed base; the concept revised (2026-11-14, #3508, #3509)
 

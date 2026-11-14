@@ -104,6 +104,12 @@ each step; before, the solver refused the node. See {ref}`sec-explicitsolver-eul
 kinematic tree with a fixed base as a user body with the arguments of `mbs.CreateKinematicTree`, recorded symbolically
 with one recording per topology, see {ref}`sec-useritemcreator` (#3508).
 
+**The forces and torques per link of a kinematic tree act as documented**: `linkForces` and `linkTorques` of
+`ObjectKinematicTree` acted in the opposite direction, and a force at the origin of a link gave a moment about the
+global origin; a force now acts at the origin of its link, with the result of a `LoadForceVector` on a
+`MarkerKinematicTreeRigid` there (#3510). `mbs.CreateKinematicTree` passes its arguments `linkForces`, `linkTorques`
+and `forceUserFunction` to the tree, which it left out (#3509). A tree with link forces has no potential energy.
+
 **Faster 3D joints.** `ObjectJointGeneric`, `ObjectJointRevoluteZ` and `ObjectJointPrismaticX` compute their equations
 on the relative frame of their joint frames with analytic derivatives, see {ref}`sec-constraintjacobian`; their
 reaction forces take half the time, a chain of revolute joints with modified Newton about 20 % less in all. The results

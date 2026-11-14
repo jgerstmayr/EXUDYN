@@ -182,16 +182,19 @@ def _UFrigidBodyEPRotationJacobian(mbs, t, itemNumber, localPosition, qRef, qTot
 #src/ImplObjects/CObjectKinematicTree.cpp (namespace KinematicTreeHT) on the placement (R, p) of each link in its parent,
 #x_parent = R x_link + p, with motions (omega, v) and forces (n, f) in link coordinates at the link origin; written on
 #Python lists of scalars - numbers, or exudyn.symbolic.Real while recorded -, so that a known zero is no operation. The
-#topology (joint types, parents) is a Python constant of the functions, one variant per topology; the link data, the
-#gravity and the joint forces and gains are the parameters, in the layout of _TreeParameterLayout
+#topology (joint types, parents, whether link forces are given) is a Python constant of the functions, one variant per
+#topology; the link data, the gravity, the joint forces and gains and the link forces are the parameters, in the layout
+#of _TreeParameters
 _treeLinkSize = 22 #per link: joint transformation (9, row by row), joint offset (3), mass, center of mass (3), inertia at the center of mass (Inertia6D)
 _treeJointSize = 5 #per joint: force, P gain, D gain, position offset, velocity offset
+_treeLoadSize = 6 #per link, if link forces are given: force (3), torque (3), in global coordinates
 
 def _TreeParameters(jointHTs, linkMasses, linkCOMs, linkInertiasCOM, gravity, jointForces, P, D, positionOffsets,
-                    velocityOffsets):
+                    velocityOffsets, linkForces=None, linkTorques=None):
     """the parameters of a user kinematic tree: the gravity, then per link the joint transformation, joint offset, mass,
     center of mass and inertia (Inertia6D at the center of mass), then per joint the force, the P and D gains and the
-    position and velocity offsets"""
+    position and velocity offsets, then - only if linkForces or linkTorques is given - per link the force and the torque
+    in global coordinates"""
     parameters = list(gravity)
     for (HT, mass, com, inertia) in zip(jointHTs, linkMasses, linkCOMs, linkInertiasCOM):
         (A, p) = (np.array(HT.rotation), np.array(HT.translation))
@@ -199,6 +202,10 @@ def _TreeParameters(jointHTs, linkMasses, linkCOMs, linkInertiasCOM, gravity, jo
         parameters += list(A.flatten()) + list(p) + [mass] + list(com) + [J[0, 0], J[1, 1], J[2, 2], J[1, 2], J[0, 2], J[0, 1]]
     for k in range(len(linkMasses)):
         parameters += [jointForces[k], P[k], D[k], positionOffsets[k], velocityOffsets[k]]
+    if linkForces is not None or linkTorques is not None:
+        for k in range(len(linkMasses)):
+            parameters += ([float(x) for x in linkForces[k]] if linkForces is not None else [0.]*3) + (
+                [float(x) for x in linkTorques[k]] if linkTorques is not None else [0.]*3)
     return parameters
 
 def _IsZero(x):
@@ -325,9 +332,10 @@ def _TreeToParent(R, p, n, f):
     Rf = _MV(R, f)
     return (_V(_MV(R, n), _X(p, Rf)), Rf)
 
-def _TreeFunctions(jointTypes, linkParents):
+def _TreeFunctions(jointTypes, linkParents, linkLoads=False):
     """the user functions of a kinematic tree of a topology: the mass matrix by composite rigid bodies and the forces by
-    recursive Newton-Euler, as CObjectKinematicTree computes them"""
+    recursive Newton-Euler, as CObjectKinematicTree computes them; with linkLoads, the forces and torques per link of
+    the parameters"""
     joints = [_TreeJoint(jointType) for jointType in jointTypes]
     parents = [int(parent) for parent in linkParents]
     n = len(joints)
@@ -363,6 +371,15 @@ def _TreeFunctions(jointTypes, linkParents):
             (nI, fI) = inertia.Mult(link['w'], link['v'])
             link['n'] = _V(nA, _V(_X(link['w'], nI), _X(link['v'], fI)))
             link['f'] = _V(fA, _X(link['w'], fI))
+        if linkLoads: #the forces and torques per link in global coordinates, the force at the origin of the link (#3510)
+            o = 3 + (_treeLinkSize + _treeJointSize)*n
+            rotations = []
+            for i in range(n):
+                R = links[i]['R'] if parents[i] < 0 else _MM(rotations[parents[i]], links[i]['R'])
+                rotations.append(R)
+                load = [parameters[o + _treeLoadSize*i + k] for k in range(_treeLoadSize)]
+                links[i]['f'] = _V(links[i]['f'], _MTV(R, load[0:3]), -1)
+                links[i]['n'] = _V(links[i]['n'], _MTV(R, load[3:6]), -1)
         f = [0]*n
         for i in range(n - 1, -1, -1):
             f[i] = _TreeJointForce(joints[i], links[i]['n'], links[i]['f'])
@@ -1696,8 +1713,8 @@ class UserItemCreator:
         graphics of mbs.CreateKinematicTree and its arguments (#3508): the mass matrix by composite rigid bodies and the
         forces by recursive Newton-Euler - gravity, joint forces, P and D control -, as ObjectKinematicTree computes them;
         the joint types and parents are constants of the user functions, one recording per topology, and the link data,
-        the gravity and the joint forces, gains and offsets are the parameters of the body; the links are drawn by a
-        graphicsDataUserFunction
+        the gravity, the joint forces, gains and offsets and the forces and torques per link are the parameters of the
+        body; the links are drawn by a graphicsDataUserFunction
 
         Args:
             name: as in mbs.CreateKinematicTree
@@ -1707,12 +1724,14 @@ class UserItemCreator:
             initialCoordinates_t: as in mbs.CreateKinematicTree
             gravity: as in mbs.CreateKinematicTree
             baseOffset: as in mbs.CreateKinematicTree
-            linkForces: refused if given: mbs.CreateKinematicTree does not pass them to the tree (#3509)
-            linkTorques: refused if given: mbs.CreateKinematicTree does not pass them to the tree (#3509)
+            linkForces: as in mbs.CreateKinematicTree; if linkForces or linkTorques is given, the forces and torques
+                of the links are parameters of the body, a variant of their own
+            linkTorques: as in mbs.CreateKinematicTree
             jointForceVector: as in mbs.CreateKinematicTree
             jointPositionOffsetVector: as in mbs.CreateKinematicTree
             jointVelocityOffsetVector: as in mbs.CreateKinematicTree
-            forceUserFunction: refused if given: mbs.CreateKinematicTree does not pass it to the tree (#3509)
+            forceUserFunction: refused if given: a Python function cannot be recorded with the tree; forces on the
+                joints over time are loads on the coordinates of its node (LoadCoordinate)
             jointRadius: as in mbs.CreateKinematicTree
             jointWidth: as in mbs.CreateKinematicTree
             colors: as in mbs.CreateKinematicTree
@@ -1724,15 +1743,19 @@ class UserItemCreator:
         Returns:
             the ObjectIndex of the body
         """
-        _Refuse('CreateKinematicTree', 'linkForces', linkForces, None, 'mbs.CreateKinematicTree does not pass them to the tree (#3509)')
-        _Refuse('CreateKinematicTree', 'linkTorques', linkTorques, None, 'mbs.CreateKinematicTree does not pass them to the tree (#3509)')
-        _Refuse('CreateKinematicTree', 'forceUserFunction', forceUserFunction, 0, 'mbs.CreateKinematicTree does not pass it to the tree (#3509)')
+        _Refuse('CreateKinematicTree', 'forceUserFunction', forceUserFunction, 0, 'a Python function cannot be recorded '
+                'with the tree; forces on the joints over time are loads on the coordinates of its node (LoadCoordinate)')
         data = _KinematicTreeData('UserItemCreator.CreateKinematicTree(...)', listOfTreeLinks, referenceCoordinates,
                                   initialCoordinates, initialCoordinates_t, jointForceVector, jointPositionOffsetVector,
                                   jointVelocityOffsetVector, jointRadius, jointWidth, colors, colorsJoints,
                                   baseGraphicsDataList, linkRoundness)
         mbs = self.mbs
         n = data['nLinks']
+        linkLoads = linkForces is not None or linkTorques is not None
+        for (argument, value) in [('linkForces', linkForces), ('linkTorques', linkTorques)]:
+            if value is not None and (len(value) != n or any(len(value[k]) != 3 for k in range(n))):
+                raise ValueError('UserItemCreator.CreateKinematicTree: ' + argument + ' must have one 3D vector per link ('
+                                 + str(n) + ')')
         if len(data['baseGraphicsDataList0']) != 0:
             mbs.CreateGround(referencePosition=baseOffset, graphicsDataList=data['baseGraphicsDataList0'])
         nodeNumber = mbs.AddNode(eii.NodeGenericODE2(name='Node:' + name if name != '' else '',
@@ -1749,10 +1772,11 @@ class UserItemCreator:
                                      [np.array(data['linkInertiasCOM'][i]) for i in range(n)], gravity,
                                      PerJoint(data['jointForceVector']), PerJoint(data['jointPControlVector'], hasPD),
                                      PerJoint(data['jointDControlVector'], hasPD), PerJoint(data['jointPositionOffsetVector'], hasPD),
-                                     PerJoint(data['jointVelocityOffsetVector'], hasPD))
-        topology = (tuple(int(jointType) for jointType in data['jointTypes']), tuple(int(parent) for parent in data['linkParents']))
+                                     PerJoint(data['jointVelocityOffsetVector'], hasPD), linkForces, linkTorques)
+        topology = (tuple(int(jointType) for jointType in data['jointTypes']), tuple(int(parent) for parent in data['linkParents']),
+                    linkLoads)
         if topology not in self._treeVariants:
-            self._treeVariants[topology] = _TreeFunctions(data['jointTypes'], data['linkParents'])
+            self._treeVariants[topology] = _TreeFunctions(data['jointTypes'], data['linkParents'], linkLoads)
         functions = self._treeVariants[topology]
         UFgraphics = _TreeGraphicsFunction(data['jointTypes'], data['linkParents'], baseOffset, data['graphicsDataList'])
         return self._AddUserItem('kinematicTree', eii.ObjectUserBody(name=name, nodeNumbers=[nodeNumber], parameters=parameters,

@@ -14,9 +14,9 @@ You can view and download this file on Github: [userKinematicTreeTest.py](https:
 #           built-in ObjectKinematicTree of mbs.CreateKinematicTree with the same arguments. A tree of five links with
 #           all three kinds of revolute and two kinds of prismatic joints, two branches, joint transformations,
 #           centers of mass off the joint axes, gravity, joint forces and PD control with offsets. The mass matrix and
-#           the forces at random states, with the Python user functions and recorded; generalized-alpha and RK44 over
-#           0.4 s; the graphics of the links; the refused arguments. Run directly, the SolutionViewer shows the user
-#           tree.
+#           the forces at random states, with the Python user functions and recorded, also with forces and torques per
+#           link (#3510); generalized-alpha and RK44 over 0.4 s; the graphics of the links; the refused
+#           forceUserFunction. Run directly, the SolutionViewer shows the user tree.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-14
@@ -53,12 +53,16 @@ def Links():
             TreeLink(linkInertia=InertiaCuboid(300, [0.2, 0.05, 0.05]).Translated([0.1, 0., 0.]), jointType=exu.JointType.PrismaticX,
                      jointHT=HTtranslate([0.2, 0, 0]), parent=3, PDcontrol=(30, 1))]
 
-def Model(user, record=False):
-    """the tree by mbs.CreateKinematicTree, or as user body by UserItemCreator, with the user functions recorded"""
+linkLoads = {'linkForces': exu.Vector3DList([[2., -1., 0.5], [0., 3., -1.], [1., 0., 2.], [-2., 1., 0.], [0.5, 0.5, -3.]]),
+             'linkTorques': [[0.1, 0., 0.3], [0., -0.2, 0.1], [0.3, 0.1, 0.], [0., 0., -0.4], [0.2, -0.1, 0.]]}
+
+def Model(user, record=False, loads=False):
+    """the tree by mbs.CreateKinematicTree, or as user body by UserItemCreator, with the user functions recorded; with
+    loads, forces and torques per link"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     creator = UserItemCreator(mbs) if user else mbs
-    tree = creator.CreateKinematicTree(listOfTreeLinks=Links(), initialCoordinates=[0.3, -0.4, 0.05, 0.2, 0.01],
+    tree = creator.CreateKinematicTree(**(linkLoads if loads else {}), listOfTreeLinks=Links(), initialCoordinates=[0.3, -0.4, 0.05, 0.2, 0.01],
                                        initialCoordinates_t=[1.5, -0.8, 0.2, 0.5, -0.1], gravity=[0, -9.81, 0],
                                        baseOffset=[0.2, 0, 0], jointForceVector=[1, 2, 3, 4, 5],
                                        jointPositionOffsetVector=[0.1, 0.2, 0.0, -0.1, 0.02],
@@ -83,18 +87,20 @@ def MassMatrixAndForces(mbs, q, q_t):
     solver.FinalizeSolver(mbs, settings)
     return (M, f)
 
-#the mass matrix and the forces at random states
+#the mass matrix and the forces at random states, without and with forces per link
 models = [Model(False), Model(True), Model(True, True)]
+modelsLoads = [Model(False, False, True), Model(True, False, True), Model(True, True, True)]
 rng = np.random.default_rng(1)
 differenceM = 0.
 differenceF = 0.
 for k in range(3):
     (q, q_t) = (rng.standard_normal(5), rng.standard_normal(5))
-    (M0, f0) = MassMatrixAndForces(models[0][1], q, q_t)
-    for (SC, mbs, tree) in models[1:]:
-        (M, f) = MassMatrixAndForces(mbs, q, q_t)
-        differenceM = max(differenceM, np.max(np.abs(M - M0))/np.max(np.abs(M0)))
-        differenceF = max(differenceF, np.max(np.abs(f - f0))/np.max(np.abs(f0)))
+    for group in [models, modelsLoads]:
+        (M0, f0) = MassMatrixAndForces(group[0][1], q, q_t)
+        for (SC, mbs, tree) in group[1:]:
+            (M, f) = MassMatrixAndForces(mbs, q, q_t)
+            differenceM = max(differenceM, np.max(np.abs(M - M0))/np.max(np.abs(M0)))
+            differenceF = max(differenceF, np.max(np.abs(f - f0))/np.max(np.abs(f0)))
 exu.Print('at random states, against the built-in tree: mass matrix', differenceM, ', forces', differenceF)
 Check(differenceM < 1e-14 and differenceF < 1e-14, 'the mass matrix or the forces: ' + str(differenceM) + ', ' + str(differenceF))
 
@@ -129,8 +135,8 @@ qRef = np.array(mbs.systemData.GetODE2Coordinates(configuration=exu.Configuratio
 graphicsList = item['VgraphicsDataUserFunction']['function'](mbs, 0., int(tree), qRef, qRef, 0*qRef, item['parameters'])
 Check(len(graphicsList) > 0, 'the graphics of the links')
 
-#the arguments mbs.CreateKinematicTree does not pass to the tree are refused
-for (argument, value) in [('linkForces', exu.Vector3DList([[0, 0, 1]]*5)), ('forceUserFunction', lambda *args: np.zeros(5))]:
+#a forceUserFunction, a Python function, cannot be recorded with the tree and is refused; link forces of a wrong size
+for (argument, value) in [('forceUserFunction', lambda *args: np.zeros(5)), ('linkForces', [[0, 0, 1]]*4)]:
     try:
         SCrefused = exu.SystemContainer()
         UserItemCreator(SCrefused.AddSystem()).CreateKinematicTree(listOfTreeLinks=Links(), **{argument: value})

@@ -348,6 +348,7 @@ def TestExamplesReferenceSolution():
         'userNodeMarkerTest.py':0.4647887105261809, #new 2026-11-14: MarkerNodeUser, a coordinate marker on several nodes by user functions (#3236)
         'explicitEulerParametersTest.py':2.3286083, #new 2026-11-14: the explicit solvers with NodeRigidBodyEP, the constraint on the acceleration level and the projection, against generalized-alpha (#3507)
         'userKinematicTreeTest.py':1.76153993, #new 2026-11-14: UserItemCreator.CreateKinematicTree against mbs.CreateKinematicTree (#3508)
+        'kinematicTreeLinkForcesTest.py':2.188611459222069, #new 2026-11-14: linkForces and linkTorques of ObjectKinematicTree against loads on MarkerKinematicTreeRigid, the arguments of mbs.CreateKinematicTree (#3509, #3510)
         'ANCFThinPlateBenchmarkTest.py':1.4589940595383237, #new 2026-11-14: ObjectANCFThinPlate, a strip rolled into a quarter cylinder against ANCFCable2D, the pinched hemisphere against MacNeal and Harder (#2229, #2230)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)

@@ -78,8 +78,8 @@ The recursions follow `CObjectKinematicTree` in the same order, on Python lists 
 composite inertia of a child is added without a division by its mass,
 $\mathbf J \mathrel{+}= \mathbf R\mathbf J_c\mathbf R\tp - \tilde{\mathbf p}\widetilde{\mathbf R\mathbf c_m} -
 \widetilde{\mathbf R\mathbf c_m}\tilde{\mathbf p} - m_c\tilde{\mathbf p}\tilde{\mathbf p}$, so massless links are
-allowed. `linkForces`, `linkTorques` and `forceUserFunction` are refused, as `mbs.CreateKinematicTree` does not pass
-them to the tree (#3509).
+allowed. `linkForces` and `linkTorques` are parameters of a variant of their own (RG7.19.3, #3510); a
+`forceUserFunction` is refused, as a Python function cannot be recorded.
 
 **Measured** (userKinematicTreeTest.py, five links with all joint types and two branches): the mass matrix and the
 forces agree with the built-in tree to 1e-16 at random states, with the Python functions and recorded; RK44 to 1e-16
@@ -157,7 +157,7 @@ A tree has none. Loops are joints between links, i.e. markers (5.2) and joints s
 |---|---|---|
 | RG7.19.1 | NodeRigidBodyEP in the explicit C++ solvers (#3507) | done |
 | RG7.19.2 | `UserItemCreator.CreateKinematicTree`, fixed base (#3508) | done |
-| RG7.19.3 | `mbs.CreateKinematicTree` passes forceUserFunction, linkForces, linkTorques (#3509) | open |
+| RG7.19.3 | `mbs.CreateKinematicTree` passes forceUserFunction, linkForces, linkTorques (#3509); the link forces of ObjectKinematicTree corrected and in the user tree (#3510) | done |
 | RG7.19.4 | the floating base on NodeRigidBodyEP in the user tree | open |
 | RG7.19.5 | markers on the links (E3), SensorMarker, contacts | open |
 | RG7.19.6 | the tree in `SymbolicSystem`: composed, one-pass Jacobian, export | open |

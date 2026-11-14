@@ -154,6 +154,7 @@ kinematicChainTest
 kinematicTreeAndMBStest
 kinematicTreeConstraintTest
 kinematicTreeFloatingBaseTest
+kinematicTreeLinkForcesTest
 kinematicTreeMarkerCacheTest
 kinematicTreePrismaticJacobianTest
 kinematicTreeTest

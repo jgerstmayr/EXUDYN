@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.651.dev1
+- Exudyn version = 1.13.653.dev1
 - last change = 2026-11-14
-- Number of issues = 3510
-- Number of resolved issues = 3428 (651 in current version)
+- Number of issues = 3511
+- Number of resolved issues = 3430 (653 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9334,6 +9334,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` mbs.CreateKinematicTree ignores forceUserFunction, linkForces and linkTorques (#3509)
-  - description: MainSystemCreateKinematicTree (python/exudyn/misc/mainSystemExtensions.py) takes forceUserFunction, linkForces and linkTorques and documents them, but does not pass them to ObjectKinematicTree, so they have no effect without a message. They are to be passed (forceUserFunction, and linkForces/linkTorques as Vector3DList), with a test model.
-  - date raised: 2026-11-14

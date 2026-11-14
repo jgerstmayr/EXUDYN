@@ -637,7 +637,8 @@ void CObjectKinematicTree::ComputeMassMatrixAndODE2LHS(ResizableMatrix* massMatr
 
 	if (!computeMass)
 	{
-		//the forces and torques given per link in global coordinates: in the frame of the link, without the base offset
+		//the forces and torques given per link in global coordinates, the force acting at the origin of the link: in the
+		//frame of the link, subtracted from the inertial forces, (n, f) -= (Ra^T torque, Ra^T force) (#3510)
 		if (parameters.linkForces.NumberOfItems() != 0 || parameters.linkTorques.NumberOfItems() != 0)
 		{
 			ResizableArray<HomogeneousTransformation>& Ha = placements;
@@ -650,12 +651,11 @@ void CObjectKinematicTree::ComputeMassMatrixAndODE2LHS(ResizableMatrix* massMatr
 				else if (floating) { Ha[i] = HomogeneousTransformation(AB, pB) * Ha[i]; } //(#1549)
 				Vector3D torque = parameters.linkTorques.NumberOfItems() ? (Vector3D)parameters.linkTorques[i] : Vector3D(0.);
 				Vector3D force = parameters.linkForces.NumberOfItems() ? (Vector3D)parameters.linkForces[i] : Vector3D(0.);
-				//(n, f) = (Ra^T (torque - pa x force), Ra^T force)
 				Vector3D nLink, fLink;
-				EXUmath::MultMatrixTransposedVector(Ha[i].GetRotation(), torque - Ha[i].GetTranslation().CrossProduct(force), nLink);
+				EXUmath::MultMatrixTransposedVector(Ha[i].GetRotation(), torque, nLink);
 				EXUmath::MultMatrixTransposedVector(Ha[i].GetRotation(), force, fLink);
-				L[i].n += nLink;
-				L[i].f += fLink;
+				L[i].n -= nLink;
+				L[i].f -= fLink;
 			}
 		}
 
@@ -732,7 +732,7 @@ void CObjectKinematicTree::ComputeMassMatrixAndODE2LHS(ResizableMatrix* massMatr
 //! dissipates and has none
 Real CObjectKinematicTree::ComputePotentialEnergy(ConfigurationType configuration) const
 {
-	if (!PotentialEnergyAvailable()) { EnergyNotAvailable("ObjectKinematicTree", "its forceUserFunction defines forces"); }
+	if (!PotentialEnergyAvailable()) { EnergyNotAvailable("ObjectKinematicTree", "its forceUserFunction, linkForces or linkTorques define forces"); }
 	Index n = NumberOfLinks();
 	Vector q, qRef;
 	((CNodeODE2*)GetCNode(0))->GetODE2CoordinateVectorWithReference(q, configuration);

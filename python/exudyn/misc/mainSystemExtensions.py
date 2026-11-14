@@ -3624,8 +3624,8 @@ def MainSystemCreateKinematicTree(mbs,
         initialCoordinates_t: initial velocities (e.g., of joint angles)
         gravity: gravity vevtor applied to kinematic tree (always a 3D vector, no matter if 2D or 3D mass)
         baseOffset: constant 3D vector representing the origin of the kinematic tree
-        linkForces: Vector3DList of forces per link (at joint origin) or None
-        linkTorques: Vector3DList of torques per link or None
+        linkForces: Vector3DList (or list of 3D vectors) of forces per link in global coordinates, acting at the origin of the link (its joint frame), or None
+        linkTorques: Vector3DList (or list of 3D vectors) of torques per link in global coordinates, or None
         jointForceVector: a list or numpy array of scalar forces per joint, representing joint forces (prismatic joint) or joint torques (revolute joint)
         jointPositionOffsetVector: a list or numpy array of scalar set coordinates per joint; use PreStepUserFunction to change values over time
         jointVelocityOffsetVector: a list or numpy array of scalar set velocities per joint; use PreStepUserFunction to change values over time
@@ -3703,7 +3703,10 @@ def MainSystemCreateKinematicTree(mbs,
                                                 jointPositionOffsetVector=jointPositionOffsetVector if hasPDcontrol else [],
                                                 jointVelocityOffsetVector=jointVelocityOffsetVector if hasPDcontrol else [],
                                                 jointForceVector = jointForceVector,
-                                                baseOffset = baseOffset, 
+                                                linkForces = [] if linkForces is None else (linkForces if isinstance(linkForces, exudyn.Vector3DList) else exudyn.Vector3DList(linkForces)),
+                                                linkTorques = [] if linkTorques is None else (linkTorques if isinstance(linkTorques, exudyn.Vector3DList) else exudyn.Vector3DList(linkTorques)),
+                                                forceUserFunction = forceUserFunction,
+                                                baseOffset = baseOffset,
                                                 gravity=gravity,
                                                 visualization=eii.VObjectKinematicTree(graphicsDataList = graphicsDataList)
                                                 ))

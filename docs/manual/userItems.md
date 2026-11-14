@@ -165,9 +165,11 @@ written with `creator = mbs` builds the same system of user items with `creator 
 `CreateKinematicTree` creates a kinematic tree with a fixed base as one user body on the node of its joint coordinates
 (#3508): its mass matrix by composite rigid bodies and its forces by the recursive Newton-Euler algorithm - gravity,
 joint forces, P and D control -, as `ObjectKinematicTree` computes them. The joint types and the parents of the links
-are constants of the user functions, so there is one recording per topology; the link data, the gravity and the joint
-forces, gains and offsets are the parameters of the body. The links are drawn by a `graphicsDataUserFunction`.
-Markers on the links are not available yet.
+are constants of the user functions, so there is one recording per topology; the link data, the gravity, the joint
+forces, gains and offsets and the forces and torques per link (`linkForces`, `linkTorques`) are the parameters of the
+body. The links are drawn by a `graphicsDataUserFunction`. A `forceUserFunction` is refused, as a Python function
+cannot be recorded with the tree; forces on the joints over time are loads on the coordinates of its node. Markers on
+the links are not available yet.
 
 The functions are described in {ref}`sec-module-symbolics.useritems`.
 
