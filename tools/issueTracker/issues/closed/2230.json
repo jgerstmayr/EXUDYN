@@ -1,0 +1,15 @@
+{
+  "number": 2230,
+  "title": "ANCFThinPlate",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "add hemispheric test problem; compare to literature",
+  "dateRaised": "2026-01-18",
+  "deadline": "2026-07-17",
+  "dateResolved": "2026-11-14 02:28",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Test model ANCFThinPlateBenchmarkTest.py: the pinched hemisphere of MacNeal and Harder with ObjectANCFThinPlate; the radial displacement 0.0929 (12 x 12 elements on a quarter) and 0.0935 (24 x 24) against 0.094 and 0.0924 of the literature.",
+  "resolvedInVersion": "1.13.645"
+}

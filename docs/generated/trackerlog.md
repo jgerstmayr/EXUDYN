@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.643.dev1
+- Exudyn version = 1.13.645.dev1
 - last change = 2026-11-14
 - Number of issues = 3505
-- Number of resolved issues = 3420 (643 in current version)
+- Number of resolved issues = 3422 (645 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9118,14 +9118,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: add adaptive step refinement for case of divergence - define limit for velocities/solution increment to decide step refinement (+ nan/inf)
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2026-01-27
-- `TESTING` `MEDIUM EFF` ANCFThinPlate (#2230)
-  - description: add hemispheric test problem; compare to literature
-  - **remarks:** planned as revision2026b step RG4.20.5 (triage 2026-10-07)
-  - date raised: 2026-01-18
-- `TESTING` `MEDIUM EFF` ANCFThinPlate (#2229)
-  - description: add cylindrical test problem; compare to ANCFCable2D
-  - **remarks:** planned as revision2026b step RG4.20.5 (triage 2026-10-07)
-  - date raised: 2026-01-18
 - `EXTENSION` `MEDIUM EFF` ObjectContact (#2131)
   - description: add rolling resistance
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)

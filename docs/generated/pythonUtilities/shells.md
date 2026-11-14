@@ -25,7 +25,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 - **output**: list of CoordinateConstraint object indices.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateBenchmarkTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateBenchmarkTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM)
 
 
 (sec-shells-addsphericaljointtoground)=
@@ -168,7 +168,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
   - `useReducedOrderIntegration`: the integration rule of ObjectANCFThinPlate: 0 = Gauss 5 x 5; 1 and 2 = Lobatto 3 x 3 for the membrane and Gauss 2 x 2 for the bending, which avoids membrane locking (Ntarladima, Pieber, Gerstmayr 2023)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`ANCFThinPlateRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRotationTest.py) (TM), [`ANCFThinPlateTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`shellMeshSlopesScalingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/shellMeshSlopesScalingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateBenchmarkTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateBenchmarkTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`ANCFThinPlateRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRotationTest.py) (TM), [`ANCFThinPlateTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`shellMeshSlopesScalingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/shellMeshSlopesScalingTest.py) (TM)
 
 
 (sec-module-shells-class-surfacemap)=

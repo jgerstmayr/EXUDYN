@@ -6520,6 +6520,37 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-20-5-3"></a>
+### RG4.20.5.3 — the plate rolled into a quarter cylinder and the pinched hemisphere (2026-11-14, #2229, #2230)
+
+*(Maintainer 2026-11-14: do RG4.20.5 now, the rotation of the plate; found that #2218 and #2219 were closed by
+RG4.20.5.2 on 2026-10-14, so the open issues of the step were the two test problems.)*
+
+- **Cylindrical problem (#2229)**: a strip 1 m x 0.1 m x 0.01 m, E = 2.1e9, nu = 0 (so that it bends as a beam, without
+  the anticlastic curvature of a strip with free edges), clamped at one end, end moment M = D b pi/(2L), 10 static load
+  steps; ObjectANCFCable2D with EI = D b, the same elements. End position (x, z) against R = 2L/pi = 0.636620:
+
+  | elements | plate x | plate z | cable x | cable y |
+  |---|---|---|---|---|
+  | 4 | 0.636715 | 0.636595 | 0.636738 | 0.636560 |
+  | 8 | 0.636613 | 0.636620 | 0.636625 | 0.636618 |
+  | 16 | 0.636607 | 0.636620 | 0.636620 | 0.636620 |
+
+  Rolled to a full circle (40 load steps), the end returns to the clamped end within 1.6e-3 (plate, 16 elements) and
+  1e-4 (cable).
+- **Pinched hemisphere (#2230)** with an 18 degree hole, MacNeal and Harder (1985): R = 10, t = 0.04, E = 6.825e7,
+  nu = 0.3, forces 2; a quarter on `SurfaceMap.HemisphericalShell` with symmetry conditions on position and slopes
+  (plane y = 0: y, the x and z components of the circumferential slope, the y component of the meridional slope; plane
+  x = 0 likewise) and z fixed at one load point; half of each force on the quarter. With the force 2, the nonlinear
+  static solution gives 0.0894 inward and 0.0883 outward (8 x 8): the benchmark is linear, so the forces are scaled by
+  1/100, which needs the Newton relative tolerance 1e-6 - with 1e-8 the residual of the small load stalls at the
+  rounding of the stiffness and the static solver fails. Radial displacement (inward = outward to 1e-4):
+  8 x 8 0.08890, 12 x 12 0.09289, 16 x 16 0.09335, 24 x 24 0.09349, against 0.094 (MacNeal and Harder) and 0.0924
+  (later converged solutions).
+- `ANCFThinPlateBenchmarkTest.py` (new): the strip with 8 elements against the analytic radius (2e-5) and the cable,
+  the hemisphere 12 x 12 within 1 percent of both references; 1.4 s; reference 1.4589940595383237, AVX2
+  1.4589940595403.
+
 <a id="rg7-18"></a>
 ### RG7.18 — MarkerNodeUser, a coordinate marker on several nodes by user functions (2026-11-14, #3236)
 

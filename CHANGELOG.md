@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 614 | 1.13.643 |
+| 1.13 | Newborn | 616 | 1.13.645 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.645** `TESTING` `MEDIUM EFF` `resolved by: Claude-JG` ANCFThinPlate (#2230)
+  - description: add hemispheric test problem; compare to literature
+  - **notes:** Test model ANCFThinPlateBenchmarkTest.py: the pinched hemisphere of MacNeal and Harder with ObjectANCFThinPlate; the radial displacement 0.0929 (12 x 12 elements on a quarter) and 0.0935 (24 x 24) against 0.094 and 0.0924 of the literature.
+  - date resolved: **2026-11-14 02:28**, date raised: 2026-01-18
+- **1.13.644** `TESTING` `MEDIUM EFF` `resolved by: Claude-JG` ANCFThinPlate (#2229)
+  - description: add cylindrical test problem; compare to ANCFCable2D
+  - **notes:** Test model ANCFThinPlateBenchmarkTest.py: a plate strip rolled by an end moment into a quarter cylinder, against the analytic radius and ObjectANCFCable2D (2e-5 with 8 elements).
+  - date resolved: **2026-11-14 02:28**, date raised: 2026-01-18
 - **1.13.643** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerNodeUser: a marker on the coordinates of nodes by Python user functions (#3236)
   - description: CreateCoordinateConstraint of UserItemCreator and the built-in coordinate constraint use MarkerNodeCoordinate; a user marker on nodes, whose value and Jacobian are Python (and recordable) user functions of the coordinates of its nodes, lets the coordinate constraint and coordinate connectors be user items. Decided (maintainer 2026-11-04): MarkerNodeUser first, as a step of its own (revision2026c RG7.18); MarkerBodyUser with coordinates and user shapes for contact and flexible interfaces are not planned yet (\#3106 closed).
   - **notes:** MarkerNodeUser: a coordinate marker on any number of nodes whose value and Jacobian are Python or symbolic user functions of the coordinates of these nodes (coordinateUserFunction, coordinateJacobianUserFunction); CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate act on it as on MarkerNodeCoordinate, e.g. on the distance of two points.

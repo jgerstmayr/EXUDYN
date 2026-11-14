@@ -22,6 +22,7 @@ ANCFcontactFrictionTest
 ANCFgeneralContactCircle
 ANCFmovingRigidBodyTest
 ANCFslidingAndALEjointTest
+ANCFThinPlateBenchmarkTest
 ANCFThinPlateRevisionTest
 ANCFThinPlateRotationTest
 appendSystemTest

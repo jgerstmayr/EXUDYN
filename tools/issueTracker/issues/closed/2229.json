@@ -1,0 +1,15 @@
+{
+  "number": 2229,
+  "title": "ANCFThinPlate",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "add cylindrical test problem; compare to ANCFCable2D",
+  "dateRaised": "2026-01-18",
+  "deadline": "2026-07-17",
+  "dateResolved": "2026-11-14 02:28",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Test model ANCFThinPlateBenchmarkTest.py: a plate strip rolled by an end moment into a quarter cylinder, against the analytic radius and ObjectANCFCable2D (2e-5 with 8 elements).",
+  "resolvedInVersion": "1.13.644"
+}
