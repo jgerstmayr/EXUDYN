@@ -130,18 +130,21 @@ result equals `SolveExplicit` of `exudyn.symbolics`, which uses a Lagrange multi
 The six types are a Python `if` at the recording. A new joint type is a further function returning a placement and a
 motion subspace (later, Q2).
 
-### 5.2 Markers and sensors on links (RG7.19.5)
+### 5.2 Markers and sensors on links (RG7.19.5, #3513)
 
-A marker on a link is the missing interface (userItems2.md §4.7, extension **E3**): a recorded marker with the link a
-Python constant of its variant. Joints, connectors, loads and contacts on the tree need it; SensorKinematicTree becomes
-a SensorMarker on such a marker; the position Jacobian of a link point is the recorded column walk of
-`ComputeJacobian` or the one-pass derivative of the marker's position.
+Done as (a) of userItems2.md §4.7: `UserItemCreator.AddKinematicTreeMarker(tree, linkNumber, localPosition)`, a
+MarkerBodyUser on the tree with the four user functions of a rigid marker, the link a Python constant (one recording
+per link and topology), the parameters a copy of those of the tree. SensorMarker replaces SensorKinematicTree. The
+position Jacobian is the column walk of `ComputeJacobian`, not a derivative. Measured (userKinematicTreeMarkerTest.py):
+position, velocity, rotation and angular velocity against MarkerKinematicTreeRigid 2e-15 at random states; spring-damper,
+loads, sensor and a spherical joint closing a loop 1e-11 with generalized-alpha. With RK44 on a floating base 1.9e-9:
+the stages are off the unit norm of the Euler parameters, where the velocity of MarkerKinematicTreeRigid, A A^T p_t for
+the base, differs from J q_t. MarkerBodyUser is not yet taken by `SymbolicSystem` (RG7.19.6).
 
 ### 5.3 Contact
 
-GeneralContact is not recordable, but its spheres sit on markers (`AddSphereWithMarker`), so with 5.2 the symbolic tree
-could use the existing contacts like the built-in tree; whether GeneralContact accepts a user marker is to be checked
-in RG7.19.5.
+GeneralContact is not recordable, but its spheres sit on markers (`AddSphereWithMarker`): a sphere on a marker of
+AddKinematicTreeMarker acts as on MarkerKinematicTreeRigid (4e-12 after 0.1 s against a ground triangle, #3513).
 
 ### 5.4 Derivatives and the mass matrix (RG7.19.6)
 
@@ -163,7 +166,7 @@ A tree has none. Loops are joints between links, i.e. markers (5.2) and joints s
 | RG7.19.2 | `UserItemCreator.CreateKinematicTree`, fixed base (#3508) | done |
 | RG7.19.3 | `mbs.CreateKinematicTree` passes forceUserFunction, linkForces, linkTorques (#3509); the link forces of ObjectKinematicTree corrected and in the user tree (#3510) | done |
 | RG7.19.4 | the floating base on NodeRigidBodyEP in the user tree (#3511) | done |
-| RG7.19.5 | markers on the links (E3), SensorMarker, contacts | open |
+| RG7.19.5 | markers on the links (E3), SensorMarker, contacts (#3513) | done |
 | RG7.19.6 | the tree in `SymbolicSystem`: composed, one-pass Jacobian, export | open |
 
 Later, not in this development: a conversion function in `Robot`, new joint types, forces inside the item.

@@ -12,7 +12,8 @@
 #           CreateTorsionalSpringDamper, CreateSphereSphereContact (#3187, with a data node #3197), CreateCartesianSpringDamper,
 #           CreateRigidBodySpringDamper (#3193), CreateRevoluteJoint, CreatePrismaticJoint, CreateSphericalJoint,
 #           CreateDistanceConstraint (ObjectJointUser, #3140), CreateCoordinateConstraint (ObjectGenericDAE, #3193),
-#           CreateForce, CreateTorque, CreateKinematicTree (#3508, floating base #3511). An argument a user item
+#           CreateForce, CreateTorque, CreateKinematicTree (#3508, floating base #3511) and
+#           AddKinematicTreeMarker for its links (#3513). An argument a user item
 #           does not support raises, naming it. A parameter of a mass point or a connector may be an expression of
 #           named variables of the model, esym.Real(name, value, scope=mbs) (mass=m1, stiffness=k/2): the item gets its
 #           value, the creator keeps the expression in parameterBindings, a ParameterBindings, for
@@ -485,6 +486,86 @@ def _TreeGraphicsFunction(jointTypes, linkParents, baseOffset, graphicsDataList,
             result += [graphics.Move(g, p, R) for g in graphicsDataList[i]]
         return result
     return UFgraphics
+
+def _TreeParametersSize(n, linkLoads, floating):
+    """the number of parameters of a user kinematic tree"""
+    return 3 + (_treeLinkSize + _treeJointSize + (_treeLoadSize if linkLoads else 0))*n + (3 if floating else 0)
+
+def _TreeMarkerFunctions(jointTypes, linkParents, linkNumber, linkLoads=False, floating=False):
+    """the user functions of a MarkerBodyUser on link linkNumber of a user kinematic tree (#3513), as
+    MarkerKinematicTreeRigid: the frame of the link at the local position and its geometric Jacobians, by the joints
+    from the root to the link - a revolute joint the axis and its moment about the point, a prismatic joint the axis -
+    and with a floating base its translations and the rotations A GLocal e_k; the parameters are those of the tree,
+    then the base offset of a fixed base and the local position"""
+    joints = [_TreeJoint(jointType) for jointType in jointTypes]
+    parents = [int(parent) for parent in linkParents]
+    n = len(joints)
+    nBase = 7 if floating else 0
+    o = _TreeParametersSize(n, linkLoads, floating)
+    chain = [linkNumber]
+    while parents[chain[0]] >= 0:
+        chain.insert(0, parents[chain[0]])
+
+    def Frames(qTotal, q_t, parameters):
+        #the global frames (R, p) of the links of the chain, the base, the point and the functions
+        F = _Functions(qTotal)
+        base = _TreeBase(qTotal, q_t, n, parameters, F, _TreeOffsetIndex(n, linkLoads)) if floating else None
+        links = _TreeLinks(joints, parents, qTotal, q_t, parameters, F, False, base)
+        frames = {}
+        for i in chain:
+            (R, p) = (links[i]['R'], links[i]['p'])
+            if parents[i] >= 0:
+                (Rp, pp) = frames[parents[i]]
+                frames[i] = (_MM(Rp, R), _V(pp, _MV(Rp, p)))
+            elif floating:
+                frames[i] = (_MM(base['A'], R), _V(base['p'], _MV(base['A'], p)))
+            else:
+                frames[i] = (R, _V([parameters[o + k] for k in range(3)], p))
+        (R, p) = frames[linkNumber]
+        point = _V(p, _MV(R, [parameters[o + 3 + k] for k in range(3)]))
+        return (frames, base, point, F)
+
+    def Jacobians(qTotal, q_t, parameters):
+        (frames, base, point, F) = Frames(qTotal, q_t, parameters)
+        (Jpos, Jrot) = ([[0]*(n + nBase) for k in range(3)], [[0]*(n + nBase) for k in range(3)])
+        for j in chain:
+            (revolute, axis) = joints[j]
+            (R, p) = frames[j]
+            e = [R[k][axis] for k in range(3)]
+            column = _X(e, _V(point, p, -1)) if revolute else e
+            for k in range(3):
+                Jpos[k][j] = column[k]
+                if revolute:
+                    Jrot[k][j] = e[k]
+        if floating: #as CObjectKinematicTree::ComputeJacobian
+            r = _V(point, base['p'], -1)
+            for m in range(3):
+                Jpos[m][n + m] = 1
+            for m in range(4):
+                e = _MV(base['A'], [base['G'][k][m] for k in range(3)])
+                column = _X(e, r)
+                for k in range(3):
+                    (Jrot[k][n + 3 + m], Jpos[k][n + 3 + m]) = (e[k], column[k])
+        return (Jpos, Jrot, F)
+
+    def UFposition(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
+        (frames, base, point, F) = Frames(qTotal, q_t, parameters)
+        return _Vector(point, F)
+
+    def UFrotation(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
+        (frames, base, point, F) = Frames(qTotal, q_t, parameters)
+        return _Matrix(frames[linkNumber][0], F)
+
+    def UFpositionJacobian(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
+        (Jpos, Jrot, F) = Jacobians(qTotal, q_t, parameters)
+        return _Matrix(Jpos, F)
+
+    def UFrotationJacobian(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
+        (Jpos, Jrot, F) = Jacobians(qTotal, q_t, parameters)
+        return _Matrix(Jrot, F)
+
+    return [('positionUserFunction', UFposition), ('positionJacobianUserFunction', UFpositionJacobian),
+            ('rotationMatrixUserFunction', UFrotation), ('rotationJacobianUserFunction', UFrotationJacobian)]
 
 #the connectors and joints get the frame of each marker, an exudyn.HT, and the connectors also its twist, an
 #exudyn.Twist; while recorded, a kinematics.HT and a kinematics.Twist of symbolic parts with the same methods (#3183)
@@ -995,6 +1076,8 @@ class UserItemCreator:
         self.recordings = []
         self._variants = {} #the user functions of an item of a kind of variants, by the int of its number (#3203)
         self._treeVariants = {} #the user functions of the kinematic trees, by their topology (#3508)
+        self._trees = {} #the topology, parameters and base offset of each kinematic tree, by the int of its number
+        self.markers = [] #the markers of AddKinematicTreeMarker and their user functions (#3513)
         self.parameterBindings = ParameterBindings(mbs)
 
     def _AddUserItem(self, kind, item, parameters=None, variant=None):
@@ -1857,10 +1940,56 @@ class UserItemCreator:
         functions = self._treeVariants[topology]
         UFgraphics = _TreeGraphicsFunction(data['jointTypes'], data['linkParents'], baseOffset, data['graphicsDataList'],
                                            linkLoads, floating)
-        return self._AddUserItem('kinematicTree', eii.ObjectUserBody(name=name, nodeNumbers=[nodeNumber] + ([baseNodeNumber] if floating else []), parameters=parameters,
+        tree = self._AddUserItem('kinematicTree', eii.ObjectUserBody(name=name, nodeNumbers=[nodeNumber] + ([baseNodeNumber] if floating else []), parameters=parameters,
                                                     **{functionName: function for (functionName, function) in functions},
                                                     visualization=eii.VObjectUserBody(show=show, graphicsDataUserFunction=UFgraphics)),
                                  parameters, variant=functions)
+        self._trees[int(tree)] = {'topology': topology, 'parameters': parameters,
+                                  'baseOffset': [0.]*3 if floating else [float(x) for x in baseOffset]}
+        return tree
+
+    def AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition=[0., 0., 0.], name='', show=True):
+        """a rigid marker on a link of a kinematic tree of CreateKinematicTree, as MarkerKinematicTreeRigid on
+        ObjectKinematicTree (#3513): a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and
+        Jacobians are user functions, recorded by Record with one recording per link and topology; joints, connectors,
+        loads and sensors use it as a rigid marker
+
+        Args:
+            objectNumber: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
+            linkNumber: the link, 0 to the number of links - 1
+            localPosition: the position of the marker in the frame of the link
+            name: the name of the marker
+            show: the marker is drawn
+
+        Returns:
+            the MarkerIndex of the marker
+
+        Note:
+            The marker gets a copy of the parameters of the tree: if they are changed in the tree, set them in the
+            marker as well, followed by the base offset of a fixed base and the local position
+        """
+        if int(objectNumber) not in self._trees:
+            raise ValueError('UserItemCreator.AddKinematicTreeMarker: object ' + str(objectNumber)
+                             + ' is not a kinematic tree of CreateKinematicTree of this UserItemCreator')
+        tree = self._trees[int(objectNumber)]
+        (jointTypes, linkParents, linkLoads, floating) = tree['topology']
+        if not (isinstance(linkNumber, (int, np.integer)) and 0 <= linkNumber < len(jointTypes)):
+            raise ValueError('UserItemCreator.AddKinematicTreeMarker: linkNumber must be an integer from 0 to '
+                             + str(len(jointTypes) - 1) + ', received ' + str(linkNumber))
+        if len(localPosition) != 3:
+            raise ValueError('UserItemCreator.AddKinematicTreeMarker: localPosition must be a 3D vector')
+        key = tree['topology'] + (int(linkNumber),)
+        if key not in self._treeVariants:
+            self._treeVariants[key] = _TreeMarkerFunctions(jointTypes, linkParents, int(linkNumber), linkLoads, floating)
+        functions = self._treeVariants[key]
+        parameters = list(tree['parameters']) + tree['baseOffset'] + [float(x) for x in localPosition]
+        marker = self.mbs.AddMarker(eii.MarkerBodyUser(name=name, bodyNumbers=[objectNumber],
+                                                       providedMarkerType=exudyn.MarkerType.Position | exudyn.MarkerType.Orientation,
+                                                       parameters=parameters,
+                                                       **{functionName: function for (functionName, function) in functions},
+                                                       visualization=eii.VMarkerBodyUser(show=show)))
+        self.markers.append((marker, functions))
+        return marker
 
     def Record(self):
         """replace the Python user functions of the items by symbolic ones: each user function of a kind recorded once,
@@ -1884,3 +2013,13 @@ class UserItemCreator:
             self.recordings.append(recording)
             mbs.SetLoadParameter(load, 'loadVectorUserFunction', recording)
         self.loads = []
+        variants = {} #the markers of each variant of AddKinematicTreeMarker (#3513)
+        for (marker, functions) in self.markers:
+            variants.setdefault(id(functions), (functions, []))[1].append(marker)
+        for (functions, markers) in variants.values():
+            for (functionName, function) in functions:
+                recording = CreateSymbolicUserFunction(mbs, function, functionName, markers[0])
+                self.recordings.append(recording)
+                for marker in markers:
+                    mbs.SetMarkerParameter(marker, functionName, recording)
+        self.markers = []

@@ -1,0 +1,16 @@
+{
+  "number": 3513,
+  "title": "UserItemCreator.CreateKinematicTreeMarker: a rigid marker on a link of the user kinematic tree",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "A marker on a link of the kinematic tree of UserItemCreator.CreateKinematicTree, as MarkerKinematicTreeRigid on ObjectKinematicTree: a MarkerBodyUser on the tree whose position, rotation and Jacobians are user functions, recorded by Record, one recording per link and topology, so that joints, connectors, loads and sensors act on the links of the user tree (extension E3 of userItems2.md). CreateSymbolicUserFunction records the user functions of a marker given by its MarkerIndex. revision2026c step RG7.19.5. [2026-11-14, Claude-JG]: The function is named UserItemCreator.AddKinematicTreeMarker: the Create functions of the creator are those of mbs with their names and arguments (symbolicUserItemsCreateExamplesTest.py runs the example of each), and a marker is added, as with mbs.AddMarker.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13",
+  "dateResolved": "2026-11-14 23:25",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/userItems.py",
+  "releaseNotes": "UserItemCreator.AddKinematicTreeMarker(tree, linkNumber, localPosition) puts a rigid marker on a link of the user kinematic tree, as MarkerKinematicTreeRigid on ObjectKinematicTree: a MarkerBodyUser with the frame of the link and its Jacobians, recorded by Record with one recording per link and topology; joints, connectors, loads, sensors and the spheres of GeneralContact act on the links through it. CreateSymbolicUserFunction records the user functions of a marker given by its MarkerIndex.",
+  "resolvedInVersion": "1.13.656"
+}

@@ -907,9 +907,9 @@ def ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex=None, i
     Args:
         mbs: MainSystem, needed currently for interface
         function: Python function with interface according to desired user function
-        itemIndex: item index, such as ObjectIndex or LoadIndex; -1 indicates MainSystem; if None, itemTypeName must be provided instead
+        itemIndex: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem; if None, itemTypeName must be provided instead
         itemTypeName: use of type name, such as ObjectConnectorSpringDamper; in this case, itemIndex must be None
-        itemIndex: item index, such as ObjectIndex or LoadIndex; -1 indicates MainSystem
+        itemIndex: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem
         userFunctionName: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
         verbose: if > 0, according output is printed
         optimize: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded (#3085)
@@ -944,6 +944,8 @@ def ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex=None, i
             itemTypeNameCopy = 'Object'+mbs.GetObject(itemIndex)['objectType']
         elif typeString == 'LoadIndex':
             itemTypeNameCopy = 'Load'+mbs.GetLoad(itemIndex)['loadType']
+        elif typeString == 'MarkerIndex': #MarkerBodyUser (#3513)
+            itemTypeNameCopy = 'Marker'+mbs.GetMarker(itemIndex)['markerType']
         else:
             raise ValueError('ConvertFunctionToSymbolic: itemIndex has unsupported type')
 
@@ -1086,12 +1088,14 @@ def _ObjectParametersSize(mbs, itemIndex):
 
     Args:
         mbs: the MainSystem of the object
-        itemIndex: the ObjectIndex, or anything else, which gives 0
+        itemIndex: the ObjectIndex, the MarkerIndex of a MarkerBodyUser (#3513), or anything else, which gives 0
 
     Returns:
-        int: the length of the parameters of the object, 0 if it has none
+        int: the length of the parameters of the item, 0 if it has none
     """
     try:
+        if itemIndex is not None and itemIndex.GetTypeString() == 'MarkerIndex':
+            return len(mbs.GetMarker(itemIndex).get('parameters', []))
         if itemIndex is None or itemIndex.GetTypeString() != 'ObjectIndex':
             return 0
         return len(mbs.GetObject(itemIndex).get('parameters', []))
@@ -1112,6 +1116,9 @@ def _ObjectCoordinatesSize(mbs, itemIndex):
         ObjectKinematicTree, ObjectFFRF or ObjectFFRFreducedOrder, else 0
     """
     try:
+        if itemIndex is not None and itemIndex.GetTypeString() == 'MarkerIndex': #MarkerBodyUser: its bodies (#3513)
+            marker = mbs.GetMarker(itemIndex)
+            return sum(_ObjectCoordinatesSize(mbs, body) for body in marker.get('bodyNumbers', []))
         if itemIndex is None or itemIndex.GetTypeString() != 'ObjectIndex':
             return 0
         item = mbs.GetObject(itemIndex)
@@ -1134,7 +1141,7 @@ def CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex=None, 
     Args:
         mbs: MainSystem, needed currently for interface
         function: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises (#2984)
-        itemIndex: item index, such as ObjectIndex or LoadIndex; -1 indicates MainSystem; if None, itemTypeName must be provided instead
+        itemIndex: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem; if None, itemTypeName must be provided instead
         itemTypeName: use of type name, such as ObjectConnectorSpringDamper; in this case, itemIndex must be None
         userFunctionName: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
         verbose: if > 0, according output may be printed
@@ -1162,6 +1169,9 @@ def CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex=None, 
     """
     fnDict = ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex, itemTypeName, verbose, optimize)
     symbolicFunc = exudyn.symbolic.UserFunction()
+    if itemTypeName is None and hasattr(itemIndex, 'GetTypeString') and itemIndex.GetTypeString() == 'MarkerIndex':
+        #the C++ side takes a marker by its type name, without the index (#3513)
+        (itemIndex, itemTypeName) = (None, 'Marker' + mbs.GetMarker(itemIndex)['markerType'])
     symbolicFunc.SetUserFunctionFromDict(mbs, fnDict, userFunctionName, itemIndex, str(itemTypeName))
     return symbolicFunc
 

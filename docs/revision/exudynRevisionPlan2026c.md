@@ -52,8 +52,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The kinematic tree as user item, RG7.19** - markers on the links (RG7.19.5), then the tree in SymbolicSystem
-   (RG7.19.6).
+2. **The kinematic tree as user item, RG7.19** - the tree and its markers in SymbolicSystem (RG7.19.6).
 3. **The design note of RG22.1** - the maintainer's answers to its open questions decide the first implementation
    steps of the nonlinear tetrahedra.
 4. **The larger open work**, after the release: the plugin interface (RG8).
@@ -67,7 +66,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
 - **RG7** Python user items
-  - RG7.19 A concept for ObjectKinematicTree as a user item (2 open sub-steps)
+  - RG7.19 A concept for ObjectKinematicTree as a user item (1 open sub-step)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -110,7 +109,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 2 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
-| RG7 | OPEN | 3 | Python user items |
+| RG7 | OPEN | 2 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 1 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
@@ -1942,13 +1941,17 @@ CLOSED 2026-11-14 (#3509, #3510 resolved): mbs.CreateKinematicTree passes the th
 
 CLOSED 2026-11-14 (#3511 resolved): UserItemCreator.CreateKinematicTree(baseNodeNumber=...) on a NodeRigidBodyEP, the user body on both nodes, the base offset a parameter, a variant of its own; userKinematicTreeFloatingBaseTest.py (mass matrix 4e-16, forces 0 at random states, generalized-alpha 1.3e-14, RK44 2e-15 after 0.4 s against ObjectKinematicTree). [log](exudynRevisionLog2026c.md#rg7-19-4)
 
-#### **OPEN_RG7.19.5** Add markers on the links of the user kinematic tree
+#### **CLOSED_RG7.19.5** Add markers on the links of the user kinematic tree
 
 A recorded marker on a link (userItems2.md section 4.7, extension E3), for joints, connectors, loads, sensors and contacts on the tree.
+
+CLOSED 2026-11-14 (#3513): UserItemCreator.AddKinematicTreeMarker, a MarkerBodyUser with the frame of the link and its Jacobians, recorded per link and topology; CreateSymbolicUserFunction takes a MarkerIndex; against MarkerKinematicTreeRigid 2e-15 at random states, connectors, loads, sensor, loop joint and GeneralContact 1e-11 (RK44 on a floating base 1.9e-9, the built-in marker velocity off the unit norm). [log](exudynRevisionLog2026c.md#rg7-19-5)
 
 #### **OPEN_RG7.19.6** Compose the user kinematic tree in SymbolicSystem
 
 The tree with other recorded items in SymbolicSystem, its one-pass Jacobian, export as code; the mass matrix solved by the solvers (maintainer 2026-11-14, Q5: a direct inverse along the tree first in C++ if it pays, as inverses are hard to include in the symbolic system).
+
+Needs SymbolicSystem to take MarkerBodyUser, the markers of AddKinematicTreeMarker (#3513).
 
 ## **OPEN_RG8** Compiled C++ user items
 

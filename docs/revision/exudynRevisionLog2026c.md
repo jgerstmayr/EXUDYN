@@ -6520,6 +6520,38 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19-5"></a>
+### RG7.19.5 — Markers on the links of the user kinematic tree (2026-11-14, #3513)
+
+- **userItems.py**: `UserItemCreator.AddKinematicTreeMarker(objectNumber, linkNumber, localPosition, name, show)`,
+  the counterpart of MarkerKinematicTreeRigid: a MarkerBodyUser on the tree, providedMarkerType Position | Orientation,
+  with the four user functions of `_TreeMarkerFunctions` - the global frames of the links from the root to the link by
+  `_TreeLinks`, the position and the rotation of the link, the Jacobians by the joints of that chain (revolute: the
+  global axis e and e x (p - p_j); prismatic: e) and with a floating base the columns of
+  CObjectKinematicTree::ComputeJacobian (e_k; A GLocal e_k and its moment). Its parameters: a copy of those of the tree,
+  the base offset of a fixed base, the local position. One variant per (topology, link) in `_treeVariants`; `Record`
+  records the markers per variant. Refused: an object that is not a tree of the creator, a link out of range, a local
+  position not 3D.
+- **advancedUtilities.py**: ConvertFunctionToSymbolic and CreateSymbolicUserFunction take the MarkerIndex of a
+  MarkerBodyUser: the type name 'Marker' + markerType, the sizes of qTotal (the coordinates of the bodies) and of the
+  parameters from the marker; the C++ side gets the type name without the index (SetUserFunctionFromDict refuses both).
+- **Measured** (userKinematicTreeMarkerTest.py, new; the tree of userKinematicTreeFloatingBaseTest with a marker on each
+  link): position, velocity, rotation, angular velocity against MarkerKinematicTreeRigid at random states 2.2e-16
+  (fixed base) and 1.8e-15 (floating base), Python and recorded; CartesianSpringDamper, LoadForceVector (bodyFixed),
+  LoadTorqueVector and SensorMarker on the markers: RK44 fixed base 1.1e-15; generalized-alpha with a spherical joint
+  closing a loop 9.8e-13 (fixed) and 7.7e-12 (floating); a sphere of GeneralContact on a marker against a ground
+  triangle 3.7e-12 after 0.1 s (the open question of the concept, §5.3: GeneralContact takes the marker).
+- **RK44 on a floating base 1.9e-9**: the stages are off the unit norm of the Euler parameters (projected after the
+  step). There the forces differ only through the velocity of the markers (rotation, position, angular velocity
+  equal): the user marker's is J q_t, that of MarkerKinematicTreeRigid comes from the recursion of the tree, A A^T p_t
+  for the base, which equals p_t on the unit norm only; the damping of the spring-damper reads it. Checked at a state
+  with the Euler parameters scaled by 1.0001: forces 3.4e-3 apart, all through the velocities. Tolerance 1e-8 for this
+  case, with the reason in the test. Not raised: the built-in velocity is consistent with the tree's own dynamics
+  (v = A^T p_t of the base); reported to the maintainer.
+- Not in this step: MarkerBodyUser in SymbolicSystem (RG7.19.6).
+- Docs: userItems.md (manual and internals), revisions.md, kinematicTreeUserItem.md §5.2, §5.3 and the steps.
+- Gates: see the commit.
+
 <a id="rg4-34"></a>
 ### RG4.34 — Vector lists raise IndexError for an index out of range and copy a list of their own type (2026-11-14, #3512)
 

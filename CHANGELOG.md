@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 626 | 1.13.655 |
+| 1.13 | Newborn | 627 | 1.13.656 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.656** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.CreateKinematicTreeMarker: a rigid marker on a link of the user kinematic tree (#3513)
+  - description: A marker on a link of the kinematic tree of UserItemCreator.CreateKinematicTree, as MarkerKinematicTreeRigid on ObjectKinematicTree: a MarkerBodyUser on the tree whose position, rotation and Jacobians are user functions, recorded by Record, one recording per link and topology, so that joints, connectors, loads and sensors act on the links of the user tree (extension E3 of userItems2.md). CreateSymbolicUserFunction records the user functions of a marker given by its MarkerIndex. revision2026c step RG7.19.5. \[2026-11-14, Claude-JG\]: The function is named UserItemCreator.AddKinematicTreeMarker: the Create functions of the creator are those of mbs with their names and arguments (symbolicUserItemsCreateExamplesTest.py runs the example of each), and a marker is added, as with mbs.AddMarker.
+  - **notes:** UserItemCreator.AddKinematicTreeMarker(tree, linkNumber, localPosition) puts a rigid marker on a link of the user kinematic tree, as MarkerKinematicTreeRigid on ObjectKinematicTree: a MarkerBodyUser with the frame of the link and its Jacobians, recorded by Record with one recording per link and topology; joints, connectors, loads, sensors and the spheres of GeneralContact act on the links through it. CreateSymbolicUserFunction records the user functions of a marker given by its MarkerIndex.
+  - date resolved: **2026-11-14 23:25**, date raised: 2026-11-14
 - **1.13.655** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Vector2DList, Vector3DList and Vector6DList read an index out of range, and the lists cannot be built from a list of their own type (#3512)
   - description: Reading an index out of range in Vector2DList, Vector3DList or Vector6DList ends in an InternalError from the range check of ResizableArray (undefined behaviour in exudynCPPfast). So a for loop over such a list ends with an InternalError instead of stopping, because Python iterates through \_\_getitem\_\_ until IndexError. The matrix lists raise IndexError. Also, none of the five lists (Vector2D/3D/6DList, Matrix3D/6DList) can be built from a list of its own type: Vector3DList(x) with x a Vector3DList raises a TypeError. Found in revision2026c step RG7.19.3.
   - **notes:** Vector2DList, Vector3DList and Vector6DList raise IndexError for an index out of range, as the matrix lists do, so that a for loop over them stops at the end; Vector2D/3D/6DList, Matrix3DList and Matrix6DList are built from a list of their own type as a copy, e.g. Vector3DList(x).

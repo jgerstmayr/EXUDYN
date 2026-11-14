@@ -152,7 +152,7 @@ CoordinateConstraint converges more slowly in Newton (#3236).
 `mbs` - CreateGround, CreateMassPoint, CreateRigidBody, CreateSpringDamper, CreateTorsionalSpringDamper,
 CreateCartesianSpringDamper, CreateRigidBodySpringDamper, CreateSphereSphereContact, CreateRevoluteJoint,
 CreatePrismaticJoint, CreateSphericalJoint, CreateDistanceConstraint, CreateCoordinateConstraint, CreateForce,
-CreateTorque and CreateKinematicTree - and creates user items instead of the built-in objects, with the same nodes,
+CreateTorque and CreateKinematicTree, with AddKinematicTreeMarker for its markers - and creates user items instead of the built-in objects, with the same nodes,
 markers and loads. A script
 written with `creator = mbs` builds the same system of user items with `creator = UserItemCreator(mbs)`:
 
@@ -173,7 +173,12 @@ With `baseNodeNumber`, a `NodeRigidBodyEP`, the base floats as in `ObjectKinemat
 the frame of the node, shifted by `baseOffset`, and the body adds the rows of the node's seven coordinates; the mass of
 the base is a rigid body of its own on the node. The Euler-parameter constraint of the node is handled by the solvers,
 the implicit ones as algebraic equation and the explicit ones as described in
-{ref}`sec-explicitsolver-eulerparameters`. Markers on the links are not available yet.
+{ref}`sec-explicitsolver-eulerparameters`.
+`creator.AddKinematicTreeMarker(tree, linkNumber, localPosition)` puts a rigid marker on a link, as
+`MarkerKinematicTreeRigid` on `ObjectKinematicTree` (#3513): a `MarkerBodyUser` on the tree with the frame of the link at
+the local position and its Jacobians, recorded by `Record()` with one recording per link and topology. Joints,
+connectors, loads, sensors and the spheres of `GeneralContact` act on the links through it. It has a copy of the
+parameters of the tree, so a parameter changed in the tree is also set in its markers.
 
 The functions are described in {ref}`sec-module-symbolics.useritems`.
 
