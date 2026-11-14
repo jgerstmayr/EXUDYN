@@ -1906,6 +1906,8 @@ CLOSED 2026-11-14 (#3236): MarkerNodeUser with coordinateUserFunction and coordi
 
 2026-11-14: the concept docs/dev/design/kinematicTreeUserItem.md - the tree recorded once per topology as a flat program (recursive Newton-Euler, composite rigid body mass matrix, PD control, foot contact on a plane), (A) as ObjectUserBody in UserItemCreator.CreateKinematicTree for validation, (B) one compiled program over N environments, where the speed-up is; measured: a SpotEnv step 1.17 ms, 95 % in the C++ solver (100 solver steps of 11 us), the SAC learner limits the present training; proposed sub-steps and open questions Q1-Q9 for the maintainer.
 
+2026-11-14, maintainer: the symbolic tree is not primarily for RL but a kinematic tree as symbolic item; Euler parameters work also with explicit integration, no Lie group needed. Concept revised: the Euler-parameter constraint on the acceleration level as the rank-1 term s theta theta^T in the mass matrix (regular, ODE2, exact), checked in a numpy prototype (free top, RK4 order 4, norm to 1e-12 without correction; first-order methods drift at their own error, Baumgarte optional); measured that the built-in rigid body on NodeRigidBodyEP refuses the explicit solvers; sub-steps reordered (recording, item, floating base, markers, SymbolicSystem; ensembles later), new questions Q1-Q6 in docs/dev/design/kinematicTreeUserItem.md.
+
 ## **OPEN_RG8** Compiled C++ user items
 
 Plugins: user items compiled against the shipped headers. A plugin author builds Exudyn from source once and the
