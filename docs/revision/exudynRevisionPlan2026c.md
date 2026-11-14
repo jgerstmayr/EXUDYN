@@ -65,8 +65,9 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
+  - RG5.15 Re-check the performance comparisons of the Exudyn paper with the current version
 - **RG7** Python user items
-  - RG7.18 Add MarkerNodeUser, a marker on the coordinates of nodes by Python user functions, for the coordinate constraint as user item
+  - RG7.19 A concept for ObjectKinematicTree as a user item
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -107,7 +108,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 3 | Implementation problems and bugs |
-| RG5 | OPEN | 2 | Performance |
+| RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | OPEN | 1 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -1066,6 +1067,10 @@ CLOSED 2026-11-13 (#3500): the implicit residual adds M q_tt per body in the obj
 
 CLOSED 2026-11-13 (#3501): EXUDYN_TRACE_PARALLEL in Threading.cpp (off): per call site the regions and their time to stderr, with EXUDYN_PARALLEL_TRACE every task per thread to a file; parallelRegions.md section 10. [log](exudynRevisionLog2026c.md#rg5-14-8)
 
+### **OPEN_RG5.15** Re-check the performance comparisons of the Exudyn paper with the current version
+
+#3503 (maintainer 2026-11-14): the spring-damper mesh, the robots, ObjectFFRFreducedOrder, the belt drive and the particles of the Exudyn paper (tmp/finalFilesExudynPaper.zip), re-run with the current version and the revised multithreading on the present processor, in tmp/ExudynPaperRechecked; a markdown file of the observations compared to the paper. Timed after the training run of RG19.14.4, on an idle machine.
+
 ## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
@@ -1873,9 +1878,15 @@ CLOSED 2026-11-04 (#3106 closed; maintainer 2026-11-04): contact and flexible in
 
 CLOSED 2026-11-04 (#3107 resolved; maintainer 2026-11-04: require the Jacobian functions only when a joint or connector uses the item via a marker, no central differences as backup): the check at Assemble, the central differences removed. [log](exudynRevisionLog2026c.md#rg7-17)
 
-### **OPEN_RG7.18** Add MarkerNodeUser, a marker on the coordinates of nodes by Python user functions, for the coordinate constraint as user item
+### **CLOSED_RG7.18** Add MarkerNodeUser, a marker on the coordinates of nodes by Python user functions, for the coordinate constraint as user item
 
 #3236 (maintainer 2026-11-04): CreateCoordinateConstraint, which is important, uses MarkerNodeCoordinate; a user marker on nodes is to be built first as user item, before MarkerBodyUser with coordinates.
+
+CLOSED 2026-11-14 (#3236): MarkerNodeUser with coordinateUserFunction and coordinateJacobianUserFunction on the ODE2 coordinates of its nodes; node markers have GetNumberOfNodes and a localIndex; CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate on it; userNodeMarkerTest.py (distance of two points against ObjectConnectorDistance). [log](exudynRevisionLog2026c.md#rg7-18)
+
+### **OPEN_RG7.19** A concept for ObjectKinematicTree as a user item
+
+#3504 (maintainer 2026-11-14): the kinematic tree as user item, recorded symbolically, could make reinforcement learning of legged robots much faster; not straightforward. First a concept and design file in docs/dev/design.
 
 ## **OPEN_RG8** Compiled C++ user items
 

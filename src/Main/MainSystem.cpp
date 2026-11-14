@@ -547,19 +547,22 @@ void MainSystem::DeleteNode(Index deleteItemNumber, bool suppressWarnings)
 		{
 			if (EXUstd::IsOfType(item->GetType(), Marker::Node)) //might also be Marker::Body
 			{
-				if (item->GetNodeNumber() == deleteItemNumber) //also works for InvalidIndex
+				for (Index i = 0; i < item->GetNumberOfNodes(); i++) //several nodes: MarkerNodeUser (#3236)
 				{
-					if (!suppressWarnings) {
-						PyWarning("DeleteNode: WARNING: Marker with ID " +
-							EXUstd::ToString(cntMarkers) +
-							" references to deleted node " +
-							EXUstd::ToString(deleteItemNumber));
+					if (item->GetNodeNumber(i) == deleteItemNumber) //also works for InvalidIndex
+					{
+						if (!suppressWarnings) {
+							PyWarning("DeleteNode: WARNING: Marker with ID " +
+								EXUstd::ToString(cntMarkers) +
+								" references to deleted node " +
+								EXUstd::ToString(deleteItemNumber));
+						}
+						item->SetNodeNumber(EXUstd::InvalidIndex, i);
 					}
-					item->SetNodeNumber(EXUstd::InvalidIndex);
-				}
-				else if (item->GetNodeNumber() > deleteItemNumber)
-				{
-					item->SetNodeNumber(item->GetNodeNumber() - 1);
+					else if (item->GetNodeNumber(i) > deleteItemNumber)
+					{
+						item->SetNodeNumber(item->GetNodeNumber(i) - 1, i);
+					}
 				}
 			}
 			cntMarkers++;

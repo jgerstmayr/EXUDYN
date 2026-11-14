@@ -17,6 +17,7 @@ gives to the solver and takes from it is explained on the general page of its ki
 | {ref}`ObjectConnectorUser <sec-item-objectconnectoruser>` | the forces on its two markers from their states; or forces applied through any markers | spring-dampers, bushings, contacts of two points; contact on flexible bodies |
 | {ref}`ObjectJointUser <sec-item-objectjointuser>` | 1 to 6 constraint equations of the frames of two rigid markers | a screw joint, couplings of rotation and translation |
 | {ref}`MarkerBodyUser <sec-item-markerbodyuser>` | position (and rotation) from the coordinates of several bodies, their Jacobians | a point between bodies or nodes, where built-in connectors, joints, loads and sensors act |
+| {ref}`MarkerNodeUser <sec-item-markernodeuser>` | a coordinate from the coordinates of several nodes, its Jacobian | a distance, a sum or an angle of nodes, where CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate act |
 | ObjectGenericODE2, SensorUserFunction, the `...UserFunction` of the built-in items | a force law, a load, a sensor value | see {ref}`sec-userfunctions` |
 
 ## The arguments of a user function
@@ -136,6 +137,13 @@ marker; Assemble refuses a rotation function without Orientation and Orientation
 functions of MarkerBodyUser, NodeUser and ObjectUserBody are required where a connector or joint is on the item, through
 a marker - the rotation Jacobian if it requests the orientation -, and Assemble refuses it without them; they are not
 approximated, and a user item without connectors, a user beam with markers on its nodes, needs none (#3107).
+
+MarkerNodeUser is a coordinate marker on any number of nodes: its `coordinateUserFunction(mbs, t, itemNumber, qRef,
+qTotal, q_t, parameters)` gets the ODE2 coordinates of these nodes, node by node, and returns a scalar, e.g. the distance
+of two points; `coordinateJacobianUserFunction` returns its derivative by these coordinates, a vector. CoordinateConstraint,
+CoordinateSpringDamper and LoadCoordinate act on it as on MarkerNodeCoordinate; a connector on it without the Jacobian
+function is refused at Assemble. The derivative of the Jacobian is not given, so a nonlinear coordinate in a
+CoordinateConstraint converges more slowly in Newton (#3236).
 
 (sec-useritemcreator)=
 ## User items with the interfaces of the built-in items

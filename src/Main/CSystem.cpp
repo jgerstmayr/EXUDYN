@@ -652,6 +652,12 @@ void CSystem::ComputeODE2SingleLoad(Index loadIndex, TemporaryComputationData& t
 				}
 			}
         }
+        else if ((marker->GetType() & Marker::Node) && marker->GetNumberOfNodes() > 1) //a marker on several nodes (#3236)
+        {
+            ltg = &temp.tempIndex4;
+            cSystemData.ComputeMarkerODE2LTGarray(markerNumber, *ltg, true);
+            applyLoad = ltg->NumberOfItems() != 0; //not on ground nodes only
+        }
         else if ((marker->GetType() & Marker::Node)) // take care: there are mixed types: !EXUstd::IsOfType(marker->GetType(), Marker::Body) //code for node markers; exclude bodies again for safety!
         {
             Index markerNodeNumber = marker->GetNodeNumber();
@@ -828,6 +834,10 @@ void CSystem::ComputeODE2SingleLoadLTG(Index loadIndex, ArrayIndex& ltgODE2equat
 				else { ltgODE2coords.AppendArray(cSystemData.GetLocalToGlobalODE2()[markerBodyNumber]); }
 			}
 		}
+    }
+    else if ((marker->GetType() & Marker::Node) && marker->GetNumberOfNodes() > 1) //a marker on several nodes (#3236)
+    {
+        cSystemData.ComputeMarkerODE2LTGarray(markerNumber, ltgODE2coords, true);
     }
     else if (marker->GetType() & Marker::Node) //code for body markers
     {

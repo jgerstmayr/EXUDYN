@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 613 | 1.13.642 |
+| 1.13 | Newborn | 614 | 1.13.643 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.643** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerNodeUser: a marker on the coordinates of nodes by Python user functions (#3236)
+  - description: CreateCoordinateConstraint of UserItemCreator and the built-in coordinate constraint use MarkerNodeCoordinate; a user marker on nodes, whose value and Jacobian are Python (and recordable) user functions of the coordinates of its nodes, lets the coordinate constraint and coordinate connectors be user items. Decided (maintainer 2026-11-04): MarkerNodeUser first, as a step of its own (revision2026c RG7.18); MarkerBodyUser with coordinates and user shapes for contact and flexible interfaces are not planned yet (\#3106 closed).
+  - **notes:** MarkerNodeUser: a coordinate marker on any number of nodes whose value and Jacobian are Python or symbolic user functions of the coordinates of these nodes (coordinateUserFunction, coordinateJacobianUserFunction); CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate act on it as on MarkerNodeCoordinate, e.g. on the distance of two points.
+  - date resolved: **2026-11-14 02:17**, date raised: 2026-11-04
 - **1.13.642** <span class="textred">`BUG`</span> `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam reports its type name with the prefix Object (#3502)
   - description: Found in revision2026c step RG4.22.2: MainObjectANCFBeam::GetTypeName returns 'ObjectANCFBeam', while every other object omits the prefix (ObjectANCFCable: 'ANCFCable'); messages then read 'ObjectObjectANCFBeam', and a check by type name must spell it differently (checkPreAssembleConsistenciesMarkers.cpp lists 'ANCFCable', 'ObjectANCFBeam'). The objectType of mbs.GetObject is 'ObjectANCFBeam' as well; a change must keep loading stored dictionaries.
   - **notes:** The objectType of mbs.GetObject (and the type in messages and in the renderer) is the name AddObject takes: ANCFBeam for ObjectANCFBeam (was ObjectANCFBeam), BeamGeometricallyExact (was BeamGeometricallyExact3D), ConnectorHydraulicActuatorSimple (was HydraulicActuatorSimple), ContactPrimitiveConvex (was ContactConvexConvex) and, for MarkerBodiesRelativeRotationCoordinate, BodiesRelativeRotationCoordinate (was BodiesRelativeTranslationCoordinate); the dictionaries of these items can be added again.

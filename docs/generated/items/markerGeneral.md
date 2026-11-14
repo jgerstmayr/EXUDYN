@@ -93,3 +93,4 @@ The settings: [`markers.show`](#sec-vsettingsmarkers), [`markers.defaultSize`](#
 | [](#sec-item-markerbodycable2dcoordinates) | a body | `Coordinate` | 5 items |
 | [](#sec-item-markerbodybeamshape) | a body | `Beam3DShape` | the items that name it |
 | [](#sec-item-markerbodyuser) | a body | `Position`, `Orientation` | 33 items |
+| [](#sec-item-markernodeuser) | a node | `Coordinate` | 5 items |

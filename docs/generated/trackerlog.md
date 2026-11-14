@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.642.dev1
-- last change = 2026-11-13
-- Number of issues = 3503
-- Number of resolved issues = 3419 (642 in current version)
+- Exudyn version = 1.13.643.dev1
+- last change = 2026-11-14
+- Number of issues = 3505
+- Number of resolved issues = 3420 (643 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IDEA` `HIGH EFF` `raised by: Claude-JG` A concept for ObjectKinematicTree as a user item (#3504)
+  - description: The symbolic and Python user items have no kinematic tree; a user item of the kinematic tree (minimal coordinates, recursive mass matrix and forces) recorded symbolically could make the training of legged robots by reinforcement learning much faster. First a concept and design file: how the tree, its joints, markers, sensors and the Jacobians map onto user items, and what is not straightforward.
+  - date raised: 2026-11-14
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Re-check the performance comparisons of the Exudyn paper with the current version (#3503)
+  - description: The Exudyn paper (tmp/finalFilesExudynPaper.zip) compares the performance of a spring-damper mesh, robots, ObjectFFRFreducedOrder, a belt drive and particles, also with several threads. Re-run these comparisons with the current version and the revised multithreading, on the present processor, in tmp/ExudynPaperRechecked, and write a markdown file of the observations compared to the paper.
+  - date raised: 2026-11-14
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
   - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
   - date raised: 2026-11-13
@@ -9061,9 +9067,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: jointLoadUserFunctionList and createJointTorqueLoads are tested by serialRobotTest.py and movingGroundRobotTest.py. Decided: when the deprecation period ends they are removed and the two test models move to SetControl.
   - **remarks:** deferred until 2027-01-01 (Claude-JG, 2026-11-09): the arguments are deprecated with a warning by \#3386, one release before 2027 contains both, then they are removed
   - date raised: 2026-11-08
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MarkerNodeUser: a marker on the coordinates of nodes by Python user functions (#3236)
-  - description: CreateCoordinateConstraint of UserItemCreator and the built-in coordinate constraint use MarkerNodeCoordinate; a user marker on nodes, whose value and Jacobian are Python (and recordable) user functions of the coordinates of its nodes, lets the coordinate constraint and coordinate connectors be user items. Decided (maintainer 2026-11-04): MarkerNodeUser first, as a step of its own (revision2026c RG7.18); MarkerBodyUser with coordinates and user shapes for contact and flexible interfaces are not planned yet (\#3106 closed).
-  - date raised: 2026-11-04
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` Remove special.deprecations.symbolicVariablesWithoutScope, the named symbolic variables of no scope (#3231)
   - description: Since \#3208 a named esym.Real, Vector or Matrix is a variable of a scope, esym.variables or mbs.symbolicVariables, and a symbolic user function reads only its arguments and the variables of mbs.symbolicVariables; exudyn.special.deprecations.symbolicVariablesWithoutScope restores the variables of no scope for the transition. Decided: the flag and the branches of NamedRealInScope, NamedArrayInScope and CheckVariablesOfRecording that it takes are removed when scripts have changed, as \#3016 for symbolicStarProduct; a delayed issue without a plan step.
   - date raised: 2026-11-02

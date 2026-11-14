@@ -1126,6 +1126,16 @@ bool MainMarkerBodyUserIsRegistered = ClassFactoryItem<MainMarker>::Get().Regist
 		return item;
 	});
 
+bool MainMarkerNodeUserIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("NodeUser", []
+	{ //AUTO: 
+		CMarkerNodeUser* cItem = new CMarkerNodeUser();							//new point Marker
+		MainMarker* item = new MainMarkerNodeUser(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerNodeUser* vItem = new VisualizationMarkerNodeUser();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
 bool MainLoadTorqueVectorIsRegistered = ClassFactoryItem<MainLoad>::Get().RegisterClass("TorqueVector", []
 	{ //AUTO: 
 		CLoadTorqueVector* cItem = new CLoadTorqueVector();							//new point Load

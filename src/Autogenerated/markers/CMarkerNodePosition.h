@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-14  01:47:45 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -71,13 +71,13 @@ public: // AUTO:
     virtual const CMarkerNodePositionParameters& GetParameters() const { return parameters; }
 
     //! AUTO:  general access to node number
-    virtual Index GetNodeNumber() const override
+    virtual Index GetNodeNumber(Index localIndex = 0) const override
     {
         return parameters.nodeNumber;
     }
 
-    //! AUTO:  change bodyNumber
-    virtual void SetNodeNumber(Index nodeNumber) override
+    //! AUTO:  change the node number; localIndex for a marker on several nodes (#3236)
+    virtual void SetNodeNumber(Index nodeNumber, Index localIndex = 0) override
     {
         parameters.nodeNumber = nodeNumber;
     }

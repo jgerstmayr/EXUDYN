@@ -2306,3 +2306,155 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('UpdateGraphics'),
         ],
     ))
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerNodeUser   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+def MarkerNodeUser_coordinateUserFunction(mbs: MainSystem, t: Real, itemNumber: Index, qRef: Vector, qTotal: Vector, q_t: Vector,
+                                          parameters: Vector) -> Real:
+    r"""A user function, which computes the coordinate of the marker from the coordinates of its nodes.
+
+    Args:
+        mbs: provides MainSystem mbs to which the marker belongs
+        t: time of the configuration asked for
+        itemNumber: integer number of the marker in mbs
+        qRef: $\in \Rcal^n$ the reference coordinates of the nodes, in the order of nodeNumbers
+        qTotal: $\in \Rcal^n$ the total coordinates of these nodes - reference plus displacement coordinates - of the configuration asked for
+        q_t: $\in \Rcal^n$ the velocity coordinates of these nodes; zero in the reference configuration
+        parameters: $\in \Rcal^{n_p}$ the parameters of the marker, see parameters; empty if not given
+    Returns:
+        the coordinate of the marker, a scalar
+    """
+
+def MarkerNodeUser_coordinateJacobianUserFunction(mbs: MainSystem, t: Real, itemNumber: Index, qRef: Vector, qTotal: Vector, q_t: Vector,
+                                                  parameters: Vector) -> Vector:
+    r"""A user function, which computes the Jacobian of the coordinate of the marker, $\partial c / \partial \qv$.
+
+    Args:
+        mbs: provides MainSystem mbs to which the marker belongs
+        t: time of the configuration asked for
+        itemNumber: integer number of the marker in mbs
+        qRef: $\in \Rcal^n$ the reference coordinates of the nodes, in the order of nodeNumbers
+        qTotal: $\in \Rcal^n$ the total coordinates of these nodes - reference plus displacement coordinates - of the configuration asked for
+        q_t: $\in \Rcal^n$ the velocity coordinates of these nodes; zero in the reference configuration
+        parameters: $\in \Rcal^{n_p}$ the parameters of the marker, see parameters; empty if not given
+    Returns:
+        $\in \Rcal^n$ the derivative of the coordinate by each coordinate of the nodes
+    """
+
+definitions.append(ItemDefinition(
+    className='MarkerNodeUser',
+    drawing=r'The item draws nothing.',
+    addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
+""",
+    addProtectedC=r"""    //! the coordinates of the nodes, node by node: reference, total and velocity coordinates of a configuration
+    void GatherCoordinates(const CSystemData& cSystemData, ConfigurationType configuration, Vector& qRef, Vector& q, Vector& q_t) const;
+    //! the number of the marker in the system, for the user functions
+    Index GetMarkerNumber(const CSystemData& cSystemData) const;
+""",
+    cParentClass=ParentClassCMarker,
+    overallDescription=r"""A coordinate marker on any number of nodes whose value is computed by a Python user function from the coordinates of these nodes, e.g. the distance of two points, the sum of two coordinates or an angle; CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate use it as they use MarkerNodeCoordinate.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #two mass points on x, coupled by a constraint on the sum of their coordinates
+    nA = mbs.AddNode(NodePoint(referenceCoordinates=[0,0,0], initialVelocities=[0.5,0,0]))
+    nB = mbs.AddNode(NodePoint(referenceCoordinates=[1,0,0], initialVelocities=[-0.5,0,0]))
+    mbs.AddObject(MassPoint(nodeNumber=nA, mass=1))
+    mbs.AddObject(MassPoint(nodeNumber=nB, mass=1))
+    def UFsum(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
+        return (qTotal[0]-qRef[0]) + (qTotal[3]-qRef[3]) #the sum of the x-displacements
+    def UFsumJacobian(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
+        return [1,0,0, 1,0,0]
+    mSum = mbs.AddMarker(MarkerNodeUser(nodeNumbers=[nA, nB], coordinateUserFunction=UFsum,
+                                        coordinateJacobianUserFunction=UFsumJacobian))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mSum]))
+
+    mbs.Assemble()
+    mbs.SolveDynamic()
+
+    #the constraint keeps the sum zero: the nodes keep their opposite velocities, B is at -0.5 at t=1
+    exu.sys['testResult'] = mbs.GetNodeOutput(nB, exu.OutputVariableType.Displacement)[0]
+    """,
+    miniExamplePerformanceTest={'numberOfSteps': 1000},
+    detailedDescription=r"""    #### Coordinates and user functions
+
+    The marker acts on the ODE2 coordinates of its nodes, node by node in the order of `nodeNumbers` -
+    $\qv \in \Rcal^n$; a ground node has none. The user functions get the reference coordinates `qRef`, the total
+    coordinates `qTotal` (reference plus displacement), the velocities `q_t` and the `parameters`, as those of
+    MarkerBodyUser do.
+
+    | user function | gives | needed for |
+    |---|---|---|
+    | `coordinateUserFunction` | $c(\qv)$ | always |
+    | `coordinateJacobianUserFunction` | $\Jm = \partial c / \partial \qv \in \Rcal^{n}$ | the velocity of the coordinate, forces and constraints: always but for sensors of the value alone |
+
+    The velocity of the coordinate is $\dot c = \Jm \dot \qv$; a force $f$ on the marker - of a CoordinateSpringDamper,
+    a LoadCoordinate or the multiplier of a CoordinateConstraint - gives the generalized forces $\Jm\tp f$.
+
+    #### Restrictions
+
+    The nodes must have ODE2 coordinates or be ground nodes. The user functions are called serially, in the main
+    thread. The derivative of $\Jm$ is not given: the Jacobian of a CoordinateSpringDamper on the marker is computed
+    numerically, and that of a CoordinateConstraint leaves out the term of $\partial \Jm / \partial \qv$ times the
+    multiplier, so that Newton converges more slowly for a nonlinear $c(\qv)$ (#3236).
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumbers',
+            defaultValue='ArrayIndex()',
+            description=r"""$[n_0,\,n_1,\,\ldots]\tp$the nodes whose coordinates the user functions get, at least one"""),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='parameters',
+            defaultValue='Vector()',
+            description=r"""$\pv_{par} \in \Rcal^{n_p}$the parameters of the marker, of any length, passed to the user functions; see exudyn.advancedUtilities.ParameterLayout"""),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='coordinateUserFunction',
+            defaultValue=0,
+            description=r"""$c(\qv)$A Python user function which computes the coordinate of the marker; it must be given""",
+            userFunction=MarkerNodeUser_coordinateUserFunction),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='coordinateJacobianUserFunction',
+            defaultValue=0,
+            description=r"""$\Jm(\qv) \in \Rcal^{n}$A Python user function which computes the Jacobian of the coordinate; required if a connector or load is on the marker""",
+            userFunction=MarkerNodeUser_coordinateJacobianUserFunction),
+        ItemFunctionDef('GetNodeNumber',
+            implementation='return parameters.nodeNumbers[localIndex];'),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumbers[localIndex] = nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return parameters.nodeNumbers.NumberOfItems();'),
+        ItemTypes('Marker', ['Node', 'Coordinate'],
+            description=r'a coordinate marker on nodes; without JacobianDerivativeAvailable, so that connectors on it differentiate numerically'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 1;'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='AccessFunctionsCallUserFunctions', implementation='return true;',
+            description=r'the marker and what depends on it are drawn in the main thread (#3003)'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "NodeUser";',
+            description=r"Get type name of marker (without keyword 'Marker'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunction(type='Real', destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateCoordinate',
+            args='const CSystemData& cSystemData, Real t, const Vector& qRef, const Vector& coordinates, const Vector& coordinates_t',
+            description=r'call of coordinateUserFunction; implemented in evaluateUserFunctions.cpp'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateCoordinateJacobian',
+            args='const CSystemData& cSystemData, Vector& value, Real t, const Vector& qRef, const Vector& coordinates, const Vector& coordinates_t',
+            description=r'call of coordinateJacobianUserFunction, which raises if it is not given; implemented in evaluateUserFunctions.cpp'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown; the marker has no position and draws nothing'),
+        ItemFunctionDef('UpdateGraphics',
+            implementation=';'),
+        ],
+    ))

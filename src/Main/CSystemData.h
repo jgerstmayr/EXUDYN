@@ -411,17 +411,20 @@ inline void CSystemData::ComputeMarkerODE2LTGarray(Index markerNumber, ArrayInde
 	}
 	if (marker->GetType() & Marker::Node) //marker can be object + node ==> sliding joint / MarkerBodiesRelative...Coordinate
 	{
-		Index nodeNumber = marker->GetNodeNumber();
-		if (nodeNumber != EXUstd::InvalidIndex) //node number can be invalid
+		for (Index iNode = 0; iNode < marker->GetNumberOfNodes(); iNode++) //several nodes: MarkerNodeUser (#3236)
 		{
-			CNode* node = GetCNodes()[nodeNumber];
-
-			if (node->GetNumberOfODE2Coordinates())
+			Index nodeNumber = marker->GetNodeNumber(iNode);
+			if (nodeNumber != EXUstd::InvalidIndex) //node number can be invalid
 			{
-				Index gIndex = node->GetGlobalODE2CoordinateIndex();
-				for (Index i = 0; i < node->GetNumberOfODE2Coordinates(); i++)
+				CNode* node = GetCNodes()[nodeNumber];
+
+				if (node->GetNumberOfODE2Coordinates())
 				{
-					ltgListODE2.Append(gIndex + i);
+					Index gIndex = node->GetGlobalODE2CoordinateIndex();
+					for (Index i = 0; i < node->GetNumberOfODE2Coordinates(); i++)
+					{
+						ltgListODE2.Append(gIndex + i);
+					}
 				}
 			}
 		}

@@ -22,9 +22,9 @@
    "fingerprint": "05680455be7f"
   },
   "MarkerBodiesRelativeRotationCoordinate": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-14",
    "by": "Claude-JG",
-   "fingerprint": "022e1403cdec"
+   "fingerprint": "6bd736ddbda4"
   },
   "MarkerBodiesRelativeTranslationCoordinate": {
    "checked": "2026-10-06",
@@ -67,34 +67,34 @@
    "fingerprint": "d43c5ba8710e"
   },
   "MarkerNodeCoordinate": {
-   "checked": "2026-11-06",
+   "checked": "2026-11-14",
    "by": "Claude-JG",
-   "fingerprint": "5ea3f4b1c9ff"
+   "fingerprint": "f2d6bf85749c"
   },
   "MarkerNodeCoordinates": {
-   "checked": "2026-10-11",
+   "checked": "2026-11-14",
    "by": "Claude-JG",
-   "fingerprint": "00567a6d0a45"
+   "fingerprint": "40497f405bb1"
   },
   "MarkerNodeODE1Coordinate": {
-   "checked": "2026-10-11",
+   "checked": "2026-11-14",
    "by": "Claude-JG",
-   "fingerprint": "35b5cfea51d6"
+   "fingerprint": "429fea2b346d"
   },
   "MarkerNodePosition": {
-   "checked": "2026-11-02",
+   "checked": "2026-11-14",
    "by": "Claude-JG",
-   "fingerprint": "1e9b5ab8fcab"
+   "fingerprint": "a927b287b045"
   },
   "MarkerNodeRigid": {
-   "checked": "2026-11-02",
+   "checked": "2026-11-14",
    "by": "Claude-JG",
-   "fingerprint": "c7dc3b34248b"
+   "fingerprint": "8adb90089bb1"
   },
   "MarkerNodeRotationCoordinate": {
-   "checked": "2026-10-06",
+   "checked": "2026-11-14",
    "by": "Claude-JG",
-   "fingerprint": "08932750c248"
+   "fingerprint": "deace7049f89"
   },
   "MarkerObjectODE2Coordinates": {
    "checked": "2026-11-06",

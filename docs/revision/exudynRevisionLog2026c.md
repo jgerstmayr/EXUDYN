@@ -6520,6 +6520,32 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-18"></a>
+### RG7.18 — MarkerNodeUser, a coordinate marker on several nodes by user functions (2026-11-14, #3236)
+
+*(Maintainer 2026-11-14: do RG7.18 now.)*
+
+- **MarkerNodeUser** (`definitions/itemDefsMarkers.py`, `src/ImplMarkers/CMarkerNodeUser.cpp`): `nodeNumbers`,
+  `parameters`, `coordinateUserFunction(mbs, t, itemNumber, qRef, qTotal, q_t, parameters)` -> scalar and
+  `coordinateJacobianUserFunction` -> vector of the length of the ODE2 coordinates of the nodes, node by node (a ground
+  node has none); types Node and Coordinate, dimension 1. `ComputeMarkerData` gives the value, its velocity J q_t and the
+  1 x n Jacobian; no Jacobian derivative, so the CoordinateSpringDamper on it differentiates numerically and the
+  CoordinateConstraint leaves out d(J^T lambda)/dq. Both user functions are recordable: the signature test counts 2 more
+  (69 signatures).
+- **A node marker on several nodes**: `CMarker::GetNodeNumber(localIndex = 0)`, `SetNodeNumber(nodeNumber, localIndex = 0)`
+  and `GetNumberOfNodes()` (1 by default), as for the objects of a body marker; the catalog `itemFunctions.py` changed for
+  all markers, so the seven node markers were re-marked in checkDescriptions (signature only). The ODE2 coordinates of a
+  marker (`ComputeMarkerODE2LTGarray`), the loads on it (`ComputeODE2SingleLoad`, `ComputeODE2SingleLoadLTG`: the
+  coordinates of all nodes) and `DeleteNode` loop over the nodes; the ODE1/data coordinates stay with the first node, as
+  the marker refuses nodes with ODE1 or data coordinates.
+- Refused: no node, no coordinateUserFunction, a node with ODE1 or data coordinates (check before Assemble); a connector on
+  it without the Jacobian function (Assemble, as #3107); a Jacobian of the wrong size (at the call).
+- `userNodeMarkerTest.py` (new, 0.4647887105261809): (1) the sum of two displacements held at zero, (2) the distance of two
+  points as coordinate against ObjectConnectorDistance (equal to 1e-7, the user marker with modified Newton), (3) a
+  CoordinateSpringDamper and a LoadCoordinate against MarkerNodeCoordinate (2.6e-10: the numerical Jacobian), (4) the
+  refusals; mini example MarkerNodeUser.py (-0.5); parameterConversionTestReference.txt extended.
+- userItems.md (manual and internals), revisions.md.
+
 <a id="rg4-33"></a>
 ### RG4.33 — the type name of an item is its class name without the kind (2026-11-13, #3502)
 

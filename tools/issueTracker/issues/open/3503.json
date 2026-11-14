@@ -1,0 +1,11 @@
+{
+  "number": 3503,
+  "title": "Re-check the performance comparisons of the Exudyn paper with the current version",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "The Exudyn paper (tmp/finalFilesExudynPaper.zip) compares the performance of a spring-damper mesh, robots, ObjectFFRFreducedOrder, a belt drive and particles, also with several threads. Re-run these comparisons with the current version and the revised multithreading, on the present processor, in tmp/ExudynPaperRechecked, and write a markdown file of the observations compared to the paper.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13"
+}

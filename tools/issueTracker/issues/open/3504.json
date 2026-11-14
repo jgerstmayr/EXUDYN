@@ -1,0 +1,11 @@
+{
+  "number": 3504,
+  "title": "A concept for ObjectKinematicTree as a user item",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IDEA",
+  "effort": "HIGH",
+  "description": "The symbolic and Python user items have no kinematic tree; a user item of the kinematic tree (minimal coordinates, recursive mass matrix and forces) recorded symbolically could make the training of legged robots by reinforcement learning much faster. First a concept and design file: how the tree, its joints, markers, sensors and the Jacobians map onto user items, and what is not straightforward.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13"
+}

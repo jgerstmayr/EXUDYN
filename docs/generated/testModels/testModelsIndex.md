@@ -346,6 +346,7 @@ userGraphicsDataTest
 userJointTest
 userMarkerTest
 userMassIntegralTest
+userNodeMarkerTest
 userNodeTest
 userOutputVariablesTest
 userParametersTest

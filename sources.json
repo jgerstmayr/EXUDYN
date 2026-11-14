@@ -34,6 +34,7 @@
         "src/ImplMarkers/CMarkerNodePosition.cpp",
         "src/ImplMarkers/CMarkerNodeRigid.cpp",
         "src/ImplMarkers/CMarkerNodeRotationCoordinate.cpp",
+        "src/ImplMarkers/CMarkerNodeUser.cpp",
         "src/ImplMarkers/CMarkerObjectODE2Coordinates.cpp",
         "src/ImplMarkers/CMarkerSuperElementPosition.cpp",
         "src/ImplMarkers/CMarkerSuperElementRigid.cpp",

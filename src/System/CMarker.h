@@ -55,16 +55,19 @@ public: //
 	//! if body marker: get object number (otherwise exception)
 	virtual Index GetNumberOfObjects() const { CHECKandTHROWstring("Invalid call to CMarker::GetNumberOfObjects"); return 1; }
 
-	//! if node marker: get node number (otherwise exception)
-	virtual Index GetNodeNumber() const {
+	//! if node marker: get node number (otherwise exception); localIndex for a marker on several nodes (#3236)
+	virtual Index GetNodeNumber(Index localIndex = 0) const {
 		CHECKandTHROWstring("Invalid call to CMarker::GetNodeNumber");
 		return EXUstd::InvalidIndex;
 	}
 
-	//! if body marker: get object number (otherwise exception)
-	virtual void SetNodeNumber(Index nodeNumber) {
+	//! if node marker: change the node number (otherwise exception); localIndex for a marker on several nodes (#3236)
+	virtual void SetNodeNumber(Index nodeNumber, Index localIndex = 0) {
 		CHECKandTHROWstring("Invalid call to CMarker::SetNodeNumber");
 	}
+
+	//! the number of nodes of a node marker: 1, more for MarkerNodeUser (#3236)
+	virtual Index GetNumberOfNodes() const { return 1; }
 
 	//! if marker is of coordinate type: return coordinate of node or body
 	//! the local position on the body, for markers that have one (#2744); false otherwise

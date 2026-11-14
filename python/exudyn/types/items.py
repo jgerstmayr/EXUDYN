@@ -2160,6 +2160,21 @@ items = {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
     },
   },
+  'MarkerNodeUser': {
+    'kind': 'Marker',
+    'types': ['Node', 'Coordinate'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'nodeNumbers': {'type': 'ArrayNodeIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the nodes whose coordinates the user functions get, at least one'},
+      'parameters': {'type': 'NumpyVector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the parameters of the marker, of any length, passed to the user functions; see exudyn.advancedUtilities.ParameterLayout'},
+      'coordinateUserFunction': {'type': 'MarkerNodeUserCoordinateUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python user function which computes the coordinate of the marker; it must be given'},
+      'coordinateJacobianUserFunction': {'type': 'MarkerNodeUserCoordinateJacobianUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python user function which computes the Jacobian of the coordinate; required if a connector or load is on the marker'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; the marker has no position and draws nothing'},
+    },
+  },
   'LoadForceVector': {
     'kind': 'Load',
     'types': ['Force'],

@@ -871,7 +871,13 @@ markerFunctions = [
     ItemFunctionLib(classType='Marker', pythonName='GetNodeNumber',
         type=TIndex, destination=DestComp,
         cFlags=CFConst,
-        description='access to node number'),
+        args='Index localIndex = 0',
+        description='access to node number; localIndex for a marker on several nodes (#3236)'),
+
+    ItemFunctionLib(classType='Marker', pythonName='GetNumberOfNodes',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        description='the number of nodes of a node marker: 1, more for MarkerNodeUser (#3236)'),
 
     ItemFunctionLib(classType='Marker', pythonName='GetNumberOfObjects',
         type=TIndex, destination=DestComp,
@@ -918,8 +924,8 @@ markerFunctions = [
 
     ItemFunctionLib(classType='Marker', pythonName='SetNodeNumber',
         type=Tvoid, destination=DestComp,
-        args='Index nodeNumber',
-        description='change bodyNumber'),
+        args='Index nodeNumber, Index localIndex = 0',
+        description='change the node number; localIndex for a marker on several nodes (#3236)'),
 
     ItemFunctionLib(classType='Marker', parentClass='CMarker', pythonName='SetObjectNumber',
         type=Tvoid, destination=DestComp,

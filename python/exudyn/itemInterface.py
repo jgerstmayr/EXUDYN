@@ -60,7 +60,8 @@ __all__ = [
     'ObjectJournalBearingForceUserFunction', 'ObjectJointGenericOffsetUserFunction',
     'ObjectJointGenericOffsetUserFunction_t', 'MarkerBodyUserPositionUserFunction',
     'MarkerBodyUserPositionJacobianUserFunction', 'MarkerBodyUserRotationMatrixUserFunction',
-    'MarkerBodyUserRotationJacobianUserFunction', 'LoadForceVectorLoadVectorUserFunction',
+    'MarkerBodyUserRotationJacobianUserFunction', 'MarkerNodeUserCoordinateUserFunction',
+    'MarkerNodeUserCoordinateJacobianUserFunction', 'LoadForceVectorLoadVectorUserFunction',
     'LoadTorqueVectorLoadVectorUserFunction', 'LoadMassProportionalLoadVectorUserFunction',
     'LoadCoordinateLoadUserFunction', 'SensorUserFunctionSensorUserFunction', 'VNodePoint',
     'NodePoint', 'Point', 'VPoint', 'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D',
@@ -144,13 +145,13 @@ __all__ = [
     'VMarkerKinematicTreeRigid', 'MarkerKinematicTreeRigid', 'VMarkerObjectODE2Coordinates',
     'MarkerObjectODE2Coordinates', 'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape',
     'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates', 'VMarkerBodyBeamShape',
-    'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser', 'VLoadForceVector',
-    'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque',
-    'VTorque', 'VLoadMassProportional', 'LoadMassProportional', 'Gravity', 'VGravity',
-    'VLoadCoordinate', 'LoadCoordinate', 'VSensorNode', 'SensorNode', 'VSensorObject',
-    'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement', 'SensorSuperElement',
-    'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad',
-    'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
+    'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser',
+    'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
+    'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
+    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VSensorNode', 'SensorNode',
+    'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement',
+    'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker',
+    'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
     ]
 
 
@@ -292,6 +293,8 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'MarkerBodyUser,positionJacobianUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['py::object'], ['MarkerBodyUserPositionJacobianUserFunction']],
         'MarkerBodyUser,rotationMatrixUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['py::object'], ['MarkerBodyUserRotationMatrixUserFunction']],
         'MarkerBodyUser,rotationJacobianUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['py::object'], ['MarkerBodyUserRotationJacobianUserFunction']],
+        'MarkerNodeUser,coordinateUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['Real'], ['MarkerNodeUserCoordinateUserFunction']],
+        'MarkerNodeUser,coordinateJacobianUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['StdVector'], ['MarkerNodeUserCoordinateJacobianUserFunction']],
         'LoadForceVector,loadVectorUserFunction': [['MainSystem', 'Real', 'StdVector3D'], ['mbs', 't', 'loadVector'], ['StdVector3D'], ['LoadForceVectorLoadVectorUserFunction']],
         'LoadTorqueVector,loadVectorUserFunction': [['MainSystem', 'Real', 'StdVector3D'], ['mbs', 't', 'loadVector'], ['StdVector3D'], ['LoadTorqueVectorLoadVectorUserFunction']],
         'LoadMassProportional,loadVectorUserFunction': [['MainSystem', 'Real', 'StdVector3D'], ['mbs', 't', 'loadVector'], ['StdVector3D'], ['LoadMassProportionalLoadVectorUserFunction']],
@@ -2092,6 +2095,52 @@ class MarkerBodyUserRotationJacobianUserFunction(Protocol):
         exudyn.MatrixContainer: the matrix, as numpy array or list of lists
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, qRef: np.ndarray, qTotal: np.ndarray, q_t: np.ndarray, parameters: np.ndarray) -> exudyn.MatrixContainer: ...
+
+class MarkerNodeUserCoordinateUserFunction(Protocol):
+    """A user function, which computes the coordinate of the marker from the coordinates of its nodes.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs to which the marker belongs
+
+        t (float): time of the configuration asked for
+
+        itemNumber (int): integer number of the marker in mbs
+
+        qRef (np.ndarray): the reference coordinates of the nodes, in the order of nodeNumbers
+
+        qTotal (np.ndarray): the total coordinates of these nodes - reference plus displacement coordinates - of the configuration asked for
+
+        q_t (np.ndarray): the velocity coordinates of these nodes; zero in the reference configuration
+
+        parameters (np.ndarray): the parameters of the marker, see parameters; empty if not given
+
+    Returns:
+        float: the coordinate of the marker, a scalar
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, qRef: np.ndarray, qTotal: np.ndarray, q_t: np.ndarray, parameters: np.ndarray) -> float: ...
+
+class MarkerNodeUserCoordinateJacobianUserFunction(Protocol):
+    r"""A user function, which computes the Jacobian of the coordinate of the marker, :math:`\partial c / \partial \qv`.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs to which the marker belongs
+
+        t (float): time of the configuration asked for
+
+        itemNumber (int): integer number of the marker in mbs
+
+        qRef (np.ndarray): the reference coordinates of the nodes, in the order of nodeNumbers
+
+        qTotal (np.ndarray): the total coordinates of these nodes - reference plus displacement coordinates - of the configuration asked for
+
+        q_t (np.ndarray): the velocity coordinates of these nodes; zero in the reference configuration
+
+        parameters (np.ndarray): the parameters of the marker, see parameters; empty if not given
+
+    Returns:
+        np.ndarray: the derivative of the coordinate by each coordinate of the nodes
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, qRef: np.ndarray, qTotal: np.ndarray, q_t: np.ndarray, parameters: np.ndarray) -> np.ndarray: ...
 
 class LoadForceVectorLoadVectorUserFunction(Protocol):
     r"""A user function, which computes the force vector depending on time and object parameters, which is hereafter applied to object or node.
@@ -10771,6 +10820,62 @@ class MarkerBodyUser:
         yield 'positionJacobianUserFunction', self.positionJacobianUserFunction
         yield 'rotationMatrixUserFunction', self.rotationMatrixUserFunction
         yield 'rotationJacobianUserFunction', self.rotationJacobianUserFunction
+        yield 'Vshow', dict(self.visualization)["show"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VMarkerNodeUser:
+    """Visualization data for MarkerNodeUser.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; the marker has no position and draws nothing; type: bool
+
+    """
+    def __init__(self, show = True):
+        self.show = show
+
+    def __iter__(self):
+        yield 'show', self.show
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MarkerNodeUser:
+    """A coordinate marker on any number of nodes whose value is computed by a Python user function from the coordinates of these nodes, e.g. the distance of two points, the sum of two coordinates or an angle; CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate use it as they use MarkerNodeCoordinate.
+    
+    Args:
+        name: marker's unique name; type: str
+
+        nodeNumbers: the nodes whose coordinates the user functions get, at least one; type: ArrayNodeIndex
+
+        parameters: the parameters of the marker, of any length, passed to the user functions; see exudyn.advancedUtilities.ParameterLayout; type: array_like
+
+        coordinateUserFunction: A Python user function which computes the coordinate of the marker; it must be given; type: MarkerNodeUserCoordinateUserFunction
+
+        coordinateJacobianUserFunction: A Python user function which computes the Jacobian of the coordinate; required if a connector or load is on the marker; type: MarkerNodeUserCoordinateJacobianUserFunction
+
+        visualization: visualization data, see VMarkerNodeUser
+
+    Notes:
+        Marker has/provides the following types: ``Node``, ``Coordinate``
+
+    """
+    def __init__(self, name = '', nodeNumbers = [], parameters = [], coordinateUserFunction: Union[MarkerNodeUserCoordinateUserFunction, int] = 0, coordinateJacobianUserFunction: Union[MarkerNodeUserCoordinateJacobianUserFunction, int] = 0, visualization = None):
+        self.name = name
+        self.nodeNumbers = copy.copy(nodeNumbers)
+        self.parameters = CheckForValidNumpyArray(parameters)
+        self.coordinateUserFunction = coordinateUserFunction
+        self.coordinateJacobianUserFunction = coordinateJacobianUserFunction
+        self.visualization = _ItemVisualization(visualization, VMarkerNodeUser)
+
+    def __iter__(self):
+        yield 'markerType', 'NodeUser'
+        yield 'name', self.name
+        yield 'nodeNumbers', self.nodeNumbers
+        yield 'parameters', self.parameters
+        yield 'coordinateUserFunction', self.coordinateUserFunction
+        yield 'coordinateJacobianUserFunction', self.coordinateJacobianUserFunction
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):

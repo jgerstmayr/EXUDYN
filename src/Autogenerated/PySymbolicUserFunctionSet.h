@@ -40,6 +40,7 @@ public:
     std::function<StdVector3D(const MainSystem&,Real,Index,Real,Real,StdVector3D,StdVector3D,Real)> objectContactSphereTriangleContactForceUserFunction;
     std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,Real,StdVector3D)> objectJournalBearingForceUserFunction;
     std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> objectJointGenericOffsetUserFunction;
+    std::function<Real(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> markerNodeUserCoordinateUserFunction;
     std::function<StdVector3D(const MainSystem&,Real,StdVector3D)> loadForceVectorLoadVectorUserFunction;
     std::function<Real(const MainSystem&,Real,Real)> loadCoordinateLoadUserFunction;
     std::function<StdVector(const MainSystem&,Real,StdArrayIndex,const StdVector&,ConfigurationType)> sensorUserFunctionSensorUserFunction;
@@ -502,6 +503,20 @@ public:
                     return this->EvaluatePyObject(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5);
                 };
         }
+        else if (itemTypeName == "MarkerNodeUser" && userFunctionName == "coordinateUserFunction")
+        {            //define the user function as lambda function of this
+            markerNodeUserCoordinateUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, const StdVector& arg2, const StdVector& arg3, const StdVector& arg4, const StdVector& arg5)
+                {
+                    return this->EvaluateReal(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5);
+                };
+        }
+        else if (itemTypeName == "MarkerNodeUser" && userFunctionName == "coordinateJacobianUserFunction")
+        {            //define the user function as lambda function of this
+            objectUserBodyForceUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, const StdVector& arg2, const StdVector& arg3, const StdVector& arg4, const StdVector& arg5)
+                {
+                    return this->EvaluateStdVector(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5);
+                };
+        }
         else if (itemTypeName == "LoadForceVector" && userFunctionName == "loadVectorUserFunction")
         {            //define the user function as lambda function of this
             loadForceVectorLoadVectorUserFunction = [this](const MainSystem& mainSystem, Real arg0, StdVector3D arg1)
@@ -687,6 +702,10 @@ public:
         else if constexpr (std::is_same_v<UFT, std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)>>)
 		{
 			return objectJointGenericOffsetUserFunction;
+		}
+        else if constexpr (std::is_same_v<UFT, std::function<Real(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&)>>)
+		{
+			return markerNodeUserCoordinateUserFunction;
 		}
         else if constexpr (std::is_same_v<UFT, std::function<StdVector3D(const MainSystem&,Real,StdVector3D)>>)
 		{

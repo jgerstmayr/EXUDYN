@@ -7,6 +7,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   MarkerBodyUser: bodyNumbers(class,dict,set)
   MarkerKinematicTreeRigid: localHT(set)
   MarkerNodeRigid: localHT(set)
+  MarkerNodeUser: nodeNumbers(class,dict,set)
   MarkerSuperElementRigid: localHT(set)
   ObjectALEANCFCable2D: nodeNumbers(class,dict,set)
   ObjectANCFBeam: nodeNumbers(class,dict,set) sectionData(class,dict,set)
@@ -416,6 +417,7 @@ outcome: !ExudynTypeError int=0.0 !ExudynTypeError !ExudynTypeError !ExudynTypeE
   LoadMassProportional: loadVectorUserFunction(class,dict,set)
   LoadTorqueVector: loadVectorUserFunction(class,dict,set)
   MarkerBodyUser: positionJacobianUserFunction(class,dict,set) positionUserFunction(class,dict,set) rotationJacobianUserFunction(class,dict,set) rotationMatrixUserFunction(class,dict,set)
+  MarkerNodeUser: coordinateJacobianUserFunction(class,dict,set) coordinateUserFunction(class,dict,set)
   NodeUser: positionJacobianUserFunction(class,dict,set) positionUserFunction(class,dict,set) rotationJacobianUserFunction(class,dict,set) rotationMatrixUserFunction(class,dict,set)
   ObjectANCFCable2D: axialForceUserFunction(class,dict,set) bendingMomentUserFunction(class,dict,set)
   ObjectConnectorCartesianSpringDamper: springForceUserFunction(class,dict,set)
@@ -828,6 +830,7 @@ outcome: MarkerIndex MarkerIndex
   MarkerNodeCoordinates: (defaults)
   MarkerNodePosition: (defaults)
   MarkerNodeRigid: (defaults)
+  MarkerNodeUser: (defaults)
   MarkerObjectODE2Coordinates: (defaults)
   MarkerSuperElementPosition: (defaults)
   MarkerSuperElementRigid: (defaults)
@@ -998,6 +1001,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   MarkerNodeODE1Coordinate: includeReferenceCoordinate(class,dict,set)
   MarkerNodePosition: Vshow(class,dict,set)
   MarkerNodeRigid: Vshow(class,dict,set)
+  MarkerNodeUser: Vshow(class,dict,set)
   MarkerSuperElementPosition: Vshow(class,dict,set) VshowMarkerNodes(class,dict,set)
   MarkerSuperElementRigid: Vshow(class,dict,set) VshowMarkerNodes(class,dict,set) useAlternativeApproach(class,dict,set)
   NodePoint: Vshow(class,dict,set)
@@ -1315,6 +1319,7 @@ outcome: int=-1.0 int=0.0 int=2.0 !ExudynTypeError !ExudynTypeError int=1.0 !Exu
 
 outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError numpy1f=[1.0] numpy2f=[1.0,2.0] numpy3f=[1.0,2.0,3.0] numpy4f=[1.0,2.0,3.0,4.0] numpy3f=[1.0,2.0,3.0] !InternalError !InternalError !InternalError numpy2f=[0.0,1.0] !InternalError
   MarkerBodyUser: parameters(class,dict)
+  MarkerNodeUser: parameters(class,dict)
   NodeUser: parameters(class,dict)
   ObjectConnectorCoordinateVector: offset(class,dict)
   ObjectConnectorUser: parameters(class,dict)
@@ -1333,6 +1338,7 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError 
 
 outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !ValueError numpy1f=[1.0] numpy2f=[1.0,2.0] numpy3f=[1.0,2.0,3.0] numpy4f=[1.0,2.0,3.0,4.0] numpy3f=[1.0,2.0,3.0] !InternalError !InternalError !InternalError numpy2f=[0.0,1.0] !InternalError
   MarkerBodyUser: parameters(set)
+  MarkerNodeUser: parameters(set)
   NodeUser: parameters(set)
   ObjectANCFThinPlate: physicsThickness(set) thickness(set)
   ObjectConnectorCoordinateVector: offset(set)
@@ -1404,6 +1410,7 @@ outcome: str=default
   MarkerNodePosition: Vshow(omit) nodeNumber(omit)
   MarkerNodeRigid: Vshow(omit) localHT(omit) nodeNumber(omit)
   MarkerNodeRotationCoordinate: nodeNumber(omit)
+  MarkerNodeUser: Vshow(omit) coordinateJacobianUserFunction(omit) coordinateUserFunction(omit) nodeNumbers(omit) parameters(omit)
   MarkerObjectODE2Coordinates: objectNumber(omit)
   MarkerSuperElementPosition: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) meshNodeNumbers(omit) weightingFactors(omit)
   MarkerSuperElementRigid: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) localHT(omit) meshNodeNumbers(omit) offset(omit) rotationsExponentialMap(omit) useAlternativeApproach(omit) weightingFactors(omit)
