@@ -6520,6 +6520,37 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19-6"></a>
+### RG7.19.6 — The user kinematic tree and its markers in SymbolicSystem (2026-11-15, #3515)
+
+- **systemModel.py**: SymbolicSystem takes MarkerBodyUser with symbolic user functions (`_UserMarkerData`): a 'body'
+  marker with 'userMarker', its recordings, the coordinates of its bodies, its parameters; refused without Orientation
+  when a connector needs it, or with a Python function. Its functions get no local position: `_MarkerArguments` builds
+  the arguments of both kinds and `_ArgumentPosition` shifts the position of qTotal for the derivatives, in the numeric
+  marker states, `_BodyJacobian`, the loads (`_BodyArguments`, `_LoadJacobian`) and the expressions (`_MarkerState`,
+  the loads of `_EquationLists`). The parameters of such a marker have no bindings (`_ParameterOwner` None). Loads on it:
+  ForceVector and TorqueVector by its recorded Jacobians, bodyFixed by its rotation. The key 'position' of a body marker
+  is now 'localPosition', the name of the argument.
+- **userItems.py**: CreateDistanceConstraint takes markers in itemNumbers (it reads only their positions); the joints
+  with a joint frame still refuse a marker, as they place their markers in that frame.
+- **Measured** (userKinematicTreeSymbolicSystemTest.py, new: the tree of the marker test, recorded, with markers, a
+  CreateCartesianSpringDamper, a CreateDistanceConstraint (fixed base), LoadForceVector bodyFixed and LoadTorqueVector on
+  the markers; fixed base and floating base on a user rigid body on NodeRigidBodyEP): mass matrix, right-hand side and
+  constraint equations equal to Exudyn's (0); the exact Jacobian against the central differences of SymbolicSystemBase
+  3.9e-13 and 1.2e-13; the numpy code of GetFlatProgram 1.1e-16 and 1.3e-16 (with Euler parameters ODE2RHS and the mass
+  matrix only: the equation of the Euler parameters is not in the expressions); SolveGeneralizedAlpha against
+  SolveDynamic 1.0e-13 and 3.5e-14. 1.1 s.
+- **Found, #3516 (RG4.36)**: with a joint on the floating base the exact Jacobian was 2e-5 off. The block of the
+  multipliers of a joint is C_q^T, the derivative of its constraint equations, while the residual has J_pos^T of the
+  markers, G-projected on Euler parameters; the difference is along the Euler parameters (0.0378 theta in the rows of
+  the base). The same with UserItemCreator.CreateRigidBody on a NodeRigidBodyEP and a spherical joint away from its
+  origin, 3.3e-3, so not from the tree; symbolicEulerParametersTest.py has its joint at the origin of the body. The
+  test has the distance constraint on the fixed base only.
+- Exudyn's ComputeODE2RHS is without the reaction forces: the test compares ODE2RHS alone.
+- Docs: symbolicSystem.md, userItems.md (manual and internals), internals/symbolicSystem.md, revisions.md,
+  kinematicTreeUserItem.md §5.4 and the steps; next steps of the plan.
+- Gates: see the commit.
+
 <a id="rg4-35"></a>
 ### RG4.35 — The velocity of a link point of ObjectKinematicTree on a floating base is its Jacobian times the velocities (2026-11-14, #3514)
 

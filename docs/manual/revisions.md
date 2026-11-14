@@ -104,7 +104,9 @@ each step; before, the solver refused the node. See {ref}`sec-explicitsolver-eul
 kinematic tree with a fixed base as a user body with the arguments of `mbs.CreateKinematicTree`, recorded symbolically
 with one recording per topology, see {ref}`sec-useritemcreator` (#3508); with `baseNodeNumber`, a `NodeRigidBodyEP`,
 its base floats, for the implicit and the explicit solvers (#3511); `AddKinematicTreeMarker` puts a rigid marker on
-a link, for joints, connectors, loads, sensors and contacts on the tree (#3513).
+a link, for joints, connectors, loads, sensors and contacts on the tree (#3513). The symbolic system takes the tree,
+its markers - any `MarkerBodyUser` with symbolic user functions - and the connectors, distance constraints and loads on
+them; `CreateDistanceConstraint` of the creator takes a marker (#3515).
 
 **The forces and torques per link of a kinematic tree act as documented**: `linkForces` and `linkTorques` of
 `ObjectKinematicTree` acted in the opposite direction, and a force at the origin of a link gave a moment about the

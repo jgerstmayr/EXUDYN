@@ -435,7 +435,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 - **class function description**: a distance constraint as ObjectJointUser on rigid markers of the two bodies, with the arguments of mbs.CreateDistanceConstraint and the equation of ObjectConnectorDistance; on a user mass point the marker is on the body; drawn as a line between the markers (#3147)
 - **input**:
   - `name`: as in mbs.CreateDistanceConstraint
-  - `itemNumbers`: two bodies or the ground; a node or a marker is refused
+  - `itemNumbers`: two bodies, the ground or markers - such as those of AddKinematicTreeMarker (#3515) -; a node is refused
   - `localPosition0`: as in mbs.CreateDistanceConstraint
   - `localPosition1`: as in mbs.CreateDistanceConstraint
   - `distance`: as in mbs.CreateDistanceConstraint; None: the distance in the reference configuration; 0 is refused (mbs.CreateDistanceConstraint creates a spherical joint then)
@@ -450,7 +450,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 (sec-useritems-useritemcreator-createforce)=
 ### Class function: CreateForce
 
-[`CreateForce(self, name = '', itemNumber = None, loadVector = [0., 0., 0.], localPosition = [0., 0., 0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1807)
+[`CreateForce(self, name = '', itemNumber = None, loadVector = [0., 0., 0.], localPosition = [0., 0., 0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1808)
 
 - **class function description**: the built-in LoadForceVector of mbs.CreateForce, with its arguments: on a user mass point, its marker acts by the Jacobian of the user body
 - **input**:
@@ -468,7 +468,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 (sec-useritems-useritemcreator-createtorque)=
 ### Class function: CreateTorque
 
-[`CreateTorque(self, name = '', itemNumber = None, loadVector = [0., 0., 0.], localPosition = [0., 0., 0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1832)
+[`CreateTorque(self, name = '', itemNumber = None, loadVector = [0., 0., 0.], localPosition = [0., 0., 0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1833)
 
 - **class function description**: the built-in LoadTorqueVector of mbs.CreateTorque, with its arguments: on a user rigid body, its marker acts by the rotation Jacobian of the user body (#3193)
 - **input**:
@@ -486,7 +486,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 (sec-useritems-useritemcreator-createkinematictree)=
 ### Class function: CreateKinematicTree
 
-[`CreateKinematicTree(self, name = '', listOfTreeLinks = [], referenceCoordinates = None, initialCoordinates = None, initialCoordinates_t = None, gravity = [0., 0., 0.], baseOffset = [0., 0., 0.], linkForces = None, linkTorques = None, jointForceVector = None, jointPositionOffsetVector = None, jointVelocityOffsetVector = None, forceUserFunction = 0, jointRadius = 0.05, jointWidth = 0.12, colors = exudyn.graphics.color.default, colorsJoints = exudyn.graphics.color.default, baseGraphicsDataList = None, linkRoundness = 0.2, show = True, baseNodeNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1857)
+[`CreateKinematicTree(self, name = '', listOfTreeLinks = [], referenceCoordinates = None, initialCoordinates = None, initialCoordinates_t = None, gravity = [0., 0., 0.], baseOffset = [0., 0., 0.], linkForces = None, linkTorques = None, jointForceVector = None, jointPositionOffsetVector = None, jointVelocityOffsetVector = None, forceUserFunction = 0, jointRadius = 0.05, jointWidth = 0.12, colors = exudyn.graphics.color.default, colorsJoints = exudyn.graphics.color.default, baseGraphicsDataList = None, linkRoundness = 0.2, show = True, baseNodeNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1858)
 
 - **class function description**: a kinematic tree as ObjectUserBody on the NodeGenericODE2 of its joints - and a floating base -, with the node and the graphics of mbs.CreateKinematicTree and its arguments (#3508): the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler - gravity, joint forces, P and D control -, as ObjectKinematicTree computes them; the joint types and parents are constants of the user functions, one recording per topology, and the link data, the gravity, the joint forces, gains and offsets and the forces and torques per link are the parameters of the body; the links are drawn by a graphicsDataUserFunction
 - **input**:
@@ -517,7 +517,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 (sec-useritems-useritemcreator-addkinematictreemarker)=
 ### Class function: AddKinematicTreeMarker
 
-[`AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition = [0., 0., 0.], name = '', show = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1951)
+[`AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition = [0., 0., 0.], name = '', show = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1952)
 
 - **class function description**: a rigid marker on a link of a kinematic tree of CreateKinematicTree, as MarkerKinematicTreeRigid on ObjectKinematicTree (#3513): a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and Jacobians are user functions, recorded by Record with one recording per link and topology; joints, connectors, loads and sensors use it as a rigid marker
 - **input**:
@@ -533,7 +533,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 (sec-useritems-useritemcreator-record)=
 ### Class function: Record
 
-[`Record(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1994)
+[`Record(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1995)
 
 - **class function description**: replace the Python user functions of the items by symbolic ones: each user function of a kind recorded once, with the first item of the kind, and set in every item of the kind - one recording per kind and variant, as SymbolicSystem groups them -; the loadVectorUserFunction of each force of CreateForce recorded on its own. The recordings are kept in recordings, as long as this object lives
 

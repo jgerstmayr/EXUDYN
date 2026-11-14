@@ -39,12 +39,12 @@ $\gv - \dot\yv - \Cm_{\yv}\tp\zv$, as `CSolverImplicitSecondOrder` computes them
 |---|---|
 | ObjectGenericODE2 with constant matrices and symbolic mass and force functions | directly (#3110) |
 | ObjectUserBody | its mass matrix and force recordings in its coordinates; the points by its position recording (#3110) |
-| ObjectConnectorUser with a symbolic forceUserFunction of its marker states | on position markers of point nodes and of the ground (#3121), on MarkerBodyPosition and MarkerBodyRigid of user bodies and of the ground, with the rotations if it requests Orientation (#3129): the marker states by the recorded position, rotation and Jacobian functions of the body, the forces by $\Jm_{pos}\tp\fv + \Jm_{rot}\tp\mv$ |
+| ObjectConnectorUser with a symbolic forceUserFunction of its marker states | on position markers of point nodes and of the ground (#3121), on MarkerBodyPosition and MarkerBodyRigid of user bodies and of the ground, with the rotations if it requests Orientation (#3129), and on MarkerBodyUser with symbolic user functions (#3515): the marker states by the recorded position, rotation and Jacobian functions of the body or of the MarkerBodyUser - whose functions get no local position (`_MarkerArguments`, `_ArgumentPosition`) and whose parameters have no bindings -, the forces by $\Jm_{pos}\tp\fv + \Jm_{rot}\tp\mv$ |
 | ObjectJointUser | the constraint recording with the marker states, $\Cm_{\qv}\tp\zv$ by the Jacobian recording and the marker Jacobians (#3141) |
 | ObjectGenericODE1 with a symbolic rhsUserFunction, LoadCoordinate on it | `ODE1RHS` $\Am\yv + \fv + \fv_{user}(\yv, t)$, `ODE1Jacobian` exact (#3144) |
 | ObjectGenericDAE | its own kind: the forces in `ODE2RHS`, which then needs $\yv$, the ODE1 rows, the constraints and the reaction terms $\Cm_{\qv}\tp\zv$, $\Cm_{\yv}\tp\zv$ (#3190) |
 | data coordinates of ObjectConnectorUser and ObjectGenericDAE | their post-Newton recordings, `PostNewton` (#3196) |
-| LoadForceVector, LoadTorqueVector, LoadCoordinate, LoadMassProportional | constant or by a symbolic user function of the time, on node markers at their LTG indices, on body markers of a user body by $\Jm\tp\vv$ of its recordings, `bodyFixed` rotated by its rotation recording (#3118) |
+| LoadForceVector, LoadTorqueVector, LoadCoordinate, LoadMassProportional | constant or by a symbolic user function of the time, on node markers at their LTG indices, on body markers of a user body by $\Jm\tp\vv$ of its recordings, `bodyFixed` rotated by its rotation recording (#3118); the force and torque also on a MarkerBodyUser by its recorded Jacobians (#3515) |
 
 ## 3. The composed system and the equations
 

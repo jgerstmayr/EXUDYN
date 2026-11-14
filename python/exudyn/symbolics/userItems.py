@@ -1775,7 +1775,8 @@ class UserItemCreator:
 
         Args:
             name: as in mbs.CreateDistanceConstraint
-            itemNumbers: two bodies or the ground; a node or a marker is refused
+            itemNumbers: two bodies, the ground or markers - such as those of AddKinematicTreeMarker (#3515) -; a node is
+                refused
             localPosition0: as in mbs.CreateDistanceConstraint
             localPosition1: as in mbs.CreateDistanceConstraint
             distance: as in mbs.CreateDistanceConstraint; None: the distance in the reference configuration; 0 is
@@ -1791,9 +1792,9 @@ class UserItemCreator:
         """
         _Refuse('CreateDistanceConstraint', 'bodyNumbers', bodyNumbers, None, 'use itemNumbers')
         _Refuse('CreateDistanceConstraint', 'bodyOrNodeList', bodyOrNodeList, None, 'use itemNumbers')
-        if not all(isinstance(item, exudyn.ObjectIndex) for item in itemNumbers):
-            raise ValueError('UserItemCreator.CreateDistanceConstraint: the argument itemNumbers must be two bodies or the '
-                             'ground; a node or a marker is not supported by the user item')
+        if not all(isinstance(item, (exudyn.ObjectIndex, exudyn.MarkerIndex)) for item in itemNumbers):
+            raise ValueError('UserItemCreator.CreateDistanceConstraint: the argument itemNumbers must be two bodies, the '
+                             'ground or markers; a node is not supported by the user item')
         [marker0, marker1, p0, p1, A0, A1] = GetMarkersPosRot(self.mbs, name, itemNumbers, localPosition0, localPosition1,
                                                               getPosition=distance is None, useRigidMarker=True)
         if distance is None:

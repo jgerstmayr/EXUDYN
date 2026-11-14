@@ -351,6 +351,7 @@ def TestExamplesReferenceSolution():
         'kinematicTreeLinkForcesTest.py':2.188611459222069, #new 2026-11-14: linkForces and linkTorques of ObjectKinematicTree against loads on MarkerKinematicTreeRigid, the arguments of mbs.CreateKinematicTree (#3509, #3510)
         'vectorListsTest.py':3735.0, #new 2026-11-14: Vector2D/3D/6DList and Matrix3D/6DList iterate, raise IndexError and copy a list of their own type (#3512)
         'userKinematicTreeFloatingBaseTest.py':4.01166858,
+        'userKinematicTreeSymbolicSystemTest.py':2.46262525, #new 2026-11-15: the user kinematic tree with its markers, connectors, a distance constraint and loads in SymbolicSystem (#3515)
         'userKinematicTreeMarkerTest.py':25.15828016, #new 2026-11-14: UserItemCreator.AddKinematicTreeMarker against MarkerKinematicTreeRigid, connectors, loads, sensor, joint, GeneralContact (#3513) #new 2026-11-14: UserItemCreator.CreateKinematicTree on a floating NodeRigidBodyEP against ObjectKinematicTree, implicit and explicit (#3511)
         'ANCFThinPlateBenchmarkTest.py':1.4589940595383237, #new 2026-11-14: ObjectANCFThinPlate, a strip rolled into a quarter cylinder against ANCFCable2D, the pinched hemisphere against MacNeal and Harder (#2229, #2230)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)

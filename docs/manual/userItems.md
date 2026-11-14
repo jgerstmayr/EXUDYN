@@ -178,7 +178,10 @@ the implicit ones as algebraic equation and the explicit ones as described in
 `MarkerKinematicTreeRigid` on `ObjectKinematicTree` (#3513): a `MarkerBodyUser` on the tree with the frame of the link at
 the local position and its Jacobians, recorded by `Record()` with one recording per link and topology. Joints,
 connectors, loads, sensors and the spheres of `GeneralContact` act on the links through it. It has a copy of the
-parameters of the tree, so a parameter changed in the tree is also set in its markers.
+parameters of the tree, so a parameter changed in the tree is also set in its markers. The
+{ref}`symbolic system <sec-symbolicsystem>` takes the tree, its markers and the connectors, distance constraints and
+loads on them (#3515). `CreateDistanceConstraint` takes such a marker; the joints with a joint frame - revolute,
+prismatic and spherical - place their own markers in the frame of the joint and refuse a marker.
 
 The functions are described in {ref}`sec-module-symbolics.useritems`.
 

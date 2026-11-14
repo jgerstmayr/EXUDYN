@@ -349,6 +349,7 @@ userGraphicsDataTest
 userJointTest
 userKinematicTreeFloatingBaseTest
 userKinematicTreeMarkerTest
+userKinematicTreeSymbolicSystemTest
 userKinematicTreeTest
 userMarkerTest
 userMassIntegralTest

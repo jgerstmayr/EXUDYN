@@ -13,7 +13,9 @@ with ODE2, ODE1 and algebraic coordinates and the data coordinates of the post-N
 replicate of `mbs`: it evaluates the same equations, and a state it computes is written back into `mbs`, where the
 renderer, the sensors, the solution file and the output functions read it.
 
-**What works**: mass points and rigid bodies (on Tait-Bryan angles) as user bodies; spring-dampers, torsional,
+**What works**: mass points and rigid bodies (on Tait-Bryan angles) as user bodies; the kinematic tree of
+`CreateKinematicTree`, with a fixed or a floating base, with the markers of `AddKinematicTreeMarker` - a
+`MarkerBodyUser` with symbolic user functions - and the connectors, distance constraints and loads on them (#3515); spring-dampers, torsional,
 Cartesian and rigid-body spring-dampers and the sphere-sphere contact with friction as user connectors; revolute,
 prismatic and spherical joints and distance constraints as user joints; coordinate constraints, ObjectGenericODE2,
 ObjectGenericODE1 and ObjectGenericDAE; the force, torque, mass-proportional and coordinate loads. This is a small part

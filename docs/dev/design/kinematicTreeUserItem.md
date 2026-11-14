@@ -146,10 +146,14 @@ well (#3514). MarkerBodyUser is not yet taken by `SymbolicSystem` (RG7.19.6).
 GeneralContact is not recordable, but its spheres sit on markers (`AddSphereWithMarker`): a sphere on a marker of
 AddKinematicTreeMarker acts as on MarkerKinematicTreeRigid (4e-12 after 0.1 s against a ground triangle, #3513).
 
-### 5.4 Derivatives and the mass matrix (RG7.19.6)
+### 5.4 Derivatives and the mass matrix (RG7.19.6, #3515)
 
 The user body's Jacobian is numerical in Exudyn, or the one-pass derivative of the recordings in `SymbolicSystem`
-(symbolicSystem.md §5). The mass matrix is solved by the solvers (Q5). A direct inverse along the tree, an $O(n)$
+(symbolicSystem.md §5). SymbolicSystem takes the tree, the MarkerBodyUser of its links and the connectors, distance
+constraints and loads on them; measured (userKinematicTreeSymbolicSystemTest.py, fixed and floating base): mass matrix,
+right-hand side and constraint equations equal to Exudyn's, the exact Jacobian 4e-13 against central differences, the
+numpy code of GetFlatProgram 1e-16, SolveGeneralizedAlpha 1e-13 against SolveDynamic. A joint on the floating base
+waits for #3516: on Euler parameters the exact Jacobian of the reaction forces is not yet that of the residual. The mass matrix is solved by the solvers (Q5). A direct inverse along the tree, an $O(n)$
 factorization or the articulated-body algorithm, would be a change of the C++ explicit solvers first: ObjectKinematicTree
 already gives its inverse with `computeMassMatrixInversePerBody`, by a dense inversion; whether a factorization along the
 tree pays is a measurement of its own, not part of this development.
@@ -167,6 +171,6 @@ A tree has none. Loops are joints between links, i.e. markers (5.2) and joints s
 | RG7.19.3 | `mbs.CreateKinematicTree` passes forceUserFunction, linkForces, linkTorques (#3509); the link forces of ObjectKinematicTree corrected and in the user tree (#3510) | done |
 | RG7.19.4 | the floating base on NodeRigidBodyEP in the user tree (#3511) | done |
 | RG7.19.5 | markers on the links (E3), SensorMarker, contacts (#3513) | done |
-| RG7.19.6 | the tree in `SymbolicSystem`: composed, one-pass Jacobian, export | open |
+| RG7.19.6 | the tree in `SymbolicSystem`: composed, one-pass Jacobian, export (#3515) | done |
 
 Later, not in this development: a conversion function in `Robot`, new joint types, forces inside the item.

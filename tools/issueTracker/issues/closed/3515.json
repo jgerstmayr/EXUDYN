@@ -1,0 +1,16 @@
+{
+  "number": 3515,
+  "title": "SymbolicSystem takes the user kinematic tree with its markers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "SymbolicSystem takes MarkerBodyUser with recorded user functions - the markers of UserItemCreator.AddKinematicTreeMarker - for connectors, joints and loads, so that the user kinematic tree, its markers and the items on them are composed in SymbolicSystem: equations, one-pass Jacobian and the export as code. revision2026c step RG7.19.6.",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-15 00:35",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/systemModel.py",
+  "releaseNotes": "SymbolicSystem takes a MarkerBodyUser with symbolic user functions - the markers of UserItemCreator.AddKinematicTreeMarker - for connectors, joints and loads, so that the user kinematic tree with a fixed or a floating base, its markers and the items on them are composed in SymbolicSystem: equations, exact Jacobian, GetFlatProgram and the symbolic solvers. UserItemCreator.CreateDistanceConstraint takes markers.",
+  "resolvedInVersion": "1.13.658"
+}

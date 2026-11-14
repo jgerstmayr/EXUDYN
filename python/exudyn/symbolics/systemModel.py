@@ -75,6 +75,20 @@ def _ConnectorLeaves(states):
 def _JointLeaves(states):
     return [states[2], states[0], states[6], states[4]]
 
+#the arguments after mbs of the user functions of a marker on user bodies: those of ObjectUserBody get the local position
+#after itemNumber, those of a MarkerBodyUser ('userMarker', #3515) do not, so the position of qTotal is one less
+def _MarkerArguments(marker, t, qRef, qTotal, q_t, parameters):
+    if marker.get('userMarker'):
+        return (t, marker['objectNumber'], qRef, qTotal, q_t, parameters)
+    return (t, marker['objectNumber'], marker['localPosition'], qRef, qTotal, q_t, parameters)
+
+def _ArgumentPosition(marker, name, k):
+    return _bodyArgumentPositions[name][k] - (1 if marker.get('userMarker') else 0)
+
+def _ParameterOwner(marker):
+    #the object whose parameter bindings the parameters of a marker or a load are; None for a MarkerBodyUser
+    return None if marker.get('userMarker') else marker['objectNumber']
+
 #the user functions of ObjectUserBody a connector marker on it needs, without and with the rotations (#3129)
 _markerFunctions = {False: ['positionUserFunction', 'positionJacobianUserFunction'],
                     True: ['positionUserFunction', 'positionJacobianUserFunction', 'rotationMatrixUserFunction',
@@ -448,8 +462,9 @@ class SymbolicKind:
         (GenericODE2), or of the dicts of the parameter vector, 'orientation' (the connector gets the rotations and
         returns the torques) and the markers (ConnectorUser: per marker a dict of its 'type' - 'fixed', 'point' or
         'body' -, its local coordinate indices 'indices', its reference 'position' and 'rotation' - for a marker on a
-        user body its local position and rotation, 'objectNumber', 'qRef', 'parameters' and the 'recordings' of the
-        body that give its kinematics), of the dicts of 'parameters', 'markers', 'orientation' and the global indices
+        user body its 'localPosition' and rotation, 'objectNumber', 'qRef', 'parameters' and the 'recordings' of the
+        body that give its kinematics; for a MarkerBodyUser 'userMarker', its number as 'objectNumber' and its own
+        recordings, parameters and coordinates, #3515), of the dicts of 'parameters', 'markers', 'orientation' and the global indices
         'ltgAE' of its algebraic coordinates (JointUser), of the dicts of the system matrix 'A' and the vector 'f'
         (GenericODE1), or of the dicts of the matrices and vectors by their symbols - 'M', 'D', 'K', 'E', 'A', 'B',
         'B_t', 'C_q', 'C_y', 'f', 'g', 'c0', empty if not given -, the 'parameters' and the global indices 'ltgODE1' and
@@ -679,10 +694,10 @@ class SymbolicSystem(SymbolicSystemBase):
                 if 'parameters' in item and objectNumber in bindings:
                     item['parameters'] = Numbers(objectNumber)
                 for marker in item.get('markers', []):
-                    if marker['type'] == 'body' and marker['objectNumber'] in bindings:
+                    if marker['type'] == 'body' and _ParameterOwner(marker) in bindings:
                         marker['parameters'] = Numbers(marker['objectNumber'])
         for load in self.loads: #a load on a user body, through the mass of the body
-            if load.body is not None and load.body['objectNumber'] in bindings:
+            if load.body is not None and _ParameterOwner(load.body) in bindings:
                 load.body['parameters'] = Numbers(load.body['objectNumber'])
 
     def _ParameterVector(self, backend, objectNumber, numbers):
@@ -839,6 +854,8 @@ class SymbolicSystem(SymbolicSystemBase):
         mbs = self.mbs
         marker = mbs.GetMarker(markerNumber)
         markerType = marker['markerType']
+        if markerType == 'BodyUser':
+            return self._UserMarkerData(markerNumber, marker, orientation)
         if markerType not in ['NodePosition', 'BodyPosition', 'BodyRigid']:
             return (None, None, 'a marker of type ' + markerType)
         reference = exudyn.ConfigurationType.Reference
@@ -867,12 +884,30 @@ class SymbolicSystem(SymbolicSystemBase):
                     if recordings[name] is None:
                         return (None, None, 'a marker on the user body ' + str(bodyNumber) + ', which has no ' + name)
                 coordinates = list(mbs.systemData.GetObjectLTGODE2(bodyNumber))
-                data = {'type': 'body', 'position': np.array(marker['localPosition'], dtype=float), 'rotation': localRotation,
+                data = {'type': 'body', 'localPosition': np.array(marker['localPosition'], dtype=float), 'rotation': localRotation,
                         'objectNumber': int(bodyNumber), 'qRef': self.qRef[coordinates],
                         'parameters': np.array(body['parameters'], dtype=float), 'recordings': recordings}
             else:
                 return (None, None, 'a marker on an object of type ' + body['objectType'])
         return (data, coordinates, '')
+
+    def _UserMarkerData(self, markerNumber, marker, orientation):
+        """the dict of a MarkerBodyUser (#3515) as _MarkerData: its recorded user functions, with the rotations if
+        orientation is needed and the marker provides it, on the coordinates of its bodies"""
+        mbs = self.mbs
+        if orientation and not (int(marker['providedMarkerType']) & int(exudyn.MarkerType.Orientation)):
+            return (None, None, 'a MarkerBodyUser without Orientation')
+        recordings = {}
+        for name in _markerFunctions[orientation]:
+            recordings[name] = _Recording(marker[name], markerNumber, name, 'marker')
+            if recordings[name] is None:
+                return (None, None, 'the MarkerBodyUser ' + str(markerNumber) + ' without a symbolic ' + name)
+        coordinates = []
+        for bodyNumber in marker['bodyNumbers']:
+            coordinates += list(mbs.systemData.GetObjectLTGODE2(bodyNumber))
+        return ({'type': 'body', 'userMarker': True, 'rotation': np.eye(3), 'objectNumber': int(markerNumber),
+                 'qRef': self.qRef[coordinates], 'parameters': np.array(marker['parameters'], dtype=float),
+                 'recordings': recordings}, coordinates, '')
 
     def _Load(self, loadNumber):
         """the SymbolicLoad of a load and the reason it is refused, empty if it is taken; None for a load on the
@@ -909,6 +944,23 @@ class SymbolicSystem(SymbolicSystemBase):
             if node['nodeType'] != 'Point' or bodyFixed:
                 return (None, 'a force on a node of type ' + node['nodeType'] + (', bodyFixed' if bodyFixed else ''))
             return (SymbolicLoad(loadNumber, loadType, ltg, value, recording), '')
+        if markerType == 'BodyUser': #J_pos^T f or J_rot^T m of the recorded Jacobians of the marker (#3515)
+            if loadType not in ['ForceVector', 'TorqueVector']:
+                return (None, 'a ' + loadType + ' on a MarkerBodyUser')
+            projectionName = _loadProjections[loadType]
+            projection = _Recording(marker[projectionName], item['markerNumber'], projectionName, 'marker')
+            rotation = (_Recording(marker['rotationMatrixUserFunction'], item['markerNumber'], 'rotationMatrixUserFunction', 'marker')
+                        if bodyFixed else None)
+            if projection is None or (bodyFixed and rotation is None):
+                return (None, 'the MarkerBodyUser ' + str(item['markerNumber']) + ' without a symbolic '
+                        + (projectionName if projection is None else 'rotationMatrixUserFunction for bodyFixed'))
+            ltg = []
+            for bodyNumber in marker['bodyNumbers']:
+                ltg += list(mbs.systemData.GetObjectLTGODE2(bodyNumber))
+            return (SymbolicLoad(loadNumber, loadType, ltg, value, recording,
+                                 {'userMarker': True, 'objectNumber': int(item['markerNumber']), 'qRef': self.qRef[ltg],
+                                  'parameters': np.array(marker['parameters'], dtype=float), 'projectionName': projectionName,
+                                  'projection': projection, 'rotation': rotation}), '')
         if markerType not in ['BodyPosition', 'BodyRigid', 'BodyMass'] or loadType == 'Coordinate':
             return (None, 'a marker of type ' + markerType)
         bodyNumber = marker['bodyNumber']
@@ -1228,8 +1280,8 @@ class SymbolicSystem(SymbolicSystemBase):
             else: #on a user body: v = J_pos q_t, omega = J_rot q_t, the rotation of the marker after the one of the body
                 indices = ltg[marker['indices']]
                 recordings = marker['recordings']
-                bodyArguments = (t, marker['objectNumber'], marker['position'], marker['qRef'], marker['qRef'] + q[indices],
-                                 q_t[indices], marker['parameters'])
+                bodyArguments = _MarkerArguments(marker, t, marker['qRef'], marker['qRef'] + q[indices], q_t[indices],
+                                                 marker['parameters'])
                 values = {name: np.array(recording.Evaluate(self.mbs, *bodyArguments), dtype=float)
                           for (name, recording) in recordings.items()} #with Orientation the rotation functions too
                 Jpos = values['positionJacobianUserFunction']
@@ -1450,13 +1502,13 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _BodyJacobian(self, marker, name, bodyArguments):
         """the derivative by qTotal of the user function name of the user body of a connector marker"""
-        return self._RecordingJacobian(marker['recordings'][name], _bodyArgumentPositions[name][0], bodyArguments)
+        return self._RecordingJacobian(marker['recordings'][name], _ArgumentPosition(marker, name, 0), bodyArguments)
 
     def _BodyArguments(self, load, name, q, q_t, t):
         """the arguments after mbs of the user function name of the user body of a load"""
         body = load.body
         arguments = (t, body['objectNumber'], body['qRef'], body['qRef'] + q[load.ltg], q_t[load.ltg], body['parameters'])
-        if name == 'massIntegralUserFunction':
+        if name == 'massIntegralUserFunction' or body.get('userMarker'):
             return arguments
         return arguments[:2] + (body['localPosition'],) + arguments[2:]
 
@@ -1498,11 +1550,11 @@ class SymbolicSystem(SymbolicSystemBase):
         for (k, factor) in enumerate([factor_q, factor_q_t]):
             if factor == 0.:
                 continue
-            dJ = self._RecordingJacobian(body['projection'], _bodyArgumentPositions[name][k], arguments)
+            dJ = self._RecordingJacobian(body['projection'], _ArgumentPosition(body, name, k), arguments)
             if body['rotation'] is None:
                 local -= factor*np.einsum('ijk,i->jk', dJ, value)
             else: #d(J^T R v) = dJ^T R v + J^T dR v
-                dR = self._RecordingJacobian(body['rotation'], _bodyArgumentPositions['rotationMatrixUserFunction'][k],
+                dR = self._RecordingJacobian(body['rotation'], _ArgumentPosition(body, 'rotationMatrixUserFunction', k),
                                              rotationArguments)
                 local -= factor*(np.einsum('ijk,i->jk', dJ, R @ value) + J.T @ np.einsum('ijk,j->ik', dR, value))
         return local
@@ -2073,8 +2125,8 @@ class SymbolicSystem(SymbolicSystemBase):
                 continue
             body = load.body
             arguments = (t, body['objectNumber'], backend.Vector(body['qRef']), Local(qs, load.ltg, body['qRef']), Local(q_ts, load.ltg),
-                         self._ParameterVector(backend, body['objectNumber'], body['parameters']))
-            withPosition = arguments[:2] + (backend.Vector(body['localPosition']),) + arguments[2:]
+                         self._ParameterVector(backend, _ParameterOwner(body), body['parameters']))
+            withPosition = arguments if body.get('userMarker') else arguments[:2] + (backend.Vector(body['localPosition']),) + arguments[2:]
             J = Call(body['projection'], *(arguments if body['projectionName'] == 'massIntegralUserFunction' else withPosition))
             if body['rotation'] is not None:
                 value = Call(body['rotation'], *withPosition) @ value
@@ -2260,9 +2312,10 @@ class SymbolicSystem(SymbolicSystemBase):
                      backend.Vector([q_ts[i] for i in indices]), unit, zero], ('point', None, None))
         recordings = marker['recordings']
         q_tLocal = backend.Vector([q_ts[i] for i in indices])
-        arguments = (t, marker['objectNumber'], backend.Vector(marker['position']), backend.Vector(marker['qRef']),
-                     backend.Vector([float(marker['qRef'][a]) + qs[i] for (a, i) in enumerate(indices)]), q_tLocal,
-                     self._ParameterVector(backend, marker['objectNumber'], marker['parameters']))
+        arguments = _MarkerArguments(dict(marker, localPosition=backend.Vector(marker.get('localPosition', np.zeros(3)))), t,
+                                     backend.Vector(marker['qRef']),
+                                     backend.Vector([float(marker['qRef'][a]) + qs[i] for (a, i) in enumerate(indices)]), q_tLocal,
+                                     self._ParameterVector(backend, _ParameterOwner(marker), marker['parameters']))
         Jpos = Call(recordings['positionJacobianUserFunction'], *arguments)
         (rotation, angularVelocity, Jrot) = (unit, zero, None)
         if orientation:

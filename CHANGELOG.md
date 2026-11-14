@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 628 | 1.13.657 |
+| 1.13 | Newborn | 629 | 1.13.658 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.658** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SymbolicSystem takes the user kinematic tree with its markers (#3515)
+  - description: SymbolicSystem takes MarkerBodyUser with recorded user functions - the markers of UserItemCreator.AddKinematicTreeMarker - for connectors, joints and loads, so that the user kinematic tree, its markers and the items on them are composed in SymbolicSystem: equations, one-pass Jacobian and the export as code. revision2026c step RG7.19.6.
+  - **notes:** SymbolicSystem takes a MarkerBodyUser with symbolic user functions - the markers of UserItemCreator.AddKinematicTreeMarker - for connectors, joints and loads, so that the user kinematic tree with a fixed or a floating base, its markers and the items on them are composed in SymbolicSystem: equations, exact Jacobian, GetFlatProgram and the symbolic solvers. UserItemCreator.CreateDistanceConstraint takes markers.
+  - date resolved: **2026-11-15 00:35**, date raised: 2026-11-15
 - **1.13.657** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The velocity of a link point of ObjectKinematicTree on a floating base is not its Jacobian times the velocities off the unit norm of the Euler parameters (#3514)
   - description: MarkerKinematicTreeRigid and the Velocity output of a link point compute the velocity by the recursion of the tree, with the base velocity A^T p\_t rotated back by A: A A^T p\_t, and A (omega x r) for the moment of the base rotation. With Euler parameters off the unit norm, as in the stages of the explicit solvers before the projection, A is not orthogonal and this velocity differs from J q\_t, the Jacobian of the same marker times the velocities, which the loads and connectors use for the forces. Found in revision2026c step RG7.19.5 (\#3513): the user marker on the same tree, which takes J q\_t, differs by 1.9e-9 after 0.2 s with RK44.
   - **notes:** The velocity of MarkerKinematicTreeRigid and of the Velocity output of a link point of ObjectKinematicTree on a floating base is the position Jacobian times the velocities, also with the Euler parameters of the base off the unit norm, as in the stages of the explicit solvers; before, it was A A^T p\_t + A (omega x r) for the base there, inconsistent with the Jacobian the loads and connectors use.
