@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  This file shows reinforcement learning of walking for the quadruped Spot, a kinematic tree on a floating base; needs spotData.h5 of the repository CommonData_git beside this one (internal)
+# Details:  This file shows reinforcement learning of walking for the quadruped Spot, a kinematic tree on a floating base; needs spotData.h5 of the repository CommonData_git beside this one (internal); by default it shows the trained SAC policy spotReinforcementLearningSAC.zip stored beside this file
 #
 # Author:   Johannes Gerstmayr, Janik Thentie
 # 
@@ -553,6 +553,10 @@ if __name__ == '__main__': #this is only executed when file is direct called in 
     from stable_baselines3 import A2C, SAC    
     
     modelName = 'Spot_RL'
+    #a trained SAC policy is stored beside this file (5.5 hours, 20 environments, 15e6 steps; it walks the full 300
+    #steps in 24 of 30 episodes, #3388): True shows it without training, False trains a new policy for several hours
+    useStoredPolicy = True
+    storedPolicyFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spotReinforcementLearningSAC.zip')
     
     tensorboard_log = None #no logging
     rewardCallback = None
@@ -608,7 +612,7 @@ if __name__ == '__main__': #this is only executed when file is direct called in 
             
         return model
 
-    if True: #train
+    if not useStoredPolicy: #train
         
         if False:
             env = SpotEnv()
@@ -673,7 +677,9 @@ if __name__ == '__main__': #this is only executed when file is direct called in 
     if True: #set True to see what has been learned
         #%%++++++++++++++++++++++++++++++++++++++++++++++++++
         #only load and test
-        if True: 
+        if useStoredPolicy:
+            model = SAC.load(storedPolicyFile, device='cpu')
+        else:
             model = SAC.load("solution/tensorboard_log/Spot_RL_best")
             #model = SAC.load("solution/tensorboard_log/Spot_RL_best_temp")
             #model = SAC.load("solution/" + modelName)

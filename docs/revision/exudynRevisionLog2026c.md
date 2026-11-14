@@ -6520,6 +6520,32 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg5-16"></a>
+### RG5.16 — the re-checked performance of the Exudyn paper in the manual; RG19.14.6 — the trained Spot policy (2026-11-14, #3505, #3506)
+
+*(Maintainer 2026-11-14: put the effective results of comparison.md into the performance section of the docs, with
+the changes against the paper and plots over the threads; the test files into an examples subfolder; store the trained
+SAC file in the repo, loaded optionally. spotData.h5 stays in CommonData_git - no license of the Spot URDF; the
+maintainer chose "SAC policy only".)*
+
+- **Examples** `python/Examples/publications/MSD2024Gerstmayr/` (the folder named as CND2022PieberNtarladimaGerstmayr:
+  journal, year of the volume, author): the eight scripts of RG5.15 with example headers, their output (results, run
+  directories, FE data of the engine) in `solution/paperPerformance/` beside them (ignored); compareResults.py with
+  `PaperTable(job, res, paper)` and `BestTimes(res)` importable (the tables unchanged); `paperResults.json` (the
+  paper's numbers, 12 KB); `measuredResults.json` (46 KB, the minimum per model, size and threads of the primary and
+  secondary series and the engine without precomputeMarkerModes, with the paper's times scaled to the same steps, from
+  the 1.6 MB of raw results); `plotPerformance.py` draws the two figures from it or summarizes a new run.
+  parsePaperResults.py is left out: it reads the supplementary files of the paper, which are not in the repository.
+  runTestExamples skips the folder (`ExampleSkipReason`: command line scripts, an hour in all).
+- **Manual** `performanceErrors.md`, new section *Multithreading: the performance tests of the Exudyn paper*
+  (`sec-overview-basics-performancepaper`): the setups, the table of serial times and best speedups, what changed
+  since the paper, how many threads; figures `docs/figures/performancePaperSpeedups.png` (eight panels, speedup over
+  threads against the paper, the engine also without precomputeMarkerModes; the paper's LEO5 points above 32 threads
+  left out) and `performancePaperMassSpringDampers.png` (the chains by size). revisions.md.
+- **Spot** (RG19.14.6): the final policy of RG19.14.4 as `python/Examples/robotics/spotReinforcementLearningSAC.zip`
+  (3.6 MB); the example has `useStoredPolicy = True` (load and show it, no training) and trains with False. Run
+  without window: loads and runs the 250 steps in 5.6 s.
+
 <a id="rg19-14-4"></a>
 ### RG19.14.4 — the 5.5-hour training run of spotReinforcementLearning.py (2026-11-14, #3388)
 

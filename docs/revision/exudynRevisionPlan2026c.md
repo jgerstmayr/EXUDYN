@@ -1081,6 +1081,12 @@ CLOSED 2026-11-13 (#3501): EXUDYN_TRACE_PARALLEL in Threading.cpp (off): per cal
 
 CLOSED 2026-11-14 (#3503): ported and run on the idle Ryzen 9 9950X (threads 1-32); serial 2.3-4.9 times faster than the paper, the engine 21 times (6.7 of it precomputeMarkerModes, #3450); about 8 threads best below some 10000 unknowns (two CCDs), 24/32 never; tmp/ExudynPaperRechecked/comparison.md. [log](exudynRevisionLog2026c.md#rg5-15)
 
+### **CLOSED_RG5.16** The re-checked performance of the Exudyn paper in the manual, the scripts as examples
+
+#3505 (maintainer 2026-11-14): the effective results of tmp/ExudynPaperRechecked/comparison.md (RG5.15) into the performance section of the manual, with the changes since the paper and plots of the performance over the threads; the scripts of the study into an examples subfolder.
+
+CLOSED 2026-11-14 (#3505): the scripts as examples in python/Examples/publications/MSD2024Gerstmayr with measuredResults.json and plotPerformance.py; the manual section sec-overview-basics-performancepaper with the table, the changes since the paper and two figures. [log](exudynRevisionLog2026c.md#rg5-16)
+
 ## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
@@ -4456,6 +4462,12 @@ CLOSED 2026-11-14 (#3388): 330 min, 20 environments, 14.8 million steps at 747 s
 #### **CLOSED_RG19.14.5** quadrupedsFloatingBase.py: all links and the body of ANYmal drawn
 
 CLOSED 2026-11-09 (#3392): the default graphics of a link ends at the joint of its child, so the shanks were missing, and the base had no graphics. [log](exudynRevisionLog2026c.md#rg21-6-1)
+
+#### **CLOSED_RG19.14.6** The trained SAC policy of Spot in the repository, loaded optionally
+
+#3506 (maintainer 2026-11-14): store the trained SAC policy of RG19.14.4 in the repository and let the example load it optionally. spotData.h5 stays in CommonData_git (no license of the Spot URDF; maintainer's choice 2026-11-14).
+
+CLOSED 2026-11-14 (#3506): spotReinforcementLearningSAC.zip beside the example, useStoredPolicy = True shows it without training. [log](exudynRevisionLog2026c.md#rg5-16)
 
 ### **OPEN_RG19.15** The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period
 

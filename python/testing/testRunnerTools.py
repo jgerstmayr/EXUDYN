@@ -685,6 +685,7 @@ def ExampleSkipReason(exampleFileName, fileString):
                          'if-False branch is switched on by hand',
         'fixedFixedANCFALEdiscreteMassesPostprocessing': 'reads the results of the parameter variations '
                                                          'of allTests*.py, which run for hours (#2757)',
+        'MSD2024Gerstmayr/': 'the performance tests of the Exudyn paper: command line scripts, an hour in all (#3505)',
         }
     for key, reason in byName.items():
         if key in exampleFileName:

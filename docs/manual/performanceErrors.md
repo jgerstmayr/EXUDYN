@@ -203,6 +203,82 @@ The faster versions are available for all release versions, but only for some `.
 - use `simulationSettings.solution.file.write = False`, otherwise much output may be written to file;
 - if solution file is needed, adjust `simulationSettings.solution.file.writePeriod` to larger values and also adjust `simulationSettings.solution.precision`, e.g., to 6, in order to avoid larger files; also adjust `simulationSettings.solution.file.export.velocities = False` and `simulationSettings.solution.file.export.accelerations = False` to avoid large output files
 
+(sec-overview-basics-performancepaper)=
+### Multithreading: the performance tests of the Exudyn paper
+
+The performance section of the Exudyn paper (J. Gerstmayr, Multibody System Dynamics 60, 533-561, 2024,
+[https://doi.org/10.1007/s11044-023-09937-1](https://doi.org/10.1007/s11044-023-09937-1)) was run again with Exudyn 1.13.
+- **The paper**: Exudyn 1.6.0, Windows 10, an Intel i9-7940X (14 cores, one ring), and for the particles a LEO5
+  node (2 x Xeon 8358).
+- **Now**: Exudyn 1.13, Python 3.13, Windows 11, an AMD Ryzen 9 9950X (16 cores in two groups of 8, 32 logical
+  processors).
+- **The scripts and the measured times** are in `python/Examples/publications/MSD2024Gerstmayr`. `runAll.py` runs
+  the series (about an hour), and `plotPerformance.py` draws the figures below from `measuredResults.json` or from a
+  new run.
+- **The times** are the solver's `timer.total`, the minimum of 2-3 runs.
+- **The modules** are as in the paper: the fast module (`sys.exudynFast = True`, no range checks, AVX2) for the
+  mass-spring-dampers and the robots, the regular module for the others. Unlike the regular module of 1.6.0, the
+  regular module of 1.13 is built without AVX2.
+
+| model | 1 thread, paper (s) | 1 thread, 1.13 (s) | faster by | best speedup, paper | best speedup, 1.13 |
+|---|---|---|---|---|---|
+| 2000 mass-spring-dampers, 100000 steps | 68.1 | 23.8 | 2.9 | 4.19 (12 threads) | 3.53 (8) |
+| 10000 mass-spring-dampers, 10000 steps | 34.4 | 12.4 | 2.8 | 4.67 (12) | 3.98 (16) |
+| 500 Puma560 robots, redundant coordinates | 121.2 | 27.4 | 4.4 | 2.58 (12) | 3.13 (16) |
+| 500 Puma560 robots, ObjectKinematicTree | 13.3 | 2.72 | 4.9 | 6.28 (12) | 5.27 (16) |
+| PARTS, 576 bodies | 8.19 | 3.61 | 2.3 | 3.87 (12) | 5.48 (16) |
+| belt drive, 480 ANCF cable elements with contact | 97.8 | 34.9 | 2.8 | 3.03 (12) | 2.90 (12) |
+| 18-piston engine, 37 ObjectFFRFreducedOrder | 76.7 | 3.64 | 21 | 4.30 (12) | 2.79 (16) |
+| the same, `precomputeMarkerModes = False` | 76.7 | 24.6 | 3.1 | 4.30 (12) | 4.81 (16) |
+| 100000 particles, GeneralContact, 1000 steps | 194.7 (LEO5) | 149.7 | 1.3 | 8.59 (32) | 8.45 (32) |
+
+```{figure} /docs/figures/performancePaperSpeedups.png
+:width: 100%
+
+Speedup over the number of threads: Exudyn 1.13 on the Ryzen 9 9950X against the paper.
+```
+
+**What changed since the paper:**
+
+- **On one thread**, every model runs 2.3 to 4.9 times faster.
+  - The newer processor gives part of this; the code gives the rest.
+  - The robots in redundant coordinates and the kinematic tree gained the most.
+  - The particles gain only 1.3, against the LEO5 server processor.
+- **The engine is 21 times faster.**
+  - ObjectFFRFreducedOrder precomputes the modes of its superelement markers (`precomputeMarkerModes`, default
+    True, #3450). The engine's joints sit on markers with large interfaces, which were summed node by node in every
+    evaluation before.
+  - Without this, the engine is 3.1 times faster than in the paper, with the same Newton iterations.
+- **The cost of the threads fell**: 4 threads add 0.8 µs per step to a serial step of 0.36 µs (one mass), against
+  about 3.5 µs in the paper. Because the serial step became faster by about as much, 4 threads still pay off from
+  20 to 50 masses, as in the paper.
+- **Higher speedups** where the parallel part dominates: redundant robots, PARTS, the particles.
+- **Lower speedups** where the serial work fell more than the parallel work: the mass-spring-dampers, the kinematic
+  tree, the engine. What stays serial (the linear solver, the synchronisation) now weighs more.
+- **The fast module** is 1.1 to 2.4 times faster than the regular module on these models: 1.2-2.4 for the
+  mass-spring-dampers, 1.6 for the kinematic tree, 1.1-1.2 for PARTS and the belt drive.
+
+```{figure} /docs/figures/performancePaperMassSpringDampers.png
+:width: 75%
+
+Speedup of the mass-spring-damper chains over the number of threads, by the number of masses.
+```
+
+**How many threads**, as these measurements show:
+
+- **Up to about 10000 unknowns: about 8 threads.**
+  - This covers the mass-spring-damper chains up to 2000 masses, up to 50 redundant robots and up to 200 robots as
+    kinematic tree.
+  - 12 threads are often slower than 8 (2000 masses: 6.7 s on 8 threads, 7.2 s on 12). The Ryzen 9 9950X
+    splits its 16 cores into two groups of 8, and threads in both groups wait for each other longer than they
+    compute.
+  - Set `numberOfThreads` to at most the number of cores of one group (one die), as recommended above.
+- **Only the large models gain up to 16 threads**: 10000 masses, 500 robots, PARTS, the particles.
+- **24 and 32 threads**, two on each core, give nothing or less, as in the paper. The particles stay level.
+- **Small models** (below about 20 masses) run fastest on one thread.
+- **Load balancing** (`parallel.useLoadBalancing = False`): the mass-spring-dampers ran 6-10 % faster on 8
+  threads without it; from 100 robots on, the two settings differ by less than 3 %.
+
 (sec-overview-basics-performancereleases)=
 ### Performance of the releases
 

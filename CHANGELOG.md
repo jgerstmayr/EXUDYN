@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 618 | 1.13.647 |
+| 1.13 | Newborn | 620 | 1.13.649 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.649** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` spotReinforcementLearning.py loads the trained SAC policy of the repository (#3506)
+  - description: The SAC policy trained for 5.5 hours (\#3388) is stored beside the example, so that it can be loaded and shown without a training run. The robot data spotData.h5 stays in CommonData\_git, as its URDF has no license.
+  - **notes:** robotics/spotReinforcementLearning.py shows the trained SAC policy spotReinforcementLearningSAC.zip stored beside it (useStoredPolicy = True); False trains a new policy
+  - date resolved: **2026-11-14 09:34**, date raised: 2026-11-14
+- **1.13.648** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance of the Exudyn paper re-checked, in the manual with plots and the scripts as examples (#3505)
+  - description: The results of the re-check of the paper's performance study (\#3503) go into the performance section of the manual: the times on one thread against the paper, the speedups over the number of threads as plots, and what changed since the paper (precomputed marker modes, overhead of the threads, two groups of cores, the module without AVX2). The ported scripts become examples in python/Examples/publications, with a summary of the measured times from which the plots are drawn.
+  - **notes:** the performance tests of the Exudyn paper run again with 1.13 on a 16-core Ryzen 9 9950X, in the manual (Multithreading: the performance tests of the Exudyn paper) with the times against the paper, two figures of the speedup over the threads and the number of threads to choose; the scripts, the measured times and the plots in python/Examples/publications/MSD2024Gerstmayr
+  - date resolved: **2026-11-14 09:34**, date raised: 2026-11-14
 - **1.13.647** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Re-check the performance comparisons of the Exudyn paper with the current version (#3503)
   - description: The Exudyn paper (tmp/finalFilesExudynPaper.zip) compares the performance of a spring-damper mesh, robots, ObjectFFRFreducedOrder, a belt drive and particles, also with several threads. Re-run these comparisons with the current version and the revised multithreading, on the present processor, in tmp/ExudynPaperRechecked, and write a markdown file of the observations compared to the paper.
   - **notes:** the performance results of the Exudyn paper re-run with 1.13 on a 16-core Ryzen 9 9950X: one thread is 2.3 to 4.9 times faster than in the paper, the 18-piston engine 21 times (precomputed superelement marker modes); about 8 threads are best below some 10000 unknowns

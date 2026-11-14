@@ -90,6 +90,11 @@ mouse (#3362).
 **Zoom and move a scope** while the simulation is paused or finished: the mouse wheel over a scope zooms it, dragging
 moves its lines, a double click resets it (#3401).
 
+**The performance tests of the Exudyn paper, run again**: the scripts are in
+`python/Examples/publications/MSD2024Gerstmayr`, and the results against the paper are in
+{ref}`sec-overview-basics-performancepaper` (#3505). **The Spot example** `robotics/spotReinforcementLearning.py`
+shows a trained SAC policy, `spotReinforcementLearningSAC.zip`, without a training run (#3506).
+
 **Faster 3D joints.** `ObjectJointGeneric`, `ObjectJointRevoluteZ` and `ObjectJointPrismaticX` compute their equations
 on the relative frame of their joint frames with analytic derivatives, see {ref}`sec-constraintjacobian`; their
 reaction forces take half the time, a chain of revolute joints with modified Newton about 20 % less in all. The results

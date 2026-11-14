@@ -93,6 +93,10 @@ exemptImports = {
                      'puts python/TestModels on sys.path to import it (#3257)',
     'mpmath':        'python/testing/mathFunctionsPlatform.py computes the correctly rounded values with it '
                      'if it is there and says how to install it otherwise; a development tool (#2947)',
+    'paperCommon':   'a module beside the scripts of python/Examples/publications/MSD2024Gerstmayr, which put their '
+                     'directory on sys.path to import it (#3505)',
+    'compareResults': 'a script of python/Examples/publications/MSD2024Gerstmayr, imported by name by '
+                     'plotPerformance.py beside it (#3505)',
     'mkl':           'optional performance tweak in a try/except with a working fallback; which '
                      'MKL build is correct depends on the BLAS the environment already has',
     'definitionTypes': 'a module of definitions/, the generators\' input, which is not a package '

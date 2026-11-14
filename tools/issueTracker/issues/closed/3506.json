@@ -1,0 +1,15 @@
+{
+  "number": 3506,
+  "title": "spotReinforcementLearning.py loads the trained SAC policy of the repository",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The SAC policy trained for 5.5 hours (#3388) is stored beside the example, so that it can be loaded and shown without a training run. The robot data spotData.h5 stays in CommonData_git, as its URDF has no license.",
+  "dateRaised": "2026-11-14",
+  "deadline": "2027-05-13",
+  "dateResolved": "2026-11-14 09:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "robotics/spotReinforcementLearning.py shows the trained SAC policy spotReinforcementLearningSAC.zip stored beside it (useStoredPolicy = True); False trains a new policy",
+  "resolvedInVersion": "1.13.649"
+}
