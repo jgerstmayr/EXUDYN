@@ -6520,6 +6520,34 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-decisions"></a>
+### RG22.1 — the decisions on the tetrahedra; materials as items (2026-11-15, #3453)
+
+- **Decisions** (maintainer 2026-11-15, on Q1-Q10 of the first note): both a mesh object for the computation and a
+  single element for access, the element switchable to a view (`activeElement`) that contributes no equations but keeps
+  outputs, markers and sensors; one element code and the same parameters in both, TET4 and TET10 in one element object.
+  Scope: a deformable solid with mechanical and thermal fields, possibly piezoelectric; electromagnetic fields in space
+  are a formulation of their own; the name to be reconsidered (maintainer: ObjectSolidFEM). One material per object,
+  as a material item, the sixth item category, with a design of its own. Outputs StressLocal/StrainLocal and
+  Stress/Strain (Cauchy, Almansi, global). Analytic Jacobian; history in data coordinates; 4 integration points for
+  TET10 as a parameter; surface pressure as a load item, also for plates and beams; temperature prescribed, the heat
+  equation an issue of its own; linearKinematics kept.
+- **docs/dev/design/nonlinearTetrahedra.md rewritten** with the decisions (D1-D10) and open points O1-O6 with
+  recommendations: names ObjectSolidFEM and ObjectSolidTetrahedron with FEM added to the permitted abbreviations; one
+  element object for 4 and 10 nodes; views copy the mesh parameters, checked at Assemble with a warning; the surface load
+  as MarkerBodySurface and LoadSurfacePressure on the reserved marker types, with an analytic load stiffness (loads are
+  differentiated numerically per marker today); volume loads later; a view reads the history of the mesh's data node.
+  Found: an inactive object is skipped in the residual and the Jacobian but not in the mass matrix, so the view returns
+  a zero mass matrix itself. Sub-steps renumbered (material category, element and view before the mesh object).
+- **docs/dev/design/materials.md** (new): what exists (the empty CMaterial/MainMaterial containers of 2018, the
+  KirchhoffMaterial of FEM.py, the physics parameters of beams and plate as section resultants, oilBulkModulus,
+  frictionPairings, the graphics materials), how Abaqus, Ansys, Code_Aster and LS-DYNA organize materials, the proposal
+  of one item Material with groups by physics (mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam,
+  .plate; thermal.expansion, .conduction, .capacity; electrical, magnetic, fluid as plan), the integration (MaterialIndex,
+  MainSystem functions, generated law structures, CSolidLaw, referenced at each evaluation), decisions M1-M7 and
+  sub-steps M.1-M.5.
+
+
 <a id="rg3-50"></a>
 ### RG3.50 — the design notes of finished steps into the internals and the manual (2026-11-15, #3521)
 

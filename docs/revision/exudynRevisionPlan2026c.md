@@ -54,8 +54,8 @@ The title of each says what it does; the sentence after it, why it comes now.
    release around the end of November 2026, before the removal date of #3361.
 2. **The export of the equations of motion, RG14.5** - a robot as user kinematic tree in SymbolicSystem (#3519) is
    the test case of a size that matters.
-3. **The design note of RG22.1** - the maintainer's answers to its open questions decide the first implementation
-   steps of the nonlinear tetrahedra.
+3. **The open points of RG22.1 and the materials** - the answers to O1-O6 of nonlinearTetrahedra.md and M1-M7 of
+   materials.md decide the names, the material category and the first implementation steps.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -4985,6 +4985,8 @@ Maintainer 2026-11-12: nonlinear tetrahedra in Exudyn, so that the reduced-order
 #3453. Linear and quadratic tetrahedra on NodePoint coordinates, total Lagrangian, with the mass matrix, the internal forces and an analytic Jacobian, for meshes imported through FEMinterface (NGsolve, Abaqus).
 
 2026-11-14 (maintainer: start with the design, with material laws and extensions such as thermo-mechanics): docs/dev/design/nonlinearTetrahedra.md - one mesh object on NodePoint nodes (TET4/TET10), total Lagrangian, analytic Jacobian, a C++ material interface (St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin), symbolic user materials, history variables as data coordinates, damping, temperature, prestress, incompressibility, what RG22.2 needs; proposed sub-steps and open questions Q1-Q10 for the maintainer.
+
+2026-11-15 (maintainer's decisions on Q1-Q10): the note rewritten with the decisions and open points O1-O6 with recommendations - a mesh object and a single element that can be a view, one element code, ObjectSolidFEM and ObjectSolidTetrahedron proposed, surface pressure as a load item; materials as the sixth item category in docs/dev/design/materials.md, decisions M1-M7 for the maintainer. [log](exudynRevisionLog2026c.md#rg22-1-decisions)
 
 ### **OPEN_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
 
