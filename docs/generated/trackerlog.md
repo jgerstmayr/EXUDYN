@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.663.dev1
 - last change = 2026-11-15
-- Number of issues = 3520
+- Number of issues = 3522
 - Number of resolved issues = 3440 (663 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Design notes of finished steps into the internals and the manual (#3521)
+  - description: Design notes in docs/dev/design whose steps are closed (linear algebra, parallel regions, sparse solvers, raytracer, superelements, solver baseline) leave the repository as WORKFLOW.md 8.4 says: the state as implemented with its decisions and measurements into docs/dev/internals, what a user does into the manual, the links in the sources updated; open items of the notes become issues.
+  - date raised: 2026-11-15
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Export the equations of motion of a SymbolicSystem as C++ and Python: the programs, the sparsity patterns, a driver (#3520)
+  - description: The equations of a SymbolicSystem (forces, mass matrix, constraints, Jacobians, user outputs) written as C++ code that runs without Exudyn, and as numpy code of the same structure: the composed system as one function per group of results, the matrices as values of a fixed sparsity pattern, the named parameters as inputs, a header with sizes, states and patterns, a driver with explicit integration, and a loader that runs the solvers of exudyn.symbolics on the compiled code; later one function per kind with the LTG and parameter tables (the scatter) as the CPU reference of the GPU evaluation. Design docs/dev/design/systemExport.md.
+  - date raised: 2026-11-15
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
   - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
   - date raised: 2026-11-13

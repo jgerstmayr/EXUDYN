@@ -6520,6 +6520,23 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-design"></a>
+### RG14.5 — the design of the export of the equations of motion (2026-11-15, #3520)
+
+- **Request** (maintainer 2026-11-15): a first attempt at the C++ export, the design first - interface, inputs, outputs,
+  sensors.
+- **Design** docs/dev/design/systemExport.md: the existing numpy export of `SymbolicSystem.GetFlatProgram`, the missing
+  parts (C++ writer, patterns, files, driver, per-kind form, the Euler parameter constraints in `Equations()`), the
+  composed and the per-kind form, the interface `SymbolicSystem.Export(...)` with `CompiledSystem` by ctypes, decisions
+  D1-D9 with recommendations, seven proposed sub-steps.
+- **Prototype** (scratch, not in the repository): `Equations()` of the user trees of #3519 scalarized by `Scalarize` of
+  uniformEvaluationExperiment.py, written as one C++ function, MSVC 19.44 /O2. TX2-90L: 1305 operations, f and M
+  0.105 us against 15 us of SymbolicSystem, equal; ANYmal (19 coordinates, EP floating base): 5071 operations, 0.71 us
+  against 40 us, M 1.5e-17 (order of the scalarized sums); with both force Jacobians by esym.Jacobian 7669 and 43312
+  operations, 0.92 us and 28.7 us (2 MB of code), Jacobian against central differences 5.7e-12 and 2.0e-10.
+  /fp:fast /arch:AVX2 no gain. Compile 1.2 to 4.3 s.
+- RG19.14 closed with all its sub-steps (maintainer 2026-11-15).
+
 <a id="rg19-14-7"></a>
 ### RG19.14.7 — Robot.CreateKinematicTree with the user kinematic tree of a UserItemCreator (2026-11-15, #3519)
 

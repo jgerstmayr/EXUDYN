@@ -1,0 +1,11 @@
+{
+  "number": 3521,
+  "title": "Design notes of finished steps into the internals and the manual",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "Design notes in docs/dev/design whose steps are closed (linear algebra, parallel regions, sparse solvers, raytracer, superelements, solver baseline) leave the repository as WORKFLOW.md 8.4 says: the state as implemented with its decisions and measurements into docs/dev/internals, what a user does into the manual, the links in the sources updated; open items of the notes become issues.",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14"
+}

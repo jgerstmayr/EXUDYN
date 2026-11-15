@@ -1,0 +1,11 @@
+{
+  "number": 3520,
+  "title": "Export the equations of motion of a SymbolicSystem as C++ and Python: the programs, the sparsity patterns, a driver",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The equations of a SymbolicSystem (forces, mass matrix, constraints, Jacobians, user outputs) written as C++ code that runs without Exudyn, and as numpy code of the same structure: the composed system as one function per group of results, the matrices as values of a fixed sparsity pattern, the named parameters as inputs, a header with sizes, states and patterns, a driver with explicit integration, and a loader that runs the solvers of exudyn.symbolics on the compiled code; later one function per kind with the LTG and parameter tables (the scatter) as the CPU reference of the GPU evaluation. Design docs/dev/design/systemExport.md.",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14"
+}
