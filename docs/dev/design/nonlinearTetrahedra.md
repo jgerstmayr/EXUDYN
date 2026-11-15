@@ -160,10 +160,14 @@ calls the material once per integration point (one virtual call, negligible agai
 A law with history (plastic strain and hardening, the internal stresses of Maxwell branches) needs per integration
 point values that belong to the **accepted** state, not to the Newton iterate:
 
-- The history is held in NodeGenericData nodes with nPoints x nHistory data coordinates per element, nHistory from the
-  material, checked at `Assemble` as ObjectContactCoordinate checks its data node
-  (`src/System/checkPreAssembleConsistenciesObjects.cpp:664`). How the mesh object refers to them is open point P2;
-  either way a view reads the history of its element in the mesh's data.
+- The history is held in **one NodeGenericData per element** (D18): the single element takes `dataNodeNumber`, the
+  mesh object a list `dataNodeNumbers` aligned with its elements (empty for a material without history), and a view
+  takes the data node of its element. A data node has nPoints x nHistory data coordinates; nHistory depends on the
+  material - the sum over its active laws with history: plastic strain and hardening, the branches of a Maxwell law,
+  damage, ... - and is given by the material (`MaterialNumberOfHistoryVariables`, materials.md §4). `Assemble` checks
+  the size of each data node against it, as ObjectContactCoordinate checks its data node
+  (`src/System/checkPreAssembleConsistenciesObjects.cpp:664`); the helpers create the data nodes in that size from the
+  material.
 - The residual reads the history of the **start of the step** (the data node in `ConfigurationType::StartOfStep`),
   performs the local update (the return mapping) and uses the resulting stress and its consistent tangent. Nothing is
   written during Newton, so the residual stays a pure function of the coordinates, safe in the threads.
@@ -439,19 +443,19 @@ interface that holds for large rotations (a best-fit rotation of the interface n
 | D15 | The mesh in the parallel loops: an object gives the system several tasks (option C of Section 7.2); its own parallel region (A) is the fallback of a first implementation. |
 | D16 | An inactive body reports its own energies and outputs; energy sums over the system skip inactive bodies. |
 | D17 | Loads are not affected by `activeElement`: a load acts on the body it is added to; gravity goes either to the mesh or to its single elements, which is the user's choice as for any two items. |
+| D18 | One data node per element, in both objects; its size from the material (Section 4.2). Consecutive numbers are required only in the efficient mode, not in general - connected meshes share nodes (P5). |
 
 ## 11. Open points, with recommendations
 
-- **P2 The data nodes of the history.** Measured (2026-11-15, Exudyn 1.13.666): $10^5$ NodeGenericData nodes of 28
-  data coordinates (4 points x 7 values) cost 0.36 s for `AddNode` from Python, 0.02 s for `Assemble` and 23 MB more
-  than one node of $2.8\cdot10^6$ data coordinates; the data coordinates of all nodes lie in one system vector either
-  way. So a data node per element is affordable. *Recommended:* **one data node per element, in both objects**: the
-  single element takes `dataNodeNumber`, the mesh object a list `dataNodeNumbers` aligned with its elements (empty
-  for a law without history); a view takes the data node of its element, without an index into another node, and the
-  helper of Section 5 passes it. The mesh may require the nodes of consecutive numbers, so that its block of the
-  system vector is contiguous for the batches of Section 2. The alternative - one data node per mesh, a single element
-  with `dataNodeNumber` and `dataCoordinateIndex` - saves the list but gives the single element a second way to address
-  its data.
+- **P5 How the efficient mode is chosen.** The batched evaluation of Section 2 (a block of elements at once, SIMD)
+  wants its data in contiguous blocks: consecutive numbers of the data nodes, and of the mesh nodes for a gather
+  without index lists. That is a requirement of the efficient mode only (D18): connected meshes share nodes, so the
+  nodes of the second mesh are not consecutive, and the general mode addresses every node through the LTG.
+  *Recommended:* the mesh object detects at `Assemble` whether its data nodes are consecutive and uses the batched
+  path for the history then, the general path otherwise; the mesh nodes are gathered through the LTG in both. A
+  parameter `requireContiguous` (default False) refuses a numbering that does not allow the batched path, for a user
+  who wants to be sure of it. Measured in RG22.1.6 whether the gather of the mesh nodes costs enough to give them a
+  contiguous path too.
 
 ## 12. Sub-steps
 

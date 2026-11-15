@@ -6520,6 +6520,20 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-3-m12"></a>
+### RG22.1 and RG22.3 — the history nodes, the Python classes, standard materials (2026-11-15, #3453, #3522)
+
+- **Decisions** (maintainer 2026-11-15): P2 one data node per element, its size from the material (plasticity,
+  viscoelasticity, damage, ...); consecutive numbers only in the efficient mode, not in general, since connected
+  meshes share nodes -> D18, open P5 (how the efficient mode is chosen). Q3 confirmed. M9 kept, the flag of
+  GetMaterial left for later. Q7: the itemInterface classes stay the interface (MaterialSolidBasic, ...), decoupled
+  from the implementation, inside one C++ class; IsActive not exposed for now, the C++ class not bound -> M12, Q5
+  dropped. A basic database of at least 5 materials (density, Young's modulus, Poisson's ratio) with a MaterialName
+  enum and a selection of groups -> M13 (8 materials, StandardMaterial(name, groups)).
+- Open: P5; Q6 (KirchhoffMaterial for several regions); Q8 (MaterialSolidBasic as a law class in Material, or a
+  material type of its own).
+- materials.md sections 3, 4, 5, 7, 8, 9; nonlinearTetrahedra.md sections 4.2, 10, 11.
+
 <a id="rg22-3-q1-q4"></a>
 ### RG22.3 — Q1-Q4 decided, open points Q5-Q7 (2026-11-15, #3522)
 

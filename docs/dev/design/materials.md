@@ -40,15 +40,14 @@ is known for combining badly (a law per combination of effects).
 ## 3. The proposal: one item `Material` with groups by physics
 
 ```python
-steel = mbs.AddMaterial(exu.Material(name='steel', density=7850,
-            mechanical={'solid':   exu.SolidStVenantKirchhoff(youngsModulus=2.1e11, poissonsRatio=0.3),
-                        'damping': exu.DampingRayleigh(alpha=0, beta=1e-4)},
-            thermal={'expansion': exu.ThermalExpansionIsotropic(coefficient=1.2e-5, referenceTemperature=293.15)}))
+from exudyn.itemInterface import Material, MaterialSolidBasic, MaterialDampingRayleigh, MaterialThermalExpansion
+steel = mbs.AddMaterial(Material(name='steel', density=7850,               #steel: a MaterialIndex
+            mechanical={'solid':   MaterialSolidBasic(youngsModulus=2.1e11, poissonsRatio=0.3),
+                        'damping': MaterialDampingRayleigh(alpha=0, beta=1e-4)},
+            thermal={'expansion': MaterialThermalExpansion(coefficient=1.2e-5, referenceTemperature=293.15)}))
 oSolid = mbs.AddObject(ObjectSolidFEM(materialNumber=steel, ...))
-mbs.GetMaterial(steel)['mechanical']['solid']['youngsModulus']     #the dict, a copy
-mat = mbs.GetMaterial(steel, reference=True)                       #the structure in the system
-mat.mechanical.plasticity.IsActive()                                #False: not given, yieldStress = 0
-mat.mechanical.damping.beta = 2e-4                                  #acts as SetMaterialParameter
+mbs.GetMaterial(steel)['mechanical']['solid']['youngsModulus']           #the dict, a copy
+mbs.SetMaterialParameter(steel, 'mechanical.damping.beta', 2e-4)
 ```
 
 - **Top level**: `name`, `density`. The density belongs to no single physics: the mechanical mass and the thermal
@@ -61,29 +60,30 @@ mat.mechanical.damping.beta = 2e-4                                  #acts as Set
   every material.
 - **Active groups** (M8). A group is *active* - considered by whoever uses the material - by a clear rule that each
   law declares in its definition: the parameters that define the law, with *all* or *any* of them non-zero.
-  `SolidStVenantKirchhoff` is active if `youngsModulus` is non-zero (a Poisson's ratio of 0 is valid),
-  `DampingRayleigh` if `alpha` or `beta` is, `PlasticityJ2` if `yieldStress` is, `ThermalExpansionIsotropic` if
-  `coefficient` is. Each group answers it by its method `IsActive()`, written once from that declaration
-  (Section 4); the objects, the helpers of Section 5 and `FEMinterface` call it and do not test parameters themselves.
-  The rule of each law is listed on its page.
+  `MaterialSolidBasic` is active if `youngsModulus` is non-zero (a Poisson's ratio of 0 is valid),
+  `MaterialDampingRayleigh` if `alpha` or `beta` is, `MaterialPlasticityJ2` if `yieldStress` is,
+  `MaterialThermalExpansion` if `coefficient` is. The rule is applied inside, by one C++ function of the material that
+  the objects call (Section 4); it is not part of the Python interface for now. The rule of each law is listed on its
+  page.
 - An object checks at `Assemble` that the groups it needs are active, and refuses it with the object, the material
   and the group named ("ObjectSolidFEM 3: material 0 'steel': mechanical.solid is not active (youngsModulus = 0)").
 - The groups are independent: a solid law combines with any plasticity, damping and thermal law. A combination the
   code cannot handle (a hyperelastic law with additive J2 plasticity) is refused by the object, not avoided by the
   structure.
 
-The groups and laws:
+The groups and laws, by the names of their Python classes:
 
 | physics.group | laws (first ones in bold) | used by |
 |---|---|---|
-| `mechanical.solid` | **`SolidStVenantKirchhoff`** ($E, \nu$), **`SolidNeoHooke`** ($E, \nu$ or $\mu, \lambda$), **`SolidMooneyRivlin`** ($c_{10}, c_{01}$, bulk modulus), `SolidLinearOrthotropic` (9 constants and the axes), `SolidUser` (symbolic) | solid elements |
-| `mechanical.plasticity` | `PlasticityJ2` (yield stress, linear isotropic hardening modulus; later a hardening curve) | solid elements |
-| `mechanical.viscoelasticity` | `ViscoelasticMaxwell` (per branch: relative modulus and relaxation time) | solid elements |
-| `mechanical.damping` | **`DampingRayleigh`** ($\alpha$ mass-proportional, $\beta$ stiffness-proportional, objective) | solid elements; beams and plates later |
+| `mechanical.solid` | **`MaterialSolidBasic`** ($E, \nu$: isotropic, St. Venant-Kirchhoff in a nonlinear element, Hooke's law in a linear one), **`MaterialSolidNeoHooke`** ($E, \nu$ or $\mu, \lambda$), **`MaterialSolidMooneyRivlin`** ($c_{10}, c_{01}$, bulk modulus), `MaterialSolidOrthotropic` (9 constants and the axes), `MaterialSolidUser` (symbolic) | solid elements |
+| `mechanical.plasticity` | `MaterialPlasticityJ2` (yield stress, linear isotropic hardening modulus; later a hardening curve) | solid elements |
+| `mechanical.viscoelasticity` | `MaterialViscoelasticMaxwell` (per branch: relative modulus and relaxation time) | solid elements |
+| `mechanical.damage` (plan) | a scalar isotropic damage law | solid elements |
+| `mechanical.damping` | **`MaterialDampingRayleigh`** ($\alpha$ mass-proportional, $\beta$ stiffness-proportional, objective) | solid elements; beams and plates later |
 | `mechanical.beam` | `BeamSection`, the existing structure (Section 5) | beams |
 | `mechanical.plate` | `PlateSection` (thickness, the strain and curvature coefficient matrices, damping), new, built like `BeamSection` | the thin plate (Section 5) |
-| `thermal.expansion` | **`ThermalExpansionIsotropic`** (coefficient, reference temperature) | thermal strain of the solid |
-| `thermal.conduction`, `thermal.capacity` | `ThermalConductionIsotropic` (conductivity), `ThermalCapacity` (specific heat) | the heat equation (later) |
+| `thermal.expansion` | **`MaterialThermalExpansion`** (isotropic coefficient, reference temperature) | thermal strain of the solid |
+| `thermal.conduction`, `thermal.capacity` | `MaterialThermalConduction` (isotropic conductivity), `MaterialThermalCapacity` (specific heat) | the heat equation (later) |
 | `electrical` (plan) | `Piezoelectric` (the coupling matrix $\mathbf{e}$, 3 x 6, the permittivity at constant strain), electrical conductivity | a piezoelectric solid |
 | `magnetic` (plan) | permeability, remanence | a field formulation (not a solid) |
 | `fluid` (plan) | viscosity, bulk modulus, density from the top level | hydraulics (`oilBulkModulus`), a fluid formulation |
@@ -97,43 +97,38 @@ The groups and laws:
   `GetMaterialNumber(name)`, `GetMaterialDefaults`, `DeleteMaterial` (refused while an object uses it),
   `mbs.systemData.NumberOfMaterials()`. The same pattern as the other categories, which `pybindMainSystem.py` defines
   per category (`AddSensor`, `DeleteSensor`, `GetSensorNumber`, ...).
-- **The dict is the interface** (M9), as for every item: `AddMaterial` and `ModifyMaterial` take a dict, nested as
-  `{'materialType': 'Material', 'name': ..., 'density': ..., 'mechanical': {'solid': {'lawType': 'NeoHooke', ...}}}`,
-  or a material structure (below); `GetMaterial(n)` returns a dict, a copy.
-- **The C++ structure** (open point Q7). The material and its laws are C++ classes bound by pybind as `BeamSection`
-  and the settings are (`exu.Material`, `exu.SolidNeoHooke`, ...): the groups as attributes
-  (`material.mechanical.damping`), the parameters readable and writable, `IsActive()` per group - the same C++
-  function the objects call, so the rule and the validation exist once. `exu.Material()` is a material outside a
-  system (for `FEMinterface`, Section 5); it converts to and from the dict.
-- **A reference into the system** (open point Q5): `mbs.GetMaterial(n, reference=True)` returns the material the system
-  holds, not a copy. A write through it increments the material's change counter (the bound setters do that), so it
-  acts as `ModifyMaterial`, from the next residual.
-- The helpers (cross-sections, conversions) go into a new module `exudyn.materials`.
+- **The Python classes are the interface** (M9, M12): `Material` and the law classes (`MaterialSolidBasic`,
+  `MaterialDampingRayleigh`, ...) are generated into `exudyn.itemInterface` like the item classes, with their defaults
+  and the validation of their parameters. `AddMaterial` and `ModifyMaterial` take them or the dict they convert to,
+  nested as `{'materialType': 'Material', 'name': ..., 'density': ...,
+  'mechanical': {'solid': {'lawType': 'MaterialSolidBasic', ...}}}`; `GetMaterial(n)` returns that dict, a copy.
+- The C++ material is not bound to Python. A flag of `GetMaterial` returning the C++ structure instead of the copy
+  (M9) is left for later; it would need setters that increment the change counter.
+- The helpers (cross-sections, conversions, the standard materials of Section 5) go into a new module
+  `exudyn.materials`.
 - A material has no visualization, no output variables and no markers. `print(mbs)` lists the materials.
 
 **C++.**
 
-- `CMaterial` holds the density and a pointer per group to a law; `MainMaterial` converts the dict, as `MainNode`
-  does. The stubs of 2018 are replaced.
-- A law is a class with virtual functions per kind of group, for example for `mechanical.solid`:
+- **One C++ class** (M12): `CMaterial` holds the density and, per group, the law type (an enum) and the parameters of
+  that group's laws; `MainMaterial` converts the dict, as `MainNode` does. The stubs of 2018 are replaced. The Python
+  classes can change - a law renamed, split, added with other parameters - while the C++ side keeps its form: a new
+  law is a new enum value and its parameters, not a new class, and the conversion maps the Python law to it.
+- **The computation** is free functions on `CMaterial`, switching on the law type, for example for the solid:
 
   ```cpp
-  //! the stress of a solid law at an integration point, total Lagrangian (#3453)
-  class CSolidLaw
-  {
-  public:
-      virtual Index NumberOfHistoryVariables() const { return 0; }
-      //! S (Voigt 6) and dS/dE (6 x 6) for the elastic deformation gradient Fe; history at the start of the step in,
-      //! updated history out (ignored if NumberOfHistoryVariables() == 0)
-      virtual void Evaluate(const Matrix3D& Fe, const MaterialPointState& state, Vector6D& S, Matrix6D& tangent,
-                            Real* historyUpdated) const = 0;
-      virtual Real StrainEnergyDensity(const Matrix3D& Fe, const MaterialPointState& state) const = 0;
-  };
+  //! S (Voigt 6) and dS/dE (6 x 6) of the material at an integration point for the elastic deformation gradient Fe,
+  //! total Lagrangian; history at the start of the step in, updated history out (#3453)
+  void MaterialSolidStress(const CMaterial& material, const Matrix3D& Fe, const MaterialPointState& state,
+                           Vector6D& S, Matrix6D& tangent, Real* historyUpdated);
+  Real MaterialStrainEnergyDensity(const CMaterial& material, const Matrix3D& Fe, const MaterialPointState& state);
+  Index MaterialNumberOfHistoryVariables(const CMaterial& material);   //per integration point, over the active groups
+  bool  MaterialIsGroupActive(const CMaterial& material, MaterialGroup group);   //the rule of Section 3
   ```
 
-  The plasticity and viscoelasticity groups wrap the solid law (the return mapping calls it); the element calls the
-  composed evaluation once per integration point. One virtual call per point is negligible against the work at the
-  point.
+  The plasticity, viscoelasticity and damage groups wrap the solid law (the return mapping calls it); the element calls
+  the composed evaluation once per integration point. A switch per point is negligible against the work at the point,
+  and the functions are templated on the scalar type where the element needs automatic differentiation.
 - **Looked up, with a change counter.** An object keeps the material index and fetches the `CMaterial` pointer
   when it evaluates, as a marker fetches its node. Each material has a **change counter**, incremented by every
   `ModifyMaterial` and `SetMaterialParameter`. An object that precomputes from the material - the constant mass matrix,
@@ -143,11 +138,12 @@ The groups and laws:
   parallel region; the materials are read only during a region. A material changed in a `preStepUserFunction` thus
   acts in the same step - parameter studies, a stiffness changing in time. A counter is exact and cheap; a hash of the
   parameters would have to be computed at each check.
-- **Generators**: `definitions/itemDefsMaterials.py` with the material and its laws; the item emitters write
-  `CMaterial...`, `MainMaterial...` and the Python classes; the reference manual gets a page *Materials* with its kind
+- **Generators**: `definitions/itemDefsMaterials.py` with the material and its laws; the item emitters write the
+  Python classes, the parameters of `CMaterial` and the conversion in `MainMaterial`; the computation is written by
+  hand; the reference manual gets a page *Materials* with its kind
   section in `itemKindDefinitions.py` (what a material is, the groups, the units), one page per law. The checks of
   `checkDefinitions` apply as to every definition file.
-- **The user law** `SolidUser`: the strain energy $\psi(\Em)$ or the stress $\Sm(\Em)$ as an `exudyn.symbolic`
+- **The user law** `MaterialSolidUser`: the strain energy $\psi(\Em)$ or the stress $\Sm(\Em)$ as an `exudyn.symbolic`
   expression, the tangent from `esym.Jacobian`, recorded once and evaluated in C++, also in threads (#2978). A Python
   function is possible for experiments; the object then runs serially, as every item with a Python user function does.
 
@@ -157,7 +153,7 @@ The groups and laws:
 *graphics material* for them and *material* for the item; the two share no Python name (`Material` and
 `VSettingsMaterial`).
 
-## 5. Beams, plates and FEMinterface
+## 5. Beams, plates, FEMinterface and standard materials
 
 **Beams.** Exudyn has the section structure already: `BeamSection` holds the resultants of a 3D section (the 6 x 6
 stiffness and damping matrices, mass per length, the 3 x 3 inertia), `BeamSectionGeometry` the shape (polygon or
@@ -183,19 +179,51 @@ damping. `PlateSectionFromMaterial(material, thickness)` computes it for an isot
 **FEMinterface.** The methods that take material numbers today also take a material:
 `ImportMeshFromNGsolve(mesh, material=None, density=None, youngsModulus=None, poissonsRatio=None, ...)`,
 `CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=None, ...)`, `ComputePostProcessingModes(material=...)`.
-`material` is a material dict or structure everywhere, and also a material index where the function has the `mbs`
+`material` is a `Material` or its dict everywhere, and also a material index where the function has the `mbs`
 (`CreateNonlinearFEMObjectGenericODE2NGsolve(mbs, ...)`, `CreateSolidFEM(mbs, ...)`) (M11). The old arguments default
 to None, exactly one way must be given, both is refused; they stay until a deprecation is decided after a release
 (M10).
 
 **`KirchhoffMaterial`** becomes a material dict (M10): a subclass of `dict` holding the material - `density`, and
-`mechanical.solid` as `SolidStVenantKirchhoff` with its Young's modulus and Poisson's ratio - and keeping its
+`mechanical.solid` as `MaterialSolidBasic` with its Young's modulus and Poisson's ratio - and keeping its
 attributes and methods (`youngsModulus`, `poissonsRatio`, `density`, `planeStress`, `elasticityTensor`,
 `Strain2Stress`, `StrainVector2StressVector`, ...). A function that takes a material dict accepts it, and code using
 its methods works unchanged: 20 files of `python/` use it. A constructor cannot return a dict, therefore the subclass.
 `planeStress` stays an attribute: a plane state belongs to the element or the section, not to the material. The form
 for several regions (`materials=` with `fes=`, NGsolve coefficient functions per region) holds no single material
 (open point Q6).
+
+**Standard materials** (M13). A small database of common materials in `exudyn.materials`, with the density,
+Young's modulus and Poisson's ratio - typical values at room temperature for examples and first models, not design
+values:
+
+```python
+import exudyn.materials as em
+steel = mbs.AddMaterial(em.StandardMaterial(em.MaterialName.Steel))              #density and mechanical.solid
+alu = em.StandardMaterial(em.MaterialName.Aluminium, groups=['mechanical.solid'], name='frame')
+em.StandardMaterial('Copper', groups=['thermal'])      #refused: no thermal data for Copper in the database
+mesh = fem.ImportMeshFromNGsolve(..., material=em.StandardMaterial(em.MaterialName.Titanium))
+```
+
+| `MaterialName` | density (kg/m³) | Young's modulus (GPa) | Poisson's ratio |
+|---|---|---|---|
+| `Steel` (structural) | 7850 | 210 | 0.30 |
+| `StainlessSteel` | 8000 | 193 | 0.29 |
+| `CastIron` (grey) | 7200 | 110 | 0.26 |
+| `Aluminium` (alloy) | 2700 | 70 | 0.33 |
+| `Titanium` (Ti-6Al-4V) | 4430 | 114 | 0.34 |
+| `Copper` | 8960 | 120 | 0.34 |
+| `Glass` (soda-lime) | 2500 | 72 | 0.22 |
+| `Concrete` | 2400 | 30 | 0.20 |
+
+- `MaterialName` is a Python `Enum` in `exudyn.materials`; a string of the same name is accepted.
+- `StandardMaterial(materialName, groups=None, name=None)` returns a `Material`: the density, which every material
+  has, and the groups selected by `groups` - physics (`'mechanical'`, `'thermal'`) or groups (`'mechanical.solid'`);
+  None selects every group the database has for that material. A selected group without data in the database is
+  refused, with the material and the group named. `name` defaults to the name of the enum value.
+- The data are one dict in `exudyn.materials`, one row per material, a column set per group; the table of the manual is
+  generated from it (its docstring). Further groups - `thermal.expansion` and `thermal.conduction` first - are added as
+  columns when their laws exist.
 
 **Not considered:** the hydraulic actuator (`oilBulkModulus` and the other data of the hydraulics are too special for a
 material) and the rigid body (inertia is not a material; the inertia helpers may take a material for the density).
@@ -213,8 +241,8 @@ material) and the rigid body (inertia is not a material; the inertia helpers may
 As test models (user features):
 
 - creating, modifying, reading and deleting materials; the refusals (inactive group, unknown law, invalid parameter,
-  a deleted material in use); `IsActive()` for each law's rule; a write through `GetMaterial(reference=True)` acting
-  as `SetMaterialParameter`;
+  a deleted material in use); each law's activation rule, through an object refusing an inactive group;
+- `StandardMaterial` for each `MaterialName`, with and without `groups`, the refusal of a group without data;
 - `BeamSectionFromMaterial` for a rectangle, a circle and a polygon against the closed forms; a beam fed by it equal to
   one with the numbers given directly; `FEMinterface` with a material equal to the old arguments and to
   `KirchhoffMaterial`;
@@ -229,16 +257,17 @@ As test models (user features):
 
 | step | content |
 |---|---|
-| RG22.3.1 | the category: `MaterialIndex`, the MainSystem functions, `CMaterial`/`MainMaterial` replacing the stubs, the change counter, `IsActive()` per group, `GetMaterial(reference=True)`, `definitions/itemDefsMaterials.py` and the generator, the manual page; `Material` with `density`, `mechanical.solid` (St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin), `mechanical.damping` (Rayleigh) |
+| RG22.3.1 | the category: `MaterialIndex`, the MainSystem functions, `CMaterial`/`MainMaterial` replacing the stubs, the change counter, the activation rule, `definitions/itemDefsMaterials.py` and the generator (the Python classes, the parameters of `CMaterial` and their conversion), the manual page; `Material` with `density`, `mechanical.solid` (`MaterialSolidBasic`, Neo-Hooke, Mooney-Rivlin), `mechanical.damping` (Rayleigh) |
 | RG22.3.2 | `thermal.expansion` for the prescribed temperature of the solid; `thermal.conduction` and `thermal.capacity` with the heat equation |
-| RG22.3.3 | `SolidUser` (symbolic), the Python law for experiments |
-| RG22.3.4 | `mechanical.plasticity` (J2) and `mechanical.viscoelasticity` (Maxwell) with the history variables of the elements |
+| RG22.3.3 | `MaterialSolidUser` (symbolic), the Python law for experiments |
+| RG22.3.4 | `mechanical.plasticity` (J2) and `mechanical.viscoelasticity` (Maxwell) with the history variables of the elements; `mechanical.damage` later |
 | RG22.3.5 | `mechanical.beam` as `BeamSection`, `PlateSection` and `mechanical.plate`; `exudyn.materials` with `BeamSectionFromMaterial`, `PlateSectionFromMaterial` and the helpers filling the beams' and the plate's parameters |
 | RG22.3.6 | `FEMinterface` taking a material, `KirchhoffMaterial` as a material dict (Section 5) |
+| RG22.3.7 | the standard materials: `MaterialName`, `StandardMaterial` with `groups` (M13) |
 | later | `electrical` (piezoelectric), `magnetic`, `fluid`; the 2D beams on `BeamSection` |
 
 RG22.3.1 comes before RG22.1.4 (the element needs a material); RG22.3.2-RG22.3.4 go with RG22.1.7-RG22.1.9;
-RG22.3.5 and RG22.3.6 are independent of the tetrahedra.
+RG22.3.5-RG22.3.7 are independent of the tetrahedra; RG22.3.7 needs RG22.3.1.
 
 ## 9. Decisions (maintainer 2026-11-15) and open points
 
@@ -249,28 +278,26 @@ RG22.3.5 and RG22.3.6 are independent of the tetrahedra.
 | M3 | Beams and plates as section groups in the material, built on the existing `BeamSection`/`BeamSectionGeometry`; the beam structures homogenized later (Section 5). |
 | M4 | Beams and the plate fed from a material by Python helpers; `FEMinterface` takes a material, its old arguments default to None; the hydraulic actuator is not considered. |
 | M5 | Looked up by index, with a change counter that makes objects recompute their precomputed constants. |
-| M6 | The helpers in `exudyn.materials`; where the law structures live is open point Q7. |
+| M6 | The Python classes of the material and its laws in `exudyn.itemInterface`, the helpers in `exudyn.materials`. |
 | M7 | A step of its own, RG22.3. |
-| M8 | Each law declares a clear activation rule (its defining parameters, all or any non-zero: Young's modulus non-zero, any damping coefficient non-zero), and each group has a method `IsActive()` that applies it (Section 3). |
-| M9 | The dict is the interface of the material, as for all items; a flag of `GetMaterial` gives the C++ structure instead of the dict copy (Section 4). |
+| M8 | Each law declares a clear activation rule (its defining parameters, all or any non-zero: Young's modulus non-zero, any damping coefficient non-zero), applied inside by one C++ function; not exposed to Python for now (Section 3). |
+| M9 | The dict is the interface of the material, as for all items; a flag of `GetMaterial` giving the C++ structure is left for later (Section 4). |
 | M10 | The old arguments of `FEMinterface` stay for now, the deprecation decided after a release; `KirchhoffMaterial` becomes a material dict that keeps its methods (Section 5). |
-| M11 | `FEMinterface` takes a material index only where it knows the `mbs`, a material dict or structure everywhere (Section 5). |
+| M11 | `FEMinterface` takes a material index only where it knows the `mbs`, a `Material` or its dict everywhere (Section 5). |
+| M12 | The Python classes are the interface and may change; inside, one C++ class `CMaterial` with a law type and parameters per group, not bound to Python (Section 4). |
+| M13 | A database of standard materials with density, Young's modulus and Poisson's ratio, `MaterialName`, and the selection of groups (Section 5). |
 
 Open, with recommendations:
 
-- **Q5 The reference of `GetMaterial`.** `mbs.GetMaterial(n, reference=True)`: the live material of the system, or a
-  copy as structure? *Recommended:* live, as `SC.visualizationSettings` is, with setters that increment the change
-  counter, so that `ref.mechanical.solid.youngsModulus = 2e11` acts as `SetMaterialParameter` from the next residual;
-  the structure generator gets this kind of setter as an option. A copy would be a third way to read a material and
-  could not change it. The flag name `reference` (alternatives: `asStructure`, `live`).
 - **Q6 `KirchhoffMaterial` for several regions.** With `materials=` and `fes=` it holds NGsolve coefficient functions
   per region, no single material. *Recommended:* it stays as it is in that form - still a dict subclass, but empty, so
   that a function needing a material refuses it with a message; the new way for several regions is a material per
   element set (`{'steel': material1, 'aluminium': material2}`), with the element sets of the NGsolve import
   (RG22.1.3).
-- **Q7 One material class, in C++.** Decision M6 put the law structures into `exudyn.itemInterface` as generated
-  Python classes. With the C++ structure of M9 there would be two classes of each law, each with its own validation
-  and `IsActive()`. *Recommended:* only the C++ structures, bound by pybind as `BeamSection` and the settings
-  (`exu.Material`, `exu.SolidNeoHooke`), defined in `definitions/` and generated; no Python copy in `itemInterface`.
-  The structure generator then needs a member whose type is one of several laws (the law of a group), which it does
-  not have today.
+- **Q8 What `MaterialSolidBasic` is.** Read here as the class of a **law** in the group `mechanical.solid`, combined
+  with others in one `Material` (M1). The other reading: a **material type** of its own, as an object type - a
+  `MaterialSolidBasic(name, density, youngsModulus, poissonsRatio)` added directly by `mbs.AddMaterial`, and
+  `MaterialSolidNeoHooke`, ... as further types, each mapped to the one `CMaterial`. *Recommended:* the law classes in
+  one `Material`, since a material type per combination of effects is what makes LS-DYNA's cards combine badly
+  (Section 2); `mbs.AddMaterial(MaterialSolidBasic(...))` may still be accepted as a short form, meaning a `Material`
+  with that solid law and its `density`.
