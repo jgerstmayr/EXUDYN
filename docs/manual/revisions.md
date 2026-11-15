@@ -110,7 +110,8 @@ them; `CreateDistanceConstraint` of the creator takes a marker (#3515). The exac
 of its equations also for joints on Euler parameters away from the origin of the body (#3516). The revolute,
 prismatic and spherical joints of the creator take a marker of `AddKinematicTreeMarker`, whose frame `localRotation`
 turns against the link (#3517). `SetKinematicTreeParameter` sets a parameter of the user kinematic tree in the tree
-and its markers (#3518).
+and its markers (#3518). `Robot.CreateKinematicTree(mbs, userItemCreator=creator)` creates a robot as user kinematic
+tree, also on a floating base, with `PreStepControl` and `AddSensors` (#3519).
 
 **The forces and torques per link of a kinematic tree act as documented**: `linkForces` and `linkTorques` of
 `ObjectKinematicTree` acted in the opposite direction, and a force at the origin of a link gave a moment about the

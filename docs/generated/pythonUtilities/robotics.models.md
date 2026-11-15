@@ -122,7 +122,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 - **notes**: anymal.urdf of anymal_b_simple_description of ANYbotics AG, BSD license; the control values are assumed
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotFloatingBaseTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFloatingBaseTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotFloatingBaseTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFloatingBaseTest.py) (TM), [`robotUserKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotUserKinematicTreeTest.py) (TM)
 
 
 (sec-models-linkdict2robot)=

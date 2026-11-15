@@ -1,0 +1,16 @@
+{
+  "number": 3519,
+  "title": "Robot.CreateKinematicTree creates the user kinematic tree with a UserItemCreator",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Robot.CreateKinematicTree(mbs, ..., userItemCreator=creator) creates the robot as the user kinematic tree of UserItemCreator.CreateKinematicTree instead of ObjectKinematicTree: the same link data, graphics and PD control, a floating base on a NodeRigidBodyEP of creator.CreateRigidBody, the friction and end stops on the joint coordinates as before; PreStepControl sets the offsets and forces by SetKinematicTreeParameter, AddSensors gives the same quantities. So a robot, also a legged one on a floating base, is recorded and taken by SymbolicSystem. Maintainer 2026-11-15: the conversion function in Robot, deferred in revision2026c step RG7.19.",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-15 02:08",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/robotics/roboticsCore.py",
+  "releaseNotes": "Robot.CreateKinematicTree(mbs, userItemCreator=creator) creates the robot as the user kinematic tree of UserItemCreator, also on a floating base on Euler parameters, recorded by creator.Record() and taken by SymbolicSystem; PreStepControl and AddSensors act on it as on ObjectKinematicTree. UserItemCreator.GetKinematicTreeParameter reads a parameter of the user tree.",
+  "resolvedInVersion": "1.13.663"
+}

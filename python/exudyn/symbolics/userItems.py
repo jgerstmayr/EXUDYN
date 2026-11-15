@@ -1963,6 +1963,37 @@ class UserItemCreator:
                                   'baseOffset': [0.]*3 if floating else [float(x) for x in baseOffset]}
         return tree
 
+    def GetKinematicTreeParameter(self, objectNumber, parameterName):
+        """a parameter of a kinematic tree of CreateKinematicTree by its name of ObjectKinematicTree, as
+        SetKinematicTreeParameter sets it (#3519)
+
+        Args:
+            objectNumber: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
+            parameterName: a name SetKinematicTreeParameter takes
+
+        Returns:
+            the value, a list
+        """
+        (arguments, name) = self._KinematicTreeArgument('GetKinematicTreeParameter', objectNumber, parameterName)
+        return arguments[name] if arguments[name] is not None else [[0.]*3 for k in range(len(arguments['linkMasses']))]
+
+    def _KinematicTreeArgument(self, where, objectNumber, parameterName):
+        """the kept arguments of a tree and the key of parameterName among them; raises for another object or name"""
+        if int(objectNumber) not in self._trees:
+            raise ValueError('UserItemCreator.' + where + ': object ' + str(objectNumber)
+                             + ' is not a kinematic tree of CreateKinematicTree of this UserItemCreator')
+        tree = self._trees[int(objectNumber)]
+        names = {'gravity': 'gravity', 'jointForceVector': 'jointForces', 'jointPositionOffsetVector': 'positionOffsets',
+                 'jointVelocityOffsetVector': 'velocityOffsets', 'jointPControlVector': 'P', 'jointDControlVector': 'D'}
+        linkLoads = tree['topology'][2]
+        if linkLoads:
+            names.update({'linkForces': 'linkForces', 'linkTorques': 'linkTorques'})
+        if parameterName not in names:
+            raise ValueError('UserItemCreator.' + where + ': ' + str(parameterName) + ' is not a parameter of the tree; '
+                             + ', '.join(names) + ' are' + ('' if linkLoads else ' (linkForces and linkTorques if the tree '
+                                                            'was created with them, a variant of its own)'))
+        return (tree['arguments'], names[parameterName])
+
     def SetKinematicTreeParameter(self, objectNumber, parameterName, value):
         """set a parameter of a kinematic tree of CreateKinematicTree, with the name of the parameter of
         ObjectKinematicTree for mbs.SetObjectParameter, in the parameters of the tree and of its markers of
@@ -1976,21 +2007,9 @@ class UserItemCreator:
                 tree was created with them: 'linkForces', 'linkTorques'
             value: the new value
         """
-        if int(objectNumber) not in self._trees:
-            raise ValueError('UserItemCreator.SetKinematicTreeParameter: object ' + str(objectNumber)
-                             + ' is not a kinematic tree of CreateKinematicTree of this UserItemCreator')
+        (arguments, name) = self._KinematicTreeArgument('SetKinematicTreeParameter', objectNumber, parameterName)
         tree = self._trees[int(objectNumber)]
-        arguments = tree['arguments']
         n = len(arguments['linkMasses'])
-        names = {'gravity': 'gravity', 'jointForceVector': 'jointForces', 'jointPositionOffsetVector': 'positionOffsets',
-                 'jointVelocityOffsetVector': 'velocityOffsets', 'jointPControlVector': 'P', 'jointDControlVector': 'D'}
-        linkLoads = tree['topology'][2]
-        if linkLoads:
-            names.update({'linkForces': 'linkForces', 'linkTorques': 'linkTorques'})
-        if parameterName not in names:
-            raise ValueError('UserItemCreator.SetKinematicTreeParameter: ' + str(parameterName) + ' cannot be set; '
-                             + ', '.join(names) + ' can' + ('' if linkLoads else ' (linkForces and linkTorques if the tree '
-                                                            'was created with them, a variant of its own)'))
         if parameterName == 'gravity':
             value = [float(x) for x in value]
             sizeOK = len(value) == 3
@@ -2003,7 +2022,7 @@ class UserItemCreator:
         if not sizeOK:
             raise ValueError('UserItemCreator.SetKinematicTreeParameter: ' + parameterName + ' has the wrong size for '
                              + 'a tree of ' + str(n) + ' links')
-        arguments[names[parameterName]] = value
+        arguments[name] = value
         tree['parameters'] = _TreeParameters(**arguments)
         self.mbs.SetObjectParameter(objectNumber, 'parameters', tree['parameters'])
         for (marker, data) in self._treeMarkers.items():

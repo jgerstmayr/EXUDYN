@@ -235,6 +235,7 @@ robotModelsTest
 robotNavigationTest
 robotPathPlanningTest
 robotTrajectoryProfilesTest
+robotUserKinematicTreeTest
 rollingCoinPenaltyTest
 rollingCoinTest
 rollingDiscRollingFrictionTest

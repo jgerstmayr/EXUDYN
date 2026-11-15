@@ -6520,6 +6520,27 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg19-14-7"></a>
+### RG19.14.7 — Robot.CreateKinematicTree with the user kinematic tree of a UserItemCreator (2026-11-15, #3519)
+
+- **Decision** (maintainer 2026-11-15): the conversion in Robot, deferred in RG7.19, as an argument `userItemCreator` of
+  Robot.CreateKinematicTree.
+- **roboticsCore.py**: with a creator, the same link data go as TreeLink (the RigidBodyInertia in the joint frame, the
+  joint HT, the parent, the PD gains, the graphics of the robot) to creator.CreateKinematicTree with the reference and
+  initial coordinates of the robot; a floating base is a rigid body of creator.CreateRigidBody on Euler parameters
+  (ObjectKinematicTree keeps its rotation vector node); a forceUserFunction is refused. The friction and the end stops
+  stay CoordinateSpringDamperExt on the joint node. modelData keeps the creator: PreStepControl sets the offsets and
+  forces by SetKinematicTreeParameter, AddSensors gives Coordinates (node plus reference, as the output of
+  ObjectKinematicTree), Coordinates_t and Force by a SensorUserFunction of the joint node and the parameters of
+  the creator (`GetKinematicTreeParameter`, new, which shares the name check with the setter).
+- **Measured** (robotUserKinematicTreeTest.py, new): TX2-90L with friction, an end stop at 0.2 (max 0.287), SetControl
+  with static compensation, recorded: joint coordinates 2.5e-15, velocities 7.2e-14, drive forces 2.1e-14 relative to
+  ObjectKinematicTree over 0.25 s; ANYmal on a floating base falling with held joints: joints and base position 3.3e-16
+  after 0.2 s (EP against rotation vector); the user ANYmal in SymbolicSystem: SolveGeneralizedAlpha 1.7e-18 against
+  SolveDynamic. 0.9 s.
+- Docs: robotics.md, userItems.md (manual and internals), revisions.md.
+- Gates: see the commit.
+
 <a id="rg7-19"></a>
 ### RG7.19 — The kinematic tree as user item: closed (2026-11-15, #3504)
 

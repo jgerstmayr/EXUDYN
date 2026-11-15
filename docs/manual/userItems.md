@@ -181,7 +181,9 @@ link and topology. Joints,
 connectors, loads, sensors and the spheres of `GeneralContact` act on the links through it. It has a copy of the
 parameters of the tree; `creator.SetKinematicTreeParameter(tree, name, value)`, with the names of `ObjectKinematicTree`
 for `mbs.SetObjectParameter` - the gravity, the joint forces, gains and offsets, the link forces and torques -, sets a
-parameter in the tree and in its markers, e.g. for the control of the joints in a `preStepUserFunction` (#3518). The
+parameter in the tree and in its markers, e.g. for the control of the joints in a `preStepUserFunction` (#3518);
+`GetKinematicTreeParameter` reads it. `Robot.CreateKinematicTree(mbs, userItemCreator=creator)` of `exudyn.robotics`
+creates a robot as such a tree (#3519). The
 {ref}`symbolic system <sec-symbolicsystem>` takes the tree, its markers and the connectors, distance constraints and
 loads on them (#3515). The joints of the creator - `CreateRevoluteJoint`, `CreatePrismaticJoint`,
 `CreateSphericalJoint` and `CreateDistanceConstraint` - take such a marker in `itemNumbers` as those of `mbs` take a

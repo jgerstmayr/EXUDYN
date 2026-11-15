@@ -764,10 +764,12 @@ class Robot:
 
         if data['modelType'] == 'kinematicTree':
             oKT = data['objectKinematicTree']
-            mbs.SetObjectParameter(oKT, 'jointPositionOffsetVector', q)
-            mbs.SetObjectParameter(oKT, 'jointVelocityOffsetVector', q_t)
+            creator = data.get('userItemCreator')
+            Set = mbs.SetObjectParameter if creator is None else creator.SetKinematicTreeParameter #the user tree (#3519)
+            Set(oKT, 'jointPositionOffsetVector', q)
+            Set(oKT, 'jointVelocityOffsetVector', q_t)
             if self.controlCompensation is not None:
-                mbs.SetObjectParameter(oKT, 'jointForceVector', drive)
+                Set(oKT, 'jointForceVector', drive)
         else:
             #the spring-dampers measure the absolute joint coordinate; their force acts against it, the drive is -force
             for (i, objectSD) in enumerate(data['springDamperList']):
@@ -804,11 +806,27 @@ class Robot:
             args = {'storeInternal': storeInternal,
                     'fileName': (fileName + str(ovt).split('.')[-1] + '.txt') if fileName != '' else '',
                     'writeToFile': (fileName != '') if writeToFile is None else writeToFile}
-            if data['modelType'] == 'kinematicTree' and ovt != OVT.Force:
+            creator = data.get('userItemCreator') if data['modelType'] == 'kinematicTree' else None
+            if creator is not None: #the user kinematic tree: its joint node and its parameters (#3519)
+                nGeneric = data['nodeGeneric']
+                def Coordinates(mbs, configuration, ovt, nGeneric=nGeneric):
+                    #the joint coordinates with the reference, as the output of ObjectKinematicTree, or the velocities
+                    value = np.array(mbs.GetNodeOutput(nGeneric, ovt, configuration=configuration), dtype=float)
+                    if ovt == OVT.Coordinates:
+                        value += np.array(mbs.GetNodeOutput(nGeneric, OVT.Coordinates, configuration=exudyn.ConfigurationType.Reference))
+                    return value
+                def SensorUF(mbs, t, sensorNumbers, factors, configuration, ovt=ovt, oKT=data['objectKinematicTree'], creator=creator):
+                    if ovt != OVT.Force:
+                        return Coordinates(mbs, configuration, ovt)
+                    (q, q_t) = (Coordinates(mbs, configuration, OVT.Coordinates), Coordinates(mbs, configuration, OVT.Coordinates_t))
+                    Get = creator.GetKinematicTreeParameter
+                    return (np.array(Get(oKT, 'jointPControlVector'))*(np.array(Get(oKT, 'jointPositionOffsetVector')) - q)
+                            + np.array(Get(oKT, 'jointDControlVector'))*(np.array(Get(oKT, 'jointVelocityOffsetVector')) - q_t)
+                            + np.array(Get(oKT, 'jointForceVector')))
+            elif data['modelType'] == 'kinematicTree' and ovt != OVT.Force:
                 sensors[ovt] = mbs.AddSensor(eii.SensorBody(bodyNumber=data['objectKinematicTree'], outputVariableType=ovt, **args))
                 continue
-
-            if data['modelType'] == 'kinematicTree': #the force of the PD control and the joint forces
+            elif data['modelType'] == 'kinematicTree': #the force of the PD control and the joint forces
                 oKT = data['objectKinematicTree']
                 def SensorUF(mbs, t, sensorNumbers, factors, configuration, oKT=oKT):
                     q = mbs.GetObjectOutputBody(oKT, OVT.Coordinates, configuration=configuration)
@@ -1331,7 +1349,7 @@ class Robot:
 
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def CreateKinematicTree(self, mbs, name = '', forceUserFunction = 0, floatingBase = None):
+    def CreateKinematicTree(self, mbs, name = '', forceUserFunction = 0, floatingBase = None, userItemCreator = None):
         """Add a ObjectKinematicTree to existing mbs from the robot structure inside this robot class;
         Joints defined by the kinematics as well as links (and inertia) are transferred to the kinematic tree object;
         Current implementation only works for serial robots;
@@ -1345,6 +1363,10 @@ class Robot:
             forceUserFunction: defines the user function for computation of joint forces in KinematicTree; transferred to KinematicTree, default = 0
             floatingBase: None for a base fixed at base.HT; else a RigidBodyInertia of the base, which becomes a free rigid body with a Lie group node
                 at base.HT, with the graphics of the base, on which the tree moves (#3359); the initial velocity of the base is zero
+            userItemCreator: None for ObjectKinematicTree; else a UserItemCreator of exudyn.symbolics.userItems on mbs, which
+                creates the tree as its user kinematic tree (#3519) - recorded by its Record() and taken by SymbolicSystem -, with
+                a floating base on a NodeRigidBodyEP of its CreateRigidBody; forceUserFunction must then be 0; PreStepControl
+                and AddSensors act on it as on ObjectKinematicTree
 
         Returns:
             the function returns a dictionary containing 'nodeBase' and 'objectBase' with a floating base (else None), 'nodeGeneric': generic ODE2 node number ,'objectKinematicTree': the kinematic tree object, 'baseObject': the base object if created, otherwise None, 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of its friction and of its end stops, or None
@@ -1358,7 +1380,17 @@ class Robot:
         baseOffset = self.base.HT.translation
         nBase = None
 
-        if floatingBase is not None: #the root links are placed in the frame of the base node, the graphics of the base are on its body (#3359)
+        if userItemCreator is not None and forceUserFunction != 0:
+            raise ValueError('Robot.CreateKinematicTree: a forceUserFunction cannot be recorded with the user kinematic tree '
+                             'of userItemCreator; forces on the joints over time are loads on the coordinates of its node')
+        if floatingBase is not None and userItemCreator is not None: #the user tree floats on Euler parameters (#3519)
+            baseObject = userItemCreator.CreateRigidBody(inertia=floatingBase, referencePosition=baseOffset,
+                                                         referenceRotationMatrix=self.base.HT.rotation, gravity=self.gravity,
+                                                         nodeType=exudyn.NodeType.RotationEulerParameters,
+                                                         graphicsDataList=list(self.base.visualization.graphicsData))
+            nBase = mbs.GetObject(baseObject)['nodeNumbers'][0]
+            baseOffset = [0., 0., 0.]
+        elif floatingBase is not None: #the root links are placed in the frame of the base node, the graphics of the base are on its body (#3359)
             bodyDict = mbs.CreateRigidBody(inertia=floatingBase, referencePosition=baseOffset, referenceRotationMatrix=self.base.HT.rotation,
                                            gravity=self.gravity, nodeType=exudyn.NodeType.RotationRotationVector,
                                            graphicsDataList=list(self.base.visualization.graphicsData), returnDict=True)
@@ -1388,6 +1420,7 @@ class Robot:
         linkInertiasCOM=[] 
         linkCOMs=[]
         linkMasses=[]
+        linkInertias=[] #the RigidBodyInertia in the joint frame, for the user tree
 
         #if PD control exists, this vector is kept, otherwise erased:
         jointPControlVector = [0]*nLinks
@@ -1426,6 +1459,7 @@ class Robot:
     
             rbi = rbi.Transformed((link.localHT)) #inertia parameters need to be transformed to joint frame
             
+            linkInertias += [rbi]
             linkInertiasCOM += [rbi.InertiaCOM()] #KinematicTree needs inertia w.r.t. COM
             linkCOMs += [rbi.COM()] 
             linkMasses += [rbi.Mass()]
@@ -1477,8 +1511,19 @@ class Robot:
 
             graphicsDataList += [graphicsDataLink]
         
+        if userItemCreator is not None: #the user kinematic tree on the same data, its node created by the creator (#3519)
+            treeLinks = [erb.TreeLink(linkInertia=linkInertias[i], jointType=jointTypesList[i], jointHT=jointHTs[i],
+                                      parent=linkParents[i], PDcontrol=(jointPControlVector[i], jointDControlVector[i]) if hasPDcontrol else None,
+                                      graphicsDataList=graphicsDataList[i]) for i in range(nLinks)]
+            oKT = userItemCreator.CreateKinematicTree(name=name, listOfTreeLinks=treeLinks, referenceCoordinates=qRef,
+                                                      initialCoordinates=q0 - qRef, gravity=self.gravity, baseOffset=baseOffset,
+                                                      jointPositionOffsetVector=jointPositionOffsetVector if hasPDcontrol else None,
+                                                      baseNodeNumber=nBase)
+            nGeneric = mbs.GetObject(oKT)['nodeNumbers'][0]
+        else:
+            nGeneric = None
         #create node for unknowns of KinematicTree
-        nGeneric = mbs.AddNode(eii.NodeGenericODE2(referenceCoordinates=qRef,
+        nGeneric = nGeneric if nGeneric is not None else mbs.AddNode(eii.NodeGenericODE2(referenceCoordinates=qRef,
                                                initialCoordinates=q0-qRef,
                                                initialCoordinates_t=[0.]*nLinks,
                                                numberOfODE2Coordinates=nLinks))
@@ -1494,7 +1539,7 @@ class Robot:
 
         #create KinematicTree
         baseNodeArguments = {} if nBase is None else {'baseNodeNumber': nBase}
-        oKT = mbs.AddObject(eii.ObjectKinematicTree(nodeNumber=nGeneric, **baseNodeArguments, jointTypes=jointTypesList, linkParents=linkParents,
+        oKT = oKT if userItemCreator is not None else mbs.AddObject(eii.ObjectKinematicTree(nodeNumber=nGeneric, **baseNodeArguments, jointTypes=jointTypesList, linkParents=linkParents,
                                           jointHTs=jointHTs, 
                                           linkInertiasCOM=exudyn.Matrix3DList(linkInertiasCOM), 
                                           linkCOMs=exudyn.Vector3DList(linkCOMs), linkMasses=linkMasses, 
@@ -1519,7 +1564,7 @@ class Robot:
         d = {'nodeGeneric': nGeneric, 'objectKinematicTree': oKT, 'baseObject': baseObject, 'nodeBase': nBase, 'objectBase': None if nBase is None else baseObject,
              'jointFrictionList': jointFrictionList, 'jointEndStopList': jointEndStopList,
              }
-        self.modelData = dict(d, modelType='kinematicTree') #for PreStepControl and AddSensors (#3262, #3270)
+        self.modelData = dict(d, modelType='kinematicTree', userItemCreator=userItemCreator) #for PreStepControl and AddSensors (#3262, #3270, #3519)
         return d
 
                       

@@ -52,8 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **Robot with the user kinematic tree, RG19.14** - `Robot.CreateKinematicTree` with a UserItemCreator, for legged
-   robots on a floating base in the symbolic system.
+2. **The export of the equations of motion, RG14.5** - a robot as user kinematic tree in SymbolicSystem (RG19.14.7) is
+   the test case of a size that matters.
 3. **The design note of RG22.1** - the maintainer's answers to its open questions decide the first implementation
    steps of the nonlinear tetrahedra.
 4. **The larger open work**, after the release: the plugin interface (RG8).
@@ -4544,6 +4544,12 @@ CLOSED 2026-11-09 (#3392): the default graphics of a link ends at the joint of i
 #3506 (maintainer 2026-11-14): store the trained SAC policy of RG19.14.4 in the repository and let the example load it optionally. spotData.h5 stays in CommonData_git (no license of the Spot URDF; maintainer's choice 2026-11-14).
 
 CLOSED 2026-11-14 (#3506): spotReinforcementLearningSAC.zip beside the example, useStoredPolicy = True shows it without training. [log](exudynRevisionLog2026c.md#rg5-16)
+
+#### **CLOSED_RG19.14.7** Robot.CreateKinematicTree with the user kinematic tree of a UserItemCreator
+
+#3519. Maintainer 2026-11-15: a userItemCreator argument of Robot.CreateKinematicTree; PreStepControl and AddSensors for the user tree.
+
+CLOSED 2026-11-15 (#3519): Robot.CreateKinematicTree(userItemCreator=...), PreStepControl and AddSensors for the user tree, GetKinematicTreeParameter; robotUserKinematicTreeTest.py against ObjectKinematicTree to 1e-13 (TX2-90L with control and sensors, ANYmal on a floating base), SymbolicSystem. [log](exudynRevisionLog2026c.md#rg19-14-7)
 
 ### **OPEN_RG19.15** The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period
 

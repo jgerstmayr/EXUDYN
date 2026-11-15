@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 632 | 1.13.661 |
+| 1.13 | Newborn | 633 | 1.13.663 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.663** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Robot.CreateKinematicTree creates the user kinematic tree with a UserItemCreator (#3519)
+  - description: Robot.CreateKinematicTree(mbs, ..., userItemCreator=creator) creates the robot as the user kinematic tree of UserItemCreator.CreateKinematicTree instead of ObjectKinematicTree: the same link data, graphics and PD control, a floating base on a NodeRigidBodyEP of creator.CreateRigidBody, the friction and end stops on the joint coordinates as before; PreStepControl sets the offsets and forces by SetKinematicTreeParameter, AddSensors gives the same quantities. So a robot, also a legged one on a floating base, is recorded and taken by SymbolicSystem. Maintainer 2026-11-15: the conversion function in Robot, deferred in revision2026c step RG7.19.
+  - **notes:** Robot.CreateKinematicTree(mbs, userItemCreator=creator) creates the robot as the user kinematic tree of UserItemCreator, also on a floating base on Euler parameters, recorded by creator.Record() and taken by SymbolicSystem; PreStepControl and AddSensors act on it as on ObjectKinematicTree. UserItemCreator.GetKinematicTreeParameter reads a parameter of the user tree.
+  - date resolved: **2026-11-15 02:08**, date raised: 2026-11-15
 - **1.13.661** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.SetKinematicTreeParameter sets a parameter of the user kinematic tree in the tree and its markers (#3518)
   - description: The parameters of the user kinematic tree hold the gravity, the joint forces, gains and offsets and the link forces; its markers of AddKinematicTreeMarker hold a copy of them. SetKinematicTreeParameter(tree, name, value) takes the names of ObjectKinematicTree for mbs.SetObjectParameter and sets the tree and its markers, e.g. for the control of the joints in a preStepUserFunction. Maintainer 2026-11-15: option (b).
   - **notes:** UserItemCreator.SetKinematicTreeParameter(tree, name, value) sets the gravity, the joint forces, gains and offsets or the link forces and torques of the user kinematic tree, with the names of ObjectKinematicTree for mbs.SetObjectParameter, in the tree and in its markers of AddKinematicTreeMarker.
