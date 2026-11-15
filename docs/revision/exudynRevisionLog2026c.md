@@ -6520,6 +6520,23 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-decisions"></a>
+### RG14.5 — the decisions on the export; against the native kinematic tree (2026-11-15, #3520)
+
+- **Decisions** (maintainer 2026-11-15): D1-D6, D8, D9 as recommended; D6 with a compile helper if a Python library
+  makes it simple; D7 changed: the Euler parameters are normalized by a projection after a step, which belongs to the
+  integrator, and the integrator is exported too, so that whole steps run compiled; D8: the numpy code with JIT.
+- **Measured** (scratch nativeTreeTiming.py), per call without the Python call (0.37 us): native ObjectKinematicTree
+  TX2-90L f 0.48 us, M 0.72 us, numerical Jacobian 3.3 us (7 f); ANYmal (Lie group base, 18 coordinates) f 1.37 us,
+  M 2.33 us, Jacobian 19 us (14 f); the user kinematic tree in mbs 4.8/4.0/33 us and 13.0/14.3/234 us. Simulations of
+  1 s: GeneralizedAlpha h = 1 ms (1 Newton iteration and 1 Jacobian per step) 9 / 87 / 49 / 548 ms; RK44 h = 0.1 ms
+  58 / 405 / 251 / 1397 ms. The compiled f and M (0.105 / 0.71 us) are 5 to 11 times faster than the native item; per
+  step the solver costs as much as the item, so the gain needs the exported step (D7).
+- **systemExport.md**: section 2.1 (the comparison), section 5 the decisions with the compile helper (setuptools'
+  compiler recommended; cffi and cppyy compared), the exported projection and step (Model_Project, Model_StepRK4,
+  Model_Simulate), the scalar Python form for Numba; section 6 the sub-steps RG14.5.1-RG14.5.7, now plan steps.
+
+
 <a id="rg12-76"></a>
 ### RG12.76 — special.deprecations.symbolicVariablesWithoutScope removed (2026-11-15, #3231)
 

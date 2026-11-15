@@ -35,8 +35,8 @@ is open (WORKFLOW.md §8.4).
 - the system as files with a fixed interface;
 - a driver;
 - the per-kind form for many objects;
-- the algebraic equations of nodes with Euler parameters in `Equations()`. Today it raises for them (#3238), so a
-  floating base on Euler parameters exports without its norm constraint.
+- the projection of nodes with Euler parameters after a step, and the step itself (D7); `Equations()` raises for their
+  algebraic equations (#3238).
 
 ## 2. A prototype, measured (2026-11-15)
 
@@ -71,6 +71,37 @@ What it shows:
   `/fp:fast /arch:AVX2` gains nothing here. For larger trees a Jacobian by forward differentiation at run time (option
   C) or analytic derivatives of the recursion are the better way, decision D4.
 - Compiling is fast: an export can be compiled at the start of a run.
+
+### 2.1 Against the native C++ item (2026-11-15)
+
+The same robots as Exudyn's own `ObjectKinematicTree` (`Robot.CreateKinematicTree(mbs)`, the floating base of ANYmal
+on a Lie group node, 18 coordinates) and as the user kinematic tree solved by Exudyn (`userItemCreator`, recorded
+symbolic user items in `mbs`, Euler parameters, 19 coordinates). Times per call through
+`MainSolverImplicitSecondOrder.ComputeODE2RHS`/`ComputeMassMatrix`, the Python call (0.37 us) subtracted; the
+simulations 1 s, `SolveSystem` from Python, dense solver, full Newton:
+
+| | TX2-90L native | TX2-90L user items | ANYmal native | ANYmal user items |
+|---|---|---|---|---|
+| f | 0.48 us | 4.8 us | 1.37 us | 13.0 us |
+| M | 0.72 us | 4.0 us | 2.33 us | 14.3 us |
+| f and M, **compiled export** (section 2) | 0.105 us | 0.105 us | - | 0.71 us |
+| Jacobian $\partial\fv/\partial\qv$ (numerical) | 3.3 us (7 f) | 33 us (7 f) | 19 us (14 f) | 234 us (18 f) |
+| GeneralizedAlpha, $h$ = 1 ms, 1000 steps | 9 ms | 87 ms | 49 ms | 548 ms |
+| Newton iterations, Jacobians per step | 1, 1 | 1, 1 | 1, 1 | 1, 1 |
+| RK44, $h$ = 0.1 ms, 10000 steps (40000 f and M) | 58 ms | 405 ms | 251 ms | 1397 ms |
+
+What it shows:
+
+- **The compiled export is 5 to 11 times faster than the native C++ item** for f and M: the unrolled code has no
+  loops over links, no virtual calls, no temporary vectors, and the constants of the model are folded in. The user
+  items in Exudyn are 7 to 10 times slower than the native item.
+- **In a simulation the item is not all.** Per implicit step the native TX2 costs 9 us, of which f, M and the numerical
+  Jacobian (6 extra evaluations of f) are about 5 us; the rest is the solver - the Newton update, the factorization,
+  the step bookkeeping. Per RK44 stage the native TX2 costs 1.45 us against 1.2 us of f and M. The export gains its
+  factor only if the step is exported with it (decision D7): a driver of the exported functions, or the integrator
+  exported as one function.
+- In the implicit solvers the Jacobian dominates: 6 to 18 evaluations of f per Jacobian. A Jacobian of the export
+  (D4) removes them.
 
 ## 3. The two forms
 
@@ -140,28 +171,61 @@ name.
 `SolveExplicit`, `SolveGeneralizedAlpha` and the ensembles run on it, the same way `NumpySystem` does today. Compiling
 stays the user's step, and `exudyn` calls no compiler (D6).
 
-## 5. Decisions
+## 5. Decisions (maintainer 2026-11-15)
 
-| # | question | recommendation |
-|---|---|---|
-| D1 | the form: composed (A), per kind (B), both | A now, B with the GPU stages (RG14.3), the same writer |
-| D2 | the interface: `SymbolicSystem.Export(...)` as in §4, or a function `codeExport.WriteSystem(system, ...)` | the method; the writer of one program goes into `codeExport` as format `'C++'`, also for single recordings and expressions (`ToString(format='C++')`) |
-| D3 | the named parameters: inputs `p` of the functions, or numbers | inputs, as `GetFlatProgram` has them already; `parameters='numbers'` for a fixed model |
-| D4 | the Jacobians: by `esym.Jacobian` (measured: cheap for 6 joints, large for 19), or templated code (`template<typename Real>`) that an AD type (dual numbers, CppAD, ...) of the user differentiates, or both | both: the code is templated anyway, `jacobians=` writes the symbolic ones where they are small; analytic derivatives of the recursion are not part of RG14.5 |
-| D5 | the sensors: explicit `outputs` only, or Exudyn's sensors converted where possible | explicit outputs first; `SensorMarker` and `SensorNode` converted in a later sub-step |
-| D6 | compiling: the user's, or a helper that calls the compiler (MSVC, gcc, clang) | the user's; the test compiles only where a compiler is found (pytest, skipped otherwise), the test model checks the written code through the numpy format of the same structure |
-| D7 | Euler parameters: the norm constraint into `Equations()` before the export, or a floating base exported without it (explicit integration with a normalization in the driver) | into `Equations()` first, its own sub-step and issue, since `AlgebraicEquations` has it already (#3238) |
-| D8 | the numpy export: scalar code like the C++ (fast with Numba, slow without), or the present vector code of `GetFlatProgram` | the present code, in the same files and with the same JSON; scalar numpy belongs to RG14.2.2 and RG14.4 |
-| D9 | `Scalarize`: moved from the experiment into the library, shared with RG14.2.2 | yes, into `exudyn.symbolics.codeExport`, with its own test |
+| # | decision |
+|---|---|
+| D1 | The composed form (A) now; the per-kind form (B) with the GPU stages (RG14.3), with the same writer. |
+| D2 | A method `SymbolicSystem.Export(...)`; the writer of one program goes into `codeExport` as format `'C++'`, also for single recordings and expressions. |
+| D3 | The named parameters are inputs `p` of the functions; `parameters='numbers'` for a fixed model. |
+| D4 | Both: templated code that an AD type of the user differentiates, and `jacobians=` writing symbolic Jacobians where they are small. |
+| D5 | Explicit outputs first; `SensorMarker` and `SensorNode` converted later. |
+| D6 | Compiling is the user's; the test compiles only where a compiler is found. A small helper is welcome if a Python library makes it simple (below). |
+| D7 | The Euler parameters are not constrained in `Equations()`: their normalization is a projection after a step, which belongs to the integrator. The integrator is exported as well, so that whole steps run in the compiled code (below). |
+| D8 | The numpy export keeps the present vector code of `GetFlatProgram`. |
+| D9 | `Scalarize` moves into `exudyn.symbolics.codeExport`, with its own test. |
 
-## 6. Steps (proposed sub-steps of RG14.5)
+**D6, a compile helper.** Options found in Python:
+
+- `setuptools` (`setuptools._distutils.ccompiler.new_compiler()` with `customize_compiler`): finds MSVC on Windows by
+  its own search of the Visual Studio installation, gcc or clang elsewhere, and links a shared library. It is installed
+  wherever pip is, so it adds no dependency, but the module is setuptools' internal copy of `distutils`, which may
+  change.
+- `cffi` (`FFI().set_source(..., source_extension='.cpp')`, `compile()`): builds through setuptools as well and loads
+  the library with its declarations from `Model.h`; a small optional dependency.
+- `cppyy`: compiles C++ at run time with Cling, without any compiler installed; large (about 100 MB) and with its own
+  LLVM.
+
+*Recommended:* `exudyn.symbolics.codeExport.CompileExport(files)` on setuptools' compiler, refused with a clear message
+where no compiler is found, the library loaded by ctypes as planned; `cffi` and `cppyy` are not needed for that.
+
+**D7, the step exported.** Without the norm constraint, an explicit step of a floating base on Euler parameters lets
+their norm drift; the integrators of Exudyn and of `exudyn.symbolics` normalize after a step. The export writes:
+
+- `Model_Project(q, q_t)`: per Euler parameter node the normalization $\mathbf{p} \leftarrow \mathbf{p}/|\mathbf{p}|$
+  and the velocity projection $\dot{\mathbf{p}} \leftarrow \dot{\mathbf{p}} - (\mathbf{p}\tp\dot{\mathbf{p}})\mathbf{p}$,
+  generated from the node types; nothing for other nodes;
+- `Model_StepRK4(q, q_t, t, h, p)` and `Model_StepExplicitEuler(...)`: the explicit step with the LU of M (or the
+  inverse per body), the projection at its end - one call per step, no Python and no Exudyn in the loop. The driver
+  of section 4 calls it; `CompiledSystem.SolveExplicit(..., compiledStep=True)` loops in Python over it, or a
+  `Model_Simulate(nSteps, ...)` loops in C++ and writes the states at a period.
+- Implicit integrators (generalized-alpha with the exported Jacobian) follow the explicit ones; the constraints of
+  joints between items (algebraic equations) come with them.
+
+**D8, numpy and JIT.** The vector code of `GetFlatProgram(format='numpy')` creates small arrays and calls numpy per
+operation; Numba compiles much of it (`np.array` of lists, `@`, `np.sin`, slicing), but small temporary arrays stay
+slow under Numba as without it. The scalar code - the statements of the C++ writer written as Python - is what Numba
+compiles to the speed of C. *Recommended:* the Python writer gets the scalar form as an option (`scalar=True`), the same
+statements as the C++, for Numba; that is RG14.4, and RG14.5 provides the writer.
+
+## 6. Sub-steps of RG14.5
 
 | step | content |
 |---|---|
-| RG14.5.1 | the format `'C++'` of `codeExport.Write()` with `Scalarize` (D9): one program as a templated function plus a `double` wrapper; a test model compares it with `GetFlatProgram` through the numpy writer, and a pytest compiles it where a compiler exists |
-| RG14.5.2 | `SymbolicSystem.Export(form='composed')`: the files of §4, the patterns, the parameters as inputs, the driver; `CompiledSystem` by ctypes; the TX2-90L and ANYmal against `SolveExplicit` and `SolveDynamic` |
-| RG14.5.3 | the Euler parameter constraints in `Equations()` (D7) |
-| RG14.5.4 | the Jacobians: `jacobians=`, and `CompiledSystem.SystemJacobian` for `SolveGeneralizedAlpha` |
+| RG14.5.1 | `Scalarize` into `codeExport` (D9); the format `'C++'` of `codeExport.Write()`: one program as a templated function plus a `double` wrapper; the scalar Python form (D8); a test model compares the scalar Python with `GetFlatProgram`, a pytest compiles the C++ where a compiler exists |
+| RG14.5.2 | `SymbolicSystem.Export(form='composed')`: the files of section 4, the patterns, the parameters as inputs, the driver; `CompiledSystem` by ctypes; `CompileExport` on setuptools (D6); the TX2-90L and ANYmal against `SolveExplicit` and `SolveDynamic` |
+| RG14.5.3 | the projection of the Euler parameters and the explicit step exported (`Model_Project`, `Model_StepRK4`, `Model_Simulate`) (D7) |
+| RG14.5.4 | the Jacobians: `jacobians=`, and `CompiledSystem.SystemJacobian` for `SolveGeneralizedAlpha`; the implicit step exported |
 | RG14.5.5 | the outputs and the sensors (D5) |
 | RG14.5.6 | `form='kinds'` (form B), together with RG14.3 |
 | RG14.5.7 | the user documentation: a section in the manual page of the symbolic system, an example `python/Examples/symbolicSystemExportRobot.py` |

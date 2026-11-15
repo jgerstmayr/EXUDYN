@@ -54,8 +54,9 @@ The title of each says what it does; the sentence after it, why it comes now.
    release around the end of November 2026, before the removal date of #3361.
 2. **The export of the equations of motion, RG14.5** - a robot as user kinematic tree in SymbolicSystem (#3519) is
    the test case of a size that matters.
-3. **The open points of RG22.1 and the materials** - the answers to O1-O6 of nonlinearTetrahedra.md and M1-M7 of
-   materials.md decide the names, the material category and the first implementation steps.
+3. **The first implementation steps of RG22 and RG14.5** - after the answers to P1-P4 of nonlinearTetrahedra.md and
+   Q1-Q4 of materials.md: inactive bodies in the system (RG22.1.2), the material category (RG22.3.1), the C++ writer
+   of codeExport (RG14.5.1).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -85,7 +86,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
-  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests
+  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (7 open sub-steps)
   - RG14.6 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
 - **RG19** Revision of the robotics submodule
   - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
@@ -115,7 +116,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 4 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
-| RG14 | OPEN | 6 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| RG14 | OPEN | 13 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
@@ -4294,6 +4295,36 @@ residuals.
 Was RG12.51.5: design docs/dev/design/symbolicSystem.md section 1 G1, with a small driver that evaluates them outside Exudyn; done together with the GPU tests, whose CPU reference it is (maintainer 2026-11-01).
 
 #3520. 2026-11-15 (maintainer: first the design): docs/dev/design/systemExport.md - what exists (the numpy export of GetFlatProgram), a prototype measured (the user trees of #3519 as scalar C++: f and M 0.11 us for the TX2-90L and 0.71 us for ANYmal, against 15 and 40 us of SymbolicSystem, equal to it; the symbolic Jacobian of ANYmal 8 times larger), the composed and the per-kind form, the interface, decisions D1-D9 and the proposed sub-steps (design section 6), added after the maintainer's decisions. [log](exudynRevisionLog2026c.md#rg14-5-design)
+
+2026-11-15 (maintainer's decisions D1-D9; D7: the projection after a step and the step exported): the comparison with the native ObjectKinematicTree in systemExport.md section 2.1 - the compiled f and M 5 to 11 times faster than the native item, the solver per step as costly as the item. Sub-steps RG14.5.1-RG14.5.7. [log](exudynRevisionLog2026c.md#rg14-5-decisions)
+
+#### **OPEN_RG14.5.1** Scalarize into codeExport; the C++ format of codeExport.Write and the scalar Python form
+
+systemExport.md section 6 (D2, D8, D9): one program as a templated function plus a double wrapper; a test model compares the scalar Python with GetFlatProgram, a pytest compiles the C++ where a compiler exists.
+
+#### **OPEN_RG14.5.2** SymbolicSystem.Export in the composed form, CompiledSystem by ctypes, CompileExport on the compiler of setuptools
+
+The files Model.h/.cpp/Driver.cpp/.json, the patterns, the parameters as inputs (D1, D3, D6); the TX2-90L and ANYmal against SolveExplicit and SolveDynamic.
+
+#### **OPEN_RG14.5.3** The projection of the Euler parameters and the explicit step exported
+
+D7: Model_Project, Model_StepRK4, Model_Simulate - whole steps in the compiled code.
+
+#### **OPEN_RG14.5.4** The Jacobians of the export and the implicit step
+
+D4: jacobians=, the templated code for AD types, CompiledSystem.SystemJacobian for SolveGeneralizedAlpha.
+
+#### **OPEN_RG14.5.5** The outputs and the sensors of the export
+
+D5: explicit outputs first, SensorMarker and SensorNode converted later.
+
+#### **OPEN_RG14.5.6** The per-kind form of the export, with the GPU stages
+
+form=kinds (form B), together with RG14.3.
+
+#### **OPEN_RG14.5.7** The user documentation of the export: the manual section and an example
+
+A section in the manual page of the symbolic system; python/Examples/symbolicSystemExportRobot.py.
 
 ### **OPEN_RG14.6** User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
 
