@@ -6520,6 +6520,24 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-3-plan"></a>
+### RG22.1 and RG22.3 — the second round of decisions; materials as RG22.3 (2026-11-15, #3453, #3522)
+
+- **Tetrahedra** (maintainer on O1-O6): names ObjectSolidFEM and ObjectSolidTetrahedron, FEM to become a permitted
+  abbreviation; one element object for 4 and 10 nodes; mesh and single elements independent (no consistency check of
+  views), the mesh free to use SIMD later, a Python helper creating single elements from an ObjectSolidFEM; one marker
+  for both reserved surface types; only LoadMassProportional as volume load; a view uses the mesh's data node. Inactive
+  bodies are to be skipped by the system also in the mass matrix. The parallel evaluation of one large mesh to be
+  decided early: nonlinearTetrahedra.md section 7.2 compares an own region, submeshes and objects with several tasks
+  (recommended). Open points P1-P4 for the maintainer.
+- **Materials** (maintainer on M1-M7): groups by physics, two levels, every group present with a default law and
+  considered only if active (IsGroupActive, the defining parameters of each law); mechanical.beam is the existing
+  BeamSection, a PlateSection alike, BeamSectionFromMaterial with BeamSectionGeometry; FEMinterface takes a material,
+  its old arguments default to None; the hydraulics not considered; a change counter per material makes objects
+  recompute precomputed constants. Open points Q1-Q4.
+- Plan: RG22.3 (#3522) with RG22.3.1-RG22.3.6, RG22.1.1-RG22.1.11.
+
+
 <a id="rg22-1-decisions"></a>
 ### RG22.1 — the decisions on the tetrahedra; materials as items (2026-11-15, #3453)
 

@@ -8,7 +8,7 @@ imported through `FEMinterface` (NGsolve, Abaqus). There are two objects: a **me
 prestress) and what the elements must provide for RG22.2 (#3451).
 
 Nothing here is implemented. Section 10 lists the decisions taken (maintainer 2026-11-15), Section 11 the points still
-open with recommendations, and Section 12 the proposed sub-steps.
+open with recommendations, and Section 12 the sub-steps.
 
 ## 1. What exists
 
@@ -34,42 +34,53 @@ open with recommendations, and Section 12 the proposed sub-steps.
 
 ## 2. Architecture: a mesh object and a single element
 
-Meshes have $10^4$ to $10^5$ elements. Two objects serve two purposes, on the same element code:
+Meshes have $10^4$ to $10^5$ elements. Two objects do the same computation and are independent of each other: the mesh
+object is efficient in time and memory, the single element gives access to each element and is the simple model of a
+few elements:
 
 | | `ObjectSolidFEM`: the mesh | `ObjectSolidTetrahedron`: one element |
 |---|---|---|
-| purpose | the computation: memory and time for large meshes | access to one element: a point inside it, its stress, a marker on it, a small model of a few elements |
+| purpose | large meshes: memory, time, later SIMD over batches of elements | each element as an item: a point inside it, its stress, a marker on it; small models; a view on a mesh (below) |
 | kind | SuperElement (derived from `CObjectSuperElement`, like ObjectGenericODE2) | FiniteElement (a body on 4 or 10 NodePoint, like the ANCF elements) |
 | creation | one `AddObject` with an element matrix (nElements x 4 or 10), as `triangleMesh` is passed today | one `AddObject` per element |
-| parallelism | the object is one task; it loops over its elements in a region of its own (Section 7.2) | free: the elements are items of the system loops (`CSystem.cpp:351-372`, `CSystemJacobians.cpp:433`) |
+| parallelism | the object gives the system loops several tasks, one per block of elements (Section 7.2) | free: the elements are items of the system loops (`CSystem.cpp:351-372`, `CSystemJacobians.cpp:433`) |
 | Jacobian | triplets in global indices into a pattern fixed at `Assemble` (below) | a dense block (TET10: 30 x 30), appended |
 | mass matrix | once at `Assemble`, kept as triplets (as ObjectGenericODE2 keeps `massMatrix`), constant | per element, constant |
 | markers | `MarkerSuperElementPosition/Rigid` (inherited), `MarkerNodePosition` on a mesh node | `MarkerBodyPosition` at a local position, `MarkerBodyMass`, `MarkerNodePosition` |
 | loads | `LoadMassProportional` (`DisplacementMassIntegral_q` from the constant $\int\rho N_i\,dV$); surface pressure on its faces (Section 6.5) | the same per element |
 | outputs | mesh-node values, averaged over the elements of a node; energies | values at a local position (integration points extrapolated); energies |
 | drawing | one `triangleMesh` of the surface (`fem.GetSurfaceTriangles`, `GetSurfaceTriangles6`) | its faces, or nothing (`show = False`) |
-| history data | one NodeGenericData for the object | one NodeGenericData per element |
+| history data | a NodeGenericData, a block of data coordinates per element (Section 4.2) | the same data node and the same block as the mesh, or its own |
 | RG22.2 | serves directly | - |
 
 **The single element as a view.** `ObjectSolidTetrahedron` has a switch `activeElement` (as `activeConnector` of the
 connectors). Inactive, it contributes nothing to the mass matrix, the residual and the Jacobian, but its output
-variables, its markers, its sensors and its drawing work on the coordinates of its nodes. It is then a view of an
-element of an `ObjectSolidFEM` on the same nodes:
+variables, its markers, its sensors and its drawing work on the coordinates of its nodes - all nodes, data nodes
+included, are system nodes and shared. On the nodes of an element of an `ObjectSolidFEM` it is a view of that element:
 
 - a sensor reads the stress at any point inside the mesh;
 - a `MarkerBodyPosition` on it applies a point load or a connector inside an element, and its forces go to the nodes,
   which the mesh object owns;
 - the mesh needs no markers and sensors of its own beyond the superelement ones.
 
-The views are created only where they are needed (a Python helper takes an element set or the elements around a
-point). Since the system skips an inactive object only in the residual and the Jacobian, the element returns a zero
-mass matrix itself when inactive.
+The views are created only where they are needed, by a Python helper (Section 5). A view does not refer to its mesh:
+the two objects stay independent, and a view whose parameters differ from the mesh's shows a different stress - the
+user's choice, as with any two items.
 
-**One code for both.** The element formulas (Section 3), the integration rules, the material evaluation and the
-history update are templated C++ functions on the number of nodes, in one header shared by both objects. The
-parameters of integration, kinematics and material are the same names with the same meaning in both objects
-(Section 5). TET4 and TET10 are one element object: the number of nodes decides the type, which keeps one page of
-the reference manual and one set of parameters.
+**Inactive objects in the system.** Today the system skips an inactive object in the residual and the Jacobian
+(`CSystem.cpp:264, 484`, `CSystemJacobians.cpp:220, 566, 609`), not in the mass matrix: `ComputeMassMatrix` calls
+every body (`CSystem.cpp:69, 115`). Inactive objects were connectors so far, which have no mass. The system is extended
+so that an inactive body is skipped everywhere it contributes: the mass matrix, M q_tt per body
+(`AddMassTimesAcceleration`, [internals/parallelRegions.md](../internals/parallelRegions.md) §5), the mass inverse per
+body of the explicit solvers, and the mass-proportional loads (open point P3). Markers, sensors, outputs and drawing
+of an inactive body work as before.
+
+**The same formulas, separate objects.** The element formulas (Section 3), the integration rules, the material
+evaluation and the history update are templated C++ functions on the number of nodes, in one header both objects
+use; the parameters have the same names and meaning (Section 5). Each object is free in how it calls them: the mesh
+object may evaluate a batch of elements at once, in a structure-of-arrays layout for SIMD, which the single element
+never needs. TET4 and TET10 are one element object: the number of nodes decides the type, which keeps one page of the
+reference manual and one set of parameters.
 
 Several materials or element sets: several mesh objects **on shared nodes**. The nodes are system nodes, so the
 contributions of two objects add up in the system vectors and matrices. Each object refers to one material item.
@@ -148,8 +159,10 @@ A law with history (plastic strain and hardening, the internal stresses of Maxwe
 point values that belong to the **accepted** state, not to the Newton iterate:
 
 - The object takes a `dataNodeNumber`: a NodeGenericData with nElements x nPoints x nHistory data coordinates, nHistory
-  from the material, checked at `Assemble` as ObjectContactCoordinate checks its data node
-  (`src/System/checkPreAssembleConsistenciesObjects.cpp:664`).
+  from the material, element by element, checked at `Assemble` as ObjectContactCoordinate checks its data node
+  (`src/System/checkPreAssembleConsistenciesObjects.cpp:664`). A single element takes a `dataNodeNumber` and the index
+  of its first data coordinate there (open point P2), so that a view reads the block of its element in the mesh's
+  data node.
 - The residual reads the history of the **start of the step** (the data node in `ConfigurationType::StartOfStep`),
   performs the local update (the return mapping) and uses the resulting stress and its consistent tangent. Nothing is
   written during Newton, so the residual stays a pure function of the coordinates, safe in the threads.
@@ -217,9 +230,11 @@ The parameters both objects share, with the same names and meaning:
   nodes (or takes existing ones, for several element sets on shared nodes), the object and its surface
   `triangleMesh` (Trigs6 for TET10), and returns `[objectNumber, nodeList]`, as
   `CreateNonlinearFEMObjectGenericODE2NGsolve` does.
-- `FEMinterface.CreateSolidElements(mbs, solidFEM, elements=None, point=None, activeElement=False)` adds views (or
-  active elements, for small models) with the parameters of the mesh object; `point` takes the element containing a
-  reference point.
+- `CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None, activeElement=False)` reads an
+  `ObjectSolidFEM` and adds single elements on its nodes with its parameters: views (`activeElement=False`) where a
+  sensor or marker is needed, or the whole mesh as active elements, which makes a test of the mesh against the
+  elements a few lines; `point` takes the element containing a reference point. The parameters are copied once; the
+  objects stay independent.
 
 ## 6. Extensions
 
@@ -252,7 +267,7 @@ From the damping group of the material:
 
 The same route serves a piezoelectric solid later (the electric potential as nodal unknowns, the coupling from the
 material). A field in space - an electromagnetic field around moving bodies - is not part of the solid: it is a field
-formulation of its own that interacts with the bodies through a mapping (search tree), see Section 11, O1.
+formulation of its own that interacts with the bodies through a mapping (search tree), decision D2.
 
 ### 6.3 Initial stress and prestress
 
@@ -274,9 +289,21 @@ volumetric part of $\psi$, the pressure condensed per element - no new coordinat
   a view (Section 2); interfaces: `MarkerSuperElementPosition`, `MarkerSuperElementRigid` with the node sets and
   weights of `FEMinterface` (`GetNodeWeightsFromSurfaceAreas`).
 - Gravity: `LoadMassProportional` on the object.
-- **Surface pressure**: a load item, which the plates and beams need as well. It uses the reserved types: a marker on a
-  surface of a body (`Marker::BodySurface`, `BodySurfaceNormal`) and a scalar pressure load on it, follower, on the
-  current normal, with its load stiffness (non-symmetric) in the Jacobian. Its design is Section 11, O4.
+- **Surface loads** (also for plates; beams get a line load on `Marker::BodyLine` the same way). The reserved types
+  `Marker::BodySurface` (a traction vector over a surface, access function `DisplacementSurfaceIntegral_q`) and
+  `BodySurfaceNormal` (a pressure on the normal, `DisplacementSurfaceNormalIntegral_q`) differ only by the normal in the
+  integrand, so one marker provides both, on one face integration:
+  - `MarkerBodySurface`, a marker on a body with a list of faces: triangles of 3 or 6 local node indices for the mesh
+    object, face numbers for a single element, the upper or lower surface for a plate. The body provides the face
+    geometry (positions and their derivatives at the face integration points); the integration, the normal and the
+    load stiffness are in the marker, shared by all bodies.
+  - `LoadSurfacePressure` with a scalar `load`, a `loadUserFunction` of time and `followerLoad` (True: the current
+    normal; False: the reference normal); later `LoadSurfaceTraction` with a vector.
+  - The Jacobian: a load is differentiated numerically by the coordinates of its marker today
+    (`CSystem::JacobianODE2Loads`), one evaluation of the whole face list per coordinate - too much for thousands of
+    faces. The marker gives the load stiffness (non-symmetric for a follower pressure) analytically; the numerical path
+    stays for the other loads.
+- Volume loads besides `LoadMassProportional` (`Marker::BodyVolume`) are not part of RG22.1.
 - **Contact**: spheres on the surface nodes with `GeneralContact.AddSphereWithMarker` and `MarkerNodePosition` work now
   (coarse, point-wise). Deformable triangles in GeneralContact (the surface `Trigs` of the object, moving with the
   nodes) are a GeneralContact extension and an issue of its own.
@@ -291,23 +318,32 @@ Its cost for TET10 is about $3\cdot10^4$ operations per element; the element par
 Two checks: `numericalJacobian = True` (60 element residuals per element) and, in a C++ test of one element,
 `AutoDiff<30>` over the templated element residual.
 
-### 7.2 The element loop of the mesh in threads
+### 7.2 A large mesh in the parallel loops
 
-The task manager runs one region at a time (`TaskManager::CreateJob`, `src/Utilities/Threading.cpp:504`); a region
-inside a region is not supported. A mesh object is one item of the object list, so the system loop over objects stays
-serial for a model of a few mesh objects (below `multithreadedLowerLimitResiduals`,
-[internals/parallelRegions.md](../internals/parallelRegions.md) §3, §7). The object then opens its own region over its
-elements:
+How the system evaluates in threads today ([internals/parallelRegions.md](../internals/parallelRegions.md)): the
+residual is one parallel region over a task list of items (objects, loads, reaction forces, algebraic equations),
+interleaved by size (`residualTaskOrder`); each task writes into the sparse vector of its thread
+(`TemporaryComputationData`), and the merges sum them. The Jacobian and the mass matrix are regions over the objects.
+A region inside a region is not supported (`TaskManager::JobIsRunning()`, `Threading.h:232`). One mesh object of
+$10^5$ elements is one item - one task, run by one thread while the others wait.
 
-- only if `TaskManager::JobIsRunning()` is false (`Threading.h:232`, the guard ObjectKinematicTree uses,
-  `CObjectKinematicTree.cpp:497`), serially otherwise - e.g. when a model has many mesh objects and the system loop is
-  parallel, or inside the combined residual region of #3494;
-- forces: one accumulation vector of the object's size per thread (TET10, $10^5$ elements: 0.45 M coordinates, 3.6 MB
-  per thread), summed after the loop; element coloring (no two elements of a color share a node) is the alternative
-  without the buffers and is kept for later;
-- Jacobian: per thread the element blocks summed into the fixed pattern of Section 2, positions owned by color or by
-  per-thread copies of the values array (pattern size x threads), decided by measurement;
-- the object counts as one item for `multithreadedLowerLimit*`; its own limit is a number of elements (about 200).
+The three ways:
+
+| | A: the object opens its own region | B: submeshes as several objects | C: an object gives several tasks |
+|---|---|---|---|
+| how | `ParallelFor` over the elements inside the object's call, only if no region runs (the guard of ObjectKinematicTree, `CObjectKinematicTree.cpp:497`), serially otherwise | a Python helper splits the mesh into k `ObjectSolidFEM` on shared nodes, k of the order of the threads | `CObject::NumberOfTasks()` (default 1) and the residual, Jacobian and mass functions with a task index; the mesh object returns one task per block of elements (some hundred), the system puts them into its task lists like items |
+| inside the combined residual region (#3494) | serial: the region already runs | parallel, as items | parallel, as items, interleaved with the rest |
+| system change | none | none | the task lists count tasks instead of objects (residual, Jacobian, mass matrix); the default of one task keeps every other object as it is |
+| the mesh as one item | yes | no: superelement markers and nodal averages end at a submesh border; k objects to handle | yes |
+| buffers | one vector of the object's size per thread | the system's | the system's sparse vector per thread, with the LTG of the block |
+| fits SIMD batches | yes | yes | yes: a block is a batch |
+
+*Recommended: C*, decided before `ObjectSolidFEM` is written, since it sets the signatures of its functions. A is the
+fallback of the first implementation if C is not ready: it costs little to remove. B is rejected for one mesh, but
+stays the right way for several materials (several objects on shared nodes), which C handles as well. For the Jacobian
+the blocks append their triplets into the fixed pattern of Section 2; per-thread values arrays or element coloring
+are decided by measurement. The lower limits `multithreadedLowerLimit*` then count tasks, so that one large mesh
+reaches them.
 
 Single elements need nothing: they are items of the system loops.
 
@@ -385,67 +421,52 @@ interface that holds for large rotations (a best-fit rotation of the interface n
 
 | # | decision |
 |---|---|
-| D1 | Both objects: the mesh object for computation, the single element for access to one element, with `activeElement` making it a view; one element code and the same parameters in both (Section 2). |
-| D2 | The scope of the objects is a deformable solid with mechanical and thermal fields, possibly piezoelectric coupling if it costs little; a field in space (electromagnetic) is a formulation of its own. The name follows from that (Section 11, O1). |
+| D1 | Both objects, independent of each other: the mesh object efficient in time and memory, the single element for each element as an item, with `activeElement` making it a view; the same formulas and parameter names, each object free in how it evaluates them (Section 2). |
+| D2 | The scope of the objects is a deformable solid with mechanical and thermal fields, possibly piezoelectric coupling if it costs little; a field in space (electromagnetic) is a formulation of its own. Names: `ObjectSolidFEM` (the mesh), `ObjectSolidTetrahedron` (one element), later `ObjectSolidHexahedron`; `FEM` becomes a permitted abbreviation (CODING_STYLE.md §4, §5). |
 | D3 | One material per object, given as a material item, the sixth item category; its design is [materials.md](materials.md). |
 | D4 | Outputs: `StressLocal`/`StrainLocal` (second Piola-Kirchhoff, Green-Lagrange) and `Stress`/`Strain` (Cauchy, Almansi, global). |
 | D5 | Analytic Jacobian with the material tangent; `AutoDiff` and `numericalJacobian` as checks. |
 | D6 | History in data coordinates of a NodeGenericData: read at the start of the step, written in `PostNewtonStepBody`. |
-| D7 | TET10 with 4 integration points by default, the number as a parameter; TET4 and TET10 in one element object (Section 11, O2). |
-| D8 | Surface pressure as a load item, which plates and beams use as well (Section 11, O4). |
+| D7 | TET10 with 4 integration points by default, the number as a parameter; TET4 and TET10 in one element object, the type from the number of nodes. |
+| D8 | Surface loads as items, also for plates and beams: `MarkerBodySurface` for both reserved surface types on one face integration, `LoadSurfacePressure` (follower), the load stiffness analytic from the marker (Section 6.5). |
 | D9 | Temperature prescribed in RG22.1; the coupled heat equation as an issue of its own. |
 | D10 | `linearKinematics` kept, in both objects. |
+| D11 | An inactive body is skipped by the system everywhere it contributes, the mass matrix included (Section 2). |
+| D12 | Views are not kept consistent with a mesh; a Python helper creates single elements from an `ObjectSolidFEM` (Section 5). |
+| D13 | Volume loads other than `LoadMassProportional` are not part of RG22.1. |
+| D14 | A view uses the data node of the mesh, as it uses its nodes. |
 
 ## 11. Open points, with recommendations
 
-- **O1 The names.** The objects model a deformable solid continuum and the fields that live in it (displacement,
-  temperature, later electric potential). A field in space is another object. *Recommended:* `ObjectSolidFEM` for the
-  mesh and `ObjectSolidTetrahedron` for the single element (later `ObjectSolidHexahedron`). "Solid" names the scope of
-  D2, "FEM" the computational nature. `FEM` is then added to the permitted abbreviations of CODING_STYLE.md §4 and the
-  table of §5; it already names `FEMinterface` and `exudyn.FEM`. A field formulation would later be named by its field
-  (for example `ObjectFieldFEM`). The single element does not carry "FEM": it is one element, as the ANCF elements.
-- **O2 One element object for TET4 and TET10.** *Recommended: yes*, the type from the number of nodes (4 or 10),
-  refused otherwise at `Assemble`. One page, one set of parameters, one class over the templated kernel. A hexahedron
-  is a separate object, because its integration and its faces differ.
-- **O3 Keeping views consistent with their mesh.** A view copies the mesh's parameters when it is created
-  (`CreateSolidElements`). The material is shared by its index, so a change of the material reaches both. The
-  integration parameters can diverge if the user modifies one of them. *Recommended:* the copy, plus a check at
-  `Assemble` that an inactive element whose nodes all belong to one mesh object has the same
-  `numberOfIntegrationPoints`, `linearKinematics` and `materialNumber` - a warning, not an error. A reference from the
-  view to its mesh object is not proposed: it would make an element depend on another object.
-- **O4 The surface load.** *Recommended:*
-  - `MarkerBodySurface`, a marker on a body with a list of faces (triangles of 3 or 6 local node indices of the mesh;
-    for an element, its face numbers; for a plate, its upper or lower surface). It provides the access function
-    `DisplacementSurfaceNormalIntegral_q`.
-  - `LoadSurfacePressure` on it, with a scalar `load`, a `loadUserFunction` of time, and `followerLoad` (True: the
-    current normal; False: the reference normal).
-  - Its Jacobian: today a load is differentiated numerically by the coordinates of its marker
-    (`CSystem::JacobianODE2Loads`), which costs one evaluation of the whole face list per coordinate - too much for
-    thousands of faces. The marker therefore gives the load stiffness analytically, and the numerical path remains for
-    the other loads.
-  - Beams later get a line load on `Marker::BodyLine` in the same way.
-- **O5 A body force on the material domain.** Gravity is `LoadMassProportional`. A general volume load (a centrifugal
-  field, an electromagnetic body force from a field formulation) would use the reserved `Marker::BodyVolume`.
-  *Recommended:* not in RG22.1; named in the issue of O4.
-- **O6 Data coordinates of many views.** Each single element with history needs its own data node (Section 4.2). A
-  view reads the history of the mesh's data node, not its own, so that its stress is that of the mesh. *Recommended:* a
-  view takes the mesh's `dataNodeNumber` and its element index in the mesh (`meshElementIndex`, used only if inactive);
-  an active element owns its data node.
+- **P1 The mesh in the parallel loops** (Section 7.2). *Recommended: C*, an object that gives the system several
+  tasks, with A as the fallback of the first implementation.
+- **P2 The history block of a single element.** A view must read its element's block in the mesh's data node.
+  *Recommended:* the single element takes `dataNodeNumber` and `dataCoordinateIndex`, the index of its first data
+  coordinate in that node (0 for an element with a data node of its own); the helper of Section 5 sets it to
+  element index x nPoints x nHistory. Rejected: a data node per element also in the mesh - $10^5$ nodes for one object.
+- **P3 Mass-proportional loads on an inactive body.** A `LoadMassProportional` on a view would add the gravity of the
+  element a second time. *Recommended:* the load acts on an active body only, the same rule as the mass matrix; a
+  load on a marker of an inactive body (`MarkerBodyPosition`, `MarkerBodySurface`) acts, since it is the way to put a
+  force inside the mesh.
+- **P4 What an inactive body reports.** `KineticEnergy` and `PotentialEnergy` of a view are those of its element, which
+  a sum over all objects would count twice. *Recommended:* an inactive body reports its values as it is (the view's
+  purpose); energy sums over the system, where they exist, skip inactive bodies.
 
-## 12. Proposed sub-steps (proposals, not plan steps)
+## 12. Sub-steps
 
 | proposal | content | depends on |
 |---|---|---|
-| RG22.1.1 | this note and [materials.md](materials.md) | - |
-| RG22.1.2 | the material item category, first with density, the solid laws (St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin) and the damping group ([materials.md](materials.md) §8, M.1; or a step of its own, decision M7 there) | - |
+| RG22.1.1 | this note | - |
+| RG22.1.2 | inactive bodies skipped by the system everywhere (D11, P3, P4); a test model with an inactive rigid body and mass point | - |
 | RG22.1.3 | NGsolve import with `meshOrder=2` stores `Tet10` in the C3D10 order; element sets per NGsolve material; FEMinterface test | - |
-| RG22.1.4 | the element kernel (TET4, TET10, integration, mass, forces, analytic Jacobian, outputs) and `ObjectSolidTetrahedron` with `activeElement`; tests 1, 4, 5 | 1.2 |
-| RG22.1.5 | `ObjectSolidFEM`: the mesh, mass and Jacobian as triplets into the fixed pattern, superelement interface, nodal outputs; `FEMinterface.CreateSolidFEM`, `CreateSolidElements`; tests 2, 3, 6, 7; an example | 1.4, 1.3 for NGsolve meshes only |
-| RG22.1.6 | the element loop of the mesh in threads; performance model (block, $10^3$-$10^5$ elements), measured; explicit integration with lumped mass | 1.5 |
-| RG22.1.7 | the symbolic user law, the Python law for experiments | 1.4 |
-| RG22.1.8 | history data: J2 plasticity, generalized Maxwell; test 8 | 1.4 |
-| RG22.1.9 | prescribed temperature with the thermal group of the material; test 9; initial stress | 1.4 |
+| RG22.1.4 | the element kernel (TET4, TET10, integration, mass, forces, analytic Jacobian, outputs) and `ObjectSolidTetrahedron` with `activeElement`; tests 1, 4, 5 | RG22.3.1, 1.2 |
+| RG22.1.5 | objects with several tasks in the parallel loops (P1, option C) | - |
+| RG22.1.6 | `ObjectSolidFEM`: the mesh, mass and Jacobian as triplets into the fixed pattern, superelement interface, nodal outputs, its tasks; `FEMinterface.CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`; tests 2, 3, 6, 7; an example; performance model (block, $10^3$-$10^5$ elements), measured; explicit integration with lumped mass | 1.4, 1.5, 1.3 for NGsolve meshes only |
+| RG22.1.7 | the symbolic user law, the Python law for experiments | 1.4, RG22.3.3 |
+| RG22.1.8 | history data: J2 plasticity, generalized Maxwell; test 8 | 1.4, RG22.3.4 |
+| RG22.1.9 | prescribed temperature with the thermal group of the material; test 9; initial stress | 1.4, RG22.3.2 |
 | RG22.1.10 | mean dilatation for TET10 (near-incompressible) | 1.4 |
-| new issues | `MarkerBodySurface` and `LoadSurfacePressure` (O4); temperature as ODE1 unknowns (Section 6.2); deformable triangles in GeneralContact; a system matrix keeping its pattern | - |
+| RG22.1.11 | `MarkerBodySurface` and `LoadSurfacePressure` with the analytic load stiffness, on the mesh and the element (D8) | 1.6 |
+| new issues | temperature as ODE1 unknowns (Section 6.2); deformable triangles in GeneralContact; a system matrix keeping its pattern; surface loads on the plate, line loads on beams | - |
 
-RG22.2 can start after RG22.1.5.
+RG22.2 can start after RG22.1.6. The material category is RG22.3 ([materials.md](materials.md) §8).

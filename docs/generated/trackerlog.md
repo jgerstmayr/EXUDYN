@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.665.dev1
 - last change = 2026-11-15
-- Number of issues = 3522
+- Number of issues = 3523
 - Number of resolved issues = 3442 (665 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` Materials as items: the sixth item category Material with groups by physics (#3522)
+  - description: A material item (mbs.AddMaterial, MaterialIndex) holding the density and, by physics, one law per group: mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam (BeamSection), .plate (PlateSection); thermal.expansion, .conduction, .capacity; later electrical, magnetic, fluid. A group is considered only if active (IsGroupActive, by the defining parameters of its law). Objects look the material up by index and recompute precomputed constants when its change counter differs. First user: the solid elements of \#3453; helpers in exudyn.materials feed beams, the plate and FEMinterface from a material. Design: docs/dev/design/materials.md.
+  - date raised: 2026-11-15
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Export the equations of motion of a SymbolicSystem as C++ and Python: the programs, the sparsity patterns, a driver (#3520)
   - description: The equations of a SymbolicSystem (forces, mass matrix, constraints, Jacobians, user outputs) written as C++ code that runs without Exudyn, and as numpy code of the same structure: the composed system as one function per group of results, the matrices as values of a fixed sparsity pattern, the named parameters as inputs, a header with sizes, states and patterns, a driver with explicit integration, and a loader that runs the solvers of exudyn.symbolics on the compiled code; later one function per kind with the LTG and parameter tables (the scatter) as the CPU reference of the GPU evaluation. Design docs/dev/design/systemExport.md.
   - date raised: 2026-11-15
