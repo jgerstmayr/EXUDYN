@@ -6520,6 +6520,18 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19"></a>
+### RG7.19 — The kinematic tree as user item: closed (2026-11-15, #3504)
+
+- All sub-steps closed: RG7.19.1 (Euler parameters in the explicit C++ solvers, #3507), .2 (the item, #3508), .3 (link
+  forces, #3509, #3510), .4 (floating base, #3511), .5 (markers, #3513), .6 (SymbolicSystem, #3515), .7
+  (SetKinematicTreeParameter, #3518); with them RG4.35 (#3514), RG4.36 (#3516) and RG7.20 (joints on the markers, #3517).
+- The design note docs/dev/design/kinematicTreeUserItem.md left the repository (WORKFLOW.md section 8.4): the state as
+  implemented, its decisions and measurements are in docs/dev/internals/userItems.md, section 7 "The kinematic tree" and
+  the table of decisions; what a user does is in docs/manual/userItems.md; the history is in this log (rg7-19-1 to
+  rg7-19-7, rg7-20). Later, not in this development: new joint types, forces inside the item, programs over many
+  states, a direct inverse along the tree.
+
 <a id="rg7-19-7"></a>
 ### RG7.19.7 — Set the parameters of the user kinematic tree in the tree and its markers (2026-11-15, #3518)
 

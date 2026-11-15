@@ -52,7 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The kinematic tree as user item, RG7.19** - joints of the creator on its markers, then the step closed.
+2. **Robot with the user kinematic tree, RG19.14** - `Robot.CreateKinematicTree` with a UserItemCreator, for legged
+   robots on a floating base in the symbolic system.
 3. **The design note of RG22.1** - the maintainer's answers to its open questions decide the first implementation
    steps of the nonlinear tetrahedra.
 4. **The larger open work**, after the release: the plugin interface (RG8).
@@ -65,8 +66,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-- **RG7** Python user items
-  - RG7.19 A concept for ObjectKinematicTree as a user item
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -109,7 +108,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 2 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
-| RG7 | OPEN | 1 | Python user items |
+| RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 1 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
@@ -1596,7 +1595,7 @@ CLOSED 2026-11-13 (#3490): CopyFromVisSettings before every access and Set; roug
 
 CLOSED 2026-11-13 (#3490): CopyFromVisSettings before every access and Set; roughness in GetDict, Set with a dict and the renderer's dictionary; rendererMaterialsTest.py. [log](exudynRevisionLog2026c.md#rg6-28)
 
-## **OPEN_RG7** Python user items
+## **CLOSED_RG7** Python user items
 
 Items whose behaviour is written in Python, and where the line runs against compiled user items (RG8).
 
@@ -1919,7 +1918,7 @@ CLOSED 2026-11-04 (#3107 resolved; maintainer 2026-11-04: require the Jacobian f
 
 CLOSED 2026-11-14 (#3236): MarkerNodeUser with coordinateUserFunction and coordinateJacobianUserFunction on the ODE2 coordinates of its nodes; node markers have GetNumberOfNodes and a localIndex; CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate on it; userNodeMarkerTest.py (distance of two points against ObjectConnectorDistance). [log](exudynRevisionLog2026c.md#rg7-18)
 
-### **OPEN_RG7.19** A concept for ObjectKinematicTree as a user item
+### **CLOSED_RG7.19** A concept for ObjectKinematicTree as a user item
 
 #3504 (maintainer 2026-11-14): the kinematic tree as user item, recorded symbolically, could make reinforcement learning of legged robots much faster; not straightforward. First a concept and design file in docs/dev/design.
 
@@ -1928,6 +1927,8 @@ CLOSED 2026-11-14 (#3236): MarkerNodeUser with coordinateUserFunction and coordi
 2026-11-14, maintainer: the symbolic tree is not primarily for RL but a kinematic tree as symbolic item; Euler parameters work also with explicit integration, no Lie group needed. Concept revised: the Euler-parameter constraint on the acceleration level as the rank-1 term s theta theta^T in the mass matrix (regular, ODE2, exact), checked in a numpy prototype (free top, RK4 order 4, norm to 1e-12 without correction; first-order methods drift at their own error, Baumgarte optional); measured that the built-in rigid body on NodeRigidBodyEP refuses the explicit solvers; sub-steps reordered (recording, item, floating base, markers, SymbolicSystem; ensembles later), new questions Q1-Q6 in docs/dev/design/kinematicTreeUserItem.md.
 
 2026-11-14, maintainer's answers to Q1-Q6: start without a floating base, Euler parameters in the explicit C++ solvers first (RG7.19.1), only the arguments of mbs.CreateKinematicTree, the six joint types, Euler parameters by projection, the mass matrix solved by the solvers, the item in symbolics like the other user items; programs over many states not part of this development. Concept revised, steps RG7.19.1-RG7.19.6. [log](exudynRevisionLog2026c.md#rg7-19-2)
+
+CLOSED 2026-11-15 (#3504): all sub-steps closed; the design note moved into docs/dev/internals/userItems.md (section 7, the decisions) and left the repository. [log](exudynRevisionLog2026c.md#rg7-19)
 
 #### **CLOSED_RG7.19.1** Integrate NodeRigidBodyEP in the explicit C++ solvers by the constraint on the acceleration level and a projection
 

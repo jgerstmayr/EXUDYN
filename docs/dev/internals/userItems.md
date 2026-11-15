@@ -194,6 +194,47 @@ methods return the numbers of the call, and the forces are side effects, not a r
 ANCF cable). A user body without mass on the nodes of both bodies, the alternative, would bypass the markers and leave
 the connector outside the list of connectors.
 
+### The kinematic tree (#3504, #3508, #3511, #3513, #3515, #3517, #3518)
+
+The user kinematic tree is a kinematic tree as symbolic item: `CreateKinematicTree` records the algorithms of
+`CObjectKinematicTree` once per topology, so the tree is composed with the other recorded items in `SymbolicSystem`,
+differentiated by the one-pass derivative and exported as code. Against the built-in item:
+
+| property | ObjectKinematicTree | user kinematic tree |
+|---|---|---|
+| one evaluation | compiled, fastest | the recording in C++ (slower), Python (much slower) |
+| joints, forces | six joint types; joint forces, P and D control, link forces, a forceUserFunction | the same, without the forceUserFunction (not recordable) |
+| floating base | a rigid-body node; explicit solvers on the Lie group node and on NodeRigidBodyEP (#3507) | NodeRigidBodyEP |
+| markers | MarkerKinematicTreeRigid, SensorKinematicTree | MarkerBodyUser of `AddKinematicTreeMarker`, SensorMarker |
+| in `SymbolicSystem` | no | yes, with its markers and the items on them |
+| derivatives | forward differences | the one-pass derivative of the recording |
+
+**The recursions** (`_TreeLinks`, `_TreeInertia`, `_TreeFunctions`) follow `CObjectKinematicTree` in the same order:
+placements $(\mathbf R, \mathbf p)$ of a link in its parent, motions and forces as pairs of 3-vectors, recursive
+Newton-Euler for the forces and composite rigid bodies for the mass matrix, on Python lists of scalars so that a known
+zero is no operation. The composite inertia of a child is added without a division by its mass, so massless links are
+allowed. Measured (userKinematicTreeTest.py): mass matrix and forces to 1e-16 of the built-in tree at random states.
+
+**The floating base** is a NodeRigidBodyEP; the item adds the rows of its seven coordinates by the motion subspace of the
+node - translations $\mathbf A\fv$, Euler parameters $\mathbf G\tp\nv$ -, which are $\mathbf G\tp$-projected, and no
+term for the constraint $\boldsymbol\theta\tp\boldsymbol\theta = 1$: the implicit solvers take it as algebraic equation,
+the explicit C++ solvers as the rank-one term of {ref}`sec-explicitsolver-eulerparameters`, which is exact for
+$\mathbf G\tp$-projected rows, `SolveExplicit` by its multiplier and the projection. Measured
+(userKinematicTreeFloatingBaseTest.py): 4e-16 at random states, generalized-alpha 1.3e-14 and RK44 2e-15 after 0.4 s.
+
+**The markers** (`_TreeMarkerFunctions`): the frames of the links from the root to the link, the Jacobians by the joints
+of that chain and, with a floating base, the columns of `CObjectKinematicTree::ComputeJacobian`; their parameters are a
+copy of those of the tree, kept equal by `SetKinematicTreeParameter`. The velocity is $\Jm_{pos}\dot\qv$, as that of
+MarkerKinematicTreeRigid also off the unit norm of the Euler parameters (#3514). Measured
+(userKinematicTreeMarkerTest.py, userKinematicTreeJointsTest.py): marker outputs 2e-15, connectors, loads, joints and
+GeneralContact on them to 1e-11 against the built-in items; in `SymbolicSystem` (userKinematicTreeSymbolicSystemTest.py)
+the equations equal Exudyn's, the exact Jacobian 4e-13 against central differences.
+
+**Later, not in this development:** new joint types as Python functions returning a placement and a motion subspace;
+forces inside the item; one program over many states (Numba, GPU) for ensembles; a direct inverse of the mass matrix
+along the tree, which would first be a change of the C++ explicit solvers (ObjectKinematicTree inverts its mass matrix
+densely with `computeMassMatrixInversePerBody`).
+
 ## 8. Decisions
 
 | decision | why |
@@ -210,3 +251,9 @@ the connector outside the list of connectors.
 | a C++ item with numerical and symbolic parameters, a symbolic item without user functions, not planned (2026-10-28) | the user items are symbolic by their recordings; the parameters as variables (#3152) and the system variables (#3151) would allow it later |
 | the symbolic parameters are the `parameters` of the user items, kept by `_AddUserItem` in the ParameterBindings of the creator (2026-11-02, #3159, #3207) | one place adds an item, its kind and its parameters; MainSystem and the C++ items stay numeric |
 | `RigidBodyInertia` and its shapes for numbers and symbolic values, no symbolic counterparts (2026-11-01, #3159) | one set of inertia functions; a script gives numbers or expressions |
+| the kinematic tree as symbolic item in `exudyn.symbolics.userItems`, with only the arguments of `mbs.CreateKinematicTree` and its six joint types (2026-11-14, #3504) | composed, differentiated and exported with the other recorded items, validated against the built-in tree; not primarily for reinforcement learning |
+| Euler parameters in the explicit C++ solvers first, their constraint by projection, no Baumgarte term (2026-11-14, #3507) | the floating base runs with explicit and implicit solvers without a Lie group node; the projection works well usually |
+| the mass matrix of the tree solved by the solvers (2026-11-14) | an inverse is hard to include in the symbolic system |
+| markers on links as MarkerBodyUser recorded per link, not an index of a body part in ObjectUserBody (2026-11-14, #3513) | the body interface stays; the same serves other multi-part bodies |
+| a joint on a tree marker takes a copy turned by `localRotation` (2026-11-15, #3517) | a parameter, no new recording; as `mbs.Create...Joint` turns a given marker |
+| `SetKinematicTreeParameter` sets the tree and its markers (2026-11-15, #3518) | the markers keep a copy of the parameters of the tree |
