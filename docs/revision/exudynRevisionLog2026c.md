@@ -6520,6 +6520,24 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-19-7"></a>
+### RG7.19.7 — Set the parameters of the user kinematic tree in the tree and its markers (2026-11-15, #3518)
+
+- **Decision** (maintainer 2026-11-15, option (b)): a setter of the creator, rather than markers reading only the
+  geometry part of the parameters.
+- **userItems.py**: CreateKinematicTree keeps the arguments of `_TreeParameters` per tree. `SetKinematicTreeParameter(tree,
+  name, value)` takes the names of ObjectKinematicTree for mbs.SetObjectParameter: gravity, jointForceVector,
+  jointPositionOffsetVector, jointVelocityOffsetVector, jointPControlVector, jointDControlVector, and linkForces,
+  linkTorques for a tree created with them (a variant of its own); it checks the size, computes the parameters and sets
+  them in the tree and in each of its markers. Other names - the geometry, the base offset - are refused: they change
+  the graphics or the variant.
+- **Measured** (userKinematicTreeParametersTest.py, new): the tree on a floating base with a spring-damper on a marker of
+  link 2, the offsets, joint forces, gravity and link forces set in a preStepUserFunction, recorded, against
+  ObjectKinematicTree with mbs.SetObjectParameter: 6.0e-15 after 0.2 s with generalized-alpha; refused: baseOffset, a
+  wrong size, linkForces of a tree without them. 0.5 s.
+- Docs: userItems.md (manual and internals), revisions.md.
+- Gates: see the commit.
+
 <a id="rg7-20"></a>
 ### RG7.20 — The joints of UserItemCreator on the markers of the user kinematic tree (2026-11-15, #3517)
 

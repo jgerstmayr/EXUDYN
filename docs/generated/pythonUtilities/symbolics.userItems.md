@@ -514,10 +514,22 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 - **output**: the ObjectIndex of the body
 
 
+(sec-useritems-useritemcreator-setkinematictreeparameter)=
+### Class function: SetKinematicTreeParameter
+
+[`SetKinematicTreeParameter(self, objectNumber, parameterName, value)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1966)
+
+- **class function description**: set a parameter of a kinematic tree of CreateKinematicTree, with the name of the parameter of ObjectKinematicTree for mbs.SetObjectParameter, in the parameters of the tree and of its markers of AddKinematicTreeMarker (#3518); e.g. in a preStepUserFunction for the control of the joints, as PreStepControl of exudyn.robotics does with ObjectKinematicTree
+- **input**:
+  - `objectNumber`: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
+  - `parameterName`: 'gravity'; one value per joint: 'jointForceVector', 'jointPositionOffsetVector', 'jointVelocityOffsetVector', 'jointPControlVector', 'jointDControlVector'; a 3D vector per link, if the tree was created with them: 'linkForces', 'linkTorques'
+  - `value`: the new value
+
+
 (sec-useritems-useritemcreator-addkinematictreemarker)=
 ### Class function: AddKinematicTreeMarker
 
-[`AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition = [0., 0., 0.], localRotation = None, name = '', show = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1965)
+[`AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition = [0., 0., 0.], localRotation = None, name = '', show = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L2014)
 
 - **class function description**: a rigid marker on a link of a kinematic tree of CreateKinematicTree, as MarkerKinematicTreeRigid on ObjectKinematicTree (#3513): a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and Jacobians are user functions, recorded by Record with one recording per link and topology; joints, connectors, loads and sensors use it as a rigid marker
 - **input**:
@@ -528,13 +540,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
   - `name`: the name of the marker
   - `show`: the marker is drawn
 - **output**: the MarkerIndex of the marker
-- **notes**: The marker gets a copy of the parameters of the tree: if they are changed in the tree, set them in the marker as well, followed by the base offset of a fixed base, the local position and the local rotation
+- **notes**: The marker gets a copy of the parameters of the tree, followed by the base offset of a fixed base, the local position and the local rotation; SetKinematicTreeParameter sets them in the tree and its markers
 
 
 (sec-useritems-useritemcreator-record)=
 ### Class function: Record
 
-[`Record(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L2017)
+[`Record(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L2066)
 
 - **class function description**: replace the Python user functions of the items by symbolic ones: each user function of a kind recorded once, with the first item of the kind, and set in every item of the kind - one recording per kind and variant, as SymbolicSystem groups them -; the loadVectorUserFunction of each force of CreateForce recorded on its own. The recordings are kept in recordings, as long as this object lives
 

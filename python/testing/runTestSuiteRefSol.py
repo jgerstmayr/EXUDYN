@@ -351,6 +351,7 @@ def TestExamplesReferenceSolution():
         'kinematicTreeLinkForcesTest.py':2.188611459222069, #new 2026-11-14: linkForces and linkTorques of ObjectKinematicTree against loads on MarkerKinematicTreeRigid, the arguments of mbs.CreateKinematicTree (#3509, #3510)
         'vectorListsTest.py':3735.0, #new 2026-11-14: Vector2D/3D/6DList and Matrix3D/6DList iterate, raise IndexError and copy a list of their own type (#3512)
         'userKinematicTreeFloatingBaseTest.py':4.01166858,
+        'userKinematicTreeParametersTest.py':2.61057246, #new 2026-11-15: UserItemCreator.SetKinematicTreeParameter in a preStepUserFunction against mbs.SetObjectParameter of ObjectKinematicTree (#3518)
         'userKinematicTreeJointsTest.py':4.09659912, #new 2026-11-15: the revolute, prismatic and spherical joints of UserItemCreator on the markers of the user kinematic tree against the built-in items, SymbolicSystem (#3517)
         'userKinematicTreeSymbolicSystemTest.py':2.11965789, #new 2026-11-15: the user kinematic tree with its markers, connectors, a distance constraint and loads in SymbolicSystem (#3515)
         'userKinematicTreeMarkerTest.py':25.15828016, #new 2026-11-14: UserItemCreator.AddKinematicTreeMarker against MarkerKinematicTreeRigid, connectors, loads, sensor, joint, GeneralContact (#3513) #new 2026-11-14: UserItemCreator.CreateKinematicTree on a floating NodeRigidBodyEP against ObjectKinematicTree, implicit and explicit (#3511)

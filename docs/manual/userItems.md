@@ -179,7 +179,9 @@ the implicit ones as algebraic equation and the explicit ones as described in
 turned by `localRotation` (#3517), at the local position and its Jacobians, recorded by `Record()` with one recording per
 link and topology. Joints,
 connectors, loads, sensors and the spheres of `GeneralContact` act on the links through it. It has a copy of the
-parameters of the tree, so a parameter changed in the tree is also set in its markers. The
+parameters of the tree; `creator.SetKinematicTreeParameter(tree, name, value)`, with the names of `ObjectKinematicTree`
+for `mbs.SetObjectParameter` - the gravity, the joint forces, gains and offsets, the link forces and torques -, sets a
+parameter in the tree and in its markers, e.g. for the control of the joints in a `preStepUserFunction` (#3518). The
 {ref}`symbolic system <sec-symbolicsystem>` takes the tree, its markers and the connectors, distance constraints and
 loads on them (#3515). The joints of the creator - `CreateRevoluteJoint`, `CreatePrismaticJoint`,
 `CreateSphericalJoint` and `CreateDistanceConstraint` - take such a marker in `itemNumbers` as those of `mbs` take a

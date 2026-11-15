@@ -1969,6 +1969,12 @@ Needs SymbolicSystem to take MarkerBodyUser, the markers of AddKinematicTreeMark
 
 CLOSED 2026-11-15 (#3515): SymbolicSystem takes MarkerBodyUser with symbolic user functions for connectors, joints and loads; CreateDistanceConstraint takes markers; userKinematicTreeSymbolicSystemTest.py (fixed and floating base): equations equal to Exudyn's, exact Jacobian 4e-13, GetFlatProgram 1e-16, SolveGeneralizedAlpha 1e-13. Found #3516 (RG4.36). [log](exudynRevisionLog2026c.md#rg7-19-6)
 
+#### **CLOSED_RG7.19.7** Set the parameters of the user kinematic tree in the tree and its markers
+
+#3518. Maintainer 2026-11-15, option (b): UserItemCreator.SetKinematicTreeParameter with the names of ObjectKinematicTree, for the control of the joints (and PreStepControl of exudyn.robotics with the user tree).
+
+CLOSED 2026-11-15 (#3518): UserItemCreator.SetKinematicTreeParameter with the names of ObjectKinematicTree, in the tree and its markers; userKinematicTreeParametersTest.py against mbs.SetObjectParameter 6e-15. [log](exudynRevisionLog2026c.md#rg7-19-7)
+
 ### **CLOSED_RG7.20** The joints of UserItemCreator on the markers of the user kinematic tree
 
 #3517. Maintainer 2026-11-15, option (a): a localRotation of AddKinematicTreeMarker, and the revolute, prismatic and spherical joints of the creator take such a marker, with a copy turned into the frame of the joint, as mbs.Create...Joint does.

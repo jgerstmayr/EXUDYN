@@ -1,0 +1,16 @@
+{
+  "number": 3518,
+  "title": "UserItemCreator.SetKinematicTreeParameter sets a parameter of the user kinematic tree in the tree and its markers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The parameters of the user kinematic tree hold the gravity, the joint forces, gains and offsets and the link forces; its markers of AddKinematicTreeMarker hold a copy of them. SetKinematicTreeParameter(tree, name, value) takes the names of ObjectKinematicTree for mbs.SetObjectParameter and sets the tree and its markers, e.g. for the control of the joints in a preStepUserFunction. Maintainer 2026-11-15: option (b).",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-15 01:40",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/userItems.py",
+  "releaseNotes": "UserItemCreator.SetKinematicTreeParameter(tree, name, value) sets the gravity, the joint forces, gains and offsets or the link forces and torques of the user kinematic tree, with the names of ObjectKinematicTree for mbs.SetObjectParameter, in the tree and in its markers of AddKinematicTreeMarker.",
+  "resolvedInVersion": "1.13.661"
+}

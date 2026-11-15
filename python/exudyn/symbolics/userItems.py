@@ -1940,13 +1940,14 @@ class UserItemCreator:
         def PerJoint(vector, given=True):
             return [float(value) for value in vector] if given and len(vector) != 0 else zeros
         hasPD = data['hasPDcontrol']
-        parameters = _TreeParameters(data['jointHTs'], data['linkMasses'],
-                                     [np.array(data['linkCOMs'][i]) for i in range(n)],
-                                     [np.array(data['linkInertiasCOM'][i]) for i in range(n)], gravity,
-                                     PerJoint(data['jointForceVector']), PerJoint(data['jointPControlVector'], hasPD),
-                                     PerJoint(data['jointDControlVector'], hasPD), PerJoint(data['jointPositionOffsetVector'], hasPD),
-                                     PerJoint(data['jointVelocityOffsetVector'], hasPD), linkForces, linkTorques,
-                                     baseOffset if floating else None)
+        arguments = dict(jointHTs=data['jointHTs'], linkMasses=data['linkMasses'],
+                         linkCOMs=[np.array(data['linkCOMs'][i]) for i in range(n)],
+                         linkInertiasCOM=[np.array(data['linkInertiasCOM'][i]) for i in range(n)], gravity=list(gravity),
+                         jointForces=PerJoint(data['jointForceVector']), P=PerJoint(data['jointPControlVector'], hasPD),
+                         D=PerJoint(data['jointDControlVector'], hasPD), positionOffsets=PerJoint(data['jointPositionOffsetVector'], hasPD),
+                         velocityOffsets=PerJoint(data['jointVelocityOffsetVector'], hasPD), linkForces=linkForces,
+                         linkTorques=linkTorques, baseOffset=baseOffset if floating else None)
+        parameters = _TreeParameters(**arguments)
         topology = (tuple(int(jointType) for jointType in data['jointTypes']), tuple(int(parent) for parent in data['linkParents']),
                     linkLoads, floating)
         if topology not in self._treeVariants:
@@ -1958,9 +1959,57 @@ class UserItemCreator:
                                                     **{functionName: function for (functionName, function) in functions},
                                                     visualization=eii.VObjectUserBody(show=show, graphicsDataUserFunction=UFgraphics)),
                                  parameters, variant=functions)
-        self._trees[int(tree)] = {'topology': topology, 'parameters': parameters,
+        self._trees[int(tree)] = {'topology': topology, 'parameters': parameters, 'arguments': arguments,
                                   'baseOffset': [0.]*3 if floating else [float(x) for x in baseOffset]}
         return tree
+
+    def SetKinematicTreeParameter(self, objectNumber, parameterName, value):
+        """set a parameter of a kinematic tree of CreateKinematicTree, with the name of the parameter of
+        ObjectKinematicTree for mbs.SetObjectParameter, in the parameters of the tree and of its markers of
+        AddKinematicTreeMarker (#3518); e.g. in a preStepUserFunction for the control of the joints, as
+        PreStepControl of exudyn.robotics does with ObjectKinematicTree
+
+        Args:
+            objectNumber: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
+            parameterName: 'gravity'; one value per joint: 'jointForceVector', 'jointPositionOffsetVector',
+                'jointVelocityOffsetVector', 'jointPControlVector', 'jointDControlVector'; a 3D vector per link, if the
+                tree was created with them: 'linkForces', 'linkTorques'
+            value: the new value
+        """
+        if int(objectNumber) not in self._trees:
+            raise ValueError('UserItemCreator.SetKinematicTreeParameter: object ' + str(objectNumber)
+                             + ' is not a kinematic tree of CreateKinematicTree of this UserItemCreator')
+        tree = self._trees[int(objectNumber)]
+        arguments = tree['arguments']
+        n = len(arguments['linkMasses'])
+        names = {'gravity': 'gravity', 'jointForceVector': 'jointForces', 'jointPositionOffsetVector': 'positionOffsets',
+                 'jointVelocityOffsetVector': 'velocityOffsets', 'jointPControlVector': 'P', 'jointDControlVector': 'D'}
+        linkLoads = tree['topology'][2]
+        if linkLoads:
+            names.update({'linkForces': 'linkForces', 'linkTorques': 'linkTorques'})
+        if parameterName not in names:
+            raise ValueError('UserItemCreator.SetKinematicTreeParameter: ' + str(parameterName) + ' cannot be set; '
+                             + ', '.join(names) + ' can' + ('' if linkLoads else ' (linkForces and linkTorques if the tree '
+                                                            'was created with them, a variant of its own)'))
+        if parameterName == 'gravity':
+            value = [float(x) for x in value]
+            sizeOK = len(value) == 3
+        elif parameterName in ['linkForces', 'linkTorques']:
+            value = [[float(x) for x in value[k]] for k in range(len(value))]
+            sizeOK = len(value) == n and all(len(v) == 3 for v in value)
+        else:
+            value = [float(x) for x in value]
+            sizeOK = len(value) == n
+        if not sizeOK:
+            raise ValueError('UserItemCreator.SetKinematicTreeParameter: ' + parameterName + ' has the wrong size for '
+                             + 'a tree of ' + str(n) + ' links')
+        arguments[names[parameterName]] = value
+        tree['parameters'] = _TreeParameters(**arguments)
+        self.mbs.SetObjectParameter(objectNumber, 'parameters', tree['parameters'])
+        for (marker, data) in self._treeMarkers.items():
+            if int(data['tree']) == int(objectNumber):
+                self.mbs.SetMarkerParameter(marker, 'parameters', list(tree['parameters']) + tree['baseOffset'] + data['localPosition']
+                                            + [float(x) for x in np.array(data['localRotation']).flatten()])
 
     def AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition=[0., 0., 0.], localRotation=None, name='',
                                show=True):
@@ -1982,8 +2031,8 @@ class UserItemCreator:
             the MarkerIndex of the marker
 
         Note:
-            The marker gets a copy of the parameters of the tree: if they are changed in the tree, set them in the
-            marker as well, followed by the base offset of a fixed base, the local position and the local rotation
+            The marker gets a copy of the parameters of the tree, followed by the base offset of a fixed base, the local
+            position and the local rotation; SetKinematicTreeParameter sets them in the tree and its markers
         """
         if int(objectNumber) not in self._trees:
             raise ValueError('UserItemCreator.AddKinematicTreeMarker: object ' + str(objectNumber)

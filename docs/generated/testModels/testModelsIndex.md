@@ -350,6 +350,7 @@ userJointTest
 userKinematicTreeFloatingBaseTest
 userKinematicTreeJointsTest
 userKinematicTreeMarkerTest
+userKinematicTreeParametersTest
 userKinematicTreeSymbolicSystemTest
 userKinematicTreeTest
 userMarkerTest

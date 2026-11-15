@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 631 | 1.13.660 |
+| 1.13 | Newborn | 632 | 1.13.661 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.661** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` UserItemCreator.SetKinematicTreeParameter sets a parameter of the user kinematic tree in the tree and its markers (#3518)
+  - description: The parameters of the user kinematic tree hold the gravity, the joint forces, gains and offsets and the link forces; its markers of AddKinematicTreeMarker hold a copy of them. SetKinematicTreeParameter(tree, name, value) takes the names of ObjectKinematicTree for mbs.SetObjectParameter and sets the tree and its markers, e.g. for the control of the joints in a preStepUserFunction. Maintainer 2026-11-15: option (b).
+  - **notes:** UserItemCreator.SetKinematicTreeParameter(tree, name, value) sets the gravity, the joint forces, gains and offsets or the link forces and torques of the user kinematic tree, with the names of ObjectKinematicTree for mbs.SetObjectParameter, in the tree and in its markers of AddKinematicTreeMarker.
+  - date resolved: **2026-11-15 01:40**, date raised: 2026-11-15
 - **1.13.660** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The joints of UserItemCreator on the markers of AddKinematicTreeMarker (#3517)
   - description: CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint of UserItemCreator take a marker of AddKinematicTreeMarker in itemNumbers, as mbs.Create...Joint takes a marker: the marker sets the position of the joint, and the joint takes a copy of it turned into the frame of the joint, by a localRotation argument of AddKinematicTreeMarker (the rotation of the marker frame in the link). So loops of the user kinematic tree can be closed by these joints. Maintainer 2026-11-15: the recommended way (a).
   - **notes:** CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint of UserItemCreator take a marker of AddKinematicTreeMarker in itemNumbers, as the joints of mbs take a marker: it sets the position of the joint, and a joint with a frame takes a copy turned into that frame. AddKinematicTreeMarker has localRotation, the rotation of the frame of the marker in the link.
