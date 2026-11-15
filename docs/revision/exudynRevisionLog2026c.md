@@ -6520,6 +6520,18 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-p1-p4"></a>
+### RG22.1 — P1, P3, P4 decided; P2 measured (2026-11-15, #3453)
+
+- **Decisions** (maintainer 2026-11-15): P1 as recommended (option C, A as fallback) -> D15; P4 as recommended -> D16;
+  P3 changed: a load is not affected by `activeElement`, it acts on the body it is added to, and gravity goes either
+  to the mesh or to its single elements -> D17. RG22.1.2 therefore changes no load.
+- **P2**, asked: why not one data node per element? Measured (scratch dataNodeCost.py): 1e5 NodeGenericData of 28
+  data coordinates 0.36 s AddNode, 0.02 s Assemble, 23 MB more than one node of 2.8e6 data coordinates. The rejection
+  of the first round (1e5 nodes for one object) does not hold; recommended now: one data node per element in both
+  objects, `dataNodeNumbers` of the mesh aligned with its elements, consecutive numbers allowed to be required.
+- nonlinearTetrahedra.md sections 2, 4.2, 7.2, 10, 11, 12.
+
 <a id="rg14-5-decisions"></a>
 ### RG14.5 — the decisions on the export; against the native kinematic tree (2026-11-15, #3520)
 

@@ -72,8 +72,10 @@ user's choice, as with any two items.
 every body (`CSystem.cpp:69, 115`). Inactive objects were connectors so far, which have no mass. The system is extended
 so that an inactive body is skipped everywhere it contributes: the mass matrix, M q_tt per body
 (`AddMassTimesAcceleration`, [internals/parallelRegions.md](../internals/parallelRegions.md) §5), the mass inverse per
-body of the explicit solvers, and the mass-proportional loads (open point P3). Markers, sensors, outputs and drawing
-of an inactive body work as before.
+body of the explicit solvers. Loads are not affected (D17): a load, `LoadMassProportional` included, acts on the
+body it is added to, and the user adds the gravity of a region either to the mesh or to its single elements. Markers,
+sensors, outputs and drawing of an inactive body work as before; an inactive body reports its own energies, and energy
+sums over the system skip it (D16).
 
 **The same formulas, separate objects.** The element formulas (Section 3), the integration rules, the material
 evaluation and the history update are templated C++ functions on the number of nodes, in one header both objects
@@ -158,11 +160,10 @@ calls the material once per integration point (one virtual call, negligible agai
 A law with history (plastic strain and hardening, the internal stresses of Maxwell branches) needs per integration
 point values that belong to the **accepted** state, not to the Newton iterate:
 
-- The object takes a `dataNodeNumber`: a NodeGenericData with nElements x nPoints x nHistory data coordinates, nHistory
-  from the material, element by element, checked at `Assemble` as ObjectContactCoordinate checks its data node
-  (`src/System/checkPreAssembleConsistenciesObjects.cpp:664`). A single element takes a `dataNodeNumber` and the index
-  of its first data coordinate there (open point P2), so that a view reads the block of its element in the mesh's
-  data node.
+- The history is held in NodeGenericData nodes with nPoints x nHistory data coordinates per element, nHistory from the
+  material, checked at `Assemble` as ObjectContactCoordinate checks its data node
+  (`src/System/checkPreAssembleConsistenciesObjects.cpp:664`). How the mesh object refers to them is open point P2;
+  either way a view reads the history of its element in the mesh's data.
 - The residual reads the history of the **start of the step** (the data node in `ConfigurationType::StartOfStep`),
   performs the local update (the return mapping) and uses the resulting stress and its consistent tangent. Nothing is
   written during Newton, so the residual stays a pure function of the coordinates, safe in the threads.
@@ -338,7 +339,7 @@ The three ways:
 | buffers | one vector of the object's size per thread | the system's | the system's sparse vector per thread, with the LTG of the block |
 | fits SIMD batches | yes | yes | yes: a block is a batch |
 
-*Recommended: C*, decided before `ObjectSolidFEM` is written, since it sets the signatures of its functions. A is the
+*Decided: C* (D15), before `ObjectSolidFEM` is written, since it sets the signatures of its functions. A is the
 fallback of the first implementation if C is not ready: it costs little to remove. B is rejected for one mesh, but
 stays the right way for several materials (several objects on shared nodes), which C handles as well. For the Jacobian
 the blocks append their triplets into the fixed pattern of Section 2; per-thread values arrays or element coloring
@@ -435,32 +436,32 @@ interface that holds for large rotations (a best-fit rotation of the interface n
 | D12 | Views are not kept consistent with a mesh; a Python helper creates single elements from an `ObjectSolidFEM` (Section 5). |
 | D13 | Volume loads other than `LoadMassProportional` are not part of RG22.1. |
 | D14 | A view uses the data node of the mesh, as it uses its nodes. |
+| D15 | The mesh in the parallel loops: an object gives the system several tasks (option C of Section 7.2); its own parallel region (A) is the fallback of a first implementation. |
+| D16 | An inactive body reports its own energies and outputs; energy sums over the system skip inactive bodies. |
+| D17 | Loads are not affected by `activeElement`: a load acts on the body it is added to; gravity goes either to the mesh or to its single elements, which is the user's choice as for any two items. |
 
 ## 11. Open points, with recommendations
 
-- **P1 The mesh in the parallel loops** (Section 7.2). *Recommended: C*, an object that gives the system several
-  tasks, with A as the fallback of the first implementation.
-- **P2 The history block of a single element.** A view must read its element's block in the mesh's data node.
-  *Recommended:* the single element takes `dataNodeNumber` and `dataCoordinateIndex`, the index of its first data
-  coordinate in that node (0 for an element with a data node of its own); the helper of Section 5 sets it to
-  element index x nPoints x nHistory. Rejected: a data node per element also in the mesh - $10^5$ nodes for one object.
-- **P3 Mass-proportional loads on an inactive body.** A `LoadMassProportional` on a view would add the gravity of the
-  element a second time. *Recommended:* the load acts on an active body only, the same rule as the mass matrix; a
-  load on a marker of an inactive body (`MarkerBodyPosition`, `MarkerBodySurface`) acts, since it is the way to put a
-  force inside the mesh.
-- **P4 What an inactive body reports.** `KineticEnergy` and `PotentialEnergy` of a view are those of its element, which
-  a sum over all objects would count twice. *Recommended:* an inactive body reports its values as it is (the view's
-  purpose); energy sums over the system, where they exist, skip inactive bodies.
+- **P2 The data nodes of the history.** Measured (2026-11-15, Exudyn 1.13.666): $10^5$ NodeGenericData nodes of 28
+  data coordinates (4 points x 7 values) cost 0.36 s for `AddNode` from Python, 0.02 s for `Assemble` and 23 MB more
+  than one node of $2.8\cdot10^6$ data coordinates; the data coordinates of all nodes lie in one system vector either
+  way. So a data node per element is affordable. *Recommended:* **one data node per element, in both objects**: the
+  single element takes `dataNodeNumber`, the mesh object a list `dataNodeNumbers` aligned with its elements (empty
+  for a law without history); a view takes the data node of its element, without an index into another node, and the
+  helper of Section 5 passes it. The mesh may require the nodes of consecutive numbers, so that its block of the
+  system vector is contiguous for the batches of Section 2. The alternative - one data node per mesh, a single element
+  with `dataNodeNumber` and `dataCoordinateIndex` - saves the list but gives the single element a second way to address
+  its data.
 
 ## 12. Sub-steps
 
 | proposal | content | depends on |
 |---|---|---|
 | RG22.1.1 | this note | - |
-| RG22.1.2 | inactive bodies skipped by the system everywhere (D11, P3, P4); a test model with an inactive rigid body and mass point | - |
+| RG22.1.2 | inactive bodies skipped by the system everywhere (D11, D16); a test model with an inactive rigid body and mass point | - |
 | RG22.1.3 | NGsolve import with `meshOrder=2` stores `Tet10` in the C3D10 order; element sets per NGsolve material; FEMinterface test | - |
 | RG22.1.4 | the element kernel (TET4, TET10, integration, mass, forces, analytic Jacobian, outputs) and `ObjectSolidTetrahedron` with `activeElement`; tests 1, 4, 5 | RG22.3.1, 1.2 |
-| RG22.1.5 | objects with several tasks in the parallel loops (P1, option C) | - |
+| RG22.1.5 | objects with several tasks in the parallel loops (D15, option C) | - |
 | RG22.1.6 | `ObjectSolidFEM`: the mesh, mass and Jacobian as triplets into the fixed pattern, superelement interface, nodal outputs, its tasks; `FEMinterface.CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`; tests 2, 3, 6, 7; an example; performance model (block, $10^3$-$10^5$ elements), measured; explicit integration with lumped mass | 1.4, 1.5, 1.3 for NGsolve meshes only |
 | RG22.1.7 | the symbolic user law, the Python law for experiments | 1.4, RG22.3.3 |
 | RG22.1.8 | history data: J2 plasticity, generalized Maxwell; test 8 | 1.4, RG22.3.4 |

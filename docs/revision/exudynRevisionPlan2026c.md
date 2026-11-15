@@ -54,7 +54,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    release around the end of November 2026, before the removal date of #3361.
 2. **The export of the equations of motion, RG14.5** - a robot as user kinematic tree in SymbolicSystem (#3519) is
    the test case of a size that matters.
-3. **The first implementation steps of RG22 and RG14.5** - after the answers to P1-P4 of nonlinearTetrahedra.md and
+3. **The first implementation steps of RG22 and RG14.5** - after the answers to P2 of nonlinearTetrahedra.md and
    Q1-Q4 of materials.md: inactive bodies in the system (RG22.1.2), the material category (RG22.3.1), the C++ writer
    of codeExport (RG14.5.1).
 4. **The larger open work**, after the release: the plugin interface (RG8).
@@ -5026,13 +5026,15 @@ Maintainer 2026-11-12: nonlinear tetrahedra in Exudyn, so that the reduced-order
 
 2026-11-15 (maintainer's decisions on Q1-Q10): the note rewritten with the decisions and open points O1-O6 with recommendations - a mesh object and a single element that can be a view, one element code, ObjectSolidFEM and ObjectSolidTetrahedron proposed, surface pressure as a load item; materials as the sixth item category in docs/dev/design/materials.md, decisions M1-M7 for the maintainer. [log](exudynRevisionLog2026c.md#rg22-1-decisions)
 
+2026-11-15 (maintainer: P1 option C, P4 as recommended, P3 changed - loads not affected by activeElement): D15-D17 in nonlinearTetrahedra.md; P2 measured, one data node per element recommended. [log](exudynRevisionLog2026c.md#rg22-1-p1-p4)
+
 #### **OPEN_RG22.1.1** The design note
 
 docs/dev/design/nonlinearTetrahedra.md, decisions D1-D14 (maintainer 2026-11-15), open points P1-P4.
 
 #### **OPEN_RG22.1.2** Skip inactive bodies everywhere they contribute, the mass matrix included
 
-D11: mass matrix, M q_tt per body, the mass inverse per body of the explicit solvers, mass-proportional loads (P3), energy sums (P4).
+D11: mass matrix, M q_tt per body, the mass inverse per body of the explicit solvers, energy sums (D16); loads unchanged (D17).
 
 #### **OPEN_RG22.1.3** NGsolve import with meshOrder=2 stores Tet10 in the C3D10 order; element sets per NGsolve material
 
