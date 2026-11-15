@@ -673,6 +673,11 @@ of the ODE1 coordinates at the initial state, their right-hand side minus the re
 coordinates, which keeps the ODE1 coordinates at order 2 (#3258).
 Documentation will be added lateron.
 
+**The linear solver** of the Newton iteration is `simulationSettings.linearSolver.solverType`: `EXUdense` (the default)
+for small systems, `EigenSparse` from about 50 coordinates; `PardisoMKL` (experimental, needs `pip install mkl`) may pay
+for large systems with full Newton and several threads - compare it with `EigenSparse` on the model; see
+{ref}`sec-overview-basics-speedup`.
+
 ### Initial accelerations
 
 For the solvers based on the implicit trapezoidal rule, initial accelerations are necessary in order to significantly increase the accuracy

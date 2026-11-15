@@ -6520,6 +6520,41 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg3-50"></a>
+### RG3.50 — the design notes of finished steps into the internals and the manual (2026-11-15, #3521)
+
+- **Survey** of the 19 files of docs/dev/design against the plans: finished - expressionTemplates, linalgBenchmark,
+  linalgFixedSize, linalgTemplatesInventory, parallelRegions, raytracerImprovements, sparseSolvers, superElementSparse;
+  obsolete - solverBaseline (a one-off measurement, `python/testing/solverBaseline.py` remains, the run in the log of
+  RG5.8.1); partly finished, kept - advancedSolvers (RG20.3), robotics (RG19.15.2), symbolicSystem (§5, §10, §12.3,
+  §12.7 cited by RG14 and the sources), uniformEvaluation and its experiment (RG14), userItems2 (RG14.6); open - coupledSystems
+  and systemContainerParallel (RG5.10, halted), nonlinearTetrahedra (RG22.1), cudaRoadmap (RG14, linked by no
+  step), systemExport (RG14.5).
+- **New internals pages**, the state as implemented, checked against the sources: linearAlgebra.md (the four linalg
+  notes), sparseSolvers.md, parallelRegions.md, superElements.md, raytracer.md; in the table and the toctree of
+  internals/README.md. Where the code differed from the notes, the pages follow the code: no parallel region for the
+  ODE1 right-hand side, an empty GeneralContact list still opens a region, the explicit stage builds a non-constant
+  mass matrix in a region of its own; the workers sleep after workersIdleSpinTime (#3494); MarkerSuperElementRigid
+  refuses ObjectFFRF (the rotation Jacobian of the base class throws for a reference frame).
+- The nine notes removed; the links in src/Linalg (SlimMatrix.h, linalgBenchmark.h, ParallelSubstitution.h/.cpp,
+  PardisoMKL.h/.cpp), CSystem.cpp, Threading.cpp, raytracerShadowBenchmark.py and nonlinearTetrahedra.md point to the
+  internals.
+- **Manual**: lightRadius of a directional light (introductionAdvanced.md), a paragraph on the linear solver of the
+  Newton iteration (solver.md).
+- **Open items of the removed notes, without an issue** (not raised; for the maintainer to choose):
+  linear algebra - the benchmark on gcc and clang; ResizableVectorParallelThreadingLimit for many threads (16 threads
+  2.5 times slower than one at 20000); Matrix2D, Matrix4D and the float matrices as SlimMatrix, the checked loops of
+  ConstSizeMatrix<16>/<36> times vector; the slow small fixed products of Eigen with MSVC. Parallel regions - lower
+  limits by cost instead of item count (10 cheap items lose 5-16 %); skip GeneralContact regions of an empty list; the
+  stage of the implicit Runge-Kutta solvers in one region. Sparse solvers - the PARDISO settings into
+  simulationSettings.linearSolver; PARDISO analysing the structural pattern once (66 analyses in 100 steps).
+  Raytracer - a BVH for scenes of large size differences; the primary ray cast twice with the shadow map (< 5 %);
+  saw teeth at the shadow terminator of faceted bodies; one set of threads per pass, the down-sampling on one thread.
+  Superelements - a performance model with large interfaces (500-2000 nodes); the measurement scripts of RG5.4 were
+  never in the repository.
+- Found: #3461 still RAISED although RG5.2.7 closed with it on 2026-11-13; resolved now.
+- Gates: see the commit.
+
 <a id="rg14-5-design"></a>
 ### RG14.5 — the design of the export of the equations of motion (2026-11-15, #3520)
 

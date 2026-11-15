@@ -15,6 +15,11 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [contactPrimitives.md](contactPrimitives.md) | the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing |
 | [robotPlanning.md](robotPlanning.md) | path planning and navigation of robots: the collision shapes and the check in C++, RRT-Connect, the trajectory along a path, the occupancy grid |
 | [helicalJoint.md](helicalJoint.md) | ObjectJointHelicalZ: the coupling on the turn of the axial position, the rows, the locking, the tests; the point on a helix, not built |
+| [linearAlgebra.md](linearAlgebra.md) | the linear algebra of src/Linalg: the vectors and matrices, SlimMatrix, the EXUmath kernels and the order of their sums, the transposed view instead of expression templates, the benchmark RunLinalgBenchmark with its results, the decisions |
+| [sparseSolvers.md](sparseSolvers.md) | the sparse linear solvers: SparseLU with the substitution by rows, MKL PARDISO loaded at run time, the parallel substitution by nested dissection, the threads during a factorization, the decisions |
+| [parallelRegions.md](parallelRegions.md) | the parallel regions of the solvers: the task manager, the cost of a region, the residual in one region, M q_tt per body, the placement and waiting of the threads, the serial threshold, the trace |
+| [superElements.md](superElements.md) | the superelements: their matrices as sparse triplets, the mass matrix and analytic Jacobian of ObjectFFRF, the interface of the superelement markers with the precomputed modes |
+| [raytracer.md](raytracer.md) | the raytracer: one image, the grid and its traversal, one ray, shadows (samples, adaptive probes, transmission, the shadow map), threads, the settings it reads, measurements, decisions |
 | [scope.md](scope.md) | the scopes of the render window: the settings, one list of primitives for OpenGL and the raytracer, the static graphics, the locks |
 
 ```{toctree}
@@ -33,4 +38,9 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/helicalJoint
 /docs/dev/internals/contactPrimitives
 /docs/dev/internals/robotPlanning
+/docs/dev/internals/linearAlgebra
+/docs/dev/internals/sparseSolvers
+/docs/dev/internals/parallelRegions
+/docs/dev/internals/superElements
+/docs/dev/internals/raytracer
 ```

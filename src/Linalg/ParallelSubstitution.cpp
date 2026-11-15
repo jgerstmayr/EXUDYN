@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief		The forward and backward substitution of a sparse LU factorization on Exudyn's threads (#3432)
-* @details		Details: see ParallelSubstitution.h and docs/dev/design/sparseSolvers.md section 4
+* @details		Details: see ParallelSubstitution.h and docs/dev/internals/sparseSolvers.md section 4
 *
 * @author		Gerstmayr Johannes
 * @date			2026-11-11 (created)

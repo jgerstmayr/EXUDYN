@@ -83,7 +83,7 @@ adds rays where it is seen:
 | blurred reflection | material `roughness` > 0 | `raytracer.reflectionSamples` per reflecting pixel |
 | transparency | material `alpha` < 1 | one per transparent face, up to `raytracer.maxTransparencyDepth` faces |
 
-**Soft shadows.** A light with a `lightRadius` is a disk; the raytracer takes `lightRadiusVariations` samples of it,
+**Soft shadows.** A light with a `lightRadius` is a disk; for a directional light (fourth component of `position` 0), `lightRadius` is the angular radius in radians, e.g. 0.0047 for the sun; the raytracer takes `lightRadiusVariations` samples of it,
 on a spiral that is rotated from hit to hit. Few samples therefore give grain instead of rings. The grain is removed
 on a **shadow map** of a lower resolution, the resolution of the window divided by
 `raytracer.advanced.shadowScalingFactor`: it is smoothed `raytracer.advanced.shadowSmoothingSteps` times, between

@@ -227,7 +227,7 @@ inline void LinalgBenchmarkFixedVector(std::vector<LinalgBenchmarkResult>& resul
 		{ for (Index i = 0; i < n; i++) { pa[i] += pb[i]; } return pa[0]; }));
 }
 
-//! the cost of the temporaries of the eager vector and matrix operators (#3487, expressionTemplates.md M1a-M1e): each
+//! the cost of the temporaries of the eager vector and matrix operators (#3487, docs/dev/internals/linearAlgebra.md section 6.4): each
 //! expression as the item code writes it, against the same computation written without temporaries; the eight input
 //! sets of M1b and M1c are cycled, so that the calls are independent (throughput, as in the item code), not a chain
 inline Real LinalgBenchmarkValue(Real x) { return x; }

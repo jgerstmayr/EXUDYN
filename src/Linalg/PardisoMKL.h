@@ -8,7 +8,7 @@
 *               - PardisoSolver keeps one PARDISO handle for one matrix: the analysis when the pattern changes, the
 *                 numerical factorization, the solve; the compressed column-major matrix of Eigen is passed as it is,
 *                 as the compressed rows of the transposed, and solved with the transposed (iparm[11] = 2)
-*               - design: docs/dev/design/sparseSolvers.md section 2
+*               - internals: docs/dev/internals/sparseSolvers.md section 3
 *
 * @author		Gerstmayr Johannes
 * @date			2026-11-11 (generated)

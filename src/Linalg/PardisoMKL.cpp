@@ -294,7 +294,7 @@ int PardisoSolver::Factorize(int nInit, const int* matrixColumnStarts, const int
 		UnitePattern(nInit, matrixColumnStarts, matrixRowIndices, matrixValues);
 		for (Index i = 0; i < 64; i++) { pt[i] = nullptr; iparm[i] = 0; }
 		PardisoLibrary::RunOnThread([this]() { PardisoLibrary::pardisoinit(pt, &pardisoMatrixType, iparm); });
-		//the defaults of Exudyn (sparseSolvers.md section 3): minimum degree ordering and the one-level factorization were
+		//the defaults of Exudyn (docs/dev/internals/sparseSolvers.md section 3): minimum degree ordering and the one-level factorization were
 		//reliable on all Jacobians studied; METIS with the two-level factorization failed or crashed on the chain of 1000 bodies
 		iparm[1] = 0;	//ordering: minimum degree
 		iparm[23] = 0;	//one-level factorization

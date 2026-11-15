@@ -10,7 +10,7 @@
                       module), so that both classes can be used side by side;
                     - SlimMatrix<rows, columns> for Real, SlimMatrixF<rows, columns> for float;
                     - use ConstSizeMatrix where the size is only known at run time
-                      (docs/dev/design/linalgFixedSize.md)
+                      (docs/dev/internals/linearAlgebra.md)
 *
 * @author		Gerstmayr Johannes
 * @date			2026-11-12 (created)

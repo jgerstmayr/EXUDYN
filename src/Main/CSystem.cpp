@@ -1356,7 +1356,7 @@ void CSystem::ComputeODE2ProjectedReactionForces(TemporaryComputationDataArray& 
 	//STOPGLOBALTIMER(TSreactionForces2);
 }
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//the parts of a residual in one parallel region (#3494, docs/dev/design/parallelRegions.md)
+//the parts of a residual in one parallel region (#3494, docs/dev/internals/parallelRegions.md section 4)
 
 //! object j of listComputeObjectODE2LhsNoUF: its ODE2 left-hand side into temp.sparseVector
 void CSystem::ComputeODE2ObjectTask(Index j, TemporaryComputationData& temp)

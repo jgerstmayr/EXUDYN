@@ -2,10 +2,14 @@
   "number": 3521,
   "title": "Design notes of finished steps into the internals and the manual",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "MEDIUM",
   "description": "Design notes in docs/dev/design whose steps are closed (linear algebra, parallel regions, sparse solvers, raytracer, superelements, solver baseline) leave the repository as WORKFLOW.md 8.4 says: the state as implemented with its decisions and measurements into docs/dev/internals, what a user does into the manual, the links in the sources updated; open items of the notes become issues.",
   "dateRaised": "2026-11-15",
-  "deadline": "2027-05-14"
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-15 12:40",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The internals pages linearAlgebra, sparseSolvers, parallelRegions, superElements and raytracer describe the linear algebra, the sparse linear solvers, the parallel regions of the solvers, the superelements and the raytracer as implemented, with their measurements and decisions; the manual explains lightRadius of a directional light and the choice of the linear solver of the Newton iteration.",
+  "resolvedInVersion": "1.13.665"
 }

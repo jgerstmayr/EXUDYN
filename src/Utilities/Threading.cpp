@@ -108,7 +108,7 @@ namespace ExuThreading {
 	thread_local int TaskManager::thread_id;
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//the placement of the threads and the waiting of the workers (#3494, docs/dev/design/parallelRegions.md):
+	//the placement of the threads and the waiting of the workers (#3494, docs/dev/internals/parallelRegions.md section 6):
 	//- a worker spinning on the second logical processor of the main thread's core slows the main thread by up to 50 %,
 	//  and threads on different dies pay more for every parallel task; with special.solver.pinThreadsToCores, the main
 	//  thread and the workers of a computation each get a physical core of their own, those sharing the L3 cache of the

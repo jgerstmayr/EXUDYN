@@ -10,7 +10,7 @@
 #           Arguments: --out FILE writes the results as JSON, --compare FILE compares with such a file,
 #           --reference adds the mean difference to a reference with 240 shadow samples per pixel (slow),
 #           --repeat N the number of images per configuration (default 3), --save DIRECTORY the images as .npy.
-#           The design and the measurements: docs/dev/design/raytracerImprovements.md.
+#           The design and the measurements: docs/dev/internals/raytracer.md, section 8.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-12

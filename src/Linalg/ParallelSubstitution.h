@@ -11,7 +11,7 @@
 *                 they are eliminated and a small pivot threshold keeps the diagonal pivots
 *               - the ordering is kept while the entries of the matrix join related tree nodes; a factor that
 *                 couples two subtrees after pivoting is detected, solved serially, and ordered anew next time
-*               - design: docs/dev/design/sparseSolvers.md section 4
+*               - internals: docs/dev/internals/sparseSolvers.md section 4.2
 *
 * @author		Gerstmayr Johannes
 * @date			2026-11-11 (created)
