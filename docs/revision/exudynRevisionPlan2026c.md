@@ -55,7 +55,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 2. **The export of the equations of motion, RG14.5** - a robot as user kinematic tree in SymbolicSystem (#3519) is
    the test case of a size that matters.
 3. **The first implementation steps of RG22 and RG14.5** - after the answers to P2 of nonlinearTetrahedra.md and
-   Q1-Q4 of materials.md: inactive bodies in the system (RG22.1.2), the material category (RG22.3.1), the C++ writer
+   Q5-Q7 of materials.md: inactive bodies in the system (RG22.1.2), the material category (RG22.3.1), the C++ writer
    of codeExport (RG14.5.1).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 
@@ -5084,7 +5084,9 @@ The rotation Jacobian of the marker (#3451): GetAccessFunctionSuperElement appli
 
 [log](exudynRevisionLog2026c.md#rg22-3-plan)
 
-#### **OPEN_RG22.3.1** The category: MaterialIndex, the MainSystem functions, IsGroupActive, the change counter, the generator; mechanical.solid and mechanical.damping
+2026-11-15 (maintainer: Q1-Q4): M8-M11 in materials.md - IsActive() per group by a declared rule, the dict as interface and GetMaterial(reference=True) for the C++ structure, KirchhoffMaterial as a material dict, a material index only where the mbs is known; open Q5-Q7. [log](exudynRevisionLog2026c.md#rg22-3-q1-q4)
+
+#### **OPEN_RG22.3.1** The category: MaterialIndex, the MainSystem functions, IsActive() per group, GetMaterial(reference=True), the change counter, the generator; mechanical.solid and mechanical.damping
 
 materials.md section 8. Replaces the empty CMaterial/MainMaterial of 2018. Before RG22.1.4 (the element needs a material).
 
@@ -5104,6 +5106,6 @@ With RG22.1.8 (history variables).
 
 materials.md section 5; independent of the tetrahedra.
 
-#### **OPEN_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None
+#### **OPEN_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None; KirchhoffMaterial as a material dict
 
 materials.md section 5; independent of the tetrahedra.

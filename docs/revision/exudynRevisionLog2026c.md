@@ -6520,6 +6520,20 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-3-q1-q4"></a>
+### RG22.3 — Q1-Q4 decided, open points Q5-Q7 (2026-11-15, #3522)
+
+- **Decisions** (maintainer 2026-11-15): Q1 a clear activation rule per law and a method to check it -> M8 (IsActive()
+  per group); Q2 the dict stays the interface as for all items, a flag of GetMaterial gives the C++ structure instead
+  of the dict copy (the maintainer had first thought of a C++ class bound like the settings) -> M9; Q3 the old
+  FEMinterface arguments stay, KirchhoffMaterial returns the new material dict so that examples keep working -> M10;
+  Q4 a material index only where FEMinterface knows the mbs -> M11.
+- KirchhoffMaterial is a class with methods (Strain2Stress, elasticityTensor, the NGsolve form for several regions),
+  used in 20 files of python/: a constructor cannot return a dict, so it becomes a dict subclass keeping its methods.
+- Open: Q5 the reference of GetMaterial live with counting setters; Q6 KirchhoffMaterial for several regions; Q7 the
+  law structures only in C++ (as BeamSection), replacing the generated Python classes of M6.
+- materials.md sections 3, 4, 5, 7, 8, 9; the broken $\nu$ of section 5 repaired.
+
 <a id="rg22-1-p1-p4"></a>
 ### RG22.1 — P1, P3, P4 decided; P2 measured (2026-11-15, #3453)
 

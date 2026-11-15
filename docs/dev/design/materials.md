@@ -45,7 +45,10 @@ steel = mbs.AddMaterial(exu.Material(name='steel', density=7850,
                         'damping': exu.DampingRayleigh(alpha=0, beta=1e-4)},
             thermal={'expansion': exu.ThermalExpansionIsotropic(coefficient=1.2e-5, referenceTemperature=293.15)}))
 oSolid = mbs.AddObject(ObjectSolidFEM(materialNumber=steel, ...))
-mbs.GetMaterial(steel).IsGroupActive('mechanical.plasticity')     #False: not given, all parameters zero
+mbs.GetMaterial(steel)['mechanical']['solid']['youngsModulus']     #the dict, a copy
+mat = mbs.GetMaterial(steel, reference=True)                       #the structure in the system
+mat.mechanical.plasticity.IsActive()                                #False: not given, yieldStress = 0
+mat.mechanical.damping.beta = 2e-4                                  #acts as SetMaterialParameter
 ```
 
 - **Top level**: `name`, `density`. The density belongs to no single physics: the mechanical mass and the thermal
@@ -56,12 +59,13 @@ mbs.GetMaterial(steel).IsGroupActive('mechanical.plasticity')     #False: not gi
 - **Every group exists**, with a default law whose parameters are zero; a group not given in the dict keeps it. So a
   material has a fixed structure, `GetMaterialDefaults` shows all of it, and `GetMaterial` returns the same keys for
   every material.
-- **Active groups.** A group is *active* - considered by whoever uses the material - if the parameters that define its
-  law are non-zero. Each law declares them in its definition, with the rule *all* or *any*: `SolidStVenantKirchhoff`
-  is active if `youngsModulus` is non-zero (a Poisson's ratio of 0 is valid), `DampingRayleigh` if `alpha` or `beta`
-  is, `PlasticityJ2` if `yieldStress` is, `ThermalExpansionIsotropic` if `coefficient` is. The material answers it
-  in one method, `IsGroupActive('mechanical.damping')`, in C++ and in Python; the objects, the helpers of Section 5
-  and `FEMinterface` ask it and do not test parameters themselves. The rule of each law is listed on its page.
+- **Active groups** (M8). A group is *active* - considered by whoever uses the material - by a clear rule that each
+  law declares in its definition: the parameters that define the law, with *all* or *any* of them non-zero.
+  `SolidStVenantKirchhoff` is active if `youngsModulus` is non-zero (a Poisson's ratio of 0 is valid),
+  `DampingRayleigh` if `alpha` or `beta` is, `PlasticityJ2` if `yieldStress` is, `ThermalExpansionIsotropic` if
+  `coefficient` is. Each group answers it by its method `IsActive()`, written once from that declaration
+  (Section 4); the objects, the helpers of Section 5 and `FEMinterface` call it and do not test parameters themselves.
+  The rule of each law is listed on its page.
 - An object checks at `Assemble` that the groups it needs are active, and refuses it with the object, the material
   and the group named ("ObjectSolidFEM 3: material 0 'steel': mechanical.solid is not active (youngsModulus = 0)").
 - The groups are independent: a solid law combines with any plasticity, damping and thermal law. A combination the
@@ -89,14 +93,22 @@ The groups and laws:
 **Python and the item interface.**
 
 - `MaterialIndex` as the sixth index type; `mbs.AddMaterial`, `GetMaterial`, `ModifyMaterial`,
-  `GetMaterialParameter`, `SetMaterialParameter` (by a path, `'mechanical.solid.youngsModulus'`), `IsGroupActive`,
+  `GetMaterialParameter`, `SetMaterialParameter` (by a path, `'mechanical.solid.youngsModulus'`),
   `GetMaterialNumber(name)`, `GetMaterialDefaults`, `DeleteMaterial` (refused while an object uses it),
   `mbs.systemData.NumberOfMaterials()`. The same pattern as the other categories, which `pybindMainSystem.py` defines
   per category (`AddSensor`, `DeleteSensor`, `GetSensorNumber`, ...).
-- The Python classes `Material` and the law structures (`SolidNeoHooke`, ...) are generated into
-  `exudyn.itemInterface` like the item classes, with their defaults and the validation of their parameters; the
-  helpers (cross-sections, conversions) go into a new module `exudyn.materials`. A dict works as well, nested as
-  `{'materialType': 'Material', 'name': ..., 'density': ..., 'mechanical': {'solid': {'lawType': 'NeoHooke', ...}}}`.
+- **The dict is the interface** (M9), as for every item: `AddMaterial` and `ModifyMaterial` take a dict, nested as
+  `{'materialType': 'Material', 'name': ..., 'density': ..., 'mechanical': {'solid': {'lawType': 'NeoHooke', ...}}}`,
+  or a material structure (below); `GetMaterial(n)` returns a dict, a copy.
+- **The C++ structure** (open point Q7). The material and its laws are C++ classes bound by pybind as `BeamSection`
+  and the settings are (`exu.Material`, `exu.SolidNeoHooke`, ...): the groups as attributes
+  (`material.mechanical.damping`), the parameters readable and writable, `IsActive()` per group - the same C++
+  function the objects call, so the rule and the validation exist once. `exu.Material()` is a material outside a
+  system (for `FEMinterface`, Section 5); it converts to and from the dict.
+- **A reference into the system** (open point Q5): `mbs.GetMaterial(n, reference=True)` returns the material the system
+  holds, not a copy. A write through it increments the material's change counter (the bound setters do that), so it
+  acts as `ModifyMaterial`, from the next residual.
+- The helpers (cross-sections, conversions) go into a new module `exudyn.materials`.
 - A material has no visualization, no output variables and no markers. `print(mbs)` lists the materials.
 
 **C++.**
@@ -155,8 +167,7 @@ circle/ellipse) for drawing and contact. The material uses them, it does not rep
   a material in one cross-section - two steel beams of different sections are two materials, as an Abaqus general beam
   section.
 - `BeamSectionFromMaterial(material, sectionGeometry)` in `exudyn.materials` computes a `BeamSection` from the solid
-  law (E, $
-u$, density) and a `BeamSectionGeometry` - area, area moments and torsion constant of the polygon or the
+  law (E, $\nu$, density) and a `BeamSectionGeometry` - area, area moments and torsion constant of the polygon or the
   ellipse; the shear correction from the shape. It is the one place where material and geometry meet.
 - The beams with scalar parameters (ObjectANCFCable, ObjectANCFCable2D, ObjectBeamGeometricallyExact2D:
   `physicsBendingStiffness`, `physicsAxialStiffness`, ...) get a helper that fills them from a `BeamSection` (EA, EI,
@@ -171,9 +182,20 @@ damping. `PlateSectionFromMaterial(material, thickness)` computes it for an isot
 
 **FEMinterface.** The methods that take material numbers today also take a material:
 `ImportMeshFromNGsolve(mesh, material=None, density=None, youngsModulus=None, poissonsRatio=None, ...)`,
-`CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=None, ...)`, `ComputePostProcessingModes(material=...)`,
-with a material item (an index of `mbs`) or a `Material` structure. The old arguments default to None, and exactly one
-way must be given; both is refused. `KirchhoffMaterial` is accepted as before.
+`CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=None, ...)`, `ComputePostProcessingModes(material=...)`.
+`material` is a material dict or structure everywhere, and also a material index where the function has the `mbs`
+(`CreateNonlinearFEMObjectGenericODE2NGsolve(mbs, ...)`, `CreateSolidFEM(mbs, ...)`) (M11). The old arguments default
+to None, exactly one way must be given, both is refused; they stay until a deprecation is decided after a release
+(M10).
+
+**`KirchhoffMaterial`** becomes a material dict (M10): a subclass of `dict` holding the material - `density`, and
+`mechanical.solid` as `SolidStVenantKirchhoff` with its Young's modulus and Poisson's ratio - and keeping its
+attributes and methods (`youngsModulus`, `poissonsRatio`, `density`, `planeStress`, `elasticityTensor`,
+`Strain2Stress`, `StrainVector2StressVector`, ...). A function that takes a material dict accepts it, and code using
+its methods works unchanged: 20 files of `python/` use it. A constructor cannot return a dict, therefore the subclass.
+`planeStress` stays an attribute: a plane state belongs to the element or the section, not to the material. The form
+for several regions (`materials=` with `fes=`, NGsolve coefficient functions per region) holds no single material
+(open point Q6).
 
 **Not considered:** the hydraulic actuator (`oilBulkModulus` and the other data of the hydraulics are too special for a
 material) and the rigid body (inertia is not a material; the inertia helpers may take a material for the density).
@@ -191,9 +213,11 @@ material) and the rigid body (inertia is not a material; the inertia helpers may
 As test models (user features):
 
 - creating, modifying, reading and deleting materials; the refusals (inactive group, unknown law, invalid parameter,
-  a deleted material in use); `IsGroupActive` for each law's rule;
+  a deleted material in use); `IsActive()` for each law's rule; a write through `GetMaterial(reference=True)` acting
+  as `SetMaterialParameter`;
 - `BeamSectionFromMaterial` for a rectangle, a circle and a polygon against the closed forms; a beam fed by it equal to
-  one with the numbers given directly; `FEMinterface` with a material equal to the old arguments;
+  one with the numbers given directly; `FEMinterface` with a material equal to the old arguments and to
+  `KirchhoffMaterial`;
 - each law against its closed form: the stress and the tangent at a given $\Fm$, the tangent against central
   differences of the stress, the strain energy against the integral of the stress along a path;
 - the symbolic user law reproducing a built-in law to round-off;
@@ -205,12 +229,12 @@ As test models (user features):
 
 | step | content |
 |---|---|
-| RG22.3.1 | the category: `MaterialIndex`, the MainSystem functions, `CMaterial`/`MainMaterial` replacing the stubs, the change counter, `IsGroupActive`, `definitions/itemDefsMaterials.py` and the generator, the manual page; `Material` with `density`, `mechanical.solid` (St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin), `mechanical.damping` (Rayleigh) |
+| RG22.3.1 | the category: `MaterialIndex`, the MainSystem functions, `CMaterial`/`MainMaterial` replacing the stubs, the change counter, `IsActive()` per group, `GetMaterial(reference=True)`, `definitions/itemDefsMaterials.py` and the generator, the manual page; `Material` with `density`, `mechanical.solid` (St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin), `mechanical.damping` (Rayleigh) |
 | RG22.3.2 | `thermal.expansion` for the prescribed temperature of the solid; `thermal.conduction` and `thermal.capacity` with the heat equation |
 | RG22.3.3 | `SolidUser` (symbolic), the Python law for experiments |
 | RG22.3.4 | `mechanical.plasticity` (J2) and `mechanical.viscoelasticity` (Maxwell) with the history variables of the elements |
 | RG22.3.5 | `mechanical.beam` as `BeamSection`, `PlateSection` and `mechanical.plate`; `exudyn.materials` with `BeamSectionFromMaterial`, `PlateSectionFromMaterial` and the helpers filling the beams' and the plate's parameters |
-| RG22.3.6 | `FEMinterface` taking a material (Section 5) |
+| RG22.3.6 | `FEMinterface` taking a material, `KirchhoffMaterial` as a material dict (Section 5) |
 | later | `electrical` (piezoelectric), `magnetic`, `fluid`; the 2D beams on `BeamSection` |
 
 RG22.3.1 comes before RG22.1.4 (the element needs a material); RG22.3.2-RG22.3.4 go with RG22.1.7-RG22.1.9;
@@ -225,18 +249,28 @@ RG22.3.5 and RG22.3.6 are independent of the tetrahedra.
 | M3 | Beams and plates as section groups in the material, built on the existing `BeamSection`/`BeamSectionGeometry`; the beam structures homogenized later (Section 5). |
 | M4 | Beams and the plate fed from a material by Python helpers; `FEMinterface` takes a material, its old arguments default to None; the hydraulic actuator is not considered. |
 | M5 | Looked up by index, with a change counter that makes objects recompute their precomputed constants. |
-| M6 | The law structures in `exudyn.itemInterface`, the helpers in `exudyn.materials`. |
+| M6 | The helpers in `exudyn.materials`; where the law structures live is open point Q7. |
 | M7 | A step of its own, RG22.3. |
+| M8 | Each law declares a clear activation rule (its defining parameters, all or any non-zero: Young's modulus non-zero, any damping coefficient non-zero), and each group has a method `IsActive()` that applies it (Section 3). |
+| M9 | The dict is the interface of the material, as for all items; a flag of `GetMaterial` gives the C++ structure instead of the dict copy (Section 4). |
+| M10 | The old arguments of `FEMinterface` stay for now, the deprecation decided after a release; `KirchhoffMaterial` becomes a material dict that keeps its methods (Section 5). |
+| M11 | `FEMinterface` takes a material index only where it knows the `mbs`, a material dict or structure everywhere (Section 5). |
 
 Open, with recommendations:
 
-- **Q1 The activation rule.** Per law, a list of defining parameters with *all* or *any* (Section 3), or literally
-  "all parameters of the group non-zero"? *Recommended:* per law - with "all", a Poisson's ratio of 0 or a Rayleigh
-  damping with $\alpha = 0$ would switch the group off.
-- **Q2 The name of the method.** `IsGroupActive('mechanical.damping')`? *Recommended:* yes; "active" is the word the
-  objects use (`activeConnector`, `activeElement`).
-- **Q3 The old ways in `FEMinterface`.** Keep `density`, `youngsModulus`, `poissonsRatio` and `KirchhoffMaterial`
-  permanently next to `material`, or deprecate them? *Recommended:* keep both until the material is used in a release;
-  decide the deprecation then (it needs the usual period).
-- **Q4 A material without an `mbs`.** `FEMinterface` works before a system exists. *Recommended:* it accepts a
-  `Material` structure as well as an index, so that a model without solid elements needs no material item.
+- **Q5 The reference of `GetMaterial`.** `mbs.GetMaterial(n, reference=True)`: the live material of the system, or a
+  copy as structure? *Recommended:* live, as `SC.visualizationSettings` is, with setters that increment the change
+  counter, so that `ref.mechanical.solid.youngsModulus = 2e11` acts as `SetMaterialParameter` from the next residual;
+  the structure generator gets this kind of setter as an option. A copy would be a third way to read a material and
+  could not change it. The flag name `reference` (alternatives: `asStructure`, `live`).
+- **Q6 `KirchhoffMaterial` for several regions.** With `materials=` and `fes=` it holds NGsolve coefficient functions
+  per region, no single material. *Recommended:* it stays as it is in that form - still a dict subclass, but empty, so
+  that a function needing a material refuses it with a message; the new way for several regions is a material per
+  element set (`{'steel': material1, 'aluminium': material2}`), with the element sets of the NGsolve import
+  (RG22.1.3).
+- **Q7 One material class, in C++.** Decision M6 put the law structures into `exudyn.itemInterface` as generated
+  Python classes. With the C++ structure of M9 there would be two classes of each law, each with its own validation
+  and `IsActive()`. *Recommended:* only the C++ structures, bound by pybind as `BeamSection` and the settings
+  (`exu.Material`, `exu.SolidNeoHooke`), defined in `definitions/` and generated; no Python copy in `itemInterface`.
+  The structure generator then needs a member whose type is one of several laws (the law of a group), which it does
+  not have today.
