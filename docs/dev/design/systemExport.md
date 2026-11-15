@@ -176,7 +176,7 @@ stays the user's step, and `exudyn` calls no compiler (D6).
 
 | # | decision |
 |---|---|
-| D1 | The composed form (A) now; the per-kind form (B) with the GPU stages (RG14.3), with the same writer. |
+| D1 | The composed form (A) now; the per-kind form (B) with the GPU stages (RG14.3, RG14.7), with the same writer. |
 | D2 | A method `SymbolicSystem.Export(...)`; the writer of one program goes into `codeExport` as format `'C++'`, also for single recordings and expressions. |
 | D3 | The named parameters are inputs `p` of the functions; `parameters='numbers'` for a fixed model. |
 | D4 | Both: templated code that an AD type of the user differentiates, and `jacobians=` writing symbolic Jacobians where they are small. |
@@ -228,5 +228,5 @@ statements as the C++, for Numba; that is RG14.4, and RG14.5 provides the writer
 | RG14.5.3 | the projection of the Euler parameters and the explicit step exported (`Model_Project`, `Model_StepRK4`, `Model_Simulate`) (D7) |
 | RG14.5.4 | the Jacobians: `jacobians=`, and `CompiledSystem.SystemJacobian` for `SolveGeneralizedAlpha`; the implicit step exported |
 | RG14.5.5 | the outputs and the sensors (D5) |
-| RG14.5.6 | `form='kinds'` (form B), together with RG14.3 |
+| RG14.7 | `form='kinds'` (form B), together with RG14.3; moved out of RG14.5 as RG14.7 (#3524) |
 | RG14.5.7 | the user documentation: a section in the manual page of the symbolic system, an example `python/Examples/symbolicSystemExportRobot.py` |

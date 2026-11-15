@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.667.dev1
+- Exudyn version = 1.13.668.dev1
 - last change = 2026-11-15
-- Number of issues = 3524
-- Number of resolved issues = 3444 (667 in current version)
+- Number of issues = 3526
+- Number of resolved issues = 3445 (668 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,8 +9039,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
+  - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
+  - date raised: 2026-11-15
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` Materials as items: the sixth item category Material with groups by physics (#3522)
-  - description: A material item (mbs.AddMaterial, MaterialIndex) holding the density and, by physics, one law per group: mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam (BeamSection), .plate (PlateSection); thermal.expansion, .conduction, .capacity; later electrical, magnetic, fluid. A group is considered only if active (IsGroupActive, by the defining parameters of its law). Objects look the material up by index and recompute precomputed constants when its change counter differs. First user: the solid elements of \#3453; helpers in exudyn.materials feed beams, the plate and FEMinterface from a material. Design: docs/dev/design/materials.md.
+  - description: A material item (mbs.AddMaterial, MaterialIndex) holding the density and, by physics, one law per group: mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam (BeamSection), .plate (PlateSection); thermal.expansion, .conduction, .capacity; later electrical, magnetic, fluid. A group is considered only if active (IsGroupActive, by the defining parameters of its law). Objects look the material up by index and recompute precomputed constants when its change counter differs. First user: the solid elements of \#3453; helpers in exudyn.materials feed beams, the plate and FEMinterface from a material. Design: docs/dev/design/materials.md. \[2026-11-15, Claude-JG\]: Decided: material types named by their solid law are the item classes (MaterialSolidBasic, later MaterialSolidNeoHooke, ...), with the other groups as their structure parameters (damping=LawDampingRayleigh(...), plasticity, thermalExpansion, beamSection, plateSection, ...); no general class Material. The activation rule of a group is internal, not exposed to Python; one C++ class CMaterial, not bound. KirchhoffMaterial is renamed NGSolveKirchhoffMaterial, the data carrier of the NGsolve workflow, and KirchhoffMaterial stays as a Python name of it. Standard materials: exudyn.materials.StandardMaterial(MaterialName, groups).
   - date raised: 2026-11-15
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Export the equations of motion of a SymbolicSystem as C++ and Python: the programs, the sparsity patterns, a driver (#3520)
   - description: The equations of a SymbolicSystem (forces, mass matrix, constraints, Jacobians, user outputs) written as C++ code that runs without Exudyn, and as numpy code of the same structure: the composed system as one function per group of results, the matrices as values of a fixed sparsity pattern, the named parameters as inputs, a header with sizes, states and patterns, a driver with explicit integration, and a loader that runs the solvers of exudyn.symbolics on the compiled code; later one function per kind with the LTG and parameter tables (the scatter) as the CPU reference of the GPU evaluation. Design docs/dev/design/systemExport.md.

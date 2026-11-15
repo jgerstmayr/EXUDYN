@@ -239,7 +239,8 @@ needs only the standard library - for a controller, or to be compiled and called
 numbers, vectors as arrays and matrices as arrays of their rows; the results are arrays after them. In
 `exudyn.symbolics.codeExport`, `WriteScalarProgram(data, 'C++' | 'Python', sparse=True)` writes a matrix as the values
 of its nonzero entries and returns their pattern; its Python form, also `Write(data, 'numpy', scalar=True)`, is plain
-statements on numbers, which Numba compiles (#3523):
+statements on numbers, which Numba compiles together with its helper functions -
+`codeExport.ToFunction(data, 'numpy', scalar=True, jit=numba.njit)` (#3523, #3525):
 
 ```python
 import exudyn.symbolics.codeExport as codeExport

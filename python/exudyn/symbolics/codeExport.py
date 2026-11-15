@@ -296,7 +296,7 @@ def Write(data, format='Python', flatten=True, name='', expressionOnly=False, sc
             + ''.join('    ' + line + '\n' for line in body) + '    return ' + returns + '\n')
 
 
-def ToFunction(data, format='numpy', flatten=True, scalar=False):
+def ToFunction(data, format='numpy', flatten=True, scalar=False, jit=None):
     """the Python function of an executable format, as Write() gives it as text
 
     Args:
@@ -304,6 +304,8 @@ def ToFunction(data, format='numpy', flatten=True, scalar=False):
         format: 'symbolic', 'numpy' or 'sympy'
         flatten: as in Write()
         scalar: True with format 'numpy': the scalar form, as in Write()
+        jit: with the scalar form, a compiler applied to the function and to its helper functions, numba.njit for
+            example; None: the function as Python
 
     Returns:
         the function, with the arguments of the user function or of the named variables
@@ -311,9 +313,17 @@ def ToFunction(data, format='numpy', flatten=True, scalar=False):
     if format in ['Python', 'C++']:
         raise ValueError('symbolicExport.ToFunction: the format ' + format + ' is not executable Python; use symbolic, '
                          'numpy or sympy')
+    if jit is not None and not (format == 'numpy' and scalar):
+        raise ValueError("symbolicExport.ToFunction: jit is possible only for the scalar form (format 'numpy', "
+                         "scalar=True)")
     space = {}
     exec(Write(data, format, flatten, name='_F', scalar=scalar), space)
-    return space['_F']
+    if jit is None:
+        return space['_F']
+    for helper in ['_Sign', '_Round', '_LookupTable']: #compiled first: the function calls them by their global names
+        if helper in space:
+            space[helper] = jit(space[helper])
+    return jit(space['_F'])
 
 
 def ToSympy(data):
@@ -619,7 +629,7 @@ def WriteScalarProgram(data, language='C++', name='', sparse=False, graph=None, 
     """the scalar form of a flat program as code: one statement per operation, each computed once, numbers combined;
     C++ as a function template on the type Real (double, or a type of automatic differentiation) and a function of
     double for C and ctypes, of the standard library only; Python of scalar statements on math and numpy, which Numba
-    compiles. The arguments: a number by value, a vector as an array, a matrix as an array of its rows (C++) or a 2D
+    compiles together with its helper functions _Sign, _Round and _LookupTable (ToFunction(..., jit=numba.njit)). The arguments: a number by value, a vector as an array, a matrix as an array of its rows (C++) or a 2D
     array (Python); the named variables that are no arguments follow the arguments (in Python as keyword arguments with
     their present value). The results: in C++ arrays given by the caller after the arguments, a number as an array of
     one; in Python returned, as numpy arrays. A MainSystem argument (of a user function) is kept in Python only.

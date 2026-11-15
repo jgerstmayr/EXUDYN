@@ -1,0 +1,17 @@
+{
+  "number": 3525,
+  "title": "Numba cannot compile the scalar Python form with its helper functions",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The scalar Python form of codeExport (#3523) calls the helper functions _Sign, _Round and _LookupTable by their global names; numba.njit of the function alone refuses them as untyped globals. ToFunction(..., scalar=True, jit=numba.njit) compiles the helpers first and then the function; the test model symbolicScalarExportTest.py uses it. Found when numba was installed in venvExuP313.",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-15 23:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/codeExport.py",
+  "releaseNotes": "codeExport.ToFunction(data, 'numpy', scalar=True, jit=numba.njit) compiles the scalar Python form with its helper functions _Sign, _Round and _LookupTable, which Numba refused as untyped globals when the function alone was compiled; symbolicScalarExportTest.py checks the compiled function.",
+  "resolvedInVersion": "1.13.668"
+}

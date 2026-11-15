@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 636 | 1.13.667 |
+| 1.13 | Newborn | 637 | 1.13.668 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.668** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Numba cannot compile the scalar Python form with its helper functions (#3525)
+  - description: The scalar Python form of codeExport (\#3523) calls the helper functions \_Sign, \_Round and \_LookupTable by their global names; numba.njit of the function alone refuses them as untyped globals. ToFunction(..., scalar=True, jit=numba.njit) compiles the helpers first and then the function; the test model symbolicScalarExportTest.py uses it. Found when numba was installed in venvExuP313.
+  - **notes:** codeExport.ToFunction(data, 'numpy', scalar=True, jit=numba.njit) compiles the scalar Python form with its helper functions \_Sign, \_Round and \_LookupTable, which Numba refused as untyped globals when the function alone was compiled; symbolicScalarExportTest.py checks the compiled function.
+  - date resolved: **2026-11-15 23:17**, date raised: 2026-11-15
 - **1.13.667** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` codeExport: the scalar form of a flat program, written as C++ and as scalar Python (#3523)
   - description: exudyn.symbolics.codeExport gets Scalarize and ScalarGraph (from the experiment of docs/dev/design/uniformEvaluationExperiment.py): the vector and matrix operations of a flat program as operations on numbers, each computed once, numbers combined, zeros of a matrix found. WriteScalarProgram writes them as C++ - a function template on the type Real and an extern C function of double, the standard library only, a matrix as the values of its pattern if sparse - or as Python of scalar statements, which Numba compiles; Write(data, 'C++') and Write(data, 'numpy', scalar=True) call it. The writer of the export of a SymbolicSystem (\#3520, docs/dev/design/systemExport.md decisions D2, D8, D9).
   - **notes:** exudyn.symbolics.codeExport writes the scalar form of a flat program: Scalarize and ScalarGraph turn the vector and matrix operations into operations on numbers, each computed once; WriteScalarProgram writes them as C++ (a function template on the number type and an extern C function of double, the standard library only, a matrix as the values of its nonzero entries with its pattern) or as plain Python statements for Numba. GetFlatProgram(format='C++') and Write(data, 'C++') give the C++, Write(data, 'numpy', scalar=True) the Python.

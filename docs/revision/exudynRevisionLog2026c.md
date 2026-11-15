@@ -6520,6 +6520,23 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-final"></a>
+### RG22.1 and RG22.3 — the last open points decided (2026-11-15, #3453, #3522)
+
+- **Decisions** (maintainer 2026-11-15): P5 as recommended -> D19 (the efficient mode detected at Assemble,
+  requireContiguous). Q6 revised: KirchhoffMaterial is bound to NGsolve, a data carrier hard to adapt to the material
+  items; it is renamed NGSolveKirchhoffMaterial, with the docstrings saying so, and KirchhoffMaterial stays as a
+  Python name of it, so that old scripts, also with several materials, run -> M15 (replaces the dict subclass of M10).
+  Q8: MaterialSolidBasic works like the other itemInterface classes, with one C++ object behind; a general name
+  Material would bind future examples to today's definition, a specific name leaves room for more general interfaces
+  later -> M14: material types named by their solid law, the other groups (damping, plasticity, thermalExpansion,
+  ...) as their structure parameters, the law classes named Law... (LawDampingRayleigh) so that they are not taken for
+  material types.
+- The beam and plate parameters are named without the prefix physics since #2814 (1.12.258); materials.md listed the
+  old names, now the current ones.
+- nonlinearTetrahedra.md: dataNodeNumbers and requireContiguous in the parameters of ObjectSolidFEM, dataNodeNumber in
+  those of ObjectSolidTetrahedron; section 11 the efficient mode. Both notes have no open point.
+
 <a id="rg14-5-1"></a>
 ### RG14.5.1 — the scalar form in codeExport, written as C++ and as scalar Python (2026-11-15, #3523)
 

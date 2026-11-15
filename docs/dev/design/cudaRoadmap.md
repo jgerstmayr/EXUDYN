@@ -232,7 +232,7 @@ Further open points of the implicit path:
 | 5 | MarkerBodyUser in `SymbolicSystem`, markers in the `itemNumbers` of joints and connectors | user item against built-in item | no step yet |
 | 6 | **kinematic tree**: ObjectUserBody on a NodeGenericODE2, the recursion of `CObjectKinematicTree` recorded, a marker on its links | as stage 5 | no step yet |
 | 7 | **Euler parameters**: the rigid body with their formulas, the algebraic equation of the node in `SymbolicSystem`; implicit only | as stage 5 | no step yet |
-| 8 | **FFRF**: ObjectUserBody on the rigid and the generic node, the interface markers closed-form, for both node types | as stage 5 | RG14.6, low priority |
+| 8 | **FFRF**: ObjectUserBody on the rigid and the generic node, the interface markers closed-form, for both node types | as stage 5 | RG12.77, low priority |
 | 9 | **contacts**: sphere-sphere exists in `UserItemCreator`, with a data node and a recorded post-Newton step (#3187, #3197); on the scalar graph the comparisons, the inputs `x`, `x0` and the post-Newton loop, on fixed pairs | as stage 5, to a tolerance | no step yet |
 | 10 | batched generalized-alpha for ensembles, on numpy | 3, per member | no step yet |
 | 11 | CUDA for the demonstrators, in the Paradyn repository first, in double and single precision | against numpy, to a tolerance | RG14.3; RG14.5 gives the CPU reference from exported code |
@@ -249,7 +249,7 @@ Euler parameters by default.
 
 - What "the array of the program is what the GPU reads" (symbolicSystem.md) means for section 2: the array has no levels
   and serves one state.
-- FFRF is low priority in RG14.6 ("not for now"), and the kinematic tree has no step, while the demonstrators need both.
+- FFRF is low priority in RG12.77 ("not for now"), and the kinematic tree has no step, while the demonstrators need both.
 - A step for stages 3, 4 and 10, the implicit uniform evaluation; RG14 has none.
 - RG14.2.2, RG14.3 and the location in Paradyn: RG14.2.2 puts the compile path into `exudyn.misc`, and RG14.3 is written
   for CuPy inside Exudyn.

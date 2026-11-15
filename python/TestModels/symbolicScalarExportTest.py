@@ -100,7 +100,7 @@ for (function, name, item, kind) in recorded:
         uf = CreateSymbolicUserFunction(mbs, function, name, item)
     data = uf.GetFlatProgramData()
     Scalar = codeExport.ToFunction(data, 'numpy', scalar=True)
-    Compiled = numba.njit(Scalar) if numba is not None else None
+    Compiled = codeExport.ToFunction(data, 'numpy', scalar=True, jit=numba.njit) if numba is not None else None
     for sample in range(5):
         arguments = Arguments(kind)
         expected = uf.Evaluate(mbs, *arguments[1:])

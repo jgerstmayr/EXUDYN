@@ -7,8 +7,8 @@ imported through `FEMinterface` (NGsolve, Abaqus). There are two objects: a **me
 ([materials.md](materials.md)), the extensions (history variables, damping, thermo-mechanics, incompressibility,
 prestress) and what the elements must provide for RG22.2 (#3451).
 
-Nothing here is implemented. Section 10 lists the decisions taken (maintainer 2026-11-15), Section 11 the points still
-open with recommendations, and Section 12 the sub-steps.
+Nothing here is implemented. Section 10 lists the decisions taken (maintainer 2026-11-15), Section 11 the efficient
+mode, and Section 12 the sub-steps.
 
 ## 1. What exists
 
@@ -143,14 +143,15 @@ factor).
 ### 4.1 The material item
 
 Both objects take a `materialNumber`: a material item, the sixth item category, designed in
-[materials.md](materials.md). One material per object. From it the elements use:
+[materials.md](materials.md) - a material type named by its solid law (`MaterialSolidBasic`, ...) with the other
+groups as its parameters. One material per object. From it the elements use:
 
 - the density (mass matrix, mass-proportional loads);
-- the solid law: $\Sm$ and $\mathbb{D}$ for a deformation gradient, and the strain energy density - St. Venant-Kirchhoff,
-  compressible Neo-Hooke, Mooney-Rivlin, a symbolic user law;
+- the solid law, given by the material type: $\Sm$ and $\mathbb{D}$ for a deformation gradient, and the strain energy
+  density - St. Venant-Kirchhoff (`MaterialSolidBasic`), compressible Neo-Hooke, Mooney-Rivlin, a symbolic user law;
 - the inelastic laws with their number of history variables per point: J2 plasticity, generalized Maxwell;
 - damping (Rayleigh and Kelvin-Voigt, Section 6.1);
-- the thermal expansion and the reference temperature (`thermal.expansion`, Section 6.2).
+- the thermal expansion and the reference temperature (`thermalExpansion`, Section 6.2).
 
 The object refuses a material without a solid law at `Assemble`, with the object and the material named. The element
 calls the material once per integration point (one virtual call, negligible against the work at the point, Section 8).
@@ -193,7 +194,6 @@ The parameters both objects share, with the same names and meaning:
 | `materialNumber` | MaterialIndex | Section 4.1 |
 | `numberOfIntegrationPoints` | Index | 0: the default (1 for TET4, 4 for TET10) |
 | `lumpedMass` | Bool | False: consistent |
-| `dataNodeNumber` | NodeIndex | invalid if the material has no history |
 | `numericalJacobian` | Bool | False; True: each element differentiated by central differences inside the object - not the system differentiating the whole object, which would cost nODE2 residuals of the mesh |
 | `linearKinematics` | Bool | False; True: $\Em = \mathrm{sym}(\nabla_X\uv)$, $\Sm$ linear - the linear limit for validation and RG22.2 |
 | `temperature` | Vector | prescribed nodal temperatures (Section 6.2); empty: the reference temperature of the material |
@@ -204,6 +204,8 @@ The parameters both objects share, with the same names and meaning:
 |---|---|---|
 | `nodeNumbers` | ArrayNodeIndex | the NodePoint nodes; mesh node i is `nodeNumbers[i]`, the order of `fem.nodes['Position']` |
 | `elementNodes` | MatrixI | one element per row, mesh node indices: 4 columns TET4, 10 columns TET10 |
+| `dataNodeNumbers` | ArrayNodeIndex | one NodeGenericData per element, aligned with `elementNodes`; empty if the material has no history (D18) |
+| `requireContiguous` | Bool | False; True: refuse data nodes that are not consecutive, which the batched path needs (D19, Section 11) |
 | visualization | `triangleMesh` (3 or 6 columns), `showNodes`, `color` | as VObjectGenericODE2 |
 
 `ObjectSolidTetrahedron` in addition:
@@ -212,6 +214,7 @@ The parameters both objects share, with the same names and meaning:
 |---|---|---|
 | `nodeNumbers` | ArrayNodeIndex | 4 or 10 NodePoint nodes, in the C3D4/C3D10 order |
 | `activeElement` | Bool | True: part of the equations; False: a view (Section 2) |
+| `dataNodeNumber` | NodeIndex | the data node of the element (D18); invalid if the material has no history |
 | visualization | `show`, `color` | its faces |
 
 **Output variables.**
@@ -443,19 +446,21 @@ interface that holds for large rotations (a best-fit rotation of the interface n
 | D15 | The mesh in the parallel loops: an object gives the system several tasks (option C of Section 7.2); its own parallel region (A) is the fallback of a first implementation. |
 | D16 | An inactive body reports its own energies and outputs; energy sums over the system skip inactive bodies. |
 | D17 | Loads are not affected by `activeElement`: a load acts on the body it is added to; gravity goes either to the mesh or to its single elements, which is the user's choice as for any two items. |
-| D18 | One data node per element, in both objects; its size from the material (Section 4.2). Consecutive numbers are required only in the efficient mode, not in general - connected meshes share nodes (P5). |
+| D18 | One data node per element, in both objects; its size from the material (Section 4.2). Consecutive numbers are required only in the efficient mode, not in general - connected meshes share nodes (D19). |
+| D19 | The efficient mode is detected at `Assemble`: consecutive data nodes give the batched path, others the general one; `requireContiguous` (default False) refuses a numbering without the batched path (P5, Section 11). |
 
-## 11. Open points, with recommendations
+## 11. The efficient mode
 
-- **P5 How the efficient mode is chosen.** The batched evaluation of Section 2 (a block of elements at once, SIMD)
-  wants its data in contiguous blocks: consecutive numbers of the data nodes, and of the mesh nodes for a gather
-  without index lists. That is a requirement of the efficient mode only (D18): connected meshes share nodes, so the
-  nodes of the second mesh are not consecutive, and the general mode addresses every node through the LTG.
-  *Recommended:* the mesh object detects at `Assemble` whether its data nodes are consecutive and uses the batched
-  path for the history then, the general path otherwise; the mesh nodes are gathered through the LTG in both. A
-  parameter `requireContiguous` (default False) refuses a numbering that does not allow the batched path, for a user
-  who wants to be sure of it. Measured in RG22.1.6 whether the gather of the mesh nodes costs enough to give them a
-  contiguous path too.
+The batched evaluation of Section 2 (a block of elements at once, SIMD) wants its data in contiguous blocks:
+consecutive numbers of the data nodes, and of the mesh nodes for a gather without index lists. That is a requirement
+of the efficient mode only (D18): connected meshes share nodes, so the nodes of the second mesh are not consecutive,
+and the general mode addresses every node through the LTG. The mesh object detects at `Assemble` whether its data
+nodes are consecutive and uses the batched path for the history then, the general path otherwise; the mesh nodes are
+gathered through the LTG in both. The parameter `requireContiguous` (default False) refuses a numbering that does not
+allow the batched path, for a user who wants to be sure of it (D19). Measured in RG22.1.6: whether the gather of the
+mesh nodes costs enough to give them a contiguous path too.
+
+No point is open.
 
 ## 12. Sub-steps
 

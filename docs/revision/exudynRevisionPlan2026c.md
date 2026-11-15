@@ -54,9 +54,9 @@ The title of each says what it does; the sentence after it, why it comes now.
    release around the end of November 2026, before the removal date of #3361.
 2. **The export of the equations of motion, RG14.5** - a robot as user kinematic tree in SymbolicSystem (#3519) is
    the test case of a size that matters.
-3. **The first implementation steps of RG22 and RG14.5** - after the answers to P5 of nonlinearTetrahedra.md and
-   Q6, Q8 of materials.md: inactive bodies in the system (RG22.1.2), the material category (RG22.3.1), the export
-   of a SymbolicSystem with CompiledSystem (RG14.5.2).
+3. **The first implementation steps of RG22 and RG14.5** - both designs have no open point: the export of a
+   SymbolicSystem with CompiledSystem (RG14.5.2), inactive bodies in the system (RG22.1.2), the material category
+   (RG22.3.1).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -82,12 +82,13 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
+  - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
-  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (6 open sub-steps)
-  - RG14.6 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
+  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (5 open sub-steps)
+  - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG19** Revision of the robotics submodule
   - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
 - **RG20** Advanced solvers
@@ -114,9 +115,9 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG9 | OPEN | 1 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
-| RG12 | OPEN | 4 | Symbolic |
+| RG12 | OPEN | 5 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
-| RG14 | OPEN | 12 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| RG14 | OPEN | 11 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
@@ -4225,6 +4226,10 @@ CLOSED 2026-11-13 (#3498): the dense mass matrix up to 100 ODE2 coordinates, a c
 
 CLOSED 2026-11-15 (#3231 resolved): the flag, its branches, its test part and its sentences removed. [log](exudynRevisionLog2026c.md#rg12-76)
 
+### **OPEN_RG12.77** User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
+
+#3200, moved from RG14.6 (maintainer 2026-11-15: the additional user items belong to the symbolic group). Low priority (maintainer 2026-11-01): more user items are not needed before the symbolic core features are finished, the planar items not at all for now. The evaluation is done (revision2026c step RG14.6.1, docs/dev/design/userItems2.md: per item the user item kind, approach, limits and effort, the interface extensions E1-E5, the proposed sub-steps waiting for the maintainer's decision); RG14.6.2 and RG14.6.3 fixed what it found.
+
 ## **CLOSED_RG13** Total coordinates
 
 Total coordinates - reference plus current - beside the Current and Reference configurations, in the system data, the
@@ -4298,11 +4303,19 @@ Was RG12.51.5: design docs/dev/design/symbolicSystem.md section 1 G1, with a sma
 
 2026-11-15 (maintainer's decisions D1-D9; D7: the projection after a step and the step exported): the comparison with the native ObjectKinematicTree in systemExport.md section 2.1 - the compiled f and M 5 to 11 times faster than the native item, the solver per step as costly as the item. Sub-steps RG14.5.1-RG14.5.7. [log](exudynRevisionLog2026c.md#rg14-5-decisions)
 
+2026-11-15 (maintainer): the GPU-related part, the per-kind form (RG14.5.6), moved to RG14.7 (#3524).
+
 #### **CLOSED_RG14.5.1** Scalarize into codeExport; the C++ format of codeExport.Write and the scalar Python form
 
 #3523. systemExport.md section 6 (D2, D8, D9): one program as a templated function plus a double wrapper; a test model compares the scalar Python with GetFlatProgram, a pytest compiles the C++ where a compiler exists.
 
 CLOSED 2026-11-15 (#3523 resolved): Scalarize, ScalarGraph and WriteScalarProgram in codeExport, Write(format='C++'), the scalar Python; symbolicScalarExportTest.py, test_symbolicScalarExportCpp.py (compiled by setuptools' compiler). [log](exudynRevisionLog2026c.md#rg14-5-1)
+
+##### **CLOSED_RG14.5.1.1** Numba compiles the scalar Python form with its helper functions
+
+#3525, found when numba was installed in venvExuP313 (maintainer 2026-11-15): numba.njit of the scalar function refused _Sign, _Round and _LookupTable as untyped globals.
+
+CLOSED 2026-11-15 (#3525 resolved): ToFunction(..., scalar=True, jit=numba.njit) compiles the helpers first; symbolicScalarExportTest.py checks the compiled function at 20 arguments, difference 0.0.
 
 #### **OPEN_RG14.5.2** SymbolicSystem.Export in the composed form, CompiledSystem by ctypes, CompileExport on the compiler of setuptools
 
@@ -4320,17 +4333,21 @@ D4: jacobians=, the templated code for AD types, CompiledSystem.SystemJacobian f
 
 D5: explicit outputs first, SensorMarker and SensorNode converted later.
 
-#### **OPEN_RG14.5.6** The per-kind form of the export, with the GPU stages
+#### **CLOSED_RG14.5.6** The per-kind form of the export, with the GPU stages
 
 form=kinds (form B), together with RG14.3.
+
+CLOSED 2026-11-15 (maintainer 2026-11-15): moved to RG14.7 (#3524) - the GPU-related parts are not done within RG14.5.
 
 #### **OPEN_RG14.5.7** The user documentation of the export: the manual section and an example
 
 A section in the manual page of the symbolic system; python/Examples/symbolicSystemExportRobot.py.
 
-### **OPEN_RG14.6** User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
+### **CLOSED_RG14.6** User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
 
 #3200 (maintainer 2026-11-01: low priority, not for now and not among the next steps; more user items are not needed before the symbolic core features are finished, the planar items not at all for now).
+
+CLOSED 2026-11-15 (maintainer 2026-11-15): moved to RG12.77 (#3200) - the additional user items belong to the symbolic group, not to the GPU evaluation.
 
 #### **CLOSED_RG14.6.1** Evaluate the user items of #3200, the contact primitives, the 3D geometrically exact beam, the kinematic tree and the rolling disc with penalty
 
@@ -4349,6 +4366,10 @@ CLOSED 2026-11-11 (#3412): nB normalized by its own length, converged = the last
 #3413, found in RG14.6.1 and RG9.14.1.
 
 CLOSED 2026-11-11 (#3413): ObjectJointSpherical constrainedAxes and markerNumbers, the stray v in ObjectJointGeneric and ObjectJointPrismaticX, the CreateRigidBody row of userItems.md. [log](exudynRevisionLog2026c.md#rg14-6-3)
+
+### **OPEN_RG14.7** Export a SymbolicSystem in the per-kind form, with the GPU stages
+
+#3524, moved from RG14.5.6 (maintainer 2026-11-15: the GPU-related parts are not done within RG14.5; done by another agent). docs/dev/design/systemExport.md section 3, form B: one program per kind and a parameter table per item, form='kinds' of SymbolicSystem.Export, the same scalar writer as RG14.5.1; together with RG14.3 (CuPy) and RG14.4 (Numba).
 
 ## **OPEN_RG19** Revision of the robotics submodule
 
@@ -5032,6 +5053,8 @@ Maintainer 2026-11-12: nonlinear tetrahedra in Exudyn, so that the reduced-order
 
 2026-11-15 (maintainer: P2): D18 one data node per element, its size from the material, consecutive numbers only in the efficient mode; open P5. [log](exudynRevisionLog2026c.md#rg22-3-m12)
 
+2026-11-15 (maintainer: P5): D19 the efficient mode detected at Assemble, requireContiguous; no open point. [log](exudynRevisionLog2026c.md#rg22-final)
+
 #### **OPEN_RG22.1.1** The design note
 
 docs/dev/design/nonlinearTetrahedra.md, decisions D1-D14 (maintainer 2026-11-15), open points P1-P4.
@@ -5092,11 +5115,13 @@ The rotation Jacobian of the marker (#3451): GetAccessFunctionSuperElement appli
 
 2026-11-15 (maintainer: Q3, M9, Q7, the database): M12 the itemInterface classes as interface, one C++ class inside, not bound; M13 standard materials (RG22.3.7); open Q6, Q8. [log](exudynRevisionLog2026c.md#rg22-3-m12)
 
-#### **OPEN_RG22.3.1** The category: MaterialIndex, the MainSystem functions, the Python classes, one C++ class CMaterial, the change counter, the generator; mechanical.solid and mechanical.damping
+2026-11-15 (maintainer: P5, Q6, Q8): M14 material types named by their solid law (MaterialSolidBasic, ...), the other groups as their parameters (LawDampingRayleigh, ...), no general class Material; M15 KirchhoffMaterial renamed NGSolveKirchhoffMaterial, the old name kept. No open point. [log](exudynRevisionLog2026c.md#rg22-final)
+
+#### **OPEN_RG22.3.1** The category: MaterialIndex, the MainSystem functions, the material types MaterialSolidBasic, NeoHooke, MooneyRivlin, one C++ class CMaterial, the change counter, the generator; the group damping
 
 materials.md section 8. Replaces the empty CMaterial/MainMaterial of 2018. Before RG22.1.4 (the element needs a material).
 
-#### **OPEN_RG22.3.2** thermal.expansion, later thermal.conduction and thermal.capacity
+#### **OPEN_RG22.3.2** thermalExpansion, later thermalConduction and thermalCapacity
 
 With RG22.1.9 (prescribed temperature).
 
@@ -5104,15 +5129,15 @@ With RG22.1.9 (prescribed temperature).
 
 With RG22.1.7.
 
-#### **OPEN_RG22.3.4** mechanical.plasticity (J2) and mechanical.viscoelasticity (Maxwell)
+#### **OPEN_RG22.3.4** plasticity (J2) and viscoelasticity (Maxwell)
 
 With RG22.1.8 (history variables).
 
-#### **OPEN_RG22.3.5** mechanical.beam as BeamSection, PlateSection; exudyn.materials with the section helpers and the helpers feeding beams and the plate
+#### **OPEN_RG22.3.5** beamSection as BeamSection, PlateSection; exudyn.materials with the section helpers and the helpers feeding beams and the plate
 
 materials.md section 5; independent of the tetrahedra.
 
-#### **OPEN_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None; KirchhoffMaterial as a material dict
+#### **OPEN_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None; KirchhoffMaterial renamed NGSolveKirchhoffMaterial, the old name kept
 
 materials.md section 5; independent of the tetrahedra.
 
