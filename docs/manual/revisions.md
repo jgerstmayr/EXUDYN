@@ -58,8 +58,9 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 
 **The equations of a symbolic system as C++**: `SymbolicSystem.Export` writes the forces and the mass matrix as C++
 files that run without Exudyn - or as numpy -, with a header of the sizes, the parameters and the pattern of the mass
-matrix and, optionally, a program integrating them by RK4; `exudyn.symbolics.systemExport` compiles them
-(`CompileExport`) and loads them as a system for the solvers of `exudyn.symbolics` (`CompiledSystem`) (#3520).
+matrix, the explicit steps (explicit Euler and RK44, Euler parameters included) and, optionally, a program
+integrating them; `exudyn.symbolics.systemExport` compiles them (`CompileExport`) and loads them as a system for the
+solvers of `exudyn.symbolics` (`CompiledSystem`), whose `Simulate` runs all steps in the compiled code (#3520).
 
 **A symbolic recording as C++**: `GetFlatProgram(format='C++')` writes the scalar form of a recording or of expressions,
 a C++ function template and a function of `double` on the standard library only; `exudyn.symbolics.codeExport` has the

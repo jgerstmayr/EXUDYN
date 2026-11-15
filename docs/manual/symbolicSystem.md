@@ -74,13 +74,17 @@ the initial state, the named parameters and the pattern of the mass matrix, and 
 `driver=True` adds `ModelDriver.cpp`, a program integrating the system by RK4. `language='numpy'` writes the vector
 code of `GetFlatProgram` instead. `CompileExport(files)` of `exudyn.symbolics.systemExport` compiles the C++ with the
 compiler that setuptools finds, and `CompiledSystem(files)` loads an export as a system on which the same solvers run,
-with `SetParameterValues` for the named parameters (#3520):
+with `SetParameterValues` for the named parameters. For a system of ODE2 coordinates - nodes with Euler parameters
+included, their constraint as `SolveExplicit` treats it - the export has the explicit steps as well (`Model_StepRK4`,
+`Model_StepExplicitEuler`, `Model_Simulate`), and `compiled.Simulate(simulationSettings, solverType)` runs all steps
+of explicit Euler or RK44 in the compiled code, without Python in the loop (#3520):
 
 ```python
 from exudyn.symbolics.systemExport import CompileExport, CompiledSystem
 files = CompileExport(system.Export('export', name='Robot'))
 compiled = CompiledSystem(files)
-result = SolveExplicit(compiled, simulationSettings)
+result = SolveExplicit(compiled, simulationSettings)   #the solver of exudyn.symbolics on the compiled equations
+result = compiled.Simulate(simulationSettings)           #all steps in the compiled code
 ```
 
 The following notebook builds two mass points on spring-dampers, shows their equations, integrates them with

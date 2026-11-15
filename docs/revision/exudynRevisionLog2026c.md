@@ -6520,6 +6520,20 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-3"></a>
+### RG14.5.3 — the explicit steps in the export (2026-11-16, #3520)
+
+- `systemExport`: for a C++ export of ODE2RHS and massMatrix of a system of ODE2 coordinates, with the Euler parameters
+  of nodes as its only algebraic equations, name.cpp has `name_Accelerations` ([M C^T; C 0] by Gauss elimination with
+  partial pivoting, the Euler parameter rows as SolveExplicit), `name_Project`, `name_StepExplicitEuler`,
+  `name_StepRK4` and `name_Simulate` (rows at the start, every writeEvery steps and at the last step); the driver uses
+  `name_StepRK4` and now also integrates systems with Euler parameters. `CompiledSystem.Simulate(settings, solverType)`.
+- Measured, 1000 steps RK44: TX2-90L 2.2 ms (SolveExplicit on the SymbolicSystem 190 ms, on the CompiledSystem 130 ms),
+  ANYmal 12.8 ms (393 ms, 249 ms); native ObjectKinematicTree 5.8 and 25 us per step. Differences to SolveExplicit
+  9e-16 and 3e-15 in q; the TX2 velocities 9e-14 (its stiff joint control).
+- Tests: test_symbolicSystemExportRobots.py (Simulate for both robots and both methods, the ANYmal driver),
+  symbolicSystemExportTest.py (Simulate). Docs: symbolicSystem.md, revisions.md, systemExport.md section 1.
+
 <a id="rg14-5-2"></a>
 ### RG14.5.2 — SymbolicSystem.Export, CompileExport, CompiledSystem (2026-11-15, #3520)
 

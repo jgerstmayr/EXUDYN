@@ -5,7 +5,8 @@
 #           (fixed base, 6 coordinates) - the compiled system in SolveExplicit against the SymbolicSystem, the driver
 #           of the export against SolveExplicit, the numpy export -, and the quadruped ANYmal on a floating base with
 #           Euler parameters (19 coordinates, the norm constraint by CompiledSystem) - SolveExplicit against the
-#           SymbolicSystem, SolveGeneralizedAlpha against mbs.SolveDynamic. Skipped where no compiler is found.
+#           SymbolicSystem, SolveGeneralizedAlpha against mbs.SolveDynamic; for both the explicit steps in the compiled
+#           code (CompiledSystem.Simulate, the driver) against SolveExplicit. Skipped where no compiler is found.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-15 (created)
@@ -89,6 +90,13 @@ def test_exportTX2(tmp_path):
     assert np.max(np.abs(result['q'] - reference['q'])) < 1e-13
     assert np.max(np.abs(result['q_t'] - reference['q_t'])) < 1e-12*scale
 
+    for solverType in [exu.DynamicSolverType.RK44, exu.DynamicSolverType.ExplicitEuler]: #the steps in the compiled code
+        expected = SolveExplicit(system, settings, solverType)
+        result = compiled.Simulate(settings, solverType)
+        assert np.max(np.abs(result['time'] - expected['time'])) < 1e-12
+        assert np.max(np.abs(result['q'] - expected['q'])) < 1e-13
+        assert np.max(np.abs(result['q_t'] - expected['q_t'])) < 1e-12 #the stiff joint control: 1e-13 of round-off
+
     output = str(tmp_path / 'TX2driver.txt')
     subprocess.run([files['program'], '0.1', '1000', output], check=True)
     driver = np.loadtxt(output)[::100] #SolveExplicit writes every 100th step
@@ -102,7 +110,7 @@ def test_exportANYmal(tmp_path):
     (SC, mbs) = Robot('ANYmal')
     system = SymbolicSystem(mbs)
     assert len(system.eulerParameterNodes) == 1
-    (files, compiled) = Compiled(system, tmp_path, 'ANYmal')
+    (files, compiled) = Compiled(system, tmp_path, 'ANYmal', driver=True)
     assert compiled.nAE == 1 and len(compiled.eulerParameterNodes) == 1
 
     rng = np.random.default_rng(3)
@@ -121,6 +129,14 @@ def test_exportANYmal(tmp_path):
     reference = SolveExplicit(system, settings, exu.DynamicSolverType.RK44)
     result = SolveExplicit(compiled, settings, exu.DynamicSolverType.RK44)
     assert np.max(np.abs(result['q'] - reference['q'])) < 1e-12
+    for solverType in [exu.DynamicSolverType.RK44, exu.DynamicSolverType.ExplicitEuler]: #the Euler parameters in C++
+        expected = SolveExplicit(system, settings, solverType)
+        result = compiled.Simulate(settings, solverType)
+        assert np.max(np.abs(result['q'] - expected['q'])) < 1e-12
+    output = str(tmp_path / 'ANYmalDriver.txt')
+    subprocess.run([files['program'], '0.05', '100', output], check=True)
+    driver = np.loadtxt(output)[::20] #SolveExplicit writes every 20th step
+    assert np.max(np.abs(driver[:, 1:1 + system.nODE2] - reference['q'])) < 1e-12
 
     settings = Settings(0.05, 50)
     result = SolveGeneralizedAlpha(compiled, settings)

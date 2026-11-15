@@ -14,7 +14,8 @@ You can view and download this file on Github: [symbolicSystemExportTest.py](htt
 #           one stiffness a named parameter, written as numpy and as C++ files that run without Exudyn. CompiledSystem
 #           loads them - the numpy file, and the C++ compiled by CompileExport where a compiler is found - and
 #           SolveExplicit integrates them as the SymbolicSystem; the parameter is set in the compiled system; the
-#           driver of the C++ export integrates the system by RK4 on its own; the refusals. Run directly, the
+#           explicit steps run in the compiled code (CompiledSystem.Simulate) and in the driver of the C++ export, a
+#           program on its own; the refusals. Run directly, the
 #           SolutionViewer shows the motion.
 #
 # Author:   Johannes Gerstmayr
@@ -112,6 +113,10 @@ except RuntimeError as error: #no compiler found: the result does not depend on 
 if files is not None:
     compiled = CompiledSystem(files)
     Compare(compiled, 1e-14, 'C++ export')
+    simulated = compiled.Simulate(settings, exu.DynamicSolverType.RK44) #all steps in the compiled code
+    difference = np.max(np.abs(simulated['q_t'] - reference['q_t']))/scale
+    exu.Print('CompiledSystem.Simulate against SolveExplicit, relative difference of the velocities', difference)
+    Check(difference < 1e-12, 'Simulate')
     output = os.path.join(directory, 'driver.txt')
     subprocess.run([files['program'], '0.2', '200', output], check=True)
     driver = np.loadtxt(output)[::10] #SolveExplicit writes every 10th step

@@ -19,7 +19,7 @@ file - as a SymbolicSystemBase, on which the solvers of exudyn.symbolics.solvers
 
 [`ExportSystem(system, directory, name = 'Model', language = 'C++', results = ['ODE2RHS', 'massMatrix'], parameters = 'inputs', driver = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L58)
 
-- **function description**: the equations of a SymbolicSystem as files that run without Exudyn (#3520), in the composed form: one function computing all results, so that they share their intermediate values. C++: name.cpp holds the scalar form of exudyn.symbolics.codeExport - a function template on the number type and the function name_<results>_double with C linkage, of the standard library only -, name.h the sizes, the initial state, the reference coordinates, the parameters, the pattern of each matrix and the declaration, nameDriver.cpp (driver=True) a program integrating the system by RK4 with constant steps, the accelerations by a dense LU decomposition of the mass matrix. numpy: name.py with the vector code of GetFlatProgram(format='numpy') and the function of the same arguments. Both: name.json, the description that CompiledSystem reads. The function takes q, q_t and t, then z, y (as Equations() has them for the results) and the array p of the parameters, and gives the results in the order asked for, a matrix as the values of its pattern (in C++ arrays after the arguments, in Python returned)
+- **function description**: the equations of a SymbolicSystem as files that run without Exudyn (#3520), in the composed form: one function computing all results, so that they share their intermediate values. C++: name.cpp holds the scalar form of exudyn.symbolics.codeExport - a function template on the number type and the function name_<results>_double with C linkage, of the standard library only -, name.h the sizes, the initial state, the reference coordinates, the parameters, the pattern of each matrix and the declarations; for a system of ODE2 coordinates, with nodes of Euler parameters as its only algebraic equations, and the results ODE2RHS and massMatrix, name.cpp has the explicit steps as well (name_Accelerations, name_Project, name_StepExplicitEuler, name_StepRK4, name_Simulate, the Euler parameters by their constraint on acceleration level and projected after each step, as SolveExplicit), and nameDriver.cpp (driver=True) is a program integrating the system by name_StepRK4 with constant steps. numpy: name.py with the vector code of GetFlatProgram(format='numpy') and the function of the same arguments. Both: name.json, the description that CompiledSystem reads. The function takes q, q_t and t, then z, y (as Equations() has them for the results) and the array p of the parameters, and gives the results in the order asked for, a matrix as the values of its pattern (in C++ arrays after the arguments, in Python returned)
 - **input**:
   - `system`: the SymbolicSystem
   - `directory`: the directory of the files, created if it does not exist
@@ -27,14 +27,14 @@ file - as a SymbolicSystemBase, on which the solvers of exudyn.symbolics.solvers
   - `language`: 'C++' or 'numpy'
   - `results`: the results of SymbolicSystem.Equations() computed by the function, of exportResults
   - `parameters`: 'inputs': the named parameters of the system (parameterBindings) are the input p of the function, with their present values in the header; 'numbers': their present values are numbers in the code
-  - `driver`: True: write the driver nameDriver.cpp (C++, a system with ODE2 coordinates only, results ODE2RHS and massMatrix)
+  - `driver`: True: write the driver nameDriver.cpp (C++, a system with the explicit steps)
 - **output**: dict of the paths of the files written: 'header', 'source', 'driver' (C++), 'python' (numpy), 'description'
 
 
 (sec-systemexport-compileexport)=
 ## Function: CompileExport
 
-[`CompileExport(files, driver = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L320)
+[`CompileExport(files, driver = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L436)
 
 - **function description**: compile a C++ export of ExportSystem by the compiler that setuptools finds (MSVC on Windows, gcc or clang elsewhere): the shared library of name.cpp and, if the export has a driver, the program nameDriver, both in the directory of the export; refused with the message of setuptools where no compiler is found. A library that is loaded cannot be written again: compile a changed export under another name or in another directory
 - **input**:
@@ -55,10 +55,22 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
   - `files`: the dict returned by ExportSystem or CompileExport, or the path of the .json file of the export
   - `library`: the path of the compiled library of a C++ export; None: the library of files, or the library of the name of the export in its directory
 
+(sec-systemexport-compiledsystem(symbolicsystembase)-simulate)=
+### Class function: Simulate
+
+[`Simulate(self, simulationSettings = None, solverType = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L554)
+
+- **class function description**: the explicit time integration in the compiled code (#3520): the export's name_Simulate, the steps of explicit Euler or RK44 with constant step size, the Euler parameters as SolveExplicit treats them - one call for all steps, without Python in the loop; for a C++ export with the explicit steps (see ExportSystem)
+- **input**:
+  - `simulationSettings`: exudyn.SimulationSettings, of which timeIntegration.startTime, endTime and numberOfSteps and solution.file.writePeriod are used; None: the defaults
+  - `solverType`: exudyn.DynamicSolverType.ExplicitEuler or RK44; None: timeIntegration.solverType
+- **output**: dict with 'time' (n_out), 'q', 'q_t' (n_out x nODE2) at the start, at the steps that are multiples of the write period in steps (rounded, at least 1) and at the last step, and 'steps'
+
+
 (sec-systemexport-compiledsystem(symbolicsystembase)-setparametervalues)=
 ### Class function: SetParameterValues
 
-[`SetParameterValues(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L432)
+[`SetParameterValues(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L594)
 
 - **class function description**: set named parameters of an export with parameters='inputs'
 - **input**:
@@ -68,7 +80,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-initialstate)=
 ### Class function: InitialState
 
-[`InitialState(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L462)
+[`InitialState(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L624)
 
 - **class function description**: (q0, q_t0) of the export
 
@@ -76,7 +88,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-initialstateode1)=
 ### Class function: InitialStateODE1
 
-[`InitialStateODE1(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L467)
+[`InitialStateODE1(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L629)
 
 - **class function description**: y0 of the export
 
@@ -84,7 +96,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-ismassmatrixconstant)=
 ### Class function: IsMassMatrixConstant
 
-[`IsMassMatrixConstant(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L471)
+[`IsMassMatrixConstant(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L633)
 
 - **class function description**: True if the exported mass matrix depends on no coordinate, velocity and time
 
@@ -92,7 +104,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-ode2rhs)=
 ### Class function: ODE2RHS
 
-[`ODE2RHS(self, q = None, q_t = None, t = 0., y = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L475)
+[`ODE2RHS(self, q = None, q_t = None, t = 0., y = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L637)
 
 - **class function description**: f(q, q_t, t, y) of the export
 
@@ -100,7 +112,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-massmatrixtriplets)=
 ### Class function: MassMatrixTriplets
 
-[`MassMatrixTriplets(self, q = None, q_t = None, t = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L480)
+[`MassMatrixTriplets(self, q = None, q_t = None, t = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L642)
 
 - **class function description**: the values of the mass matrix with their rows and columns
 
@@ -108,7 +120,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-massmatrix)=
 ### Class function: MassMatrix
 
-[`MassMatrix(self, q = None, q_t = None, t = 0., sparse = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L486)
+[`MassMatrix(self, q = None, q_t = None, t = 0., sparse = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L648)
 
 - **class function description**: the mass matrix; sparse=True: a scipy.sparse.csr_matrix
 
@@ -116,7 +128,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-ode1rhs)=
 ### Class function: ODE1RHS
 
-[`ODE1RHS(self, q, q_t, y, t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L495)
+[`ODE1RHS(self, q, q_t, y, t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L657)
 
 - **class function description**: g(q, q_t, y, t) of the export
 
@@ -124,7 +136,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-algebraicequations)=
 ### Class function: AlgebraicEquations
 
-[`AlgebraicEquations(self, q, q_t, y, z, t, velocityLevel = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L501)
+[`AlgebraicEquations(self, q, q_t, y, z, t, velocityLevel = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L663)
 
 - **class function description**: c(q, q_t, y, z, t): the exported equations and p^T p - 1 of the Euler parameters; not on velocity level
 
@@ -132,7 +144,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-systemexport-compiledsystem(symbolicsystembase)-ode2reactionforceslhs)=
 ### Class function: ODE2ReactionForcesLHS
 
-[`ODE2ReactionForcesLHS(self, q, q_t, y, z, t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L516)
+[`ODE2ReactionForcesLHS(self, q, q_t, y, z, t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L678)
 
 - **class function description**: C_q^T z: the exported reaction forces and 2 p z of the Euler parameters
 

@@ -42,8 +42,25 @@ is open (WORKFLOW.md §8.4).
 **Missing:**
 
 - the per-kind form for many objects (RG14.7);
-- the projection of nodes with Euler parameters after a step, and the step itself (D7); `Equations()` raises for their
-  algebraic equations (#3238).
+- the implicit step and the Jacobians (D4, RG14.5.4); `Equations()` raises for the algebraic equations of Euler
+  parameters (#3238), which the export therefore treats as the explicit solvers do.
+
+**The explicit steps** (RG14.5.3, D7): `Model_Accelerations` solves [M C^T; C 0] [a; z] = [f; -2 p_t^T p_t] with the
+Euler parameter rows by Gauss elimination, `Model_Project` normalizes them after a step, `Model_StepExplicitEuler`,
+`Model_StepRK4` and `Model_Simulate` run the steps; `CompiledSystem.Simulate` calls `Model_Simulate`. Measured
+(2026-11-16, MSVC /O2, 1000 steps of RK44, h = 1e-4):
+
+| | TX2-90L | ANYmal (EP) |
+|---|---|---|
+| `SolveExplicit` on the SymbolicSystem | 190 ms | 393 ms |
+| `SolveExplicit` on the CompiledSystem | 130 ms | 249 ms |
+| `CompiledSystem.Simulate` | 2.2 ms (2.2 us per step) | 12.8 ms (12.8 us per step) |
+| native ObjectKinematicTree, RK44 (section 2.1) | 5.8 us per step | 25 us per step |
+| difference of Simulate to `SolveExplicit` | 9e-16 | 3e-15 |
+
+The step in the compiled code is 30 to 90 times faster than the Python solver on the same equations and 2 to 3 times
+faster than Exudyn's native item in its C++ solver; the dense elimination of [M C^T; C 0] per stage costs most of
+ANYmal's step.
 
 ## 2. A prototype, measured (2026-11-15)
 

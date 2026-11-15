@@ -52,8 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The export of the equations of motion, RG14.5** - the export and CompiledSystem exist; the exported
-   step with the Euler parameters (RG14.5.3) gains the factor of the compiled code also in a simulation.
+2. **The export of the equations of motion, RG14.5** - the explicit steps run in the compiled code; the Jacobians
+   and the implicit step (RG14.5.4) follow, then the outputs (RG14.5.5) and the user documentation (RG14.5.7).
 3. **The first implementation steps of RG22** - both designs have no open point: inactive bodies in the system
    (RG22.1.2), the material category (RG22.3.1).
 4. **The larger open work**, after the release: the plugin interface (RG8).
@@ -86,7 +86,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
-  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (4 open sub-steps)
+  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (3 open sub-steps)
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG19** Revision of the robotics submodule
   - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
@@ -116,7 +116,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
-| RG14 | OPEN | 10 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| RG14 | OPEN | 9 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
@@ -4328,9 +4328,11 @@ The files Model.h/.cpp/Driver.cpp/.json, the patterns, the parameters as inputs 
 
 CLOSED 2026-11-15 (#3520, a sub-step): exudyn.symbolics.systemExport with ExportSystem (SymbolicSystem.Export), CompileExport, CompiledSystem; C++ and numpy, the RK4 driver; symbolicSystemExportTest.py, test_symbolicSystemExportRobots.py (TX2-90L and ANYmal against SolveExplicit and SolveDynamic). [log](exudynRevisionLog2026c.md#rg14-5-2)
 
-#### **OPEN_RG14.5.3** The projection of the Euler parameters and the explicit step exported
+#### **CLOSED_RG14.5.3** The projection of the Euler parameters and the explicit step exported
 
 D7: Model_Project, Model_StepRK4, Model_Simulate - whole steps in the compiled code.
+
+CLOSED 2026-11-16 (#3520, a sub-step): name_Accelerations, name_Project, name_StepExplicitEuler, name_StepRK4, name_Simulate in the C++ export, CompiledSystem.Simulate, the driver on name_StepRK4; 1000 RK44 steps of ANYmal in 12.8 ms against 393 ms of SolveExplicit, 2 to 3 times faster than the native item. [log](exudynRevisionLog2026c.md#rg14-5-3)
 
 #### **OPEN_RG14.5.4** The Jacobians of the export and the implicit step
 

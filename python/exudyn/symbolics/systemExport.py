@@ -61,8 +61,11 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
     computing all results, so that they share their intermediate values. C++: name.cpp holds the scalar form of
     exudyn.symbolics.codeExport - a function template on the number type and the function name_<results>_double with
     C linkage, of the standard library only -, name.h the sizes, the initial state, the reference coordinates, the
-    parameters, the pattern of each matrix and the declaration, nameDriver.cpp (driver=True) a program integrating
-    the system by RK4 with constant steps, the accelerations by a dense LU decomposition of the mass matrix. numpy:
+    parameters, the pattern of each matrix and the declarations; for a system of ODE2 coordinates, with nodes of Euler
+    parameters as its only algebraic equations, and the results ODE2RHS and massMatrix, name.cpp has the explicit steps
+    as well (name_Accelerations, name_Project, name_StepExplicitEuler, name_StepRK4, name_Simulate, the Euler
+    parameters by their constraint on acceleration level and projected after each step, as SolveExplicit), and
+    nameDriver.cpp (driver=True) is a program integrating the system by name_StepRK4 with constant steps. numpy:
     name.py with the vector code of GetFlatProgram(format='numpy') and the function of the same arguments. Both:
     name.json, the description that CompiledSystem reads. The function takes q, q_t and t, then z, y (as Equations()
     has them for the results) and the array p of the parameters, and gives the results in the order asked for, a
@@ -76,8 +79,7 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
         results: the results of SymbolicSystem.Equations() computed by the function, of exportResults
         parameters: 'inputs': the named parameters of the system (parameterBindings) are the input p of the function,
             with their present values in the header; 'numbers': their present values are numbers in the code
-        driver: True: write the driver nameDriver.cpp (C++, a system with ODE2 coordinates only, results ODE2RHS and
-            massMatrix)
+        driver: True: write the driver nameDriver.cpp (C++, a system with the explicit steps)
 
     Returns:
         dict of the paths of the files written: 'header', 'source', 'driver' (C++), 'python' (numpy), 'description'
@@ -94,10 +96,13 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
         raise ValueError('ExportSystem: the name ' + str(name) + ' is not a valid identifier')
     if system.nData:
         raise ValueError('ExportSystem: the system has data coordinates (post-Newton steps), which are not exported')
-    if driver and (language != 'C++' or system.nODE1 or system.nAE or sorted(results) != ['ODE2RHS', 'massMatrix']):
-        raise ValueError('ExportSystem: the driver integrates ODE2 coordinates only, with the results ODE2RHS and '
-                         'massMatrix, in C++; this system has ' + str(system.nODE1) + ' ODE1 and ' + str(system.nAE)
-                         + ' algebraic coordinates (the Euler parameters of a node have one)')
+    #the explicit steps: ODE2 coordinates, the Euler parameters of nodes their only algebraic equations
+    withSteps = (language == 'C++' and sorted(results) == ['ODE2RHS', 'massMatrix'] and not system.nODE1
+                 and system.nAE == len(getattr(system, 'eulerParameterNodes', [])))
+    if driver and not withSteps:
+        raise ValueError('ExportSystem: the driver and the explicit steps integrate ODE2 coordinates with nodes of Euler '
+                         'parameters, in C++, with the results ODE2RHS and massMatrix; this system has '
+                         + str(system.nODE1) + ' ODE1 and ' + str(system.nAE) + ' algebraic coordinates')
 
     equations = system.Equations('symbolic', **{r: r in results for r in exportResults})
     variableNames = ['q', 'q_t', 't'] + [v for v in ['z', 'y'] if v in equations]
@@ -147,7 +152,9 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
                    'massMatrixConstant': bool(massMatrixConstant), 'operations': program['operations'],
                    'initialState': {'q': list(map(float, q0)), 'q_t': list(map(float, q_t0)),
                                     'y': list(map(float, system.InitialStateODE1()))},
-                   'qRef': list(map(float, system.qRef)), 'eulerParameterNodes': eulerParameterNodes}
+                   'qRef': list(map(float, system.qRef)), 'eulerParameterNodes': eulerParameterNodes,
+                   'exports': ([functionName + '_double'] + ([name + '_' + f for f in _stepFunctions] if withSteps else [])
+                               if language == 'C++' else [])}
 
     if language == 'C++':
         declaration = [line for line in program['code'].split('\n') if line.startswith('extern "C" void ')][0]
@@ -180,17 +187,21 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
                            + _CppArray([j for (i, j) in patterns[r]], 'int') + ';', '']
         header += ['//the results ' + ', '.join(results) + ' of the arguments ' + ', '.join(description['arguments'])
                    + '; the template ' + functionName + '<Real> is in ' + name + '.cpp',
-                   declaration.rstrip() + ';', '', '#endif', '']
+                   declaration.rstrip() + ';', '']
+        if withSteps:
+            header += [_stepDeclarations.format(name=name)]
+        header += ['#endif', '']
         files['header'] = Path(name + '.h')
         files['source'] = Path(name + '.cpp')
         with open(files['header'], 'w') as file:
             file.write('\n'.join(header))
         with open(files['source'], 'w') as file:
-            file.write('#include "' + name + '.h"\n' + program['code'])
+            file.write('#include "' + name + '.h"\n' + program['code']
+                       + (_StepCode(name, functionName, results, withP, eulerParameterNodes) if withSteps else ''))
         if driver:
             files['driver'] = Path(name + 'Driver.cpp')
             with open(files['driver'], 'w') as file:
-                file.write(_DriverCode(name, functionName, results, withP))
+                file.write(_DriverCode(name))
     else:
         code = codeExport.Write(data, 'numpy', name='_' + functionName)
         parameterArgument = ', p' if withP else ''
@@ -210,58 +221,176 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
     return files
 
 
-def _DriverCode(name, functionName, results, withP):
-    """the C++ program integrating the export by RK4"""
+def _StepCode(name, functionName, results, withP, eulerParameterNodes):
+    """the C++ of the explicit steps: the accelerations, the projection of the Euler parameters, a step of explicit
+    Euler and of RK4, and a simulation of steps (#3520, D7 of the design)"""
+    ltgEP = [i for node in eulerParameterNodes for i in node['ltg']]
     resultArguments = 'f.data(), values.data()' if results[0] == 'ODE2RHS' else 'values.data(), f.data()'
-    return '''//written by exudyn.symbolics.systemExport: integrates {name} by the classical Runge-Kutta method (RK4) with
-//constant steps, the accelerations by a dense LU decomposition of the mass matrix with partial pivoting
+    return '''
+//the explicit steps of {name} (#3520), as exudyn.symbolics.solvers.SolveExplicit computes them: the accelerations from
+//M a = f, with the Euler parameters of a node by their constraint on acceleration level, 2 p^T a + 2 p_t^T p_t = 0, in
+//[M C^T; C 0] [a; z] = [f; -2 p_t^T p_t], C = 2 p^T, solved by Gauss elimination with partial pivoting; after each
+//step the Euler parameters projected onto |p| = 1 and their velocities onto p^T p_t = 0. p: the parameters, nullptr
+//for their values in the header. The functions returning int give 0, or 1 for a singular mass matrix
+#include <vector>
+static const int {name}_nEP = {nEP};
+static const int {name}_ltgEP[] = {ltgEP};
+
+extern "C" int {name}_Accelerations(const double* q, const double* q_t, double t, const double* p, double* a)
+{{
+    const int n = {name}_nODE2, m = {name}_nODE2 + {name}_nEP;
+    std::vector<double> f(n), values({name}_massMatrix_nonzeros), A(m*m, 0.), b(m, 0.);
+    {pDefault}
+    {functionName}_double(q, q_t, t, {pArgument}{resultArguments});
+    for (int k = 0; k < {name}_massMatrix_nonzeros; k++) {{ A[{name}_massMatrix_rows[k]*m + {name}_massMatrix_columns[k]] += values[k]; }}
+    for (int i = 0; i < n; i++) {{ b[i] = f[i]; }}
+    for (int e = 0; e < {name}_nEP; e++)
+    {{
+        double velocity2 = 0.;
+        for (int j = 0; j < 4; j++)
+        {{
+            const int i = {name}_ltgEP[4*e + j];
+            const double parameter = {name}_qRef[i] + q[i];
+            A[(n + e)*m + i] = 2.*parameter;
+            A[i*m + n + e] = 2.*parameter;
+            velocity2 += q_t[i]*q_t[i];
+        }}
+        b[n + e] = -2.*velocity2;
+    }}
+    for (int j = 0; j < m; j++) //Gauss elimination with partial pivoting
+    {{
+        int pivot = j;
+        for (int i = j + 1; i < m; i++) {{ if (std::fabs(A[i*m + j]) > std::fabs(A[pivot*m + j])) {{ pivot = i; }} }}
+        if (A[pivot*m + j] == 0.) {{ return 1; }}
+        if (pivot != j)
+        {{
+            for (int k = 0; k < m; k++) {{ const double x = A[j*m + k]; A[j*m + k] = A[pivot*m + k]; A[pivot*m + k] = x; }}
+            const double x = b[j]; b[j] = b[pivot]; b[pivot] = x;
+        }}
+        for (int i = j + 1; i < m; i++)
+        {{
+            const double factor = A[i*m + j]/A[j*m + j];
+            if (factor == 0.) {{ continue; }}
+            for (int k = j; k < m; k++) {{ A[i*m + k] -= factor*A[j*m + k]; }}
+            b[i] -= factor*b[j];
+        }}
+    }}
+    for (int i = m - 1; i >= 0; i--)
+    {{
+        for (int k = i + 1; k < m; k++) {{ b[i] -= A[i*m + k]*b[k]; }}
+        b[i] /= A[i*m + i];
+    }}
+    for (int i = 0; i < n; i++) {{ a[i] = b[i]; }}
+    return 0;
+}}
+
+//the Euler parameters of the nodes onto |p| = 1, their velocities onto p^T p_t = 0, in place
+extern "C" void {name}_Project(double* q, double* q_t)
+{{
+    for (int e = 0; e < {name}_nEP; e++)
+    {{
+        const int* ltg = {name}_ltgEP + 4*e;
+        double parameters[4], norm = 0., product = 0.;
+        for (int j = 0; j < 4; j++) {{ parameters[j] = {name}_qRef[ltg[j]] + q[ltg[j]]; norm += parameters[j]*parameters[j]; }}
+        norm = std::sqrt(norm);
+        for (int j = 0; j < 4; j++) {{ parameters[j] /= norm; q[ltg[j]] = parameters[j] - {name}_qRef[ltg[j]]; product += parameters[j]*q_t[ltg[j]]; }}
+        for (int j = 0; j < 4; j++) {{ q_t[ltg[j]] -= product*parameters[j]; }}
+    }}
+}}
+
+//one step of explicit Euler from t to t + h, in place, with the projection
+extern "C" int {name}_StepExplicitEuler(double* q, double* q_t, double t, double h, const double* p)
+{{
+    const int n = {name}_nODE2;
+    std::vector<double> a(n);
+    if ({name}_Accelerations(q, q_t, t, p, a.data())) {{ return 1; }}
+    for (int i = 0; i < n; i++) {{ q[i] += h*q_t[i]; q_t[i] += h*a[i]; }}
+    {name}_Project(q, q_t);
+    return 0;
+}}
+
+//one step of the classical Runge-Kutta method (RK44) from t to t + h, in place, with the projection
+extern "C" int {name}_StepRK4(double* q, double* q_t, double t, double h, const double* p)
+{{
+    const int n = {name}_nODE2;
+    std::vector<double> k1(n), k2(n), k3(n), k4(n), g(n), v2(n), v3(n), v4(n);
+    int status = {name}_Accelerations(q, q_t, t, p, k1.data());
+    for (int i = 0; i < n; i++) {{ g[i] = q[i] + 0.5*h*q_t[i]; v2[i] = q_t[i] + 0.5*h*k1[i]; }}
+    status += {name}_Accelerations(g.data(), v2.data(), t + 0.5*h, p, k2.data());
+    for (int i = 0; i < n; i++) {{ g[i] = q[i] + 0.5*h*v2[i]; v3[i] = q_t[i] + 0.5*h*k2[i]; }}
+    status += {name}_Accelerations(g.data(), v3.data(), t + 0.5*h, p, k3.data());
+    for (int i = 0; i < n; i++) {{ g[i] = q[i] + h*v3[i]; v4[i] = q_t[i] + h*k3[i]; }}
+    status += {name}_Accelerations(g.data(), v4.data(), t + h, p, k4.data());
+    for (int i = 0; i < n; i++)
+    {{
+        q[i] += h/6.*(q_t[i] + 2.*v2[i] + 2.*v3[i] + v4[i]);
+        q_t[i] += h/6.*(k1[i] + 2.*k2[i] + 2.*k3[i] + k4[i]);
+    }}
+    {name}_Project(q, q_t);
+    return status ? 1 : 0;
+}}
+
+//steps of explicit Euler (method 0) or RK44 (method 1) from t0, in place; output: the rows [t, q, q_t] of the start,
+//of every writeEvery-th step and of the last step, which the caller provides (steps/writeEvery + 2 rows); returns the
+//number of rows written, or -1 for a singular mass matrix
+extern "C" int {name}_Simulate(int method, double* q, double* q_t, double t0, double h, int steps, const double* p,
+                               int writeEvery, double* output)
+{{
+    const int n = {name}_nODE2;
+    int rows = 0;
+    {name}_Project(q, q_t);
+    auto Write = [&](double t)
+    {{
+        double* row = output + rows*(2*n + 1);
+        row[0] = t;
+        for (int i = 0; i < n; i++) {{ row[1 + i] = q[i]; row[1 + n + i] = q_t[i]; }}
+        rows++;
+    }};
+    Write(t0);
+    for (int step = 0; step < steps; step++)
+    {{
+        const double t = t0 + step*h;
+        const int status = method == 0 ? {name}_StepExplicitEuler(q, q_t, t, h, p) : {name}_StepRK4(q, q_t, t, h, p);
+        if (status) {{ return -1; }}
+        if ((step + 1) % writeEvery == 0 || step + 1 == steps) {{ Write(t0 + (step + 1)*h); }}
+    }}
+    return rows;
+}}
+'''.format(name=name, functionName=functionName, nEP=len(eulerParameterNodes), ltgEP=_CppArray(ltgEP, 'int'),
+           pDefault=('if (!p) { p = ' + name + '_parameterValues; }') if withP else '//no parameters',
+           pArgument='p, ' if withP else '', resultArguments=resultArguments)
+
+
+_stepDeclarations = '''//the explicit steps (#3520): accelerations, the projection of the Euler parameters, the steps, a simulation; p: the
+//parameters, nullptr for the values above
+extern "C" int {name}_Accelerations(const double* q, const double* q_t, double t, const double* p, double* a);
+extern "C" void {name}_Project(double* q, double* q_t);
+extern "C" int {name}_StepExplicitEuler(double* q, double* q_t, double t, double h, const double* p);
+extern "C" int {name}_StepRK4(double* q, double* q_t, double t, double h, const double* p);
+extern "C" int {name}_Simulate(int method, double* q, double* q_t, double t0, double h, int steps, const double* p,
+                               int writeEvery, double* output);
+'''
+
+_stepFunctions = ['Accelerations', 'Project', 'StepExplicitEuler', 'StepRK4', 'Simulate']
+
+
+def _DriverCode(name):
+    """the C++ program integrating the export by its function StepRK4"""
+    return '''//written by exudyn.symbolics.systemExport: integrates {name} by the classical Runge-Kutta method (RK44) with
+//constant steps, {name}_StepRK4 of {name}.cpp
 //usage: {name}Driver endTime numberOfSteps [file]; writes the lines "t q[0] ... q_t[0] ...", the initial state first,
 //into the file or to the standard output
 #define _CRT_SECURE_NO_WARNINGS //fopen with MSVC
 #include "{name}.h"
-#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
 
-static const int n = {name}_nODE2;
-
-//the accelerations a of M(q, t) a = f(q, q_t, t)
-static void Accelerations(const double* q, const double* q_t, double t, double* a)
-{{
-    std::vector<double> f(n), values({name}_massMatrix_nonzeros), M(n*n, 0.);
-    {functionName}_double(q, q_t, t, {p}{resultArguments});
-    for (int k = 0; k < {name}_massMatrix_nonzeros; k++) {{ M[{name}_massMatrix_rows[k]*n + {name}_massMatrix_columns[k]] += values[k]; }}
-    for (int i = 0; i < n; i++) {{ a[i] = f[i]; }}
-    for (int j = 0; j < n; j++) //Gauss elimination with partial pivoting
-    {{
-        int pivot = j;
-        for (int i = j + 1; i < n; i++) {{ if (std::fabs(M[i*n + j]) > std::fabs(M[pivot*n + j])) {{ pivot = i; }} }}
-        if (M[pivot*n + j] == 0.) {{ std::fprintf(stderr, "{name}Driver: the mass matrix is singular\\n"); std::exit(1); }}
-        if (pivot != j)
-        {{
-            for (int k = 0; k < n; k++) {{ double x = M[j*n + k]; M[j*n + k] = M[pivot*n + k]; M[pivot*n + k] = x; }}
-            double x = a[j]; a[j] = a[pivot]; a[pivot] = x;
-        }}
-        for (int i = j + 1; i < n; i++)
-        {{
-            double factor = M[i*n + j]/M[j*n + j];
-            for (int k = j; k < n; k++) {{ M[i*n + k] -= factor*M[j*n + k]; }}
-            a[i] -= factor*a[j];
-        }}
-    }}
-    for (int i = n - 1; i >= 0; i--)
-    {{
-        for (int k = i + 1; k < n; k++) {{ a[i] -= M[i*n + k]*a[k]; }}
-        a[i] /= M[i*n + i];
-    }}
-}}
-
 static void Write(FILE* file, double t, const std::vector<double>& q, const std::vector<double>& q_t)
 {{
     std::fprintf(file, "%.17g", t);
-    for (int i = 0; i < n; i++) {{ std::fprintf(file, " %.17g", q[i]); }}
-    for (int i = 0; i < n; i++) {{ std::fprintf(file, " %.17g", q_t[i]); }}
+    for (double x : q) {{ std::fprintf(file, " %.17g", x); }}
+    for (double x : q_t) {{ std::fprintf(file, " %.17g", x); }}
     std::fprintf(file, "\\n");
 }}
 
@@ -273,35 +402,22 @@ int main(int argc, char** argv)
     FILE* file = argc > 3 ? std::fopen(argv[3], "w") : stdout;
     if (!file) {{ std::fprintf(stderr, "{name}Driver: cannot write %s\\n", argv[3]); return 1; }}
     const double h = endTime/steps;
-    std::vector<double> q({name}_q0, {name}_q0 + n), q_t({name}_q_t0, {name}_q_t0 + n);
-    std::vector<double> k1(n), k2(n), k3(n), k4(n), g(n), g_t(n);
-    double t = 0.;
-    Write(file, t, q, q_t);
+    std::vector<double> q({name}_q0, {name}_q0 + {name}_nODE2), q_t({name}_q_t0, {name}_q_t0 + {name}_nODE2);
+    {name}_Project(q.data(), q_t.data());
+    Write(file, 0., q, q_t);
     for (int step = 0; step < steps; step++)
     {{
-        Accelerations(q.data(), q_t.data(), t, k1.data());
-        for (int i = 0; i < n; i++) {{ g[i] = q[i] + 0.5*h*q_t[i]; g_t[i] = q_t[i] + 0.5*h*k1[i]; }}
-        std::vector<double> v2 = g_t;
-        Accelerations(g.data(), g_t.data(), t + 0.5*h, k2.data());
-        for (int i = 0; i < n; i++) {{ g[i] = q[i] + 0.5*h*v2[i]; g_t[i] = q_t[i] + 0.5*h*k2[i]; }}
-        std::vector<double> v3 = g_t;
-        Accelerations(g.data(), g_t.data(), t + 0.5*h, k3.data());
-        for (int i = 0; i < n; i++) {{ g[i] = q[i] + h*v3[i]; g_t[i] = q_t[i] + h*k3[i]; }}
-        std::vector<double> v4 = g_t;
-        Accelerations(g.data(), g_t.data(), t + h, k4.data());
-        for (int i = 0; i < n; i++)
+        if ({name}_StepRK4(q.data(), q_t.data(), step*h, h, nullptr))
         {{
-            q[i] += h/6.*(q_t[i] + 2.*v2[i] + 2.*v3[i] + v4[i]);
-            q_t[i] += h/6.*(k1[i] + 2.*k2[i] + 2.*k3[i] + k4[i]);
+            std::fprintf(stderr, "{name}Driver: the mass matrix is singular\\n");
+            return 1;
         }}
-        t = (step + 1)*h;
-        Write(file, t, q, q_t);
+        Write(file, (step + 1)*h, q, q_t);
     }}
     if (file != stdout) {{ std::fclose(file); }}
     return 0;
 }}
-'''.format(name=name, functionName=functionName, p=(name + '_parameterValues, ') if withP else '',
-           resultArguments=resultArguments)
+'''.format(name=name)
 
 
 def _Compiler():
@@ -345,7 +461,7 @@ def CompileExport(files, driver=None):
         objects = compiler.compile([name + '.cpp'], extra_postargs=options)
         library = compiler.library_filename(name, lib_type='shared')
         compiler.link_shared_object(objects, library, libraries=[] if isMSVC else ['m'],
-                                    export_symbols=[description['function'] + '_double'] if isMSVC else None)
+                                    export_symbols=description['exports'] if isMSVC else None)
         files['library'] = os.path.join(directory, library)
         if withDriver:
             driverObjects = compiler.compile([name + 'Driver.cpp'], extra_postargs=options)
@@ -394,6 +510,7 @@ class CompiledSystem(SymbolicSystemBase):
         self._withP = 'p' in description['arguments']
         self._argumentNames = description['arguments']
         self._cache = (None, None)
+        self._simulate = None
         patterns = description['patterns']
         self._pattern = None
         if 'massMatrix' in self.results:
@@ -419,6 +536,11 @@ class CompiledSystem(SymbolicSystemBase):
                            for (n, a) in zip(self._argumentNames, arguments)], *outputPointers)
                 return [x.copy() for x in self._outputs]
             self._Call = Call
+            if description['name'] + '_Simulate' in description.get('exports', []):
+                self._simulate = getattr(self._library, description['name'] + '_Simulate')
+                self._simulate.argtypes = [ctypes.c_int, pointer, pointer, ctypes.c_double, ctypes.c_double,
+                                           ctypes.c_int, pointer, ctypes.c_int, pointer]
+                self._simulate.restype = ctypes.c_int
         else:
             space = {}
             with open(os.path.join(directory, description['files']['python'])) as file:
@@ -428,6 +550,46 @@ class CompiledSystem(SymbolicSystemBase):
                 values = function(*arguments)
                 return [np.array(v, dtype=float).reshape(-1) for v in values]
             self._Call = Call
+
+    def Simulate(self, simulationSettings=None, solverType=None):
+        """the explicit time integration in the compiled code (#3520): the export's name_Simulate, the steps of
+        explicit Euler or RK44 with constant step size, the Euler parameters as SolveExplicit treats them - one call for
+        all steps, without Python in the loop; for a C++ export with the explicit steps (see ExportSystem)
+
+        Args:
+            simulationSettings: exudyn.SimulationSettings, of which timeIntegration.startTime, endTime and
+                numberOfSteps and solution.file.writePeriod are used; None: the defaults
+            solverType: exudyn.DynamicSolverType.ExplicitEuler or RK44; None: timeIntegration.solverType
+
+        Returns:
+            dict with 'time' (n_out), 'q', 'q_t' (n_out x nODE2) at the start, at the steps that are multiples of the
+            write period in steps (rounded, at least 1) and at the last step, and 'steps'
+        """
+        if self._simulate is None:
+            raise ValueError('CompiledSystem.Simulate: the export ' + self.description['name'] + ' has no explicit steps '
+                             '(a C++ export of ODE2RHS and massMatrix of a system of ODE2 coordinates)')
+        if simulationSettings is None:
+            simulationSettings = exudyn.SimulationSettings()
+        timeIntegration = simulationSettings.timeIntegration
+        solverType = timeIntegration.solverType if solverType is None else solverType
+        methods = {exudyn.DynamicSolverType.ExplicitEuler: 0, exudyn.DynamicSolverType.RK44: 1}
+        if solverType not in methods:
+            raise ValueError('CompiledSystem.Simulate: solverType must be ExplicitEuler or RK44, not ' + str(solverType))
+        (tStart, tEnd, steps) = (timeIntegration.startTime, timeIntegration.endTime, int(timeIntegration.numberOfSteps))
+        h = (tEnd - tStart)/steps
+        writeEvery = max(1, int(round(simulationSettings.solution.file.writePeriod/h)))
+        (q, q_t) = self.InitialState()
+        rows = steps//writeEvery + 2
+        output = np.zeros((rows, 2*self.nODE2 + 1))
+        pointer = ctypes.POINTER(ctypes.c_double)
+        written = self._simulate(methods[solverType], q.ctypes.data_as(pointer), q_t.ctypes.data_as(pointer), float(tStart),
+                                 h, steps, self._p.ctypes.data_as(pointer) if self._withP else None, writeEvery,
+                                 output.ctypes.data_as(pointer))
+        if written < 0:
+            raise ValueError('CompiledSystem.Simulate: the mass matrix is singular')
+        output = output[:written]
+        n = self.nODE2
+        return {'time': output[:, 0], 'q': output[:, 1:1 + n], 'q_t': output[:, 1 + n:], 'steps': steps}
 
     def SetParameterValues(self, values):
         """set named parameters of an export with parameters='inputs'
