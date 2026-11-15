@@ -302,6 +302,7 @@ symbolicSparseMatrixTest
 symbolicStatisticsTest
 symbolicSystemDataTest
 symbolicSystemEquationsTest
+symbolicSystemExportTest
 symbolicSystemGenericDAETest
 symbolicSystemItemJacobiansTest
 symbolicSystemJointsTest

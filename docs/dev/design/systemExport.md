@@ -30,12 +30,18 @@ is open (WORKFLOW.md §8.4).
 - The kinds of `SymbolicSystem` are objects of one type with the same pattern of markers. Each kind has its LTG table
   and its parameter table, which together form the per-kind structure of section 3, form B.
 
+- **`SymbolicSystem.Export` and `exudyn.symbolics.systemExport`** (#3520, RG14.5.2): the composed form as files
+  (section 4) in C++ or numpy, the pattern of the mass matrix, the parameters as the input `p`, the RK4 driver;
+  `CompileExport` on setuptools' compiler, `CompiledSystem` by ctypes or the numpy file, with the Euler parameter
+  constraint of a node in Python. Measured: the export of the rigid body test model compiles in 2 s (MSVC, library
+  and driver); the TX2-90L and ANYmal agree with the SymbolicSystem in SolveExplicit to 1e-12, ANYmal in
+  SolveGeneralizedAlpha with SolveDynamic to 1e-8 relative. Different from the proposal of section 4: the module
+  `systemExport` holds the export, CompileExport and CompiledSystem (not `codeExport`, which keeps the flat programs);
+  the pattern in the header is in the order of the values, row by row (a COO list), not sorted for CSC.
+
 **Missing:**
 
-- the sparsity pattern of the matrices;
-- the system as files with a fixed interface;
-- a driver;
-- the per-kind form for many objects;
+- the per-kind form for many objects (RG14.7);
 - the projection of nodes with Euler parameters after a step, and the step itself (D7); `Equations()` raises for their
   algebraic equations (#3238).
 

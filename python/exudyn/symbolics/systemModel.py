@@ -2414,6 +2414,28 @@ class SymbolicSystem(SymbolicSystemBase):
                 results += [value[k] for k in range(2 + len(dae['ltgData']))]
         return results
 
+    def Export(self, directory, name='Model', language='C++', results=['ODE2RHS', 'massMatrix'], parameters='inputs',
+               driver=False):
+        """the equations as files that run without Exudyn (#3520), C++ or numpy, with a description that
+        exudyn.symbolics.systemExport.CompiledSystem loads; see ExportSystem of exudyn.symbolics.systemExport, which it
+        calls, for the files and the functions in them
+
+        Args:
+            directory: the directory of the files, created if it does not exist
+            name: the name of the files and the prefix of the names in them
+            language: 'C++' or 'numpy'
+            results: the results of Equations() computed by the exported function: 'ODE2RHS', 'massMatrix', 'ODE1RHS',
+                'algebraicEquations', 'ODE2ReactionForcesLHS'
+            parameters: 'inputs': the named parameters (parameterBindings) are the input p of the function; 'numbers':
+                their present values are numbers in the code
+            driver: True: a C++ program integrating the system by RK4 (ODE2 coordinates only)
+
+        Returns:
+            dict of the paths of the files written, for CompileExport and CompiledSystem
+        """
+        from exudyn.symbolics.systemExport import ExportSystem #a module that imports this one
+        return ExportSystem(self, directory, name, language, results, parameters, driver)
+
     def GetFlatProgram(self, format='Python', flatten=True, results=['ODE2RHS', 'massMatrix']):
         """the flat program of results of Equations(), a function of q, q_t and t - and z with 'ODE2ReactionForcesLHS'
         or 'ODE1ReactionTermsLHS', y with 'ODE1RHS' or an ObjectGenericDAE with ODE1 coordinates (#3130, #3132, #3146,

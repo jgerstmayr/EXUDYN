@@ -52,11 +52,10 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The export of the equations of motion, RG14.5** - a robot as user kinematic tree in SymbolicSystem (#3519) is
-   the test case of a size that matters.
-3. **The first implementation steps of RG22 and RG14.5** - both designs have no open point: the export of a
-   SymbolicSystem with CompiledSystem (RG14.5.2), inactive bodies in the system (RG22.1.2), the material category
-   (RG22.3.1).
+2. **The export of the equations of motion, RG14.5** - the export and CompiledSystem exist; the exported
+   step with the Euler parameters (RG14.5.3) gains the factor of the compiled code also in a simulation.
+3. **The first implementation steps of RG22** - both designs have no open point: inactive bodies in the system
+   (RG22.1.2), the material category (RG22.3.1).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -87,7 +86,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
-  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (5 open sub-steps)
+  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (4 open sub-steps)
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG19** Revision of the robotics submodule
   - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
@@ -117,7 +116,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
-| RG14 | OPEN | 11 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| RG14 | OPEN | 10 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
@@ -4317,9 +4316,11 @@ CLOSED 2026-11-15 (#3523 resolved): Scalarize, ScalarGraph and WriteScalarProgra
 
 CLOSED 2026-11-15 (#3525 resolved): ToFunction(..., scalar=True, jit=numba.njit) compiles the helpers first; symbolicScalarExportTest.py checks the compiled function at 20 arguments, difference 0.0.
 
-#### **OPEN_RG14.5.2** SymbolicSystem.Export in the composed form, CompiledSystem by ctypes, CompileExport on the compiler of setuptools
+#### **CLOSED_RG14.5.2** SymbolicSystem.Export in the composed form, CompiledSystem by ctypes, CompileExport on the compiler of setuptools
 
 The files Model.h/.cpp/Driver.cpp/.json, the patterns, the parameters as inputs (D1, D3, D6); the TX2-90L and ANYmal against SolveExplicit and SolveDynamic.
+
+CLOSED 2026-11-15 (#3520, a sub-step): exudyn.symbolics.systemExport with ExportSystem (SymbolicSystem.Export), CompileExport, CompiledSystem; C++ and numpy, the RK4 driver; symbolicSystemExportTest.py, test_symbolicSystemExportRobots.py (TX2-90L and ANYmal against SolveExplicit and SolveDynamic). [log](exudynRevisionLog2026c.md#rg14-5-2)
 
 #### **OPEN_RG14.5.3** The projection of the Euler parameters and the explicit step exported
 

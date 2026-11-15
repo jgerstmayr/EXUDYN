@@ -6520,6 +6520,27 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-2"></a>
+### RG14.5.2 — SymbolicSystem.Export, CompileExport, CompiledSystem (2026-11-15, #3520)
+
+- New module `exudyn.symbolics.systemExport`: `ExportSystem` (also `SymbolicSystem.Export`) writes the composed form -
+  one function of all requested results of Equations() - as C++ (name.cpp the scalar form of codeExport, name.h the
+  sizes, initial state, reference coordinates, parameters and the pattern of the mass matrix, name.json the
+  description, nameDriver.cpp an RK4 program with a dense LU of M for ODE2-only systems) or as numpy (the vector code of
+  GetFlatProgram with a wrapper taking p as an array). The parameters are the input p (or numbers); data coordinates
+  are refused. The mass matrix is marked constant if its nodes depend on no input but p.
+- `CompileExport` on setuptools' compiler, in the directory of the export (absolute source paths put the objects into
+  nested directories); `CompiledSystem` loads the library by ctypes or the numpy file as a SymbolicSystemBase, one call
+  for all results, kept for the same state; the Euler parameter constraint p^T p - 1 and its reaction 2 p z in Python,
+  so that SolveExplicit (projection) and SolveGeneralizedAlpha run on ANYmal.
+- Measured: rigid body and mass point (9 coordinates, 395 operations): C++ equal to SymbolicSystem (0.0), numpy 2e-13
+  (other order of sums); SolveExplicit 1e-15 relative; the driver 8e-15; library and driver compiled in 2 s. TX2-90L:
+  RK44 needs h = 1e-4 for its joint control (1e-3 diverges, also in SymbolicSystem); compiled and driver agree to
+  1e-12. ANYmal: SolveExplicit against SymbolicSystem 1e-12, SolveGeneralizedAlpha against SolveDynamic 1e-8 relative.
+- Tests: symbolicSystemExportTest.py (2.7 s, the compiled part skipped without a compiler), pytest
+  test_symbolicSystemExportRobots.py (8 s). Docs: symbolicSystem.md section Export, revisions.md, systemExport.md
+  section 1.
+
 <a id="rg22-final"></a>
 ### RG22.1 and RG22.3 — the last open points decided (2026-11-15, #3453, #3522)
 

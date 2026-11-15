@@ -56,6 +56,11 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 `machines.MetricThread('M10')` gives the ISO metric coarse threads M2 to M60 with the sizes of the hexagon bolt and nut
 (#3425).
 
+**The equations of a symbolic system as C++**: `SymbolicSystem.Export` writes the forces and the mass matrix as C++
+files that run without Exudyn - or as numpy -, with a header of the sizes, the parameters and the pattern of the mass
+matrix and, optionally, a program integrating them by RK4; `exudyn.symbolics.systemExport` compiles them
+(`CompileExport`) and loads them as a system for the solvers of `exudyn.symbolics` (`CompiledSystem`) (#3520).
+
 **A symbolic recording as C++**: `GetFlatProgram(format='C++')` writes the scalar form of a recording or of expressions,
 a C++ function template and a function of `double` on the standard library only; `exudyn.symbolics.codeExport` has the
 scalar form also as plain Python statements, compiled by Numba with `ToFunction(..., scalar=True, jit=numba.njit)`,

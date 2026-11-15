@@ -34,6 +34,7 @@ misc.settingsUtilities
 symbolics.advancedSolvers
 symbolics.codeExport
 symbolics.systemModel
+symbolics.systemExport
 symbolics.solvers
 symbolics.userItems
 symbolics.utilities

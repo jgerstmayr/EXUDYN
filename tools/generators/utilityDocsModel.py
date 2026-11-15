@@ -109,6 +109,7 @@ filesParsed=[
              'symbolics/advancedSolvers.py',
              'symbolics/codeExport.py',
              'symbolics/systemModel.py',
+             'symbolics/systemExport.py',
              'symbolics/solvers.py',
              'symbolics/userItems.py',
              'symbolics/utilities.py',

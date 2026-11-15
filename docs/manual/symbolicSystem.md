@@ -67,6 +67,22 @@ item. How it is built is described in `docs/dev/internals/symbolicSystem.md` (on
 The solvers of {ref}`sec-symbolicsolvers` integrate the system. `NumpySystem` takes equations written by hand with the
 same interface. The functions are described in {ref}`sec-module-symbolics.systemmodel`.
 
+**Export.** `system.Export(directory, name='Model', language='C++')` writes the equations as files that run without
+Exudyn: `Model.cpp` with the scalar form of the forces and the mass matrix in one function - each operation computed
+once, the mass matrix as the values of its nonzero entries, of the standard library only -, `Model.h` with the sizes,
+the initial state, the named parameters and the pattern of the mass matrix, and `Model.json`, a description;
+`driver=True` adds `ModelDriver.cpp`, a program integrating the system by RK4. `language='numpy'` writes the vector
+code of `GetFlatProgram` instead. `CompileExport(files)` of `exudyn.symbolics.systemExport` compiles the C++ with the
+compiler that setuptools finds, and `CompiledSystem(files)` loads an export as a system on which the same solvers run,
+with `SetParameterValues` for the named parameters (#3520):
+
+```python
+from exudyn.symbolics.systemExport import CompileExport, CompiledSystem
+files = CompileExport(system.Export('export', name='Robot'))
+compiled = CompiledSystem(files)
+result = SolveExplicit(compiled, simulationSettings)
+```
+
 The following notebook builds two mass points on spring-dampers, shows their equations, integrates them with
 `SolveGeneralizedAlpha` and shows the solution in `mbs`:
 
