@@ -6520,6 +6520,28 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg7-20"></a>
+### RG7.20 — The joints of UserItemCreator on the markers of the user kinematic tree (2026-11-15, #3517)
+
+- **Decision** (maintainer 2026-11-15, option (a) of the proposal): a local rotation of the marker, a parameter, not a
+  new recording; the joint takes a turned copy of the given marker, as mbs.Create...Joint does with
+  `_MarkerWithRotation`.
+- **userItems.py**: `AddKinematicTreeMarker(..., localRotation=None, ...)`, the rotation of the frame of the marker in
+  the link, 9 parameters after the local position; the rotation function returns R_link R_l, the Jacobians are
+  unchanged. `_treeMarkers` keeps tree, link, local position and rotation of each marker. `_JointMarkers` takes such a
+  marker: its reference position sets the joint, a joint with a frame (revolute 'z', prismatic 'x') gets a new tree
+  marker with the local rotation R_l A^T A_J, the spherical joint the marker itself; other markers are refused.
+- **Measured** (userKinematicTreeJointsTest.py, new): the tree of the marker tests, a rigid body on Euler parameters
+  each on a revolute joint at link 3, a prismatic joint at link 1 and a spherical joint at link 2, against
+  ObjectKinematicTree with MarkerKinematicTreeRigid and mbs.Create...Joint, generalized-alpha 0.2 s: 3.8e-13 (fixed base),
+  6.8e-13 (floating base); SymbolicSystem of the user model: exact Jacobian 3.9e-13 and 1.4e-13, SolveGeneralizedAlpha
+  5.5e-13 and 2.7e-12; a marker with localRotation R: rotation A R. 2.6 s.
+- A first model held link 2 by a spherical joint to the ground: that locks the chain of three joints to link 2, and the
+  free bodies of a reduced run differed by 3.5e-5 (badly conditioned, not a difference of the items); the joint is now on
+  a body.
+- Docs: userItems.md (manual and internals), revisions.md.
+- Gates: see the commit.
+
 <a id="rg4-36"></a>
 ### RG4.36 — SystemJacobian takes the reaction forces of a joint on Euler parameters as the residual does (2026-11-15, #3516)
 

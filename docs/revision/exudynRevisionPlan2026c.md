@@ -1969,6 +1969,12 @@ Needs SymbolicSystem to take MarkerBodyUser, the markers of AddKinematicTreeMark
 
 CLOSED 2026-11-15 (#3515): SymbolicSystem takes MarkerBodyUser with symbolic user functions for connectors, joints and loads; CreateDistanceConstraint takes markers; userKinematicTreeSymbolicSystemTest.py (fixed and floating base): equations equal to Exudyn's, exact Jacobian 4e-13, GetFlatProgram 1e-16, SolveGeneralizedAlpha 1e-13. Found #3516 (RG4.36). [log](exudynRevisionLog2026c.md#rg7-19-6)
 
+### **CLOSED_RG7.20** The joints of UserItemCreator on the markers of the user kinematic tree
+
+#3517. Maintainer 2026-11-15, option (a): a localRotation of AddKinematicTreeMarker, and the revolute, prismatic and spherical joints of the creator take such a marker, with a copy turned into the frame of the joint, as mbs.Create...Joint does.
+
+CLOSED 2026-11-15 (#3517): AddKinematicTreeMarker(localRotation=...), the joints of the creator take its markers with a copy turned into the joint frame; userKinematicTreeJointsTest.py against the built-in items 4e-13 (fixed) and 7e-13 (floating base), SymbolicSystem exact Jacobian 4e-13. [log](exudynRevisionLog2026c.md#rg7-20)
+
 ## **OPEN_RG8** Compiled C++ user items
 
 Plugins: user items compiled against the shipped headers. A plugin author builds Exudyn from source once and the

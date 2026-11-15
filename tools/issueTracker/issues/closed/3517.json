@@ -1,0 +1,16 @@
+{
+  "number": 3517,
+  "title": "The joints of UserItemCreator on the markers of AddKinematicTreeMarker",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint of UserItemCreator take a marker of AddKinematicTreeMarker in itemNumbers, as mbs.Create...Joint takes a marker: the marker sets the position of the joint, and the joint takes a copy of it turned into the frame of the joint, by a localRotation argument of AddKinematicTreeMarker (the rotation of the marker frame in the link). So loops of the user kinematic tree can be closed by these joints. Maintainer 2026-11-15: the recommended way (a).",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-15 01:27",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/userItems.py",
+  "releaseNotes": "CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint of UserItemCreator take a marker of AddKinematicTreeMarker in itemNumbers, as the joints of mbs take a marker: it sets the position of the joint, and a joint with a frame takes a copy turned into that frame. AddKinematicTreeMarker has localRotation, the rotation of the frame of the marker in the link.",
+  "resolvedInVersion": "1.13.660"
+}

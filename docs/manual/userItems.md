@@ -174,14 +174,16 @@ the frame of the node, shifted by `baseOffset`, and the body adds the rows of th
 the base is a rigid body of its own on the node. The Euler-parameter constraint of the node is handled by the solvers,
 the implicit ones as algebraic equation and the explicit ones as described in
 {ref}`sec-explicitsolver-eulerparameters`.
-`creator.AddKinematicTreeMarker(tree, linkNumber, localPosition)` puts a rigid marker on a link, as
-`MarkerKinematicTreeRigid` on `ObjectKinematicTree` (#3513): a `MarkerBodyUser` on the tree with the frame of the link at
-the local position and its Jacobians, recorded by `Record()` with one recording per link and topology. Joints,
+`creator.AddKinematicTreeMarker(tree, linkNumber, localPosition, localRotation)` puts a rigid marker on a link, as
+`MarkerKinematicTreeRigid` on `ObjectKinematicTree` (#3513): a `MarkerBodyUser` on the tree with the frame of the link,
+turned by `localRotation` (#3517), at the local position and its Jacobians, recorded by `Record()` with one recording per
+link and topology. Joints,
 connectors, loads, sensors and the spheres of `GeneralContact` act on the links through it. It has a copy of the
 parameters of the tree, so a parameter changed in the tree is also set in its markers. The
 {ref}`symbolic system <sec-symbolicsystem>` takes the tree, its markers and the connectors, distance constraints and
-loads on them (#3515). `CreateDistanceConstraint` takes such a marker; the joints with a joint frame - revolute,
-prismatic and spherical - place their own markers in the frame of the joint and refuse a marker.
+loads on them (#3515). The joints of the creator - `CreateRevoluteJoint`, `CreatePrismaticJoint`,
+`CreateSphericalJoint` and `CreateDistanceConstraint` - take such a marker in `itemNumbers` as those of `mbs` take a
+marker: it sets the position of the joint, and a joint with a frame takes a copy of it turned into that frame (#3517).
 
 The functions are described in {ref}`sec-module-symbolics.useritems`.
 

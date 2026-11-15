@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 630 | 1.13.659 |
+| 1.13 | Newborn | 631 | 1.13.660 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.660** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The joints of UserItemCreator on the markers of AddKinematicTreeMarker (#3517)
+  - description: CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint of UserItemCreator take a marker of AddKinematicTreeMarker in itemNumbers, as mbs.Create...Joint takes a marker: the marker sets the position of the joint, and the joint takes a copy of it turned into the frame of the joint, by a localRotation argument of AddKinematicTreeMarker (the rotation of the marker frame in the link). So loops of the user kinematic tree can be closed by these joints. Maintainer 2026-11-15: the recommended way (a).
+  - **notes:** CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint of UserItemCreator take a marker of AddKinematicTreeMarker in itemNumbers, as the joints of mbs take a marker: it sets the position of the joint, and a joint with a frame takes a copy turned into that frame. AddKinematicTreeMarker has localRotation, the rotation of the frame of the marker in the link.
+  - date resolved: **2026-11-15 01:27**, date raised: 2026-11-15
 - **1.13.659** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SymbolicSystem.SystemJacobian: the block of the reaction forces of a joint on Euler parameters is not the derivative of the reaction forces (#3516)
   - description: The exact Jacobian of SymbolicSystem puts C\_q^T of a joint into the columns of its multipliers, C\_q the one-pass derivative of the constraint equations by the coordinates; the reaction forces of the residual are J\_pos^T and J\_rot^T of the markers times the forces. On Euler parameters the Jacobians of the markers are G-projected (-A x~ G), the derivative of the positions is not: the two differ along the Euler parameters, so the block differs from the derivative of the residual (UserItemCreator.CreateRigidBody on a NodeRigidBodyEP with a spherical joint away from its origin: 3.3e-3 against central differences). The solution is the same, the difference goes into the multiplier of p^T p - 1; the Newton iteration has not the exact Jacobian. Found in revision2026c step RG7.19.6 (\#3515).
   - **notes:** The exact Jacobian of SymbolicSystem (SystemJacobian) has the derivative of the reaction forces of a joint by its multipliers as its equations have them, the projections by the marker Jacobians, also for a joint on Euler parameters away from the origin of the body; before, it had the transposed derivative of the constraint equations there, which differs along the Euler parameters.

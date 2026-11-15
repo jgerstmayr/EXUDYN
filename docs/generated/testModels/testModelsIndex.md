@@ -348,6 +348,7 @@ userFunctionTimerTest
 userGraphicsDataTest
 userJointTest
 userKinematicTreeFloatingBaseTest
+userKinematicTreeJointsTest
 userKinematicTreeMarkerTest
 userKinematicTreeSymbolicSystemTest
 userKinematicTreeTest

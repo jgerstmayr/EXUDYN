@@ -496,7 +496,8 @@ def _TreeMarkerFunctions(jointTypes, linkParents, linkNumber, linkLoads=False, f
     MarkerKinematicTreeRigid: the frame of the link at the local position and its geometric Jacobians, by the joints
     from the root to the link - a revolute joint the axis and its moment about the point, a prismatic joint the axis -
     and with a floating base its translations and the rotations A GLocal e_k; the parameters are those of the tree,
-    then the base offset of a fixed base and the local position"""
+    then the base offset of a fixed base, the local position and the local rotation (row by row, #3517), which turns
+    the frame of the marker against the link"""
     joints = [_TreeJoint(jointType) for jointType in jointTypes]
     parents = [int(parent) for parent in linkParents]
     n = len(joints)
@@ -554,7 +555,8 @@ def _TreeMarkerFunctions(jointTypes, linkParents, linkNumber, linkLoads=False, f
 
     def UFrotation(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
         (frames, base, point, F) = Frames(qTotal, q_t, parameters)
-        return _Matrix(frames[linkNumber][0], F)
+        localRotation = [[parameters[o + 6 + 3*r + c] for c in range(3)] for r in range(3)]
+        return _Matrix(_MM(frames[linkNumber][0], localRotation), F)
 
     def UFpositionJacobian(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):
         (Jpos, Jrot, F) = Jacobians(qTotal, q_t, parameters)
@@ -1078,6 +1080,7 @@ class UserItemCreator:
         self._treeVariants = {} #the user functions of the kinematic trees, by their topology (#3508)
         self._trees = {} #the topology, parameters and base offset of each kinematic tree, by the int of its number
         self.markers = [] #the markers of AddKinematicTreeMarker and their user functions (#3513)
+        self._treeMarkers = {} #the tree, link, local position and rotation of each marker of AddKinematicTreeMarker
         self.parameterBindings = ParameterBindings(mbs)
 
     def _AddUserItem(self, kind, item, parameters=None, variant=None):
@@ -1483,10 +1486,11 @@ class UserItemCreator:
 
     def _JointMarkers(self, where, name, itemNumbers, position, axis, useGlobalFrame, show, frame):
         """the two rigid markers of a joint at position, as mbs.Create...Joint computes them: their rotation the joint
-        frame - frame 'z' its z-axis the axis (revolute), 'x' its x-axis the axis (prismatic), None the body frame"""
-        if any(isinstance(item, exudyn.MarkerIndex) for item in itemNumbers):
-            raise ValueError('UserItemCreator.' + where + ': the argument itemNumbers with a marker is not supported by the '
-                             'user item (give the bodies)')
+        frame - frame 'z' its z-axis the axis (revolute), 'x' its x-axis the axis (prismatic), None the body frame; a
+        marker of AddKinematicTreeMarker sets the position, and the joint takes a copy turned into its frame (#3517)"""
+        if any(isinstance(item, exudyn.MarkerIndex) and int(item) not in self._treeMarkers for item in itemNumbers):
+            raise ValueError('UserItemCreator.' + where + ': the argument itemNumbers with a marker other than one of '
+                             'AddKinematicTreeMarker is not supported by the user item (give the bodies)')
         mbs = self.mbs
         [p0, A0, p1, A1, _, _, pJoint] = JointPreCheckCalcBodyMarkers('UserItemCreator.' + where, mbs, name, itemNumbers,
                                                                       position, show, useGlobalFrame)
@@ -1494,10 +1498,19 @@ class UserItemCreator:
         if frame is not None:
             B = ComputeOrthonormalBasis(np.array(axis) if useGlobalFrame else A0 @ axis)
             AJ = np.array([-B[:, 2], B[:, 1], B[:, 0]]).T if frame == 'z' else B
-        return [mbs.AddMarker(eii.MarkerBodyRigid(name='Marker' + str(k) + ':' + name if name != '' else '', bodyNumber=itemNumbers[k],
-                                                  localHT=exudyn.HT(rotation=(A.T @ AJ) if frame is not None else np.eye(3),
-                                                                    translation=A.T @ (np.array(pJoint) - p))))
-                for (k, (p, A)) in enumerate([(p0, A0), (p1, A1)])]
+        markers = []
+        for (k, (p, A)) in enumerate([(p0, A0), (p1, A1)]):
+            markerName = 'Marker' + str(k) + ':' + name if name != '' else ''
+            if isinstance(itemNumbers[k], exudyn.MarkerIndex): #a tree marker, turned into the joint frame as mbs does
+                data = self._treeMarkers[int(itemNumbers[k])]
+                markers.append(itemNumbers[k] if frame is None else
+                               self.AddKinematicTreeMarker(data['tree'], data['link'], data['localPosition'],
+                                                           data['localRotation'] @ A.T @ AJ, name=markerName, show=False))
+            else:
+                markers.append(mbs.AddMarker(eii.MarkerBodyRigid(name=markerName, bodyNumber=itemNumbers[k],
+                                                                 localHT=exudyn.HT(rotation=(A.T @ AJ) if frame is not None else np.eye(3),
+                                                                                   translation=A.T @ (np.array(pJoint) - p)))))
+        return markers
 
     def _Joint(self, kind, name, markers, parameters, show, drawing):
         """an ObjectJointUser of a kind of joint on two rigid markers, drawn by the graphicsDataUserFunction drawing"""
@@ -1949,7 +1962,8 @@ class UserItemCreator:
                                   'baseOffset': [0.]*3 if floating else [float(x) for x in baseOffset]}
         return tree
 
-    def AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition=[0., 0., 0.], name='', show=True):
+    def AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition=[0., 0., 0.], localRotation=None, name='',
+                               show=True):
         """a rigid marker on a link of a kinematic tree of CreateKinematicTree, as MarkerKinematicTreeRigid on
         ObjectKinematicTree (#3513): a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and
         Jacobians are user functions, recorded by Record with one recording per link and topology; joints, connectors,
@@ -1959,6 +1973,8 @@ class UserItemCreator:
             objectNumber: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
             linkNumber: the link, 0 to the number of links - 1
             localPosition: the position of the marker in the frame of the link
+            localRotation: None, or the rotation matrix of the frame of the marker in the frame of the link (#3517); the
+                joints of the creator on the marker add a marker turned into the frame of the joint by it
             name: the name of the marker
             show: the marker is drawn
 
@@ -1967,7 +1983,7 @@ class UserItemCreator:
 
         Note:
             The marker gets a copy of the parameters of the tree: if they are changed in the tree, set them in the
-            marker as well, followed by the base offset of a fixed base and the local position
+            marker as well, followed by the base offset of a fixed base, the local position and the local rotation
         """
         if int(objectNumber) not in self._trees:
             raise ValueError('UserItemCreator.AddKinematicTreeMarker: object ' + str(objectNumber)
@@ -1979,17 +1995,23 @@ class UserItemCreator:
                              + str(len(jointTypes) - 1) + ', received ' + str(linkNumber))
         if len(localPosition) != 3:
             raise ValueError('UserItemCreator.AddKinematicTreeMarker: localPosition must be a 3D vector')
+        localRotation = np.eye(3) if localRotation is None else np.array(localRotation, dtype=float)
+        if localRotation.shape != (3, 3):
+            raise ValueError('UserItemCreator.AddKinematicTreeMarker: localRotation must be a 3 x 3 rotation matrix')
         key = tree['topology'] + (int(linkNumber),)
         if key not in self._treeVariants:
             self._treeVariants[key] = _TreeMarkerFunctions(jointTypes, linkParents, int(linkNumber), linkLoads, floating)
         functions = self._treeVariants[key]
-        parameters = list(tree['parameters']) + tree['baseOffset'] + [float(x) for x in localPosition]
+        parameters = (list(tree['parameters']) + tree['baseOffset'] + [float(x) for x in localPosition]
+                      + [float(x) for x in localRotation.flatten()])
         marker = self.mbs.AddMarker(eii.MarkerBodyUser(name=name, bodyNumbers=[objectNumber],
                                                        providedMarkerType=exudyn.MarkerType.Position | exudyn.MarkerType.Orientation,
                                                        parameters=parameters,
                                                        **{functionName: function for (functionName, function) in functions},
                                                        visualization=eii.VMarkerBodyUser(show=show)))
         self.markers.append((marker, functions))
+        self._treeMarkers[int(marker)] = {'tree': objectNumber, 'link': int(linkNumber),
+                                          'localPosition': [float(x) for x in localPosition], 'localRotation': localRotation}
         return marker
 
     def Record(self):
