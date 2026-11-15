@@ -23,14 +23,15 @@ is open (WORKFLOW.md §8.4).
   ANYmal.
 - **`esym.Jacobian(expression, variable)`** (#3163) differentiates into new expressions (symbolicSystem.md §5,
   option D).
-- **`Scalarize` of uniformEvaluationExperiment.py** (RG14.2.1) writes the vector and matrix operations as scalars into
-  a graph that removes duplicates. Its sums run in the order of the C++ code.
+- **`Scalarize` and `WriteScalarProgram` of `codeExport`** (#3523, RG14.5.1; first in uniformEvaluationExperiment.py,
+  RG14.2.1) write the vector and matrix operations as scalars into a graph that removes duplicates, its sums in the
+  order of the C++ code, and write it as C++ (a function template and a function of `double`, a matrix as the values
+  of its pattern) or as scalar Python for Numba.
 - The kinds of `SymbolicSystem` are objects of one type with the same pattern of markers. Each kind has its LTG table
   and its parameter table, which together form the per-kind structure of section 3, form B.
 
 **Missing:**
 
-- a C/C++ writer;
 - the sparsity pattern of the matrices;
 - the system as files with a fixed interface;
 - a driver;

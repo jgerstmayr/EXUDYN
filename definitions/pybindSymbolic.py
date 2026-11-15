@@ -281,7 +281,7 @@ symbolicModule.DefPyFunctionAccess(cClass=classStr, pyName='GetFlatProgramData',
                         )
 
 symbolicModule.DefPyFunctionAccess(cClass=classStr, pyName='GetFlatProgram', cName='',
-                        description="the flat program of one expression or of a list of them as text; format 'Python': one line tK = ... per operation, each node computed once, then the results, as UserFunction.GetFlatProgram(); 'symbolic', 'numpy', 'sympy': a Python function name(arguments) of that module, written by exudyn.symbolics.codeExport, which computes what Exudyn computes (#3088); flatten=False: each result as one expression; arguments and resultNames as in GetFlatProgramData (#3087)",
+                        description="the flat program of one expression or of a list of them as text; format 'Python': one line tK = ... per operation, each node computed once, then the results, as UserFunction.GetFlatProgram(); 'symbolic', 'numpy', 'sympy': a Python function name(arguments) of that module, written by exudyn.symbolics.codeExport, which computes what Exudyn computes (#3088); 'C++': the scalar form, a function template and a function of double (#3523); flatten=False: each result as one expression; arguments and resultNames as in GetFlatProgramData (#3087)",
                         example = r"""x=esym.Real('x',2)\\y=esym.Real('y',3)\\print(esym.GetFlatProgram([x**2+y, esym.cos(x)*y], format='numpy', name='F'))""",
                         argList=['expressions', 'arguments', 'resultNames', 'format', 'flatten', 'name'],
                         defaultArgs=['', 'None', 'None', "'Python'", 'True', "'F'"],
@@ -800,7 +800,7 @@ symbolicModule.DefPyFunctionAccess(cClass=classStr, pyName='SetUserFunctionFromD
                         )
 
 symbolicModule.DefPyFunctionAccess(cClass=classStr, pyName='GetFlatProgram', cName='',
-                        description="the list of operations by which the result is evaluated, as text: one operation tK = ... per line, then the result; each number, vector or matrix that the recorded function uses several times is computed once per call (#3053, #3054); format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function, written by exudyn.symbolics.codeExport, the variables of exudyn.symbolic.variables read from there (symbolic) or as keyword arguments (#3088); flatten=False: the result as one expression (#3087)",
+                        description="the list of operations by which the result is evaluated, as text: one operation tK = ... per line, then the result; each number, vector or matrix that the recorded function uses several times is computed once per call (#3053, #3054); format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function, written by exudyn.symbolics.codeExport, the variables of exudyn.symbolic.variables read from there (symbolic) or as keyword arguments (#3088); 'C++': the scalar form, a function template and a function of double (#3523); flatten=False: the result as one expression (#3087)",
                         argList=['format', 'flatten'],
                         defaultArgs=["'Python'", 'True'],
                         argTypes=['str', 'bool'],

@@ -56,6 +56,11 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 `machines.MetricThread('M10')` gives the ISO metric coarse threads M2 to M60 with the sizes of the hexagon bolt and nut
 (#3425).
 
+**A symbolic recording as C++**: `GetFlatProgram(format='C++')` writes the scalar form of a recording or of expressions,
+a C++ function template and a function of `double` on the standard library only; `exudyn.symbolics.codeExport` has the
+scalar form also as plain Python statements for Numba and writes a matrix as the values of its nonzero entries
+(`WriteScalarProgram`, `Scalarize`) (#3523).
+
 **The reeving system** (`ObjectConnectorReevingSystemSprings`) computes the rope between two sheaves with axes that are
 not parallel correctly; the tangent points were wrong for such sheaves (#3412).
 

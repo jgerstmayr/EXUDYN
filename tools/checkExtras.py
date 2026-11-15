@@ -97,6 +97,8 @@ exemptImports = {
                      'directory on sys.path to import it (#3505)',
     'compareResults': 'a script of python/Examples/publications/MSD2024Gerstmayr, imported by name by '
                      'plotPerformance.py beside it (#3505)',
+    'numba':         'optional in python/TestModels/symbolicScalarExportTest.py, which compiles the scalar Python of '
+                     'exudyn.symbolics.codeExport by it if it is there; too large for [tests] for that check (#3523)',
     'mkl':           'optional performance tweak in a try/except with a working fallback; which '
                      'MKL build is correct depends on the BLAS the environment already has',
     'definitionTypes': 'a module of definitions/, the generators\' input, which is not a package '

@@ -1,0 +1,16 @@
+{
+  "number": 3523,
+  "title": "codeExport: the scalar form of a flat program, written as C++ and as scalar Python",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "exudyn.symbolics.codeExport gets Scalarize and ScalarGraph (from the experiment of docs/dev/design/uniformEvaluationExperiment.py): the vector and matrix operations of a flat program as operations on numbers, each computed once, numbers combined, zeros of a matrix found. WriteScalarProgram writes them as C++ - a function template on the type Real and an extern C function of double, the standard library only, a matrix as the values of its pattern if sparse - or as Python of scalar statements, which Numba compiles; Write(data, 'C++') and Write(data, 'numpy', scalar=True) call it. The writer of the export of a SymbolicSystem (#3520, docs/dev/design/systemExport.md decisions D2, D8, D9).",
+  "dateRaised": "2026-11-15",
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-15 21:50",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/codeExport.py",
+  "releaseNotes": "exudyn.symbolics.codeExport writes the scalar form of a flat program: Scalarize and ScalarGraph turn the vector and matrix operations into operations on numbers, each computed once; WriteScalarProgram writes them as C++ (a function template on the number type and an extern C function of double, the standard library only, a matrix as the values of its nonzero entries with its pattern) or as plain Python statements for Numba. GetFlatProgram(format='C++') and Write(data, 'C++') give the C++, Write(data, 'numpy', scalar=True) the Python.",
+  "resolvedInVersion": "1.13.667"
+}

@@ -95,6 +95,7 @@ tests = [
     "psutil",
     "ngsolve",          #also provides the 'netgen' import used by the NGsolve tests
     "sympy",            #optional in symbolicExportTest.py and for the format sympy of exudyn.symbolics.codeExport (#3088)
+    "setuptools",       #its compiler finder compiles the C++ of codeExport in test_symbolicScalarExportCpp.py (#3523)
     ]
 common = [
     "exudyn[tests]",

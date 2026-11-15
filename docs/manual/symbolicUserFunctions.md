@@ -232,3 +232,21 @@ expressions, from which sympy writes C, C++, Fortran, Matlab or LaTeX and comput
 writes the result as one expression. Every format computes what Exudyn computes: `mod` is the C `fmod`, `round` rounds
 halves away from zero, a comparison is the number 0 or 1 (#3087, #3088). `exudyn.symbolic.GetFlatProgram(expressions,
 ...)` does the same for expressions of named variables, see `exudyn.symbolics.codeExport`.
+
+`format='C++'` writes the **scalar form**: the vector and matrix operations become operations on numbers, each computed
+once, and the result is a C++ function template on the number type and a function of `double` with C linkage, which
+needs only the standard library - for a controller, or to be compiled and called by `ctypes`. The arguments are
+numbers, vectors as arrays and matrices as arrays of their rows; the results are arrays after them. In
+`exudyn.symbolics.codeExport`, `WriteScalarProgram(data, 'C++' | 'Python', sparse=True)` writes a matrix as the values
+of its nonzero entries and returns their pattern; its Python form, also `Write(data, 'numpy', scalar=True)`, is plain
+statements on numbers, which Numba compiles (#3523):
+
+```python
+import exudyn.symbolics.codeExport as codeExport
+q = esym.Vector('q', [0.1, 0.2])
+M = esym.Matrix([[esym.cos(q[0]), 0], [0, 1 + q[1]**2]])
+print(esym.GetFlatProgram([M @ q, M], arguments=[q], resultNames=['f', 'M'], format='C++', name='Model'))
+program = codeExport.WriteScalarProgram(esym.GetFlatProgramData([M @ q, M], arguments=[q], resultNames=['f', 'M']),
+                                        'Python', name='Model', sparse=True)
+program['patterns']['M']               #[(0, 0), (1, 1)]: the zeros of M are left out
+```

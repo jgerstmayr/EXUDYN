@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 635 | 1.13.666 |
+| 1.13 | Newborn | 636 | 1.13.667 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.667** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` codeExport: the scalar form of a flat program, written as C++ and as scalar Python (#3523)
+  - description: exudyn.symbolics.codeExport gets Scalarize and ScalarGraph (from the experiment of docs/dev/design/uniformEvaluationExperiment.py): the vector and matrix operations of a flat program as operations on numbers, each computed once, numbers combined, zeros of a matrix found. WriteScalarProgram writes them as C++ - a function template on the type Real and an extern C function of double, the standard library only, a matrix as the values of its pattern if sparse - or as Python of scalar statements, which Numba compiles; Write(data, 'C++') and Write(data, 'numpy', scalar=True) call it. The writer of the export of a SymbolicSystem (\#3520, docs/dev/design/systemExport.md decisions D2, D8, D9).
+  - **notes:** exudyn.symbolics.codeExport writes the scalar form of a flat program: Scalarize and ScalarGraph turn the vector and matrix operations into operations on numbers, each computed once; WriteScalarProgram writes them as C++ (a function template on the number type and an extern C function of double, the standard library only, a matrix as the values of its nonzero entries with its pattern) or as plain Python statements for Numba. GetFlatProgram(format='C++') and Write(data, 'C++') give the C++, Write(data, 'numpy', scalar=True) the Python.
+  - date resolved: **2026-11-15 21:50**, date raised: 2026-11-15
 - **1.13.666** `CHANGE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Remove special.deprecations.symbolicVariablesWithoutScope, the named symbolic variables of no scope (#3231)
   - description: Since \#3208 a named esym.Real, Vector or Matrix is a variable of a scope, esym.variables or mbs.symbolicVariables, and a symbolic user function reads only its arguments and the variables of mbs.symbolicVariables; exudyn.special.deprecations.symbolicVariablesWithoutScope restores the variables of no scope for the transition. Decided: the flag and the branches of NamedRealInScope, NamedArrayInScope and CheckVariablesOfRecording that it takes are removed when scripts have changed, as \#3016 for symbolicStarProduct; a delayed issue without a plan step.
   - **notes:** exudyn.special.deprecations.symbolicVariablesWithoutScope is removed: a named esym.Real, Vector or Matrix is always a variable of its scope, esym.variables or mbs.symbolicVariables, and a symbolic user function reads only its arguments and the variables of mbs.symbolicVariables. Test model symbolicVariableScopeTest.py.

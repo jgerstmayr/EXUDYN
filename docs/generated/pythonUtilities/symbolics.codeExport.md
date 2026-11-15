@@ -18,6 +18,10 @@ written with its values, by a function of the program in numpy and sympy (#3175)
 exudyn.symbolic.GetFlatProgram(..., format=...), UserFunction.GetFlatProgram(format=...) and
 ToString(format=...) of exudyn.symbolic.Real, Vector and Matrix call Write(); the format 'Python' of
 GetFlatProgram() and ToString() is written by C++, and Write() gives the same text.
+The scalar form (#3523): Scalarize() writes the vector and matrix operations of a flat program as scalar
+operations into a ScalarGraph, which computes each operation once and combines numbers; WriteScalarProgram()
+writes it as C++ (format 'C++' of Write()) or as Python of scalar statements (Write(..., 'numpy',
+scalar=True)), which Numba compiles.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2026-10-25 (created)
@@ -25,41 +29,43 @@ GetFlatProgram() and ToString() is written by C++, and Write() gives the same te
 (sec-codeexport-write)=
 ## Function: Write
 
-[`Write(data, format = 'Python', flatten = True, name = '', expressionOnly = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L220)
+[`Write(data, format = 'Python', flatten = True, name = '', expressionOnly = False, scalar = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L224)
 
 - **function description**: write the flat program of symbolic expressions or of a recorded user function as code; for exudyn.symbolic.Real, Vector and Matrix, ToString(format) calls it, for user functions and expressions GetFlatProgram(format=...)
 - **input**:
   - `data`: the structure of exudyn.symbolic.GetFlatProgramData(...) or UserFunction.GetFlatProgramData()
-  - `format`: 'Python' (the text of GetFlatProgram()), 'symbolic', 'numpy' or 'sympy' (executable Python)
+  - `format`: 'Python' (the text of GetFlatProgram()), 'symbolic', 'numpy' or 'sympy' (executable Python), or 'C++' (the scalar form of WriteScalarProgram(), a function template and a double function for C)
   - `flatten`: True: one line per operation, each node computed once; False: each result as one expression
   - `name`: the name of the function of an executable format; default: the name of the user function, or F
   - `expressionOnly`: True: only the expression of the first result, as ToString() gives it
-- **output**: the code as str; for an executable format a function with the arguments of the user function, or of the named variables of the expressions, and the other named variables it reads - of mbs.symbolicVariables for a user function, of exudyn.symbolic.variables else - as keyword arguments
+  - `scalar`: True with format 'numpy': the scalar form of WriteScalarProgram(), which Numba compiles
+- **output**: the code as str; for an executable format a function with the arguments of the user function, or of the named variables of the expressions, and the other named variables it reads - of mbs.symbolicVariables for a user function, of exudyn.symbolic.variables else - as keyword arguments (as arguments in C++)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM)
 
 
 (sec-codeexport-tofunction)=
 ## Function: ToFunction
 
-[`ToFunction(data, format = 'numpy', flatten = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L288)
+[`ToFunction(data, format = 'numpy', flatten = True, scalar = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L299)
 
 - **function description**: the Python function of an executable format, as Write() gives it as text
 - **input**:
   - `data`: the structure of exudyn.symbolic.GetFlatProgramData(...) or UserFunction.GetFlatProgramData()
   - `format`: 'symbolic', 'numpy' or 'sympy'
   - `flatten`: as in Write()
+  - `scalar`: True with format 'numpy': the scalar form, as in Write()
 - **output**: the function, with the arguments of the user function or of the named variables
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py) (TM), [`symbolicSparseMatrixProductTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixProductTest.py) (TM), [`symbolicSystemEquationsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemEquationsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM), [`symbolicSparseMatrixProductTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixProductTest.py) (TM), [`symbolicSystemEquationsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemEquationsTest.py) (TM)
 
 
 (sec-codeexport-tosympy)=
 ## Function: ToSympy
 
-[`ToSympy(data)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L306)
+[`ToSympy(data)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L319)
 
 - **function description**: the results as sympy expressions, with a sympy symbol per argument: x for a number, the components q[0], q[1], ... of a vector q as a column sympy.Matrix, M[0][0], ... of a matrix M; sympy must be installed
 - **input**:
@@ -68,3 +74,67 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM)
+
+
+(sec-codeexport-scalarize)=
+## Function: Scalarize
+
+[`Scalarize(data, graph = None, inputs = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L466)
+
+- **function description**: the results of a flat program as scalar operations: vectors and matrices as lists of their components, each an operation on numbers; the sums of products in the order of the C++ code
+- **input**:
+  - `data`: the structure of exudyn.symbolic.GetFlatProgramData(...) or UserFunction.GetFlatProgramData()
+  - `graph`: a ScalarGraph to add to, so that several programs share their operations; default: a new one
+  - `inputs`: the nodes of the variables by name, a node (number) or a list (vector) or a list of rows (matrix);
+  - `default`: an input node per number, component of a vector and entry of a matrix of the arguments and named variables of data
+- **output**: (graph, results): per result of data a node (Real), a list of nodes (Vector) or a list of rows (Matrix)
+
+
+(sec-codeexport-writescalarprogram)=
+## Function: WriteScalarProgram
+
+[`WriteScalarProgram(data, language = 'C++', name = '', sparse = False, graph = None, results = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L618)
+
+- **function description**: the scalar form of a flat program as code: one statement per operation, each computed once, numbers combined; C++ as a function template on the type Real (double, or a type of automatic differentiation) and a function of double for C and ctypes, of the standard library only; Python of scalar statements on math and numpy, which Numba compiles. The arguments: a number by value, a vector as an array, a matrix as an array of its rows (C++) or a 2D array (Python); the named variables that are no arguments follow the arguments (in Python as keyword arguments with their present value). The results: in C++ arrays given by the caller after the arguments, a number as an array of one; in Python returned, as numpy arrays. A MainSystem argument (of a user function) is kept in Python only.
+- **input**:
+  - `data`: the structure of exudyn.symbolic.GetFlatProgramData(...) or UserFunction.GetFlatProgramData()
+  - `language`: 'C++' or 'Python'
+  - `name`: the name of the function; default: the name of the user function, or F
+  - `sparse`: True: a matrix result as the values of its pattern, the entries that are not the number 0, row by row;
+  - `False`: all its entries, row by row
+  - `graph`: the graph of Scalarize(data), if it is known already; default: Scalarize(data) is called
+  - `results`: the results of Scalarize(data), given with graph
+- **output**: a dict: 'code' the code as str, 'operations' the number of scalar operations, 'patterns' per result name the list of (row, column) of its values for a matrix (all entries if not sparse), None for a number or vector
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM)
+
+
+(sec-module-symbolics.codeexport-class-scalargraph)=
+## CLASS ScalarGraph (in module symbolics.codeExport)
+
+**class description**: the scalar operations of programs: node k is a tuple (op, operands, value) - op 'input' (value: the input, for example ('q', (2,)) for q[2]), 'number' (value: the number), 'LookupTable' (value: the table) or an operation of exudyn.symbolic on numbers ('select' is IfThenElse), operands the numbers of the nodes it reads, always smaller than k. A node with the same operation and operands is computed once, an operation on numbers is a number, and x*0, x*1, x/1, x+0 and x-0 are simplified (x*0 is 0 also for an x that is not finite); the zeros of a matrix are therefore numbers, and its pattern is that of the other entries
+
+
+(sec-codeexport-scalargraph-add)=
+### Class function: Add
+
+[`Add(self, op, operands = (), value = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L395)
+
+- **class function description**: the node of an operation; returns its number
+
+
+(sec-codeexport-scalargraph-sum)=
+### Class function: Sum
+
+[`Sum(self, terms)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L417)
+
+- **class function description**: the sum of nodes, from the first to the last, as the C++ loops sum
+
+
+(sec-codeexport-scalargraph-iszero)=
+### Class function: IsZero
+
+[`IsZero(self, node)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L424)
+
+- **class function description**: True if the node is the number 0

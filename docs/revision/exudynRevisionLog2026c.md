@@ -6520,6 +6520,28 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-1"></a>
+### RG14.5.1 — the scalar form in codeExport, written as C++ and as scalar Python (2026-11-15, #3523)
+
+- `exudyn.symbolics.codeExport`: `ScalarGraph` and `Scalarize(data, graph=None, inputs=None)` from the experiment
+  (D9), extended to every operation of the flat program - comparisons, the functions of `_unaryFunctions` and
+  `_binaryFunctions`, `IfThenElse` (a known condition selects its branch), the lookup tables, the comparison of
+  vectors; the numbers are combined as C computes (`_Fold`, no combination where Python raises and C gives inf or
+  nan). `WriteScalarProgram(data, 'C++' | 'Python', name, sparse)` returns the code, the number of operations and the
+  pattern per matrix result: C++ a template on `Real` plus `extern "C" <name>_double`, `using namespace std` so that
+  an AD type finds its functions, the helpers `ExportSign` and `ExportLookupTable` guarded for several programs in one
+  file, `<cmath>` and `<limits>` only; Python of scalar statements on math, and numpy where math raises (sqrt, log,
+  exp, asin, ...). `Write(data, 'C++')`, `Write(data, 'numpy', scalar=True)` and `ToFunction(..., scalar=True)`;
+  `GetFlatProgram(format='C++')` of the C++ side works through Write. uniformEvaluationExperiment.py imports them.
+- Tests: `symbolicScalarExportTest.py` (test model, 0): four recordings with every operation, two lookup tables, the
+  equations of a user rigid body with a mass point (9 coordinates, 616 operations, M 31 of 81 entries) - the scalar
+  Python equal to the recordings and to SymbolicSystem, largest relative difference 0.0. Numba is not installed in the
+  environments; its check in the model runs only where it is (numba exempt in checkExtras, setuptools added to [tests]). `test_symbolicScalarExportCpp.py` (pytest): both
+  programs in one file, compiled by the compiler of setuptools (MSVC here, about 2 s), called by ctypes, equal to the
+  recording and to SymbolicSystem; skipped without a compiler.
+- Manual: symbolicUserFunctions.md (the scalar form, an example), revisions.md; the docstrings of GetFlatProgram;
+  systemExport.md section 1.
+
 <a id="rg22-3-m12"></a>
 ### RG22.1 and RG22.3 — the history nodes, the Python classes, standard materials (2026-11-15, #3453, #3522)
 

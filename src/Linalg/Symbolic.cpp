@@ -2296,7 +2296,7 @@ void Init_Pybind_Symbolic(py::module& m) {
 		"the flat program of expressions as a Python structure: arguments, operations (entry k is node k, its operands by number) and results (#3087)",
 		py::arg("expressions"), py::arg("arguments") = py::none(), py::arg("resultNames") = py::none());
 	m.def("GetFlatProgram", &Symbolic::FlatProgramOfExpressions,
-		"the flat program of expressions as text: format 'Python', 'symbolic', 'numpy' or 'sympy'; flatten=False writes each result as one expression (#3087, #3088)",
+		"the flat program of expressions as text: format 'Python', 'symbolic', 'numpy', 'sympy' or 'C++' (the scalar form, #3523); flatten=False writes each result as one expression (#3087, #3088)",
 		py::arg("expressions"), py::arg("arguments") = py::none(), py::arg("resultNames") = py::none(),
 		py::arg("format") = "Python", py::arg("flatten") = true, py::arg("name") = "F");
 
@@ -2713,7 +2713,7 @@ void Init_Pybind_Symbolic(py::module& m) {
 				if (format == "Python") { return item.FlatProgramToString(flatten); }
 				return Symbolic::WriteFlatProgramFormat(Symbolic::FlatProgramDataOfUserFunction(item), format, flatten, item.GetFunctionName(), false);
 			},
-			"the list of operations of the flat evaluation as text, one operation tK = ... per line and then the results (#3053); format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function (#3088); flatten=False: the result as one expression (#3087)",
+			"the list of operations of the flat evaluation as text, one operation tK = ... per line and then the results (#3053); format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function (#3088), 'C++': the scalar form (#3523); flatten=False: the result as one expression (#3087)",
 			py::arg("format") = "Python", py::arg("flatten") = true)
 		.def("GetStatistics", &Symbolic::StatisticsOfUserFunction,
 			"the counts of the nodes of the recording, a dict; detailed: also per operation and per kind (#3142)", py::arg("detailed") = false)

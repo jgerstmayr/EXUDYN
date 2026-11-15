@@ -31,6 +31,7 @@ from exudyn.symbolics.userItems import UserItemCreator
 from exudyn.symbolics.systemModel import SymbolicSystem
 from exudyn.symbolics.solvers import SolveExplicit
 import exudyn.cMath as cMath
+from exudyn.symbolics.codeExport import ScalarGraph, Scalarize
 
 nBars = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 ensembleSize = int(sys.argv[2]) if len(sys.argv) > 2 else 100
@@ -68,111 +69,12 @@ def BuildSystem(nBars):
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #1. the flat programs as one graph of scalar operations
 
-#the kinds of scalar operations and their numpy functions; 'copy' is the no-op that carries a value up one level
+#the graph of scalar operations is ScalarGraph of exudyn.symbolics.codeExport (#3523); the kinds of its operations that
+#these programs use and their numpy functions, 'copy' is the no-op that carries a value up one level
 functions = {'+': np.add, '-': np.subtract, '*': np.multiply, '/': np.divide, 'neg': np.negative, 'copy': np.copy,
              'sin': np.sin, 'cos': np.cos, 'tan': np.tan, 'sqrt': np.sqrt, 'exp': np.exp, 'log': np.log, 'abs': np.abs,
              'atan2': np.arctan2, 'pow': np.power, 'min': np.minimum, 'max': np.maximum,
              'select': lambda c, a, b: np.where(c != 0, a, b)}
-
-class ScalarGraph:
-    """scalar operations, each node computed once (a node with the same operation and operands is reused), numbers
-    combined at once; node k is (op, operands, value) - op 'input' (value: its row in the input array) or 'number'"""
-    def __init__(self):
-        self.nodes = []
-        self.known = {}
-
-    def Add(self, op, operands=(), value=None):
-        operands = tuple(operands)
-        if op not in ['input', 'number'] and all(self.nodes[i][0] == 'number' for i in operands):
-            (op, value, operands) = ('number', float(functions[op](*[self.nodes[i][2] for i in operands])), ())
-        if op == '*' and any(self.nodes[i] == ('number', (), 0.) for i in operands): #0*x: the same for a finite x
-            return self.Add('number', value=0.)
-        for (number, neutral) in [(1., {'*': [0, 1], '/': [1]}), (0., {'+': [0, 1], '-': [1]})]: #x*1, x/1, x+0, x-0
-            for position in neutral.get(op, []):
-                if self.nodes[operands[position]] == ('number', (), number):
-                    return operands[1 - position]
-        key = (op, operands, value)
-        if key not in self.known:
-            self.known[key] = len(self.nodes)
-            self.nodes.append(key)
-        return self.known[key]
-
-    def Sum(self, terms):
-        result = terms[0]
-        for term in terms[1:]:
-            result = self.Add('+', [result, term])
-        return result
-
-def Scalarize(graph, data, inputs):
-    """the results of a flat program (UserFunction.GetFlatProgramData()) as lists of scalar nodes of graph; inputs:
-    the variables by name, as nodes (a number) or lists of nodes (a vector)"""
-    values = [] #per entry: a node (Real), a list of nodes (Vector) or a list of rows (Matrix)
-    for entry in data['operations']:
-        (op, kind) = (entry['op'], entry['kind'])
-        a = [values[i] for i in entry.get('operands', [])]
-        kinds = [data['operations'][i]['kind'] for i in entry.get('operands', [])]
-        if op == 'number':
-            value = entry['value']
-            if kind == 'Real':
-                result = graph.Add('number', value=float(value))
-            elif kind == 'Vector':
-                result = [graph.Add('number', value=float(x)) for x in value]
-            else:
-                result = [[graph.Add('number', value=float(x)) for x in row] for row in value]
-        elif op == 'variable':
-            result = inputs[entry['name']]
-        elif op == 'component':
-            indices = [int(data['operations'][i]['value']) for i in entry['operands'][1:]]
-            result = a[0][indices[0]] if len(indices) == 1 else a[0][indices[0]][indices[1]]
-        elif op in ['+', '-', '*', '/'] and kinds == ['Real', 'Real']:
-            result = graph.Add(op, a)
-        elif op in ['+', '-']: #vectors or matrices
-            result = Elementwise(graph, op, a[0], a[1])
-        elif op in ['*', '/']: #a vector or matrix with a number
-            (scalar, other, scalarFirst) = (a[0], a[1], True) if kinds[0] == 'Real' else (a[1], a[0], False)
-            result = Map(other, lambda x: graph.Add(op, [scalar, x] if scalarFirst else [x, scalar]))
-        elif op == 'pos':
-            result = a[0]
-        elif op == 'neg':
-            result = Map(a[0], lambda x: graph.Add('neg', [x]))
-        elif op in ['sin', 'cos', 'tan', 'sqrt', 'exp', 'log', 'abs', 'atan2', 'pow', 'min', 'max']:
-            result = graph.Add(op, a)
-        elif op == 'IfThenElse':
-            result = graph.Add('select', a)
-        elif op == 'vector':
-            result = list(a)
-        elif op == 'matrix':
-            result = [list(a[row*entry['columns']:(row + 1)*entry['columns']]) for row in range(entry['rows'])]
-        elif op == '@':
-            if kinds == ['Vector', 'Vector']:
-                result = graph.Sum([graph.Add('*', [x, y]) for (x, y) in zip(a[0], a[1])])
-            elif kinds == ['Matrix', 'Vector']:
-                result = [graph.Sum([graph.Add('*', [x, y]) for (x, y) in zip(row, a[1])]) for row in a[0]]
-            else:
-                result = [[graph.Sum([graph.Add('*', [row[k], a[1][k][j]]) for k in range(len(row))])
-                           for j in range(len(a[1][0]))] for row in a[0]]
-        elif op == 'vector@matrix': #v^T A; the operands are A and v
-            result = [graph.Sum([graph.Add('*', [a[1][i], a[0][i][j]]) for i in range(len(a[1]))]) for j in range(len(a[0][0]))]
-        elif op == 'multiply':
-            result = Elementwise(graph, '*', a[0], a[1])
-        elif op == 'NormL2':
-            result = graph.Add('sqrt', [graph.Sum([graph.Add('*', [x, x]) for x in a[0]])])
-        elif op == 'T':
-            result = [list(column) for column in zip(*a[0])]
-        else:
-            raise ValueError('the experiment does not know the operation ' + op + ' of kind ' + kind)
-        values.append(result)
-    return [values[result['node']] for result in data['results']]
-
-def Map(value, function):
-    if isinstance(value, list):
-        return [Map(x, function) for x in value]
-    return function(value)
-
-def Elementwise(graph, op, x, y):
-    if isinstance(x, list):
-        return [Elementwise(graph, op, u, v) for (u, v) in zip(x, y)]
-    return graph.Add(op, [x, y])
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #2. the schedules: layers of operations, each layer reading only from the layer before and from a block of the values
@@ -322,8 +224,8 @@ inputs = {'t': graph.Add('input', value=0), 'itemNumber': graph.Add('number', va
           'q': [graph.Add('input', value=1 + i) for i in range(n)],
           'q_t': [graph.Add('input', value=1 + n + i) for i in range(n)]}
 inputs['mbs'] = None
-[forces] = Scalarize(graph, system.composed['ODE2RHS'].GetFlatProgramData(), inputs)
-[blocks] = Scalarize(graph, system.composed['massMatrixBlocks'].GetFlatProgramData(), inputs)
+(graph, [forces]) = Scalarize(system.composed['ODE2RHS'].GetFlatProgramData(), graph, inputs)
+(graph, [blocks]) = Scalarize(system.composed['massMatrixBlocks'].GetFlatProgramData(), graph, inputs)
 results = forces + blocks
 operationCounts = collections.Counter(op for (op, operands, value) in graph.nodes if operands)
 exu.Print('scalar graph of the forces and the mass matrices of the bodies:', len(graph.nodes), 'nodes,',

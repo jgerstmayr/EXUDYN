@@ -294,6 +294,7 @@ symbolicOnePassJacobianTest
 symbolicOptimizeTest
 symbolicParameterJacobianTest
 symbolicRigidBodyInertiaTest
+symbolicScalarExportTest
 symbolicSolverOutputTest
 symbolicSolversAdaptiveStepTest
 symbolicSparseMatrixProductTest

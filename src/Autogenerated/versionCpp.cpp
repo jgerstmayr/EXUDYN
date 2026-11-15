@@ -3,5 +3,5 @@
 // AUTO:  last modified = 2026-11-15
 // AUTO:  ++++++++++++++++++++++
 namespace EXUstd {
- const char* exudynVersion = "1.13.666.dev1";
+ const char* exudynVersion = "1.13.667.dev1";
 }
