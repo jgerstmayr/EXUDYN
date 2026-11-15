@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 634 | 1.13.665 |
+| 1.13 | Newborn | 635 | 1.13.666 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.666** `CHANGE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Remove special.deprecations.symbolicVariablesWithoutScope, the named symbolic variables of no scope (#3231)
+  - description: Since \#3208 a named esym.Real, Vector or Matrix is a variable of a scope, esym.variables or mbs.symbolicVariables, and a symbolic user function reads only its arguments and the variables of mbs.symbolicVariables; exudyn.special.deprecations.symbolicVariablesWithoutScope restores the variables of no scope for the transition. Decided: the flag and the branches of NamedRealInScope, NamedArrayInScope and CheckVariablesOfRecording that it takes are removed when scripts have changed, as \#3016 for symbolicStarProduct; a delayed issue without a plan step.
+  - **notes:** exudyn.special.deprecations.symbolicVariablesWithoutScope is removed: a named esym.Real, Vector or Matrix is always a variable of its scope, esym.variables or mbs.symbolicVariables, and a symbolic user function reads only its arguments and the variables of mbs.symbolicVariables. Test model symbolicVariableScopeTest.py.
+  - date resolved: **2026-11-15 17:31**, date raised: 2026-11-02
 - **1.13.665** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Design notes of finished steps into the internals and the manual (#3521)
   - description: Design notes in docs/dev/design whose steps are closed (linear algebra, parallel regions, sparse solvers, raytracer, superelements, solver baseline) leave the repository as WORKFLOW.md 8.4 says: the state as implemented with its decisions and measurements into docs/dev/internals, what a user does into the manual, the links in the sources updated; open items of the notes become issues.
   - **notes:** The internals pages linearAlgebra, sparseSolvers, parallelRegions, superElements and raytracer describe the linear algebra, the sparse linear solvers, the parallel regions of the solvers, the superelements and the raytracer as implemented, with their measurements and decisions; the manual explains lightRadius of a directional light and the choice of the linear solver of the Newton iteration.

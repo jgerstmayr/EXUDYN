@@ -6520,6 +6520,17 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg12-76"></a>
+### RG12.76 — special.deprecations.symbolicVariablesWithoutScope removed (2026-11-15, #3231)
+
+- Maintainer 2026-11-15: removed now; the flag of #3208 (1.13.330) was never in a release.
+- Removed: the member and its report flag in `PySpecialDeprecations` (Experimental.h), its binding
+  (Pybind_manual_classes.cpp) and definition (pybindModule.py), `VariablesWithoutScope()` and its three branches in
+  Symbolic.cpp (NamedRealInScope, NamedArrayInScope, CheckVariablesOfRecording), the part of
+  symbolicVariableScopeTest.py that used it, the sentences in symbolicUserFunctions.md and revisions.md.
+- Gates: see the commit.
+
+
 <a id="rg22-3-plan"></a>
 ### RG22.1 and RG22.3 — the second round of decisions; materials as RG22.3 (2026-11-15, #3453, #3522)
 

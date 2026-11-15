@@ -224,8 +224,7 @@ A named symbolic variable is a variable of a scope: `esym.Real(name, value, scop
 in `mbs.symbolicVariables`, the new scope of the model - a new one, or the one there with the value set -, and without
 `scope` the one of `esym.variables`; a symbolic user function reads only its arguments and the variables of
 `mbs.symbolicVariables`, which `mbs.Reset()` empties and `GetDictionary` keeps. Scripts whose user functions read
-`esym.variables` create these variables with `scope=mbs`; `exudyn.special.deprecations.symbolicVariablesWithoutScope`
-restores the old behaviour for the transition (#3208). The parameters of the user items of `UserItemCreator` may be
+`esym.variables` create these variables with `scope=mbs` (#3208, #3231). The parameters of the user items of `UserItemCreator` may be
 expressions of such variables (`stiffness=k/2 + 0.1*m1`), kept in `creator.parameterBindings`, which `SymbolicSystem`
 takes as `parameters`; a connector at the center of a user mass point is on a marker of its body (#3159, #3207).
 `RigidBodyInertia` and its shapes take symbolic values, e.g. `InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1])`,

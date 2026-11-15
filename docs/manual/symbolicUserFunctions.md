@@ -93,9 +93,7 @@ decides is decided then.
   refused at the recording, and so is a named variable created during it. A name is one variable in its scope:
   `esym.Real('k', 300., scope=mbs)` again gives the variable `k` with the value 300, so that a script runs a second
   time, and a name given again as a Vector, a Matrix or with another size replaces the variable; `mbs.Reset()` empties the scope, a new `mbs` has a new one, and `mbs.GetDictionary()` keeps it. Without
-  `scope`, a named variable is one of `esym.variables`, the global scope, which `esym.Function` reads.
-  `exudyn.special.deprecations.symbolicVariablesWithoutScope = True` restores the variables of no scope for the
-  transition (#3208).
+  `scope`, a named variable is one of `esym.variables`, the global scope, which `esym.Function` reads (#3208).
 - **One function for both**: the rotation matrices, G matrices and conversions of `exudyn.symbolics.kinematics` take a
   last argument `functions`, so that with `import exudyn.symbolics.kinematics as su`,
   `su.RotXYZ2RotationMatrix(rot, functions=esym)` records and `functions=exudyn.cMath` computes numbers with the same

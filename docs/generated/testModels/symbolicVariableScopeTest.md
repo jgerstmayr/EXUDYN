@@ -15,7 +15,6 @@ You can view and download this file on Github: [symbolicVariableScopeTest.py](ht
 #           set -; without scope the variable of esym.variables. A symbolic user function reads only its arguments and
 #           the variables of mbs.symbolicVariables, at every call; one of esym.variables and a named variable created
 #           while recording are refused. mbs.Reset() empties the scope, GetDictionary and SetDictionary keep it.
-#           exudyn.special.deprecations.symbolicVariablesWithoutScope restores the variables of no scope.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-02
@@ -87,15 +86,6 @@ esym.Vector('offset', [0.1, 0.2], scope=mbs)
 mbs2 = SC.AddSystem()
 mbs2.SetDictionary(mbs.GetDictionary())
 failed += int(mbs2.symbolicVariables.GetNames() != ['k', 'offset'] or mbs2.symbolicVariables.Get('k').Evaluate() != 50.)
-
-#the old behaviour: two variables of one name, and a user function may read any named variable
-exu.special.deprecations.symbolicVariablesWithoutScope = True
-a0 = esym.Real('a', 1.)
-a1 = esym.Real('a', 2.)
-failed += int(a0.Evaluate() != 1. or a1.Evaluate() != 2.)
-mbs3 = SC.AddSystem()
-CreateSymbolicUserFunction(mbs3, ReadsGlobal, 'springForceUserFunction', itemTypeName='ObjectConnectorSpringDamper')
-exu.special.deprecations.symbolicVariablesWithoutScope = False
 
 u = failed
 exu.Print('solution of symbolicVariableScopeTest=', u)

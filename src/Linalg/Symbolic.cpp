@@ -936,19 +936,6 @@ void SetSetVariable(VariableSet& set, const STDstring& name, const py::object& v
 	else { py::cast<SymbolicRealMatrix&>(variable).SetSymbolicMatrix(py::array_t<Real>::ensure(value)); }
 }
 
-//! exudyn.special.deprecations.symbolicVariablesWithoutScope: a named variable of no scope, as before #3208
-static bool VariablesWithoutScope()
-{
-	if (!pySpecial.deprecations.symbolicVariablesWithoutScope) { return false; }
-	if (!pySpecial.deprecations.symbolicVariablesWithoutScopeReported)
-	{
-		pySpecial.deprecations.symbolicVariablesWithoutScopeReported = true;
-		PyDeprecated("settings", "special.deprecations.symbolicVariablesWithoutScope", "exudyn.special.deprecations.symbolicVariablesWithoutScope: "
-			"a named symbolic variable belongs to a scope, esym.variables or mbs.symbolicVariables; create those of a symbolic user function with esym.Real(name, value, scope=mbs)");
-	}
-	return true;
-}
-
 //! the scope of a named variable created in Python (#3208): esym.variables for None, the scope of a MainSystem, or a VariableSet
 static VariableSet& ScopeOfNamedVariable(const py::object& scope, const STDstring& name)
 {
@@ -965,7 +952,7 @@ static VariableSet& ScopeOfNamedVariable(const py::object& scope, const STDstrin
 //! one of another kind of that name is replaced
 SReal NamedRealInScope(const STDstring& name, Real value, const py::object& scope)
 {
-	if (!SReal::GetRecording() || VariablesWithoutScope()) { return SReal(name, value); } //without recording a number, as before
+	if (!SReal::GetRecording()) { return SReal(name, value); } //without recording a number, as before
 	VariableSet& set = ScopeOfNamedVariable(scope, name);
 	if (set.HasVariable(name) && set.IsArray(name)) { set.RemoveVariable(name); }
 	if (!set.HasVariable(name)) { set.AddVariable(name, value); }
@@ -976,7 +963,7 @@ SReal NamedRealInScope(const STDstring& name, Real value, const py::object& scop
 //! esym.Vector(name, values, scope) and esym.Matrix(name, values, scope) (#3208), as NamedRealInScope
 py::object NamedArrayInScope(const STDstring& name, const py::object& value, const py::object& scope, bool isMatrix)
 {
-	if (!SReal::GetRecording() || VariablesWithoutScope()) //without recording numbers, as before
+	if (!SReal::GetRecording()) //without recording numbers, as before
 	{
 		return isMatrix ? py::cast(SymbolicRealMatrix(name, py::array_t<Real>::ensure(value))) : py::cast(SymbolicRealVector(name, Vector(py::cast<std::vector<Real>>(value))));
 	}
@@ -1033,7 +1020,6 @@ py::list VariablesNotInScope(const py::object& expressions, VariableSet& scope)
 //! variable of the scope of the MainSystem, the same node
 void CheckVariablesOfRecording(const py::object& returnValue, const py::list& arguments, MainSystem& mainSystem, const STDstring& name)
 {
-	if (VariablesWithoutScope()) { return; }
 	std::vector<const void*> argumentNodes;
 	for (const auto& argument : arguments)
 	{

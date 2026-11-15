@@ -4218,6 +4218,12 @@ CLOSED 2026-11-02 (#3220 resolved): _StepSize as the step size functions of the 
 
 CLOSED 2026-11-13 (#3498): the dense mass matrix up to 100 ODE2 coordinates, a constant sparse one converted once; symbolicImplicitRungeKuttaTest 17.5 -> 9.9 s, symbolicTrapezoidalGGLStepSizeTest 10.9 -> 6.1 s, symbolicTrapezoidalGGLTest 7.3 -> 3.5 s, results unchanged. [log](exudynRevisionLog2026c.md#rg12-75)
 
+### **CLOSED_RG12.76** Remove special.deprecations.symbolicVariablesWithoutScope
+
+#3231. Maintainer 2026-11-15: removed now, before the release (the flag of #3208 was never in a release). The flag, its branches in NamedRealInScope, NamedArrayInScope and CheckVariablesOfRecording, its part of symbolicVariableScopeTest.py and its sentences in the manual.
+
+CLOSED 2026-11-15 (#3231 resolved): the flag, its branches, its test part and its sentences removed. [log](exudynRevisionLog2026c.md#rg12-76)
+
 ## **CLOSED_RG13** Total coordinates
 
 Total coordinates - reference plus current - beside the Current and Reference configurations, in the system data, the
