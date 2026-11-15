@@ -2,11 +2,15 @@
   "number": 3516,
   "title": "SymbolicSystem.SystemJacobian: the block of the reaction forces of a joint on Euler parameters is not the derivative of the reaction forces",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "The exact Jacobian of SymbolicSystem puts C_q^T of a joint into the columns of its multipliers, C_q the one-pass derivative of the constraint equations by the coordinates; the reaction forces of the residual are J_pos^T and J_rot^T of the markers times the forces. On Euler parameters the Jacobians of the markers are G-projected (-A x~ G), the derivative of the positions is not: the two differ along the Euler parameters, so the block differs from the derivative of the residual (UserItemCreator.CreateRigidBody on a NodeRigidBodyEP with a spherical joint away from its origin: 3.3e-3 against central differences). The solution is the same, the difference goes into the multiplier of p^T p - 1; the Newton iteration has not the exact Jacobian. Found in revision2026c step RG7.19.6 (#3515).",
   "dateRaised": "2026-11-15",
   "deadline": "2027-05-14",
-  "file": "python/exudyn/symbolics/systemModel.py"
+  "dateResolved": "2026-11-15 01:11",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/symbolics/systemModel.py",
+  "releaseNotes": "The exact Jacobian of SymbolicSystem (SystemJacobian) has the derivative of the reaction forces of a joint by its multipliers as its equations have them, the projections by the marker Jacobians, also for a joint on Euler parameters away from the origin of the body; before, it had the transposed derivative of the constraint equations there, which differs along the Euler parameters.",
+  "resolvedInVersion": "1.13.659"
 }

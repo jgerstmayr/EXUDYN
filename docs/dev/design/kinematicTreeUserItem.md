@@ -152,8 +152,8 @@ The user body's Jacobian is numerical in Exudyn, or the one-pass derivative of t
 (symbolicSystem.md §5). SymbolicSystem takes the tree, the MarkerBodyUser of its links and the connectors, distance
 constraints and loads on them; measured (userKinematicTreeSymbolicSystemTest.py, fixed and floating base): mass matrix,
 right-hand side and constraint equations equal to Exudyn's, the exact Jacobian 4e-13 against central differences, the
-numpy code of GetFlatProgram 1e-16, SolveGeneralizedAlpha 1e-13 against SolveDynamic. A joint on the floating base
-waits for #3516: on Euler parameters the exact Jacobian of the reaction forces is not yet that of the residual. The mass matrix is solved by the solvers (Q5). A direct inverse along the tree, an $O(n)$
+numpy code of GetFlatProgram 1e-16, SolveGeneralizedAlpha 1e-12 against SolveDynamic, with a distance constraint on a
+link also on the floating base (#3516). The mass matrix is solved by the solvers (Q5). A direct inverse along the tree, an $O(n)$
 factorization or the articulated-body algorithm, would be a change of the C++ explicit solvers first: ObjectKinematicTree
 already gives its inverse with `computeMassMatrixInversePerBody`, by a dense inversion; whether a factorization along the
 tree pays is a measurement of its own, not part of this development.

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 629 | 1.13.658 |
+| 1.13 | Newborn | 630 | 1.13.659 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.659** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SymbolicSystem.SystemJacobian: the block of the reaction forces of a joint on Euler parameters is not the derivative of the reaction forces (#3516)
+  - description: The exact Jacobian of SymbolicSystem puts C\_q^T of a joint into the columns of its multipliers, C\_q the one-pass derivative of the constraint equations by the coordinates; the reaction forces of the residual are J\_pos^T and J\_rot^T of the markers times the forces. On Euler parameters the Jacobians of the markers are G-projected (-A x~ G), the derivative of the positions is not: the two differ along the Euler parameters, so the block differs from the derivative of the residual (UserItemCreator.CreateRigidBody on a NodeRigidBodyEP with a spherical joint away from its origin: 3.3e-3 against central differences). The solution is the same, the difference goes into the multiplier of p^T p - 1; the Newton iteration has not the exact Jacobian. Found in revision2026c step RG7.19.6 (\#3515).
+  - **notes:** The exact Jacobian of SymbolicSystem (SystemJacobian) has the derivative of the reaction forces of a joint by its multipliers as its equations have them, the projections by the marker Jacobians, also for a joint on Euler parameters away from the origin of the body; before, it had the transposed derivative of the constraint equations there, which differs along the Euler parameters.
+  - date resolved: **2026-11-15 01:11**, date raised: 2026-11-15
 - **1.13.658** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SymbolicSystem takes the user kinematic tree with its markers (#3515)
   - description: SymbolicSystem takes MarkerBodyUser with recorded user functions - the markers of UserItemCreator.AddKinematicTreeMarker - for connectors, joints and loads, so that the user kinematic tree, its markers and the items on them are composed in SymbolicSystem: equations, one-pass Jacobian and the export as code. revision2026c step RG7.19.6.
   - **notes:** SymbolicSystem takes a MarkerBodyUser with symbolic user functions - the markers of UserItemCreator.AddKinematicTreeMarker - for connectors, joints and loads, so that the user kinematic tree with a fixed or a floating base, its markers and the items on them are composed in SymbolicSystem: equations, exact Jacobian, GetFlatProgram and the symbolic solvers. UserItemCreator.CreateDistanceConstraint takes markers.

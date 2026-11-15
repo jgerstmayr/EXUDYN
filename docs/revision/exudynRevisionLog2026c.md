@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-36"></a>
+### RG4.36 — SystemJacobian takes the reaction forces of a joint on Euler parameters as the residual does (2026-11-15, #3516)
+
+- **Cause**: SystemJacobian put C_q^T, the transposed one-pass derivative of the constraint equations, into the columns
+  of the multipliers of a joint; ODE2ReactionForcesLHS has J_pos^T and J_rot^T of the markers times C^T z. The marker
+  Jacobians are G-projected on Euler parameters (-A x~ G), the derivative of the positions is not; the two differ along
+  the Euler parameters (0.0378 theta in the rows of the base of the tree), which the multiplier of p^T p - 1 takes, so
+  the solution was the same and only the Newton iteration had no exact Jacobian.
+- **systemModel.py**: `_JointReactionMatrix(kind, i, q, t)`, the matrix B of the reaction forces of a joint, B z; used by
+  ODE2ReactionForcesLHS and for the columns of the multipliers in SystemJacobian. The row block stays C_q, the derivative
+  of the constraint equations. The advanced solvers took C_q from the reaction forces already (`_ConstraintJacobian`).
+- **Measured**: UserItemCreator.CreateRigidBody on a NodeRigidBodyEP with a spherical joint at [0.1, 0.3, -0.05], the
+  exact Jacobian against central differences 3.3e-3 before, 1.4e-13 now (symbolicEulerParametersTest.py, a check of its
+  own; reference unchanged). userKinematicTreeSymbolicSystemTest.py with the distance constraint also on the floating
+  base: Jacobian 1.3e-13, SolveGeneralizedAlpha 1.3e-12 against SolveDynamic; reference 2.46262525 -> 2.11965789 by the
+  constraint in the model.
+- Docs: the docstring of SystemJacobian, internals/symbolicSystem.md, revisions.md, kinematicTreeUserItem.md §5.4.
+- Gates: see the commit.
+
 <a id="rg7-19-6"></a>
 ### RG7.19.6 — The user kinematic tree and its markers in SymbolicSystem (2026-11-15, #3515)
 

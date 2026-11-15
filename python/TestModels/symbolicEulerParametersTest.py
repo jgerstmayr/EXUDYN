@@ -4,7 +4,8 @@
 # Details:  Rigid bodies on Euler parameters in the symbolic system (#3238): UserItemCreator.CreateRigidBody on a
 #           NodeRigidBodyEP, a heavy top on a spherical joint, against mbs.CreateRigidBody with mbs.SolveDynamic; the
 #           algebraic equation p^T p - 1 = 0 of the node in SymbolicSystem, its exact Jacobian against central
-#           differences, SolveGeneralizedAlpha against mbs.SolveDynamic; a body on a spring-damper by SolveExplicit
+#           differences, also with the joint away from the origin of the body (#3516), SolveGeneralizedAlpha against
+#           mbs.SolveDynamic; a body on a spring-damper by SolveExplicit
 #           with RK44, the accelerations with the constraint of the Euler parameters and their projection onto the unit
 #           norm after each step: of order 4, the norm kept to rounding.
 #
@@ -39,7 +40,7 @@ def Settings(steps, endTime=0.5):
     settings.timeIntegration.newton.absoluteTolerance = 1e-14
     return settings
 
-def Model(user, joint):
+def Model(user, joint, jointPosition=[0, 0, 0]):
     """a body with Euler parameters, on a spherical joint (a heavy top) or a spring-damper to the ground; user: the user
     items of UserItemCreator, recorded, else the built-in ones"""
     SC = exu.SystemContainer()
@@ -51,7 +52,7 @@ def Model(user, joint):
                                    initialAngularVelocity=[0.3, 8, 1.], gravity=[0, -9.81, 0],
                                    nodeType=exu.NodeType.RotationEulerParameters)
     if joint:
-        creator.CreateSphericalJoint(itemNumbers=[ground, body], position=[0, 0, 0])
+        creator.CreateSphericalJoint(itemNumbers=[ground, body], position=jointPosition)
     else:
         creator.CreateSpringDamper(itemNumbers=[ground, body], localPosition0=[0, 0.5, 0], localPosition1=[0, 0.2, 0],
                                    stiffness=800, damping=0.5)
@@ -82,6 +83,13 @@ factors = dict(factor_q=1., factor_q_t=30., factor_q_tt=4000.)
 jacobian = system.SystemJacobian(*state, **factors)
 differenceJacobian = np.max(np.abs(jacobian - SymbolicSystemBase.SystemJacobian(system, *state, **factors)))/np.max(np.abs(jacobian))
 Check(differenceJacobian < 1e-8, 'the exact Jacobian: ' + str(differenceJacobian))
+#the joint away from the origin of the body: the reaction forces by the G-projected Jacobians of the markers, also in
+#the exact Jacobian (#3516)
+systemOffset = SymbolicSystem(Model(user=True, joint=True, jointPosition=[0.1, 0.3, -0.05])[1])
+jacobian = systemOffset.SystemJacobian(*state, **factors)
+differenceOffset = np.max(np.abs(jacobian - SymbolicSystemBase.SystemJacobian(systemOffset, *state, **factors)))/np.max(np.abs(jacobian))
+exu.Print('the joint away from the origin: Jacobian against differences:', differenceOffset)
+Check(differenceOffset < 1e-8, 'the exact Jacobian, the joint away from the origin: ' + str(differenceOffset))
 result = SolveGeneralizedAlpha(system, Settings(500))
 differenceSolver = np.max(np.abs(result['q'][-1] - qBuiltIn))
 exu.Print('heavy top, SolveGeneralizedAlpha against mbs.SolveDynamic:', differenceSolver, ', Jacobian against differences:', differenceJacobian)

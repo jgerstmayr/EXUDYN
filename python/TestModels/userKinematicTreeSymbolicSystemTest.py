@@ -3,8 +3,7 @@
 #
 # Details:  The kinematic tree of UserItemCreator in SymbolicSystem (#3515): a tree of four links with two branches, with a
 #           fixed and with a floating base (a user rigid body on a NodeRigidBodyEP), its markers of
-#           AddKinematicTreeMarker with a Cartesian spring-damper, a distance constraint of the creator (fixed base only,
-#           #3516), a force (bodyFixed) and a torque on them, all recorded. The mass matrix, the right-hand side, the constraint equations and the
+#           AddKinematicTreeMarker with a Cartesian spring-damper, a distance constraint of the creator, a force (bodyFixed) and a torque on them, all recorded. The mass matrix, the right-hand side, the constraint equations and the
 #           reaction forces of SymbolicSystem equal those of Exudyn at random states, the exact Jacobian of the system
 #           equals the central differences of SymbolicSystemBase, the numpy code of GetFlatProgram equals the system,
 #           and SolveGeneralizedAlpha equals SolveDynamic. Run directly, the SolutionViewer shows the floating tree.
@@ -64,11 +63,10 @@ def Model(floating):
     markers = [creator.AddKinematicTreeMarker(tree, i, [0.2, 0.02*i, -0.01]) for i in range(4)]
     creator.CreateCartesianSpringDamper(itemNumbers=[ground, markers[3]], localPosition0=[0.5, 0.3, -0.2],
                                         stiffness=[500, 800, 300], damping=[5, 5, 5])
-    if not floating: #on a floating base, the exact Jacobian of the reaction forces is #3516
-        mbs.Assemble() #the initial position of the marker for the constraint
-        tip = mbs.GetMarkerOutput(markers[2], exu.OutputVariableType.Position, configuration=exu.ConfigurationType.Initial)
-        creator.CreateDistanceConstraint(itemNumbers=[ground, markers[2]], localPosition0=[0.6, 0.5, 0.3],
-                                         distance=float(cMath.norm(tip - np.array([0.6, 0.5, 0.3]))))
+    mbs.Assemble() #the initial position of the marker for the constraint
+    tip = mbs.GetMarkerOutput(markers[2], exu.OutputVariableType.Position, configuration=exu.ConfigurationType.Initial)
+    creator.CreateDistanceConstraint(itemNumbers=[ground, markers[2]], localPosition0=[0.6, 0.5, 0.3],
+                                     distance=float(cMath.norm(tip - np.array([0.6, 0.5, 0.3]))))
     mbs.AddLoad(LoadForceVector(markerNumber=markers[1], loadVector=[3, -20, 10], bodyFixed=True))
     mbs.AddLoad(LoadTorqueVector(markerNumber=markers[0], loadVector=[2, 1, -5]))
     creator.Record()

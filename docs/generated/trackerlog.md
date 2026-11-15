@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.658.dev1
+- Exudyn version = 1.13.659.dev1
 - last change = 2026-11-15
 - Number of issues = 3517
-- Number of resolved issues = 3435 (658 in current version)
+- Number of resolved issues = 3436 (659 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9334,6 +9334,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` SymbolicSystem.SystemJacobian: the block of the reaction forces of a joint on Euler parameters is not the derivative of the reaction forces (#3516)
-  - description: The exact Jacobian of SymbolicSystem puts C\_q^T of a joint into the columns of its multipliers, C\_q the one-pass derivative of the constraint equations by the coordinates; the reaction forces of the residual are J\_pos^T and J\_rot^T of the markers times the forces. On Euler parameters the Jacobians of the markers are G-projected (-A x~ G), the derivative of the positions is not: the two differ along the Euler parameters, so the block differs from the derivative of the residual (UserItemCreator.CreateRigidBody on a NodeRigidBodyEP with a spherical joint away from its origin: 3.3e-3 against central differences). The solution is the same, the difference goes into the multiplier of p^T p - 1; the Newton iteration has not the exact Jacobian. Found in revision2026c step RG7.19.6 (\#3515).
-  - date raised: 2026-11-15

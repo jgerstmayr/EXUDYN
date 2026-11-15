@@ -106,7 +106,8 @@ with one recording per topology, see {ref}`sec-useritemcreator` (#3508); with `b
 its base floats, for the implicit and the explicit solvers (#3511); `AddKinematicTreeMarker` puts a rigid marker on
 a link, for joints, connectors, loads, sensors and contacts on the tree (#3513). The symbolic system takes the tree,
 its markers - any `MarkerBodyUser` with symbolic user functions - and the connectors, distance constraints and loads on
-them; `CreateDistanceConstraint` of the creator takes a marker (#3515).
+them; `CreateDistanceConstraint` of the creator takes a marker (#3515). The exact Jacobian of `SymbolicSystem` is that
+of its equations also for joints on Euler parameters away from the origin of the body (#3516).
 
 **The forces and torques per link of a kinematic tree act as documented**: `linkForces` and `linkTorques` of
 `ObjectKinematicTree` acted in the opposite direction, and a force at the origin of a link gave a moment about the

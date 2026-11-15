@@ -1294,6 +1294,23 @@ class SymbolicSystem(SymbolicSystemBase):
             markerData.append((Jpos, Jrot, bodyArguments))
         return ((t, kind.objects[i], *_ConnectorLeaves(states), self.data[connector['ltgData']], connector['parameters']), markerData)
 
+    def _JointReactionMatrix(self, kind, i, q, t):
+        """the matrix of the reaction forces of joint i of kind in its local coordinates, the reaction forces this matrix
+        times its multipliers: the recorded jacobianUserFunction C by the marker translations and rotation increments,
+        projected by the position and rotation Jacobians of the markers; on Euler parameters these are G-projected, so
+        the matrix differs from the transposed derivative C_q^T of the constraint equations along the Euler parameters
+        (#3516)"""
+        joint = kind.parameters[i]
+        (arguments, markerData) = self._JointArguments(kind, i, q, t)
+        C = np.array(kind.recordings['jacobianUserFunction'].Evaluate(self.mbs, *arguments), dtype=float).reshape(-1, 12)
+        B = np.zeros((kind.ltg.shape[1], C.shape[0]))
+        for (k, (marker, (Jpos, Jrot, bodyArguments))) in enumerate(zip(joint['markers'], markerData)):
+            if Jpos is not None:
+                B[marker['indices']] += Jpos.T @ C[:, 6*k:6*k + 3].T
+            if Jrot is not None:
+                B[marker['indices']] += Jrot.T @ C[:, 6*k + 3:6*k + 6].T
+        return B
+
     def _JointArguments(self, kind, i, q, t):
         """the arguments after mbs of the recorded user functions of joint i of kind - the leaves of the frame of each
         marker -, and per marker its Jacobians and the arguments of its body, as _ConnectorStates"""
@@ -1360,17 +1377,7 @@ class SymbolicSystem(SymbolicSystemBase):
         f = np.zeros(self.nODE2)
         for kind in self.jointKinds:
             for i in range(len(kind.objects)):
-                joint = kind.parameters[i]
-                (arguments, markerData) = self._JointArguments(kind, i, q, t)
-                C = np.array(kind.recordings['jacobianUserFunction'].Evaluate(self.mbs, *arguments), dtype=float).reshape(-1, 12)
-                forces = C.T @ z[joint['ltgAE']]
-                local = np.zeros(kind.ltg.shape[1])
-                for (k, (marker, (Jpos, Jrot, bodyArguments))) in enumerate(zip(joint['markers'], markerData)):
-                    if Jpos is not None:
-                        local[marker['indices']] += Jpos.T @ forces[6*k:6*k + 3]
-                    if Jrot is not None:
-                        local[marker['indices']] += Jrot.T @ forces[6*k + 3:6*k + 6]
-                np.add.at(f, kind.ltg[i], local)
+                np.add.at(f, kind.ltg[i], self._JointReactionMatrix(kind, i, q, t) @ z[kind.parameters[i]['ltgAE']])
         for kind in self.daeKinds:
             for (i, (ltg, dae)) in enumerate(zip(kind.ltg, kind.parameters)):
                 if dae['C_q'].size:
@@ -1386,7 +1393,8 @@ class SymbolicSystem(SymbolicSystemBase):
     def SystemJacobian(self, q, q_t, q_tt, y, y_t, z, t, factor_q=1., factor_q_t=0., factor_q_tt=0., factor_y=1.,
                        factor_y_t=0., velocityLevel=False, epsilon=1e-6):
         """the Jacobian of SystemResidual, exact (#3145): the ODE2 block by ODE2ResidualLHSJacobian plus the derivative of the
-        reaction forces, the blocks C_q^T and C_q of the joints by _JointJacobian, the ODE1 block by ODE1Jacobian; the
+        reaction forces, the block C_q of the joints by _JointJacobian and the columns of their multipliers by
+        _JointReactionMatrix, the derivative of the reaction forces by z (#3516), the ODE1 block by ODE1Jacobian; the
         arguments as SymbolicSystemBase.SystemJacobian, epsilon not used
 
         Args:
@@ -1424,7 +1432,7 @@ class SymbolicSystem(SymbolicSystemBase):
                     (ltg, ltgAE) = (kind.ltg[i], kind.parameters[i]['ltgAE'] + offset)
                     (C_q, dReaction) = self._JointJacobian(kind, i, q, z, t)
                     J[np.ix_(ltg, ltg)] += factor_q*dReaction
-                    J[np.ix_(ltg, ltgAE)] += C_q.T
+                    J[np.ix_(ltg, ltgAE)] += self._JointReactionMatrix(kind, i, q, t) #the derivative of the reaction forces by z (#3516)
                     J[np.ix_(ltgAE, ltg)] += factor_q*C_q
             for node in self.eulerParameterNodes: #c = p^T p - 1, the reaction 2 p z (#3238)
                 (ltg, row) = (node['ltg'], node['ltgAE'][0])
