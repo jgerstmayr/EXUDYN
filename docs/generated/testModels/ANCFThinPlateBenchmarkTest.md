@@ -77,7 +77,7 @@ pPlate = np.mean([mbs.GetNodeOutput(node, exu.OutputVariableType.Position) for n
 
 SC2 = exu.SystemContainer()
 mbs2 = SC2.AddSystem()
-cable = ObjectANCFCable2D(physicsMassPerLength=1, physicsBendingStiffness=D*b, physicsAxialStiffness=E*t*b)
+cable = ObjectANCFCable2D(massPerLength=1, bendingStiffness=D*b, axialStiffness=E*t*b)
 beamInfo = GenerateBeamElementsAlongLine(mbs2, positionStart=[0,0,0], positionEnd=[L,0,0], numberOfElements=nElements,
                                          beamTemplate=cable, groundConstraintsStart=[1,1,1,1])
 mbs2.AddLoad(Torque(markerNumber=mbs2.AddMarker(MarkerNodeRigid(nodeNumber=beamInfo['nodes'][-1])), loadVector=[0,0,M]))

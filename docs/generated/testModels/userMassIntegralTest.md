@@ -166,7 +166,7 @@ def SolveMassPoint(kind):
     mbs = SC.AddSystem()
     node = mbs.AddNode(NodePoint(referenceCoordinates=[0, 0, 0], initialVelocities=[1, 2, 0]))
     if kind == 'MassPoint':
-        body = mbs.AddObject(MassPoint(nodeNumber=node, physicsMass=m))
+        body = mbs.AddObject(MassPoint(nodeNumber=node, mass=m))
     else:
         body = mbs.AddObject(ObjectUserBody(nodeNumbers=[node], massMatrixUserFunction=UFmassPoint,
                                             massIntegralUserFunction=UFmassIntegralPoint))

@@ -64,7 +64,7 @@ def ScalarCall(symbolic, steps=5000):
     SC = exu.SystemContainer(attachToRenderer=False)
     mbs = SC.AddSystem()
     n = mbs.AddNode(Node1D(referenceCoordinates=[0], initialCoordinates=[1], initialVelocities=[0]))
-    mbs.AddObject(Mass1D(nodeNumber=n, physicsMass=1))
+    mbs.AddObject(Mass1D(nodeNumber=n, mass=1))
     m = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=0))
     load = mbs.AddLoad(LoadCoordinate(markerNumber=m, load=1))
     keep = None

@@ -567,6 +567,12 @@ CLOSED 2026-11-14 (#3514): CObjectKinematicTree::ComputePointVelocityFloatingBas
 
 CLOSED 2026-11-15 (#3516): _JointReactionMatrix, the matrix of the reaction forces of a joint, in ODE2ReactionForcesLHS and as the columns of the multipliers of SystemJacobian; a rigid body on Euler parameters with a joint away from its origin 3.3e-3 -> 1.4e-13 against central differences. [log](exudynRevisionLog2026c.md#rg4-36)
 
+### **CLOSED_RG4.37** The deprecated item parameter names with the prefix physics out of the shipped test models, tests and benchmarks
+
+#3526 (maintainer 2026-11-16: the old nomenclature of these parameters is to go). Seven scripts rewritten by exudev scripts --fix; test_itemParameterDeprecation.py keeps the old names on purpose.
+
+CLOSED 2026-11-16 (#3526 resolved): seven scripts rewritten by exudev scripts --fix, also their deprecated settings (avx2Benchmark.py, solverBaseline.py); results unchanged, the suite passes.
+
 ## **OPEN_RG5** Performance
 
 Measurement first, then the code that is actually hot.

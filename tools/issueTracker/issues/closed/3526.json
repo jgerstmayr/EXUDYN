@@ -1,0 +1,16 @@
+{
+  "number": 3526,
+  "title": "Test models, tests and benchmarks still use the deprecated item parameter names with the prefix physics",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Seven shipped scripts pass item parameters by the names deprecated in 1.12.258 (#2814) and run with a DeprecationWarning: ANCFThinPlateBenchmarkTest.py, slidingJointRotationTest.py, userMassIntegralTest.py (python/TestModels), solverBaseline.py, test_graphicsData.py (python/testing), avx2Benchmark.py, userFunctionBoundary.py (tools/benchmarks). Rewritten by exudev scripts --fix to the current names (mass, inertia, massPerLength, axialStiffness, ...); test_itemParameterDeprecation.py keeps the old names on purpose.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 00:36",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/slidingJointRotationTest.py",
+  "releaseNotes": "The test models ANCFThinPlateBenchmarkTest.py, slidingJointRotationTest.py and userMassIntegralTest.py, the tests solverBaseline.py and test_graphicsData.py and the benchmarks avx2Benchmark.py and userFunctionBoundary.py use the current item parameter names (mass, inertia, massPerLength, axialStiffness, ...) and settings instead of the deprecated ones, rewritten by exudev scripts --fix.",
+  "resolvedInVersion": "1.13.669"
+}

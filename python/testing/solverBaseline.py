@@ -46,7 +46,7 @@ def _ContactSpheres(mbs, n=6):
             for iz in range(3):
                 position = [2.2*radius*(ix - 0.5*n), 2.2*radius*(iy - 0.5*n), radius*(1.2 + 2.2*iz)]
                 node = mbs.AddNode(NodePoint(referenceCoordinates=position))
-                body = mbs.AddObject(MassPoint(physicsMass=0.1, nodeNumber=node))
+                body = mbs.AddObject(MassPoint(mass=0.1, nodeNumber=node))
                 marker = mbs.AddMarker(MarkerNodePosition(nodeNumber=node))
                 gContact.AddSphereWithMarker(marker, radius=radius, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
                 mbs.AddLoad(Force(markerNumber=marker, loadVector=[0, 0, -0.981]))
@@ -92,7 +92,7 @@ def RunCase(name, solverType, implicit, linearSolver, modifiedNewton, stepFactor
         info = mbs.variables['modelLibrary']
         simulationSettings = SimulationSettings(mbs, stepSize=stepFactor*info['stepSize'])
         simulationSettings.parallel.numberOfThreads = threads
-        simulationSettings.linearSolverType = linearSolver
+        simulationSettings.linearSolver.solverType = linearSolver
         simulationSettings.timeIntegration.newton.useModifiedNewton = modifiedNewton
         simulationSettings.timeIntegration.verboseMode = 0
         simulationSettings.timeIntegration.generalizedAlpha.checkConstraintDrift = False #time, not accuracy, is measured

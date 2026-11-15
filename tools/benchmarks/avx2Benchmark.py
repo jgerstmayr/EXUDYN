@@ -47,7 +47,7 @@ def BuildChain(mbs, nMasses):
     for i in range(nMasses):
         node = mbs.AddNode(NodePoint(referenceCoordinates=[0.5*(i+1), 0, 0],
                                      initialCoordinates=[0.01*(1. + (i % 7)), 0, 0]))
-        mbs.AddObject(MassPoint(physicsMass=1.6, nodeNumber=node))
+        mbs.AddObject(MassPoint(mass=1.6, nodeNumber=node))
         marker = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=node, coordinate=0))
         mbs.AddObject(CoordinateSpringDamper(markerNumbers=[lastMarker, marker], stiffness=4000, damping=8))
         lastMarker = marker
@@ -66,14 +66,14 @@ def RunCase(case):
     settings = exu.SimulationSettings()
     settings.timeIntegration.numberOfSteps = case['steps']
     settings.timeIntegration.endTime = case['steps']*case['h']
-    settings.solutionSettings.writeSolutionToFile = False
-    settings.solutionSettings.sensorsWritePeriod = 1e10
+    settings.solution.file.write = False
+    settings.solution.sensors.writePeriod = 1e10
     settings.timeIntegration.verboseMode = 0
     #the solver timer is enabled by displayComputationTime; with storeSolver below it separates
     #ODE2RHS, mass matrix, jacobian, factorization and the vector-dominated parts (maintainer hint)
-    settings.displayComputationTime = True
-    settings.displayStatistics = False
-    settings.linearSolverType = getattr(exu.LinearSolverType, case['linearSolver'])
+    settings.show.computationTime = True
+    settings.show.statistics = False
+    settings.linearSolver.solverType = getattr(exu.LinearSolverType, case['linearSolver'])
     settings.parallel.numberOfThreads = case.get('threads', 1)
 
     start = time.perf_counter()

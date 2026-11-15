@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 637 | 1.13.668 |
+| 1.13 | Newborn | 638 | 1.13.669 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.669** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Test models, tests and benchmarks still use the deprecated item parameter names with the prefix physics (#3526)
+  - description: Seven shipped scripts pass item parameters by the names deprecated in 1.12.258 (\#2814) and run with a DeprecationWarning: ANCFThinPlateBenchmarkTest.py, slidingJointRotationTest.py, userMassIntegralTest.py (python/TestModels), solverBaseline.py, test\_graphicsData.py (python/testing), avx2Benchmark.py, userFunctionBoundary.py (tools/benchmarks). Rewritten by exudev scripts --fix to the current names (mass, inertia, massPerLength, axialStiffness, ...); test\_itemParameterDeprecation.py keeps the old names on purpose.
+  - **notes:** The test models ANCFThinPlateBenchmarkTest.py, slidingJointRotationTest.py and userMassIntegralTest.py, the tests solverBaseline.py and test\_graphicsData.py and the benchmarks avx2Benchmark.py and userFunctionBoundary.py use the current item parameter names (mass, inertia, massPerLength, axialStiffness, ...) and settings instead of the deprecated ones, rewritten by exudev scripts --fix.
+  - date resolved: **2026-11-16 00:36**, date raised: 2026-11-16
 - **1.13.668** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Numba cannot compile the scalar Python form with its helper functions (#3525)
   - description: The scalar Python form of codeExport (\#3523) calls the helper functions \_Sign, \_Round and \_LookupTable by their global names; numba.njit of the function alone refuses them as untyped globals. ToFunction(..., scalar=True, jit=numba.njit) compiles the helpers first and then the function; the test model symbolicScalarExportTest.py uses it. Found when numba was installed in venvExuP313.
   - **notes:** codeExport.ToFunction(data, 'numpy', scalar=True, jit=numba.njit) compiles the scalar Python form with its helper functions \_Sign, \_Round and \_LookupTable, which Numba refused as untyped globals when the function alone was compiled; symbolicScalarExportTest.py checks the compiled function.

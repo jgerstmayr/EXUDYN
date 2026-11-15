@@ -301,7 +301,7 @@ def testTheCylindersAndConesOfCPlusPlusWindOutward():
     mbs = SC.AddSystem()
     oGround = mbs.CreateGround()
     node = mbs.AddNode(items.NodeRigidBodyEP(referenceCoordinates=[0, 0, 1, 1, 0, 0, 0]))
-    ball = mbs.AddObject(items.ObjectRigidBody(nodeNumber=node, physicsMass=1, physicsInertia=[1, 1, 1, 0, 0, 0]))
+    ball = mbs.AddObject(items.ObjectRigidBody(nodeNumber=node, mass=1, inertia=[1, 1, 1, 0, 0, 0]))
     nData = mbs.AddNode(items.NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[1, 0, 0]))
     mbs.AddObject(items.ObjectContactSphereCylinder(markerNumbers=[mbs.AddMarker(items.MarkerBodyRigid(bodyNumber=ball)),
                                                                  mbs.AddMarker(items.MarkerBodyRigid(bodyNumber=oGround))],

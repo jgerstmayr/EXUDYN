@@ -54,8 +54,8 @@ def Model(element, locks, nodeType=exu.NodeType.RotationEulerParameters):
     mbs = SC.AddSystem()
     if element == 'cable':
         nElements = 4
-        cable = ObjectANCFCable(physicsMassPerLength=2, physicsBendingStiffness=2e2, physicsAxialStiffness=1e5,
-                                physicsBendingDamping=1, physicsAxialDamping=10)
+        cable = ObjectANCFCable(massPerLength=2, bendingStiffness=2e2, axialStiffness=1e5,
+                                bendingDamping=1, axialDamping=10)
         beamInfo = GenerateBeamElementsAlongLine(mbs, positionStart=[0,0,0], positionEnd=[L,0,0], numberOfElements=nElements,
                                                  beamTemplate=cable, groundConstraintsStart=[1,1,1, 1,1,1], groundConstraintsEnd=[1,1,1, 0,0,0])
         elements = beamInfo['elements']
