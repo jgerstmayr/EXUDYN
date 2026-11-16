@@ -6520,6 +6520,22 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-5"></a>
+### RG22.1.5 — objects with several tasks in the parallel loops (2026-11-16, #3530)
+
+- Option C of nonlinearTetrahedra.md section 7.2 (D15): `CObject::NumberOfTasks()` (default 1),
+  `ComputeODE2LHSTask` (its part of the left-hand side into the thread's sparse vector, M q_tt included when the
+  residual takes it per body), `ComputeJacobianODE2Task` (triplets in global indices), and
+  `CObjectBody::ComputeMassMatrixTask`.
+- `PreComputeItemLists` builds `tasksComputeObjectODE2LhsNoUF` and `tasksBodyWithODE2CoordsNoUF` (`ObjectTask`: object
+  and task, -1 for the whole object); the residual region of #3494, the region of the objects alone, the parallel ODE2
+  Jacobian and the parallel mass matrix run over them; the lower limits and `HasParallelWork` count tasks. An object
+  with several tasks needs its own ODE2 Jacobian and none by ODE1 coordinates (refused at Assemble); the inverse mass
+  matrix is computed by its first task for the whole object. Serially the system calls the functions of the whole
+  object.
+- No object has several tasks yet: every object keeps one task, and the test suites are unchanged. The path of several
+  tasks is tested with ObjectSolidFEM (RG22.1.6). parallelRegions.md section 4.
+
 <a id="rg14-5-7"></a>
 ### RG14.5.7 — the user documentation of the export (2026-11-16, #3520)
 

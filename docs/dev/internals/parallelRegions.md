@@ -77,6 +77,15 @@ what another writes; `PreComputeItems()` runs once before the region.
 - **Interleaved tasks** (`residualTaskOrder`, rebuilt when a size changes): the parts are interleaved in proportion to
   their sizes, so that each range of tasks holds its share of every part. Contiguous parts gave some threads only the
   cheap tasks: beam3D60 on 4 threads, 60 beams followed by 60 mass-proportional loads, took 104 instead of 77 ms.
+- **Objects with several tasks** (#3530): an object gives the loops `CObject::NumberOfTasks()` tasks, by default 1.
+  `PreComputeItemLists` builds the task lists `tasksComputeObjectODE2LhsNoUF` (residual and ODE2 Jacobian) and
+  `tasksBodyWithODE2CoordsNoUF` (mass matrix), an entry per object, or per task of an object with more than one; the
+  lower limits count these tasks, so that one large mesh reaches them. A task of such an object adds its part of the
+  left-hand side to the thread's sparse vector (`ComputeODE2LHSTask`, with M q_tt of section 5), appends its part of
+  the Jacobian or of the mass matrix as triplets in global indices (`ComputeJacobianODE2Task`,
+  `ComputeMassMatrixTask`); the inverse mass matrix is computed by the first task for the whole object. The object
+  needs its own ODE2 Jacobian and none by ODE1 coordinates. Serially, and below the lower limits, the system calls the
+  functions of the whole object.
 - **Not in the region**: the mass matrix (ObjectFFRF, ObjectKinematicTree and ObjectGenericODE2 use the same mutable
   scratch members in their mass matrix and their ODE2 left-hand side, so the two may not run concurrently on one
   object; section 5 moves M q_tt into the object's task instead), GeneralContact (its phases depend on each other, and

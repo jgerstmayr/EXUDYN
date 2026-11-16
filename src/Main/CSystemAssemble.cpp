@@ -1263,6 +1263,26 @@ cSystemData.objectsBodyWithODE2Coords.Flush();
 		}
 	}
 
+	//the tasks of the parallel loops: one per object, several for an object with NumberOfTasks() > 1 (#3530)
+	auto AppendTasks = [this](const ArrayIndex& objects, ResizableArray<ObjectTask>& tasks)
+	{
+		tasks.Flush();
+		for (Index i : objects)
+		{
+			const CObject* object = cSystemData.GetCObjects()[i];
+			Index nTasks = object->NumberOfTasks();
+			if (nTasks <= 1) { tasks.Append(ObjectTask{ i, -1 }); continue; }
+			JacobianType::Type jacobians = object->GetAvailableJacobians();
+			if (!(jacobians & JacobianType::ODE2_ODE2_function) || (jacobians & JacobianType::ODE2_ODE1))
+			{
+				SysError("CSystem::PreComputeItemLists: object " + EXUstd::ToString(i) + " gives several tasks, which needs its own ODE2 Jacobian and none by ODE1 coordinates");
+			}
+			for (Index task = 0; task < nTasks; task++) { tasks.Append(ObjectTask{ i, task }); }
+		}
+	};
+	AppendTasks(cSystemData.listComputeObjectODE2LhsNoUF, cSystemData.tasksComputeObjectODE2LhsNoUF);
+	AppendTasks(cSystemData.objectsBodyWithODE2CoordsNoUF, cSystemData.tasksBodyWithODE2CoordsNoUF);
+
 	//std::cout << "cSystemData.objectsBodyWithODE2Coords = " << cSystemData.objectsBodyWithODE2Coords << "\n";
 	//std::cout << "cSystemData.listComputeObjectODE2Lhs = " << cSystemData.listComputeObjectODE2Lhs << "\n";
 	//std::cout << "cSystemData.listComputeObjectODE1Rhs = " << cSystemData.listComputeObjectODE1Rhs << "\n";

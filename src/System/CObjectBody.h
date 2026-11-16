@@ -209,6 +209,10 @@ public:
 	//! not available, the caller multiplies the matrix of ComputeMassMatrix (#3500)
 	virtual bool AddMassTimesAcceleration(const Vector& systemAccelerations, const ArrayIndex& ltg, Vector& localODE2Lhs) const { return false; }
 
+	//! task 'task' of the mass matrix of a body with NumberOfTasks() > 1, APPENDED to triplets in the global indices of
+	//! ltg (#3530); the inverse is computed by ComputeMassMatrix of the whole body
+	virtual void ComputeMassMatrixTask(Index task, const ArrayIndex& ltg, SparseTripletVector& triplets) const { CHECKandTHROWstring("ERROR: illegal call to CObjectBody::ComputeMassMatrixTask"); }
+
 	//! add J_pos^T force at localPosition to ode2Lhs, the body's coordinates (#2745); the default forms the Jacobian of the
 	//! access function, a body may project without forming it
 	virtual void AddPositionForce(const Vector3D& localPosition, const Vector3D& force, ResizableMatrix& tempMatrix, LinkedDataVector& ode2Lhs) const

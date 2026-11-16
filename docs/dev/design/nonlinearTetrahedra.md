@@ -356,6 +356,11 @@ reaches them.
 
 Single elements need nothing: they are items of the system loops.
 
+**As built** (#3530, RG22.1.5): `CObject::NumberOfTasks`, `ComputeODE2LHSTask`, `ComputeJacobianODE2Task` and
+`CObjectBody::ComputeMassMatrixTask`; the task lists and the loops in
+[internals/parallelRegions.md](../internals/parallelRegions.md) §4. The Jacobian tasks append triplets; summing into
+the fixed pattern is the object's (RG22.1.6).
+
 ## 8. Performance expectations
 
 Estimates from operation counts, not measured; a sub-step measures them.

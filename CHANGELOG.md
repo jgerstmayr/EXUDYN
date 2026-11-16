@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 642 | 1.13.673 |
+| 1.13 | Newborn | 643 | 1.13.674 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.674** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Objects with several tasks in the parallel loops of the residual, the Jacobian and the mass matrix (#3530)
+  - description: An object can give the parallel loops of the system several tasks: CObject::NumberOfTasks (default 1) and ComputeODE2LHSTask, ComputeJacobianODE2Task, CObjectBody::ComputeMassMatrixTask. The system builds task lists at Assemble (tasksComputeObjectODE2LhsNoUF, tasksBodyWithODE2CoordsNoUF) and runs them in the residual region, the ODE2 Jacobian and the mass matrix; the lower limits count tasks. Serially the functions of the whole object are called. Needed by the mesh object ObjectSolidFEM, so that one large mesh runs in parallel inside the common residual region.
+  - **notes:** An object can give the parallel loops of the residual, the ODE2 Jacobian and the mass matrix several tasks (CObject::NumberOfTasks with ComputeODE2LHSTask, ComputeJacobianODE2Task and ComputeMassMatrixTask); the lower limits of the loops count tasks. Every existing object keeps one task.
+  - date resolved: **2026-11-16 12:14**, date raised: 2026-11-16
 - **1.13.673** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Export the equations of motion of a SymbolicSystem as C++ and Python: the programs, the sparsity patterns, a driver (#3520)
   - description: The equations of a SymbolicSystem (forces, mass matrix, constraints, Jacobians, user outputs) written as C++ code that runs without Exudyn, and as numpy code of the same structure: the composed system as one function per group of results, the matrices as values of a fixed sparsity pattern, the named parameters as inputs, a header with sizes, states and patterns, a driver with explicit integration, and a loader that runs the solvers of exudyn.symbolics on the compiled code; later one function per kind with the LTG and parameter tables (the scatter) as the CPU reference of the GPU evaluation. Design docs/dev/design/systemExport.md.
   - **notes:** SymbolicSystem.Export writes the equations of motion as C++ (or numpy) files that run without Exudyn: the forces and the mass matrix as one function of scalar statements, optionally their Jacobians and user outputs (expressions of SystemVariables or SensorMarkers); CompileExport compiles them and CompiledSystem loads them as a system for the solvers of exudyn.symbolics. For ODE2 systems (Euler parameters included) the export contains the steps of explicit Euler, RK44 and the generalized-alpha method, and CompiledSystem.Simulate runs a whole simulation in the compiled code - for a 6-axis robot 1000 steps in about 2 ms. Manual section 'Export of the equations', example symbolicSystemExportRobot.py.

@@ -33,6 +33,13 @@
 #include "System/CSensor.h"				//needs sensors
 #include "System/CObjectConnector.h"	//includes OutputVariable.h and CObject.h
 
+//! a task of the parallel loops of the system (#3530): an object and one of its tasks; task -1: the whole object
+struct ObjectTask
+{
+	Index object;	//!< the object number
+	Index task;		//!< the task of an object with CObject::NumberOfTasks() > 1, else -1
+};
+
 class CSystemData //
 {
 protected: //
@@ -70,6 +77,8 @@ public:
 	ResizableArray<Index> listComputeObjectODE2Lhs;		//!< list of objects that need to evaluate ComputeObjectODE2Lhs (ALL)
 	ResizableArray<Index> listComputeObjectODE2LhsUF;	//!< list of objects that need to evaluate ComputeObjectODE2Lhs with user functions
 	ResizableArray<Index> listComputeObjectODE2LhsNoUF;	//!< list of objects that need to evaluate ComputeObjectODE2Lhs, but have no user function
+	ResizableArray<ObjectTask> tasksComputeObjectODE2LhsNoUF; //!< the tasks of the objects of listComputeObjectODE2LhsNoUF in the parallel loops of the residual and the Jacobian (#3530)
+	ResizableArray<ObjectTask> tasksBodyWithODE2CoordsNoUF;	//!< the tasks of the bodies of objectsBodyWithODE2CoordsNoUF in the parallel loop of the mass matrix (#3530)
 	ResizableArray<Index> listComputeObjectODE1Rhs;		//!< list of objects that need to evaluate ComputeObjectODE1Rhs
 	ResizableArray<Index> listDiscontinuousIteration;	//!< list of objects that need discontinuous iteration (PostNewtonStep, PostDiscontinuousIteration)
 	bool discontinuousIterationInMainThread = false;	//!< an object of listDiscontinuousIteration is computed in the main thread (#2978)
@@ -149,6 +158,8 @@ public: //
 		objectsBodyWithODE2Coords.Flush();
 		listComputeObjectODE2Lhs.Flush();
 		listComputeObjectODE2LhsUF.Flush();
+		tasksComputeObjectODE2LhsNoUF.Flush();
+		tasksBodyWithODE2CoordsNoUF.Flush();
 		listComputeObjectODE1Rhs.Flush();
 		listDiscontinuousIteration.Flush();
 		listPostNewtonBodies.Flush();

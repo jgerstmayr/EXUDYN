@@ -1,0 +1,15 @@
+{
+  "number": 3530,
+  "title": "Objects with several tasks in the parallel loops of the residual, the Jacobian and the mass matrix",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "An object can give the parallel loops of the system several tasks: CObject::NumberOfTasks (default 1) and ComputeODE2LHSTask, ComputeJacobianODE2Task, CObjectBody::ComputeMassMatrixTask. The system builds task lists at Assemble (tasksComputeObjectODE2LhsNoUF, tasksBodyWithODE2CoordsNoUF) and runs them in the residual region, the ODE2 Jacobian and the mass matrix; the lower limits count tasks. Serially the functions of the whole object are called. Needed by the mesh object ObjectSolidFEM, so that one large mesh runs in parallel inside the common residual region.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 12:14",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "An object can give the parallel loops of the residual, the ODE2 Jacobian and the mass matrix several tasks (CObject::NumberOfTasks with ComputeODE2LHSTask, ComputeJacobianODE2Task and ComputeMassMatrixTask); the lower limits of the loops count tasks. Every existing object keeps one task.",
+  "resolvedInVersion": "1.13.674"
+}

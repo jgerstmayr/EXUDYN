@@ -230,6 +230,22 @@ public:
 	virtual bool ComputeLocalJacobianODE2(const CSystemData& systemData, TemporaryComputationData& temp,
 		const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2) const;
 
+	//! the number of tasks the object gives the parallel loops of the system - the residual, the ODE2 Jacobian and the
+	//! mass matrix (#3530); default 1: the object is one task, computed by ComputeODE2LHS, ComputeLocalJacobianODE2 and
+	//! ComputeMassMatrix. An object with more, e.g. a mesh by blocks of elements, computes each task by the *Task
+	//! functions, which the system calls only in its parallel loops; serially it calls the functions of the whole object
+	virtual Index NumberOfTasks() const { return 1; }
+
+	//! task 'task' of the ODE2 left-hand side, ADDED to sparseVector in the global indices of ltgODE2; plus M q_tt of
+	//! the task if systemAccelerations != nullptr (#3500, #3530)
+	virtual void ComputeODE2LHSTask(Index task, const ArrayIndex& ltgODE2, const Vector* systemAccelerations,
+		EXUmath::SparseVector& sparseVector) const { CHECKandTHROWstring("ERROR: illegal call to CObject::ComputeODE2LHSTask"); }
+
+	//! task 'task' of the ODE2 Jacobian, factorODE2 d(LHS)/dq + factorODE2_t d(LHS)/dq_t, APPENDED to triplets in the
+	//! global indices of ltgODE2 (#3530); the object has its own analytic ODE2 Jacobian and none by ODE1 coordinates
+	virtual void ComputeJacobianODE2Task(Index task, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2,
+		SparseTripletVector& triplets) const { CHECKandTHROWstring("ERROR: illegal call to CObject::ComputeJacobianODE2Task"); }
+
 	//! the object's own local Jacobian of its algebraic equations (#3201): the blocks by the ODE2 coordinates and
 	//! velocities, the ODE1 and the AE coordinates into temp.localJacobianAE_ODE2, ..._ODE2_t, ..._ODE1, ..._AE, the
 	//! blocks filled in filledJacobians; usesVelocityLevel: the equations are at velocity level, so that the reaction

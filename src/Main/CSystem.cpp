@@ -88,7 +88,7 @@ void CSystem::ComputeMassMatrix(TemporaryComputationDataArray& tempArray, Genera
 	else //GeneralMatrix is sparse matrix
 	{
 		Index nThreads = ExuThreading::TaskManager::GetNumThreads();
-		bool doParallel = (nThreads > 1) && (cSystemData.objectsBodyWithODE2CoordsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitMassMatrix);
+		bool doParallel = (nThreads > 1) && (cSystemData.tasksBodyWithODE2CoordsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitMassMatrix);
 		const ArrayIndex& processObjectsSerial = doParallel ? cSystemData.objectsBodyWithODE2CoordsUF : cSystemData.objectsBodyWithODE2Coords;
 		//const ArrayIndex& processObjectsSerial = cSystemData.objectsBodyWithODE2Coords;
 
@@ -158,16 +158,27 @@ void CSystem::ComputeMassMatrix(TemporaryComputationDataArray& tempArray, Genera
 				tempArray[i].massMatrix.ClearAllMatrices(); //this resets both matrices (no new)
 			}
 
-			Index nItems = cSystemData.objectsBodyWithODE2CoordsNoUF.NumberOfItems();
+			Index nItems = cSystemData.tasksBodyWithODE2CoordsNoUF.NumberOfItems();
 			Index taskSplit = GetTaskSplit(nItems, nThreads);
 
 			ExuThreading::ParallelFor(nItems, [this, &tempArray, &nItems, &computeInverse](ParallelSizeType i) //&temp,&systemODE2Rhs,&cSystemData
 			{
-				Index j = cSystemData.objectsBodyWithODE2CoordsNoUF[(Index)i];
+				const ObjectTask& objectTask = cSystemData.tasksBodyWithODE2CoordsNoUF[(Index)i];
+				Index j = objectTask.object;
 				if (!cSystemData.GetCObjects()[j]->IsActive()) { return; } //an inactive body has no mass (#3527)
 				Index threadID = ExuThreading::TaskManager::GetThreadId();
 
 				TemporaryComputationData& temp = tempArray[threadID];
+
+				//a task of a body with several (#3530); the inverse is one of the whole body, computed by its first task
+				if (objectTask.task > 0 && computeInverse) { return; }
+				if (objectTask.task >= 0 && !computeInverse)
+				{
+					temp.massMatrix.SetUseDenseMatrix(false);
+					((CObjectBody*)(cSystemData.GetCObjects()[j]))->ComputeMassMatrixTask(objectTask.task, cSystemData.GetLocalToGlobalODE2()[j],
+						temp.massMatrix.GetInternalSparseTripletMatrix().GetTriplets());
+					return;
+				}
 
 				temp.massMatrix.SetUseDenseMatrix(true); //this is default, mass matrix must either switch to sparse or just fill in
 
@@ -351,7 +362,7 @@ void CSystem::ComputeSystemODE2RHS(TemporaryComputationDataArray& tempArray, Vec
 	systemODE2Rhs.SetAll(0.);
 	PreComputeItems();
 
-	int nItems = cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems();
+	int nItems = cSystemData.tasksComputeObjectODE2LhsNoUF.NumberOfItems();
 	Index nThreads = ExuThreading::TaskManager::GetNumThreads();
 	if (ParallelObjectsODE2())
 	{
@@ -1361,11 +1372,23 @@ void CSystem::ComputeODE2ProjectedReactionForces(TemporaryComputationDataArray& 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //the parts of a residual in one parallel region (#3494, docs/dev/internals/parallelRegions.md section 4)
 
-//! object j of listComputeObjectODE2LhsNoUF: its ODE2 left-hand side into temp.sparseVector
+//! task j of tasksComputeObjectODE2LhsNoUF, an object or a task of it (#3530): its ODE2 left-hand side into temp.sparseVector
 void CSystem::ComputeODE2ObjectTask(Index j, TemporaryComputationData& temp)
 {
-	Index i = cSystemData.listComputeObjectODE2LhsNoUF[j];
+	const ObjectTask& objectTask = cSystemData.tasksComputeObjectODE2LhsNoUF[j];
+	Index i = objectTask.object;
 	ArrayIndex& ltgODE2 = cSystemData.GetLocalToGlobalODE2()[i];
+
+	if (objectTask.task >= 0)
+	{
+		const CObject* object = cSystemData.GetCObjects()[i];
+		if (object->IsActive())
+		{
+			const Vector* q_tt = massTimesAccelerationInLHS ? &cSystemData.GetCData().currentState.ODE2Coords_tt : nullptr;
+			object->ComputeODE2LHSTask(objectTask.task, ltgODE2, q_tt, temp.sparseVector);
+		}
+		return;
+	}
 
 	if (ComputeObjectODE2LHS(temp, cSystemData.GetCObjects()[i], temp.localODE2LHS))
 	{
@@ -1492,7 +1515,7 @@ bool CSystem::HasParallelWork() const
 	const Index nodesOfExplicitLoops = 100; //the loops of CSolverExplicit run in parallel from this number of nodes
 	Index nAE = cSystemData.objectsConstraintWithAENoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems();
 	Index nReactions = cSystemData.listObjectProjectedReactionForcesODE2NoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems();
-	Index nObjects = cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems();
+	Index nObjects = cSystemData.tasksComputeObjectODE2LhsNoUF.NumberOfItems(); //the tasks, several for a large object (#3530)
 	return generalContacts.NumberOfItems() != 0
 		|| cSystemData.GetCNodes().NumberOfItems() >= nodesOfExplicitLoops
 		|| nObjects >= solverData.multithreadedLowerLimitResiduals
@@ -1501,14 +1524,14 @@ bool CSystem::HasParallelWork() const
 		|| nAE >= solverData.multithreadedLowerLimitJacobians
 		|| nReactions >= solverData.multithreadedLowerLimitResiduals
 		|| cSystemData.listOfLoadsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitLoads
-		|| cSystemData.objectsBodyWithODE2CoordsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitMassMatrix
+		|| cSystemData.tasksBodyWithODE2CoordsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitMassMatrix
 		|| cSystemData.listDiscontinuousIteration.NumberOfItems() >= solverData.multithreadedLowerLimitResiduals;
 }
 
 bool CSystem::ParallelObjectsODE2() const
 {
 	return ExuThreading::TaskManager::GetNumThreads() > 1 &&
-		cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitResiduals;
+		cSystemData.tasksComputeObjectODE2LhsNoUF.NumberOfItems() >= solverData.multithreadedLowerLimitResiduals;
 }
 
 bool CSystem::ParallelLoads() const
@@ -1563,7 +1586,7 @@ void CSystem::ComputeResidualPartsParallel(TemporaryComputationDataArray& tempAr
 	}
 
 	//the tasks: the objects, the loads, the reaction forces, the algebraic equations, one after the other
-	Index nObjects = parts.objects ? cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems() : 0;
+	Index nObjects = parts.objects ? cSystemData.tasksComputeObjectODE2LhsNoUF.NumberOfItems() : 0;
 	Index nLoads = parts.loads ? cSystemData.listOfLoadsNoUF.NumberOfItems() : 0;
 	Index nReactions = parts.reactionForces ? cSystemData.listObjectProjectedReactionForcesODE2NoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems() : 0;
 	Index nAE = parts.algebraicEquations ? cSystemData.objectsConstraintWithAENoUF.NumberOfItems() + cSystemData.nodesODE2WithAE.NumberOfItems() : 0;

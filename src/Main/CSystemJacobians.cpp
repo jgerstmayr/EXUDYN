@@ -414,7 +414,7 @@ void CSystem::JacobianODE2RHS(TemporaryComputationDataArray& tempArray, const Nu
 			}
 		};
 
-		Index nItems = cSystemData.listComputeObjectODE2LhsNoUF.NumberOfItems();
+		Index nItems = cSystemData.tasksComputeObjectODE2LhsNoUF.NumberOfItems(); //the tasks, several for a large object (#3530)
 		Index nThreads = ExuThreading::TaskManager::GetNumThreads();
 		if (nThreads > 1 && nItems >= solverData.multithreadedLowerLimitJacobians)
 		{
@@ -432,8 +432,19 @@ void CSystem::JacobianODE2RHS(TemporaryComputationDataArray& tempArray, const Nu
 			Index taskSplit = GetTaskSplit(nItems, nThreads);
 			ExuThreading::ParallelFor(nItems, [this, &tempArray, &numDiff, factorODE2, factorODE2_t, factorODE1](ParallelSizeType i)
 			{
-				Index j = cSystemData.listComputeObjectODE2LhsNoUF[(Index)i];
+				const ObjectTask& objectTask = cSystemData.tasksComputeObjectODE2LhsNoUF[(Index)i];
+				Index j = objectTask.object;
 				TemporaryComputationData& threadTemp = tempArray[ExuThreading::TaskManager::GetThreadId()];
+				if (objectTask.task >= 0) //a task of an object with several (#3530)
+				{
+					const CObject* object = cSystemData.GetCObjects()[j];
+					if (object->IsActive())
+					{
+						object->ComputeJacobianODE2Task(objectTask.task, -factorODE2, -factorODE2_t, cSystemData.GetLocalToGlobalODE2()[j],
+							threadTemp.sparseTriplets); //minus (-): RHS = -LHS
+					}
+					return;
+				}
 				LocalJacobian threadLocal;
 				if (ComputeLocalJacobianODE2(threadTemp, numDiff, j, factorODE2, factorODE2_t, factorODE1, threadLocal, true))
 				{
