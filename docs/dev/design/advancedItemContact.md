@@ -213,6 +213,10 @@ bristle stiffness as an optional state per contact point; all off by default; on
 
 ## 7. Open questions
 
+Decided by the maintainer 2026-11-16 (revision2026c step RG4.38): 1 proportional, 5 the proposed names; the others
+follow the proposals until decided otherwise.
+
+
 1. The viscous rolling and drilling terms proportional to the normal force (as the rolling disc) or constant
    dampings? Proposed: proportional.
 2. The drilling radius as a parameter (proposed) or from the overlap of the Hertz contact?

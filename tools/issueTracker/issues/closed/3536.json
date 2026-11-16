@@ -1,0 +1,16 @@
+{
+  "number": 3536,
+  "title": "numpy-stl moves from the common extra to the all extra",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "numpy-stl is used only by graphics.FromSTLfile(..., useNumpySTL=True) since the numpy STL reader of #3264; the common extra should hold what frequently used features need. Decided: numpy-stl moves to [all]; the environment table of condaEnvironments.md and the revisions follow.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 16:59",
+  "resolvedAuthor": "Claude-JG",
+  "file": "pyproject.toml",
+  "releaseNotes": "numpy-stl is in the extra [all] instead of [common]; it is needed only by graphics.FromSTLfile(..., useNumpySTL=True).",
+  "resolvedInVersion": "1.13.714"
+}

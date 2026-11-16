@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 646 | 1.13.713 |
+| 1.13 | Newborn | 647 | 1.13.714 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.714** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` numpy-stl moves from the common extra to the all extra (#3536)
+  - description: numpy-stl is used only by graphics.FromSTLfile(..., useNumpySTL=True) since the numpy STL reader of \#3264; the common extra should hold what frequently used features need. Decided: numpy-stl moves to \[all\]; the environment table of condaEnvironments.md and the revisions follow.
+  - **notes:** numpy-stl is in the extra \[all\] instead of \[common\]; it is needed only by graphics.FromSTLfile(..., useNumpySTL=True).
+  - date resolved: **2026-11-16 16:59**, date raised: 2026-11-16
 - **1.13.713** `EXAMPLE` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` solidFEMCantilever.py: mesh refinement, PARDISO for the static solve of fine meshes, two periods of the swing (#3534)
   - description: The static solve of the example did not get faster with more threads: the sparse factorization takes 85-90 % of it, and EigenSparse factorizes on one thread. Decided: a factor meshRefinement for the mesh; PardisoMKL, where MKL is installed, for the static solve from meshRefinement 2 on, EigenSparse for the dynamic solve, which mostly back-substitutes; the dynamic run over 2 s, two periods of the swing, and the description of the motion corrected.
   - **notes:** solidFEMCantilever.py has a factor meshRefinement; the static solve of a fine mesh uses PardisoMKL where MKL is installed, whose factorization runs on all threads (12960 TET10: 41 s instead of 138 s); the dynamic run shows two periods of the swing.

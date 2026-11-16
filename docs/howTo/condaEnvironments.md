@@ -100,8 +100,8 @@ instead of being listed by hand:
 |---|---|
 | `pip install exudyn[basic]` | what most models need: scipy (eigenvalues, sparse matrices, FEM) and matplotlib (plots, `PlotSensor`) - **recommended to start with** |
 | `pip install exudyn[tests]` | the above plus exactly what `TestModels/` needs: h5py, networkx, psutil, ngsolve |
-| `pip install exudyn[common]` | the above plus what frequently used features need: numpy-stl (the optional STL reader of `useNumpySTL=True`), tqdm (optimization progress), ffmpeg-python (video export; the program itself: `conda install ffmpeg`) - **to use most features** |
-| `pip install exudyn[all]` | the above plus everything else the package and the Examples refer to: pymeshlab, roboticstoolbox-python, spatialmath-python, numba, dispy, mpi4py |
+| `pip install exudyn[common]` | the above plus what frequently used features need: tqdm (optimization progress), ffmpeg-python (video export; the program itself: `conda install ffmpeg`) - **to use most features** |
+| `pip install exudyn[all]` | the above plus everything else the package and the Examples refer to: numpy-stl (the optional STL reader of `useNumpySTL=True`), pymeshlab, roboticstoolbox-python, spatialmath-python, numba, dispy, mpi4py |
 | `pip install exudyn[rl]` | reinforcement learning: torch, stable-baselines3, gymnasium, gym, tensorboard |
 
 `[rl]` is deliberately **not** part of `[all]`: torch is multi-GB and the CPU/CUDA choice is made

@@ -744,7 +744,7 @@ loads such a robot of a small URDF file in `python/TestModels/testData/urdf` (#3
 
 **`graphics.FromSTLfile` without numpy-stl** (#3264): binary and text STL files are read with numpy, and with
 `density` the volume, mass, center of mass and inertia are computed from the mesh; `scale` takes three factors, and
-`useNumpySTL=True` reads the file with numpy-stl as before. `urdfImport.LoadURDFgraphics` uses it.
+`useNumpySTL=True` reads the file with numpy-stl as before; numpy-stl is in the extra `[all]` instead of `[common]` (#3536). `urdfImport.LoadURDFgraphics` uses it.
 
 **STL files keep their orientation** (#3275): STL files and Exudyn both have the corners of a triangle counterclockwise
 seen from outside and the normals outward, which OpenGL draws as the front. `graphics.FromSTLfile`,
