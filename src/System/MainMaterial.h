@@ -99,6 +99,11 @@ public:
 		damping["alpha"] = cMaterial->dampingAlpha;
 		damping["beta"] = cMaterial->dampingBeta;
 		d["damping"] = damping;
+		py::dict thermalExpansion;
+		thermalExpansion["lawType"] = "ThermalExpansion";
+		thermalExpansion["coefficient"] = cMaterial->thermalExpansionCoefficient;
+		thermalExpansion["referenceTemperature"] = cMaterial->referenceTemperature;
+		d["thermalExpansion"] = thermalExpansion;
 		return d;
 	}
 
@@ -134,6 +139,7 @@ public:
 			if (key == "name" || key == "materialType") { continue; }
 			if (key == "density") { cMaterial->density = ReadReal(item.second, key); }
 			else if (key == "damping") { SetDamping(item.second); }
+			else if (key == "thermalExpansion") { SetThermalExpansion(item.second); }
 			else if (std::find(solid.begin(), solid.end(), key) != solid.end())
 			{
 				if (key == "youngsModulus") { cMaterial->youngsModulus = ReadReal(item.second, key); }
@@ -150,7 +156,7 @@ public:
 			}
 			else
 			{
-				STDstring keys = "name, density, damping";
+				STDstring keys = "name, density, damping, thermalExpansion";
 				for (const STDstring& s : solid) { keys += ", " + s; }
 				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter '" + key
 					+ "'; the parameters: " + keys).c_str(), ExudynValueError);
@@ -180,6 +186,31 @@ public:
 			{
 				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter 'damping." + key
 					+ "'; the parameters of damping: lawType, alpha, beta").c_str(), ExudynValueError);
+			}
+		}
+	}
+
+	//! the group thermalExpansion from its dictionary (#3522)
+	void SetThermalExpansion(const py::handle& value)
+	{
+		CHECKandTHROW(py::isinstance<py::dict>(value), ("material '" + name + "' (" + materialType
+			+ "): thermalExpansion must be a dictionary {'lawType': 'ThermalExpansion', 'coefficient': ..., 'referenceTemperature': ...}").c_str(), ExudynValueError);
+		py::dict thermalExpansion = py::cast<py::dict>(value);
+		for (auto item : thermalExpansion)
+		{
+			STDstring key = py::cast<STDstring>(item.first);
+			if (key == "lawType")
+			{
+				STDstring law = py::cast<STDstring>(item.second);
+				CHECKandTHROW(law == "ThermalExpansion", ("material '" + name + "': thermalExpansion lawType '" + law
+					+ "' is unknown; the thermal expansion laws: ThermalExpansion").c_str(), ExudynValueError);
+			}
+			else if (key == "coefficient") { cMaterial->thermalExpansionCoefficient = ReadReal(item.second, "thermalExpansion.coefficient", false); }
+			else if (key == "referenceTemperature") { cMaterial->referenceTemperature = ReadReal(item.second, "thermalExpansion.referenceTemperature", false); }
+			else
+			{
+				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter 'thermalExpansion." + key
+					+ "'; the parameters of thermalExpansion: lawType, coefficient, referenceTemperature").c_str(), ExudynValueError);
 			}
 		}
 	}

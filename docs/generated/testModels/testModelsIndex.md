@@ -262,6 +262,7 @@ SlidingJoint2DTest
 slidingJointRotationTest
 solidFEMTest
 solidTetrahedronTest
+solidThermalExpansionTest
 solutionFileWithoutCoordinatesTest
 solverExplicitODE1ODE2test
 solverFailureMessageTest

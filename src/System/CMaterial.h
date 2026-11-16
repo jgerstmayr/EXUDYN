@@ -24,8 +24,10 @@
 enum class MaterialSolidLaw { None = 0, Basic = 1, NeoHooke = 2, MooneyRivlin = 3 };
 //! the law of the group damping
 enum class MaterialDampingLaw { None = 0, Rayleigh = 1 };
+//! the law of the group thermalExpansion
+enum class MaterialThermalExpansionLaw { None = 0, Isotropic = 1 };
 //! the groups of a material, for MaterialIsGroupActive
-enum class MaterialGroup { Solid = 0, Damping = 1 };
+enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2 };
 
 class CMaterial
 {
@@ -42,6 +44,10 @@ public:
 	MaterialDampingLaw dampingLaw = MaterialDampingLaw::Rayleigh; //!< the damping law
 	Real dampingAlpha = 0.;                            //!< Rayleigh damping, mass-proportional [SI:1/s]
 	Real dampingBeta = 0.;                             //!< Rayleigh damping, stiffness-proportional [SI:s]
+
+	MaterialThermalExpansionLaw thermalExpansionLaw = MaterialThermalExpansionLaw::Isotropic; //!< the thermal expansion law
+	Real thermalExpansionCoefficient = 0.;             //!< linear coefficient of thermal expansion [SI:1/K]
+	Real referenceTemperature = 0.;                    //!< the temperature without thermal strain [SI:K]
 
 	Index changeCounter = 0;                           //!< incremented by every change of the material (M5)
 
@@ -60,7 +66,7 @@ public:
 
 //! true if a group of the material is considered by its users: the rule each law declares, its defining parameters
 //! non-zero (M8): the solid law Basic or NeoHooke if youngsModulus != 0, MooneyRivlin if c10 or c01 != 0; Rayleigh
-//! damping if alpha or beta != 0
+//! damping if alpha or beta != 0; thermal expansion if its coefficient != 0
 inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group)
 {
 	switch (group)
@@ -75,6 +81,8 @@ inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group
 		}
 	case MaterialGroup::Damping:
 		return material.dampingLaw == MaterialDampingLaw::Rayleigh && (material.dampingAlpha != 0. || material.dampingBeta != 0.);
+	case MaterialGroup::ThermalExpansion:
+		return material.thermalExpansionLaw == MaterialThermalExpansionLaw::Isotropic && material.thermalExpansionCoefficient != 0.;
 	default: return false;
 	}
 }

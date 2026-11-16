@@ -94,7 +94,7 @@ void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoor
 {
 	PreCompute();
 	ElementForces(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-		nodalMass.GetDataPointer(), parameters.linearKinematics, u, v, forces, computeJacobian, jacobianX, jacobianV);
+		nodalMass.GetDataPointer(), parameters.linearKinematics, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV);
 }
 
 void CObjectSolidTetrahedron::ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse) const
@@ -145,7 +145,7 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		ElementVector X;
 		GetNodalPositions(X, ConfigurationType::Reference);
 		ElementJacobianNumerical(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-			nodalMass.GetDataPointer(), parameters.linearKinematics, X, u, v, jacobianX, jacobianV);
+			nodalMass.GetDataPointer(), parameters.linearKinematics, X, u, v, NodalTemperatures(), jacobianX, jacobianV);
 	}
 	else
 	{
@@ -226,7 +226,7 @@ Real CObjectSolidTetrahedron::ComputeStrainEnergy(ConfigurationType configuratio
 	ElementVector u;
 	GetNodalDisplacements(u, configuration);
 	return StrainEnergy(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-		parameters.linearKinematics, u);
+		parameters.linearKinematics, u, NodalTemperatures());
 }
 
 void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition,
@@ -246,7 +246,8 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		ElementVector X, u;
 		GetNodalPositions(X, ConfigurationType::Reference);
 		GetNodalDisplacements(u, configuration);
-		value.CopyFrom(StrainOrStress(variableType, GetMaterial(), GetNumberOfNodes(), parameters.linearKinematics, X, u, localPosition));
+		value.CopyFrom(StrainOrStress(variableType, GetMaterial(), GetNumberOfNodes(), parameters.linearKinematics, X, u, localPosition,
+			NodalTemperatures()));
 		break;
 	}
 	case OutputVariableType::KineticEnergy:

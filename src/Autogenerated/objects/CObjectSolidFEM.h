@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-16  12:43:51 (last modified)
+* @date         2026-11-16  13:31:34 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -35,6 +35,7 @@ public: // AUTO:
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one
+    Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
     Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)
     //! AUTO: default constructor with parameter initialization
     CObjectSolidFEMParameters()
@@ -46,6 +47,7 @@ public: // AUTO:
         lumpedMass = false;
         linearKinematics = false;
         numericalJacobian = false;
+        temperature = Vector();
         elementsPerTask = 64;
     };
 };
@@ -108,6 +110,8 @@ public: // AUTO:
     void AppendElementJacobian(Index element, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2, SparseTripletVector& triplets) const;
     //! the elements [first, end) of a task of the parallel loops
     void TaskElements(Index task, Index& first, Index& end) const;
+    //! the temperatures of the nodes of an element into temperatures, which it returns, or nullptr without temperatures
+    const Real* ElementTemperatures(Index element, Real* temperatures) const;
     //! the center of mass of the mesh, or its velocity, in a configuration
     Vector3D GetCenterOfMass(ConfigurationType configuration, bool velocity) const;
     //! the strain energy of the mesh in a configuration

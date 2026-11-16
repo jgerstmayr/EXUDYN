@@ -7270,6 +7270,8 @@ definitions.append(ItemDefinition(
     const CMaterial& GetMaterial() const;
     //! the nodal positions (3 per node) in a configuration; reference: the reference positions
     void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
+    //! the nodal temperatures, or nullptr without temperatures (#3533)
+    const Real* NodalTemperatures() const { return parameters.temperature.NumberOfItems() != 0 ? parameters.temperature.GetDataPointer() : nullptr; }
     //! the nodal displacements (3 per node), the coordinates of the nodes, in a configuration; zero in the reference one
     void GetNodalDisplacements(ConstSizeVector<maxCoordinates>& u, ConfigurationType configuration) const;
     //! the nodal velocities (3 per node) in a configuration
@@ -7315,6 +7317,17 @@ definitions.append(ItemDefinition(
     coordinates, all as $[\cdot_{xx},\, \cdot_{yy},\, \cdot_{zz},\, \cdot_{yz},\, \cdot_{xz},\, \cdot_{xy}]$ with the engineering
     shear strains $2E_{yz}$, ..., the order of `FEMinterface.ComputePostProcessingModes`; they are evaluated at the
     position itself, not extrapolated. The stresses are those of the elastic law, without damping.
+
+    #### Temperature
+
+    With `temperature`, one temperature per node, the material's group `thermalExpansion` (`LawThermalExpansion`) gives
+    the thermal stretch $\vartheta = 1 + \alpha_T (T - T_0)$ at each integration point, of the temperature interpolated by
+    the shape functions. The deformation gradient is the elastic part times the thermal stretch, $\Fm = \vartheta\Fm_e$;
+    the solid law is evaluated with $\Fm_e$, so that $\Sm = \vartheta\,\Sm(\Fm_e)$, and with `linearKinematics` the thermal
+    strain $(\vartheta - 1)\Im$ is subtracted from the strain. A free material point heated by $\Delta T$ is stretched by
+    $\alpha_T \Delta T$ without stress. The temperatures are prescribed: they can be changed in a
+    `preStepUserFunction`, and each change computes the reference data of the element again. `StrainLocal` and `Strain` are
+    the total strains, the stresses those of the elastic part.
 
     #### Inactive element
 
@@ -7382,6 +7395,10 @@ definitions.append(ItemDefinition(
             pythonName='numericalJacobian',
             defaultValue=False,
             description=r'True: the Jacobian of the element by central differences of its forces, a check of the analytic one'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='temperature',
+            defaultValue='Vector()',
+            description=r'[SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeElement',
             defaultValue=True,
@@ -7484,6 +7501,8 @@ definitions.append(ItemDefinition(
     void AppendElementJacobian(Index element, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2, SparseTripletVector& triplets) const;
     //! the elements [first, end) of a task of the parallel loops
     void TaskElements(Index task, Index& first, Index& end) const;
+    //! the temperatures of the nodes of an element into temperatures, which it returns, or nullptr without temperatures
+    const Real* ElementTemperatures(Index element, Real* temperatures) const;
     //! the center of mass of the mesh, or its velocity, in a configuration
     Vector3D GetCenterOfMass(ConfigurationType configuration, bool velocity) const;
     //! the strain energy of the mesh in a configuration
@@ -7510,6 +7529,11 @@ definitions.append(ItemDefinition(
     with the same parameters, summed over the elements. The mass matrix is constant and given as sparse triplets, so
     that the object is meant for the sparse solvers; `computeMassMatrixInversePerBody` of the explicit solvers needs
     `lumpedMass = True` and inverts the nodal masses summed over the elements.
+
+    #### Temperature
+
+    With `temperature`, one temperature per mesh node, the thermal expansion of the material acts as for
+    `ObjectSolidTetrahedron`.
 
     #### Parallel computation
 
@@ -7592,6 +7616,10 @@ definitions.append(ItemDefinition(
             pythonName='numericalJacobian',
             defaultValue=False,
             description=r'True: the Jacobian of each element by central differences of its forces, a check of the analytic one'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='temperature',
+            defaultValue='Vector()',
+            description=r'[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'),
         ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
             pythonName='elementsPerTask',
             defaultValue=64,

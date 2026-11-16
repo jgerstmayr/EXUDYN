@@ -528,3 +528,15 @@ method, EigenSparse, Ryzen 9 9950X:
 
 A residual of TET4 costs 0.8 µs per element, about the estimate of section 8. A load on a superelement marker of the
 mesh is differentiated by all coordinates of the object (#3532).
+
+**The prescribed temperature as built** (2026-11-16, #3533, RG22.1.9 with RG22.3.2): `temperature` of both objects, one
+value per node or mesh node, interpolated at the integration points by the shape functions (a table per rule, computed
+once). $\Fm = \vartheta\Fm_e$ as in section 6.2.1: $\Sm = \vartheta\,\Sm(\Fm_e)$, $\mathbb{D} = \mathbb{D}(\Fm_e)/\vartheta$, the
+strain energy $\vartheta^3\psi(\Fm_e)$ per reference volume; with `linearKinematics` the strain minus
+$(\vartheta - 1)\Im$. The Kelvin-Voigt damping stays on the total strain rate. `StrainLocal` and `Strain` are the total
+strains. A changed temperature computes the reference data again (`ParametersHaveChanged`), which a temperature history
+in a `preStepUserFunction` pays at each step; a cheaper path is left until it is measured. Test 9 of section 9 in
+`solidThermalExpansionTest.py`: the free cube expands by $\alpha_T\Delta T$ to 3e-16, the clamped cube has the stress of
+$\Fm_e = \Im/\vartheta$ in closed form to 1e-15 (St. Venant-Kirchhoff, Neo-Hooke, linear), a TET10 bar with a linear
+temperature bends without stress to the exact deflection, the Jacobians with temperatures against central differences
+1e-10. The initial stress of RG22.1.9 is open.

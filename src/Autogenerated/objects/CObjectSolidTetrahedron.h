@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-16  12:43:51 (last modified)
+* @date         2026-11-16  13:31:34 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -34,6 +34,7 @@ public: // AUTO:
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of the element by central differences of its forces, a check of the analytic one
+    Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
     bool activeElement;                           //!< AUTO: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh
     //! AUTO: default constructor with parameter initialization
     CObjectSolidTetrahedronParameters()
@@ -44,6 +45,7 @@ public: // AUTO:
         lumpedMass = false;
         linearKinematics = false;
         numericalJacobian = false;
+        temperature = Vector();
         activeElement = true;
     };
 };
@@ -100,6 +102,8 @@ public: // AUTO:
     const CMaterial& GetMaterial() const;
     //! the nodal positions (3 per node) in a configuration; reference: the reference positions
     void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
+    //! the nodal temperatures, or nullptr without temperatures (#3533)
+    const Real* NodalTemperatures() const { return parameters.temperature.NumberOfItems() != 0 ? parameters.temperature.GetDataPointer() : nullptr; }
     //! the nodal displacements (3 per node), the coordinates of the nodes, in a configuration; zero in the reference one
     void GetNodalDisplacements(ConstSizeVector<maxCoordinates>& u, ConfigurationType configuration) const;
     //! the nodal velocities (3 per node) in a configuration

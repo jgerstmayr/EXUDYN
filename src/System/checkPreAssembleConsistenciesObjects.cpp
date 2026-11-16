@@ -2397,6 +2397,13 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 			return false;
 		}
 	}
+	const Index nTemperatures = cObject->GetParameters().temperature.NumberOfItems();
+	if (nTemperatures != 0 && nTemperatures != nNodes)
+	{
+		errorString = "ObjectSolidTetrahedron: temperature must be empty or have one temperature per node, " + EXUstd::ToString(nNodes)
+			+ ", but has " + EXUstd::ToString(nTemperatures);
+		return false;
+	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
 	if (points != 0 && points != 1 && points != 4 && points != 5)
 	{
@@ -2473,6 +2480,13 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			errorString = "ObjectSolidFEM: the corners of element " + EXUstd::ToString(e) + " are not positively oriented, (p1-p0) x (p2-p0) . (p3-p0) <= 0; the nodes must be in the order of Abaqus C3D4/C3D10";
 			return false;
 		}
+	}
+	const Index nTemperatures = cObject->GetParameters().temperature.NumberOfItems();
+	if (nTemperatures != 0 && nTemperatures != nNodes)
+	{
+		errorString = "ObjectSolidFEM: temperature must be empty or have one temperature per mesh node, " + EXUstd::ToString(nNodes)
+			+ ", but has " + EXUstd::ToString(nTemperatures);
+		return false;
 	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
 	if (points != 0 && points != 1 && points != 4 && points != 5)

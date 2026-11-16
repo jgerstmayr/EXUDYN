@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 644 | 1.13.675 |
+| 1.13 | Newborn | 645 | 1.13.676 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.676** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Prescribed nodal temperatures of the solid elements with the thermal expansion of their material (#3533)
+  - description: ObjectSolidTetrahedron and ObjectSolidFEM get the parameter temperature, the nodal temperatures, interpolated at the integration points; with the group thermalExpansion of the material (LawThermalExpansion, \#3522) the deformation gradient is split into the thermal stretch and the elastic part, F = theta Fe, theta = 1 + alpha\_T (T - T0); the linear elements subtract the thermal strain. The strain energy, the stresses and the analytic Jacobian include it.
+  - **notes:** ObjectSolidTetrahedron and ObjectSolidFEM take prescribed nodal temperatures, temperature; with the thermal expansion of their material (LawThermalExpansion) the stress is that of the elastic part of the deformation, without the thermal stretch, also with linearKinematics.
+  - date resolved: **2026-11-16 13:50**, date raised: 2026-11-16
 - **1.13.675** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: a mesh of solid tetrahedra TET4/TET10 as one object, with FEMinterface.CreateSolidFEM and CreateSolidTetrahedraFromFEM (#3531)
   - description: A mesh object of geometrically nonlinear tetrahedra on NodePoint nodes and a material item, with the element formulas of ObjectSolidTetrahedron in a shared header: forces, analytic Jacobian, mass as sparse triplets, M q\_tt without forming M, tasks of blocks of elements in the parallel loops, the superelement interface and the nodal outputs, MarkerBodyMass and LoadMassProportional. FEMinterface.CreateSolidFEM adds it from a mesh; CreateSolidTetrahedraFromFEM adds single elements on its nodes, as views or active.
   - **notes:** ObjectSolidFEM: a mesh of geometrically nonlinear tetrahedra TET4/TET10 as one object, with the element formulas of ObjectSolidTetrahedron, the mass as sparse triplets, tasks of blocks of elements in the parallel loops, the superelement markers, MarkerBodyMass and LoadMassProportional, and strains and stresses averaged at the mesh nodes. FEMinterface.CreateSolidFEM adds it from a mesh, CreateTetrahedralBlockMesh makes the mesh of a block, CreateSolidTetrahedraFromFEM adds single elements on its nodes. The solid elements compute with the nodal displacements, which lowers their residual of round-off.

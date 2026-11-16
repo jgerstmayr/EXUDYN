@@ -14,7 +14,8 @@
 #           description", before writing or changing one - what the text may
 #           contain, and how it is checked.
 #
-# Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh
+# Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh,
+#           LawThermalExpansion
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -33,7 +34,10 @@ def _NameDensity():
 def _Groups():
     return [MaterialParameter(pythonName='damping', type=TypeSpec('LawDampingRayleigh'), defaultValue='LawDampingRayleigh()',
                               group='damping',
-                              description=r"""the law of the damping group; with its defaults the material has no damping""")]
+                              description=r"""the law of the damping group; with its defaults the material has no damping"""),
+            MaterialParameter(pythonName='thermalExpansion', type=TypeSpec('LawThermalExpansion'), defaultValue='LawThermalExpansion()',
+                              group='thermalExpansion',
+                              description=r"""the law of the group thermalExpansion; with its defaults the material has no thermal strain""")]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MaterialSolidBasic   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -125,5 +129,28 @@ definitions.append(MaterialDefinition(
     rate of its elastic forces, written in the rate of the Green-Lagrange strain $\dot \Em$ so that it vanishes for
     a rigid body motion. The damping ratio of a mode with the eigenfrequency $\omega$ is
     $\zeta = \alpha / (2\omega) + \beta \omega / 2$.
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LawThermalExpansion   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='LawThermalExpansion',
+    group='thermalExpansion',
+    overallDescription=r"""Isotropic thermal expansion of the group thermalExpansion: the stretch of a free material point by a temperature different from the reference temperature.""",
+    active=('any', ['coefficient']),
+    members=[
+        MaterialParameter(pythonName='coefficient', type=TReal, defaultValue=0.,
+                          description=r"""$\alpha_T$ [SI:1/K] linear coefficient of thermal expansion"""),
+        MaterialParameter(pythonName='referenceTemperature', type=TReal, defaultValue=0.,
+                          description=r"""$T_0$ [SI:K] the temperature at which the material has no thermal strain"""),
+        ],
+    detailedDescription=r"""
+    At the temperature $T$ a material point without stress is stretched equally in all directions by
+    $\vartheta = 1 + \alpha_T (T - T_0)$. A geometrically nonlinear element splits the deformation gradient into the
+    thermal stretch and the elastic part, $\Fm = \vartheta \Fm_e$, and evaluates the solid law with $\Fm_e$: the second
+    Piola-Kirchhoff stress is $\Sm = \vartheta \, \Sm(\Fm_e)$ and the strain energy $\vartheta^3 \psi(\Fm_e)$, per unit volume
+    of the reference configuration. A linear element subtracts the thermal strain $\alpha_T (T - T_0) \Im$ from the strain.
+    The temperature is given to the element, see `ObjectSolidTetrahedron` and `ObjectSolidFEM`.
     """,
     ))

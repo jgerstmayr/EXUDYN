@@ -1346,6 +1346,8 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError 
   ObjectGenericODE1: rhsVector(class,dict)
   ObjectGenericODE2: forceVector(class,dict)
   ObjectJointUser: parameters(class,dict)
+  ObjectSolidFEM: temperature(class,dict)
+  ObjectSolidTetrahedron: temperature(class,dict)
   ObjectUserBody: parameters(class,dict)
 
 outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError numpy1f=[1.0] numpy2f=[1.0,2.0] numpy3f=[1.0,2.0,3.0] numpy4f=[1.0,2.0,3.0,4.0] numpy3f=[1.0,2.0,3.0] !InternalError !InternalError !InternalError numpy2f=[0.0,1.0] numpy0f=[]
@@ -1366,6 +1368,8 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !ValueError nu
   ObjectGenericODE1: rhsVector(set)
   ObjectGenericODE2: forceVector(set)
   ObjectJointUser: parameters(set)
+  ObjectSolidFEM: temperature(set)
+  ObjectSolidTetrahedron: temperature(set)
   ObjectUserBody: parameters(set)
 
 outcome: numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !RuntimeError numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !InternalError !InternalError !InternalError numpy1f=[1.0] !InternalError
@@ -1511,8 +1515,8 @@ outcome: str=default
   ObjectRigidBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) activeBody(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit) physicsInertia(omit)
   ObjectRigidBody2D: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit)
   ObjectRotationalMass1D: VgraphicsData(omit) Vshow(omit) inertia(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
-  ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) elementNodes(omit) elementsPerTask(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit)
-  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit)
+  ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) elementNodes(omit) elementsPerTask(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
+  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
   ObjectUserBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) constantMassMatrix(omit) forceUserFunction(omit) massIntegralUserFunction(omit) massMatrixUserFunction(omit) nodeNumbers(omit) outputVariableUserFunction(omit) parameters(omit) positionJacobianUserFunction(omit) positionUserFunction(omit) rotationJacobianUserFunction(omit) rotationMatrixUserFunction(omit)
   SensorBody: Vshow(omit) bodyNumber(omit) fileName(omit) localPosition(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)
   SensorKinematicTree: Vshow(omit) fileName(omit) localPosition(omit) objectNumber(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)

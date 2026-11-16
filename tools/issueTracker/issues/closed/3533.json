@@ -1,0 +1,15 @@
+{
+  "number": 3533,
+  "title": "Prescribed nodal temperatures of the solid elements with the thermal expansion of their material",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectSolidTetrahedron and ObjectSolidFEM get the parameter temperature, the nodal temperatures, interpolated at the integration points; with the group thermalExpansion of the material (LawThermalExpansion, #3522) the deformation gradient is split into the thermal stretch and the elastic part, F = theta Fe, theta = 1 + alpha_T (T - T0); the linear elements subtract the thermal strain. The strain energy, the stresses and the analytic Jacobian include it.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 13:50",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidTetrahedron and ObjectSolidFEM take prescribed nodal temperatures, temperature; with the thermal expansion of their material (LawThermalExpansion) the stress is that of the elastic part of the deformation, without the thermal stretch, also with linearKinematics.",
+  "resolvedInVersion": "1.13.676"
+}

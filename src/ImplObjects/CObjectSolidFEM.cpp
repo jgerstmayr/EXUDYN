@@ -99,6 +99,14 @@ void CObjectSolidFEM::PreCompute() const
 	precomputed = true;
 }
 
+//! the temperatures of the nodes of an element, if the mesh has temperatures; nullptr otherwise (#3533)
+const Real* CObjectSolidFEM::ElementTemperatures(Index element, Real* temperatures) const
+{
+	if (parameters.temperature.NumberOfItems() == 0) { return nullptr; }
+	for (Index i = 0; i < NodesPerElement(); i++) { temperatures[i] = parameters.temperature[parameters.elementNodes(element, i)]; }
+	return temperatures;
+}
+
 //! the forces of an element in a configuration and, with computeJacobian, their derivatives by the positions and the
 //! velocities; analytic, or with numericalJacobian by central differences
 void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX,
@@ -110,13 +118,15 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 	const Real* g = &gradients[element * numberOfPoints * nNodes * 3];
 	const Real* w = &weights[element * numberOfPoints];
 	const Real* m = &nodalMass[element * nNodes * nNodes];
+	Real temperatureValues[maxNodes];
+	const Real* T = ElementTemperatures(element, temperatureValues);
 	if (computeJacobian && parameters.numericalJacobian)
 	{
-		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, u, v, forces, false, jacobianX, jacobianV);
-		ElementJacobianNumerical(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, X, u, v, jacobianX, jacobianV);
+		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, u, v, T, forces, false, jacobianX, jacobianV);
+		ElementJacobianNumerical(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, X, u, v, T, jacobianX, jacobianV);
 		return;
 	}
-	ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, u, v, forces, computeJacobian, jacobianX, jacobianV);
+	ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, u, v, T, forces, computeJacobian, jacobianX, jacobianV);
 }
 
 //! the elements [first, end) of a task of the parallel loops
@@ -354,8 +364,9 @@ Real CObjectSolidFEM::ComputeStrainEnergy(ConfigurationType configuration) const
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
 		GetElementCoordinates(e, X, u, nullptr, configuration);
+		Real temperatureValues[maxNodes];
 		energy += StrainEnergy(GetMaterial(), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3],
-			&weights[e * numberOfPoints], parameters.linearKinematics, u);
+			&weights[e * numberOfPoints], parameters.linearKinematics, u, ElementTemperatures(e, temperatureValues));
 	}
 	return energy;
 }
@@ -417,7 +428,9 @@ void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableT
 			const Index element = nodeElements[k] / maxNodes;
 			const Index localNode = nodeElements[k] % maxNodes;
 			GetElementCoordinates(element, X, u, nullptr, configuration);
-			sum += StrainOrStress(variableType, material, nNodes, parameters.linearKinematics, X, u, NodeLocalPosition(nNodes, localNode));
+			Real temperatureValues[maxNodes];
+			sum += StrainOrStress(variableType, material, nNodes, parameters.linearKinematics, X, u, NodeLocalPosition(nNodes, localNode),
+				ElementTemperatures(element, temperatureValues));
 		}
 		if (end > start) { sum *= 1. / (Real)(end - start); }
 		value.CopyFrom(sum);

@@ -2,7 +2,8 @@
 # This is an EXUDYN example
 #
 # Details:  Materials as items (#3522): mbs.AddMaterial with the dictionary of a material type - SolidBasic,
-#           SolidNeoHooke, SolidMooneyRivlin, each with the density and the group damping (DampingRayleigh) -,
+#           SolidNeoHooke, SolidMooneyRivlin, each with the density and the groups damping (DampingRayleigh) and
+#           thermalExpansion (ThermalExpansion) -,
 #           GetMaterial, GetMaterialNumber, GetMaterialDefaults, ModifyMaterial, GetMaterialParameter and
 #           SetMaterialParameter (by a path, 'damping.beta'), DeleteMaterial, the materials in a pickled system, and
 #           the refusals: an unknown type, parameter or law, an invalid value, a name used twice, a changed type, an
@@ -39,7 +40,8 @@ Check(mbs.systemData.NumberOfMaterials() == 3, 'NumberOfMaterials')
 Check(int(mbs.GetMaterialNumber('steel')) == 0 and int(mbs.GetMaterialNumber('material1')) == 1, 'the names, the default name')
 Check(mbs.GetMaterial(rubber)['c01'] == 2e4 and mbs.GetMaterial(rubber)['damping']['beta'] == 0, 'the dictionary')
 Check(mbs.GetMaterialDefaults('SolidNeoHooke') == {'materialType': 'SolidNeoHooke', 'name': '', 'density': 0.,
-      'youngsModulus': 0., 'poissonsRatio': 0., 'damping': {'lawType': 'DampingRayleigh', 'alpha': 0., 'beta': 0.}},
+      'youngsModulus': 0., 'poissonsRatio': 0., 'damping': {'lawType': 'DampingRayleigh', 'alpha': 0., 'beta': 0.},
+      'thermalExpansion': {'lawType': 'ThermalExpansion', 'coefficient': 0., 'referenceTemperature': 0.}},
       'the defaults: every parameter zero')
 
 for (typeName, materialClass) in [('SolidBasic', MaterialSolidBasic), ('SolidNeoHooke', MaterialSolidNeoHooke),

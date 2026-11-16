@@ -295,6 +295,13 @@ by hand; `materialItemsTest.py` compares the classes with the C++ defaults.
 RG22.3.1 comes before RG22.1.4 (the element needs a material); RG22.3.2-RG22.3.4 go with RG22.1.7-RG22.1.9;
 RG22.3.5-RG22.3.7 are independent of the tetrahedra; RG22.3.7 needs RG22.3.1.
 
+**RG22.3.2 as built** (2026-11-16, #3522, #3533): the group `thermalExpansion` with `LawThermalExpansion`
+(`coefficient` $\alpha_T$, `referenceTemperature` $T_0$), active if the coefficient is not zero; in `CMaterial` the law
+(`MaterialThermalExpansionLaw::Isotropic`), the coefficient and the reference temperature, converted by hand in
+`MainMaterial` as the damping. The solid elements take nodal temperatures (`temperature`) and split
+$\Fm = \vartheta\Fm_e$, $\vartheta = 1 + \alpha_T(T - T_0)$ (nonlinearTetrahedra.md section 6.2). `thermalConduction`
+and `thermalCapacity` come with the heat equation of the solid, RG22.3.8.
+
 ## 9. Decisions (maintainer 2026-11-15)
 
 | # | decision |

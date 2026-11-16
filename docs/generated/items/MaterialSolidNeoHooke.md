@@ -19,6 +19,7 @@ The parameters of the material type; in a dictionary, its `materialType` is 'Sol
 | **youngsModulus** | UReal | 0. | (symbol: $E$) [SI:N/m^2] Young's modulus of the small-strain limit |
 | **poissonsRatio** | Real | 0. | (symbol: $\nu$) Poisson's ratio of the small-strain limit, $-1 < \nu < 0.5$ |
 | **damping** | a law of the group damping | LawDampingRayleigh() | the law of the damping group; with its defaults the material has no damping; the laws: [LawDampingRayleigh](#sec-item-lawdampingrayleigh) |
+| **thermalExpansion** | a law of the group thermalExpansion | LawThermalExpansion() | the law of the group thermalExpansion; with its defaults the material has no thermal strain; the laws: [LawThermalExpansion](#sec-item-lawthermalexpansion) |
 
 ## Active
 

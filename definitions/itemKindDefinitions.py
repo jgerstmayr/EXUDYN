@@ -623,7 +623,7 @@ definitions.append(ItemKindDefinition(
 
 definitions.append(ItemKindDefinition(
     kind='Materials',
-    overallDescription=r"""A material holds the density and the laws of a solid's physics: the solid law, which its type is named by, and the laws of its groups, such as the damping. Objects refer to a material by its MaterialIndex; materials are added with mbs.AddMaterial.""",
+    overallDescription=r"""A material holds the density and the laws of a solid's physics: the solid law, which its type is named by, and the laws of its groups, such as the damping and the thermal expansion. Objects refer to a material by its MaterialIndex; materials are added with mbs.AddMaterial.""",
     drawing=r"""A material is not drawn: it has no geometry; the objects using it are drawn.""",
     detailedDescription=r"""
     ## What a material is
@@ -632,7 +632,8 @@ definitions.append(ItemKindDefinition(
     coordinates, no output variables and is not drawn. Its **type** is named by its solid law -
     `MaterialSolidBasic`, `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin` - and holds `name`,
     `density`, the parameters of the solid law and **the groups**: `damping` holds one law of the
-    damping group, `LawDampingRayleigh`. A law is not a material, and `mbs.AddMaterial` refuses it.
+    damping group, `LawDampingRayleigh`, and `thermalExpansion` one of the thermal expansion,
+    `LawThermalExpansion`. A law is not a material, and `mbs.AddMaterial` refuses it.
 
     ```python
     from exudyn.itemInterface import MaterialSolidBasic, LawDampingRayleigh

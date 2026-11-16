@@ -20,6 +20,7 @@ The parameters of the material type; in a dictionary, its `materialType` is 'Sol
 | **c01** | Real | 0. | (symbol: $c_{01}$) [SI:N/m^2] second Mooney-Rivlin constant |
 | **bulkModulus** | UReal | 0. | (symbol: $K$) [SI:N/m^2] bulk modulus of the volumetric part |
 | **damping** | a law of the group damping | LawDampingRayleigh() | the law of the damping group; with its defaults the material has no damping; the laws: [LawDampingRayleigh](#sec-item-lawdampingrayleigh) |
+| **thermalExpansion** | a law of the group thermalExpansion | LawThermalExpansion() | the law of the group thermalExpansion; with its defaults the material has no thermal strain; the laws: [LawThermalExpansion](#sec-item-lawthermalexpansion) |
 
 ## Active
 

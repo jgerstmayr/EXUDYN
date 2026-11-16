@@ -27,6 +27,7 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one |
+| **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530) |
 | **visualization** | VObjectSolidFEM |  |  | parameters for visualization of item |
 
@@ -78,6 +79,11 @@ The forces, the mass matrix, the damping and the Jacobian of each element are th
 with the same parameters, summed over the elements. The mass matrix is constant and given as sparse triplets, so
 that the object is meant for the sparse solvers; `computeMassMatrixInversePerBody` of the explicit solvers needs
 `lumpedMass = True` and inverts the nodal masses summed over the elements.
+
+### Temperature
+
+With `temperature`, one temperature per mesh node, the thermal expansion of the material acts as for
+`ObjectSolidTetrahedron`.
 
 ### Parallel computation
 

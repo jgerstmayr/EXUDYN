@@ -6520,6 +6520,29 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-3-2"></a>
+### RG22.3.2 and RG22.1.9.1 — thermal expansion and the prescribed temperature (2026-11-16, #3522, #3533)
+
+- Material: the group `thermalExpansion` with `LawThermalExpansion` (`coefficient` $\alpha_T$ [1/K],
+  `referenceTemperature` $T_0$ [K]), active if the coefficient is not zero; `CMaterial` the law
+  (`MaterialThermalExpansionLaw::Isotropic`), the coefficient and the reference temperature, `MaterialGroup::ThermalExpansion`;
+  `MainMaterial` converts `{'lawType': 'ThermalExpansion', 'coefficient': ..., 'referenceTemperature': ...}` by hand, as
+  the damping; every material type has the group. materialItemsTest.py: the defaults with the new group.
+- Elements: `temperature`, one value per node (ObjectSolidTetrahedron) or mesh node (ObjectSolidFEM), checked at
+  Assemble; interpolated at the integration points with a table of the shape functions per rule (static, computed once).
+  `ThermoelasticStress`: $\Fm_e = \Fm/\vartheta$, $\Sm = \vartheta\,\Sm(\Fm_e)$, $\mathbb{D} = \mathbb{D}(\Fm_e)/\vartheta$; the energy
+  $\vartheta^3\psi(\Fm_e)$; `linearKinematics`: the strain minus $(\vartheta - 1)\Im$. The outputs: total strains, the stresses of
+  the elastic part; the Kelvin-Voigt damping on the total strain rate.
+- solidThermalExpansionTest.py (0.25 s): the group in GetMaterial and SetMaterialParameter; a cube of TET4 and TET10 as
+  mesh, $\Delta T = 50$: free on a statically determinate support it expands by $\alpha_T\Delta T$ (3e-16, stress 1e-12),
+  clamped the stress of $\Fm_e = \Im/\vartheta$ in closed form for St. Venant-Kirchhoff, Neo-Hooke and the linear limit to
+  1e-15; a TET10 bar, `linearKinematics`, a temperature linear over the height: the stress-free quadratic displacement,
+  deflection $\alpha_T g (L^2/2 + h^2/8)$ to 3e-16, strain energy 2e-26; the temperature changed by SetObjectParameter;
+  the Jacobians with a varying temperature and Rayleigh damping against central differences, mesh and single elements,
+  1e-10. A first version of the test pinned the far end of the bar, a simply supported beam - the support was the error.
+- Moved: `thermalConduction` and `thermalCapacity` to RG22.3.8 (with the heat equation); open: the initial stress,
+  RG22.1.9.2. A changed temperature computes the reference data of the element again.
+
 <a id="rg22-1-6"></a>
 ### RG22.1.6 — ObjectSolidFEM, the mesh of tetrahedra (2026-11-16, #3531)
 

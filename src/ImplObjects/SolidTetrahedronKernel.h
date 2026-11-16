@@ -131,6 +131,73 @@ namespace SolidTetrahedron
 		return numberOfIntegrationPoints != 0 ? numberOfIntegrationPoints : (nNodes == 4 ? 1 : 4);
 	}
 
+	//! the shape functions at the integration points of the forces, nPoints x nNodes, computed once per rule; static
+	//! tables, whose initialization is thread-safe
+	inline const Real* PointShapeFunctions(Index nNodes, Index nPoints)
+	{
+		auto Table = [](Index nodes, Index points)
+		{
+			std::vector<Real> table(points * nodes);
+			const Rule rule = IntegrationRule(points);
+			Real N[10], dN[10][3];
+			for (Index g = 0; g < points; g++)
+			{
+				ShapeFunctions(nodes, rule.points[g], N, dN);
+				for (Index i = 0; i < nodes; i++) { table[g * nodes + i] = N[i]; }
+			}
+			return table;
+		};
+		static const std::vector<Real> tables[2][3] = { { Table(4, 1), Table(4, 4), Table(4, 5) },
+														 { Table(10, 1), Table(10, 4), Table(10, 5) } };
+		const Index column = (nPoints == 1) ? 0 : ((nPoints == 4) ? 1 : 2);
+		return tables[nNodes == 4 ? 0 : 1][column].data();
+	}
+
+	//! the thermal stretch 1 + alpha_T (T - T0) of the material at the temperature T; 1 without thermal expansion (#3533)
+	inline Real ThermalStretch(const CMaterial& material, Real temperature)
+	{
+		if (!MaterialIsGroupActive(material, MaterialGroup::ThermalExpansion)) { return 1.; }
+		return 1. + material.thermalExpansionCoefficient * (temperature - material.referenceTemperature);
+	}
+
+	//! the thermal stretch at the integration point g of the nodal temperatures (nullptr: 1)
+	inline Real PointThermalStretch(const CMaterial& material, Index nNodes, Index nPoints, Index g, const Real* temperatures)
+	{
+		if (temperatures == nullptr || !MaterialIsGroupActive(material, MaterialGroup::ThermalExpansion)) { return 1.; }
+		const Real* N = PointShapeFunctions(nNodes, nPoints) + g * nNodes;
+		Real temperature = 0.;
+		for (Index i = 0; i < nNodes; i++) { temperature += N[i] * temperatures[i]; }
+		return ThermalStretch(material, temperature);
+	}
+
+	//! the second Piola-Kirchhoff stress S (Voigt) and, if computeTangent, D = dS/dE of the deformation gradient F with
+	//! the thermal stretch theta: the solid law of the elastic part Fe = F / theta, S = theta S(Fe), D = D(Fe) / theta;
+	//! the strain energy density per reference volume is theta^3 psi(Fe) (#3533)
+	inline void ThermoelasticStress(const CMaterial& material, const Matrix3D& F, Real theta, Vector6D& S, Matrix6D& D, bool computeTangent)
+	{
+		Matrix3D Stensor;
+		if (theta == 1.)
+		{
+			MaterialSolid::Stress(material, F, Stensor, D, computeTangent);
+			MaterialSolid::ToVoigt(Stensor, S);
+			return;
+		}
+		Matrix3D Fe = F;
+		Fe *= 1. / theta;
+		MaterialSolid::Stress(material, Fe, Stensor, D, computeTangent);
+		MaterialSolid::ToVoigt(Stensor, S);
+		S *= theta;
+		if (computeTangent) { D *= 1. / theta; }
+	}
+
+	//! the linearized strain (Voigt, engineering shear) of the displacement gradient H, minus the thermal strain
+	//! (theta - 1) I of the linear limit
+	inline Vector6D LinearStrain(const Matrix3D& H, Real theta)
+	{
+		const Real thermal = theta - 1.;
+		return Vector6D({ H(0, 0) - thermal, H(1, 1) - thermal, H(2, 2) - thermal, H(1, 2) + H(2, 1), H(0, 2) + H(2, 0), H(0, 1) + H(1, 0) });
+	}
+
 	//! the reference gradients dN/dX of the shape functions at natural coordinates p and det J0, of the reference positions X
 	inline Real ReferenceGradients(Index nNodes, const Vector3D& p, const ElementVector& X, Real* N, Real gradients[][3])
 	{
@@ -251,9 +318,10 @@ namespace SolidTetrahedron
 	//! the element forces (elastic and damping, left-hand side) of the nodal displacements u and velocities v (3 per
 	//! node), with the reference data of ReferenceData; with computeJacobian the derivatives by the positions
 	//! (jacobianX) and by v (jacobianV). The displacements are the coordinates of the nodes, not differences of
-	//! positions, which would cancel digits and leave a residual of round-off far above that of the displacements
+	//! positions, which would cancel digits and leave a residual of round-off far above that of the displacements;
+	//! temperatures: the nodal temperatures for the thermal strain, or nullptr (#3533)
 	inline void ElementForces(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
-		const Real* nodalMass, bool linear, const ElementVector& u, const ElementVector& v,
+		const Real* nodalMass, bool linear, const ElementVector& u, const ElementVector& v, const Real* temperatures,
 		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV)
 	{
 		const Index n = 3 * nNodes;
@@ -279,20 +347,18 @@ namespace SolidTetrahedron
 			Matrix3D H = NodalGradient(nNodes, grad, u);
 			Matrix3D F = H;
 			for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
+			const Real theta = PointThermalStretch(material, nNodes, nPoints, g, temperatures);
 			Vector6D S;
 			Matrix6D D;
 			if (linear)
 			{
-				const Vector6D epsilon({ H(0, 0), H(1, 1), H(2, 2), H(1, 2) + H(2, 1), H(0, 2) + H(2, 0), H(0, 1) + H(1, 0) });
-				S = D0 * epsilon;
+				S = D0 * LinearStrain(H, theta);
 				D = D0;
 				StrainOperator(nNodes, grad, EXUmath::unitMatrix3D, B);
 			}
 			else
 			{
-				Matrix3D Stensor;
-				MaterialSolid::Stress(material, F, Stensor, D, computeJacobian);
-				MaterialSolid::ToVoigt(Stensor, S);
+				ThermoelasticStress(material, F, theta, S, D, computeJacobian);
 				StrainOperator(nNodes, grad, F, B);
 			}
 			Vector6D Sdamping(0.);
@@ -386,7 +452,7 @@ namespace SolidTetrahedron
 	//! the Jacobians of ElementForces by central differences of the forces, a check of the analytic ones
 	inline void ElementJacobianNumerical(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients,
 		const Real* weights, const Real* nodalMass, bool linear, const ElementVector& X, const ElementVector& u,
-		const ElementVector& v, ElementMatrix& jacobianX, ElementMatrix& jacobianV)
+		const ElementVector& v, const Real* temperatures, ElementMatrix& jacobianX, ElementMatrix& jacobianV)
 	{
 		const Index n = 3 * nNodes;
 		jacobianX.SetNumberOfRowsAndColumns(n, n);
@@ -404,9 +470,9 @@ namespace SolidTetrahedron
 				const Real epsilon = 1e-6 * EXUstd::Maximum(1e-3, which == 0 ? scale : 1.);
 				const Real value = perturbed[c];
 				perturbed[c] = value + epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, uu, vv, plus, false, unused, unused);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, uu, vv, temperatures, plus, false, unused, unused);
 				perturbed[c] = value - epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, uu, vv, minus, false, unused, unused);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, uu, vv, temperatures, minus, false, unused, unused);
 				ElementMatrix& jacobian = (which == 0) ? jacobianX : jacobianV;
 				for (Index r = 0; r < n; r++) { jacobian(r, c) = (plus[r] - minus[r]) / (2. * epsilon); }
 			}
@@ -415,7 +481,7 @@ namespace SolidTetrahedron
 
 	//! the strain energy of an element, integrated with the rule of the forces
 	inline Real StrainEnergy(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
-		bool linear, const ElementVector& u)
+		bool linear, const ElementVector& u, const Real* temperatures)
 	{
 		Matrix6D D0;
 		MaterialSolid::LinearElasticity(material, D0);
@@ -423,16 +489,18 @@ namespace SolidTetrahedron
 		for (Index g = 0; g < nPoints; g++)
 		{
 			const Matrix3D H = NodalGradient(nNodes, &gradients[g * nNodes * 3], u);
+			const Real theta = PointThermalStretch(material, nNodes, nPoints, g, temperatures);
 			if (linear)
 			{
-				const Vector6D epsilon({ H(0, 0), H(1, 1), H(2, 2), H(1, 2) + H(2, 1), H(0, 2) + H(2, 0), H(0, 1) + H(1, 0) });
+				const Vector6D epsilon = LinearStrain(H, theta);
 				energy += weights[g] * 0.5 * (epsilon * (D0 * epsilon));
 			}
 			else
 			{
 				Matrix3D F = H;
 				for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
-				energy += weights[g] * MaterialSolid::StrainEnergyDensity(material, F);
+				F *= 1. / theta; //the elastic part, its energy per volume of the stress-free state, theta^3 per reference volume
+				energy += weights[g] * theta * theta * theta * MaterialSolid::StrainEnergyDensity(material, F);
 			}
 		}
 		return energy;
@@ -453,27 +521,39 @@ namespace SolidTetrahedron
 
 	//! StrainLocal, StressLocal (Green-Lagrange, second Piola-Kirchhoff), Strain or Stress (Euler-Almansi, Cauchy) at
 	//! natural coordinates p, of the reference positions X and the nodal displacements u, as Voigt vector with engineering
-	//! shear strains, of the elastic law without damping
+	//! shear strains, of the elastic law without damping; the strains are the total ones, the stresses those of the elastic
+	//! part with the nodal temperatures (nullptr: none)
 	inline Vector6D StrainOrStress(OutputVariableType variableType, const CMaterial& material, Index nNodes, bool linear,
-		const ElementVector& X, const ElementVector& u, const Vector3D& p)
+		const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures)
 	{
 		const Matrix3D F = DeformationGradient(nNodes, p, X, u);
 		Matrix3D H = F;
 		for (Index a = 0; a < 3; a++) { H(a, a) -= 1.; }
+		Real theta = 1.; //the thermal stretch at p
+		if (temperatures != nullptr)
+		{
+			Real N[10], dN[10][3];
+			ShapeFunctions(nNodes, p, N, dN);
+			Real temperature = 0.;
+			for (Index i = 0; i < nNodes; i++) { temperature += N[i] * temperatures[i]; }
+			theta = ThermalStretch(material, temperature);
+		}
 		Matrix3D S, E;
 		if (linear)
 		{
 			E = 0.5 * (H + H.GetTransposed());
 			Matrix6D D0;
 			MaterialSolid::LinearElasticity(material, D0);
-			S = FromVoigt(D0 * StrainToVoigt(E));
+			S = FromVoigt(D0 * LinearStrain(H, theta));
 		}
 		else
 		{
 			E = 0.5 * (F.GetTransposed() * F);
 			for (Index a = 0; a < 3; a++) { E(a, a) -= 0.5; }
 			Matrix6D unused;
-			MaterialSolid::Stress(material, F, S, unused, false);
+			Vector6D SVoigt;
+			ThermoelasticStress(material, F, theta, SVoigt, unused, false);
+			S = FromVoigt(SVoigt);
 		}
 		Vector6D result;
 		if (variableType == OutputVariableType::StrainLocal) { result = StrainToVoigt(E); }

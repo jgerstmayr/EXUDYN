@@ -810,6 +810,7 @@ items = {
       'lumpedMass': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix'},
       'linearKinematics': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element'},
       'numericalJacobian': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the Jacobian of the element by central differences of its forces, a check of the analytic one'},
+      'temperature': {'type': 'NumpyVector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': '[SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'},
       'activeElement': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh'},
     },
     'visualization': {
@@ -832,6 +833,7 @@ items = {
       'lumpedMass': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix'},
       'linearKinematics': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh'},
       'numericalJacobian': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the Jacobian of each element by central differences of its forces, a check of the analytic one'},
+      'temperature': {'type': 'NumpyVector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': '[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'},
       'elementsPerTask': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '64', 'mustBeGiven': False, 'description': 'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)'},
     },
     'visualization': {

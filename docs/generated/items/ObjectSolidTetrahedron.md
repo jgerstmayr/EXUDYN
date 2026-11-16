@@ -26,6 +26,7 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
+| **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh |
 | **visualization** | VObjectSolidTetrahedron |  |  | parameters for visualization of item |
 
@@ -100,6 +101,17 @@ coordinates, all as $[\cdot_{xx},\, \cdot_{yy},\, \cdot_{zz},\, \cdot_{yz},\, \c
 shear strains $2E_{yz}$, ..., the order of `FEMinterface.ComputePostProcessingModes`; they are evaluated at the
 position itself, not extrapolated. The stresses are those of the elastic law, without damping.
 
+### Temperature
+
+With `temperature`, one temperature per node, the material's group `thermalExpansion` (`LawThermalExpansion`) gives
+the thermal stretch $\vartheta = 1 + \alpha_T (T - T_0)$ at each integration point, of the temperature interpolated by
+the shape functions. The deformation gradient is the elastic part times the thermal stretch, $\Fm = \vartheta\Fm_e$;
+the solid law is evaluated with $\Fm_e$, so that $\Sm = \vartheta\,\Sm(\Fm_e)$, and with `linearKinematics` the thermal
+strain $(\vartheta - 1)\Im$ is subtracted from the strain. A free material point heated by $\Delta T$ is stretched by
+$\alpha_T \Delta T$ without stress. The temperatures are prescribed: they can be changed in a
+`preStepUserFunction`, and each change computes the reference data of the element again. `StrainLocal` and `Strain` are
+the total strains, the stresses those of the elastic part.
+
 ### Inactive element
 
 With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
@@ -129,4 +141,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM)

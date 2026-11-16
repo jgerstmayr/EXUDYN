@@ -153,7 +153,7 @@ __all__ = [
     'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement',
     'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker',
     'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
-    'LawDampingRayleigh', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'LawDampingRayleigh', 'LawThermalExpansion', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
     'MaterialSolidMooneyRivlin',
     ]
 
@@ -5525,6 +5525,8 @@ class ObjectSolidTetrahedron:
 
         numericalJacobian: True: the Jacobian of the element by central differences of its forces, a check of the analytic one; type: bool
 
+        temperature: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
+
         activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
 
         visualization: visualization data, see VObjectSolidTetrahedron
@@ -5535,7 +5537,7 @@ class ObjectSolidTetrahedron:
         Requested Node type: ``Position``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, activeElement = True, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, temperature = [], activeElement = True, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.materialNumber = materialNumber
@@ -5543,6 +5545,7 @@ class ObjectSolidTetrahedron:
         self.lumpedMass = lumpedMass
         self.linearKinematics = linearKinematics
         self.numericalJacobian = numericalJacobian
+        self.temperature = CheckForValidNumpyArray(temperature)
         self.activeElement = activeElement
         self.visualization = _ItemVisualization(visualization, VObjectSolidTetrahedron)
 
@@ -5555,6 +5558,7 @@ class ObjectSolidTetrahedron:
         yield 'lumpedMass', self.lumpedMass
         yield 'linearKinematics', self.linearKinematics
         yield 'numericalJacobian', self.numericalJacobian
+        yield 'temperature', self.temperature
         yield 'activeElement', self.activeElement
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
@@ -5610,6 +5614,8 @@ class ObjectSolidFEM:
 
         numericalJacobian: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; type: bool
 
+        temperature: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
+
         elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
 
         visualization: visualization data, see VObjectSolidFEM
@@ -5620,7 +5626,7 @@ class ObjectSolidFEM:
         Requested Node type: ``Position``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, elementsPerTask = 64, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, temperature = [], elementsPerTask = 64, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.elementNodes = np.array(elementNodes)
@@ -5629,6 +5635,7 @@ class ObjectSolidFEM:
         self.lumpedMass = lumpedMass
         self.linearKinematics = linearKinematics
         self.numericalJacobian = numericalJacobian
+        self.temperature = CheckForValidNumpyArray(temperature)
         self.elementsPerTask = elementsPerTask
         self.visualization = _ItemVisualization(visualization, VObjectSolidFEM)
 
@@ -5642,6 +5649,7 @@ class ObjectSolidFEM:
         yield 'lumpedMass', self.lumpedMass
         yield 'linearKinematics', self.linearKinematics
         yield 'numericalJacobian', self.numericalJacobian
+        yield 'temperature', self.temperature
         yield 'elementsPerTask', self.elementsPerTask
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
@@ -11780,6 +11788,30 @@ class LawDampingRayleigh:
     def __repr__(self):
         return str(dict(self))
 
+class LawThermalExpansion:
+    """Isotropic thermal expansion of the group thermalExpansion: the stretch of a free material point by a temperature different from the reference temperature.
+    
+    Args:
+        coefficient: [SI:1/K] linear coefficient of thermal expansion
+
+        referenceTemperature: [SI:K] the temperature at which the material has no thermal strain
+
+    Notes:
+        The law is active if coefficient is not zero.
+
+    """
+    def __init__(self, coefficient = 0., referenceTemperature = 0.):
+        self.coefficient = coefficient
+        self.referenceTemperature = referenceTemperature
+
+    def __iter__(self):
+        yield 'lawType', 'ThermalExpansion'
+        yield 'coefficient', self.coefficient
+        yield 'referenceTemperature', self.referenceTemperature
+
+    def __repr__(self):
+        return str(dict(self))
+
 class MaterialSolidBasic:
     r"""An isotropic elastic solid given by Young's modulus and Poisson's ratio: the Saint Venant-Kirchhoff law in a geometrically nonlinear element, Hooke's law in a linear one.
     
@@ -11794,16 +11826,19 @@ class MaterialSolidBasic:
 
         damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
 
+        thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
+
     Notes:
         The solid law is active if youngsModulus is not zero.
 
     """
-    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None):
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None):
         self.name = name
         self.density = density
         self.youngsModulus = youngsModulus
         self.poissonsRatio = poissonsRatio
         self.damping = LawDampingRayleigh() if damping is None else damping
+        self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
 
     def __iter__(self):
         yield 'materialType', 'SolidBasic'
@@ -11812,6 +11847,7 @@ class MaterialSolidBasic:
         yield 'youngsModulus', self.youngsModulus
         yield 'poissonsRatio', self.poissonsRatio
         yield 'damping', dict(self.damping)
+        yield 'thermalExpansion', dict(self.thermalExpansion)
 
     def __repr__(self):
         return str(dict(self))
@@ -11830,16 +11866,19 @@ class MaterialSolidNeoHooke:
 
         damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
 
+        thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
+
     Notes:
         The solid law is active if youngsModulus is not zero.
 
     """
-    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None):
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None):
         self.name = name
         self.density = density
         self.youngsModulus = youngsModulus
         self.poissonsRatio = poissonsRatio
         self.damping = LawDampingRayleigh() if damping is None else damping
+        self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
 
     def __iter__(self):
         yield 'materialType', 'SolidNeoHooke'
@@ -11848,6 +11887,7 @@ class MaterialSolidNeoHooke:
         yield 'youngsModulus', self.youngsModulus
         yield 'poissonsRatio', self.poissonsRatio
         yield 'damping', dict(self.damping)
+        yield 'thermalExpansion', dict(self.thermalExpansion)
 
     def __repr__(self):
         return str(dict(self))
@@ -11868,17 +11908,20 @@ class MaterialSolidMooneyRivlin:
 
         damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
 
+        thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
+
     Notes:
         The solid law is active if c10 or c01 is not zero.
 
     """
-    def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None):
+    def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None):
         self.name = name
         self.density = density
         self.c10 = c10
         self.c01 = c01
         self.bulkModulus = bulkModulus
         self.damping = LawDampingRayleigh() if damping is None else damping
+        self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
 
     def __iter__(self):
         yield 'materialType', 'SolidMooneyRivlin'
@@ -11888,6 +11931,7 @@ class MaterialSolidMooneyRivlin:
         yield 'c01', self.c01
         yield 'bulkModulus', self.bulkModulus
         yield 'damping', dict(self.damping)
+        yield 'thermalExpansion', dict(self.thermalExpansion)
 
     def __repr__(self):
         return str(dict(self))

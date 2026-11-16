@@ -88,6 +88,10 @@ views for the stress at a point. The single element now computes with the coordi
 instead of differences of positions, which lowers the residual of round-off; for steel it was above the default
 tolerance of Newton's method (#3531).
 
+**Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
+reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
+`temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).
+
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
 during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).
