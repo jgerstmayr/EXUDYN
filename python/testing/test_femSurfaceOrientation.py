@@ -53,9 +53,17 @@ def test_graphicsFromNGsolvePointsOutward(meshOrder):
     assert OutwardFraction(points, trigs) == 1.
 
 
-def test_surfaceFromVolumeElementsPointsOutward():
+@pytest.mark.parametrize('meshOrder', [1, 2])
+def test_surfaceFromVolumeElementsPointsOutward(meshOrder):
+    #the imported tetrahedra are positively oriented, as Abaqus C3D4/C3D10 (#3528)
     fem = FEMinterface()
-    fem.ImportMeshFromNGsolve(BoxMesh(), density=1000, youngsModulus=1e8, poissonsRatio=0.3, meshOrder=1)
+    fem.ImportMeshFromNGsolve(BoxMesh(), density=1000, youngsModulus=1e8, poissonsRatio=0.3, meshOrder=meshOrder)
     fem.surface = []
     fem.VolumeToSurfaceElements()
     assert OutwardFraction(fem.GetNodePositionsAsArray(), fem.GetSurfaceTriangles()) == 1.
+    if meshOrder == 2: #the 6-node triangles: the corners outward, the mid nodes on their edges
+        points = fem.GetNodePositionsAsArray()
+        trigs6 = np.array(fem.surface[0]['Trigs6'])
+        assert OutwardFraction(points, trigs6[:, :3]) == 1.
+        for (k, (i, j)) in enumerate([(0, 1), (1, 2), (2, 0)]):
+            assert np.max(np.abs(points[trigs6[:, 3 + k]] - 0.5*(points[trigs6[:, i]] + points[trigs6[:, j]]))) < 1e-12

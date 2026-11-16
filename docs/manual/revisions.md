@@ -56,6 +56,12 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 `machines.MetricThread('M10')` gives the ISO metric coarse threads M2 to M60 with the sizes of the hexagon bolt and nut
 (#3425).
 
+**Tetrahedra from NGsolve**: `FEMinterface.ImportMeshFromNGsolve` stores the elements as `Tet4` (`meshOrder=1`) or
+`Tet10` (`meshOrder=2`) in the node order of Abaqus C3D4 and C3D10, the corners positively oriented, and
+`elementSets` has one set per material of the mesh, named as the material; with `meshOrder=2` the elements were the
+four corners as `Tet4` before. `VolumeToSurfaceElements` gives outward triangles for tetrahedra of either orientation;
+those of Abaqus meshes pointed inward (#3528).
+
 **Materials as items**: `mbs.AddMaterial` adds a material - its type named by its solid law, `SolidBasic`,
 `SolidNeoHooke` or `SolidMooneyRivlin`, with the density and the Rayleigh damping -, referred to by a `MaterialIndex`;
 `GetMaterial`, `ModifyMaterial`, `GetMaterialParameter`, `SetMaterialParameter` (by a path, `'damping.beta'`),

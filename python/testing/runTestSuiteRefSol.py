@@ -218,6 +218,7 @@ def TestExamplesReferenceSolution():
         'symbolicSystemExportTest.py':0, #new 2026-11-15: SymbolicSystem.Export as numpy and C++, CompileExport, CompiledSystem in SolveExplicit against the SymbolicSystem, a parameter, the driver (#3520)
         'inactiveBodiesTest.py':8.61996198, #new 2026-11-16: activeBody of ObjectRigidBody and ObjectMassPoint, inactive bodies skipped in the mass matrix, implicit and explicit, the system energy, activated by SetObjectParameter (#3527)
         'materialItemsTest.py':13, #new 2026-11-16: materials as items, AddMaterial, GetMaterial, ModifyMaterial, SetMaterialParameter, DeleteMaterial, pickle, the classes of itemInterface, 13 refused calls (#3522)
+        'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'symbolicUserConnectorsTest.py':6.340335689918898, #2026-11-01: also one rigid-body spring-damper of each formulation in one system (#3203), before 4.340335689918898; new 2026-11-01: CreateCartesianSpringDamper, CreateRigidBodySpringDamper, CreateCoordinateConstraint, CreateTorque of UserItemCreator against the built-in items and SymbolicSystem (#3193)
         'ode1LoadsJacobianTest.py':2.9190873782554334, #2026-11-06: the ODE1 coordinates start from their derivatives at the initial state (#3258), before 2.927867492140418; new 2026-11-02: the Jacobian of loads on ODE1 coordinates and of the ODE1 dependencies of loads, AddODE1LoadDependencies, fewer Newton iterations (#1548)
         'genericDAEDataTest.py':3.0016605544097006, #new 2026-11-01: data nodes and postNewtonStepUserFunction of ObjectGenericDAE, a held controller against a PreStepUserFunction (#3195)
@@ -464,6 +465,7 @@ def OptionalPackageTests():
     return {
         'ACFtest.py': 'ngsolve',
         'NGsolveCMStest.py': 'ngsolve',
+        'NGsolveTetrahedraImportTest.py': 'ngsolve',
         'allExudynModulesTest.py': 'stable_baselines3',  #the RL part; skipped without it
         }
 

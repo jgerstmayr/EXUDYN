@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 639 | 1.13.670 |
+| 1.13 | Newborn | 640 | 1.13.671 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.671** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ImportMeshFromNGsolve: Tet10 elements in the C3D10 order with meshOrder=2, element sets per material (#3528)
+  - description: With meshOrder=2, FEMinterface.ImportMeshFromNGsolve stored only the four corners of each tetrahedron as Tet4, so the 10-node connectivity of the mesh was missing; the materials of the mesh gave no element sets. The import stores Tet10 (meshOrder=2) or Tet4 (meshOrder=1) in the node order of Abaqus C3D10/C3D4 - NETGEN orients its tetrahedra negatively, so corners 1 and 2 are swapped, and its mid nodes are reordered to the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 - and one element set per material. ComputePostProcessingModes takes the corners of a Tet10. Needed by the nonlinear tetrahedra (\#3453).
+  - **notes:** FEMinterface.ImportMeshFromNGsolve stores the elements as Tet4 (meshOrder=1) or Tet10 (meshOrder=2) in the node order of Abaqus C3D4 and C3D10, the corners positively oriented, and elementSets has one set per material of the mesh; ComputePostProcessingModes takes the corners of a Tet10; VolumeToSurfaceElements gives outward triangles for tetrahedra of either orientation (those of Abaqus meshes pointed inward). Test model NGsolveTetrahedraImportTest.py.
+  - date resolved: **2026-11-16 08:20**, date raised: 2026-11-16
 - **1.13.670** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Inactive bodies: activeBody for ObjectMassPoint and ObjectRigidBody, skipped by the system everywhere they contribute, the mass matrix included (#3527)
   - description: The system skips an inactive object in the residual and the Jacobian, but ComputeMassMatrix calls every body; only connectors can be inactive. Decided (docs/dev/design/nonlinearTetrahedra.md D11, D16, D17): an inactive body is skipped everywhere it contributes - the mass matrix (dense, sparse and parallel), M q\_tt per body, the mass inverse per body and the Euler parameter scaling of the explicit solver -, its node, markers, outputs and drawing work as before, the system energy skips it, loads on it are unchanged. The parameter activeBody (default True) for ObjectMassPoint and ObjectRigidBody, as the first bodies; the tetrahedra get activeElement (RG22.1.4).
   - **notes:** ObjectMassPoint and ObjectRigidBody have the parameter activeBody (default True): an inactive body contributes nothing to the equations - no mass, no forces, no M q\_tt -, in the implicit and the explicit solvers, with the mass inverse per body as well; its node, markers, outputs and drawing work as before, SystemEnergy skips it (also an inactive connector), loads on it act on its node; SetObjectParameter changes it during a simulation; inactiveBodiesTest.py.

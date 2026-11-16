@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-3"></a>
+### RG22.1.3 — NGsolve tetrahedra in the C3D4/C3D10 order, element sets per material (2026-11-16, #3528)
+
+- Measured on a netgen mesh (box and cylinder glued, 749 tets, netgen 6.2.2607): every NETGEN tetrahedron is negatively
+  oriented, (p1 - p0) x (p2 - p0) . (p3 - p0) < 0, while the Abaqus test meshes blockC3D4/C3D10 are positive; after
+  `SecondOrder()` the points 4-9 of `el.points` are the mid nodes of the edges 0-1, 0-2, 0-3, 1-2, 1-3, 2-3 (checked by
+  the nearest edge middle, for all elements).
+- `ImportMeshFromNGsolve`: the nodes of an element in the order [0, 2, 1, 3] (meshOrder=1, 'Tet4') or
+  [0, 2, 1, 3, 5, 7, 4, 6, 9, 8] (meshOrder=2, 'Tet10'): positive, the mid nodes on 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 as
+  C3D10. `elementSets`: one per material of `mesh.GetMaterials()` by `el.index`. The Tet4 swap changes no result:
+  the postprocessing of `Tet4` is independent of the orientation.
+- `ComputePostProcessingModes` takes the corners of a Tet10 - what it computed before with the corner Tet4 list.
+- Found by test_femSurfaceOrientation: `VolumeToSurfaceElements` wrote the faces of a tetrahedron outward only for
+  NETGEN's negative orientation, so inward for Abaqus C3D4/C3D10 meshes and now for the import; the faces of a
+  positively oriented tetrahedron are reversed (orientation per element). The test runs for meshOrder 1 and 2, with
+  the 6-node triangles.
+- NGsolveTetrahedraImportTest.py (needs ngsolve, OptionalPackageTests): both orders, orientation, the mid nodes, the
+  element sets by the side of the glued face; 0 failed checks.
+
 <a id="rg14-5-4"></a>
 ### RG14.5.4 — the Jacobians of the export and the implicit step (2026-11-16, #3520)
 

@@ -1,0 +1,16 @@
+{
+  "number": 3528,
+  "title": "ImportMeshFromNGsolve: Tet10 elements in the C3D10 order with meshOrder=2, element sets per material",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "With meshOrder=2, FEMinterface.ImportMeshFromNGsolve stored only the four corners of each tetrahedron as Tet4, so the 10-node connectivity of the mesh was missing; the materials of the mesh gave no element sets. The import stores Tet10 (meshOrder=2) or Tet4 (meshOrder=1) in the node order of Abaqus C3D10/C3D4 - NETGEN orients its tetrahedra negatively, so corners 1 and 2 are swapped, and its mid nodes are reordered to the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 - and one element set per material. ComputePostProcessingModes takes the corners of a Tet10. Needed by the nonlinear tetrahedra (#3453).",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 08:20",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM.py",
+  "releaseNotes": "FEMinterface.ImportMeshFromNGsolve stores the elements as Tet4 (meshOrder=1) or Tet10 (meshOrder=2) in the node order of Abaqus C3D4 and C3D10, the corners positively oriented, and elementSets has one set per material of the mesh; ComputePostProcessingModes takes the corners of a Tet10; VolumeToSurfaceElements gives outward triangles for tetrahedra of either orientation (those of Abaqus meshes pointed inward). Test model NGsolveTetrahedraImportTest.py.",
+  "resolvedInVersion": "1.13.671"
+}

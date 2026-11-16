@@ -2519,7 +2519,9 @@ class FEMinterface:
             verbose: set True to print out some status information
 
         Returns:
-            creates according nodes, elements, in FEM and returns [bfM, bfK, fes] which are the (mass matrix M, stiffness matrix K) bilinear forms and the finite element space fes
+            creates according nodes, elements, in FEM and returns [bfM, bfK, fes] which are the (mass matrix M, stiffness matrix K) bilinear forms and the finite element space fes;
+            the elements are 'Tet4' (meshOrder=1) or 'Tet10' (meshOrder=2) in the node order of Abaqus C3D4 and C3D10 - the corners positively oriented,
+            then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh, named as the material (#3528)
 
         Note:
             The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer
@@ -2639,17 +2641,22 @@ class FEMinterface:
                 nodeList+=[list(n)]
 
     
-        #extract 3D elements from mesh:
+        #extract 3D elements from mesh; NETGEN orients a tet negatively and puts the mid nodes on the edges
+        #0-1, 0-2, 0-3, 1-2, 1-3, 2-3: corners 1 and 2 swapped give the positive orientation and the order of Abaqus
+        #C3D4 and C3D10, the mid nodes on 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 (#3528)
+        tetOrder = [0, 2, 1, 3] if meshOrder == 1 else [0, 2, 1, 3, 5, 7, 4, 6, 9, 8]
+        materialNames = list(mesh.GetMaterials())
+        materialElements = [[] for name in materialNames] #the element numbers per material, as element sets
         tets = mesh.ngmesh.Elements3D()
         cnt=0
         for el in tets:
-            if len(el.vertices) == 4: #check if element is a tet
-                tetIndices=[]
-                for i in el.vertices:
-                    tetIndices+=[int(i.nr)-1] #convert to 0-base
+            points = el.vertices if meshOrder == 1 else el.points
+            if len(el.vertices) == 4 and len(points) == len(tetOrder): #check if element is a tet
+                tetIndices = [int(points[i].nr)-1 for i in tetOrder] #convert to 0-base
                 tetList += [tetIndices]
+                materialElements[el.index-1] += [len(tetList)-1]
             else:
-                exu.Print("ERROR in ImportMeshFromNGsolve: invalid element in ngmesh, elementNr=", cnt, "linear tet elements required!")
+                exu.Print("ERROR in ImportMeshFromNGsolve: invalid element in ngmesh, elementNr=", cnt, "tet elements required!")
             cnt+=1
 
         #the surface elements of NETGEN point outward, as the surface of VolumeToSurfaceElements does (#2321)
@@ -2678,11 +2685,13 @@ class FEMinterface:
                 surfaceTriangleList += [[w[4],w[3],w[2]]]
 
         nodes = np.array(nodeList)
-        elements=np.array(tetList) #unused
+        elements=np.array(tetList)
         trigList = surfaceTriangleList
 
         self.nodes = {'Position':nodes}
-        self.elements = [{'Name':'NGsolve','Tet4':elements}]
+        self.elements = [{'Name':'NGsolve', ('Tet4' if meshOrder == 1 else 'Tet10'):elements}]
+        self.elementSets = [{'Name':name, 'ElementNumbers':np.array(numbers, dtype=int)}
+                            for (name, numbers) in zip(materialNames, materialElements)]
         self.massMatrix = SparseTripletsToScipySparseCSR(M1)
         self.stiffnessMatrix = SparseTripletsToScipySparseCSR(K1)
         self.surface = [{'Name':'meshSurface','Trigs':trigList}]
@@ -3234,12 +3243,13 @@ class FEMinterface:
         stores the surface in self.surface
         only works for one element list and only for element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10';
         a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF
-        objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners
+        objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles of tetrahedra point outward, whichever their orientation (#3528)
         """
         if verbose: exu.Print("create surface from volume elements")
 #        self.elements = []              # [{'Name':'identifier', 'Tet4':[[n0,n1,n2,n3],...], 'Hex8':[[n0,...,n7],...],  },...]        #there may be several element sets
 #        self.surface = []               # [{'Name':'identifier', 'Trigs':[[n0,n1,n2],...], 'Quads':[[n0,...,n3],...],  },...]           #surface with faces
         nNodes = self.NumberOfNodes()
+        positions = self.GetNodePositionsAsArray()
         hex8QuadIndices = [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]
         hex20QuadIndices = [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]] #without midnodes, works for now
         tet4TrigIndices = [[0,1,2],[0,3,1],[1,3,2],[2,3,0]]
@@ -3297,7 +3307,15 @@ class FEMinterface:
                     for element in elementList:
                         if verbose and elementCnt%10000 == 0 and elementCnt>0:
                             exu.Print("process element ",elementCnt,"/",nElements)
+                        #the faces of the lists point outward of a negatively oriented tet, as NETGEN orients them;
+                        #reversed for a positively oriented one, as Abaqus C3D4 and C3D10 and ImportMeshFromNGsolve (#3528)
+                        positive = False
+                        if elementType in ('Tet4', 'Tet10'):
+                            corners = positions[np.array(element[:4], dtype=int)]
+                            positive = np.dot(np.cross(corners[1] - corners[0], corners[2] - corners[0]), corners[3] - corners[0]) > 0
                         for surface in currentIndexList:
+                            if positive:
+                                surface = [surface[0], surface[2], surface[1]]
                             #test a surface with nodes
                             actSurface = []
                             for i in surface:
@@ -4290,12 +4308,13 @@ class FEMinterface:
         nNodes = len(nodes)
         if len(self.elements) != 1:
             raise ValueError('ComputePostProcessingModes(...): only implemented for FEMinterface with one list of elements')
-        if 'Tet4' not in self.elements[0]:
-            raise ValueError('ComputePostProcessingModes(...): only implemented for Tet4 elements')
+        if 'Tet4' not in self.elements[0] and 'Tet10' not in self.elements[0]:
+            raise ValueError('ComputePostProcessingModes(...): only implemented for Tet4 and Tet10 elements')
         if 'matrix' not in self.modeBasis:
             raise ValueError('ComputePostProcessingModes(...): modeBasis needs to be computed in FEMinterface prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
             
-        elemList = self.elements[0]['Tet4']
+        #the linear tetrahedra of the corners; of a Tet10, its first four nodes (#3528)
+        elemList = self.elements[0]['Tet4'] if 'Tet4' in self.elements[0] else self.elements[0]['Tet10'][:, :4]
         modes = self.modeBasis['matrix']
         nModes = modes.shape[1]
         stressModes = np.zeros((nNodes, 6*nModes)) #add up nodal stresses

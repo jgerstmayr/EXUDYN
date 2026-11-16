@@ -179,6 +179,7 @@ modelLibraryTest
 movingGroundRobotTest
 multithreadingUserFunctionTest
 NGsolveCMStest
+NGsolveTetrahedraImportTest
 numericalInverseKinematicsTest
 objectFFRFanalyticJacobianTest
 objectFFRFforceVectorTest
