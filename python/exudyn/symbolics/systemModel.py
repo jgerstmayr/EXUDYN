@@ -2415,7 +2415,7 @@ class SymbolicSystem(SymbolicSystemBase):
         return results
 
     def Export(self, directory, name='Model', language='C++', results=['ODE2RHS', 'massMatrix'], jacobians=[],
-               parameters='inputs', driver=False):
+               outputs={}, variables=None, parameters='inputs', driver=False):
         """the equations as files that run without Exudyn (#3520), C++ or numpy, with a description that
         exudyn.symbolics.systemExport.CompiledSystem loads; see ExportSystem of exudyn.symbolics.systemExport, which it
         calls, for the files and the functions in them
@@ -2428,6 +2428,9 @@ class SymbolicSystem(SymbolicSystemBase):
                 'algebraicEquations', 'ODE2ReactionForcesLHS'
             jacobians: the Jacobians exported as a second function, ('ODE2RHS', 'q') and ('ODE2RHS', 'q_t'); with both,
                 a C++ export with the explicit steps has the generalized-alpha method too
+            outputs: dict of names and outputs - expressions of the SystemVariables variables, or SensorMarker numbers -,
+                exported as a third function; CompiledSystem.Outputs evaluates them
+            variables: the SystemVariables the expressions of outputs are written in
             parameters: 'inputs': the named parameters (parameterBindings) are the input p of the function; 'numbers':
                 their present values are numbers in the code
             driver: True: a C++ program integrating the system by RK4 (ODE2 coordinates only)
@@ -2437,7 +2440,7 @@ class SymbolicSystem(SymbolicSystemBase):
         """
         from exudyn.symbolics.systemExport import ExportSystem #a module that imports this one
         return ExportSystem(self, directory, name=name, language=language, results=results, jacobians=jacobians,
-                            parameters=parameters, driver=driver)
+                            outputs=outputs, variables=variables, parameters=parameters, driver=driver)
 
     def GetFlatProgram(self, format='Python', flatten=True, results=['ODE2RHS', 'massMatrix']):
         """the flat program of results of Equations(), a function of q, q_t and t - and z with 'ODE2ReactionForcesLHS'

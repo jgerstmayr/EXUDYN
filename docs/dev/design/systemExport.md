@@ -42,8 +42,8 @@ is open (WORKFLOW.md §8.4).
 **Missing:**
 
 - the per-kind form for many objects (RG14.7);
-- the outputs and the sensors (D5, RG14.5.5); the implicit step for algebraic equations other than those of the Euler
-  parameters; `Equations()` raises for the algebraic equations of Euler parameters (#3238), which the export
+- the conversion of `SensorNode` and of the other sensors (D5); the implicit step for algebraic equations other than
+  those of the Euler parameters; `Equations()` raises for the algebraic equations of Euler parameters (#3238), which the export
   therefore treats as the solvers of `exudyn.symbolics` do.
 
 **The explicit steps** (RG14.5.3, D7): `Model_Accelerations` solves [M C^T; C 0] [a; z] = [f; -2 p_t^T p_t] with the
@@ -84,6 +84,13 @@ differentiation of D4 is the template on the number type every exported function
 
 The compiled implicit step is 17 to 110 times faster than the Python solver and 1.5 to 4 times faster than the native
 item; for ANYmal the large symbolic Jacobian costs most of the step, as section 2 predicted.
+
+**The outputs** (RG14.5.5, D5): `outputs={'tip': sensorNumber, 'length': expression}` with `variables=` the
+`SystemVariables` the expressions are written in; a `SensorMarker` of Position, Velocity, RotationMatrix or
+AngularVelocity is converted to the expression of its marker, other sensors are refused with their number. The outputs
+are a third function `name_outputs` of the same arguments, each output dense (a matrix row by row);
+`CompiledSystem.Outputs(q, q_t, t)` and `OutputsOfSolution(solution)` evaluate them, equal to the sensors of mbs to
+round-off. The equations are taken in the same `SystemVariables`, so that the three functions have the same inputs.
 
 ## 2. A prototype, measured (2026-11-15)
 

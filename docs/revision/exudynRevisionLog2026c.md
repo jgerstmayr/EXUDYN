@@ -6520,6 +6520,22 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-5"></a>
+### RG14.5.5 — the outputs of the export (2026-11-16, #3520)
+
+- `ExportSystem(..., outputs={name: expression or sensor}, variables=SystemVariables)`, also `SymbolicSystem.Export`:
+  the equations are taken in the given SystemVariables (`variables.Equations`), so that the outputs, written in the same
+  variables, are a third function `name_outputs` of the same arguments (C++: dense, a matrix row by row; numpy: the vector
+  code); a SensorMarker of Position, Velocity, RotationMatrix or AngularVelocity is converted to the expression of its
+  marker, any other sensor refused; expressions without `variables` refused. The description has the outputs with their
+  shapes and the function.
+- CompiledSystem: `Outputs(q, q_t, t)` (dict, numbers, vectors, matrices) and `OutputsOfSolution(solution)` (arrays per
+  row). A bug found on the way: the ctypes buffers of the output function were bound under the name the closure of the
+  main function reads, which then wrote into them - renamed.
+- symbolicSystemExportTest.py: a SensorMarker of the end of the bar and the velocity and spring length as expressions,
+  numpy 3e-15 and C++ 9e-18 against the sensors of mbs in SolveExplicit; two more refusals.
+- SensorNode needs the node states in SystemVariables, which do not exist yet; left for later (D5).
+
 <a id="rg22-1-4"></a>
 ### RG22.1.4 — the element kernel and ObjectSolidTetrahedron (2026-11-16, #3529)
 

@@ -87,7 +87,8 @@ matrix, the explicit steps (explicit Euler and RK44, Euler parameters included) 
 integrating them; `exudyn.symbolics.systemExport` compiles them (`CompileExport`) and loads them as a system for the
 solvers of `exudyn.symbolics` (`CompiledSystem`), whose `Simulate` runs all steps in the compiled code; with
 `jacobians=`, the Jacobians of the forces are exported too, and `Simulate` runs the generalized-alpha method in the
-compiled code (#3520).
+compiled code; `outputs=` exports user outputs - expressions of `SystemVariables` or a `SensorMarker` -, which
+`CompiledSystem.Outputs` evaluates (#3520).
 
 **A symbolic recording as C++**: `GetFlatProgram(format='C++')` writes the scalar form of a recording or of expressions,
 a C++ function template and a function of `double` on the standard library only; `exudyn.symbolics.codeExport` has the

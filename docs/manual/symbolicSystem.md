@@ -83,7 +83,10 @@ of explicit Euler or RK44 in the compiled code, without Python in the loop.
 generalized-alpha method (`Model_StepGeneralizedAlpha`, `Model_SimulateGeneralizedAlpha`): `Simulate` with
 `exu.DynamicSolverType.GeneralizedAlpha` runs Newton's method in the compiled code, as `SolveGeneralizedAlpha` computes
 it, the Euler parameters by their constraint. The function templates take any number type, also one of automatic
-differentiation (#3520):
+differentiation. `outputs={'tip': sensorNumber, 'length': expression}` with `variables=SystemVariables(system)`, in
+which the expressions are written, adds the user outputs as a function of their own - a `SensorMarker` of Position,
+Velocity, RotationMatrix or AngularVelocity is converted -, and `compiled.Outputs(q, q_t, t)` or
+`compiled.OutputsOfSolution(result)` evaluates them (#3520):
 
 ```python
 from exudyn.symbolics.systemExport import CompileExport, CompiledSystem

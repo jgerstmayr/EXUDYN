@@ -52,8 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The export of the equations of motion, RG14.5** - the explicit and the implicit steps run in the compiled
-   code; the outputs (RG14.5.5) and the user documentation (RG14.5.7) follow.
+2. **The export of the equations of motion, RG14.5** - the explicit and the implicit steps and the outputs run in
+   the compiled code; the user documentation (RG14.5.7) follows.
 3. **The first implementation steps of RG22** - the materials and the single tetrahedron exist; the mesh object
    (RG22.1.6) follows the objects with several tasks in the parallel loops (RG22.1.5).
 4. **The larger open work**, after the release: the plugin interface (RG8).
@@ -86,7 +86,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
-  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (2 open sub-steps)
+  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (1 open sub-step)
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG19** Revision of the robotics submodule
   - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
@@ -116,7 +116,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
-| RG14 | OPEN | 8 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| RG14 | OPEN | 7 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
@@ -4340,9 +4340,11 @@ D4: jacobians=, the templated code for AD types, CompiledSystem.SystemJacobian f
 
 CLOSED 2026-11-16 (#3520, a sub-step): jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')] by esym.Jacobian as a second exported function (C++ and numpy); CompiledSystem.ODE2ResidualLHSJacobian takes them; name_StepGeneralizedAlpha and name_SimulateGeneralizedAlpha in C++, the Euler parameters by their constraint, CompiledSystem.Simulate(settings, GeneralizedAlpha); 1000 steps of ANYmal in 32.7 ms against 556 ms of SolveGeneralizedAlpha, TX2-90L 2.4 ms against 265 ms. [log](exudynRevisionLog2026c.md#rg14-5-4)
 
-#### **OPEN_RG14.5.5** The outputs and the sensors of the export
+#### **CLOSED_RG14.5.5** The outputs and the sensors of the export
 
 D5: explicit outputs first, SensorMarker and SensorNode converted later.
+
+CLOSED 2026-11-16 (#3520, a sub-step): outputs= of ExportSystem and SymbolicSystem.Export, expressions of SystemVariables (variables=) or SensorMarker numbers converted (Position, Velocity, RotationMatrix, AngularVelocity), a third exported function name_outputs (C++ and numpy), CompiledSystem.Outputs and OutputsOfSolution; equal to the sensors of mbs to 3e-15; SensorNode and other sensors refused, for later. [log](exudynRevisionLog2026c.md#rg14-5-5)
 
 #### **CLOSED_RG14.5.6** The per-kind form of the export, with the GPU stages
 

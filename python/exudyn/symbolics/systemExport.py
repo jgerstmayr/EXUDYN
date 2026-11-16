@@ -59,7 +59,7 @@ def _DependsOnState(graph, nodes):
 
 
 def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2RHS', 'massMatrix'], jacobians=[],
-                 parameters='inputs', driver=False):
+                 outputs={}, variables=None, parameters='inputs', driver=False):
     """the equations of a SymbolicSystem as files that run without Exudyn (#3520), in the composed form: one function
     computing all results, so that they share their intermediate values. C++: name.cpp holds the scalar form of
     exudyn.symbolics.codeExport - a function template on the number type and the function name_<results>_double with
@@ -73,7 +73,10 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
     same arguments, each Jacobian as the values of its pattern; with both and the explicit steps, name.cpp has the
     generalized-alpha method too (name_StepGeneralizedAlpha, name_SimulateGeneralizedAlpha, as SolveGeneralizedAlpha,
     the Euler parameters by their constraint). The template of each function takes any number type, also one of
-    automatic differentiation. numpy:
+    automatic differentiation. outputs: user outputs h(q, q_t, t), a third function name_outputs of the same
+    arguments, each output a number, a vector or a matrix row by row - expressions of the SystemVariables given as
+    variables, or the number of a SensorMarker of the system, converted to the expression of its marker (Position,
+    Velocity, RotationMatrix, AngularVelocity). numpy:
     name.py with the vector code of GetFlatProgram(format='numpy') and the function of the same arguments. Both:
     name.json, the description that CompiledSystem reads. The function takes q, q_t and t, then z, y (as Equations()
     has them for the results) and the array p of the parameters, and gives the results in the order asked for, a
@@ -87,6 +90,10 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
         results: the results of SymbolicSystem.Equations() computed by the function, of exportResults
         jacobians: the Jacobians written as a second function, of exportJacobians: ('ODE2RHS', 'q'), ('ODE2RHS', 'q_t');
             ODE2RHS must be in results
+        outputs: dict of the names of the outputs (identifiers) and their expressions - exudyn.symbolic Real, Vector or
+            Matrix of variables - or the numbers of SensorMarkers; {}: none
+        variables: the exudyn.symbolics.systemModel.SystemVariables of the system that the expressions of outputs are
+            written in; None: new ones, for outputs given by sensors only
         parameters: 'inputs': the named parameters of the system (parameterBindings) are the input p of the function,
             with their present values in the header; 'numbers': their present values are numbers in the code
         driver: True: write the driver nameDriver.cpp (C++, a system with the explicit steps)
@@ -119,7 +126,20 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
                          'parameters, in C++, with the results ODE2RHS and massMatrix; this system has '
                          + str(system.nODE1) + ' ODE1 and ' + str(system.nAE) + ' algebraic coordinates')
 
-    equations = system.Equations('symbolic', **{r: r in results for r in exportResults})
+    outputs = dict(outputs)
+    if any(not str(key).isidentifier() for key in outputs):
+        raise ValueError('ExportSystem: the names of the outputs must be identifiers, not ' + str(list(outputs)))
+    if variables is None:
+        if any(not _IsSensorNumber(value) for value in outputs.values()):
+            raise ValueError('ExportSystem: outputs given as expressions need the SystemVariables they are written in, '
+                             'variables=...')
+        from exudyn.symbolics.systemModel import SystemVariables #a module that imports this one
+        variables = SystemVariables(system)
+    if variables.system is not system:
+        raise ValueError('ExportSystem: variables are the SystemVariables of another system')
+    outputs = {key: (_SensorExpression(system, variables, value) if _IsSensorNumber(value) else value)
+               for (key, value) in outputs.items()}
+    equations = variables.Equations(**{r: r in results for r in exportResults})
     variableNames = ['q', 'q_t', 't'] + [v for v in ['z', 'y'] if v in equations]
     parameterVariables = list(equations.get('parameters', []))
     data = exudyn.symbolic.GetFlatProgramData([equations[r] for r in results],
@@ -159,6 +179,23 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
                                                         'C++', name=jacobianFunctionName, sparse=True,
                                                         graph=jacobianGraph, results=jacobianResults)
     withImplicit = withSteps and len(jacobians) == 2
+    outputNames = list(outputs)
+    outputFunctionName = name + '_outputs'
+    outputData = outputProgram = None
+    if outputs: #a function of its own, the matrices dense
+        outputData = exudyn.symbolic.GetFlatProgramData([outputs[key] for key in outputNames],
+                                                        arguments=[equations[v] for v in variableNames] + parameterVariables,
+                                                        resultNames=outputNames)
+        outputGraph = codeExport.ScalarGraph()
+        outputInputs = codeExport._ScalarInputs(outputGraph, {'arguments': [a for a in outputData['arguments']
+                                                                             if a['name'] in variableNames]})
+        for (k, parameterName) in enumerate(parameterNames):
+            outputInputs[parameterName] = (outputGraph.Add('input', value=('p', (k,))) if withP
+                                           else outputGraph.Add('number', value=parameterValues[k]))
+        (outputGraph, outputResults) = codeExport.Scalarize(outputData, outputGraph, outputInputs)
+        outputProgram = codeExport.WriteScalarProgram({'arguments': exportArguments, 'results': outputData['results']},
+                                                      'C++', name=outputFunctionName, sparse=False,
+                                                      graph=outputGraph, results=outputResults)
     massMatrixConstant = ('massMatrix' in results and
                           not _DependsOnState(graph, [node for row in scalarResults[results.index('massMatrix')]
                                                       for node in row]))
@@ -184,12 +221,15 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
                                 for r in results + jacobianNames},
                    'jacobians': jacobianNames, 'jacobianFunction': jacobianFunctionName if jacobians else None,
                    'jacobianOperations': jacobianProgram['operations'] if jacobians else 0,
+                   'outputs': {key: _OutputShape(outputs[key]) for key in outputNames},
+                   'outputFunction': outputFunctionName if outputs else None,
                    'parameters': parameters, 'parameterNames': parameterNames, 'parameterValues': parameterValues,
                    'massMatrixConstant': bool(massMatrixConstant), 'operations': program['operations'],
                    'initialState': {'q': list(map(float, q0)), 'q_t': list(map(float, q_t0)),
                                     'y': list(map(float, system.InitialStateODE1()))},
                    'qRef': list(map(float, system.qRef)), 'eulerParameterNodes': eulerParameterNodes,
                    'exports': ([functionName + '_double'] + ([jacobianFunctionName + '_double'] if jacobians else [])
+                               + ([outputFunctionName + '_double'] if outputs else [])
                                + ([name + '_' + f for f in _stepFunctions] if withSteps else [])
                                + ([name + '_' + f for f in _implicitFunctions] if withImplicit else [])
                                if language == 'C++' else [])}
@@ -231,6 +271,11 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
                                    if line.startswith('extern "C" void ')][0]
             header += ['//the Jacobians ' + ', '.join(jacobianNames) + ' of the same arguments; the template '
                        + jacobianFunctionName + '<Real> is in ' + name + '.cpp', jacobianDeclaration.rstrip() + ';', '']
+        if outputs:
+            outputDeclaration = [line for line in outputProgram['code'].split('\n')
+                                 if line.startswith('extern "C" void ')][0]
+            header += ['//the outputs ' + ', '.join(outputNames) + ' of the same arguments, a matrix row by row; the template '
+                       + outputFunctionName + '<Real> is in ' + name + '.cpp', outputDeclaration.rstrip() + ';', '']
         if withSteps:
             header += [_stepDeclarations.format(name=name)]
         if withImplicit:
@@ -243,6 +288,8 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
         with open(files['source'], 'w') as file:
             file.write('#include "' + name + '.h"\n' + program['code']
                        + (_WithoutHelpers(jacobianProgram['code'], program['code']) if jacobians else '')
+                       + (_WithoutHelpers(outputProgram['code'], program['code']
+                                          + (jacobianProgram['code'] if jacobians else '')) if outputs else '')
                        + (_StepCode(name, functionName, results, withP, eulerParameterNodes) if withSteps else '')
                        + (_ImplicitCode(name, functionName, jacobianFunctionName, results, withP, eulerParameterNodes)
                           if withImplicit else ''))
@@ -259,6 +306,13 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
                  '    """the results ' + ', '.join(results) + ' as a tuple; written by exudyn.symbolics.systemExport"""\n'
                  '    values = _' + functionName + '(' + call + ')\n'
                  '    return values if ' + str(len(results) > 1) + ' else (values,)\n')
+        if outputs:
+            code += '\n\n' + codeExport.Write(outputData, 'numpy', name='_' + outputFunctionName)
+            code += ('\n\ndef ' + outputFunctionName + '(' + ', '.join(a['name'] for a in arguments) + parameterArgument
+                     + '):\n'
+                     '    """the outputs ' + ', '.join(outputNames) + ' as a tuple; written by exudyn.symbolics.systemExport"""\n'
+                     '    values = _' + outputFunctionName + '(' + call + ')\n'
+                     '    return values if ' + str(len(outputNames) > 1) + ' else (values,)\n')
         if jacobians:
             jacobianData['name'] = '_' + jacobianFunctionName
             code += '\n\n' + codeExport.Write(jacobianData, 'numpy', name='_' + jacobianFunctionName)
@@ -275,6 +329,36 @@ def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2
     with open(files['description'], 'w') as file:
         json.dump(description, file, indent=1)
     return files
+
+
+def _IsSensorNumber(value):
+    """True for a SensorIndex or an int, which name a sensor in outputs"""
+    return isinstance(value, (int, np.integer, exudyn.SensorIndex))
+
+
+def _SensorExpression(system, variables, sensorNumber):
+    """the output of a SensorMarker as an expression of the SystemVariables (#3520, D5)"""
+    sensor = system.mbs.GetSensor(sensorNumber)
+    kind = sensor['sensorType']
+    outputType = sensor['outputVariableType']
+    functions = {exudyn.OutputVariableType.Position: variables.MarkerPosition,
+                 exudyn.OutputVariableType.Velocity: variables.MarkerVelocity,
+                 exudyn.OutputVariableType.RotationMatrix: variables.MarkerRotationMatrix,
+                 exudyn.OutputVariableType.AngularVelocity: variables.MarkerAngularVelocity}
+    if kind != 'Marker' or outputType not in functions:
+        raise ValueError('ExportSystem: sensor ' + str(int(sensorNumber)) + ' is a ' + kind + ' sensor of '
+                         + str(outputType) + '; converted are SensorMarker of Position, Velocity, RotationMatrix and '
+                         'AngularVelocity - give other outputs as expressions of SystemVariables')
+    return functions[outputType](sensor['markerNumber'])
+
+
+def _OutputShape(expression):
+    """the shape of an output: [] a number, [n] a vector, [rows, columns] a matrix"""
+    if isinstance(expression, exudyn.symbolic.Matrix):
+        return [expression.NumberOfRows(), expression.NumberOfColumns()]
+    if isinstance(expression, exudyn.symbolic.Vector):
+        return [len(expression)]
+    return []
 
 
 def _StepCode(name, functionName, results, withP, eulerParameterNodes):
@@ -773,6 +857,8 @@ class CompiledSystem(SymbolicSystemBase):
         self._simulate = None
         self._simulateImplicit = None
         self.jacobians = list(description.get('jacobians', []))
+        self.outputNames = list(description.get('outputs', {}))
+        self._CallOutputs = None
         patterns = description['patterns']
         self._pattern = None
         if 'massMatrix' in self.results:
@@ -809,6 +895,17 @@ class CompiledSystem(SymbolicSystemBase):
                                        for (n, a) in zip(self._argumentNames, arguments)], *jacobianPointers)
                     return [x.copy() for x in jacobianOutputs]
                 self._CallJacobians = CallJacobians
+            if self.outputNames:
+                outputFunction = getattr(self._library, description['outputFunction'] + '_double')
+                outputFunction.argtypes = function.argtypes[:len(self._argumentNames)] + [pointer]*len(self.outputNames)
+                outputFunction.restype = None
+                outputBuffers = [np.zeros(int(np.prod(description['outputs'][key]))) for key in self.outputNames]
+                userOutputPointers = [x.ctypes.data_as(pointer) for x in outputBuffers]
+                def CallOutputs(arguments):
+                    outputFunction(*[a if n == 't' else np.ascontiguousarray(a, dtype=float).ctypes.data_as(pointer)
+                                     for (n, a) in zip(self._argumentNames, arguments)], *userOutputPointers)
+                    return [x.copy() for x in outputBuffers]
+                self._CallOutputs = CallOutputs
             if description['name'] + '_SimulateGeneralizedAlpha' in description.get('exports', []):
                 self._simulateImplicit = getattr(self._library, description['name'] + '_SimulateGeneralizedAlpha')
                 self._simulateImplicit.argtypes = [pointer, pointer, ctypes.c_double, ctypes.c_double, ctypes.c_int,
@@ -829,6 +926,11 @@ class CompiledSystem(SymbolicSystemBase):
                 values = function(*arguments)
                 return [np.array(v, dtype=float).reshape(-1) for v in values]
             self._Call = Call
+            if self.outputNames:
+                outputFunction = space[description['outputFunction']]
+                def CallOutputs(arguments):
+                    return [np.array(v, dtype=float).reshape(-1) for v in outputFunction(*arguments)]
+                self._CallOutputs = CallOutputs
             if self.jacobians:
                 jacobianFunction = space[description['jacobianFunction']]
                 def CallJacobians(arguments):
@@ -992,6 +1094,41 @@ class CompiledSystem(SymbolicSystemBase):
         matrix = np.zeros((self.nODE2, self.nODE2))
         matrix[rows, columns] = values #each entry once in the pattern
         return matrix
+
+    def Outputs(self, q=None, q_t=None, t=0.):
+        """the outputs of the export at a state (#3520): dict of their names and values - a float, a vector, or a matrix
+
+        Args:
+            q: the ODE2 coordinates; None: zero
+            q_t: the ODE2 velocities; None: zero
+            t: the time
+
+        Returns:
+            dict of the names of the outputs and their values
+        """
+        if self._CallOutputs is None:
+            raise ValueError('CompiledSystem.Outputs: the export ' + self.description['name'] + ' has no outputs')
+        (q, q_t, _) = self._State(q, q_t)
+        state = {'q': q, 'q_t': q_t, 't': float(t), 'z': np.zeros(self.nAE), 'y': self.InitialStateODE1(), 'p': self._p}
+        values = self._CallOutputs([state[n] if n == 't' else np.asarray(state[n], dtype=float) for n in self._argumentNames])
+        result = {}
+        for (key, value) in zip(self.outputNames, values):
+            shape = self.description['outputs'][key]
+            result[key] = float(value[0]) if shape == [] else value.reshape(shape)
+        return result
+
+    def OutputsOfSolution(self, solution):
+        """the outputs at the rows of a solution of Simulate, SolveExplicit or SolveGeneralizedAlpha: dict of their
+        names and arrays, one row per time (a matrix output row by row)
+
+        Args:
+            solution: dict with 'time', 'q', 'q_t'
+
+        Returns:
+            dict of the names of the outputs and arrays (n_out x size)
+        """
+        rows = [self.Outputs(q, q_t, t) for (t, q, q_t) in zip(solution['time'], solution['q'], solution['q_t'])]
+        return {key: np.array([np.ravel(row[key]) for row in rows]) for key in self.outputNames}
 
     def _Jacobians(self, q, q_t, t):
         """the exported Jacobians at a state as dense matrices, by one call, kept for the same state"""

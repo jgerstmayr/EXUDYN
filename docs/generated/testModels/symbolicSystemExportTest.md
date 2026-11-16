@@ -15,7 +15,8 @@ You can view and download this file on Github: [symbolicSystemExportTest.py](htt
 #           loads them - the numpy file, and the C++ compiled by CompileExport where a compiler is found - and
 #           SolveExplicit integrates them as the SymbolicSystem; the parameter is set in the compiled system; the
 #           explicit steps run in the compiled code (CompiledSystem.Simulate) and in the driver of the C++ export, a
-#           program on its own; the refusals. Run directly, the
+#           program on its own; the user outputs - an expression of SystemVariables and a SensorMarker - against the
+#           sensors of mbs; the refusals. Run directly, the
 #           SolutionViewer shows the motion.
 #
 # Author:   Johannes Gerstmayr
@@ -31,11 +32,13 @@ import tempfile
 import exudyn as exu
 import exudyn.graphics as graphics
 from exudyn.rigidBodyUtilities import InertiaCuboid
+from exudyn.itemInterface import MarkerBodyRigid, MarkerBodyPosition, SensorMarker, SensorBody
 from exudyn.symbolics.userItems import UserItemCreator
-from exudyn.symbolics.systemModel import SymbolicSystem
+from exudyn.symbolics.systemModel import SymbolicSystem, SystemVariables
 from exudyn.symbolics.systemExport import CompileExport, CompiledSystem
 from exudyn.symbolics.solvers import SolveExplicit, SolveGeneralizedAlpha
 import numpy as np
+import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 esym = exu.symbolic
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -56,6 +59,11 @@ point = creator.CreateMassPoint(referencePosition=[0.5, -0.3, 0], mass=0.5, grav
                                 graphicsDataList=[graphics.Sphere(radius=0.03, color=graphics.color.red)])
 creator.CreateSpringDamper(itemNumbers=[bar, point], localPosition0=[0.25, 0, 0], stiffness=k, damping=2)
 creator.Record()
+mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bar, localPosition=[0.25, 0, 0])) #the end of the bar, for the outputs
+mPoint = mbs.AddMarker(MarkerBodyPosition(bodyNumber=point, localPosition=[0, 0, 0]))
+sTip = mbs.AddSensor(SensorMarker(markerNumber=mTip, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
+sPoint = mbs.AddSensor(SensorMarker(markerNumber=mPoint, outputVariableType=exu.OutputVariableType.Velocity, storeInternal=True))
+sBody = mbs.AddSensor(SensorBody(bodyNumber=bar, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
 mbs.Assemble()
 system = SymbolicSystem(mbs, parameters=creator.parameterBindings)
 
@@ -155,11 +163,36 @@ if files is not None:
     exu.Print('CompiledSystem.Simulate, generalized-alpha, against SolveGeneralizedAlpha, difference of q', difference)
     Check(difference < 1e-12 and simulated['newtonIterations'] == referenceImplicit['newtonIterations'], 'Simulate GeneralizedAlpha')
 
+#the user outputs: the length of the spring to the mass point, an expression of the system variables, and the sensor of
+#the end of the bar, converted; against the sensors of mbs in SolveExplicit of the SymbolicSystem
+variables = SystemVariables(system)
+distance = variables.MarkerPosition(mPoint) - variables.MarkerPosition(mTip)
+outputs = {'tip': sTip, 'pointVelocity': variables.MarkerVelocity(mPoint),
+           'springLength': esym.sqrt(distance[0]**2 + distance[1]**2 + distance[2]**2)}
+settings.solution.sensors.writePeriod = settings.solution.file.writePeriod #the sensors at the rows of the solution
+reference = SolveExplicit(system, settings, exu.DynamicSolverType.RK44)
+(tip, pointVelocity) = (mbs.GetSensorStoredData(sTip)[:, 1:], mbs.GetSensorStoredData(sPoint)[:, 1:])
+exports = [CompiledSystem(system.Export(directory, name='BarOutputsNumpy', language='numpy', outputs=outputs, variables=variables))]
+try:
+    exports.append(CompiledSystem(CompileExport(system.Export(directory, name='BarOutputs', outputs=outputs, variables=variables))))
+except RuntimeError as error: #no compiler
+    pass
+for compiled in exports:
+    values = compiled.OutputsOfSolution(SolveExplicit(compiled, settings, exu.DynamicSolverType.RK44))
+    difference = max(np.max(np.abs(values['tip'] - tip)), np.max(np.abs(values['pointVelocity'] - pointVelocity)))
+    exu.Print(compiled.description['language'], 'outputs against the sensors of mbs, difference', difference)
+    Check(difference < 1e-12, 'the outputs, ' + compiled.description['language'])
+    length = compiled.Outputs(reference['q'][-1], reference['q_t'][-1], reference['time'][-1])['springLength']
+    pointPosition = np.array([0.5, -0.3, 0]) + reference['q'][-1][-3:] #the mass point: the last three coordinates
+    Check(abs(length - cMath.norm(pointPosition - tip[-1])) < 1e-12, 'the spring length')
+
 #refused: an unknown result, another language, a driver with other results, a Jacobian of another result
 for (arguments, what) in [({'results': ['forces']}, 'an unknown result'), ({'language': 'Fortran'}, 'a language'),
                           ({'driver': True, 'results': ['ODE2RHS']}, 'a driver without the mass matrix'),
                           ({'jacobians': [('massMatrix', 'q')]}, 'a Jacobian of the mass matrix'),
-                          ({'results': ['massMatrix'], 'jacobians': jacobians}, 'Jacobians without ODE2RHS')]:
+                          ({'results': ['massMatrix'], 'jacobians': jacobians}, 'Jacobians without ODE2RHS'),
+                          ({'outputs': {'distance': distance}}, 'an expression without its variables'),
+                          ({'outputs': {'body': sBody}}, 'a sensor other than a SensorMarker')]:
     try:
         system.Export(directory, name='Refused', **arguments)
         Check(False, 'refused: ' + what)
