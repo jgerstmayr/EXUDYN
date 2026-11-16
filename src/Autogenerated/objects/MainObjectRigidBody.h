@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-14  14:56:11 (last modified)
+* @date         2026-11-16  00:52:40 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -117,6 +117,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "inertia")) { EPyUtils::FromPython(d["inertia"], cObjectRigidBody->GetParameters().inertia); }
         if (EPyUtils::DictItemExists(d, "centerOfMass")) { EPyUtils::FromPython(d["centerOfMass"], cObjectRigidBody->GetParameters().centerOfMass); }
         if (EPyUtils::DictItemExists(d, "nodeNumber")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["nodeNumber"], cObjectRigidBody->GetParameters().nodeNumber); }
+        if (EPyUtils::DictItemExists(d, "activeBody")) { EPyUtils::FromPython(d["activeBody"], cObjectRigidBody->GetParameters().activeBody, "ObjectRigidBody.activeBody"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectRigidBody->GetShow(), "ObjectRigidBody.Vshow"); }
         if (EPyUtils::DictItemExists(d, "VgraphicsDataUserFunction")) { visualizationObjectRigidBody->GetGraphicsDataUserFunction() = d["VgraphicsDataUserFunction"]; }
@@ -136,6 +137,7 @@ public: // AUTO:
         d["inertia"] = EPyUtils::ToPython(cObjectRigidBody->GetParameters().inertia);
         d["centerOfMass"] = EPyUtils::ToPython(cObjectRigidBody->GetParameters().centerOfMass);
         d["nodeNumber"] = (NodeIndex)cObjectRigidBody->GetParameters().nodeNumber;
+        d["activeBody"] = (bool)cObjectRigidBody->GetParameters().activeBody;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectRigidBody->GetShow();
         d["VgraphicsDataUserFunction"] = (py::object)visualizationObjectRigidBody->GetGraphicsDataUserFunction();
@@ -151,6 +153,7 @@ public: // AUTO:
         else if (parameterName.compare("inertia") == 0) { return EPyUtils::ToPython(cObjectRigidBody->GetParameters().inertia); } //! AUTO: get parameter
         else if (parameterName.compare("centerOfMass") == 0) { return EPyUtils::ToPython(cObjectRigidBody->GetParameters().centerOfMass); } //! AUTO: get parameter
         else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectRigidBody->GetParameters().nodeNumber); } //! AUTO: get parameter
+        else if (parameterName.compare("activeBody") == 0) { return py::cast((bool)cObjectRigidBody->GetParameters().activeBody); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectRigidBody->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { return visualizationObjectRigidBody->GetGraphicsDataUserFunction().GetPythonDictionary(); } //! AUTO: get parameter
         else if (parameterName.compare("VgraphicsData") == 0) { return PyGetBodyGraphicsDataList(visualizationObjectRigidBody->GetGraphicsData(), true); } //! AUTO: get parameter
@@ -170,6 +173,7 @@ public: // AUTO:
         else if (parameterName.compare("inertia") == 0) { EPyUtils::FromPython(value, cObjectRigidBody->GetParameters().inertia); } //! AUTO: set parameter
         else if (parameterName.compare("centerOfMass") == 0) { EPyUtils::FromPython(value, cObjectRigidBody->GetParameters().centerOfMass); } //! AUTO: set parameter
         else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectRigidBody->GetParameters().nodeNumber); } //! AUTO: set parameter
+        else if (parameterName.compare("activeBody") == 0) { EPyUtils::FromPython(value, cObjectRigidBody->GetParameters().activeBody, "ObjectRigidBody.activeBody"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectRigidBody->GetShow(), "ObjectRigidBody.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { visualizationObjectRigidBody->GetGraphicsDataUserFunction() = value; } //! AUTO: set parameter
         else if (parameterName.compare("VgraphicsData") == 0) { PyWriteBodyGraphicsDataList(value, visualizationObjectRigidBody->GetGraphicsData()); } //! AUTO: set parameter

@@ -56,6 +56,10 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 `machines.MetricThread('M10')` gives the ISO metric coarse threads M2 to M60 with the sizes of the hexagon bolt and nut
 (#3425).
 
+**Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
+no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
+during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).
+
 **The equations of a symbolic system as C++**: `SymbolicSystem.Export` writes the forces and the mass matrix as C++
 files that run without Exudyn - or as numpy -, with a header of the sizes, the parameters and the pattern of the mass
 matrix, the explicit steps (explicit Euler and RK44, Euler parameters included) and, optionally, a program

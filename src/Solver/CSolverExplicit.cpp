@@ -1059,6 +1059,7 @@ void CSolverExplicitTimeInt::PrecomputeEulerParameterNodes(CSystem& computationa
 	TemporaryComputationData& temp = data.tempCompDataArray[0];
 	for (Index objectIndex : systemData.objectsBodyWithODE2Coords)
 	{
+		if (!systemData.GetCObjects()[objectIndex]->IsActive()) { continue; } //an inactive body has no mass (#3527)
 		temp.massMatrix.ClearAllMatrices();
 		temp.massMatrix.SetUseDenseMatrix(true);
 		const ArrayIndex& ltg = systemData.GetLocalToGlobalODE2()[objectIndex];

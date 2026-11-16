@@ -6520,6 +6520,20 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-2"></a>
+### RG22.1.2 — inactive bodies skipped everywhere (2026-11-16, #3527)
+
+- `activeBody` (default True) for ObjectMassPoint and ObjectRigidBody, `IsActive()` returning it. CSystem::ComputeMassMatrix
+  skips an inactive body in the dense loop, the serial sparse loop and the parallel loop; the explicit solver's Euler
+  parameter scaling skips it. M q_tt per body and the residual already skipped inactive objects (ComputeObjectODE2LHS),
+  and MassTimesAccelerationPerBodyAvailable stays valid: every body keeps its place in the lists, the check is at the
+  time of the call, so that SetObjectParameter during a simulation works as for activeConnector.
+- `SystemEnergy` skips an inactive object (activeBody or activeConnector False) when the energy is computed (D16); its
+  own outputs work. Loads unchanged (D17). HasConstantMassMatrix still counts inactive bodies (conservative).
+- inactiveBodiesTest.py: a rigid body and a mass point each with a second body on their node, inactive, against the
+  system without them: generalized-alpha, RK44 and RK44 with the mass inverse per body equal (0.0); the system energy
+  equal; activated by SetObjectParameter equal to active from the start.
+
 <a id="rg14-5-3"></a>
 ### RG14.5.3 — the explicit steps in the export (2026-11-16, #3520)
 

@@ -221,7 +221,8 @@ def LoadPotentialEnergy(mbs, loadNumber, configuration=exudyn.ConfigurationType.
 class SystemEnergy(SystemQuantity):
     """the energies of the whole system (#2202): the output variables KineticEnergy and PotentialEnergy of its objects
     and the potential of its constant loads, LoadPotentialEnergy; components 'kinetic', 'potential' (of the objects),
-    'loads' and 'total', their sum
+    'loads' and 'total', their sum; an inactive object (activeBody or activeConnector False) is skipped, at the time
+    the energy is computed (#3527)
 
     Args:
         mbs: the MainSystem, assembled
@@ -285,6 +286,9 @@ class SystemEnergy(SystemQuantity):
         (isBody, variables) = self.energies[_ItemKey(item)]
         GetOutput = self.mbs.GetObjectOutputBody if isBody else self.mbs.GetObjectOutput
         values = np.zeros(4)
+        parameters = self.mbs.GetObject(item)
+        if not (parameters.get('activeBody', True) and parameters.get('activeConnector', True)):
+            return values #an inactive object contributes nothing to the system (#3527)
         for variable in variables:
             k = 0 if variable == exudyn.OutputVariableType.KineticEnergy else 1
             values[k] = float(GetOutput(item, variable, configuration=configuration))

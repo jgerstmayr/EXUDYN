@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-11-16  00:52:40 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -114,6 +114,7 @@ public: // AUTO:
     {
         if (EPyUtils::DictItemExists(d, "mass")) { EPyUtils::FromPython(d["mass"], cObjectMassPoint->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMassPoint.mass"); }
         if (EPyUtils::DictItemExists(d, "nodeNumber")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["nodeNumber"], cObjectMassPoint->GetParameters().nodeNumber); }
+        if (EPyUtils::DictItemExists(d, "activeBody")) { EPyUtils::FromPython(d["activeBody"], cObjectMassPoint->GetParameters().activeBody, "ObjectMassPoint.activeBody"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectMassPoint->GetShow(), "ObjectMassPoint.Vshow"); }
         if (EPyUtils::DictItemExists(d, "VgraphicsData")) { PyWriteBodyGraphicsDataList(d, "VgraphicsData", visualizationObjectMassPoint->GetGraphicsData()); }
@@ -128,6 +129,7 @@ public: // AUTO:
         d["objectType"] = (std::string)GetTypeName();
         d["mass"] = (Real)cObjectMassPoint->GetParameters().mass;
         d["nodeNumber"] = (NodeIndex)cObjectMassPoint->GetParameters().nodeNumber;
+        d["activeBody"] = (bool)cObjectMassPoint->GetParameters().activeBody;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectMassPoint->GetShow();
         d["VgraphicsData"] = PyGetBodyGraphicsDataList(visualizationObjectMassPoint->GetGraphicsData(), addGraphicsData);
@@ -140,6 +142,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
         else if (parameterName.compare("mass") == 0) { return py::cast((Real)cObjectMassPoint->GetParameters().mass); } //! AUTO: get parameter
         else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectMassPoint->GetParameters().nodeNumber); } //! AUTO: get parameter
+        else if (parameterName.compare("activeBody") == 0) { return py::cast((bool)cObjectMassPoint->GetParameters().activeBody); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectMassPoint->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VgraphicsData") == 0) { return PyGetBodyGraphicsDataList(visualizationObjectMassPoint->GetGraphicsData(), true); } //! AUTO: get parameter
         else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectMassPoint.physicsMass", "ObjectMassPoint: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); return py::cast((Real)cObjectMassPoint->GetParameters().mass); } //! AUTO: deprecated, searched last
@@ -154,6 +157,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("mass") == 0) { EPyUtils::FromPython(value, cObjectMassPoint->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMassPoint.mass"); } //! AUTO: set parameter
         else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectMassPoint->GetParameters().nodeNumber); } //! AUTO: set parameter
+        else if (parameterName.compare("activeBody") == 0) { EPyUtils::FromPython(value, cObjectMassPoint->GetParameters().activeBody, "ObjectMassPoint.activeBody"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectMassPoint->GetShow(), "ObjectMassPoint.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VgraphicsData") == 0) { PyWriteBodyGraphicsDataList(value, visualizationObjectMassPoint->GetGraphicsData()); } //! AUTO: set parameter
         else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectMassPoint.physicsMass", "ObjectMassPoint: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); EPyUtils::FromPython(value, cObjectMassPoint->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMassPoint.physicsMass"); } //! AUTO: deprecated, searched last

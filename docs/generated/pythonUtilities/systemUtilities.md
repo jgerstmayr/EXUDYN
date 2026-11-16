@@ -28,7 +28,7 @@ constraints, the numerical Jacobian of a computation of the current state, and t
 (sec-systemutilities-computeconstraintresiduals)=
 ## Function: ComputeConstraintResiduals
 
-[`ComputeConstraintResiduals(mbs, velocityLevel = False, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L361)
+[`ComputeConstraintResiduals(mbs, velocityLevel = False, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L365)
 
 - **function description**: the residuals of all algebraic equations of the system in the current state - the drift of the constraints (#565); computed per item with mbs.ComputeItem, without a solver, so that it can be called at any time, e.g., in a PreStepUserFunction or a SensorUserFunction during a simulation
 - **input**:
@@ -53,7 +53,7 @@ constraints, the numerical Jacobian of a computation of the current state, and t
 (sec-systemutilities-numericaljacobian)=
 ## Function: NumericalJacobian
 
-[`NumericalJacobian(mbs, function, systemCoordinates, velocityLevel = False, epsilon = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L415)
+[`NumericalJacobian(mbs, function, systemCoordinates, velocityLevel = False, epsilon = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L419)
 
 - **function description**: the derivative of a computation of the current state of the system - an output variable, mbs.ComputeItem, a user function - by some of the system ODE2 coordinates or their velocities, by central differences; for tests of the Jacobians of an item, in particular of a user item, against mbs.ComputeItem
 - **input**:
@@ -82,7 +82,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`computeItem
 (sec-systemutilities-computesystemgraph)=
 ## Function: ComputeSystemGraph
 
-[`ComputeSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = False, addItemData = False, addAnnotations = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L470)
+[`ComputeSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = False, addItemData = False, addAnnotations = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L474)
 
 - **function description**: the graph of a MainSystem as networkx graph, without drawing: one graph node per item and the edges object - node, marker - object or node, connector - marker, load - marker, sensor - object or node; for an analysis of the structure, e.g. its connected parts or the items without connection; needs networkx
 - **input**:
@@ -113,7 +113,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-systemutilities-drawsystemgraph)=
 ## Function: DrawSystemGraph
 
-[`DrawSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = True, fontSizeFactor = 1., layoutDistanceFactor = 3., layoutIterations = 100, showLegend = True, tightLayout = True, showGraph = True, addItemData = False, addAnnotations = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L606)
+[`DrawSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = True, fontSizeFactor = 1., layoutDistanceFactor = 3., layoutIterations = 100, showLegend = True, tightLayout = True, showGraph = True, addItemData = False, addAnnotations = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L610)
 
 - **function description**: draw the graph of a MainSystem with matplotlib, from ComputeSystemGraph; several options adjust the appearance; the layout is random, so it differs from run to run; needs networkx and matplotlib
 - **input**:
@@ -219,7 +219,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-module-systemutilities-class-systemenergy(systemquantity))=
 ## CLASS SystemEnergy(SystemQuantity) (in module systemUtilities)
 
-**class description**: the energies of the whole system (#2202): the output variables KineticEnergy and PotentialEnergy of its objects and the potential of its constant loads, LoadPotentialEnergy; components 'kinetic', 'potential' (of the objects), 'loads' and 'total', their sum
+**class description**: the energies of the whole system (#2202): the output variables KineticEnergy and PotentialEnergy of its objects and the potential of its constant loads, LoadPotentialEnergy; components 'kinetic', 'potential' (of the objects), 'loads' and 'total', their sum; an inactive object (activeBody or activeConnector False) is skipped, at the time the energy is computed (#3527)
 
 - **input**:
   - `mbs`: the MainSystem, assembled
@@ -237,7 +237,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py) (TM), [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py) (TM), [`inactiveBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveBodiesTest.py) (TM), [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemUtilitiesTest.py) (TM)
 
 
 (sec-module-systemutilities-class-systemconstraintdrift(systemquantity))=

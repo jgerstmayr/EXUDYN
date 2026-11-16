@@ -63,6 +63,7 @@ void CSystem::ComputeMassMatrix(TemporaryComputationDataArray& tempArray, Genera
 
 		for (Index j : cSystemData.objectsBodyWithODE2Coords)
 		{
+			if (!cSystemData.GetCObjects()[j]->IsActive()) { continue; } //an inactive body has no mass (#3527)
 			temp.massMatrix.SetUseDenseMatrix(true); //this is default, mass matrix must either switch to sparse or 
 
 			ArrayIndex& ltg = cSystemData.GetLocalToGlobalODE2()[j];
@@ -109,6 +110,7 @@ void CSystem::ComputeMassMatrix(TemporaryComputationDataArray& tempArray, Genera
 
 			for (Index j : processObjectsSerial) //cSystemData.objectsBodyWithODE2Coords)
 			{
+				if (!cSystemData.GetCObjects()[j]->IsActive()) { continue; } //an inactive body has no mass (#3527)
 				temp.massMatrix.SetUseDenseMatrix(true); //this is default, mass matrix must either switch to sparse or just fill in
 
 				ArrayIndex& ltg = cSystemData.GetLocalToGlobalODE2()[j];
@@ -162,6 +164,7 @@ void CSystem::ComputeMassMatrix(TemporaryComputationDataArray& tempArray, Genera
 			ExuThreading::ParallelFor(nItems, [this, &tempArray, &nItems, &computeInverse](ParallelSizeType i) //&temp,&systemODE2Rhs,&cSystemData
 			{
 				Index j = cSystemData.objectsBodyWithODE2CoordsNoUF[(Index)i];
+				if (!cSystemData.GetCObjects()[j]->IsActive()) { return; } //an inactive body has no mass (#3527)
 				Index threadID = ExuThreading::TaskManager::GetThreadId();
 
 				TemporaryComputationData& temp = tempArray[threadID];

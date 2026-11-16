@@ -142,6 +142,7 @@ implicitRungeKuttaErrorEstimateTest
 implicitRungeKuttaLieGroupTest
 implicitRungeKuttaSmallStepTest
 implicitRungeKuttaSolversTest
+inactiveBodiesTest
 inactiveConnectorForceTest
 initialAccelerationsTest
 initialConstraintsCheckTest

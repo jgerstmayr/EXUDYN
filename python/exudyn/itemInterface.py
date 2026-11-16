@@ -3369,6 +3369,8 @@ class ObjectMassPoint:
 
         nodeNumber: node number (type NodeIndex) for mass point
 
+        activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527); type: bool
+
         physicsMass: deprecated since 1.12.258, removed in 2031: use mass
 
         visualization: visualization data, see VObjectMassPoint
@@ -3379,10 +3381,11 @@ class ObjectMassPoint:
         Requested Node type: ``Position``
 
     """
-    def __init__(self, name = '', mass = 0., nodeNumber = exudyn.InvalidIndex(), physicsMass = None, visualization = None):
+    def __init__(self, name = '', mass = 0., nodeNumber = exudyn.InvalidIndex(), activeBody = True, physicsMass = None, visualization = None):
         self.name = name
         self.mass = mass
         self.nodeNumber = nodeNumber
+        self.activeBody = activeBody
         self.physicsMass = physicsMass
         self.visualization = _ItemVisualization(visualization, VObjectMassPoint)
 
@@ -3391,6 +3394,7 @@ class ObjectMassPoint:
         yield 'name', self.name
         yield 'mass', self.mass
         yield 'nodeNumber', self.nodeNumber
+        yield 'activeBody', self.activeBody
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VgraphicsData', dict(self.visualization)["graphicsData"]
         if self.physicsMass is not None:
@@ -3653,6 +3657,8 @@ class ObjectRigidBody:
 
         nodeNumber: node number (type NodeIndex) for rigid body node
 
+        activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527); type: bool
+
         physicsMass: deprecated since 1.12.258, removed in 2031: use mass
 
         physicsInertia: deprecated since 1.12.258, removed in 2031: use inertia
@@ -3667,12 +3673,13 @@ class ObjectRigidBody:
         Requested Node type: ``Position`` + ``Orientation`` + ``RigidBody``
 
     """
-    def __init__(self, name = '', mass = 0., inertia = [0.,0.,0., 0.,0.,0.], centerOfMass = [0.,0.,0.], nodeNumber = exudyn.InvalidIndex(), physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, visualization = None):
+    def __init__(self, name = '', mass = 0., inertia = [0.,0.,0., 0.,0.,0.], centerOfMass = [0.,0.,0.], nodeNumber = exudyn.InvalidIndex(), activeBody = True, physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, visualization = None):
         self.name = name
         self.mass = mass
         self.inertia = np.array(inertia)
         self.centerOfMass = np.array(centerOfMass)
         self.nodeNumber = nodeNumber
+        self.activeBody = activeBody
         self.physicsMass = physicsMass
         self.physicsInertia = physicsInertia
         self.physicsCenterOfMass = physicsCenterOfMass
@@ -3685,6 +3692,7 @@ class ObjectRigidBody:
         yield 'inertia', self.inertia
         yield 'centerOfMass', self.centerOfMass
         yield 'nodeNumber', self.nodeNumber
+        yield 'activeBody', self.activeBody
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VgraphicsDataUserFunction', dict(self.visualization)["graphicsDataUserFunction"]
         yield 'VgraphicsData', dict(self.visualization)["graphicsData"]

@@ -1,0 +1,16 @@
+{
+  "number": 3527,
+  "title": "Inactive bodies: activeBody for ObjectMassPoint and ObjectRigidBody, skipped by the system everywhere they contribute, the mass matrix included",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The system skips an inactive object in the residual and the Jacobian, but ComputeMassMatrix calls every body; only connectors can be inactive. Decided (docs/dev/design/nonlinearTetrahedra.md D11, D16, D17): an inactive body is skipped everywhere it contributes - the mass matrix (dense, sparse and parallel), M q_tt per body, the mass inverse per body and the Euler parameter scaling of the explicit solver -, its node, markers, outputs and drawing work as before, the system energy skips it, loads on it are unchanged. The parameter activeBody (default True) for ObjectMassPoint and ObjectRigidBody, as the first bodies; the tetrahedra get activeElement (RG22.1.4).",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 01:11",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Main/CSystem.cpp",
+  "releaseNotes": "ObjectMassPoint and ObjectRigidBody have the parameter activeBody (default True): an inactive body contributes nothing to the equations - no mass, no forces, no M q_tt -, in the implicit and the explicit solvers, with the mass inverse per body as well; its node, markers, outputs and drawing work as before, SystemEnergy skips it (also an inactive connector), loads on it act on its node; SetObjectParameter changes it during a simulation; inactiveBodiesTest.py.",
+  "resolvedInVersion": "1.13.670"
+}

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 638 | 1.13.669 |
+| 1.13 | Newborn | 639 | 1.13.670 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.670** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Inactive bodies: activeBody for ObjectMassPoint and ObjectRigidBody, skipped by the system everywhere they contribute, the mass matrix included (#3527)
+  - description: The system skips an inactive object in the residual and the Jacobian, but ComputeMassMatrix calls every body; only connectors can be inactive. Decided (docs/dev/design/nonlinearTetrahedra.md D11, D16, D17): an inactive body is skipped everywhere it contributes - the mass matrix (dense, sparse and parallel), M q\_tt per body, the mass inverse per body and the Euler parameter scaling of the explicit solver -, its node, markers, outputs and drawing work as before, the system energy skips it, loads on it are unchanged. The parameter activeBody (default True) for ObjectMassPoint and ObjectRigidBody, as the first bodies; the tetrahedra get activeElement (RG22.1.4).
+  - **notes:** ObjectMassPoint and ObjectRigidBody have the parameter activeBody (default True): an inactive body contributes nothing to the equations - no mass, no forces, no M q\_tt -, in the implicit and the explicit solvers, with the mass inverse per body as well; its node, markers, outputs and drawing work as before, SystemEnergy skips it (also an inactive connector), loads on it act on its node; SetObjectParameter changes it during a simulation; inactiveBodiesTest.py.
+  - date resolved: **2026-11-16 01:11**, date raised: 2026-11-16
 - **1.13.669** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Test models, tests and benchmarks still use the deprecated item parameter names with the prefix physics (#3526)
   - description: Seven shipped scripts pass item parameters by the names deprecated in 1.12.258 (\#2814) and run with a DeprecationWarning: ANCFThinPlateBenchmarkTest.py, slidingJointRotationTest.py, userMassIntegralTest.py (python/TestModels), solverBaseline.py, test\_graphicsData.py (python/testing), avx2Benchmark.py, userFunctionBoundary.py (tools/benchmarks). Rewritten by exudev scripts --fix to the current names (mass, inertia, massPerLength, axialStiffness, ...); test\_itemParameterDeprecation.py keeps the old names on purpose.
   - **notes:** The test models ANCFThinPlateBenchmarkTest.py, slidingJointRotationTest.py and userMassIntegralTest.py, the tests solverBaseline.py and test\_graphicsData.py and the benchmarks avx2Benchmark.py and userFunctionBoundary.py use the current item parameter names (mass, inertia, massPerLength, axialStiffness, ...) and settings instead of the deprecated ones, rewritten by exudev scripts --fix.

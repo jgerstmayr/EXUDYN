@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-14  14:56:11 (last modified)
+* @date         2026-11-16  00:52:40 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -34,6 +34,7 @@ public: // AUTO:
     Vector6D inertia;                             //!< AUTO: inertia components [SI:kgm\f$^2\f$]: \f$[J_{xx}, J_{yy}, J_{zz}, J_{yz}, J_{xz}, J_{xy}]\f$ in body-fixed coordinate system and w.r.t. to the reference point of the body, NOT necessarily w.r.t. to ABRV:COM; use the class RigidBodyInertia of exudynRigidBodyUtilities.py to handle inertia, ABRV:COM and mass
     Vector3D centerOfMass;                        //!< AUTO: local position of ABRV:COM relative to the body's reference point; if the vector of the ABRV:COM is [0,0,0], the computation will not consider additional terms for the ABRV:COM and it is faster
     Index nodeNumber;                             //!< AUTO: node number (type NodeIndex) for rigid body node
+    bool activeBody;                              //!< AUTO: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527)
     //! AUTO: default constructor with parameter initialization
     CObjectRigidBodyParameters()
     {
@@ -41,6 +42,7 @@ public: // AUTO:
         inertia = Vector6D({0.,0.,0., 0.,0.,0.});
         centerOfMass = Vector3D({0.,0.,0.});
         nodeNumber = EXUstd::InvalidIndex;
+        activeBody = true;
     };
 };
 
@@ -80,6 +82,12 @@ public: // AUTO:
     virtual CObjectRigidBodyParameters& GetParameters() { return parameters; }
     //! AUTO: Read access to parameters
     virtual const CObjectRigidBodyParameters& GetParameters() const { return parameters; }
+
+    //! AUTO:  return if connector is active-->speeds up computation
+    virtual bool IsActive() const override
+    {
+        return parameters.activeBody;
+    }
 
     //! AUTO:  Computational function: compute mass matrix
     virtual void ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse=false) const override;

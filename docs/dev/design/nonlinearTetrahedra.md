@@ -67,10 +67,11 @@ The views are created only where they are needed, by a Python helper (Section 5)
 the two objects stay independent, and a view whose parameters differ from the mesh's shows a different stress - the
 user's choice, as with any two items.
 
-**Inactive objects in the system.** Today the system skips an inactive object in the residual and the Jacobian
-(`CSystem.cpp:264, 484`, `CSystemJacobians.cpp:220, 566, 609`), not in the mass matrix: `ComputeMassMatrix` calls
-every body (`CSystem.cpp:69, 115`). Inactive objects were connectors so far, which have no mass. The system is extended
-so that an inactive body is skipped everywhere it contributes: the mass matrix, M q_tt per body
+**Inactive objects in the system** (implemented, #3527, RG22.1.2). The system skips an inactive object in the residual
+and the Jacobian (`CSystem.cpp:264, 484`, `CSystemJacobians.cpp:220, 566, 609`) and an inactive body also in
+`ComputeMassMatrix` (dense, sparse and parallel loops) and in the Euler parameter scaling of the explicit solver;
+`activeBody` of ObjectMassPoint and ObjectRigidBody makes a body inactive. An inactive body is skipped everywhere it
+contributes: the mass matrix, M q_tt per body
 (`AddMassTimesAcceleration`, [internals/parallelRegions.md](../internals/parallelRegions.md) §5), the mass inverse per
 body of the explicit solvers. Loads are not affected (D17): a load, `LoadMassProportional` included, acts on the
 body it is added to, and the user adds the gravity of a region either to the mesh or to its single elements. Markers,
