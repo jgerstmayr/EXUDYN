@@ -41,6 +41,7 @@ import generatorPaths as paths
 from exudynVersion import exudynVersionString
 import definitionLoader
 import itemCompatibility
+import materialEmitter
 
 #which items fit together, from their declared types, for the Interface block of each page (#2725)
 compatibilityItems = itemCompatibility.LoadItems()
@@ -546,14 +547,17 @@ def WriteMarkdownPages(markdownItemList, folderDict, typeConversion, itemIntros,
                  '- do not edit -->\n'
                  + MarkdownLabel('sec:item:reference:manual') + '\n'
                  '# Items reference manual\n\n'
-                 'Reference manual for: objects, nodes, markers, loads and sensors\n\n'
+                 'Reference manual for: objects, nodes, markers, loads, sensors and materials\n\n'
                  + LatexText2Markdown(intro) + '\n\n'
                  '```{toctree}\n:maxdepth: 2\n\n')
     for key in folderDict:
         indexText += ItemTypeFileName(key) + '\n'
+    #the materials, a category of its own without generated C++ (#3522)
+    (materialIndexName, written) = materialEmitter.WriteMaterialPages(Write, MarkdownBanner, itemIntros)
+    indexText += materialIndexName + '\n'
     Write('itemsIndex.md', indexText + '```\n' + ParameterChangesMarkdown())
 
-    written = 1
+    written += 1
     for key in folderDict:
         kindEntry = itemIntros[typeConversion[key]]
         typeText = MarkdownBanner(key) + LatexText2Markdown(kindEntry['overallDescription']) + '\n\n'

@@ -27,6 +27,7 @@ if toolsDirectory not in sys.path:
 import itemModel as im                                                              # noqa: E402
 import typeModel as tm                                                              # noqa: E402
 import publicApi                                                                     # noqa: E402
+import materialEmitter                                                               # noqa: E402
 from userFunctionModel import ReadUserFunction, CheckAgainstCpp, PythonType          # noqa: E402
 from itemModel import (pyFunctionTypeConversion, IsAVector,                         # noqa: E402
                        IsASimpleMatrix, IsAArrayIndex, IsTypeWithRangeCheck, ExtractMathSymbol,
@@ -348,6 +349,7 @@ def EmitItemInterface(definitions):
         for definition in definitions:
             if definition.get('classType', '') == classType:
                 s += ItemClasses(definition)
+    s += materialEmitter.MaterialClasses() #the material types and laws, a category without generated C++ (#3522)
 
     #__all__ after the imports, from the same rule tools/checkAll.py checks
     marker = '\n\n#helper function for the visualization of an item'

@@ -16,7 +16,7 @@
 #           with "##": the page of the kind has only its title above it.
 #
 # Contents: Nodes, Objects (Body, SuperElement, FiniteElement, Joint, Connector, Constraint,
-#           Object), Markers, Loads, Sensors
+#           Object), Markers, Loads, Sensors, Materials
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -618,5 +618,52 @@ definitions.append(ItemKindDefinition(
 
     Sensors are drawn as small symbols; with `visualizationSettings.sensors.traces` the positions, and
     vectors or frames, of position sensors are drawn along their history.
+    """,
+    ))
+
+definitions.append(ItemKindDefinition(
+    kind='Materials',
+    overallDescription=r"""A material holds the density and the laws of a solid's physics: the solid law, which its type is named by, and the laws of its groups, such as the damping. Objects refer to a material by its MaterialIndex; materials are added with mbs.AddMaterial.""",
+    drawing=r"""A material is not drawn: it has no geometry; the objects using it are drawn.""",
+    detailedDescription=r"""
+    ## What a material is
+
+    A material is an item of its own category, with the index type `MaterialIndex`; it has no
+    coordinates, no output variables and is not drawn. Its **type** is named by its solid law -
+    `MaterialSolidBasic`, `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin` - and holds `name`,
+    `density`, the parameters of the solid law and **the groups**: `damping` holds one law of the
+    damping group, `LawDampingRayleigh`. A law is not a material, and `mbs.AddMaterial` refuses it.
+
+    ```python
+    from exudyn.itemInterface import MaterialSolidBasic, LawDampingRayleigh
+    steel = mbs.AddMaterial(MaterialSolidBasic(name='steel', density=7850,
+                youngsModulus=2.1e11, poissonsRatio=0.3,
+                damping=LawDampingRayleigh(beta=1e-4)))
+    ```
+
+    ## The dictionary
+
+    The class converts to a dictionary, which `mbs.AddMaterial` also takes and `mbs.GetMaterial`
+    returns, a copy: `{'materialType': 'SolidBasic', 'name': 'steel', 'density': 7850, ...,
+    'damping': {'lawType': 'DampingRayleigh', 'alpha': 0., 'beta': 1e-4}}`. Every group is there,
+    with the default law and parameters zero if it was not given, so all materials of a type have the
+    same keys; `mbs.GetMaterialDefaults(typeName)` shows them.
+
+    ## Changing a material
+
+    `mbs.ModifyMaterial(n, dict)` changes the keys given and keeps the others;
+    `mbs.SetMaterialParameter(n, 'damping.beta', value)` changes one parameter by its path. A change
+    acts at the next evaluation of the objects using the material, also during a simulation, and
+    needs no new `mbs.Assemble()`. The type of a material cannot change.
+
+    ## Active groups
+
+    The solid law and each group are **active** - considered by the objects using the material - if
+    the parameters that define them are not zero; each page states its rule. An object that needs a
+    group refuses a material in which it is not active.
+
+    ## Units
+
+    SI units, temperatures in kelvin; each parameter's description gives its unit.
     """,
     ))

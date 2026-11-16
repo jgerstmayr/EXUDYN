@@ -276,8 +276,10 @@ As test models (user features):
 
 RG22.3.1 is done in two parts: RG22.3.1.1 the category in C++ with the dictionary interface (`CMaterial`,
 `MainMaterial` converting the dictionary by hand, `MaterialIndex`, the MainSystem functions, pickling; done
-2026-11-16), RG22.3.1.2 the generated Python classes and the reference pages (`itemDefsMaterials.py`, the generator
-for a category without generated C++).
+2026-11-16), RG22.3.1.2 the generated Python classes and the reference pages (`itemDefsMaterials.py` with `MaterialDefinition`
+and `MaterialParameter`, `tools/generators/materialEmitter.py`, which `itemInterfaceEmitter.py` and `itemDocsEmitter.py`
+call, the kind *Materials* in `itemKindDefinitions.py`; done 2026-11-16). The conversion in `MainMaterial` stays written
+by hand; `materialItemsTest.py` compares the classes with the C++ defaults.
 
 | step | content |
 |---|---|

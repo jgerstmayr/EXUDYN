@@ -2,7 +2,7 @@
 (sec-item-reference-manual)=
 # Items reference manual
 
-Reference manual for: objects, nodes, markers, loads and sensors
+Reference manual for: objects, nodes, markers, loads, sensors and materials
 
 This chapter includes the reference manual for all objects (bodies/constraints), nodes, markers, loads and sensors (**= items**).
 For description of types (e.g., the meaning of `Vector3D` or `NumpyMatrix`), see {ref}`sec-typesdescriptions`.
@@ -22,6 +22,7 @@ objectContactIndex
 markerIndex
 loadIndex
 sensorIndex
+materialIndex
 ```
 
 ## Parameter changes

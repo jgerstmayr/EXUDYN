@@ -1043,6 +1043,42 @@ def ItemKindDefinition(kind, overallDescription, detailedDescription='', drawing
             'detailedDescription': detailedDescription, 'drawing': drawing, 'drawingSettings': list(drawingSettings)}
 
 
+#==================================================================================================
+# MATERIALS - the material types and the laws of their groups (#3522)
+#==================================================================================================
+#A material type (MaterialSolidBasic, ...) is named by its solid law; a law (LawDampingRayleigh, ...) is the content of
+#one group of a material type, its parameter damping, ... . Both are Python classes of exudyn.itemInterface and pages of
+#the reference manual; the C++ side (src/System/CMaterial.h, MainMaterial.h) is written by hand, and the test model
+#materialItemsTest.py compares the two
+ClassTypeMaterial    = 'Material'   #a material type, the type name its class name without 'Material'
+ClassTypeLaw         = 'Law'        #a law of a group, the type name its class name without 'Law'
+
+def MaterialParameter(pythonName, type, defaultValue, description, group=''):
+    """a parameter of a material type or a law; group: the parameter holds a law of this group (damping, ...), its
+    type is the class of the default law and its default that law with its defaults"""
+    return {'kind': 'MaterialParameter', 'pythonName': pythonName, 'type': type, 'defaultValue': defaultValue,
+            'description': description, 'group': group}
+
+
+def MaterialDefinition(className, members, overallDescription, active, detailedDescription='', group=''):
+    """a material type or a law (#3522); active = ('any' or 'all', [parameter names]): the rule when the solid law of
+    a material type, or the law, is active - any or all of these parameters non-zero (materials.md, M8); group: the
+    group a law belongs to, empty for a material type"""
+    for (prefix, classType) in [('Material', ClassTypeMaterial), ('Law', ClassTypeLaw)]:
+        if className.startswith(prefix):
+            break
+    else:
+        raise ValueError(className + ': a material type starts with Material, a law with Law')
+    if (classType == ClassTypeLaw) != (group != ''):
+        raise ValueError(className + ': a law names its group, a material type has none')
+    names = [member['pythonName'] for member in members]
+    if active[0] not in ('any', 'all') or not set(active[1]) <= set(names):
+        raise ValueError(className + ': active is (any|all, [names of its parameters])')
+    return {'className': className, 'classType': classType, 'typeName': className[len(prefix):], 'members': members,
+            'overallDescription': overallDescription, 'detailedDescription': detailedDescription,
+            'active': active, 'group': group}
+
+
 #%%************************************************************************************************
 def ItemDefinition(className, members, **header):
     #a member written as ItemFunctionDef(...) is expanded here, where the class this member

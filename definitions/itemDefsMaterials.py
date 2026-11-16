@@ -1,0 +1,129 @@
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Material definitions
+#
+# Details:  The input of the generators for the material types and the laws of their groups (#3522):
+#           the Python classes of exudyn.itemInterface and the pages of the reference manual. The C++
+#           side - CMaterial, the conversion in MainMaterial - is written by hand; the test model
+#           materialItemsTest.py checks that the two agree (the defaults, the parameters).
+#           This IS Python: import it and read "definitions", a list of dicts.
+#
+#           ORDER MATTERS: the classes and the pages are emitted in this order, the material types
+#           first, then the laws.
+#
+#           DESCRIPTIONS: read definitions/README.md, section "Writing a
+#           description", before writing or changing one - what the text may
+#           contain, and how it is checked.
+#
+# Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh
+#
+# Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+from definitionTypes import *
+
+definitions = []
+
+#the parameters every material type has, in this order: the name, the density, then those of its solid law, then its groups
+def _NameDensity():
+    return [MaterialParameter(pythonName='name', type=TString, defaultValue='',
+                              description=r"""the material's unique name; empty gives 'material' followed by its number"""),
+            MaterialParameter(pythonName='density', type=TReal(minimum=0), defaultValue=0.,
+                              description=r"""$\rho$ [SI:kg/m^3] mass density in the reference configuration""")]
+
+def _Groups():
+    return [MaterialParameter(pythonName='damping', type=TypeSpec('LawDampingRayleigh'), defaultValue='LawDampingRayleigh()',
+                              group='damping',
+                              description=r"""the law of the damping group; with its defaults the material has no damping""")]
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MaterialSolidBasic   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='MaterialSolidBasic',
+    overallDescription=r"""An isotropic elastic solid given by Young's modulus and Poisson's ratio: the Saint Venant-Kirchhoff law in a geometrically nonlinear element, Hooke's law in a linear one.""",
+    active=('any', ['youngsModulus']),
+    members=_NameDensity() + [
+        MaterialParameter(pythonName='youngsModulus', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$E$ [SI:N/m^2] Young's modulus"""),
+        MaterialParameter(pythonName='poissonsRatio', type=TReal, defaultValue=0.,
+                          description=r"""$\nu$ Poisson's ratio, $-1 < \nu < 0.5$"""),
+        ] + _Groups(),
+    detailedDescription=r"""
+    The second Piola-Kirchhoff stress $\Sm$ is linear in the Green-Lagrange strain $\Em$,
+
+    $$
+    \Sm = \lambda \, \mathrm{tr}(\Em) \, \Im + 2 \mu \, \Em, \quad
+    \lambda = \frac{E \nu}{(1+\nu)(1-2\nu)}, \quad \mu = \frac{E}{2(1+\nu)} .
+    $$
+
+    In a linear element, $\Em$ is the small strain and $\Sm$ the Cauchy stress.
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MaterialSolidNeoHooke   +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='MaterialSolidNeoHooke',
+    overallDescription=r"""A compressible Neo-Hookean hyperelastic solid, given by Young's modulus and Poisson's ratio of its small-strain limit.""",
+    active=('any', ['youngsModulus']),
+    members=_NameDensity() + [
+        MaterialParameter(pythonName='youngsModulus', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$E$ [SI:N/m^2] Young's modulus of the small-strain limit"""),
+        MaterialParameter(pythonName='poissonsRatio', type=TReal, defaultValue=0.,
+                          description=r"""$\nu$ Poisson's ratio of the small-strain limit, $-1 < \nu < 0.5$"""),
+        ] + _Groups(),
+    detailedDescription=r"""
+    The strain energy density, with the right Cauchy-Green tensor $\Cm = \Fm\tp \Fm$, $J = \det \Fm$ and the Lame
+    constants $\lambda$, $\mu$ of $E$ and $\nu$ as for `MaterialSolidBasic`, is
+
+    $$
+    \psi = \frac{\mu}{2} \left( \mathrm{tr}(\Cm) - 3 \right) - \mu \ln J + \frac{\lambda}{2} (\ln J)^2 .
+    $$
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MaterialSolidMooneyRivlin   +++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='MaterialSolidMooneyRivlin',
+    overallDescription=r"""A compressible Mooney-Rivlin hyperelastic solid, given by its two constants and the bulk modulus.""",
+    active=('any', ['c10', 'c01']),
+    members=_NameDensity() + [
+        MaterialParameter(pythonName='c10', type=TReal, defaultValue=0.,
+                          description=r"""$c_{10}$ [SI:N/m^2] first Mooney-Rivlin constant"""),
+        MaterialParameter(pythonName='c01', type=TReal, defaultValue=0.,
+                          description=r"""$c_{01}$ [SI:N/m^2] second Mooney-Rivlin constant"""),
+        MaterialParameter(pythonName='bulkModulus', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$K$ [SI:N/m^2] bulk modulus of the volumetric part"""),
+        ] + _Groups(),
+    detailedDescription=r"""
+    The strain energy density, with the invariants $\bar I_1$, $\bar I_2$ of the isochoric right Cauchy-Green
+    tensor $\bar \Cm = J^{-2/3} \Fm\tp \Fm$, is
+
+    $$
+    \psi = c_{10} (\bar I_1 - 3) + c_{01} (\bar I_2 - 3) + \frac{K}{2} (J - 1)^2 .
+    $$
+
+    The small-strain shear modulus is $\mu = 2 (c_{10} + c_{01})$.
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LawDampingRayleigh   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='LawDampingRayleigh',
+    group='damping',
+    overallDescription=r"""Rayleigh damping of the group damping: a part proportional to the mass and a part proportional to the stiffness.""",
+    active=('any', ['alpha', 'beta']),
+    members=[
+        MaterialParameter(pythonName='alpha', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$\alpha$ [SI:1/s] mass-proportional damping coefficient"""),
+        MaterialParameter(pythonName='beta', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$\beta$ [SI:s] stiffness-proportional damping coefficient"""),
+        ],
+    detailedDescription=r"""
+    An element adds the damping force $\alpha \Mm \dot \qv$ and the stiffness-proportional part $\beta$ times the
+    rate of its elastic forces, written in the rate of the Green-Lagrange strain $\dot \Em$ so that it vanishes for
+    a rigid body motion. The damping ratio of a mode with the eigenfrequency $\omega$ is
+    $\zeta = \alpha / (2\omega) + \beta \omega / 2$.
+    """,
+    ))

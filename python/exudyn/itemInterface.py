@@ -152,6 +152,8 @@ __all__ = [
     'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement',
     'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker',
     'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
+    'LawDampingRayleigh', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'MaterialSolidMooneyRivlin',
     ]
 
 
@@ -11583,6 +11585,144 @@ class SensorUserFunction:
         yield 'fileName', self.fileName
         yield 'sensorUserFunction', self.sensorUserFunction
         yield 'storeInternal', self.storeInternal
+
+    def __repr__(self):
+        return str(dict(self))
+
+#+++++++++++++++++++++++++++++++
+#MATERIAL (#3522)
+class LawDampingRayleigh:
+    """Rayleigh damping of the group damping: a part proportional to the mass and a part proportional to the stiffness.
+    
+    Args:
+        alpha: [SI:1/s] mass-proportional damping coefficient
+
+        beta: [SI:s] stiffness-proportional damping coefficient
+
+    Notes:
+        The law is active if alpha or beta is not zero.
+
+    """
+    def __init__(self, alpha = 0., beta = 0.):
+        self.alpha = alpha
+        self.beta = beta
+
+    def __iter__(self):
+        yield 'lawType', 'DampingRayleigh'
+        yield 'alpha', self.alpha
+        yield 'beta', self.beta
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MaterialSolidBasic:
+    r"""An isotropic elastic solid given by Young's modulus and Poisson's ratio: the Saint Venant-Kirchhoff law in a geometrically nonlinear element, Hooke's law in a linear one.
+    
+    Args:
+        name: the material's unique name; empty gives 'material' followed by its number
+
+        density: [SI:kg/m^3] mass density in the reference configuration
+
+        youngsModulus: [SI:N/m^2] Young's modulus
+
+        poissonsRatio: Poisson's ratio, :math:`-1 < \nu < 0.5`
+
+        damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
+
+    Notes:
+        The solid law is active if youngsModulus is not zero.
+
+    """
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None):
+        self.name = name
+        self.density = density
+        self.youngsModulus = youngsModulus
+        self.poissonsRatio = poissonsRatio
+        self.damping = LawDampingRayleigh() if damping is None else damping
+
+    def __iter__(self):
+        yield 'materialType', 'SolidBasic'
+        yield 'name', self.name
+        yield 'density', self.density
+        yield 'youngsModulus', self.youngsModulus
+        yield 'poissonsRatio', self.poissonsRatio
+        yield 'damping', dict(self.damping)
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MaterialSolidNeoHooke:
+    r"""A compressible Neo-Hookean hyperelastic solid, given by Young's modulus and Poisson's ratio of its small-strain limit.
+    
+    Args:
+        name: the material's unique name; empty gives 'material' followed by its number
+
+        density: [SI:kg/m^3] mass density in the reference configuration
+
+        youngsModulus: [SI:N/m^2] Young's modulus of the small-strain limit
+
+        poissonsRatio: Poisson's ratio of the small-strain limit, :math:`-1 < \nu < 0.5`
+
+        damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
+
+    Notes:
+        The solid law is active if youngsModulus is not zero.
+
+    """
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None):
+        self.name = name
+        self.density = density
+        self.youngsModulus = youngsModulus
+        self.poissonsRatio = poissonsRatio
+        self.damping = LawDampingRayleigh() if damping is None else damping
+
+    def __iter__(self):
+        yield 'materialType', 'SolidNeoHooke'
+        yield 'name', self.name
+        yield 'density', self.density
+        yield 'youngsModulus', self.youngsModulus
+        yield 'poissonsRatio', self.poissonsRatio
+        yield 'damping', dict(self.damping)
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MaterialSolidMooneyRivlin:
+    """A compressible Mooney-Rivlin hyperelastic solid, given by its two constants and the bulk modulus.
+    
+    Args:
+        name: the material's unique name; empty gives 'material' followed by its number
+
+        density: [SI:kg/m^3] mass density in the reference configuration
+
+        c10: [SI:N/m^2] first Mooney-Rivlin constant
+
+        c01: [SI:N/m^2] second Mooney-Rivlin constant
+
+        bulkModulus: [SI:N/m^2] bulk modulus of the volumetric part
+
+        damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
+
+    Notes:
+        The solid law is active if c10 or c01 is not zero.
+
+    """
+    def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None):
+        self.name = name
+        self.density = density
+        self.c10 = c10
+        self.c01 = c01
+        self.bulkModulus = bulkModulus
+        self.damping = LawDampingRayleigh() if damping is None else damping
+
+    def __iter__(self):
+        yield 'materialType', 'SolidMooneyRivlin'
+        yield 'name', self.name
+        yield 'density', self.density
+        yield 'c10', self.c10
+        yield 'c01', self.c01
+        yield 'bulkModulus', self.bulkModulus
+        yield 'damping', dict(self.damping)
 
     def __repr__(self):
         return str(dict(self))

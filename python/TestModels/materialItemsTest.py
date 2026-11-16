@@ -6,7 +6,8 @@
 #           GetMaterial, GetMaterialNumber, GetMaterialDefaults, ModifyMaterial, GetMaterialParameter and
 #           SetMaterialParameter (by a path, 'damping.beta'), DeleteMaterial, the materials in a pickled system, and
 #           the refusals: an unknown type, parameter or law, an invalid value, a name used twice, a changed type, an
-#           index of another kind.
+#           index of another kind; the classes of exudyn.itemInterface (MaterialSolidBasic, ..., LawDampingRayleigh)
+#           agree with the dictionaries of the C++ side.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-16
@@ -17,6 +18,7 @@
 
 import pickle
 import exudyn as exu
+from exudyn.itemInterface import MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh
 
 failed = 0  #the number of failed checks
 def Check(condition, message):
@@ -40,6 +42,17 @@ Check(mbs.GetMaterialDefaults('SolidNeoHooke') == {'materialType': 'SolidNeoHook
       'youngsModulus': 0., 'poissonsRatio': 0., 'damping': {'lawType': 'DampingRayleigh', 'alpha': 0., 'beta': 0.}},
       'the defaults: every parameter zero')
 
+for (typeName, materialClass) in [('SolidBasic', MaterialSolidBasic), ('SolidNeoHooke', MaterialSolidNeoHooke),
+                                  ('SolidMooneyRivlin', MaterialSolidMooneyRivlin)]: #the classes agree with the C++ defaults
+    Check(dict(materialClass()) == mbs.GetMaterialDefaults(typeName), 'the defaults of ' + materialClass.__name__)
+aluminium = mbs.AddMaterial(MaterialSolidBasic(name='aluminium', density=2700, youngsModulus=7e10, poissonsRatio=0.33,
+                                               damping=LawDampingRayleigh(alpha=0.5)))
+Check(mbs.GetMaterial(aluminium) == dict(MaterialSolidBasic(name='aluminium', density=2700, youngsModulus=7e10,
+      poissonsRatio=0.33, damping=LawDampingRayleigh(alpha=0.5))), 'AddMaterial with a class')
+mbs.ModifyMaterial(aluminium, MaterialSolidBasic(name='aluminium', youngsModulus=6.9e10))
+Check(mbs.GetMaterialParameter(aluminium, 'youngsModulus') == 6.9e10, 'ModifyMaterial with a class')
+mbs.DeleteMaterial(aluminium)
+
 mbs.SetMaterialParameter(steel, 'damping.beta', 2e-4)
 mbs.ModifyMaterial(steel, {'youngsModulus': 7e10})
 Check(mbs.GetMaterialParameter(steel, 'damping.beta') == 2e-4 and mbs.GetMaterialParameter(steel, 'youngsModulus') == 7e10
@@ -51,6 +64,7 @@ Check(copied.GetMaterial(0) == mbs.GetMaterial(0) and copied.systemData.NumberOf
 refused = 0
 for (call, what) in [(lambda: mbs.AddMaterial({'materialType': 'SolidLinear'}), 'an unknown type'),
                      (lambda: mbs.AddMaterial({'density': 1000}), 'no type'),
+                     (lambda: mbs.AddMaterial(LawDampingRayleigh(beta=1e-3)), 'a law, not a material'),
                      (lambda: mbs.AddMaterial({'materialType': 'SolidBasic', 'E': 1e9}), 'an unknown parameter'),
                      (lambda: mbs.AddMaterial({'materialType': 'SolidBasic', 'poissonsRatio': 0.5}), 'poissonsRatio 0.5'),
                      (lambda: mbs.AddMaterial({'materialType': 'SolidBasic', 'density': -1}), 'a negative density'),

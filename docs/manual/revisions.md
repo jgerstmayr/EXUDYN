@@ -60,7 +60,9 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 `SolidNeoHooke` or `SolidMooneyRivlin`, with the density and the Rayleigh damping -, referred to by a `MaterialIndex`;
 `GetMaterial`, `ModifyMaterial`, `GetMaterialParameter`, `SetMaterialParameter` (by a path, `'damping.beta'`),
 `GetMaterialDefaults`, `GetMaterialNumber` and `DeleteMaterial` work as for the other items, and a pickled system keeps
-its materials. The finite elements that use them follow (#3522).
+its materials. The classes `MaterialSolidBasic`, `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin` and
+`LawDampingRayleigh` of `exudyn.itemInterface` give them as `ObjectMassPoint` gives an object, and the reference manual
+has a page for each. The finite elements that use them follow (#3522).
 
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set

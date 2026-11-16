@@ -6520,6 +6520,26 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-3-1-2"></a>
+### RG22.3.1.2 — the generated material classes and the reference pages (2026-11-16, #3522)
+
+- `definitions/itemDefsMaterials.py`: `MaterialDefinition(className, members, overallDescription, active,
+  detailedDescription, group)` and `MaterialParameter(pythonName, type, defaultValue, description, group)` in
+  definitionTypes.py; a material type starts with Material, a law with Law and names its group; `active` declares the
+  rule of M8 (any or all of the named parameters non-zero). MaterialSolidBasic, MaterialSolidNeoHooke,
+  MaterialSolidMooneyRivlin, LawDampingRayleigh.
+- The category without generated C++: the file is not in the item module lists, so the C++, pybind and stub emitters do
+  not read it - no switch in itemHeaderEmitter. `tools/generators/materialEmitter.py` writes the classes (the laws
+  first; a group parameter defaults to None and creates its default law per instance; `__iter__` gives the dictionary
+  of MainMaterial, the law as a dict), which itemInterfaceEmitter appends, and the pages: materialIndex,
+  materialGeneral (the kind Materials in itemKindDefinitions.py) and one per type and law, with the parameter table, the
+  rule *Active* and the detailed description; itemsIndex lists materialIndex.
+- The conversion in MainMaterial stays written by hand (decided here: the generator would need a dict conversion for a
+  class that is not an item, for four classes); materialItemsTest.py compares `dict(MaterialSolidBasic())` with
+  `GetMaterialDefaults('SolidBasic')` for the three types, adds and modifies with a class and refuses a law given to
+  AddMaterial: 13 refused calls, no failed check.
+- definitions/README.md, tools/generators/README.md, materials.md section 8, revisions.md.
+
 <a id="rg22-3-1-1"></a>
 ### RG22.3.1.1 — the material category in C++, the dictionary interface (2026-11-16, #3522)
 
