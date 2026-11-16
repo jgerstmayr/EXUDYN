@@ -169,6 +169,7 @@ stiffFlyballGovernor2
 stiffFlyballGovernorKT
 stlFileImport
 switchingConstraintsPendulum
+symbolicSystemExportRobot
 symbolicSystemRigidBodyPendulum
 symbolicSystemSpringDamper
 symbolicUserFunctionMasses

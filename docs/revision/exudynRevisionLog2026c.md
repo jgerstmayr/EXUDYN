@@ -6520,6 +6520,20 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-7"></a>
+### RG14.5.7 — the user documentation of the export (2026-11-16, #3520)
+
+- docs/manual/symbolicSystem.md: the paragraph *Export* became the section *Export of the equations*
+  (sec-symbolicsystem-export): the files, compiling and loading, whole simulations in the compiled code, the Jacobians
+  and the implicit step, the outputs, the measured gain (the tables of systemExport.md, TX2-90L and ANYmal); the
+  notebook paragraph stays before it.
+- python/Examples/symbolicSystemExportRobot.py: the TX2-90L as a user kinematic tree with a marker on the tool point
+  (AddKinematicTreeMarker) and its SensorMarker, exported with the Jacobians and the tool point as output, compiled (the
+  numpy export without a compiler); 1000 RK44 steps: SolveExplicit on the SymbolicSystem 140 ms, on the CompiledSystem
+  112 ms, Simulate RK44 1.5 ms (difference 1e-15), Simulate generalized-alpha 2.5 ms; the tool point equal to the sensor
+  of mbs to 1e-15; the path plotted by PlotSensor.
+- RG14.5 closed with it; #3520 resolved.
+
 <a id="rg14-5-5"></a>
 ### RG14.5.5 — the outputs of the export (2026-11-16, #3520)
 

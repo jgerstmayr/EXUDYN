@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 641 | 1.13.672 |
+| 1.13 | Newborn | 642 | 1.13.673 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.673** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Export the equations of motion of a SymbolicSystem as C++ and Python: the programs, the sparsity patterns, a driver (#3520)
+  - description: The equations of a SymbolicSystem (forces, mass matrix, constraints, Jacobians, user outputs) written as C++ code that runs without Exudyn, and as numpy code of the same structure: the composed system as one function per group of results, the matrices as values of a fixed sparsity pattern, the named parameters as inputs, a header with sizes, states and patterns, a driver with explicit integration, and a loader that runs the solvers of exudyn.symbolics on the compiled code; later one function per kind with the LTG and parameter tables (the scatter) as the CPU reference of the GPU evaluation. Design docs/dev/design/systemExport.md.
+  - **notes:** SymbolicSystem.Export writes the equations of motion as C++ (or numpy) files that run without Exudyn: the forces and the mass matrix as one function of scalar statements, optionally their Jacobians and user outputs (expressions of SystemVariables or SensorMarkers); CompileExport compiles them and CompiledSystem loads them as a system for the solvers of exudyn.symbolics. For ODE2 systems (Euler parameters included) the export contains the steps of explicit Euler, RK44 and the generalized-alpha method, and CompiledSystem.Simulate runs a whole simulation in the compiled code - for a 6-axis robot 1000 steps in about 2 ms. Manual section 'Export of the equations', example symbolicSystemExportRobot.py.
+  - date resolved: **2026-11-16 10:38**, date raised: 2026-11-15
 - **1.13.672** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidTetrahedron: TET4/TET10 element on a material item, analytic Jacobian, activeElement (#3529)
   - description: The element kernel of the nonlinear tetrahedra (\#3453): ObjectSolidTetrahedron, a FiniteElement on 4 or 10 NodePoint nodes in the C3D4/C3D10 order, total Lagrangian, its solid law from the material item (St. Venant-Kirchhoff, compressible Neo-Hooke and Mooney-Rivlin, free functions on CMaterial), integration with 1, 4 or 5 points, the consistent or lumped mass, the Rayleigh damping of the material (mass-proportional and objective Kelvin-Voigt), the analytic Jacobian and numericalJacobian as its check, linearKinematics, activeElement for a view; outputs StrainLocal/StressLocal (Green-Lagrange, second Piola-Kirchhoff) and Strain/Stress (Euler-Almansi, Cauchy, global), so the reserved output variables Strain and Stress are used; MaterialIndex as a parameter type of items.
   - **notes:** ObjectSolidTetrahedron: a geometrically nonlinear solid element with 4 or 10 NodePoint nodes (TET4, TET10, the node order of Abaqus C3D4/C3D10) on a material item - St. Venant-Kirchhoff, compressible Neo-Hooke or Mooney-Rivlin with the Rayleigh damping of the material -, total Lagrangian, 1, 4 or 5 integration points, consistent or lumped mass, analytic Jacobian (numericalJacobian as its check), linearKinematics, and activeElement=False for an element that only reads its nodes. The output variables Strain and Stress (Euler-Almansi strain, Cauchy stress, global) are used for the first time; StrainLocal and StressLocal give the Green-Lagrange strain and the second Piola-Kirchhoff stress. MaterialIndex is a parameter type of items. Test model solidTetrahedronTest.py: patch test, Jacobians, mass, a free and a falling cube.

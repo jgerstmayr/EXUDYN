@@ -88,7 +88,8 @@ integrating them; `exudyn.symbolics.systemExport` compiles them (`CompileExport`
 solvers of `exudyn.symbolics` (`CompiledSystem`), whose `Simulate` runs all steps in the compiled code; with
 `jacobians=`, the Jacobians of the forces are exported too, and `Simulate` runs the generalized-alpha method in the
 compiled code; `outputs=` exports user outputs - expressions of `SystemVariables` or a `SensorMarker` -, which
-`CompiledSystem.Outputs` evaluates (#3520).
+`CompiledSystem.Outputs` evaluates; the example `symbolicSystemExportRobot.py` exports a robot and compares the
+solvers (#3520).
 
 **A symbolic recording as C++**: `GetFlatProgram(format='C++')` writes the scalar form of a recording or of expressions,
 a C++ function template and a function of `double` on the standard library only; `exudyn.symbolics.codeExport` has the

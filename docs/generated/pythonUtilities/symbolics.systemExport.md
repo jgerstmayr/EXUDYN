@@ -47,7 +47,7 @@ file - as a SymbolicSystemBase, on which the solvers of exudyn.symbolics.solvers
 - **output**: files with 'library' and, with the driver, 'program': the paths of the library and of the program
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemExportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemExportRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py) (Ex), [`symbolicSystemExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemExportTest.py) (TM)
 
 
 (sec-module-symbolics.systemexport-class-compiledsystem(symbolicsystembase))=
@@ -197,4 +197,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 - **class function description**: C_q^T z: the exported reaction forces and 2 p z of the Euler parameters
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemExportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemExportRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py) (Ex), [`symbolicSystemExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemExportTest.py) (TM)

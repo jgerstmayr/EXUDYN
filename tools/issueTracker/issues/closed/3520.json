@@ -2,10 +2,14 @@
   "number": 3520,
   "title": "Export the equations of motion of a SymbolicSystem as C++ and Python: the programs, the sparsity patterns, a driver",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "The equations of a SymbolicSystem (forces, mass matrix, constraints, Jacobians, user outputs) written as C++ code that runs without Exudyn, and as numpy code of the same structure: the composed system as one function per group of results, the matrices as values of a fixed sparsity pattern, the named parameters as inputs, a header with sizes, states and patterns, a driver with explicit integration, and a loader that runs the solvers of exudyn.symbolics on the compiled code; later one function per kind with the LTG and parameter tables (the scatter) as the CPU reference of the GPU evaluation. Design docs/dev/design/systemExport.md.",
   "dateRaised": "2026-11-15",
-  "deadline": "2027-05-14"
+  "deadline": "2027-05-14",
+  "dateResolved": "2026-11-16 10:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "SymbolicSystem.Export writes the equations of motion as C++ (or numpy) files that run without Exudyn: the forces and the mass matrix as one function of scalar statements, optionally their Jacobians and user outputs (expressions of SystemVariables or SensorMarkers); CompileExport compiles them and CompiledSystem loads them as a system for the solvers of exudyn.symbolics. For ODE2 systems (Euler parameters included) the export contains the steps of explicit Euler, RK44 and the generalized-alpha method, and CompiledSystem.Simulate runs a whole simulation in the compiled code - for a 6-axis robot 1000 steps in about 2 ms. Manual section 'Export of the equations', example symbolicSystemExportRobot.py.",
+  "resolvedInVersion": "1.13.673"
 }

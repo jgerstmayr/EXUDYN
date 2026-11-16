@@ -52,11 +52,9 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The export of the equations of motion, RG14.5** - the explicit and the implicit steps and the outputs run in
-   the compiled code; the user documentation (RG14.5.7) follows.
-3. **The first implementation steps of RG22** - the materials and the single tetrahedron exist; the mesh object
+2. **The first implementation steps of RG22** - the materials and the single tetrahedron exist; the mesh object
    (RG22.1.6) follows the objects with several tasks in the parallel loops (RG22.1.5).
-4. **The larger open work**, after the release: the plugin interface (RG8).
+3. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
 
@@ -86,7 +84,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
-  - RG14.5 Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests (1 open sub-step)
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG19** Revision of the robotics submodule
   - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
@@ -116,7 +113,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
-| RG14 | OPEN | 7 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
@@ -4300,7 +4297,7 @@ RG14.2.
 #3139 (was RG12.51.6). Design section 1: a constant mass matrix factored once or the matrix-free product from the
 residuals.
 
-### **OPEN_RG14.5** Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests
+### **CLOSED_RG14.5** Export the equations of motion as C++ and Python - the programs, the sparsity pattern and the scatter -, the CPU reference of the GPU tests
 
 Was RG12.51.5: design docs/dev/design/symbolicSystem.md section 1 G1, with a small driver that evaluates them outside Exudyn; done together with the GPU tests, whose CPU reference it is (maintainer 2026-11-01).
 
@@ -4309,6 +4306,8 @@ Was RG12.51.5: design docs/dev/design/symbolicSystem.md section 1 G1, with a sma
 2026-11-15 (maintainer's decisions D1-D9; D7: the projection after a step and the step exported): the comparison with the native ObjectKinematicTree in systemExport.md section 2.1 - the compiled f and M 5 to 11 times faster than the native item, the solver per step as costly as the item. Sub-steps RG14.5.1-RG14.5.7. [log](exudynRevisionLog2026c.md#rg14-5-decisions)
 
 2026-11-15 (maintainer): the GPU-related part, the per-kind form (RG14.5.6), moved to RG14.7 (#3524).
+
+CLOSED 2026-11-16 (#3520 resolved): RG14.5.1-RG14.5.5 and RG14.5.7; the per-kind form with the GPU stages is RG14.7 (#3524), the conversion of SensorNode left for later (systemExport.md).
 
 #### **CLOSED_RG14.5.1** Scalarize into codeExport; the C++ format of codeExport.Write and the scalar Python form
 
@@ -4352,9 +4351,11 @@ form=kinds (form B), together with RG14.3.
 
 CLOSED 2026-11-15 (maintainer 2026-11-15): moved to RG14.7 (#3524) - the GPU-related parts are not done within RG14.5.
 
-#### **OPEN_RG14.5.7** The user documentation of the export: the manual section and an example
+#### **CLOSED_RG14.5.7** The user documentation of the export: the manual section and an example
 
 A section in the manual page of the symbolic system; python/Examples/symbolicSystemExportRobot.py.
+
+CLOSED 2026-11-16 (#3520 resolved): the section 'Export of the equations' of symbolicSystem.md - the files, compiling and loading, whole simulations, Jacobians and the implicit step, outputs, the measured gain -, and python/Examples/symbolicSystemExportRobot.py: the TX2-90L exported with its tool point, compiled, SolveExplicit against Simulate RK44 (1.5 ms against 140 ms) and generalized-alpha. [log](exudynRevisionLog2026c.md#rg14-5-7)
 
 ### **CLOSED_RG14.6** User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
 
