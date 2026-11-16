@@ -56,6 +56,12 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 `machines.MetricThread('M10')` gives the ISO metric coarse threads M2 to M60 with the sizes of the hexagon bolt and nut
 (#3425).
 
+**Materials as items**: `mbs.AddMaterial` adds a material - its type named by its solid law, `SolidBasic`,
+`SolidNeoHooke` or `SolidMooneyRivlin`, with the density and the Rayleigh damping -, referred to by a `MaterialIndex`;
+`GetMaterial`, `ModifyMaterial`, `GetMaterialParameter`, `SetMaterialParameter` (by a path, `'damping.beta'`),
+`GetMaterialDefaults`, `GetMaterialNumber` and `DeleteMaterial` work as for the other items, and a pickled system keeps
+its materials. The finite elements that use them follow (#3522).
+
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
 during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).

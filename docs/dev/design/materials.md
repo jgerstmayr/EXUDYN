@@ -274,6 +274,11 @@ As test models (user features):
 
 ## 8. Sub-steps of RG22.3
 
+RG22.3.1 is done in two parts: RG22.3.1.1 the category in C++ with the dictionary interface (`CMaterial`,
+`MainMaterial` converting the dictionary by hand, `MaterialIndex`, the MainSystem functions, pickling; done
+2026-11-16), RG22.3.1.2 the generated Python classes and the reference pages (`itemDefsMaterials.py`, the generator
+for a category without generated C++).
+
 | step | content |
 |---|---|
 | RG22.3.1 | the category: `MaterialIndex`, the MainSystem functions, `CMaterial`/`MainMaterial` replacing the stubs, the change counter, the activation rule, `definitions/itemDefsMaterials.py` and the generator (the Python classes, the parameters of `CMaterial` and their conversion), the manual page; the material types `MaterialSolidBasic`, `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin`, the group `damping` (`LawDampingRayleigh`) |

@@ -527,6 +527,47 @@ PYBIND11_MODULE(exudynCPP, m) {
 			return STDstring(EXUstd::ToString(item.GetIndex()));
 		}, "return the string representation of the index, which can be, e.g., printed")
 		;
+
+	py::class_<MaterialIndex>(m, "MaterialIndex", "MaterialIndex: index which may only be used for materials")
+		.def(py::init<>())
+		.def(py::init<Index>())
+		//+++++++++++++++++++++++++++++++++++++++++++
+		//private: .def_readwrite("index", &MaterialIndex::index)
+		.def("GetTypeString", &MaterialIndex::GetTypeString,
+			"get type string for identification in Python")
+		.def("GetIndex", &MaterialIndex::GetIndex,
+			"get index converted to index / int")
+		.def("SetIndex", &MaterialIndex::SetIndex,
+			"set index with index / int")
+		.def("__int__", [](const MaterialIndex &item) {
+			return item.GetIndex();
+		}, "return the integer representation of the index")
+		.def("__index__", [](const MaterialIndex &item) {
+			return item.GetIndex();
+		}, "return the integer representation of the index; consistent with Python 3.8+")
+		//add operators:
+		.def(py::self + int())
+		.def(int() + py::self)
+		.def(py::self - int())
+		.def(int() - py::self)
+		.def(int() * py::self)
+		.def(py::self * int())
+		.def(-py::self)
+		//pickle:
+		.def(py::pickle(
+			[](const MaterialIndex& self) {
+				return py::make_tuple(self.GetIndex());
+			},
+			[](const py::tuple& t) {
+				CHECKandTHROW(t.size() == 1, "MaterialIndex: loading data with pickle received invalid data structure!", ExudynValueError);
+				MaterialIndex self(py::cast<Index>(t[0]));
+				return self;
+			}))
+		//representation:
+		.def("__repr__", [](const MaterialIndex &item) {
+			return STDstring(EXUstd::ToString(item.GetIndex()));
+		}, "return the string representation of the index, which can be, e.g., printed")
+		;
         
 	////++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//NOT needed, should always convert to std::vector<NodeIndex>

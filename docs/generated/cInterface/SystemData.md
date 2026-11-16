@@ -98,6 +98,14 @@ The class **MainSystemData** has the following **functions and structures**:
   print(mbs.systemData.NumberOfObjects())
   ```
 
+- **`NumberOfMaterials()`**: return number of materials in system (#3522)
+
+  *Example*:
+
+  ```python
+  print(mbs.systemData.NumberOfMaterials())
+  ```
+
 - **`NumberOfSensors()`**: return number of sensors in system
 
   *Example*:

@@ -379,6 +379,19 @@ public:
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
 	virtual void PySetSensorParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
 
+	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//materials (#3522): the dictionary interface of MainMaterial
+	MaterialIndex PyAddMaterial(const py::object& pyObject);
+	void PyDeleteMaterial(const py::object& materialNumber);
+	MaterialIndex PyGetMaterialNumber(STDstring materialName) const;
+	py::dict PyGetMaterial(const py::object& materialNumber) const;
+	void PyModifyMaterial(const py::object& materialNumber, const py::object& materialDict);
+	py::dict PyGetMaterialDefaults(STDstring typeName) const;
+	py::object PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const;
+	void PySetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName, const py::object& value);
+	//! the material number of a Python index, checked
+	Index MaterialNumber(const py::object& materialNumber, const char* where) const;
+
 
 };
 

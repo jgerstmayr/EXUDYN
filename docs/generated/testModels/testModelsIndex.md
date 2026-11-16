@@ -171,6 +171,7 @@ mainSystemExtensionsTests
 mainSystemUserFunctionsTest
 manualExplicitIntegrator
 markerNodeCoordinateReferenceTest
+materialItemsTest
 MathematicalPendulumTest
 matrixContainerTest
 mecanumWheelRollingDiscTest

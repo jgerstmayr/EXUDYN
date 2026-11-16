@@ -2793,3 +2793,79 @@ The class **MainSystem** has the following **functions and structures** regardin
 - **`GetSensorStoredData(sensorNumber)`**: get sensors's internally stored data as matrix (all time points stored); rows are containing time and sensor values as obtained by sensor (e.g., time, and x, y, and z value of position)
 - **`GetSensorParameter(sensorNumber, parameterName)`**: get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual
 - **`SetSensorParameter(sensorNumber, parameterName, value)`**: set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual
+
+
+(sec-mainsystem-material)=
+## MainSystem: Material
+
+
+
+This section provides functions for adding, reading and modifying materials. A material holds the density and the laws of its groups; its type is named by its solid law (SolidBasic, SolidNeoHooke, SolidMooneyRivlin), its dictionary has the parameters of that law and the group damping. Objects refer to a material by its MaterialIndex; a change by ModifyMaterial or SetMaterialParameter acts in the next evaluation.
+
+The class **MainSystem** has the following **functions and structures** regarding **materials**:
+
+- **`AddMaterial(pyObject)`**: add a material from its dictionary (or a material class of exudyn.itemInterface); returns the material number (type MaterialIndex); the name must be unique, an empty name gives 'material<n>'
+
+  *Example*:
+
+  ```python
+  steel = mbs.AddMaterial({'materialType': 'SolidBasic', 'name': 'steel', 'density': 7850,
+    'youngsModulus': 2.1e11, 'poissonsRatio': 0.3,
+    'damping': {'lawType': 'DampingRayleigh', 'alpha': 0, 'beta': 1e-4}})
+  ```
+
+- **`DeleteMaterial(materialNumber)`**: delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names follow
+
+  *Example*:
+
+  ```python
+  mbs.DeleteMaterial(materialNumber=0)
+  ```
+
+- **`GetMaterialNumber(materialName)`**: get the material's number by its name (string); an invalid index if there is none
+
+  *Example*:
+
+  ```python
+  n = mbs.GetMaterialNumber('steel')
+  ```
+
+- **`GetMaterial(materialNumber)`**: get the material's dictionary by its number, a copy
+
+  *Example*:
+
+  ```python
+  materialDict = mbs.GetMaterial(0)
+  ```
+
+- **`ModifyMaterial(materialNumber, materialDict)`**: modify the material with the keys of a dictionary; keys not given keep their values; the materialType cannot change
+
+  *Example*:
+
+  ```python
+  mbs.ModifyMaterial(materialNumber, {'youngsModulus': 7e10})
+  ```
+
+- **`GetMaterialDefaults(typeName)`**: get the default dictionary of a material type: SolidBasic, SolidNeoHooke or SolidMooneyRivlin; every parameter zero
+
+  *Example*:
+
+  ```python
+  materialDict = mbs.GetMaterialDefaults('SolidBasic')
+  ```
+
+- **`GetMaterialParameter(materialNumber, parameterName)`**: get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'
+
+  *Example*:
+
+  ```python
+  E = mbs.GetMaterialParameter(0, 'youngsModulus')
+  ```
+
+- **`SetMaterialParameter(materialNumber, parameterName, value)`**: set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; it acts in the next evaluation, also during a simulation
+
+  *Example*:
+
+  ```python
+  mbs.SetMaterialParameter(0, 'damping.beta', 2e-4)
+  ```

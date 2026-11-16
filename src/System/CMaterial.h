@@ -1,44 +1,82 @@
 /** ***********************************************************************************************
-* @class	    CSystem
-* @brief		
-* @details		Details:
- 				- a computational system, containing data and functions to be solved with a solver
+* @class        CMaterial
+* @brief        The computational material: one class for all material types (#3522, docs/dev/design/materials.md
+*               M12). It holds the density and, per group, the law type and the parameters of the laws of that group;
+*               MainMaterial converts the dictionary of a material type into it. A change counter is incremented by
+*               every change, so that an object that precomputes from the material can see that it changed (M5).
 *
-* @author		Gerstmayr Johannes
-* @date			2018-05-17 (generated)
-* @pre			...
+* @author       Gerstmayr Johannes
+* @date         2018-05-17 (created as an empty stub); 2026-11-16 (the material category)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
-* @note			Bug reports, support and further information:
-* 				- email: johannes.gerstmayr@uibk.ac.at
-* 				- weblink: https://github.com/jgerstmayr/EXUDYN
-* 				
-*
-* *** Example code ***
+* @note         Bug reports, support and further information:
+*               - email: johannes.gerstmayr@uibk.ac.at
+*               - weblink: https://github.com/jgerstmayr/EXUDYN
 *
 ************************************************************************************************ */
 #ifndef CMATERIAL__H
 #define CMATERIAL__H
 
 #include "Utilities/ReleaseAssert.h"
-#include <initializer_list>
-//#include "Utilities/BasicDefinitions.h" //defines Real
-//#include "Utilities/ObjectContainer.h" 
-//#include "Linalg/Vector.h" 
+#include "Utilities/BasicDefinitions.h" //Real, Index
+
+//! the law of the group solid; the material type chooses it
+enum class MaterialSolidLaw { None = 0, Basic = 1, NeoHooke = 2, MooneyRivlin = 3 };
+//! the law of the group damping
+enum class MaterialDampingLaw { None = 0, Rayleigh = 1 };
+//! the groups of a material, for MaterialIsGroupActive
+enum class MaterialGroup { Solid = 0, Damping = 1 };
 
 class CMaterial
 {
 public:
+	Real density = 0.;                                 //!< density [SI:kg/m^3], of every material
 
-	virtual ~CMaterial() {} //added for correct deletion of derived classes
-	//! get an exact clone of *this, must be implemented in all derived classes! Necessary for better handling in ObjectContainer
-    virtual CMaterial* GetClone() const { return new CMaterial(*this); }
+	MaterialSolidLaw solidLaw = MaterialSolidLaw::None; //!< the solid law, given by the material type
+	Real youngsModulus = 0.;                           //!< Young's modulus [SI:N/m^2] of Basic and NeoHooke
+	Real poissonsRatio = 0.;                           //!< Poisson's ratio of Basic and NeoHooke
+	Real c10 = 0.;                                     //!< first Mooney-Rivlin constant [SI:N/m^2]
+	Real c01 = 0.;                                     //!< second Mooney-Rivlin constant [SI:N/m^2]
+	Real bulkModulus = 0.;                             //!< bulk modulus [SI:N/m^2] of Mooney-Rivlin
 
-    //add a default material ...
-    friend std::ostream& operator<<(std::ostream& os, const CMaterial& object) {
-        os << "CMaterial";
-        return os;
-    }
+	MaterialDampingLaw dampingLaw = MaterialDampingLaw::Rayleigh; //!< the damping law
+	Real dampingAlpha = 0.;                            //!< Rayleigh damping, mass-proportional [SI:1/s]
+	Real dampingBeta = 0.;                             //!< Rayleigh damping, stiffness-proportional [SI:s]
+
+	Index changeCounter = 0;                           //!< incremented by every change of the material (M5)
+
+	virtual ~CMaterial() {}
+	//! an exact clone of *this, as the other items have
+	virtual CMaterial* GetClone() const { return new CMaterial(*this); }
+
+	friend std::ostream& operator<<(std::ostream& os, const CMaterial& material)
+	{
+		os << "CMaterial(density=" << material.density << ", solidLaw=" << (int)material.solidLaw
+			<< ", youngsModulus=" << material.youngsModulus << ", poissonsRatio=" << material.poissonsRatio
+			<< ", changeCounter=" << material.changeCounter << ")";
+		return os;
+	}
 };
+
+//! true if a group of the material is considered by its users: the rule each law declares, its defining parameters
+//! non-zero (M8): the solid law Basic or NeoHooke if youngsModulus != 0, MooneyRivlin if c10 or c01 != 0; Rayleigh
+//! damping if alpha or beta != 0
+inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group)
+{
+	switch (group)
+	{
+	case MaterialGroup::Solid:
+		switch (material.solidLaw)
+		{
+		case MaterialSolidLaw::Basic:
+		case MaterialSolidLaw::NeoHooke: return material.youngsModulus != 0.;
+		case MaterialSolidLaw::MooneyRivlin: return material.c10 != 0. || material.c01 != 0.;
+		default: return false;
+		}
+	case MaterialGroup::Damping:
+		return material.dampingLaw == MaterialDampingLaw::Rayleigh && (material.dampingAlpha != 0. || material.dampingBeta != 0.);
+	default: return false;
+	}
+}
 
 #endif

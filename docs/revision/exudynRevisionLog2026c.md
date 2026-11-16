@@ -6520,6 +6520,23 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-3-1-1"></a>
+### RG22.3.1.1 — the material category in C++, the dictionary interface (2026-11-16, #3522)
+
+- `CMaterial` (src/System/CMaterial.h): the density, the solid law (Basic, NeoHooke, MooneyRivlin) with Young's modulus
+  and Poisson's ratio or c10, c01 and the bulk modulus, the Rayleigh damping, the change counter;
+  `MaterialIsGroupActive` with the rules of M8. `MainMaterial` (src/System/MainMaterial.h, by hand): the material types
+  SolidBasic, SolidNeoHooke, SolidMooneyRivlin, the dictionary to and from CMaterial with the refusals (unknown type,
+  parameter or damping law, a negative value, Poisson's ratio outside (-1, 0.5), a changed type), parameters by a path.
+- `MaterialIndex` (ItemIndices.h, PybindModule.cpp, PyConversion.h, the stub header); MainSystem: AddMaterial (a dict, or
+  an object dict() converts - the classes of RG22.3.1.2), DeleteMaterial (renumbers, default names follow),
+  GetMaterialNumber, GetMaterial, ModifyMaterial and SetMaterialParameter (no SystemHasChanged: the change counter acts,
+  M5), GetMaterialDefaults, GetMaterialParameter; systemData.NumberOfMaterials; pickling (materialList, added before the
+  nodes); print(mbs) shows the number of materials if there are any.
+- The Python classes and the reference pages are RG22.3.1.2 (the generator: itemHeaderEmitter writes C++ for every
+  definition today; the category lists are in seven generator files).
+- materialItemsTest.py: 12 refused calls, no failed check.
+
 <a id="rg22-1-2"></a>
 ### RG22.1.2 — inactive bodies skipped everywhere (2026-11-16, #3527)
 

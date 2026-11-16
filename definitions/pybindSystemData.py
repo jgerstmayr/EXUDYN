@@ -73,6 +73,13 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='NumberOfObjects', cName='[](cons
                                 returnType='int',
                                 )
 
+pb.DefPyFunctionAccess(cClass=classStr, pyName='NumberOfMaterials', cName='[](const MainSystemData& msd) {return msd.GetMainMaterials().NumberOfItems(); }', 
+                                description="return number of materials in system (#3522)",
+                                isLambdaFunction = True,
+                                example = 'print(mbs.systemData.NumberOfMaterials())',
+                                returnType='int',
+                                )
+
 pb.DefPyFunctionAccess(cClass=classStr, pyName='NumberOfSensors', cName='[](const MainSystemData& msd) {return msd.GetMainSensors().NumberOfItems(); }', 
                                 description="return number of sensors in system",
                                 isLambdaFunction = True,

@@ -67,7 +67,7 @@ Shape2D = Shape[T1, T2]
 
 
 import exudyn
-from exudyn import (ObjectIndex, NodeIndex, MarkerIndex, LoadIndex, SensorIndex,
+from exudyn import (ObjectIndex, NodeIndex, MarkerIndex, LoadIndex, SensorIndex, MaterialIndex,
                     VSettingsMaterial)
 
 

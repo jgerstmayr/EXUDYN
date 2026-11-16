@@ -717,10 +717,10 @@ public: //
 		STDstring info;
 		info += "  Number of nodes= "		+ EXUstd::ToString(mainNodes.NumberOfItems()) + "\n";
 		info += "  Number of objects = "	+ EXUstd::ToString(mainObjects.NumberOfItems()) + "\n";
-		//info += "  Number of materials = "+ EXUstd::ToString(mainMaterials.NumberOfItems()) + "\n";
 		info += "  Number of markers = "	+ EXUstd::ToString(mainMarkers.NumberOfItems()) + "\n";
 		info += "  Number of loads = " + EXUstd::ToString(mainLoads.NumberOfItems()) + "\n";
 		info += "  Number of sensors = " + EXUstd::ToString(mainSensors.NumberOfItems()) + "\n";
+		if (mainMaterials.NumberOfItems()) { info += "  Number of materials = " + EXUstd::ToString(mainMaterials.NumberOfItems()) + "\n"; } //#3522
 
 		info += "  Number of ODE2 coordinates = " + EXUstd::ToString(GetCSystemData().GetNumberOfCoordinatesODE2()) + "\n";
 		info += "  Number of ODE1 coordinates = " + EXUstd::ToString(GetCSystemData().GetNumberOfCoordinatesODE1()) + "\n";

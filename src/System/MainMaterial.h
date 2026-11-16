@@ -1,21 +1,20 @@
 /** ***********************************************************************************************
-* @class	    MainMaterial
-* @brief		Class for main Materials (all handling, python interfaces, etc. to CMaterials)
-* @details		Details:
- 				- Materials define coordinates of computational objects (CObjects)
-                - Materials can be of one category: ODE1coordinates, ODE2coordinates, AEvariables, DataVariables
+* @class        MainMaterial
+* @brief        The material item of a MainSystem (#3522): its name, its material type and the dictionary interface,
+*               converted to and from the one computational class CMaterial (docs/dev/design/materials.md M9, M12).
+* @details      The material types are named by their solid law: 'SolidBasic' (isotropic, St. Venant-Kirchhoff in a
+*               nonlinear element, Hooke's law in a linear one), 'SolidNeoHooke' (compressible Neo-Hooke) and
+*               'SolidMooneyRivlin'; every type has the density and the group damping, a dictionary
+*               {'lawType': 'DampingRayleigh', 'alpha': ..., 'beta': ...}. A key not given keeps its value, an unknown
+*               key or an invalid value is refused with the material named.
 *
-* @author		Gerstmayr Johannes
-* @date			2018-05-17 (generated)
-* @pre			...
+* @author       Gerstmayr Johannes
+* @date         2018-05-17 (created as an empty stub); 2026-11-16 (the material category)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
-* @note			Bug reports, support and further information:
-* 				- email: johannes.gerstmayr@uibk.ac.at
-* 				- weblink: https://github.com/jgerstmayr/EXUDYN
-* 				
-*
-* *** Example code ***
+* @note         Bug reports, support and further information:
+*               - email: johannes.gerstmayr@uibk.ac.at
+*               - weblink: https://github.com/jgerstmayr/EXUDYN
 *
 ************************************************************************************************ */
 #ifndef MAINMATERIAL__H
@@ -23,30 +22,199 @@
 
 #include "Utilities/ReleaseAssert.h"
 #include "Utilities/BasicDefinitions.h"
+#include "System/CMaterial.h"
+#include <algorithm>
 
 #include <pybind11/pybind11.h>      //! include pybind for dictionary access
 #include <pybind11/stl.h>           //! needed for stl-casts; otherwise py::cast with std::vector<Real> crashes!!!
 namespace py = pybind11;            //! "py" used throughout in code
 
-//! this is the general CMaterial interface class, needed to list all Material Objects
 class MainMaterial
 {
 protected:
 	STDstring name;
+	STDstring materialType;  //!< 'SolidBasic', 'SolidNeoHooke' or 'SolidMooneyRivlin'
+	CMaterial* cMaterial = nullptr; //!< the computational material, owned by CSystemData
+
 public:
-	virtual ~MainMaterial() {} //added for correct deletion of derived classes
-	virtual MainMaterial* GetClone() const { return new MainMaterial(*this); }
+	virtual ~MainMaterial() {}
 
-	virtual STDstring& GetName() { return name; }
-	virtual const STDstring& GetName() const { return name; }
+	//! the material types and their solid laws
+	static const std::vector<STDstring>& MaterialTypes()
+	{
+		static const std::vector<STDstring> types = { "SolidBasic", "SolidNeoHooke", "SolidMooneyRivlin" };
+		return types;
+	}
+	//! the solid law of a material type; throws for an unknown type
+	static MaterialSolidLaw SolidLaw(const STDstring& type)
+	{
+		if (type == "SolidBasic") { return MaterialSolidLaw::Basic; }
+		if (type == "SolidNeoHooke") { return MaterialSolidLaw::NeoHooke; }
+		if (type == "SolidMooneyRivlin") { return MaterialSolidLaw::MooneyRivlin; }
+		STDstring types;
+		for (const STDstring& t : MaterialTypes()) { types += (types.size() ? ", " : "") + t; }
+		CHECKandTHROWstring(("material: unknown materialType '" + type + "'; the material types: " + types).c_str(), ExudynValueError);
+		return MaterialSolidLaw::None;
+	}
 
-	virtual void SetWithDictionary(const py::dict& d) { SysError("Invalid call to MainMaterial::SetWithDictionary"); }
-	virtual py::dict GetDictionary() const { SysError("Invalid call to MainMaterial::GetDictionary");  return py::dict(); }
+	virtual STDstring GetName() const { return name; }
+	virtual void SetName(const STDstring& nameInit) { name = nameInit; }
+	const STDstring& GetMaterialType() const { return materialType; }
+	CMaterial* GetCMaterial() const { return cMaterial; }
+	//! set the computational material and the type; the defaults of the type, zero parameters
+	void SetCMaterial(CMaterial* material, const STDstring& type)
+	{
+		cMaterial = material;
+		materialType = type;
+		cMaterial->solidLaw = SolidLaw(type);
+	}
 
-	//! Get const pointer to computational base class object
-	virtual CMaterial* GetCMaterial() const { SysError("Invalid call to MainMaterial::GetCMaterial");  return NULL; }
-	//! Set pointer to computational base class object (do this only in object factory; type is NOT CHECKED!!!)
-	virtual void SetCMaterial(CMaterial* pCMaterial) { SysError("Invalid call to MainMaterial::SetCMaterial"); }
+	//! the parameter names of the solid law of the type
+	std::vector<STDstring> SolidParameterNames() const
+	{
+		if (materialType == "SolidMooneyRivlin") { return { "c10", "c01", "bulkModulus" }; }
+		return { "youngsModulus", "poissonsRatio" };
+	}
+
+	//! the dictionary of the material, as GetMaterial returns it
+	py::dict GetDictionary() const
+	{
+		py::dict d;
+		d["materialType"] = materialType;
+		d["name"] = name;
+		d["density"] = cMaterial->density;
+		if (materialType == "SolidMooneyRivlin")
+		{
+			d["c10"] = cMaterial->c10;
+			d["c01"] = cMaterial->c01;
+			d["bulkModulus"] = cMaterial->bulkModulus;
+		}
+		else
+		{
+			d["youngsModulus"] = cMaterial->youngsModulus;
+			d["poissonsRatio"] = cMaterial->poissonsRatio;
+		}
+		py::dict damping;
+		damping["lawType"] = "DampingRayleigh";
+		damping["alpha"] = cMaterial->dampingAlpha;
+		damping["beta"] = cMaterial->dampingBeta;
+		d["damping"] = damping;
+		return d;
+	}
+
+	//! a non-negative number of the dictionary, refused with the material and the key named
+	Real ReadReal(const py::handle& value, const STDstring& key, bool positiveOrZero = true) const
+	{
+		Real x = 0.;
+		try { x = py::cast<Real>(value); }
+		catch (const std::exception&)
+		{
+			CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): " + key + " must be a number, but received '"
+				+ STDstring(py::str(value)) + "'").c_str(), ExudynValueError);
+		}
+		CHECKandTHROW(!positiveOrZero || x >= 0., ("material '" + name + "' (" + materialType + "): " + key
+			+ " must be zero or positive, but received " + EXUstd::ToString(x)).c_str(), ExudynValueError);
+		return x;
+	}
+
+	//! set the material from a dictionary; keys not given keep their values; increments the change counter
+	void SetWithDictionary(const py::dict& d)
+	{
+		if (d.contains("name")) { name = py::cast<STDstring>(d["name"]); }
+		if (d.contains("materialType"))
+		{
+			STDstring type = py::cast<STDstring>(d["materialType"]);
+			CHECKandTHROW(type == materialType, ("material '" + name + "': the materialType '" + type
+				+ "' differs from the type of the material, '" + materialType + "'").c_str(), ExudynValueError);
+		}
+		std::vector<STDstring> solid = SolidParameterNames();
+		for (auto item : d)
+		{
+			STDstring key = py::cast<STDstring>(item.first);
+			if (key == "name" || key == "materialType") { continue; }
+			if (key == "density") { cMaterial->density = ReadReal(item.second, key); }
+			else if (key == "damping") { SetDamping(item.second); }
+			else if (std::find(solid.begin(), solid.end(), key) != solid.end())
+			{
+				if (key == "youngsModulus") { cMaterial->youngsModulus = ReadReal(item.second, key); }
+				else if (key == "poissonsRatio")
+				{
+					Real nu = ReadReal(item.second, key, false);
+					CHECKandTHROW(nu > -1. && nu < 0.5, ("material '" + name + "' (" + materialType
+						+ "): poissonsRatio must be in (-1, 0.5), but received " + EXUstd::ToString(nu)).c_str(), ExudynValueError);
+					cMaterial->poissonsRatio = nu;
+				}
+				else if (key == "c10") { cMaterial->c10 = ReadReal(item.second, key, false); }
+				else if (key == "c01") { cMaterial->c01 = ReadReal(item.second, key, false); }
+				else if (key == "bulkModulus") { cMaterial->bulkModulus = ReadReal(item.second, key); }
+			}
+			else
+			{
+				STDstring keys = "name, density, damping";
+				for (const STDstring& s : solid) { keys += ", " + s; }
+				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter '" + key
+					+ "'; the parameters: " + keys).c_str(), ExudynValueError);
+			}
+		}
+		cMaterial->changeCounter++;
+	}
+
+	//! the group damping from its dictionary
+	void SetDamping(const py::handle& value)
+	{
+		CHECKandTHROW(py::isinstance<py::dict>(value), ("material '" + name + "' (" + materialType
+			+ "): damping must be a dictionary {'lawType': 'DampingRayleigh', 'alpha': ..., 'beta': ...}").c_str(), ExudynValueError);
+		py::dict damping = py::cast<py::dict>(value);
+		for (auto item : damping)
+		{
+			STDstring key = py::cast<STDstring>(item.first);
+			if (key == "lawType")
+			{
+				STDstring law = py::cast<STDstring>(item.second);
+				CHECKandTHROW(law == "DampingRayleigh", ("material '" + name + "': damping lawType '" + law
+					+ "' is unknown; the damping laws: DampingRayleigh").c_str(), ExudynValueError);
+			}
+			else if (key == "alpha") { cMaterial->dampingAlpha = ReadReal(item.second, "damping.alpha"); }
+			else if (key == "beta") { cMaterial->dampingBeta = ReadReal(item.second, "damping.beta"); }
+			else
+			{
+				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter 'damping." + key
+					+ "'; the parameters of damping: lawType, alpha, beta").c_str(), ExudynValueError);
+			}
+		}
+	}
+
+	//! a parameter by its path, 'youngsModulus' or 'damping.beta'
+	py::object GetParameter(const STDstring& parameterName) const
+	{
+		py::dict d = GetDictionary();
+		size_t dot = parameterName.find('.');
+		STDstring first = parameterName.substr(0, dot);
+		CHECKandTHROW(d.contains(first.c_str()), ("material '" + name + "' (" + materialType + "): no parameter '"
+			+ parameterName + "'").c_str(), ExudynValueError);
+		py::object value = d[first.c_str()];
+		if (dot == STDstring::npos) { return value; }
+		STDstring second = parameterName.substr(dot + 1);
+		py::dict group = py::cast<py::dict>(value);
+		CHECKandTHROW(group.contains(second.c_str()), ("material '" + name + "' (" + materialType + "): no parameter '"
+			+ parameterName + "'").c_str(), ExudynValueError);
+		return group[second.c_str()];
+	}
+
+	//! set a parameter by its path, 'youngsModulus' or 'damping.beta'; increments the change counter
+	void SetParameter(const STDstring& parameterName, const py::object& value)
+	{
+		size_t dot = parameterName.find('.');
+		py::dict d;
+		if (dot == STDstring::npos) { d[parameterName.c_str()] = value; }
+		else
+		{
+			py::dict group;
+			group[parameterName.substr(dot + 1).c_str()] = value;
+			d[parameterName.substr(0, dot).c_str()] = group;
+		}
+		SetWithDictionary(d);
+	}
 };
 
 #endif

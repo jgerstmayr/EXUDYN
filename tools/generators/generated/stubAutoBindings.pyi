@@ -197,6 +197,14 @@ class SystemData:
         """
         ...
     @overload
+    def NumberOfMaterials(self) -> int: 
+        """Return number of materials in system (#3522).
+        
+        Examples:
+            print(mbs.systemData.NumberOfMaterials())
+        """
+        ...
+    @overload
     def NumberOfSensors(self) -> int: 
         """Return number of sensors in system.
         
@@ -1123,6 +1131,72 @@ class MainSystem:
     @overload
     def SetSensorParameter(self, sensorNumber: SensorIndex, parameterName: str, value: Any) -> None: 
         """Set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual."""
+        ...
+    @overload
+    def AddMaterial(self, pyObject: Any) -> MaterialIndex: 
+        """Add a material from its dictionary (or a material class of exudyn.itemInterface); returns the material number (type MaterialIndex); the name must be unique, an empty name gives 'material<n>'.
+        
+        Examples:
+            steel = mbs.AddMaterial({'materialType': 'SolidBasic', 'name': 'steel', 'density': 7850,
+              'youngsModulus': 2.1e11, 'poissonsRatio': 0.3,
+              'damping': {'lawType': 'DampingRayleigh', 'alpha': 0, 'beta': 1e-4}})
+        """
+        ...
+    @overload
+    def DeleteMaterial(self, materialNumber: MaterialIndex) -> None: 
+        """Delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names follow.
+        
+        Examples:
+            mbs.DeleteMaterial(materialNumber=0)
+        """
+        ...
+    @overload
+    def GetMaterialNumber(self, materialName: str) -> MaterialIndex: 
+        """Get the material's number by its name (string); an invalid index if there is none.
+        
+        Examples:
+            n = mbs.GetMaterialNumber('steel')
+        """
+        ...
+    @overload
+    def GetMaterial(self, materialNumber: MaterialIndex) -> dict: 
+        """Get the material's dictionary by its number, a copy.
+        
+        Examples:
+            materialDict = mbs.GetMaterial(0)
+        """
+        ...
+    @overload
+    def ModifyMaterial(self, materialNumber: MaterialIndex, materialDict: dict) -> None: 
+        """Modify the material with the keys of a dictionary; keys not given keep their values; the materialType cannot change.
+        
+        Examples:
+            mbs.ModifyMaterial(materialNumber, {'youngsModulus': 7e10})
+        """
+        ...
+    @overload
+    def GetMaterialDefaults(self, typeName: str) -> dict: 
+        """Get the default dictionary of a material type: SolidBasic, SolidNeoHooke or SolidMooneyRivlin; every parameter zero.
+        
+        Examples:
+            materialDict = mbs.GetMaterialDefaults('SolidBasic')
+        """
+        ...
+    @overload
+    def GetMaterialParameter(self, materialNumber: MaterialIndex, parameterName: str) -> Any: 
+        """Get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'.
+        
+        Examples:
+            E = mbs.GetMaterialParameter(0, 'youngsModulus')
+        """
+        ...
+    @overload
+    def SetMaterialParameter(self, materialNumber: MaterialIndex, parameterName: str, value: Any) -> None: 
+        """Set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; it acts in the next evaluation, also during a simulation.
+        
+        Examples:
+            mbs.SetMaterialParameter(0, 'damping.beta', 2e-4)
+        """
         ...
 
 #stub information for class Renderer functions

@@ -307,6 +307,62 @@ public:
 	}
 };
 
+//! the index of a material item (#3522)
+class MaterialIndex
+{
+private:
+	Index index; //index of item
+public:
+	MaterialIndex() { index = EXUstd::InvalidIndex; }
+	MaterialIndex(Index indexInit) { index = indexInit; }
+	//! operator to convert (explicitly) to Index; how to convert with pybind11?
+	explicit operator Index() const
+	{
+		return index;
+	}
+	Index GetIndex() const
+	{
+		return index;
+	}
+	void SetIndex(Index indexInit)
+	{
+		index = indexInit;
+	}
+	STDstring GetTypeString() const
+	{
+		return STDstring("MaterialIndex");
+	}
+	//! operators for computation with index, e.g., when used in FEM or other modules
+	friend Index operator+(Index a, const MaterialIndex& b)
+	{
+		return a + b.index;
+	}
+	friend Index operator+(const MaterialIndex& a, Index b)
+	{
+		return a.index + b;
+	}
+	friend Index operator-(Index a, const MaterialIndex& b)
+	{
+		return a - b.index;
+	}
+	friend Index operator-(const MaterialIndex& a, Index b)
+	{
+		return a.index - b;
+	}
+	friend Index operator*(Index a, const MaterialIndex& b)
+	{
+		return a * b.index;
+	}
+	friend Index operator*(const MaterialIndex& a, Index b)
+	{
+		return a.index*b;
+	}
+	friend Index operator-(const MaterialIndex& a)
+	{
+		return -a.index;
+	}
+};
+
 
 
 #endif

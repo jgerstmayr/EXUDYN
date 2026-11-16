@@ -67,6 +67,7 @@ namespace EPyUtils {
 		template<> inline const char* ItemIndexName<MarkerIndex>() { return "MarkerIndex"; }
 		template<> inline const char* ItemIndexName<LoadIndex>() { return "LoadIndex"; }
 		template<> inline const char* ItemIndexName<SensorIndex>() { return "SensorIndex"; }
+		template<> inline const char* ItemIndexName<MaterialIndex>() { return "MaterialIndex"; }
 
 		//! true unless value is an index of one of the other four kinds; plain integers are accepted
 		template<class TItemIndex>
@@ -75,15 +76,15 @@ namespace EPyUtils {
 			if (py::isinstance<TItemIndex>(value)) { return true; }
 			return !(py::isinstance<NodeIndex>(value) || py::isinstance<ObjectIndex>(value) ||
 				py::isinstance<MarkerIndex>(value) || py::isinstance<LoadIndex>(value) ||
-				py::isinstance<SensorIndex>(value));
+				py::isinstance<SensorIndex>(value) || py::isinstance<MaterialIndex>(value));
 		}
 
-		//! true for an item index of any kind (NodeIndex, ObjectIndex, MarkerIndex, LoadIndex, SensorIndex)
+		//! true for an item index of any kind (NodeIndex, ObjectIndex, MarkerIndex, LoadIndex, SensorIndex, MaterialIndex)
 		inline bool IsItemIndex(const py::object& value)
 		{
 			return py::isinstance<NodeIndex>(value) || py::isinstance<ObjectIndex>(value) ||
 				py::isinstance<MarkerIndex>(value) || py::isinstance<LoadIndex>(value) ||
-				py::isinstance<SensorIndex>(value);
+				py::isinstance<SensorIndex>(value) || py::isinstance<MaterialIndex>(value);
 		}
 
 		//! the word used for a scalar parameter in a message

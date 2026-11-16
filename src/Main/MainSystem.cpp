@@ -137,6 +137,9 @@ py::dict MainSystem::GetDictionary() const
 	AddItemsToList<MainMarker>(d, "markerList", msd.GetMainMarkers());
 	AddItemsToList<MainLoad>(d, "loadList", msd.GetMainLoads());
 	AddItemsToList<MainSensor>(d, "sensorList", msd.GetMainSensors());
+	py::list materialList; //the materials (#3522)
+	for (const MainMaterial* material : msd.GetMainMaterials()) { materialList.append(material->GetDictionary()); }
+	d["materialList"] = materialList;
 
 	auto userFunctions = py::dict();
 	userFunctions["preStepFunction"] = cSystem.GetPythonUserFunctions().preStepFunction.GetPythonDictionary();
@@ -189,6 +192,10 @@ void MainSystem::SetDictionary(const py::dict& d)
 	py::list markerList = py::cast<py::list>(d["markerList"]);
 	py::list loadList   = py::cast<py::list>(d["loadList"]);
 	py::list sensorList = py::cast<py::list>(d["sensorList"]);
+	if (d.contains("materialList")) //the materials first: objects refer to them (#3522)
+	{
+		for (auto item : py::cast<py::list>(d["materialList"])) { PyAddMaterial(py::cast<py::dict>(item)); }
+	}
 	for (auto item : nodeList  ) { mainObjectFactory.AddMainNode(*this, py::cast<py::dict>(item)); }
 	for (auto item : objectList) { mainObjectFactory.AddMainObject(*this, py::cast<py::dict>(item)); }
 	for (auto item : markerList) { mainObjectFactory.AddMainMarker(*this, py::cast<py::dict>(item)); }
@@ -2561,6 +2568,149 @@ void MainSystem::PySetSensorParameter(const py::object& itemIndex, const STDstri
 		PyError(STDstring("MainSystem::SetSensorParameter: access to invalid sensor number ") + EXUstd::ToString(itemNumber), PyErrorType::indexError);
 	}
 }
+
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//  MATERIAL (#3522)
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+//! the dictionary of a material item: a dict, or an object that dict() converts (the classes of exudyn.itemInterface)
+static py::dict MaterialDictionary(const py::object& pyObject, const char* where)
+{
+	if (py::isinstance<py::dict>(pyObject)) { return py::cast<py::dict>(pyObject); }
+	try
+	{
+		return py::cast<py::dict>(py::dict(pyObject));
+	}
+	catch (const std::exception&)
+	{
+		CHECKandTHROWstring((STDstring(where) + ": a material must be a dict or a material class of exudyn.itemInterface, not '"
+			+ STDstring(py::str(pyObject.get_type().attr("__name__"))) + "'").c_str(), ExudynTypeError);
+	}
+	return py::dict();
+}
+
+MaterialIndex MainSystem::PyAddMaterial(const py::object& pyObject)
+{
+	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true); //the render thread does not read the items meanwhile (#3239)
+	py::dict d = MaterialDictionary(pyObject, "MainSystem::AddMaterial");
+	CHECKandTHROW(d.contains("materialType"), "MainSystem::AddMaterial: the material has no materialType", ExudynValueError);
+	STDstring type = py::cast<STDstring>(d["materialType"]);
+	MainMaterial::SolidLaw(type); //refuses an unknown type
+
+	Index n = mainSystemData.GetMainMaterials().NumberOfItems();
+	STDstring name = d.contains("name") ? py::cast<STDstring>(d["name"]) : STDstring();
+	if (name.size() == 0) { name = "material" + EXUstd::ToString(n); }
+	CHECKandTHROW(EXUstd::GetIndexByName(mainSystemData.GetMainMaterials(), name) == EXUstd::InvalidIndex,
+		("MainSystem::AddMaterial: a material named '" + name + "' exists already").c_str(), ExudynValueError);
+
+	CMaterial* cMaterial = new CMaterial();
+	MainMaterial* mainMaterial = new MainMaterial();
+	mainMaterial->SetCMaterial(cMaterial, type);
+	mainMaterial->SetName(name);
+	try
+	{
+		mainMaterial->SetWithDictionary(d);
+	}
+	catch (...)
+	{
+		delete mainMaterial;
+		delete cMaterial;
+		throw;
+	}
+	mainMaterial->SetName(name); //the default name, if d has an empty one
+	SystemHasChanged();
+	GetCSystem().GetSystemData().GetCMaterials().Append(cMaterial);
+	mainSystemData.GetMainMaterials().Append(mainMaterial);
+	InteractiveModeActions();
+	return MaterialIndex(n);
+}
+
+//! the material number, checked
+Index MainSystem::MaterialNumber(const py::object& materialNumber, const char* where) const
+{
+	Index n = EPyUtils::ItemIndexFromPython<MaterialIndex>(materialNumber);
+	CHECKandTHROW(EXUstd::IndexIsInRange(n, 0, mainSystemData.GetMainMaterials().NumberOfItems()),
+		(STDstring(where) + ": invalid material number " + EXUstd::ToString(n) + "; the system has "
+			+ EXUstd::ToString(mainSystemData.GetMainMaterials().NumberOfItems()) + " materials").c_str(), ExudynIndexError);
+	return n;
+}
+
+void MainSystem::PyDeleteMaterial(const py::object& materialNumber)
+{
+	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true);
+	Index n = MaterialNumber(materialNumber, "MainSystem::DeleteMaterial");
+	SystemHasChanged();
+	auto& mainMaterials = mainSystemData.GetMainMaterials();
+	auto& cMaterials = GetCSystem().GetSystemData().GetCMaterials();
+	delete mainMaterials[n];
+	delete cMaterials[n];
+	mainMaterials.Remove(n);
+	cMaterials.Remove(n);
+	for (Index i = n; i < mainMaterials.NumberOfItems(); i++) //the default names follow the numbers, as for the other items
+	{
+		if (mainMaterials[i]->GetName() == "material" + EXUstd::ToString(i + 1))
+		{
+			mainMaterials[i]->SetName("material" + EXUstd::ToString(i));
+		}
+	}
+	InteractiveModeActions();
+}
+
+MaterialIndex MainSystem::PyGetMaterialNumber(STDstring materialName) const
+{
+	return MaterialIndex(EXUstd::GetIndexByName(mainSystemData.GetMainMaterials(), materialName));
+}
+
+py::dict MainSystem::PyGetMaterial(const py::object& materialNumber) const
+{
+	return mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, "MainSystem::GetMaterial")]->GetDictionary();
+}
+
+void MainSystem::PyModifyMaterial(const py::object& materialNumber, const py::object& materialDict)
+{
+	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true);
+	Index n = MaterialNumber(materialNumber, "MainSystem::ModifyMaterial");
+	py::dict d = MaterialDictionary(materialDict, "MainSystem::ModifyMaterial");
+	if (d.contains("name"))
+	{
+		STDstring name = py::cast<STDstring>(d["name"]);
+		Index other = EXUstd::GetIndexByName(mainSystemData.GetMainMaterials(), name);
+		CHECKandTHROW(other == EXUstd::InvalidIndex || other == n, ("MainSystem::ModifyMaterial: a material named '"
+			+ name + "' exists already").c_str(), ExudynValueError);
+	}
+	mainSystemData.GetMainMaterials()[n]->SetWithDictionary(d); //no SystemHasChanged: the change counter (M5)
+	InteractiveModeActions();
+}
+
+py::dict MainSystem::PyGetMaterialDefaults(STDstring typeName) const
+{
+	MainMaterial::SolidLaw(typeName); //refuses an unknown type
+	CMaterial cMaterial;
+	MainMaterial mainMaterial;
+	mainMaterial.SetCMaterial(&cMaterial, typeName);
+	return mainMaterial.GetDictionary();
+}
+
+py::object MainSystem::PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const
+{
+	return mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, "MainSystem::GetMaterialParameter")]->GetParameter(parameterName);
+}
+
+void MainSystem::PySetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName, const py::object& value)
+{
+	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true);
+	Index n = MaterialNumber(materialNumber, "MainSystem::SetMaterialParameter");
+	if (parameterName == "name")
+	{
+		Index other = EXUstd::GetIndexByName(mainSystemData.GetMainMaterials(), py::cast<STDstring>(value));
+		CHECKandTHROW(other == EXUstd::InvalidIndex || other == n, ("MainSystem::SetMaterialParameter: a material named '"
+			+ py::cast<STDstring>(value) + "' exists already").c_str(), ExudynValueError);
+	}
+	mainSystemData.GetMainMaterials()[n]->SetParameter(parameterName, value); //no SystemHasChanged: the change counter (M5)
+}
+
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

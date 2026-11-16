@@ -859,6 +859,83 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetSensorParameter', cName='PySe
 
 pb.DefFinishTable() #Sensors
 
+#+++++++++++++++++++++++++++++++++
+#MATERIALS (#3522)
+pb.DefStartClass(classStr+': Material', '', subSection=True, labelName='sec:mainsystem:material')
+
+pb.AddDocu('This section provides functions for adding, reading and modifying materials. A material holds the density '+
+            'and the laws of its groups; its type is named by its solid law (SolidBasic, SolidNeoHooke, SolidMooneyRivlin), '+
+            'its dictionary has the parameters of that law and the group damping. Objects refer to a material by its '+
+            'MaterialIndex; a change by ModifyMaterial or SetMaterialParameter acts in the next evaluation.')
+
+pb.DefStartTable(classStr+':materials')
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='AddMaterial', cName='PyAddMaterial',
+                                description="add a material from its dictionary (or a material class of exudyn.itemInterface); returns the material number (type MaterialIndex); the name must be unique, an empty name gives 'material<n>'",
+                                argList=['pyObject'],
+                                example = r"""steel = mbs.AddMaterial({'materialType': 'SolidBasic', 'name': 'steel', 'density': 7850,\\  'youngsModulus': 2.1e11, 'poissonsRatio': 0.3,\\  'damping': {'lawType': 'DampingRayleigh', 'alpha': 0, 'beta': 1e-4}})""",
+                                argTypes=[itemDict],
+                                returnType='MaterialIndex',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='DeleteMaterial', cName='PyDeleteMaterial',
+                                description="delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names follow",
+                                argList=['materialNumber'],
+                                argTypes=['MaterialIndex'],
+                                example = "mbs.DeleteMaterial(materialNumber=0)",
+                                returnType='None',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialNumber', cName='PyGetMaterialNumber',
+                                description="get the material's number by its name (string); an invalid index if there is none",
+                                argList=['materialName'],
+                                example = "n = mbs.GetMaterialNumber('steel')",
+                                argTypes=['str'],
+                                returnType='MaterialIndex',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterial', cName='PyGetMaterial',
+                                description="get the material's dictionary by its number, a copy",
+                                argList=['materialNumber'],
+                                example = "materialDict = mbs.GetMaterial(0)",
+                                argTypes=['MaterialIndex'],
+                                returnType='dict',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='ModifyMaterial', cName='PyModifyMaterial',
+                                description="modify the material with the keys of a dictionary; keys not given keep their values; the materialType cannot change",
+                                argList=['materialNumber','materialDict'],
+                                example = "mbs.ModifyMaterial(materialNumber, {'youngsModulus': 7e10})",
+                                argTypes=['MaterialIndex','dict'],
+                                returnType='None',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialDefaults', cName='PyGetMaterialDefaults',
+                                description="get the default dictionary of a material type: SolidBasic, SolidNeoHooke or SolidMooneyRivlin; every parameter zero",
+                                argList=['typeName'],
+                                example = r"""materialDict = mbs.GetMaterialDefaults('SolidBasic')""",
+                                argTypes=['str'],
+                                returnType='dict',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialParameter', cName='PyGetMaterialParameter',
+                                description="get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'",
+                                argList=['materialNumber', 'parameterName'],
+                                argTypes=['MaterialIndex','str'],
+                                example = "E = mbs.GetMaterialParameter(0, 'youngsModulus')",
+                                returnType='Any',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='SetMaterialParameter', cName='PySetMaterialParameter',
+                                description="set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; it acts in the next evaluation, also during a simulation",
+                                argList=['materialNumber', 'parameterName', 'value'],
+                                argTypes=['MaterialIndex','str','Any'],
+                                example = "mbs.SetMaterialParameter(0, 'damping.beta', 2e-4)",
+                                returnType='None',
+                                )
+
+pb.DefFinishTable() #Materials
+
 #now finalize pybind class, but do nothing on latex side (sL1 ignored)
 pb.CppFinishClass('MainSystem') #finalize the pybind class only; nothing on the documentation side
 
