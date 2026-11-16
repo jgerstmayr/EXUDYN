@@ -658,6 +658,8 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("pardisoNumberOfThreads", &PySpecialSolver::pardisoNumberOfThreads)
 		.def_readwrite("pardisoCheckPeriod", &PySpecialSolver::pardisoCheckPeriod)
 		.def_readwrite("pardisoResidualTolerance", &PySpecialSolver::pardisoResidualTolerance)
+		.def_readwrite("pardisoRefinementSteps", &PySpecialSolver::pardisoRefinementSteps)
+		.def_readwrite("pardisoMaximumFallbacks", &PySpecialSolver::pardisoMaximumFallbacks)
 		.def_readwrite("pardisoFallback", &PySpecialSolver::pardisoFallback)
 		.def_readwrite("pardisoParameters", &PySpecialSolver::pardisoParameters)
 		.def_readwrite("pardisoFallbacks", &PySpecialSolver::pardisoFallbacks)

@@ -6520,6 +6520,70 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg5-9-12"></a>
+### RG5.9.12 and RG6.30 — PARDISO refined and falling back per matrix; the minimum tiling of contour triangles (2026-11-17, #3538, #3540)
+
+- **Correction of [rg20-11-2](#rg20-11-2)**: not the initial accelerations fail. With the residual of every checked solve
+  printed (solidFEMCantilever.py, meshRefinement 3, 61347 + 507 coordinates): the matrix $[\Mm\ \Cm_q\tp; \Cm_q\ 0]$
+  passes with 5e-16 and no perturbed pivot; the Newton Jacobian at $h$ = 2 ms (rows scaled 0.16 ... 2.9) has 1
+  perturbed pivot and 7.0e-5, after the step reductions of Newton (0.09 ... 60) 2 perturbed pivots and up to 1.1e-3;
+  at $h$ = 6 µs and with larger $\Mm/h^2$ terms (0.1 ... 680) none. "computeInitialAccelerations = False passes" was
+  misread. At $h$ = 2 ms Newton also fails at step 3 with SparseLU; the step is at the limit of the model.
+- MKL refines twice by default and reports it, but stays at 7e-5. Refinement on the factorization
+  ($r = b - Ax$, $A\,\Delta x = r$): 7.0e-5, 1.4e-6, 2.7e-8, 5.3e-10; with 2 perturbed pivots 1.5e-4 to 2.5e-5 after 3 steps.
+  `iparm[7]` (MKL's maximum of refinement steps, applied to every solve): 3 gives 9.8e-6, 5 gives 1.9e-7, 10 gives
+  1.0e-11 on the first matrix; none brings the 2-pivot matrices below 1e-6. Two runs with `iparm[7] = 5` ended at
+  z = -0.1208 and -0.0972 against -0.0965 of SparseLU: a different sequence of step reductions, not reproducible.
+- The hand-over as compressed rows (`iparm[11] = 0`) gives the same residuals to the last digit, as section 3 of
+  sparseSolvers.md found in #3430.
+- Implemented (maintainer: option b, an adjustable number of fallbacks): `pardisoRefinementSteps` (3) steps after a failed
+  check; a matrix that still fails is factorized and solved with SparseLU, the next with PARDISO again,
+  `pardisoMaximumFallbacks` (10) times, then the simulation stays with SparseLU; one warning at the first and one at
+  the last fallback. pardisoSolverTest.py: with tolerance 0, `pardisoMaximumFallbacks` 0 and 3 count 1 and 4 fallbacks.
+- Other geometries, $E$ = 1e7, $\nu$ = 0.3, end load, 10-20 steps, modified Newton - no fallback anywhere, the same end
+  position with old, new and SparseLU:
+
+  | mesh | coordinates | load, $h$ | PARDISO | SparseLU |
+  |---|---|---|---|---|
+  | plate 2 x 0.4 x 0.02, [60, 12, 1] | 27225 | 0.5 EI/L², 1 ms | 2.0 s | 1.5 s |
+  | plate, [80, 16, 1] | 47817 | 0.5 EI/L², 1 ms | 4.0 s | 3.3 s |
+  | slender beam 2 x 0.05 x 0.05, [160, 4, 4] | 78003 | 0.5 EI/L², 1 ms | 9.0 s | 7.2 s |
+  | thick bar 2 x 0.2 x 0.2, [60, 6, 6] | 61347 | 0.5 EI/L², 1 ms | 11.5 s | 12.2 s |
+  | plate, [60, 12, 1] | 27225 | 2 EI/L², 2 ms | 2.1 s | 1.5 s |
+  | plate, [80, 16, 1] | 47817 | 2 EI/L², 2 ms | 3.0 s | 3.5 s |
+  | slender beam, [160, 4, 4] | 78003 | 2 EI/L², 2 ms | 34.5 s | 57.2 s |
+
+  The thick bar, [60, 6, 6], 61347 coordinates, 2 EI/L², 2 ms, 10 steps, the only case with perturbed pivots: SparseLU
+  190 s, z = -0.12091065; the old PARDISO (one fallback for the rest) 205 s, the same; the new one 85 s with 3 single
+  fallbacks, z = -0.12092774 (the Newton tolerance). The thin plate and the slender beam never perturb a pivot;
+  PARDISO is faster from about 50000 coordinates, slower below.
+- RG6.30: `openGL.advanced.curvedTriangleContourMinTiling` (4) is the minimum of the edge tiling (`Tiling`,
+  `Triangle6EdgeTiling`, `SplitTriangle6`, `SplitLine3`) of the 6-node triangles and quadratic lines whose first color is
+  an encoded contour color (#3539), limited by `curvedTriangleMaxTiling`. A cube of TET10 with the velocity 1 at the
+  mid-side nodes: the middle of a face red with 4, blue with 1 (contourColorInterpolationTest.py). The split shows 43
+  white pixels inside the face of 200 x 200, along edges of the flat triangles: #3541, RG6.31.
+- OpenGL image retrieval: a red cube on the ground (`openGLimageCheck.py` in the scratchpad) is read back correctly;
+  the scene of the contour quad of RG6.29 (a rigid body) gives a white rectangle in the middle or a white image, the
+  raytracer the full quad - not investigated.
+
+<a id="rg22-1-12"></a>
+### RG22.1.12 — The Jacobian of a load on superelement mesh nodes by these coordinates only (2026-11-17, #3532)
+
+- `CObjectSuperElement::GetMeshNodesLocalODE2Coordinates(meshNodeNumbers, local)`: the local coordinates of the mesh
+  nodes and of the reference frame, from the nodes of the object (a mesh node is a node, after the frame node where there
+  is one); false where the mesh nodes are not nodes (the modes of ObjectFFRFreducedOrder).
+- `CSystem::JacobianODE2Loads`: a load on `MarkerSuperElementPosition` or `MarkerSuperElementRigid` without further
+  dependencies is differentiated by these coordinates only, the rows the same; the load is evaluated into the vector of
+  the object and the rows taken from it. ObjectFFRFreducedOrder keeps the dense block.
+- A static solve of a TET10 bar (ObjectSolidFEM, end load on a MarkerSuperElementPosition of the end face, 5 load steps,
+  20 Jacobians, EigenSparse), the same end positions:
+
+  | coordinates | before | after |
+  |---|---|---|
+  | 3075 | 5.2 s | 0.55 s |
+  | 19683 | 573 s | 14.7 s |
+  | 61347 | - | 137 s (the factorizations) |
+
 <a id="rg6-29"></a>
 ### RG6.29 — Contour colors interpolated by value (2026-11-16, #3539)
 

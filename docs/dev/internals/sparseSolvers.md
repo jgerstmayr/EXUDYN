@@ -37,7 +37,9 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | `special.solver.parallelSubstitutionPivotThreshold` | 1e-3 | diagonal pivot threshold of that factorization |
 | `special.solver.pardisoNumberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
 | `special.solver.pardisoCheckPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
-| `special.solver.pardisoResidualTolerance` | 1e-6 | relative residual above which the step falls back to SparseLU |
+| `special.solver.pardisoResidualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |
+| `special.solver.pardisoRefinementSteps` | 3 | steps of iterative refinement on the factorization before a fallback |
+| `special.solver.pardisoMaximumFallbacks` | 10 | matrices that may fall back to SparseLU before the simulation stays with SparseLU |
 | `special.solver.pardisoFallback` | True | False: an error instead of the fallback |
 | `special.solver.pardisoParameters` | `{}` | expert: `{index: value}` written into `iparm` after Exudyn's defaults |
 | `special.solver.pardisoFallbacks` | 0 | counter: fallbacks since the import |
@@ -90,9 +92,17 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
   spring chain). Phases: 11 when the pattern grows, 22 in `FactorizeNew`, 33 in `Solve` (on a copy of the right-hand
   side, which may be the solution vector), -1 with the matrix.
 - **The check**: after the first factorization of an analysis and every `pardisoCheckPeriod`-th one, the solve is
-  followed by $\lVert A x - b\rVert / \lVert b\rVert$ with Eigen's matrix. Above `pardisoResidualTolerance`, NaN or an
-  error code, the step is repeated with SparseLU, a warning names the cause, and the matrix stays with SparseLU until the
-  solver is initialized again.
+  followed by $\lVert A x - b\rVert / \lVert b\rVert$ with Eigen's matrix. Above `pardisoResidualTolerance` the solve is
+  refined on the factorization, up to `pardisoRefinementSteps` times: $r = b - A x$, $A\,\Delta x = r$, $x \mathrel{+}= \Delta x$
+  (#3538). Still above it, NaN or an error code: this matrix is factorized and solved with SparseLU, the next one with
+  PARDISO again; a warning names the cause at the first fallback, and after `pardisoMaximumFallbacks` of them the
+  simulation stays with SparseLU until the solver is initialized again.
+- **Perturbed pivots** (#3538): the Newton Jacobians of a TET10 mesh with time steps where mass and stiffness are of
+  similar size (solidFEMCantilever.py, 61347 coordinates, $h$ = 2 ms) get 1-2 perturbed pivots and a residual of 7e-5,
+  the matrices with smaller or larger steps none. MKL refines twice by default and stays at 7e-5; one step of the
+  refinement above gives a factor of about 50 (1.4e-6, 2.7e-8, 5.3e-10), a matrix with 2 perturbed pivots stays at
+  2.5e-5 and falls back. `iparm[7] = 10` refines every solve and reaches 1e-11 on the first, but not the second. The
+  hand-over as compressed rows gives the same residuals (as below).
 - **The defaults `iparm[1] = 0` (minimum degree) and `iparm[23] = 0` (one-level factorization)**, from a study of 18
   exported Jacobians (ODE models, index-3 and index-2 chains of 10-1000 bodies, pendulums, four-bar loops), each solved
   in its own process, tolerance 1e-8 (#3430):

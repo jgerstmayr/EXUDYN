@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.717.dev1
-- last change = 2026-11-16
-- Number of issues = 3540
-- Number of resolved issues = 3494 (717 in current version)
+- Exudyn version = 1.13.720.dev1
+- last change = 2026-11-17
+- Number of issues = 3543
+- Number of resolved issues = 3497 (720 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The Jacobian of a load on a superelement marker differentiates by all coordinates of the object (#3532)
-  - description: CSystem::JacobianODE2Loads differentiates each load numerically by the coordinates ComputeODE2SingleLoadLTG gives; for a load on MarkerSuperElementPosition or MarkerSuperElementRigid these are all coordinates of the object, so the local Jacobian is dense, n x n, with n residuals of the load. On an ObjectSolidFEM of 3075 coordinates (480 TET10) a LoadForceVector on the 25 nodes of an end face makes each Jacobian 0.29 s instead of 6 ms; the static solve of the cantilever takes 14.5 s instead of 1.0 s. The rows and columns are only the coordinates of the mesh nodes of the marker (and of the reference frame, if any); a constant force on a position marker without a frame has no Jacobian at all. Applies to ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM.
-  - date raised: 2026-11-16
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` The outputs of the sparse solvers, retrievable from the solver: a dictionary of the values PARDISO and Eigen report (#3542)
+  - description: For debugging and for the choice of the solver: the main outputs of the sparse linear solvers - factorizations, solves, analyses, the perturbed pivots, refinement steps and residuals of the checks of PARDISO, its fallbacks, the nonzeros of the factors and its peak memory, the failures of Eigen - kept in the solver (CSolverBase) as a dictionary and retrievable by an access function. Design proposed in the plan step, to be decided by the maintainer.
+  - date raised: 2026-11-17
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15
@@ -9207,6 +9207,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` PardisoMKL fails the residual check on the initial accelerations of a fine tetrahedral mesh (#3538)
-  - description: solidFEMCantilever.py with meshRefinement 3 (12960 TET10, 61347 ODE2, 507 constraints) and PardisoMKL in the dynamic solve: the first solve, of the initial accelerations \[M C\_q^T; C\_q 0\], has one perturbed pivot and the relative residual 7.0e-5, above pardisoResidualTolerance 1e-6, so the whole simulation falls back to SparseLU; a larger tolerance gives wrong initial accelerations and an unstable run. The Newton Jacobians of the same run pass (computeInitialAccelerations=False: 10 steps without fallback), the static solve as well, refinement 1 and 2 pass. iparm 7 (iterative refinement) 3/20, 9 (perturbation) 8/20, 1 (METIS), 23, 12=2 do not help; matching off (12=0) gives 508 perturbed pivots; 10=0, 12=1 with 10 refinement steps passes, but costs 40 s for 2 steps. To decide: SparseLU for the initial accelerations only (one factorization), a fallback that is limited to that solve, or a scaling of the constraint rows of this matrix.
-  - date raised: 2026-11-16
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Raytracer: single background pixels inside a flat face of split 6-node triangles (#3541)
+  - description: A cube of TET10 (FEMinterface.CreateTetrahedralBlockMesh, divisions \[1,1,1\], meshOrder 2), its face split 4 times per edge (curvedTriangleContourMinTiling, \#3540), raytraced at 200 x 200 pixels: 43 pixels inside the face are white, along the edges of the flat triangles; with one flat triangle per 6-node triangle none, and a CheckerBoard of 512 flat triangles has none. Either the rays pass between two flat triangles of the split (the intersection test is not watertight at shared edges) or the split leaves gaps; to be found out.
+  - date raised: 2026-11-17

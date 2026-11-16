@@ -1,0 +1,16 @@
+{
+  "number": 3538,
+  "title": "PardisoMKL fails the residual check on the initial accelerations of a fine tetrahedral mesh",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "solidFEMCantilever.py with meshRefinement 3 (12960 TET10, 61347 ODE2, 507 constraints) and PardisoMKL in the dynamic solve: the first solve, of the initial accelerations [M C_q^T; C_q 0], has one perturbed pivot and the relative residual 7.0e-5, above pardisoResidualTolerance 1e-6, so the whole simulation falls back to SparseLU; a larger tolerance gives wrong initial accelerations and an unstable run. The Newton Jacobians of the same run pass (computeInitialAccelerations=False: 10 steps without fallback), the static solve as well, refinement 1 and 2 pass. iparm 7 (iterative refinement) 3/20, 9 (perturbation) 8/20, 1 (METIS), 23, 12=2 do not help; matching off (12=0) gives 508 perturbed pivots; 10=0, 12=1 with 10 refinement steps passes, but costs 40 s for 2 steps. To decide: SparseLU for the initial accelerations only (one factorization), a fallback that is limited to that solve, or a scaling of the constraint rows of this matrix. [2026-11-17, Claude-JG]: Correction: not the initial accelerations fail but the Newton Jacobians at time steps where mass and stiffness are of similar size (1-2 perturbed pivots, residual 7e-5 to 1e-3); the initial accelerations pass with 5e-16. Decided (maintainer 2026-11-17): iterative refinement on the factorization after a failed check (special.solver.pardisoRefinementSteps), then a fallback of this matrix to SparseLU and PARDISO again for the next, up to special.solver.pardisoMaximumFallbacks times.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-17 00:54",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Linalg/LinearSolver.cpp",
+  "releaseNotes": "PardisoMKL: a solve whose residual check fails is refined on the factorization (exu.special.solver.pardisoRefinementSteps, default 3); a matrix that still fails is solved with SparseLU and the next one with PARDISO again, up to exu.special.solver.pardisoMaximumFallbacks (default 10) times, after which the simulation continues with SparseLU; before, the first failure switched the whole simulation (revision2026c step RG5.9.12)",
+  "resolvedInVersion": "1.13.719"
+}

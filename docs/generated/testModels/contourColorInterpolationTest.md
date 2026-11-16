@@ -15,6 +15,9 @@ You can view and download this file on Github: [contourColorInterpolationTest.py
 #           SC.renderer.GetGraphicsData() returns the colors of the vertices, contourColor0 and contourColor4 with
 #           contour.alphaTransparency; the raytracer interpolates the value and draws the colors of the color bar
 #           between the vertices: cyan at a quarter of the quad, green at its middle, yellow at three quarters.
+#           The 6-node triangles with a contour color are split at least openGL.advanced.curvedTriangleContourMinTiling
+#           times per edge (#3540): a flat cube of TET10, the velocity 1 in x at the mid-side nodes and 0 at the
+#           corners, is red in the middle of a face with the default 4, and blue with 1, as one flat triangle.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-16
@@ -83,6 +86,38 @@ exu.Print('pixels at 1/4, 1/2, 3/4:', cyan, green, yellow)
 Check(cyan[1] > 2*cyan[0] and cyan[2] > 2*cyan[0], 'cyan at a quarter')
 Check(green[1] > 2*green[0] and green[1] > 2*green[2], 'green in the middle')
 Check(yellow[0] > 2*yellow[2] and yellow[1] > 2*yellow[2], 'yellow at three quarters')
+
+#a cube of TET10 with a quadratic velocity field: the minimum tiling of the 6-node triangles with contour colors
+from exudyn.FEM import FEMinterface
+SC2 = exu.SystemContainer()
+mbs2 = SC2.AddSystem()
+fem = FEMinterface()
+fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=2, position=[0, 0, 0])
+[oBlock, blockNodes] = fem.CreateSolidFEM(mbs2, mbs2.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e6, poissonsRatio=0.3)))
+for n in blockNodes: #the mid-side nodes move, the corners do not
+    p = mbs2.GetNodeParameter(n, 'referenceCoordinates')
+    isCorner = all(abs(x) < 1e-12 or abs(x - 1) < 1e-12 for x in p)
+    mbs2.SetNodeParameter(n, 'initialVelocities', [0 if isCorner else 1, 0, 0])
+mbs2.Assemble()
+v2 = SC2.visualizationSettings
+v2.view0.window.renderWindowSize = [size, size]
+v2.view0.window.showComputationInfo = False
+v2.view0.scene.drawWorldBasis = False
+v2.view0.scene.drawCoordinateSystem = 0
+v2.view0.scene.showMeshEdges = False
+v2.nodes.show = False
+v2.contour.outputVariable = exu.OutputVariableType.Velocity
+v2.contour.outputVariableComponent = 0
+v2.contour.advanced.showColorBar = False
+for minTiling in [1, 4]:
+    v2.openGL.advanced.curvedTriangleContourMinTiling = minTiling
+    SC2.renderer.ZoomAll()
+    middle = SC2.renderer.RedrawAndGetImage(useRaytracer=True)[size//2, size//2, :3].astype(int)
+    exu.Print('curvedTriangleContourMinTiling', minTiling, ': middle of the face', middle)
+    if minTiling == 1:
+        Check(middle[2] > 2*middle[0], 'blue with minimum tiling 1')
+    else:
+        Check(middle[0] > 2*middle[2], 'red with minimum tiling 4')
 
 if not testIsActive:
     SC.renderer.Start()

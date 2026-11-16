@@ -719,7 +719,7 @@ outcome: !ExudynValueError int=0.0 int=2.0 !ExudynTypeError !ExudynTypeError int
   VisualizationSettings.exportImages: saveImageFileCounter(attribute,dict)
   VisualizationSettings.general: iconBarStartTime(attribute,dict) iconBarTimeout(attribute,dict) showHelpOnStartup(attribute,dict)
   VisualizationSettings.interactive: highlightMbsNumber(attribute,dict)
-  VisualizationSettings.openGL.advanced: curvedTriangleMaxTiling(attribute,dict)
+  VisualizationSettings.openGL.advanced: curvedTriangleContourMinTiling(attribute,dict) curvedTriangleMaxTiling(attribute,dict)
   VisualizationSettings.raytracer: maxReflectionDepth(attribute,dict) maxTransparencyDepth(attribute,dict) numberOfThreads(attribute,dict)
   VisualizationSettings.raytracer.advanced: adaptiveShadowSamples(attribute,dict) shadowScalingFactor(attribute,dict) shadowSmoothingSteps(attribute,dict)
   VisualizationSettings.view0.scene: drawCoordinateSystem(attribute,dict)

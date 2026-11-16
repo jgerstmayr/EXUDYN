@@ -1180,8 +1180,10 @@ class VSettingsOpenGLAdvanced:
     """Advanced settings for openGL."""
     clippingPlaneColor: Tuple[float,float,float,float]
     """RGBA color for clipping plane; if alpha-channel is 0, the cutting plane is not drawn; if alpha-channel is 1, the clippingPlaneColor is used; if alpha-channel is 2, the color of the object interior is used as clipping plane color (which may look strange in case of object-in-object); see also view.camera for clipping plane options."""
+    curvedTriangleContourMinTiling: int
+    """minimum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line with a contour color, at most curvedTriangleMaxTiling, so that the value of a flat quadratic element is not drawn as one flat triangle; 1 subdivides them by their curvature only, as the others; see curvedTriangleTilingAngle."""
     curvedTriangleMaxTiling: int
-    """maximum number of subdivisions per edge of a 6-node (curved) triangle; see curvedTriangleTilingAngle."""
+    """maximum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line; see curvedTriangleTilingAngle."""
     curvedTriangleTilingAngle: float
     """6-node (curved) triangles of a TriangleList (key triangles6) are drawn as flat triangles, split when they are drawn: each edge is subdivided until the angle between its end tangents, and between the given normals of its nodes, falls below this angle (in degrees), at most curvedTriangleMaxTiling times, and the inside follows its three edges - 15 degrees give 24 segments around a full cylinder, and a surface curved in one direction is not subdivided along the other; 0 draws each as 1 flat triangle; used by the raytracer as well."""
     depthSorting: bool

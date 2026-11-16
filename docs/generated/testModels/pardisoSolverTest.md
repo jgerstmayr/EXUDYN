@@ -14,8 +14,9 @@ You can view and download this file on Github: [pardisoSolverTest.py](https://gi
 #           mass points on springs (an ODE system) and a chain of rigid bodies on revolute joints (index 3) are solved
 #           with EigenSparse as the reference. Where MKL is installed (exu.special.solver.PardisoInfo()), both are
 #           solved with PardisoMKL and compared with the reference; a residual tolerance of 0 forces the fallback to
-#           SparseLU, which gives the reference and counts in special.solver.pardisoFallbacks, and pardisoFallback=False
-#           raises instead. Without MKL, selecting PardisoMKL raises a ValueError that says how to install it. In any
+#           SparseLU, which gives the reference and counts in special.solver.pardisoFallbacks - one per matrix up to
+#           special.solver.pardisoMaximumFallbacks, then one for the rest of the simulation (#3538) - and
+#           pardisoFallback=False raises instead. Without MKL, selecting PardisoMKL raises a ValueError that says how to install it. In any
 #           case, the revolute chain is solved on 4 threads with the workers sleeping during each factorization
 #           (special.solver.suspendWorkersDuringFactorization), which gives the reference. The test result is the
 #           same with and without MKL. Run alone, it shows the revolute chain in the SolutionViewer.
@@ -103,6 +104,14 @@ if info['available']:
     position = Solve('revolute', exu.LinearSolverType.PardisoMKL)
     Check(special.pardisoFallbacks > fallbacksBefore, 'the fallback is counted')
     Check(cMath.norm(position - reference['revolute']) < 1e-10, 'the fallback gives the reference')
+    for maximumFallbacks in [0, 3]: #single matrices fall back, then the simulation stays with SparseLU (#3538)
+        maximumBefore = special.pardisoMaximumFallbacks
+        special.pardisoMaximumFallbacks = maximumFallbacks
+        fallbacksBefore = special.pardisoFallbacks
+        position = Solve('revolute', exu.LinearSolverType.PardisoMKL)
+        Check(special.pardisoFallbacks - fallbacksBefore == maximumFallbacks + 1, 'pardisoMaximumFallbacks ' + str(maximumFallbacks))
+        Check(cMath.norm(position - reference['revolute']) < 1e-10, 'the single fallbacks give the reference')
+        special.pardisoMaximumFallbacks = maximumBefore
 
     special.pardisoFallback = False #an error instead of the fallback
     try:

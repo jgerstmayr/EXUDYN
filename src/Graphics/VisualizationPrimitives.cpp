@@ -114,10 +114,12 @@ namespace EXUvis {
 		if (edges) { edges->SetNumberOfItems(0); }
 		const float tilingAngle = visualizationSettings.openGL.advanced.curvedTriangleTilingAngle;
 		const Index maxTiling = visualizationSettings.openGL.advanced.curvedTriangleMaxTiling;
+		const Index contourTiling = ContourMinTiling(visualizationSettings);
 		for (const GLTriangle6& triangle : triangles6)
 		{
 			bool showEdges = triangle.isFiniteElement ? meshEdges : faceEdges;
-			SplitTriangle6(triangle, tilingAngle, maxTiling, triangles, showEdges ? edges : nullptr);
+			SplitTriangle6(triangle, tilingAngle, maxTiling, triangles, showEdges ? edges : nullptr,
+				IsContourColor(triangle.colors[0]) ? contourTiling : 1);
 		}
 	}
 
@@ -129,12 +131,22 @@ namespace EXUvis {
 
 	//! the number of subdivisions for an angle in degrees; a curved element gets at least 2, so that a primitive of
 	//! nTiles/2 quadratic elements never looks coarser than one of nTiles flat segments (#2709)
-	inline Index Tiling(float angleDegrees, float tilingAngleDegrees, Index maxTiling)
+	inline Index Tiling(float angleDegrees, float tilingAngleDegrees, Index maxTiling, Index minTiling = 1)
 	{
-		if (tilingAngleDegrees <= 0.f) { return 1; }
-		Index n = (Index)ceil(angleDegrees / tilingAngleDegrees);
-		if (angleDegrees > 0.01f) { n = EXUstd::Maximum(n, (Index)2); }
+		Index n = 1;
+		if (tilingAngleDegrees > 0.f)
+		{
+			n = (Index)ceil(angleDegrees / tilingAngleDegrees);
+			if (angleDegrees > 0.01f) { n = EXUstd::Maximum(n, (Index)2); }
+		}
+		n = EXUstd::Maximum(n, minTiling); //the contour colors (#3540)
 		return EXUstd::Clamp(n, (Index)1, EXUstd::Maximum((Index)1, maxTiling));
+	}
+
+	Index ContourMinTiling(const VisualizationSettings& visualizationSettings)
+	{
+		return EXUstd::Minimum(visualizationSettings.openGL.advanced.curvedTriangleContourMinTiling,
+			visualizationSettings.openGL.advanced.curvedTriangleMaxTiling);
 	}
 
 	//! the angle between the end tangents of the quadratic curve p0, p1 with mid node m, in degrees (#2709)
@@ -164,7 +176,7 @@ namespace EXUvis {
 	//! the corner and mid nodes of the three edges of a 6-node triangle, in the order of its corners
 	const Index triangle6EdgeNodes[3][3] = { {0, 1, 3}, {1, 2, 4}, {2, 0, 5} };
 
-	Index Triangle6EdgeTiling(const GLTriangle6& triangle, Index edge, float tilingAngleDegrees, Index maxTiling)
+	Index Triangle6EdgeTiling(const GLTriangle6& triangle, Index edge, float tilingAngleDegrees, Index maxTiling, Index minTiling)
 	{
 		const Index* e = triangle6EdgeNodes[edge];
 		float angle = QuadraticCurveAngleDegrees(triangle.points[e[0]], triangle.points[e[1]], triangle.points[e[2]]);
@@ -173,7 +185,7 @@ namespace EXUvis {
 			Float3 n[3] = { triangle.normals[e[0]], triangle.normals[e[1]], triangle.normals[e[2]] };
 			angle = EXUstd::Maximum(angle, EXUstd::Maximum(AngleDegrees(n[0], n[1]), EXUstd::Maximum(AngleDegrees(n[0], n[2]), AngleDegrees(n[1], n[2]))));
 		}
-		return Tiling(angle, tilingAngleDegrees, maxTiling);
+		return Tiling(angle, tilingAngleDegrees, maxTiling, minTiling);
 	}
 
 	//! the point k of n on the quadratic edge pa, pb with mid node pm, evaluated in an order that does not depend on the
@@ -190,10 +202,10 @@ namespace EXUvis {
 	}
 
 	void SplitTriangle6(const GLTriangle6& triangle, float tilingAngleDegrees, Index maxTiling,
-		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* edges)
+		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* edges, Index minTiling)
 	{
-		const Index nEdge[3] = { Triangle6EdgeTiling(triangle, 0, tilingAngleDegrees, maxTiling),
-			Triangle6EdgeTiling(triangle, 1, tilingAngleDegrees, maxTiling), Triangle6EdgeTiling(triangle, 2, tilingAngleDegrees, maxTiling) };
+		const Index nEdge[3] = { Triangle6EdgeTiling(triangle, 0, tilingAngleDegrees, maxTiling, minTiling),
+			Triangle6EdgeTiling(triangle, 1, tilingAngleDegrees, maxTiling, minTiling), Triangle6EdgeTiling(triangle, 2, tilingAngleDegrees, maxTiling, minTiling) };
 		SplitTriangle6Anisotropic(triangle, nEdge, triangles, edges);
 	}
 
@@ -480,20 +492,21 @@ namespace EXUvis {
 		}
 	}
 
-	void SplitLine3(const GLLine3& line, float tilingAngleDegrees, Index maxTiling, ResizableArray<GLLine>& lines)
+	void SplitLine3(const GLLine3& line, float tilingAngleDegrees, Index maxTiling, ResizableArray<GLLine>& lines, Index minTiling)
 	{
 		//the tangents at the end points of p(s) = N0 p0 + N1 p1 + N2 m
-		SplitLine3Uniform(line, Tiling(QuadraticCurveAngleDegrees(line.points[0], line.points[1], line.points[2]), tilingAngleDegrees, maxTiling), lines);
+		SplitLine3Uniform(line, Tiling(QuadraticCurveAngleDegrees(line.points[0], line.points[1], line.points[2]), tilingAngleDegrees, maxTiling, minTiling), lines);
 	}
 
 	void SplitLines3(const ResizableArray<GLLine3>& lines3, const VisualizationSettings& visualizationSettings,
 		ResizableArray<GLLine>& lines)
 	{
 		lines.SetNumberOfItems(0);
+		const Index contourTiling = ContourMinTiling(visualizationSettings);
 		for (const GLLine3& line : lines3)
 		{
 			SplitLine3(line, visualizationSettings.openGL.advanced.curvedTriangleTilingAngle,
-				visualizationSettings.openGL.advanced.curvedTriangleMaxTiling, lines);
+				visualizationSettings.openGL.advanced.curvedTriangleMaxTiling, lines, IsContourColor(line.colors[0]) ? contourTiling : 1);
 		}
 	}
 

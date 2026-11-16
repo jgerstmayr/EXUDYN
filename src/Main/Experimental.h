@@ -78,6 +78,8 @@ public:
     Index pardisoNumberOfThreads;           //!< threads of MKL PARDISO; 0: the threads of the TaskManager (#3431)
     Index pardisoCheckPeriod;               //!< the residual is checked after every n-th factorization of PARDISO; 0: never (#3431)
     Real pardisoResidualTolerance;          //!< relative residual above which a solve of PARDISO falls back to SparseLU (#3431)
+    Index pardisoRefinementSteps;           //!< steps of iterative refinement on the factorization of PARDISO before a fallback (#3538)
+    Index pardisoMaximumFallbacks;          //!< fallbacks of single matrices to SparseLU before the simulation stays with SparseLU (#3538)
     bool pardisoFallback;                   //!< false: an error instead of the fallback (#3431)
     std::map<Index, Index> pardisoParameters; //!< iparm entries written after pardisoinit and Exudyn's defaults (#3431)
     Index pardisoFallbacks;                 //!< number of fallbacks from PARDISO to SparseLU since the import (#3431)
@@ -104,6 +106,8 @@ public:
         pardisoNumberOfThreads = 0;
         pardisoCheckPeriod = 1;
         pardisoResidualTolerance = 1e-6;
+        pardisoRefinementSteps = 3;
+        pardisoMaximumFallbacks = 10;
         pardisoFallback = true;
         pardisoParameters.clear();
         pardisoFallbacks = 0;
@@ -129,6 +133,8 @@ public:
         os << "  pardisoNumberOfThreads = " << pardisoNumberOfThreads << "\n";
         os << "  pardisoCheckPeriod = " << pardisoCheckPeriod << "\n";
         os << "  pardisoResidualTolerance = " << pardisoResidualTolerance << "\n";
+        os << "  pardisoRefinementSteps = " << pardisoRefinementSteps << "\n";
+        os << "  pardisoMaximumFallbacks = " << pardisoMaximumFallbacks << "\n";
         os << "  pardisoFallback = " << pardisoFallback << "\n";
         os << "  pardisoParameters = {";
         for (const auto& item : pardisoParameters) { os << item.first << ": " << item.second << ", "; }

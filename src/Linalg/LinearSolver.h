@@ -484,6 +484,8 @@ private:
 	bool reuseAnalyzedPattern;      //!< True: the Eigen SparseLU solver offers the possibility to reuse an analyzed pattern of a previous factorization; this may reduce total factorization time by a factor of 2 or 3, depending on the matrix type; 
 	bool usePardiso;                //!< true: factorization and solve by MKL PARDISO, LinearSolverType::PardisoMKL (#3431)
 	bool pardisoFallenBack;         //!< true: PARDISO failed, SparseLU is used until the solver is initialized again (#3431)
+	bool pardisoMatrixBySparseLU;   //!< true: the current matrix fell back to SparseLU, the next one goes to PARDISO (#3538)
+	Index pardisoMatrixFallbacks;   //!< the matrices that fell back to SparseLU since UsePardiso (#3538)
 	bool pardisoCheckNextSolve;     //!< true: the next Solve checks the residual of PARDISO (#3431)
 	Index pardisoFactorizations;    //!< factorizations by PARDISO since its last analysis (#3431)
 	std::shared_ptr<PardisoSolver> pardisoSolver; //!< created at the first factorization with PARDISO (#3431)
@@ -520,6 +522,8 @@ public:
 		reuseAnalyzedPattern = false;
 		usePardiso = false;
 		pardisoFallenBack = false;
+		pardisoMatrixBySparseLU = false;
+		pardisoMatrixFallbacks = 0;
 		pardisoCheckNextSolve = false;
 		pardisoFactorizations = 0;
 	}
@@ -552,7 +556,7 @@ public:
 	virtual bool GetReuseAnalyzedPattern() const override { return reuseAnalyzedPattern; }
 
 	//! factorize and solve with MKL PARDISO instead of SparseLU (LinearSolverType::PardisoMKL); resets a fallback (#3431)
-	void UsePardiso(bool flag) { usePardiso = flag; pardisoFallenBack = false; pardisoCheckNextSolve = false; pardisoFactorizations = 0; }
+	void UsePardiso(bool flag) { usePardiso = flag; pardisoFallenBack = false; pardisoMatrixBySparseLU = false; pardisoMatrixFallbacks = 0; pardisoCheckNextSolve = false; pardisoFactorizations = 0; }
 	//! true if PARDISO factorizes and solves; false for SparseLU, also after a fallback (#3431)
 	bool PardisoActive() const { return usePardiso && !pardisoFallenBack && !isSymmetric; }
 
@@ -637,7 +641,8 @@ public:
 private:
 	//! factorize with PARDISO; true on success, false after a fallback to SparseLU (#3431)
 	bool FactorizePardiso();
-	//! switch to SparseLU for the rest of the simulation, with a warning, or raise if special.solver.pardisoFallback is False (#3431)
+	//! switch to SparseLU for the current matrix, or after special.solver.pardisoMaximumFallbacks for the rest of the simulation,
+	//! with a warning, or raise if special.solver.pardisoFallback is False (#3431, #3538)
 	void PardisoFallBack(const std::string& reason);
 public:
 

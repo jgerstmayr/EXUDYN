@@ -113,12 +113,16 @@ namespace EXUvis {
 	//! (Triangle6EdgeTiling), the inside triangulated to match the three; with edges, its three curved edges are appended
 	//! as lines
 	void SplitTriangle6(const GLTriangle6& triangle, float tilingAngleDegrees, Index maxTiling,
-		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* edges = nullptr);
+		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* edges = nullptr, Index minTiling = 1);
 
 	//! the number of subdivisions of the edge 0 (nodes 0, 1, 3), 1 (nodes 1, 2, 4) or 2 (nodes 2, 0, 5) of a 6-node triangle:
 	//! the angle between the tangents at its ends, and between the given normals of its three nodes, against
 	//! tilingAngleDegrees, at most maxTiling - what two neighbours share, so that they split their common edge alike
-	Index Triangle6EdgeTiling(const GLTriangle6& triangle, Index edge, float tilingAngleDegrees, Index maxTiling);
+	Index Triangle6EdgeTiling(const GLTriangle6& triangle, Index edge, float tilingAngleDegrees, Index maxTiling, Index minTiling = 1);
+
+	//! the minimum number of subdivisions per edge of a 6-node triangle or quadratic line with a contour color (#3540):
+	//! openGL.advanced.curvedTriangleContourMinTiling, at most curvedTriangleMaxTiling
+	Index ContourMinTiling(const VisualizationSettings& visualizationSettings);
 
 	//! split a 6-node triangle with nEdge[e] subdivisions of its edge e: rows from the corner opposite the least subdivided
 	//! edge, a curved strip of n rows gets about 2n flat triangles where a uniform split has n^2 (#2709)
@@ -134,7 +138,7 @@ namespace EXUvis {
 	//! split a quadratic line into straight lines, appended to lines (#2709); the number of segments follows the angle between
 	//! the tangents at its end points against tilingAngleDegrees, at most maxTiling - it depends on the three points only, so
 	//! two triangles sharing the edge split it alike
-	void SplitLine3(const GLLine3& line, float tilingAngleDegrees, Index maxTiling, ResizableArray<GLLine>& lines);
+	void SplitLine3(const GLLine3& line, float tilingAngleDegrees, Index maxTiling, ResizableArray<GLLine>& lines, Index minTiling = 1);
 
 	//! split all quadratic lines of a list with visualizationSettings.openGL.advanced (curvedTriangleTilingAngle,
 	//! curvedTriangleMaxTiling); lines is reset first; what the renderers draw (#2709)

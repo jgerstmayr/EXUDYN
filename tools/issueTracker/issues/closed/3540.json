@@ -1,0 +1,15 @@
+{
+  "number": 3540,
+  "title": "Contour plots: a minimum tiling of the 6-node triangles and quadratic lines that carry a contour color",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "A 6-node triangle is split only by its curvature (curvedTriangleTilingAngle, at most curvedTriangleMaxTiling), so a flat element of a contour plot is drawn as one flat triangle with the colors of its corners, although its value varies quadratically. Decided: visualizationSettings.openGL.advanced.curvedTriangleContourMinTiling (default 4) is the minimum number of subdivisions per edge of a 6-node triangle or quadratic line with a contour color, limited by curvedTriangleMaxTiling; 1 splits them by curvature only.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 00:54",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "visualizationSettings.openGL.advanced.curvedTriangleContourMinTiling (default 4): the minimum number of subdivisions per edge of 6-node triangles and quadratic lines with contour colors, so that the quadratic field of a flat element is drawn (revision2026c step RG6.30)",
+  "resolvedInVersion": "1.13.720"
+}

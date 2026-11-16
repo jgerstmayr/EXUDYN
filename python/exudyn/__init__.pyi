@@ -2421,8 +2421,10 @@ class VSettingsOpenGLAdvanced:
     """Advanced settings for openGL."""
     clippingPlaneColor: Tuple[float,float,float,float]
     """RGBA color for clipping plane; if alpha-channel is 0, the cutting plane is not drawn; if alpha-channel is 1, the clippingPlaneColor is used; if alpha-channel is 2, the color of the object interior is used as clipping plane color (which may look strange in case of object-in-object); see also view.camera for clipping plane options."""
+    curvedTriangleContourMinTiling: int
+    """minimum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line with a contour color, at most curvedTriangleMaxTiling, so that the value of a flat quadratic element is not drawn as one flat triangle; 1 subdivides them by their curvature only, as the others; see curvedTriangleTilingAngle."""
     curvedTriangleMaxTiling: int
-    """maximum number of subdivisions per edge of a 6-node (curved) triangle; see curvedTriangleTilingAngle."""
+    """maximum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line; see curvedTriangleTilingAngle."""
     curvedTriangleTilingAngle: float
     """6-node (curved) triangles of a TriangleList (key triangles6) are drawn as flat triangles, split when they are drawn: each edge is subdivided until the angle between its end tangents, and between the given normals of its nodes, falls below this angle (in degrees), at most curvedTriangleMaxTiling times, and the inside follows its three edges - 15 degrees give 24 segments around a full cylinder, and a surface curved in one direction is not subdivided along the other; 0 draws each as 1 flat triangle; used by the raytracer as well."""
     depthSorting: bool
@@ -4934,13 +4936,17 @@ class SpecialSolver:
     pardisoCheckPeriod:int
     """the residual of a solve with PARDISO is checked after the first factorization of a pattern and after every pardisoCheckPeriod-th factorization; 0: never; default=1, every factorization (#3431)."""
     pardisoResidualTolerance:float
-    """the relative residual |A x - b| / |b| of a checked solve with PARDISO above which the simulation falls back to SparseLU; default=1e-6 (#3431)."""
+    """the relative residual |A x - b| / |b| of a checked solve with PARDISO above which it is refined (pardisoRefinementSteps) and then the matrix falls back to SparseLU (pardisoMaximumFallbacks); default=1e-6 (#3431)."""
+    pardisoRefinementSteps:int
+    """the steps of iterative refinement on the factorization of PARDISO (a solve with the residual each) when a checked solve is above pardisoResidualTolerance, before the matrix falls back to SparseLU; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none; default=3 (#3538)."""
+    pardisoMaximumFallbacks:int
+    """the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; default=10 (#3538)."""
     pardisoFallback:bool
-    """if True (=default), a failed factorization or check of PARDISO falls back to SparseLU for the rest of the simulation, with a warning; if False, it raises an error (#3431)."""
+    """if True (=default), a failed factorization or check of PARDISO falls back to SparseLU, for this matrix or, after pardisoMaximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error (#3431)."""
     pardisoParameters:dict
     """a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); for experts; assign a whole dict, as a change of a returned dict is lost; default={} (#3431)."""
     pardisoFallbacks:int
-    """the number of fallbacks from PARDISO to SparseLU since the import of exudyn; it can be set to 0 (#3431)."""
+    """the number of fallbacks from PARDISO to SparseLU since the import of exudyn, one per matrix; it can be set to 0 (#3431)."""
     parallelSubstitution:bool
     """experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; default=False (#3432)."""
     parallelSubstitutionPivotThreshold:float

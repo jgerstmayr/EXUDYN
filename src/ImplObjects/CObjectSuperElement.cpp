@@ -23,6 +23,33 @@
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+bool CObjectSuperElement::GetMeshNodesLocalODE2Coordinates(const ArrayIndex& meshNodeNumbers, ArrayIndex& localCoordinates) const
+{
+	Index frameNode = 0;
+	bool hasFrame = HasReferenceFrame(frameNode);
+	Index nNodes = GetNumberOfNodes();
+	if (GetNumberOfMeshNodes() + (hasFrame ? 1 : 0) != nNodes) { return false; } //mesh nodes that are not nodes, as modes
+
+	//the first local coordinate of each node
+	thread_local std::vector<Index> nodeStart;
+	nodeStart.resize(nNodes + 1);
+	nodeStart[0] = 0;
+	for (Index i = 0; i < nNodes; i++) { nodeStart[i + 1] = nodeStart[i] + GetCNode(i)->GetNumberOfODE2Coordinates(); }
+
+	localCoordinates.SetNumberOfItems(0);
+	auto AddNode = [&](Index node)
+	{
+		for (Index k = nodeStart[node]; k < nodeStart[node + 1]; k++) { localCoordinates.Append(k); }
+	};
+	if (hasFrame) { AddNode(frameNode); }
+	for (Index meshNode : meshNodeNumbers)
+	{
+		if (meshNode < 0 || meshNode >= GetNumberOfMeshNodes()) { return false; }
+		AddNode(hasFrame && meshNode >= frameNode ? meshNode + 1 : meshNode); //the mesh nodes are the other nodes, in their order
+	}
+	return true;
+}
+
 Vector3D CObjectSuperElement::GetMeshNodePositionVisualization(Index meshNodeNumber, Real deformationScaleFactor) const
 {
 	if (deformationScaleFactor == 1.) { return GetMeshNodePosition(meshNodeNumber, ConfigurationType::Visualization); }
