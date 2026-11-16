@@ -78,9 +78,9 @@ VSettingsContourAdvanced has the following items:
 | `colorBarTiling` | PInt | 12 | number of tiles (segements) shown in the colorbar for the contour plot |
 | `contourColor0` | Float4 | [0.1,0.1,0.9,1.] | RGBA color for relative value 0 used for contour plot; alpha is ignored |
 | `contourColor1` | Float4 | [0.1,0.9,0.9,1.] | RGBA color for relative value 0.25 used for contour plot; alpha is ignored |
-| `contourColor2` | Float4 | [0.1,0.9,0.1,1.] | RGBA color for relative value 0.25 used for contour plot; alpha is ignored |
-| `contourColor3` | Float4 | [0.9,0.9,0.1,1.] | RGBA color for relative value 0.25 used for contour plot; alpha is ignored |
-| `contourColor4` | Float4 | [0.9,0.1,0.1,1.] | RGBA color for relative value 0.25 used for contour plot; alpha is ignored |
+| `contourColor2` | Float4 | [0.1,0.9,0.1,1.] | RGBA color for relative value 0.5 used for contour plot; alpha is ignored |
+| `contourColor3` | Float4 | [0.9,0.9,0.1,1.] | RGBA color for relative value 0.75 used for contour plot; alpha is ignored |
+| `contourColor4` | Float4 | [0.9,0.1,0.1,1.] | RGBA color for relative value 1 used for contour plot; alpha is ignored |
 | `contourColorMax` | Float4 | [0.9,0.9,0.9,1.] | RGBA color if relative value in contour plot is larger than 1 (if automaticRange=False); alpha is ignored |
 | `contourColorMin` | Float4 | [0.1,0.1,0.1,1.] | RGBA color if relative value in contour plot is smaller than 0 (if automaticRange=False); alpha is ignored |
 | `showColorBar` | bool | True | show the colour bar with minimum and maximum values for the contour plot |
@@ -90,7 +90,7 @@ VSettingsContourAdvanced has the following items:
 (sec-vsettingscontour)=
 ### VSettingsContour
 
-Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements.
+Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539).
 
 Reached as `SC.visualizationSettings.contour`.
 

@@ -782,6 +782,11 @@ public:
 	//! unbind the texture of BindSceneTexture
 	static void UnbindSceneTexture(Index& boundTexture);
 
+	//! the RGBA color of a color of the graphics data: an encoded contour color decoded with the color bar (#3539)
+	static Float4 DecodedColor(const Float4& color);
+	//! glColor4fv of DecodedColor(color)
+	static void SetGLColor(const Float4& color);
+
 	//! template function for drawing triangles and triangle outlines; GLTexturedTriangle draws with their texture, unless
 	//! highlighted, in selection or edge mode, or with openGL.showTextures=False (#3032)
 	template<bool highlight, bool transparent, bool edgeMode, class TTriangle = GLTriangle>
@@ -849,10 +854,10 @@ public:
 					glColor4fv((trig.itemID != highlightID ? otherColor : highlightColor).GetDataPointer());
 				}
 				else if constexpr (!highlight && !transparent && !edgeMode) {
-					glColor4fv(trig.colors[i].GetDataPointer());
+					SetGLColor(trig.colors[i]);
 				}
 				else if constexpr (transparent) {
-					Float4 col = trig.colors[i];
+					Float4 col = DecodedColor(trig.colors[i]);
 					if (col[3] > visSettings->openGL.faceTransparencyGlobal) { col[3] = visSettings->openGL.faceTransparencyGlobal; }
 					glColor4fv(col.GetDataPointer());
 				}

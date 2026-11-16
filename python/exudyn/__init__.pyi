@@ -1786,11 +1786,11 @@ class VSettingsContourAdvanced:
     contourColor1: Tuple[float,float,float,float]
     """RGBA color for relative value 0.25 used for contour plot; alpha is ignored."""
     contourColor2: Tuple[float,float,float,float]
-    """RGBA color for relative value 0.25 used for contour plot; alpha is ignored."""
+    """RGBA color for relative value 0.5 used for contour plot; alpha is ignored."""
     contourColor3: Tuple[float,float,float,float]
-    """RGBA color for relative value 0.25 used for contour plot; alpha is ignored."""
+    """RGBA color for relative value 0.75 used for contour plot; alpha is ignored."""
     contourColor4: Tuple[float,float,float,float]
-    """RGBA color for relative value 0.25 used for contour plot; alpha is ignored."""
+    """RGBA color for relative value 1 used for contour plot; alpha is ignored."""
     contourColorMax: Tuple[float,float,float,float]
     """RGBA color if relative value in contour plot is larger than 1 (if automaticRange=False); alpha is ignored."""
     contourColorMin: Tuple[float,float,float,float]
@@ -1802,7 +1802,7 @@ class VSettingsContourAdvanced:
 
 
 class VSettingsContour:
-    """Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements."""
+    """Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539)."""
     advanced: VSettingsContourAdvanced
     """advanced settings for contour."""
     alphaTransparency: float

@@ -58,6 +58,7 @@ contactSphereSphereTest
 contactSphereSphereTestEAPM
 contactSphereTorusMomentumTest
 contactUserFunctionTest
+contourColorInterpolationTest
 ConvexContactTest
 convexConvexContactTest
 convexDistanceTest

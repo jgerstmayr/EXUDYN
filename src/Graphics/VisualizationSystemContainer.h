@@ -332,32 +332,8 @@ public:
 	//! copy materials before using them in drawing
 	virtual void CopyMaterialsFromVisualizationSettings() override;
 
-	virtual Float4 ColorBarColor(float minVal, float maxVal, float value, float alpha = 1.f) override
-	{
-		const Float4& color0 = settings.contour.advanced.contourColor0;
-		const Float4& color1 = settings.contour.advanced.contourColor1;
-		const Float4& color2 = settings.contour.advanced.contourColor2;
-		const Float4& color3 = settings.contour.advanced.contourColor3;
-		const Float4& color4 = settings.contour.advanced.contourColor4;
-		
-		float v = 0;
-		if (maxVal != minVal) { v = (value - minVal) / (maxVal - minVal); }
-
-		if (v < 0.f) 
-		{
-			Float4 colorMin = settings.contour.advanced.contourColorMin;
-			colorMin[3] = alpha; 
-			return colorMin; 
-		}
-		else if (v < 0.25f) { return Float4({ EXUstd::LinearInterpolate(color0[0],color1[0],0.00f,0.25f, v),EXUstd::LinearInterpolate(color0[1],color1[1],0.00f,0.25f, v),EXUstd::LinearInterpolate(color0[2],color1[2],0.00f,0.25f, v), alpha}); }
-		else if (v < 0.50f) { return Float4({ EXUstd::LinearInterpolate(color1[0],color2[0],0.25f,0.50f, v),EXUstd::LinearInterpolate(color1[1],color2[1],0.25f,0.50f, v),EXUstd::LinearInterpolate(color1[2],color2[2],0.25f,0.50f, v), alpha }); }
-		else if (v < 0.75f) { return Float4({ EXUstd::LinearInterpolate(color2[0],color3[0],0.50f,0.75f, v),EXUstd::LinearInterpolate(color2[1],color3[1],0.50f,0.75f, v),EXUstd::LinearInterpolate(color2[2],color3[2],0.50f,0.75f, v), alpha }); }
-		else if (v <= 1.00f) {return Float4({ EXUstd::LinearInterpolate(color3[0],color4[0],0.75f,1.00f, v),EXUstd::LinearInterpolate(color3[1],color4[1],0.75f,1.00f, v),EXUstd::LinearInterpolate(color3[2],color4[2],0.75f,1.00f, v), alpha }); }
-
-		Float4 colorMax = settings.contour.advanced.contourColorMax;
-		colorMax[3] = alpha;
-		return colorMax;
-	}
+	//! the color of the color bar at value in the range minVal, maxVal (EXUvis::ContourColorBarColor)
+	virtual Float4 ColorBarColor(float minVal, float maxVal, float value, float alpha = 1.f) override;
 
 	//! any multi-line text message from computation to be shown in renderer (e.g. time, solver, ...)
 	virtual std::string GetComputationMessage(bool solverInformation = true, 

@@ -794,6 +794,8 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	auto hn = triangle6Normals.mutable_unchecked<3>(); auto hc = triangle6Colors.mutable_unchecked<3>();
 	auto qi = line3Items.mutable_unchecked<2>(); auto qp = line3Points.mutable_unchecked<3>(); auto qc = line3Colors.mutable_unchecked<3>();
 
+	//the encoded contour colors as the renderers draw them at the vertices (#3539)
+	auto RGBA = [&VSC](const Float4& color) { return EXUvis::DecodeContourColor(color, VSC.GetVisualizationSettings()); };
 	py::ssize_t iLine = 0, iSphere = 0, iCircle = 0, iText = 0, iTriangle = 0, iTriangle6 = 0, iLine3 = 0;
 	int item[3];
 	Index iData = 0;
@@ -805,14 +807,14 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 		{
 			GraphicsDataItem(line.itemID, item);
 			for (Index k = 0; k < 3; k++) { li(iLine, k) = item[k]; lp(iLine, 0, k) = line.point1[k]; lp(iLine, 1, k) = line.point2[k]; }
-			for (Index k = 0; k < 4; k++) { lc(iLine, 0, k) = line.color1[k]; lc(iLine, 1, k) = line.color2[k]; }
+			for (Index k = 0; k < 4; k++) { lc(iLine, 0, k) = RGBA(line.color1)[k]; lc(iLine, 1, k) = RGBA(line.color2)[k]; }
 			iLine++;
 		}
 		for (const GLSphere& sphere : data->glSpheres)
 		{
 			GraphicsDataItem(sphere.itemID, item);
 			for (Index k = 0; k < 3; k++) { si(iSphere, k) = item[k]; sp(iSphere, k) = sphere.point[k]; }
-			for (Index k = 0; k < 4; k++) { sc(iSphere, k) = sphere.color[k]; }
+			for (Index k = 0; k < 4; k++) { sc(iSphere, k) = RGBA(sphere.color)[k]; }
 			sr(iSphere) = sphere.radius;
 			sres(iSphere) = (int)EXUvis::SphereResolution(sphere, VSC.GetVisualizationSettings()); //as drawn (#2877)
 			iSphere++;
@@ -821,7 +823,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 		{
 			GraphicsDataItem(circle.itemID, item);
 			for (Index k = 0; k < 3; k++) { ci(iCircle, k) = item[k]; cp(iCircle, k) = circle.point[k]; }
-			for (Index k = 0; k < 4; k++) { cc(iCircle, k) = circle.color[k]; }
+			for (Index k = 0; k < 4; k++) { cc(iCircle, k) = RGBA(circle.color)[k]; }
 			cr(iCircle) = circle.radius;
 			cs(iCircle) = (int)circle.numberOfSegments;
 			iCircle++;
@@ -845,7 +847,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 			for (Index j = 0; j < 3; j++)
 			{
 				for (Index k = 0; k < 3; k++) { gp(iTriangle, j, k) = trig.points[j][k]; gn(iTriangle, j, k) = trig.normals[j][k]; }
-				for (Index k = 0; k < 4; k++) { gc(iTriangle, j, k) = trig.colors[j][k]; }
+				for (Index k = 0; k < 4; k++) { gc(iTriangle, j, k) = RGBA(trig.colors[j])[k]; }
 			}
 			iTriangle++;
 		}
@@ -859,7 +861,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 				for (Index j = 0; j < 6; j++)
 				{
 					for (Index k = 0; k < 3; k++) { hp(iTriangle6, j, k) = trig.points[j][k]; hn(iTriangle6, j, k) = nodeNormals[j][k]; }
-					for (Index k = 0; k < 4; k++) { hc(iTriangle6, j, k) = trig.colors[j][k]; }
+					for (Index k = 0; k < 4; k++) { hc(iTriangle6, j, k) = RGBA(trig.colors[j])[k]; }
 				}
 				iTriangle6++;
 			}
@@ -870,7 +872,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 				for (Index j = 0; j < 3; j++)
 				{
 					for (Index k = 0; k < 3; k++) { qp(iLine3, j, k) = line.points[j][k]; }
-					for (Index k = 0; k < 4; k++) { qc(iLine3, j, k) = line.colors[j][k]; }
+					for (Index k = 0; k < 4; k++) { qc(iLine3, j, k) = RGBA(line.colors[j])[k]; }
 				}
 				iLine3++;
 			}

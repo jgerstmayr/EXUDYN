@@ -3126,7 +3126,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				glBegin(GL_LINE_STRIP); //list of single points to define lines
 				if (!highlight)
 				{
-					glColor4f(item.color[0], item.color[1], item.color[2], item.color[3]);
+					SetGLColor(item.color);
 				}
 				else
 				{
@@ -3215,9 +3215,9 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 						}
 						if (selectionMode) { if (item.itemID != lastItemID) { glLoadName(item.itemID); lastItemID = item.itemID; } }
 						glBegin(GL_LINES);
-						glColor4f(item.color1[0], item.color1[1], item.color1[2], item.color1[3]);
+						SetGLColor(item.color1);
 						glVertex3f(item.point1[0], item.point1[1], item.point1[2]);
-						glColor4f(item.color2[0], item.color2[1], item.color2[2], item.color2[3]);
+						SetGLColor(item.color2);
 						glVertex3f(item.point2[0], item.point2[1], item.point2[2]);
 						glEnd();
 					}
@@ -3316,7 +3316,7 @@ void GlfwRenderer::DrawSphere(const GLSphere& item, bool highlight, Index highli
 		glBegin(GL_LINES);
 		if (!highlight)
 		{
-			glColor4f(item.color[0], item.color[1], item.color[2], item.color[3]);
+			SetGLColor(item.color);
 		}
 		else
 		{
@@ -3338,7 +3338,7 @@ void GlfwRenderer::DrawSphere(const GLSphere& item, bool highlight, Index highli
 		//use GLlists based spheres
 		if (!highlight)
 		{
-			glColor4f(item.color[0], item.color[1], item.color[2], item.color[3]);
+			SetGLColor(item.color);
 		}
 		else
 		{
@@ -3482,6 +3482,18 @@ void SphereShadowTriangles(const ResizableArray<GLSphere>& spheres, const Float3
 #ifndef GL_CLAMP_TO_EDGE
 #define GL_CLAMP_TO_EDGE 0x812F //OpenGL 1.2; not in every gl.h
 #endif
+
+Float4 GlfwRenderer::DecodedColor(const Float4& color)
+{
+	return EXUvis::DecodeContourColor(color, *visSettings);
+}
+
+void GlfwRenderer::SetGLColor(const Float4& color)
+{
+	if (!EXUvis::IsContourColor(color)) { glColor4fv(color.GetDataPointer()); return; }
+	Float4 decoded = EXUvis::DecodeContourColor(color, *visSettings);
+	glColor4fv(decoded.GetDataPointer());
+}
 
 void GlfwRenderer::UpdateSceneTextures()
 {

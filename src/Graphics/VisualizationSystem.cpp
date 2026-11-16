@@ -480,27 +480,32 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 				graphicsData.GetContourCurrentMaxValue() = maxVal;
 
 				float alphaTransparency = visualizationSystemContainer.settings.contour.alphaTransparency;
-				//now recompute color as given in the colorbar
+				//the normalized value replaces the raw one; the renderers interpolate it and look up the color bar (#3539)
+				float range = maxVal - minVal;
+				auto Encode = [minVal, range, alphaTransparency](float value) //as ColorBarColor normalizes
+				{
+					return EXUvis::EncodeContourColor(range != 0.f ? (value - minVal) / range : 0.f, alphaTransparency);
+				};
 				for (auto& item : graphicsData.glLines)
 				{
 					if (item.color1[3] == contourPlotFlag)
 					{
-						item.color1 = visualizationSystemContainer.ColorBarColor(minVal, maxVal, item.color1[0], alphaTransparency);
-						item.color2 = visualizationSystemContainer.ColorBarColor(minVal, maxVal, item.color2[0], alphaTransparency);
+						item.color1 = Encode(item.color1[0]);
+						item.color2 = Encode(item.color2[0]);
 					}
 				}
 				for (auto& item : graphicsData.glCirclesXY)
 				{
 					if (item.color[3] == contourPlotFlag)
 					{
-						item.color = visualizationSystemContainer.ColorBarColor(minVal, maxVal, item.color[0], alphaTransparency);
+						item.color = Encode(item.color[0]);
 					}
 				}
 				for (auto& item : graphicsData.glSpheres)
 				{
 					if (item.color[3] == contourPlotFlag)
 					{
-						item.color = visualizationSystemContainer.ColorBarColor(minVal, maxVal, item.color[0], alphaTransparency);
+						item.color = Encode(item.color[0]);
 					}
 				}
 				for (auto& item : graphicsData.glTriangles)
@@ -509,7 +514,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					{
 						for (Float4& color : item.colors)
 						{
-							color = visualizationSystemContainer.ColorBarColor(minVal, maxVal, color[0], alphaTransparency);
+							color = Encode(color[0]);
 						}
 					}
 				}
@@ -519,7 +524,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					{
 						for (Float4& color : item.colors)
 						{
-							color = visualizationSystemContainer.ColorBarColor(minVal, maxVal, color[0], alphaTransparency);
+							color = Encode(color[0]);
 						}
 					}
 				}
@@ -529,7 +534,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					{
 						for (Float4& color : item.colors)
 						{
-							color = visualizationSystemContainer.ColorBarColor(minVal, maxVal, color[0], alphaTransparency);
+							color = Encode(color[0]);
 						}
 					}
 				}

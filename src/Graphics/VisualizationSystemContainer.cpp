@@ -1579,3 +1579,9 @@ py::list PyGetBodyGraphicsDataListOfLists(const BodyGraphicsDataList& data, bool
 	return listOfLists;
 }
 
+Float4 VisualizationSystemContainer::ColorBarColor(float minVal, float maxVal, float value, float alpha)
+{
+	float v = 0;
+	if (maxVal != minVal) { v = (value - minVal) / (maxVal - minVal); }
+	return EXUvis::ContourColorBarColor(settings, v, alpha);
+}

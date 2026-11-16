@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 649 | 1.13.716 |
+| 1.13 | Newborn | 650 | 1.13.717 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.717** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contour colors: the normalized contour value kept in the graphics data and interpolated, instead of the RGBA colors (#3539)
+  - description: The contour colors are computed per vertex and the renderers interpolate the RGBA colors; the color bar is piecewise linear with kinks at 0.25, 0.5, 0.75 and jumps outside the range, so a coarse element from minimum to maximum is drawn purple instead of through cyan, green and yellow, and the 6-node triangles interpolate RGBA quadratically. Decided: the normalized value is kept in the color, R = s, A = -3 - alpha (alpha in \[0,1\], so A in \[-4,-3\]); the raytracer interpolates s and looks up the color per hit and per line pixel; OpenGL decodes per vertex; SC.renderer.GetGraphicsData() returns the decoded RGBA colors. The material of a contour item stays lost, as before (A carries the contour).
+  - **notes:** Contour colors: the raytracer interpolates the normalized contour value between the vertices and takes the color from the color bar, so a coarse element shows all colors of the bar; 6-node triangles interpolate the value quadratically; OpenGL and SC.renderer.GetGraphicsData() keep the colors of the vertices (revision2026c step RG6.29)
+  - date resolved: **2026-11-16 23:14**, date raised: 2026-11-16
 - **1.13.716** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` solidFEMCantilever.py: the beam in a second system of the same container, the renderer from the first solve (#3537)
   - description: The beam of the comparison was in a second SystemContainer, which the renderer cannot show; and the renderer started only with the SolutionViewer, so a long static solve showed nothing. Decided: the beam is a second system of the same container (hidden by view0.scene.hideMbs in the dynamic run), the contour settings and SC.renderer.Start() come before the first static solve.
   - **notes:** solidFEMCantilever.py: the beam is a second system of the same SystemContainer, and the renderer shows the stress from the first static solve on.

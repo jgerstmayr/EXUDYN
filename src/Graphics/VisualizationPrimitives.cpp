@@ -25,6 +25,33 @@
 //! class used to define standard colors
 namespace EXUvis {
 
+	//! the color of the color bar at the normalized value s (#3539)
+	Float4 ContourColorBarColor(const VisualizationSettings& visualizationSettings, float s, float alpha)
+	{
+		const VSettingsContourAdvanced& advanced = visualizationSettings.contour.advanced;
+		const Float4& color0 = advanced.contourColor0;
+		const Float4& color1 = advanced.contourColor1;
+		const Float4& color2 = advanced.contourColor2;
+		const Float4& color3 = advanced.contourColor3;
+		const Float4& color4 = advanced.contourColor4;
+		float v = s;
+
+		if (v < 0.f)
+		{
+			Float4 colorMin = advanced.contourColorMin;
+			colorMin[3] = alpha;
+			return colorMin;
+		}
+		else if (v < 0.25f) { return Float4({ EXUstd::LinearInterpolate(color0[0],color1[0],0.00f,0.25f, v),EXUstd::LinearInterpolate(color0[1],color1[1],0.00f,0.25f, v),EXUstd::LinearInterpolate(color0[2],color1[2],0.00f,0.25f, v), alpha }); }
+		else if (v < 0.50f) { return Float4({ EXUstd::LinearInterpolate(color1[0],color2[0],0.25f,0.50f, v),EXUstd::LinearInterpolate(color1[1],color2[1],0.25f,0.50f, v),EXUstd::LinearInterpolate(color1[2],color2[2],0.25f,0.50f, v), alpha }); }
+		else if (v < 0.75f) { return Float4({ EXUstd::LinearInterpolate(color2[0],color3[0],0.50f,0.75f, v),EXUstd::LinearInterpolate(color2[1],color3[1],0.50f,0.75f, v),EXUstd::LinearInterpolate(color2[2],color3[2],0.50f,0.75f, v), alpha }); }
+		else if (v <= 1.00f) { return Float4({ EXUstd::LinearInterpolate(color3[0],color4[0],0.75f,1.00f, v),EXUstd::LinearInterpolate(color3[1],color4[1],0.75f,1.00f, v),EXUstd::LinearInterpolate(color3[2],color4[2],0.75f,1.00f, v), alpha }); }
+
+		Float4 colorMax = advanced.contourColorMax;
+		colorMax[3] = alpha;
+		return colorMax;
+	}
+
 	//! get color from index; used e.g. for axes numeration
 	const Float4& GetColor(Index i)
 	{

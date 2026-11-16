@@ -6520,6 +6520,31 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg6-29"></a>
+### RG6.29 — Contour colors interpolated by value (2026-11-16, #3539)
+
+- Before: `VisualizationSystem::UpdateGraphicsData` replaced the raw contour value (R, A = -2) by the RGBA color of the
+  color bar at each vertex, and both renderers interpolated RGBA. The color bar is piecewise linear with kinks at 0.25,
+  0.5, 0.75, so a triangle whose value spans the range was drawn as a mix of blue and red; the 6-node triangles
+  interpolated RGBA through their quadratic shape functions.
+- Encoding (`EXUvis::EncodeContourColor`, `VisualizationPrimitives.h`): R = s, the value normalized to the range and not
+  clamped, A = -3 - alpha; A <= -3 means contour, apart from the raw value (A = -2), the transparencies [0, 1] and the
+  material indices (A >= 1000). A negative R was not free: the raytracer reads R < 0 as the base color of the material
+  (`ColorRGBA2MaterialColor`). The material of a contour item is lost, as before.
+- `EXUvis::ContourColorBarColor(settings, s, alpha)` is the color bar, `ColorBarColor` of the container normalizes and calls it
+  (division as before, so the decoded colors at the vertices equal the former ones bit for bit);
+  `DecodeContourColor` is used by: the raytracer after the interpolation of a triangle hit and of a line pixel, and for
+  spheres; OpenGL per vertex (`GlfwRenderer::SetGLColor`, `DecodedColor` in `DrawTriangles`, the lines, circles, spheres);
+  `SC.renderer.GetGraphicsData()`.
+- Images (`contourColorInterpolationTest.py`, a quad x = -1 ... 1 of two triangles, contour Position x): the raytraced row
+  goes blue, cyan (78, 255, 255) at 1/4, green (81, 255, 78) at 1/2, yellow (255, 255, 78) at 3/4, red. A TET10 bar
+  (solidFEMCantilever with 4 x 1 x 1 cells, StressLocal) raytraced with the mesh edges shows the bands inside the
+  elements. OpenGL: the window images of this session were white where the screen was not drawn (the maintainer's
+  screen locked); in the part that was drawn, the quad goes from blue to red through purple, the vertex colors decoded
+  as before. An exact OpenGL drawing by a color-bar texture (`glTexCoord1f(s)`) is possible with this encoding.
+- The descriptions of `contourColor2`-`4` said "relative value 0.25"; now 0.5, 0.75, 1; the class description of
+  `contour` says how the renderers interpolate.
+
 <a id="rg20-11-2"></a>
 ### RG20.11.2, RG20.11.3, RG22.1.14 and RG5.9.12 — the PreStageUserFunction, the cantilever in one container, PARDISO on the initial accelerations (2026-11-16, #3535, #3537, #3538)
 

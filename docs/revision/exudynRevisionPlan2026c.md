@@ -1654,6 +1654,12 @@ CLOSED 2026-11-13 (#3490): CopyFromVisSettings before every access and Set; roug
 
 CLOSED 2026-11-13 (#3490): CopyFromVisSettings before every access and Set; roughness in GetDict, Set with a dict and the renderer's dictionary; rendererMaterialsTest.py. [log](exudynRevisionLog2026c.md#rg6-28)
 
+### **CLOSED_RG6.29** Contour colors interpolated by value: the normalized contour value in the graphics data
+
+#3539. Maintainer 2026-11-16: the renderers interpolate the RGBA contour colors, the values should be interpolated; the contour information carried in the color with a negative A, the transparency kept; the material of a contour item is lost already today, as A is set to -2 during the normalization. Decided: R = s (normalized value, not clamped), A = -3 - alpha; the raytracer interpolates s per hit and per line pixel and looks up the color bar; OpenGL decodes per vertex (an exact OpenGL drawing by a color-bar texture is a possible follow-up); GetGraphicsData returns RGBA. The raytraced and the OpenGL image checked.
+
+CLOSED 2026-11-16 (#3539): EXUvis::EncodeContourColor/DecodeContourColor/ContourColorBarColor; the raytracer interpolates the value of triangles and lines, OpenGL and GetGraphicsData decode per vertex; contourColorInterpolationTest.py; the raytraced image checked, OpenGL only partly (the screen was locked). [log](exudynRevisionLog2026c.md#rg6-29)
+
 ## **CLOSED_RG7** Python user items
 
 Items whose behaviour is written in Python, and where the line runs against compiled user items (RG8).

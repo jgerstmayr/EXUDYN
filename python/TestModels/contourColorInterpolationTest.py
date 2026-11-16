@@ -1,0 +1,83 @@
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# This is an EXUDYN example
+#
+# Details:  Contour colors interpolated by value (#3539): a rigid body drawn as a quad from x=-1 to x=1 of two
+#           triangles, the contour of the position component x; the value of each triangle spans the whole range.
+#           SC.renderer.GetGraphicsData() returns the colors of the vertices, contourColor0 and contourColor4 with
+#           contour.alphaTransparency; the raytracer interpolates the value and draws the colors of the color bar
+#           between the vertices: cyan at a quarter of the quad, green at its middle, yellow at three quarters.
+#
+# Author:   Johannes Gerstmayr
+# Date:     2026-11-16
+#
+# Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
+#
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+import exudyn as exu
+from exudyn.utilities import *
+import exudyn.graphics as graphics
+import numpy as np
+
+testIsActive = exu.sys.get('testIsActive', False)
+
+testError = 0
+def Check(condition, message):
+    global testError
+    if not condition:
+        exu.Print('contourColorInterpolationTest: ' + message)
+        testError += 1
+
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+quad = graphics.Quad([[-1, -0.5, 0], [1, -0.5, 0], [1, 0.5, 0], [-1, 0.5, 0]], color=graphics.color.grey)
+mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [2, 1, 0.1]), referencePosition=[0, 0, 0], gravity=[0, 0, 0],
+                    graphicsDataList=[quad])
+mbs.Assemble()
+
+v = SC.visualizationSettings
+size = 200
+v.view0.window.renderWindowSize = [size, size]
+v.view0.window.showComputationInfo = False
+v.view0.scene.drawWorldBasis = False
+v.view0.scene.drawCoordinateSystem = 0
+v.view0.scene.showFaceEdges = False
+v.nodes.show = False
+v.contour.outputVariable = exu.OutputVariableType.Position
+v.contour.outputVariableComponent = 0
+v.contour.advanced.showColorBar = False
+
+#the colors at the vertices: the ends of the color bar, with the transparency of the contour
+v.contour.alphaTransparency = 0.5
+colors = SC.renderer.GetGraphicsData()['triangles']['colors']
+points = SC.renderer.GetGraphicsData()['triangles']['points']
+color0 = np.array(v.contour.advanced.contourColor0[0:3])
+color4 = np.array(v.contour.advanced.contourColor4[0:3])
+result = 0.
+for (trianglePoints, triangleColors) in zip(points, colors):
+    for (point, color) in zip(trianglePoints, triangleColors):
+        Check(np.allclose(color[0:3], color0 if point[0] < 0 else color4), 'vertex color ' + str(color))
+        Check(color[3] == 0.5, 'vertex alpha ' + str(color[3]))
+        result += float(np.sum(color))
+
+#the raytracer between the vertices: the colors of the color bar, not the mean of blue and red
+v.contour.alphaTransparency = 1
+SC.renderer.ZoomAll()
+image = SC.renderer.RedrawAndGetImage(useRaytracer=True)[:, :, :3].astype(int)
+row = image[image.shape[0]//2]
+columns = np.where(np.any(row != 255, axis=1))[0] #the quad, on the white background
+x0, x1 = columns[0], columns[-1]
+def Pixel(fraction):
+    return row[int(round(x0 + fraction*(x1 - x0)))]
+cyan, green, yellow = Pixel(0.25), Pixel(0.5), Pixel(0.75)
+exu.Print('pixels at 1/4, 1/2, 3/4:', cyan, green, yellow)
+Check(cyan[1] > 2*cyan[0] and cyan[2] > 2*cyan[0], 'cyan at a quarter')
+Check(green[1] > 2*green[0] and green[1] > 2*green[2], 'green in the middle')
+Check(yellow[0] > 2*yellow[2] and yellow[1] > 2*yellow[2], 'yellow at three quarters')
+
+if not testIsActive:
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+
+exu.Print('contourColorInterpolationTest result=', result + testError)
+exu.sys['testResult'] = result + testError

@@ -206,6 +206,7 @@ inline void Raytracer::ShadeTriangleHit(const RTVector3D& rayDirection, const GL
 	result.normal.NormalizeSafe();
 	result.color = triangle.colors[0] * w + triangle.colors[1] * u + triangle.colors[2] * v;
 	result.color[3] = triangle.colors[0][3]; //do not interpolate material index!
+	if (EXUvis::IsContourColor(result.color)) { result.color = EXUvis::DecodeContourColor(result.color, *visSettings); } //the value interpolated (#3539)
 	RTS.ColorRGBA2MaterialColor(result.color, result.materialIndex, result.alpha);
 
 	result.hitFromBack = (rayDirection * result.normal) > 0.f;
@@ -255,7 +256,7 @@ void Raytracer::IntersectRayWithSphere(const RTVector3D& rayOrigin, const RTVect
 	result.u = 0.f;
 	result.v = 0.f;
 	result.normal = (rayOrigin + t * rayDirection - sphere.point) * (1.f / sphere.radius);
-	result.color = sphere.color;
+	result.color = EXUvis::DecodeContourColor(sphere.color, *visSettings); //(#3539)
 	RTS.ColorRGBA2MaterialColor(result.color, result.materialIndex, result.alpha);
 	result.hitFromBack = (rayDirection * result.normal) > 0.f;
 	if (result.hitFromBack) { result.normal = -result.normal; }
@@ -1018,6 +1019,7 @@ void Raytracer::RasterizeLine(const RTVector3D& p0, const RTVector3D& p1, const 
 		}
 
 		RTVector4D color = (1.f - t) * color0 + t * color1; //({ 0,0,0,1 }); //linear interpolation of color
+		if (EXUvis::IsContourColor(color)) { color = EXUvis::DecodeContourColor(color, *visSettings); } //the value interpolated (#3539)
 		//RTVector4D color = ((1.f - t) * colorW0 + t * colorW1) * currentW; //correct color interpolation
 
 		int maxWidth = radiusMin + radiusMax;

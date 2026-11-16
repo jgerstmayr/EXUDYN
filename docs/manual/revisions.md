@@ -60,6 +60,12 @@ out at the ends; `graphics.HexagonPrism`, `graphics.Bolt` and `graphics.Nut` ass
 `machines.MetricThread('M10')` gives the ISO metric coarse threads M2 to M60 with the sizes of the hexagon bolt and nut
 (#3425).
 
+**Contour colors in the raytracer follow the color bar inside a triangle**: the raytracer interpolates the contour value
+between the vertices and then takes its color from the color bar, so that a coarse element whose value spans the range
+shows all colors of the bar instead of a mix of its end colors; the 6-node triangles interpolate the value
+quadratically. OpenGL interpolates the colors of the vertices as before, and `SC.renderer.GetGraphicsData()` returns
+these colors (#3539).
+
 **Tetrahedra from NGsolve**: `FEMinterface.ImportMeshFromNGsolve` stores the elements as `Tet4` (`meshOrder=1`) or
 `Tet10` (`meshOrder=2`) in the node order of Abaqus C3D4 and C3D10, the corners positively oriented, and
 `elementSets` has one set per material of the mesh, named as the material; with `meshOrder=2` the elements were the

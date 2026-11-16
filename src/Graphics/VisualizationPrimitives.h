@@ -76,6 +76,31 @@ namespace EXUvis {
 		}
 	}
 
+	//! a contour color in the graphics data after the contour range is known (#3539): R the value normalized to the range,
+	//! not clamped, A = contourColorEncoded - alpha with alpha in [0,1]; the renderers interpolate R between the vertices,
+	//! so the value is interpolated, and look up the color bar afterwards (DecodeContourColor)
+	const float contourColorEncoded = -3.f;
+
+	//! true if color is an encoded contour color (#3539)
+	inline bool IsContourColor(const Float4& color) { return color[3] <= contourColorEncoded; }
+
+	//! the encoded contour color of the normalized value s with transparency alpha in [0,1] (#3539)
+	inline Float4 EncodeContourColor(float s, float alpha)
+	{
+		return Float4({ s, 0.f, 0.f, contourColorEncoded - EXUstd::Minimum(EXUstd::Maximum(alpha, 0.f), 1.f) });
+	}
+
+	//! the color of the color bar of visualizationSettings.contour at the normalized value s, with transparency alpha;
+	//! below 0 contourColorMin, above 1 contourColorMax
+	Float4 ContourColorBarColor(const VisualizationSettings& visualizationSettings, float s, float alpha);
+
+	//! the RGBA color of color: the color bar color of an encoded contour color, any other color as it is (#3539)
+	inline Float4 DecodeContourColor(const Float4& color, const VisualizationSettings& visualizationSettings)
+	{
+		if (!IsContourColor(color)) { return color; }
+		return ContourColorBarColor(visualizationSettings, color[0], contourColorEncoded - color[3]);
+	}
+
 	//! the normals at the six nodes of a 6-node triangle: the given ones, normalized, or those of its geometry (#2709)
 	void Triangle6NodeNormals(const GLTriangle6& triangle, std::array<Float3, 6>& nodeNormals);
 
