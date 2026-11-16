@@ -203,6 +203,7 @@ persistentThreadsTest
 pickleCopyMbs
 plotSensorTest
 postNewtonStepContactTest
+preStageUserFunctionTest
 pythonUserFunctionArgumentsTest
 raytracerBackFaceTest
 raytracerDuringSolveTest

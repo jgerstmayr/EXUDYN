@@ -1488,6 +1488,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 
 	it.newtonSteps = 0; //current number of steps
 	if (computationalSystem.GetPythonUserFunctions().preNewtonResidualFunction.IsValid()) { ComputeNewtonResidualUserFunction(computationalSystem, simulationSettings, it.newtonSteps, it.discontinuousIteration); }
+	ComputePreStageUserFunction(computationalSystem, it.currentTime);
 	initialResidual = ComputeNewtonResidual(computationalSystem, simulationSettings);
 
 	if (newton.residualMode == 1) { //coordinate update as residual
@@ -1600,6 +1601,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 			//++++++++++++++++++++++++++++++++++++++++++
 			//compute residual from static step increment or from integration formula:
 			if (computationalSystem.GetPythonUserFunctions().preNewtonResidualFunction.IsValid()) { ComputeNewtonResidualUserFunction(computationalSystem, simulationSettings, it.newtonSteps, it.discontinuousIteration); }
+			ComputePreStageUserFunction(computationalSystem, it.currentTime);
 			conv.residual = ComputeNewtonResidual(computationalSystem, simulationSettings);
 
 			if (newton.residualMode == 1) //special case, not treated in ComputeNewtonResidual
@@ -1766,6 +1768,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 						data.newtonSolution.SetAll(0.); //no update yet
 						ComputeNewtonUpdate(computationalSystem, simulationSettings, true); //better initial guess for Newton
 						if (computationalSystem.GetPythonUserFunctions().preNewtonResidualFunction.IsValid()) { ComputeNewtonResidualUserFunction(computationalSystem, simulationSettings, it.newtonSteps, it.discontinuousIteration); }
+						ComputePreStageUserFunction(computationalSystem, it.currentTime);
 						ComputeNewtonResidual(computationalSystem, simulationSettings);
 
 						addRestartNewtonStep = true; //request additional Newton step after restart (request update of jacobian or switch to full Newton)
@@ -1811,6 +1814,15 @@ void CSolverBase::ComputeNewtonResidualUserFunction(CSystem& computationalSystem
 }
 
 
+void CSolverBase::CallPreStageUserFunction(CSystem& computationalSystem, Real t)
+{
+	STARTTIMER(timer.python);
+	UserFunctionExceptionHandling([&]
+		{
+			computationalSystem.GetPythonUserFunctions().preStageFunction.userFunction(*(computationalSystem.GetPythonUserFunctions().mainSystem), t);
+		}, "CSolverBase: MainSystem::PreStageUserFunction failed (check code)");
+	STOPTIMER(timer.python);
+}
 
 Real CSolverBase::PostNewton(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {

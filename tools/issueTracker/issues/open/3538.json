@@ -1,0 +1,12 @@
+{
+  "number": 3538,
+  "title": "PardisoMKL fails the residual check on the initial accelerations of a fine tetrahedral mesh",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "solidFEMCantilever.py with meshRefinement 3 (12960 TET10, 61347 ODE2, 507 constraints) and PardisoMKL in the dynamic solve: the first solve, of the initial accelerations [M C_q^T; C_q 0], has one perturbed pivot and the relative residual 7.0e-5, above pardisoResidualTolerance 1e-6, so the whole simulation falls back to SparseLU; a larger tolerance gives wrong initial accelerations and an unstable run. The Newton Jacobians of the same run pass (computeInitialAccelerations=False: 10 steps without fallback), the static solve as well, refinement 1 and 2 pass. iparm 7 (iterative refinement) 3/20, 9 (perturbation) 8/20, 1 (METIS), 23, 12=2 do not help; matching off (12=0) gives 508 perturbed pivots; 10=0, 12=1 with 10 refinement steps passes, but costs 40 s for 2 steps. To decide: SparseLU for the initial accelerations only (one factorization), a fallback that is limited to that solve, or a scaling of the constraint rows of this matrix.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "file": "src/Linalg/LinearSolver.cpp"
+}

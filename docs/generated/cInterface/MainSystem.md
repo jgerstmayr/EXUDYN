@@ -29,7 +29,7 @@ The class **MainSystem** has the following **functions and structures**:
 - **`GetRenderEngineStopFlag()`**: get the current stop simulation flag; True=user wants to stop simulation
 - **`SetRenderEngineStopFlag(stopFlag)`**: set the current stop simulation flag; set to False, in order to continue a previously user-interrupted simulation
 - **`ActivateRendering(flag = True)`**: activate (flag=True) or deactivate (flag=False) rendering for this system
-- **`SetPreStepUserFunction(value)`**: Sets a user function PreStepUserFunction(mbs, t) executed at beginning of every computation step; in normal case return True; return False to stop simulation after current step; set to 0 (integer) in order to erase user function. Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators. A value set here is constant during the step: the multi-stage solvers (Runge-Kutta, explicit and implicit) evaluate the system at stage times and lose their order, and a constraint offset set here may not converge; prescribe values that change with time by time user functions of the items, see the section Prescribed values and the stage times of the solver chapter (#3535). The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators with generalized-alpha and the trapezoidal solvers
+- **`SetPreStepUserFunction(value)`**: Sets a user function PreStepUserFunction(mbs, t) executed at beginning of every computation step; in normal case return True; return False to stop simulation after current step; set to 0 (integer) in order to erase user function. Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators. A value set here is constant during the step: the multi-stage solvers (Runge-Kutta, explicit and implicit) evaluate the system at stage times and lose their order, and a constraint offset set here may not converge; prescribe values that change with time by time user functions of the items or set them in the PreStageUserFunction, see the section Prescribed values and the stage times of the solver chapter (#3535). The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators with generalized-alpha and the trapezoidal solvers
 
   *Example*:
 
@@ -70,7 +70,7 @@ The class **MainSystem** has the following **functions and structures**:
   ```
 
 - **`GetPostNewtonUserFunction(asDict = False)`**: Returns the postNewtonUserFunction.
-- **`SetPreNewtonResidualUserFunction(value)`**: Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers. This function returns nothing. The arguments newtonIt and discontinuousIt may be used to distinguish if the call is done at the beginning of a discontinuous iteration (newtonIt=0) or during Newton iterations (newtonIt>0). The typical use case would be to modify objects or loads in every iteration. Note that this user function is not called during Jacobian computation. If needed, the jacobian can be modified with the user function set by SetSystemJacobianUserFunction.
+- **`SetPreNewtonResidualUserFunction(value)`**: Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers; in the implicit Runge-Kutta solvers once per residual of all stages, with the time of the end of the step (#3535). This function returns nothing. The arguments newtonIt and discontinuousIt may be used to distinguish if the call is done at the beginning of a discontinuous iteration (newtonIt=0) or during Newton iterations (newtonIt>0). The typical use case would be to modify objects or loads in every iteration. Note that this user function is not called during Jacobian computation. If needed, the jacobian can be modified with the user function set by SetSystemJacobianUserFunction.
 
   *Example*:
 
@@ -81,6 +81,17 @@ The class **MainSystem** has the following **functions and structures**:
   ```
 
 - **`GetPreNewtonResidualUserFunction(asDict = False)`**: Returns the preNewtonResidualUserFunction.
+- **`SetPreStageUserFunction(value)`**: Sets a user function PreStageUserFunction(mbs, t) executed at the time t of each stage, before the system is evaluated there: at each stage of the explicit and implicit Runge-Kutta solvers, before each residual of generalized-alpha, the trapezoidal and the static solvers, and at the end of each step; it returns nothing; set to 0 (integer) in order to erase the user function. Values set here (loads, parameters of objects, control targets) follow the stage times, so the multi-stage solvers keep their order; it is called several times per step and per Newton iteration, so it shall be cheap and depend only on t and the system state. A constraint whose offset is set here sees no velocity of the offset; use offsetUserFunction with offsetUserFunction_t for prescribed constraints. See the section Prescribed values and the stage times of the solver chapter (#3535).
+
+  *Example*:
+
+  ```python
+  def PreStageUserFunction(mbs, t):
+      mbs.SetLoadParameter(load, 'loadVector', [10*np.sin(2*t),0,0])
+  mbs.SetPreStageUserFunction(PreStageUserFunction)
+  ```
+
+- **`GetPreStageUserFunction(asDict = False)`**: Returns the preStageUserFunction.
 - **`SetSystemJacobianUserFunction(value)`**: Sets a user function SystemJacobianUserFunction(mbs, t, factorODE2, factorODE2_t, factorODE1) executed after computation of the Newton jacobian of a static solver or an implicit timeintegrator; The function shall return additional terms for the jacobian at RHS, e.g., related to dependencies that are added by the user in the PreNewtonResidualUserFunction; RHS means that for a spring with stiffness K, the jacobian would be -K as it is computed for the RHS, see the RHS-LHS convention. If you like to completely replace the jacobian, consider using the solver's user function SetUserFunctionComputeNewtonJacobian which can be used to replace the jacobian computation; the factors factorODE2, factorODE2_t, factorODE1 must be multiplied with quantities related to ODE2 coordinates (like stiffness terms), ODE2_t velocity coordinates (like damping terms) and ODE1 quantities. The functions returns a MatrixContainer, for which the sparse format is recommended for efficiency reasons.
 
   *Example*:

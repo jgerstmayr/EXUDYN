@@ -63,15 +63,18 @@ settings.parallel.numberOfThreads = numberOfThreads
 settings.staticSolver.numberOfLoadSteps = 10
 settings.staticSolver.verboseMode = 1
 settings.solution.file.write = True
+SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
+SC.visualizationSettings.contour.outputVariableComponent = 0
+SC.visualizationSettings.nodes.show = False
+SC.renderer.Start()                 #shows the state of the solver during the solve
 mbs.SolveStatic(settings)
 endBar = mbs.GetSensorValues(sEnd)
 mbs.SolutionViewer()
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the geometrically exact beam with the same section, Poisson's ratio 0: shear modulus E/2, shear correction 5/6,
-#the torsion constant of the square 0.1406 a^4
-SCbeam = exu.SystemContainer()
-mbsBeam = SCbeam.AddSystem()
+#the torsion constant of the square 0.1406 a^4; a second system of the same container, along the axis of the bar
+mbsBeam = SC.AddSystem()
 nElements = 20
 section = exu.BeamSection()
 G = youngsModulus/2
@@ -105,9 +108,7 @@ settings.timeIntegration.verboseMode = 1
 settings.timeIntegration.newton.useModifiedNewton = True
 settings.solution.file.write = True
 settings.solution.file.writePeriod = 0.01
-SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
-SC.visualizationSettings.contour.outputVariableComponent = 0
-SC.visualizationSettings.nodes.show = False
+SC.visualizationSettings.view0.scene.hideMbs = [1] #the beam, system 1, stays in its static deflection
 mbs.SolveDynamic(settings)
 exu.Print('the end of the bar after 2 s', mbs.GetSensorValues(sEnd))
 

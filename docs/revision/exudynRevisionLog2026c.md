@@ -6520,6 +6520,60 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg20-11-2"></a>
+### RG20.11.2, RG20.11.3, RG22.1.14 and RG5.9.12 — the PreStageUserFunction, the cantilever in one container, PARDISO on the initial accelerations (2026-11-16, #3535, #3537, #3538)
+
+- RG20.11.2: `PreNewtonResidualUserFunction` before both residuals of each Newton iteration of
+  `CSolverImplicitRungeKutta::Step`, with the time of the end of the step (`CSolverBase::CallPreNewtonResidualUserFunction`).
+- RG20.11.3: `mbs.SetPreStageUserFunction(function)`, `function(mbs, t)`, `PythonUserFunctions::preStageFunction`, in the
+  system dictionary (`preStageFunction`, optional when read). Called by `CSolverBase::ComputePreStageUserFunction`
+  (one `IsValid` check when unset): after each `SetStageState` of `ComputeResidual` of the implicit Runge-Kutta solvers
+  and at the end of their step, at the start of each explicit stage before `FixEliminatedCoordinates` and at the end
+  of the explicit step, before each residual of `CSolverBase::Newton` with `it.currentTime`. Not during the Jacobians,
+  as `PreNewtonResidualUserFunction`. The explicit template instantiation for `void(const MainSystem&, Real)` is
+  written by `itemHeaderEmitter.py`.
+- The two-mass model of [rg20-11](#rg20-11), now with 'newton' applied by the Runge-Kutta solvers and the new 'stage':
+
+  | solver | (a) constraint, stage | (b) load, newton | (b) load, stage |
+  |---|---|---|---|
+  | GeneralizedAlpha | 2.0e-4, p=2 | 2.2e-5, p=2 | 2.2e-5, p=2 |
+  | TrapezoidalGGL | 3.1e-3, p=0.3 | 2.2e-5, p=2 | 2.2e-5, p=2 |
+  | Radau3 | 1.3e-4, p=0.7 | 6.6e-5, p=0.9 | 1.4e-7, p=3 |
+  | Radau5 | 2.8e-4, p=0.9 | 6.6e-5, p=0.9 | 3.8e-12, p=5 |
+  | LobattoIIIA4 | 2.4e-5, p=2 | 4.5e-5, p=1 | 8.3e-10, p=4 |
+  | LobattoIIIC4GGL | 2.8e-3, no convergence | 6.6e-5, p=0.9 | 1.2e-9, p=4 |
+  | ExplicitMidpoint | 2.3e-3, no convergence | - | 4.3e-5, p=2 |
+  | RK44 | 2.8e-3, no convergence | - | 4.9e-9, p=4.1 |
+  | DOPRI5, fixed step | 2.8e-3, no convergence | - | 6.9e-12, p=4.8 |
+
+  A load set in the PreStageUserFunction equals the loadUserFunction to the last digit; a constraint offset set there
+  has no time derivative and gains nothing, so the docs keep `offsetUserFunction` with `offsetUserFunction_t`.
+- `preStageUserFunctionTest.py`: the load of the two-mass model (Radau5, RK44 equal to the loadUserFunction to 1e-12),
+  PreNewton equal to PreStep for Radau5, and a serial robot (ObjectKinematicTree, 3 revolute joints, PD control) with
+  its joint targets along $a_i \sin 2t$: errors at $h$, $h/2$ against $h/8$ - Radau5 ($h = 0.02$) 1.9e-8, 5.7e-10,
+  order 5.0, with PreStep 1.0; RK44 ($h = 0.002$, unstable from 0.004 on) 1.7e-8, 8.1e-10, order 4.4, with PreStep 1.0.
+- RG22.1.14: solidFEMCantilever.py with the beam as system 1 of the same container, hidden by
+  `view0.scene.hideMbs = [1]` in the dynamic run, and the contour settings with `SC.renderer.Start()` before the
+  static solve; the results unchanged (end of the bar [1.673, 6e-5, -0.9957], 0.55 % from the beam).
+- RG5.9.12: PardisoMKL in the dynamic run of the cantilever, `pardisoFallback = False`, 3 to 50 steps:
+
+  | refinement | ODE2 / AE | result |
+  |---|---|---|
+  | 1 | 3075 / 75 | passes |
+  | 2 | 19683 / 243 | passes, also after a static solve with PARDISO |
+  | 3 | 61347 / 507 | first solve: residual 7.0e-5, 1 perturbed pivot |
+  | 3, computeInitialAccelerations = False | | 10 steps pass |
+  | 3, static solve | | passes |
+
+  So it is the matrix $[\Mm\ \Cm_q\tp; \Cm_q\ 0]$ of the initial accelerations, not the Newton Jacobian. Settings
+  through `exu.special.solver.pardisoParameters` (iparm index: value): 7: 3 and 7: 20 (iterative refinement) 1.4e-6
+  with 2 perturbed pivots; 9: 8 and 9: 20 (perturbation) unchanged 7.0e-5; 1: 2 and 1: 3 (METIS) 7.4e-6; 12: 2
+  3.0e-6; 10: 0, 12: 0 (no scaling, no matching) 3.0e-6 with 508 perturbed pivots; 23: 10 5.7e14; 10: 0, 12: 1, 7: 10
+  passes, 40.5 s for 2 steps (all solves refined). Open, three ways in the step.
+- The design notes, for the maintainer's decisions: `systemExport.md` section 7 (directory, allocations, workspace,
+  $\Mm^{-1}\fv$ per block and along the tree from the pattern of $\Mm$, decisions E1-E5); `advancedItemContact.md`
+  without `rollingStiffness`, with section 8, the comparison with penalty-based rigid body contact and DEM.
+
 <a id="rg20-11"></a>
 ### RG20.11 and RG20.11.1 — prescribed values at the stage times: the evaluation and the solver chapter (2026-11-16, #3535)
 

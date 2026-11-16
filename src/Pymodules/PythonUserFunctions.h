@@ -212,6 +212,7 @@ public:
 	PythonUserFunctionBase< std::function<StdVector2D(const MainSystem& mainSystem, Real t)> > postNewtonFunction;
 
 	PythonUserFunctionBase< std::function<void(const MainSystem& mainSystem, Real t, Index newtonIt, Index discontinuousIt)> > preNewtonResidualFunction;
+	PythonUserFunctionBase< std::function<void(const MainSystem& mainSystem, Real t)> > preStageFunction; //!< at the time of each stage (#3535)
 	PythonUserFunctionBase< std::function<PyMatrixContainer(const MainSystem& mainSystem, Real t, Real factorODE2, Real factorODE2_t, Real factorODE1)> > systemJacobianFunction;
 
 	PythonUserFunctions()
@@ -226,6 +227,7 @@ public:
 		postNewtonFunction.Reset();
 
 		preNewtonResidualFunction.Reset();
+		preStageFunction.Reset();
 		systemJacobianFunction.Reset();
 	}
 };

@@ -309,6 +309,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 			//update K-stage: K[i] = f(t+c[i], g[i]),
 			//update time for time-dependent loads or connectors:
 			computationalSystem.GetSystemData().GetCData().currentState.time = t0 + it.currentStepSize * rk.time[i];
+			ComputePreStageUserFunction(computationalSystem, t0 + it.currentStepSize * rk.time[i]); //before the eliminated coordinates, whose offsets it may set (#3535)
 			//the eliminated coordinates at the time of the stage (#3240)
 			FixEliminatedCoordinates(computationalSystem, t0 + it.currentStepSize * rk.time[i], &solutionODE2, &solutionODE2_t, nullptr);
 			STOPTIMER(timer.integrationFormula);
@@ -369,6 +370,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 
 		//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		//the eliminated coordinates at the end of the step:
+		ComputePreStageUserFunction(computationalSystem, it.currentTime); //the values at the end of the step (#3535)
 		FixEliminatedCoordinates(computationalSystem, it.currentTime, &solutionODE2, &solutionODE2_t, nullptr);
 		ProjectEulerParameters(solutionODE2, solutionODE2_t); //(#3507)
 		STOPTIMER(timer.integrationFormula);
@@ -420,6 +422,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 		}
 
 		//the eliminated coordinates; needed before we compute accelerations!
+		ComputePreStageUserFunction(computationalSystem, it.currentTime); //(#3535)
 		FixEliminatedCoordinates(computationalSystem, it.currentTime, &solutionODE2, &solutionODE2_t, nullptr);
 
 		//update time for time-dependent loads or connectors:

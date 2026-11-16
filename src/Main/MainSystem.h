@@ -202,6 +202,8 @@ public:
 	//! set user function to be called at Newton Residual computation
 	void PySetPreNewtonResidualUserFunction(const py::object& value);
 	py::object PyGetPreNewtonResidualUserFunction(bool asDict = false);
+	void PySetPreStageUserFunction(const py::object& value);
+	py::object PyGetPreStageUserFunction(bool asDict = false);
 
 	//! set user function which can be used to add values to system jacobian
 	void PySetSystemJacobianUserFunction(const py::object& value);

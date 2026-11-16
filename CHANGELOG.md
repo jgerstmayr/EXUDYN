@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 647 | 1.13.714 |
+| 1.13 | Newborn | 649 | 1.13.716 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.716** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` solidFEMCantilever.py: the beam in a second system of the same container, the renderer from the first solve (#3537)
+  - description: The beam of the comparison was in a second SystemContainer, which the renderer cannot show; and the renderer started only with the SolutionViewer, so a long static solve showed nothing. Decided: the beam is a second system of the same container (hidden by view0.scene.hideMbs in the dynamic run), the contour settings and SC.renderer.Start() come before the first static solve.
+  - **notes:** solidFEMCantilever.py: the beam is a second system of the same SystemContainer, and the renderer shows the stress from the first static solve on.
+  - date resolved: **2026-11-16 20:46**, date raised: 2026-11-16
+- **1.13.715** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Prescribed values at the stage times of the multi-stage solvers: PreStageUserFunction, PreNewtonResidualUserFunction in the implicit Runge-Kutta solvers, the solver chapter (#3535)
+  - description: A value set in PreStepUserFunction is constant during the step. The multi-stage solvers (TrapezoidalGGL, Radau3, Radau5, LobattoIIIA4, LobattoIIIC4GGL, the explicit Runge-Kutta solvers) evaluate the system at stage times, so that a load or control target set there gives order 1, and a constraint offset set there does not converge with the step size (two-mass model: Radau5 from order 5 to 0.9; RK44, DOPRI5 and LobattoIIIC4GGL without convergence); generalized-alpha keeps order 2. PreNewtonResidualUserFunction is not called by the implicit Runge-Kutta solvers. Decided: a section of the solver chapter on prescribed values and stage times, referenced from SetPreStepUserFunction; then PreNewtonResidualUserFunction in the Newton loop of the implicit Runge-Kutta solvers, and a hook called before each evaluation of the system at a stage time, with a test model of the orders and a serial robot whose targets are set in it.
+  - **notes:** mbs.SetPreStageUserFunction(function), function(mbs, t), is called at the time of each stage of the explicit and implicit Runge-Kutta solvers, before each residual of the Newton solvers and at the end of each step: loads and control targets set there keep the order of the multi-stage solvers. The implicit Runge-Kutta solvers call PreNewtonResidualUserFunction. The solver chapter explains which values to set where.
+  - date resolved: **2026-11-16 20:46**, date raised: 2026-11-16
 - **1.13.714** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` numpy-stl moves from the common extra to the all extra (#3536)
   - description: numpy-stl is used only by graphics.FromSTLfile(..., useNumpySTL=True) since the numpy STL reader of \#3264; the common extra should hold what frequently used features need. Decided: numpy-stl moves to \[all\]; the environment table of condaEnvironments.md and the revisions follow.
   - **notes:** numpy-stl is in the extra \[all\] instead of \[common\]; it is needed only by graphics.FromSTLfile(..., useNumpySTL=True).

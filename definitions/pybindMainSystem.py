@@ -124,7 +124,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='ActivateRendering', cName='Activ
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #USER FUNCTIONS
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetPreStepUserFunction', cName='PySetPreStepUserFunction', 
-                        description="Sets a user function PreStepUserFunction(mbs, t) executed at beginning of every computation step; in normal case return True; return False to stop simulation after current step; set to 0 (integer) in order to erase user function. Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators. A value set here is constant during the step: the multi-stage solvers (Runge-Kutta, explicit and implicit) evaluate the system at stage times and lose their order, and a constraint offset set here may not converge; prescribe values that change with time by time user functions of the items, see the section Prescribed values and the stage times of the solver chapter (#3535). The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators with generalized-alpha and the trapezoidal solvers",
+                        description="Sets a user function PreStepUserFunction(mbs, t) executed at beginning of every computation step; in normal case return True; return False to stop simulation after current step; set to 0 (integer) in order to erase user function. Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators. A value set here is constant during the step: the multi-stage solvers (Runge-Kutta, explicit and implicit) evaluate the system at stage times and lose their order, and a constraint offset set here may not converge; prescribe values that change with time by time user functions of the items or set them in the PreStageUserFunction, see the section Prescribed values and the stage times of the solver chapter (#3535). The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators with generalized-alpha and the trapezoidal solvers",
                         example = r"""def PreStepUserFunction(mbs, t):\\ \TAB print(mbs.systemData.NumberOfNodes())\\ \TAB if(t>1): \\ \TAB  \TAB return False \\ \TAB return True \\mbs.SetPreStepUserFunction(PreStepUserFunction)""",
                         argList=['value'],
                         argTypes=['Callable[["MainSystem", float],bool]'], #MainSystem not known at this point for .pyi
@@ -173,7 +173,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetPostNewtonUserFunction', cNam
 
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetPreNewtonResidualUserFunction', cName='PySetPreNewtonResidualUserFunction', 
-                        description="Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers. This function returns nothing. The arguments newtonIt and discontinuousIt may be used to distinguish if the call is done at the beginning of a discontinuous iteration (newtonIt=0) or during Newton iterations (newtonIt>0). The typical use case would be to modify objects or loads in every iteration. Note that this user function is not called during Jacobian computation. If needed, the jacobian can be modified with the user function set by SetSystemJacobianUserFunction.",
+                        description="Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers; in the implicit Runge-Kutta solvers once per residual of all stages, with the time of the end of the step (#3535). This function returns nothing. The arguments newtonIt and discontinuousIt may be used to distinguish if the call is done at the beginning of a discontinuous iteration (newtonIt=0) or during Newton iterations (newtonIt>0). The typical use case would be to modify objects or loads in every iteration. Note that this user function is not called during Jacobian computation. If needed, the jacobian can be modified with the user function set by SetSystemJacobianUserFunction.",
                         example = r"""def PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt):\\ \TAB print("t=",t,", newtonIt=",newtonIt,", discIt=",discontinuousIt)\\mbs.SetPreNewtonResidualUserFunction(PreNewtonResidualUserFunction)""",
                         argList=['value'],
                         argTypes=['Callable[["MainSystem", float, int, int],None]'], #MainSystem not known at this point for .pyi
@@ -186,6 +186,22 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetPreNewtonResidualUserFunction
                         argTypes=['bool'],
                         defaultArgs=['False'],
                         returnType='Callable[["MainSystem", float, int, int],None]', #MainSystem not known at this point for .pyi
+                        )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='SetPreStageUserFunction', cName='PySetPreStageUserFunction',
+                        description="Sets a user function PreStageUserFunction(mbs, t) executed at the time t of each stage, before the system is evaluated there: at each stage of the explicit and implicit Runge-Kutta solvers, before each residual of generalized-alpha, the trapezoidal and the static solvers, and at the end of each step; it returns nothing; set to 0 (integer) in order to erase the user function. Values set here (loads, parameters of objects, control targets) follow the stage times, so the multi-stage solvers keep their order; it is called several times per step and per Newton iteration, so it shall be cheap and depend only on t and the system state. A constraint whose offset is set here sees no velocity of the offset; use offsetUserFunction with offsetUserFunction_t for prescribed constraints. See the section Prescribed values and the stage times of the solver chapter (#3535).",
+                        example = r"""def PreStageUserFunction(mbs, t):\\ \TAB mbs.SetLoadParameter(load, 'loadVector', [10*np.sin(2*t),0,0])\\mbs.SetPreStageUserFunction(PreStageUserFunction)""",
+                        argList=['value'],
+                        argTypes=['Callable[["MainSystem", float],None]'], #MainSystem not known at this point for .pyi
+                        returnType='None',
+                        )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetPreStageUserFunction', cName='PyGetPreStageUserFunction',
+                        description="Returns the preStageUserFunction.",
+                        argList=['asDict'],
+                        argTypes=['bool'],
+                        defaultArgs=['False'],
+                        returnType='Callable[["MainSystem", float],None]', #MainSystem not known at this point for .pyi
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetSystemJacobianUserFunction', cName='PySetSystemJacobianUserFunction', 

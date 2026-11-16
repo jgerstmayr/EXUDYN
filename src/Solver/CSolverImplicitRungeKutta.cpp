@@ -253,6 +253,7 @@ Real CSolverImplicitRungeKutta::ComputeResidual(CSolverImplicitSecondOrderTimeIn
 	{
 		Index i = implicitStages[k];
 		SetStageState(computationalSystem, i, t0, h);
+		solver.ComputePreStageUserFunction(computationalSystem, t0 + h * method.c[i]); //(#3535)
 		if (!solver.hasConstantMassMatrix)
 		{
 			solver.data.systemMassMatrix->SetAllZero();
@@ -288,8 +289,10 @@ Real CSolverImplicitRungeKutta::ComputeResidual(CSolverImplicitSecondOrderTimeIn
 	{
 		Index m = implicitStages[0];
 		SetStageState(computationalSystem, m, t0, h);
+		solver.ComputePreStageUserFunction(computationalSystem, t0 + h * method.c[m]); //(#3535)
 		computationalSystem.ComputeAlgebraicEquations(solver.data.tempCompDataArray, tempAEm, false);
 		SetStageState(computationalSystem, s - 1, t0, h);
+		solver.ComputePreStageUserFunction(computationalSystem, t0 + h * method.c[s - 1]); //(#3535)
 		computationalSystem.ComputeAlgebraicEquations(solver.data.tempCompDataArray, tempAE, false);
 		computationalSystem.ComputeAlgebraicEquations(solver.data.tempCompDataArray, tempAEv, true);
 		for (Index j = 0; j < na; j++)
@@ -300,6 +303,7 @@ Real CSolverImplicitRungeKutta::ComputeResidual(CSolverImplicitSecondOrderTimeIn
 		if (implicitStages.NumberOfItems() == 3) //Radau5: the velocity constraints at the middle implicit stage, with its multipliers - order 5 in positions and velocities; the position constraints there gave order 4, at all stages order 3 in the velocities (#3318)
 		{
 			SetStageState(computationalSystem, implicitStages[1], t0, h);
+			solver.ComputePreStageUserFunction(computationalSystem, t0 + h * method.c[implicitStages[1]]); //(#3535)
 			computationalSystem.ComputeAlgebraicEquations(solver.data.tempCompDataArray, tempAEm, false);
 			computationalSystem.ComputeAlgebraicEquations(solver.data.tempCompDataArray, tempAEv, true);
 			for (Index j = 0; j < na; j++)
@@ -856,6 +860,7 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			factorized = true;
 			ComputeRowScale(solver, h); //the special rows of the multipliers are known now
 		}
+		solver.CallPreNewtonResidualUserFunction(computationalSystem, simulationSettings); //at the end of the step, as in the other implicit solvers (#3535)
 		residualNorm = ComputeResidual(solver, computationalSystem, simulationSettings, t0, h);
 		if (!std::isfinite(residualNorm)) { solver.conv.newtonSolutionDiverged = true; break; }
 		if (initialResidual < 0.) { initialResidual = EXUstd::Maximum(residualNorm / errorFactor, 2. * newton.absoluteTolerance); }
@@ -872,6 +877,7 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 		}
 		solver.it.newtonSteps++;
 		solver.it.newtonStepsCount++;
+		solver.CallPreNewtonResidualUserFunction(computationalSystem, simulationSettings);
 		residualNorm = ComputeResidual(solver, computationalSystem, simulationSettings, t0, h) / errorFactor;
 		if (solver.IsVerboseCheck(2)) { solver.VerboseWrite(2, "    " + STDstring(method.name) + " Newton iteration " + EXUstd::ToString(iteration + 1) + ": residual = " + EXUstd::ToString(residualNorm) + " (initial " + EXUstd::ToString(initialResidual) + ")\n"); }
 		if (residualNorm / initialResidual <= newton.relativeTolerance || residualNorm <= newton.absoluteTolerance)
@@ -897,6 +903,7 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 	ComputeStages(solver, computationalSystem, t0, h);
 	SetStageState(computationalSystem, s - 1, t0, h);
 	current.time = t1;
+	solver.ComputePreStageUserFunction(computationalSystem, t1); //the values at the end of the step, not at the last stage evaluated (#3535)
 
 	if (solver.it.automaticStepSize)
 	{

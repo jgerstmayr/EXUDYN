@@ -146,6 +146,7 @@ py::dict MainSystem::GetDictionary() const
 	userFunctions["postStepFunction"] = cSystem.GetPythonUserFunctions().postStepFunction.GetPythonDictionary();
 	userFunctions["postNewtonFunction"] = cSystem.GetPythonUserFunctions().postNewtonFunction.GetPythonDictionary();
 	userFunctions["preNewtonResidualFunction"] = cSystem.GetPythonUserFunctions().preNewtonResidualFunction.GetPythonDictionary();
+	userFunctions["preStageFunction"] = cSystem.GetPythonUserFunctions().preStageFunction.GetPythonDictionary();
 	userFunctions["systemJacobianFunction"] = cSystem.GetPythonUserFunctions().systemJacobianFunction.GetPythonDictionary();
 	d["userFunctions"] = userFunctions;
 
@@ -206,6 +207,10 @@ void MainSystem::SetDictionary(const py::dict& d)
 	cSystem.GetPythonUserFunctions().postStepFunction.SetPythonObject(d["userFunctions"]["postStepFunction"]);
 	cSystem.GetPythonUserFunctions().postNewtonFunction.SetPythonObject(d["userFunctions"]["postNewtonFunction"]);
 	cSystem.GetPythonUserFunctions().preNewtonResidualFunction.SetPythonObject(d["userFunctions"]["preNewtonResidualFunction"]);
+	if (py::cast<py::dict>(d["userFunctions"]).contains("preStageFunction")) //not in the dictionaries before #3535
+	{
+		cSystem.GetPythonUserFunctions().preStageFunction.SetPythonObject(d["userFunctions"]["preStageFunction"]);
+	}
 	cSystem.GetPythonUserFunctions().systemJacobianFunction.SetPythonObject(d["userFunctions"]["systemJacobianFunction"]);
 
 	interactiveMode = py::cast<bool>(d["settings"]["interactiveMode"]);
@@ -307,6 +312,22 @@ void MainSystem::PySetPreNewtonResidualUserFunction(const py::object& value)
 py::object MainSystem::PyGetPreNewtonResidualUserFunction(bool asDict)
 {
 	return cSystem.GetPythonUserFunctions().preNewtonResidualFunction.GetPythonDictionary();
+}
+
+//! set the user function called by the solvers at the time of each stage, before the system is evaluated there (#3535)
+void MainSystem::PySetPreStageUserFunction(const py::object& value)
+{
+	GenericExceptionHandling([&]
+		{
+			cSystem.GetPythonUserFunctions().preStageFunction.SetPythonUserFunction(value);
+
+			cSystem.GetPythonUserFunctions().mainSystem = this;
+		}, "MainSystem::SetPreStageUserFunction: argument must be Python function or 0");
+}
+
+py::object MainSystem::PyGetPreStageUserFunction(bool asDict)
+{
+	return cSystem.GetPythonUserFunctions().preStageFunction.GetPythonDictionary();
 }
 
 //! set user function to be called by solvers at beginning of step (static or dynamic step)

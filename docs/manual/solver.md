@@ -925,8 +925,15 @@ constant during the step:
   size, `TrapezoidalGGL`, `Radau3` and `Radau5` converge with an order below 1, `LobattoIIIA4` with order 2.
 
 Generalized-alpha and `TrapezoidalIndex2` evaluate the system at the end of the step, the time passed to
-`PreStepUserFunction`; a load or a target set there keeps their order 2. `PreNewtonResidualUserFunction` is not
-called by the implicit Runge-Kutta solvers (#3535).
+`PreStepUserFunction`; a load or a target set there keeps their order 2. `PreNewtonResidualUserFunction` is called
+by the implicit Runge-Kutta solvers before each residual of all stages, with the time of the end of the step.
+
+`mbs.SetPreStageUserFunction(function)`, `function(mbs, t)`, is called with the time of each stage before the system
+is evaluated there: at each stage of the explicit and the implicit Runge-Kutta solvers, before each residual of
+generalized-alpha, the trapezoidal and the static solvers, and at the end of each step. A load or a target set there
+follows the stage times, and the solvers keep their order. It is called several times per step and per Newton
+iteration, so it should only compute the values from $t$. A constraint offset set there has still no time
+derivative; a prescribed constraint keeps `offsetUserFunction` with `offsetUserFunction_t` (#3535).
 
 ### Error estimates and automatic step size
 

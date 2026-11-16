@@ -1,0 +1,16 @@
+{
+  "number": 3537,
+  "title": "solidFEMCantilever.py: the beam in a second system of the same container, the renderer from the first solve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "The beam of the comparison was in a second SystemContainer, which the renderer cannot show; and the renderer started only with the SolutionViewer, so a long static solve showed nothing. Decided: the beam is a second system of the same container (hidden by view0.scene.hideMbs in the dynamic run), the contour settings and SC.renderer.Start() come before the first static solve.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 20:46",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/solidFEMCantilever.py",
+  "releaseNotes": "solidFEMCantilever.py: the beam is a second system of the same SystemContainer, and the renderer shows the stress from the first static solve on.",
+  "resolvedInVersion": "1.13.716"
+}

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.714.dev1
+- Exudyn version = 1.13.716.dev1
 - last change = 2026-11-16
-- Number of issues = 3537
-- Number of resolved issues = 3491 (714 in current version)
+- Number of issues = 3539
+- Number of resolved issues = 3493 (716 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Prescribed values at the stage times of the multi-stage solvers: PreStageUserFunction, PreNewtonResidualUserFunction in the implicit Runge-Kutta solvers, the solver chapter (#3535)
-  - description: A value set in PreStepUserFunction is constant during the step. The multi-stage solvers (TrapezoidalGGL, Radau3, Radau5, LobattoIIIA4, LobattoIIIC4GGL, the explicit Runge-Kutta solvers) evaluate the system at stage times, so that a load or control target set there gives order 1, and a constraint offset set there does not converge with the step size (two-mass model: Radau5 from order 5 to 0.9; RK44, DOPRI5 and LobattoIIIC4GGL without convergence); generalized-alpha keeps order 2. PreNewtonResidualUserFunction is not called by the implicit Runge-Kutta solvers. Decided: a section of the solver chapter on prescribed values and stage times, referenced from SetPreStepUserFunction; then PreNewtonResidualUserFunction in the Newton loop of the implicit Runge-Kutta solvers, and a hook called before each evaluation of the system at a stage time, with a test model of the orders and a serial robot whose targets are set in it.
-  - date raised: 2026-11-16
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The Jacobian of a load on a superelement marker differentiates by all coordinates of the object (#3532)
   - description: CSystem::JacobianODE2Loads differentiates each load numerically by the coordinates ComputeODE2SingleLoadLTG gives; for a load on MarkerSuperElementPosition or MarkerSuperElementRigid these are all coordinates of the object, so the local Jacobian is dense, n x n, with n residuals of the load. On an ObjectSolidFEM of 3075 coordinates (480 TET10) a LoadForceVector on the 25 nodes of an end face makes each Jacobian 0.29 s instead of 6 ms; the static solve of the cantilever takes 14.5 s instead of 1.0 s. The rows and columns are only the coordinates of the mesh nodes of the marker (and of the reference frame, if any); a constant force on a position marker without a frame has no Jacobian at all. Applies to ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM.
   - date raised: 2026-11-16
@@ -9210,3 +9207,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` PardisoMKL fails the residual check on the initial accelerations of a fine tetrahedral mesh (#3538)
+  - description: solidFEMCantilever.py with meshRefinement 3 (12960 TET10, 61347 ODE2, 507 constraints) and PardisoMKL in the dynamic solve: the first solve, of the initial accelerations \[M C\_q^T; C\_q 0\], has one perturbed pivot and the relative residual 7.0e-5, above pardisoResidualTolerance 1e-6, so the whole simulation falls back to SparseLU; a larger tolerance gives wrong initial accelerations and an unstable run. The Newton Jacobians of the same run pass (computeInitialAccelerations=False: 10 steps without fallback), the static solve as well, refinement 1 and 2 pass. iparm 7 (iterative refinement) 3/20, 9 (perturbation) 8/20, 1 (METIS), 23, 12=2 do not help; matching off (12=0) gives 508 perturbed pivots; 10=0, 12=1 with 10 refinement steps passes, but costs 40 s for 2 steps. To decide: SparseLU for the initial accelerations only (one factorization), a fallback that is limited to that solve, or a scaling of the constraint rows of this matrix.
+  - date raised: 2026-11-16

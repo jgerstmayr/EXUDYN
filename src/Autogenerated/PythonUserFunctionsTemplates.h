@@ -46,4 +46,5 @@ template class PythonUserFunctionBase<std::function<Real(const MainSystem&,Real,
 template class PythonUserFunctionBase<std::function<StdVector(const MainSystem&,Real,StdArrayIndex,const StdVector&,ConfigurationType)>>;
 template class PythonUserFunctionBase<std::function<void(const MainSystem&, Real, Index, Index)>>;
 template class PythonUserFunctionBase<std::function<PyMatrixContainer(const MainSystem&, Real, Real, Real, Real)>>;
+template class PythonUserFunctionBase<std::function<void(const MainSystem&, Real)>>; //PreStageUserFunction (#3535)
 

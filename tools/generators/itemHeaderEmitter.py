@@ -1120,6 +1120,7 @@ def CreateStringSymbolicUserFunctionSet(pySymbolicUserFunction):
 """    
     sTemplateInstantiation += 'template class PythonUserFunctionBase<std::function<void(const MainSystem&, Real, Index, Index)>>;\n'
     sTemplateInstantiation += 'template class PythonUserFunctionBase<std::function<PyMatrixContainer(const MainSystem&, Real, Real, Real, Real)>>;\n'
+    sTemplateInstantiation += 'template class PythonUserFunctionBase<std::function<void(const MainSystem&, Real)>>; //PreStageUserFunction (#3535)\n'
 
 
     s = stdFunctionMember + s

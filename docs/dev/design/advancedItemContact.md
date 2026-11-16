@@ -119,10 +119,14 @@ For the 3D point contacts the same with vectors:
   orientation). Proposal: the material points in body coordinates for the sphere contacts, so that a body in stick
   under a constant load stays exactly at rest; the integration for the others.
 - After a contact opens, $\uv_b$ is reset to zero.
-- Rolling and drilling get the same bristle form with angles in place of displacements ($k_\rho$, $k_d$), useful
-  where a body must rest on a slope without creeping, which the regularization alone cannot give (with
-  `frictionProportionalZone` a sphere on a slope creeps with the velocity at which the linear zone balances the
-  load).
+- Rolling and drilling could get the same bristle form with angles in place of displacements. Such a stiffness is
+  not a property of its own: it is the tangential bristle of the contact patch seen at the lever arm, of the order
+  $k_\rho \sim k_t\, r_\rho^2$ and $k_d \sim k_t\, a^2$ (the factor differs between the DEM models, section 8). So
+  there are no parameters `rollingStiffness` and `drillingStiffness`; if a stick state of rolling and drilling is
+  needed (sub-step 6), its stiffness is derived from `frictionStiffness` and the radius ($r_\rho$, `drillingRadius`).
+  It is needed only where a body must rest on a slope without creeping, which the regularization alone cannot give
+  (with `frictionProportionalZone` a sphere on a slope creeps with the velocity at which the linear zone balances
+  the load).
 - With $k_t = 0$ the model is today's regularized friction, so existing models do not change.
 
 ### 3.5 Parameters
@@ -138,7 +142,9 @@ Names consistent across the objects; all default 0 (off), so that no existing mo
 | `drillingViscousFriction` | s/m | viscous drilling resistance |
 | `frictionStiffness` | N/m | the bristle stiffness of the sliding friction (#2097); the name of the ANCF contact |
 | `frictionDamping` | N s/m | the bristle damping; replaces the role of `frictionVelocityPenalty` of the ANCF contact (which keeps its name) |
-| `rollingStiffness`, `drillingStiffness` | N m/rad | the bristle stiffness of rolling and drilling, later |
+
+No `rollingStiffness` or `drillingStiffness`: the stiffness of a rolling or drilling stick state follows from
+`frictionStiffness` and the radius (3.4).
 
 `frictionProportionalZone` stays the one regularization; the rolling radius is not a parameter where the geometry
 gives it (spheres, cylinders); it is for the rolling disc (`discRadius`).
@@ -188,7 +194,7 @@ Analytic, as test models in `python/TestModels`:
    (no creep), without it the creep velocity $F v_\varepsilon/(\mu m g)$ - both checked.
 4. **Slip limit**: the same load above $\mu m g$ slides with the Coulomb force.
 5. **Sphere on a slope**: with rolling resistance the sphere stays at rest below the angle
-   $\tan\alpha = \mu_\rho$ (with the bristle rolling stiffness exactly, without it creeping slowly), above it rolls.
+   $\tan\alpha = \mu_\rho$ (with a rolling stick state exactly, without it creeping slowly), above it rolls.
 6. **Sphere-sphere**: a sphere rolling on a large fixed sphere, the effective radius in the lever arm.
 7. **Rolling disc**: the dry rolling resistance of the disc, deceleration as in 1 with the disc inertia; the existing
    rollingDiscRollingFrictionTest stays unchanged (the default 0).
@@ -207,15 +213,17 @@ bristle stiffness as an optional state per contact point; all off by default; on
 4. The point contacts of `ContactPrimitiveForce` (cylinder, cone, convex) where the contact point and the radius are
    defined; the line contacts with rolling about the axis.
 5. The dry rolling resistance and drilling of ConnectorRollingDiscPenalty; test 7.
-6. The rolling and drilling bristle stiffness, if 3 shows the need.
+6. A stick state of rolling and drilling, if 3 shows the need; its stiffness from `frictionStiffness` and the radius,
+   no parameters of its own (3.4).
 7. The documentation: one general section on friction, rolling and drilling for the contact objects (with the
    parameter table of 3.5) instead of the same text per object.
 
 ## 7. Open questions
 
 Decided by the maintainer 2026-11-16 (revision2026c step RG4.38): 1 proportional, 5 the proposed names; the others
-follow the proposals until decided otherwise.
-
+follow the proposals until decided otherwise. Maintainer 2026-11-16: a rolling stiffness is the bristle stiffness of
+the contact itself - so no `rollingStiffness`/`drillingStiffness` (3.4, 3.5); a comparison with the penalty-based
+rigid body contact and DEM (section 8).
 
 1. The viscous rolling and drilling terms proportional to the normal force (as the rolling disc) or constant
    dampings? Proposed: proportional.
@@ -228,3 +236,91 @@ follow the proposals until decided otherwise.
    `rollingResistance`/`drillingResistance`?
 6. Is the rolling disc's force form of `rollingViscousFriction` (a force at the trail point) kept, or changed to the
    torque form of 3.2 (equivalent for a disc on a plane up to the lever arm)?
+
+## 8. Comparison with penalty-based rigid body contact and DEM
+
+The contact objects of Exudyn are penalty contacts of rigid bodies, the same family as the soft-sphere discrete
+element method (DEM) of Cundall and Strack: the bodies overlap, and the force is a function of the overlap, its
+rate and the relative motion at the contact point. What differs is mainly the friction, the time integration and
+the number of contacts.
+
+### 8.1 Normal force
+
+- **Linear spring-dashpot** (Cundall-Strack): $f_n = k_n \delta + d_n \dot\delta$. Exudyn's default:
+  `contactStiffness`, `contactDamping` with `contactStiffnessExponent` $= 1$ (`ContactPrimitiveForce.h:42-49`).
+- **Hertz**: $f_n = k_n \delta^{3/2}$, in Exudyn by `contactStiffnessExponent` $= 1.5$ with the same damping term
+  (`ContactPrimitiveForce.h:44-46`); the DEM codes use the Hertz-Mindlin stiffness from the material ($E^*$,
+  $R^*$), Exudyn the stiffness as a parameter.
+- **Hunt-Crossley** and **Gonthier/Carvalho-Martins**: a damping proportional to $\delta^n \dot\delta$ from the
+  coefficient of restitution and the impact velocity of the data node (`impactModel`,
+  `ContactPrimitiveForce.h:67-95`); the linear dashpot of Cundall-Strack gives a constant restitution, but a
+  tensile force at the end of the impact, which these models avoid.
+- **Elasto-plastic with adhesion**: the Edinburgh-type loading/unloading law of ObjectContactSphereSphere (#3336,
+  `ContactPrimitiveForce.h:51-66`), as in the cohesive DEM models (Luding 2008).
+
+So the normal force is on the level of the common DEM contact models; nothing changes there for RG4.38.
+
+### 8.2 Tangential force
+
+| | DEM (Cundall-Strack, Mindlin-Deresiewicz) | Exudyn today | RG4.38 |
+|---|---|---|---|
+| model | spring $k_t$ on the accumulated tangential displacement, dashpot, cut at $\mu f_n$ | Coulomb, regularized: linear in $v_t$ below `frictionProportionalZone` (`ContactPrimitiveForce.h:111-117`) | the spring as an option: `frictionStiffness`, `frictionDamping` (3.4) |
+| state | the tangential spring per contact, rotated with the contact plane | the regime of the last post-Newton step | the bristle $\uv_b$ per contact point |
+| at rest under a load below $\mu f_n$ | exactly at rest, displacement $F/k_t$ | creeps with $F v_\varepsilon / (\mu f_n)$ | at rest |
+| stiffness | a fraction of $k_n$, e.g. $k_t/k_n = 2(1-\nu)/(2-\nu)$ of Mindlin; the factor varies between the codes | none | a parameter |
+
+The bristle of #2097 is the Cundall-Strack tangential spring; the regularized Coulomb law is what the multibody
+penalty contacts use, which works with implicit solvers and large steps but creeps.
+
+### 8.3 Rolling and drilling resistance
+
+The DEM literature sorts the rolling resistance models into four kinds (Ai et al. 2011):
+
+| type | model | in RG4.38 |
+|---|---|---|
+| A | constant directional torque $\mu_r r f_n$ against the rolling velocity | the dry part of 3.2, regularized below $\omega_\varepsilon$ - without it, type A oscillates at rest |
+| B | viscous torque, proportional to the rolling velocity | the viscous part of 3.2 (`rollingViscousFriction`), proportional to $f_n$ |
+| C | elastic-plastic spring-dashpot (EPSD): a rolling spring $k_r$ on the relative rotation, a dashpot, cut at $\mu_r r f_n$ (Iwashita and Oda 1998) | the optional stick state of sub-step 6 |
+| D | a torque independent of the contact, e.g. on the particle angular velocity | not proposed |
+
+- Type C is the rotational version of the tangential spring. Its stiffness $k_r$ is not independent: the authors
+  derive it from $k_t$ or $k_n$ and the contact or rolling radius, $k_r \sim k_t r^2$ or $k_r \sim k_n (\mu_r r)^2$;
+  the factor varies between the authors (Ai et al. 2011, Wensrich and Katterfeld 2012). This is why no
+  `rollingStiffness` is proposed (3.4): it would be a second parameter for the same stiffness of the contact patch.
+- Type C is the only kind that keeps a sphere at rest on a slope and dissipates no energy then; type A without
+  regularization chatters, with regularization it creeps slowly (as the sliding friction).
+- **Drilling (twisting)**: DEM uses the same kinds about the normal, mostly the type A or C torque with the radius
+  of the contact patch; the dry torque $\tfrac{2}{3}\mu a f_n$ of a uniform pressure is the usual estimate (3.3).
+
+### 8.4 Time step and solvers
+
+- Explicit DEM needs $\Delta t \lesssim 0.1 \ldots 0.2 \sqrt{m/k_n}$, per contact, and the rotational springs of
+  type C add a limit $\sqrt{I/k_r}$, which for a small sphere ($I \sim m r^2$, $k_r \sim k_t r^2$) is of the same
+  order but grows worse with a large $k_r$; Exudyn's explicit solvers have the same limits.
+- The implicit solvers of Exudyn are not limited by the stiffness but by the switching of the regimes, which the
+  post-Newton step handles (section 4); the regularized laws are smooth, so the step is limited by
+  $\omega_\varepsilon$ and $v_\varepsilon$ instead.
+- The bristle and type C states must be updated once per step, in the post-Newton step or the post-step of the
+  explicit solver; in the Newton iteration they stay fixed, as in the DEM codes, where they are updated once per
+  step anyway.
+
+### 8.5 What is not taken over
+
+- The material-based stiffness (Hertz-Mindlin from $E$, $\nu$): Exudyn keeps the stiffness as a parameter; a
+  helper computing it from the material could come with the documentation (sub-step 7).
+- Contact-independent damping of type D: a body damping, not a contact model.
+- The many-particle side (neighbour search, sleeping, GPU): docs/dev/design/futureContactModule.md.
+
+### 8.6 Literature
+
+- P. A. Cundall, O. D. L. Strack, A discrete numerical model for granular assemblies, Géotechnique 29 (1979).
+- R. D. Mindlin, H. Deresiewicz, Elastic spheres in contact under varying oblique forces, J. Appl. Mech. 20 (1953).
+- K. H. Hunt, F. R. E. Crossley, Coefficient of restitution interpreted as damping in vibroimpact, J. Appl. Mech. 42
+  (1975).
+- K. Iwashita, M. Oda, Rolling resistance at contacts in simulation of shear band development by DEM, J. Eng. Mech.
+  124 (1998).
+- S. Luding, Cohesive, frictional powders: contact models for tension, Granular Matter 10 (2008).
+- J. Ai, J.-F. Chen, J. M. Rotter, J. Y. Ooi, Assessment of rolling resistance models in discrete element
+  simulations, Powder Technology 206 (2011).
+- C. M. Wensrich, A. Katterfeld, Rolling friction as a technique for modelling particle shape in DEM, Powder
+  Technology 217 (2012).
