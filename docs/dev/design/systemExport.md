@@ -42,8 +42,9 @@ is open (WORKFLOW.md §8.4).
 **Missing:**
 
 - the per-kind form for many objects (RG14.7);
-- the implicit step and the Jacobians (D4, RG14.5.4); `Equations()` raises for the algebraic equations of Euler
-  parameters (#3238), which the export therefore treats as the explicit solvers do.
+- the outputs and the sensors (D5, RG14.5.5); the implicit step for algebraic equations other than those of the Euler
+  parameters; `Equations()` raises for the algebraic equations of Euler parameters (#3238), which the export
+  therefore treats as the solvers of `exudyn.symbolics` do.
 
 **The explicit steps** (RG14.5.3, D7): `Model_Accelerations` solves [M C^T; C 0] [a; z] = [f; -2 p_t^T p_t] with the
 Euler parameter rows by Gauss elimination, `Model_Project` normalizes them after a step, `Model_StepExplicitEuler`,
@@ -61,6 +62,28 @@ Euler parameter rows by Gauss elimination, `Model_Project` normalizes them after
 The step in the compiled code is 30 to 90 times faster than the Python solver on the same equations and 2 to 3 times
 faster than Exudyn's native item in its C++ solver; the dense elimination of [M C^T; C 0] per stage costs most of
 ANYmal's step.
+
+**The Jacobians and the implicit step** (RG14.5.4, D4): `jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')]` writes
+$\partial\fv/\partial\qv$ and $\partial\fv/\partial\dot\qv$ by `esym.Jacobian` as a second function, each as the values of its
+pattern, so that the explicit steps do not compute them; `CompiledSystem.ODE2ResidualLHSJacobian` (and through it
+`SystemJacobian`) takes them, $\Mm$ times the factor of $\ddot\qv$ minus the two Jacobians, the derivative of
+$\Mm(\qv)\ddot\qv$ by $\qv$ left out. With them, the C++ export has `Model_StepGeneralizedAlpha` and
+`Model_SimulateGeneralizedAlpha`: the predictor, Newton's method with the residual and the scaling of
+`SolveGeneralizedAlpha`, the Euler parameters by their constraint $\mathbf{p}\tp\mathbf{p} - 1 = 0$ with multipliers,
+Gauss elimination of the dense Jacobian; `CompiledSystem.Simulate(settings, GeneralizedAlpha)` calls it. The automatic
+differentiation of D4 is the template on the number type every exported function has. Measured (2026-11-16, MSVC
+/O2, 1000 steps, h = 1 ms, a Jacobian per step):
+
+| | TX2-90L | ANYmal (EP) |
+|---|---|---|
+| operations of f and M, of the two Jacobians | 1317, 7274 | 5071, 40773 |
+| `SolveGeneralizedAlpha` on the SymbolicSystem | 265 ms | 556 ms |
+| `CompiledSystem.Simulate`, generalized-alpha | 2.4 ms | 32.7 ms |
+| native ObjectKinematicTree, GeneralizedAlpha (section 2.1) | 9 ms | 49 ms |
+| difference to `SolveGeneralizedAlpha` | 7e-16 | 3e-14 |
+
+The compiled implicit step is 17 to 110 times faster than the Python solver and 1.5 to 4 times faster than the native
+item; for ANYmal the large symbolic Jacobian costs most of the step, as section 2 predicted.
 
 ## 2. A prototype, measured (2026-11-15)
 

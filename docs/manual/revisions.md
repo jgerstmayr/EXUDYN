@@ -72,7 +72,9 @@ during a simulation by `SetObjectParameter`, as `activeConnector` of the connect
 files that run without Exudyn - or as numpy -, with a header of the sizes, the parameters and the pattern of the mass
 matrix, the explicit steps (explicit Euler and RK44, Euler parameters included) and, optionally, a program
 integrating them; `exudyn.symbolics.systemExport` compiles them (`CompileExport`) and loads them as a system for the
-solvers of `exudyn.symbolics` (`CompiledSystem`), whose `Simulate` runs all steps in the compiled code (#3520).
+solvers of `exudyn.symbolics` (`CompiledSystem`), whose `Simulate` runs all steps in the compiled code; with
+`jacobians=`, the Jacobians of the forces are exported too, and `Simulate` runs the generalized-alpha method in the
+compiled code (#3520).
 
 **A symbolic recording as C++**: `GetFlatProgram(format='C++')` writes the scalar form of a recording or of expressions,
 a C++ function template and a function of `double` on the standard library only; `exudyn.symbolics.codeExport` has the

@@ -6,7 +6,9 @@
 #           of the export against SolveExplicit, the numpy export -, and the quadruped ANYmal on a floating base with
 #           Euler parameters (19 coordinates, the norm constraint by CompiledSystem) - SolveExplicit against the
 #           SymbolicSystem, SolveGeneralizedAlpha against mbs.SolveDynamic; for both the explicit steps in the compiled
-#           code (CompiledSystem.Simulate, the driver) against SolveExplicit. Skipped where no compiler is found.
+#           code (CompiledSystem.Simulate, the driver) against SolveExplicit; with the exported Jacobians, the
+#           generalized-alpha method in the compiled code against SolveGeneralizedAlpha and mbs.SolveDynamic. Skipped
+#           where no compiler is found.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-15 (created)
@@ -64,8 +66,8 @@ def Settings(endTime, numberOfSteps):
     return settings
 
 
-def Compiled(system, directory, name, driver=False):
-    files = system.Export(str(directory), name=name, driver=driver)
+def Compiled(system, directory, name, driver=False, jacobians=[]):
+    files = system.Export(str(directory), name=name, driver=driver, jacobians=jacobians)
     try:
         files = CompileExport(files)
     except RuntimeError as error:
@@ -143,3 +145,23 @@ def test_exportANYmal(tmp_path):
     mbs.SolveDynamic(settings)
     qExudyn = np.array(mbs.systemData.GetODE2Coordinates())
     assert np.max(np.abs(result['q'][-1] - qExudyn)) < 1e-8*np.max(np.abs(qExudyn))
+
+    (files, compiled) = Compiled(system, tmp_path, 'ANYmalJacobians', jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')])
+    result = compiled.Simulate(settings, exu.DynamicSolverType.GeneralizedAlpha) #the Euler parameters constrained
+    expected = SolveGeneralizedAlpha(system, settings)
+    assert np.max(np.abs(result['q'] - expected['q'])) < 1e-12
+    assert np.max(np.abs(result['q'][-1] - qExudyn)) < 1e-8*np.max(np.abs(qExudyn))
+
+
+def test_exportTX2GeneralizedAlpha(tmp_path):
+    (SC, mbs) = Robot('TX2')
+    system = SymbolicSystem(mbs)
+    (files, compiled) = Compiled(system, tmp_path, 'TX2Jacobians', jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')])
+    settings = Settings(0.1, 100)
+    expected = SolveGeneralizedAlpha(system, settings)
+    result = compiled.Simulate(settings, exu.DynamicSolverType.GeneralizedAlpha)
+    assert np.max(np.abs(result['q'] - expected['q'])) < 1e-13
+    assert result['newtonIterations'] == expected['newtonIterations']
+    mbs.SolveDynamic(settings)
+    qExudyn = np.array(mbs.systemData.GetODE2Coordinates())
+    assert np.max(np.abs(result['q'][-1] - qExudyn)) < 1e-12

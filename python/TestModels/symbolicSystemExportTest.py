@@ -25,7 +25,7 @@ from exudyn.rigidBodyUtilities import InertiaCuboid
 from exudyn.symbolics.userItems import UserItemCreator
 from exudyn.symbolics.systemModel import SymbolicSystem
 from exudyn.symbolics.systemExport import CompileExport, CompiledSystem
-from exudyn.symbolics.solvers import SolveExplicit
+from exudyn.symbolics.solvers import SolveExplicit, SolveGeneralizedAlpha
 import numpy as np
 esym = exu.symbolic
 
@@ -115,9 +115,42 @@ if files is not None:
     exu.Print('the driver against SolveExplicit, relative difference of the velocities', difference)
     Check(difference < 1e-12, 'the driver')
 
-#refused: an unknown result, another language, a driver with other results
+#the Jacobians of the forces by q and q_t, and the generalized-alpha method in the compiled code
+jacobians = [('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')]
+numpySystem = CompiledSystem(system.Export(directory, name='BarJacobiansNumpy', language='numpy', jacobians=jacobians))
+(q, q_t) = (0.1*rng.standard_normal(system.nODE2), rng.standard_normal(system.nODE2))
+def CompareJacobians(compiled, what):
+    for (factor_q, factor_q_t) in [(1., 0.), (0., 1.)]:
+        J = system.ODE2ResidualLHSJacobian(q, q_t, None, 0.3, factor_q, factor_q_t, 0.)
+        difference = np.max(np.abs(compiled.ODE2ResidualLHSJacobian(q, q_t, None, 0.3, factor_q, factor_q_t, 0.) - J))
+        Check(difference <= 1e-14*np.max(np.abs(J)), what + ': the Jacobian, factors ' + str((factor_q, factor_q_t)))
+CompareJacobians(numpySystem, 'numpy export')
+settingsImplicit = exu.SimulationSettings()
+settingsImplicit.timeIntegration.numberOfSteps = 200
+settingsImplicit.timeIntegration.endTime = 0.2
+settingsImplicit.timeIntegration.verboseMode = 0
+settingsImplicit.timeIntegration.newton.relativeTolerance = 1e-12
+settingsImplicit.timeIntegration.newton.absoluteTolerance = 1e-12
+settingsImplicit.solution.file.write = False
+referenceImplicit = SolveGeneralizedAlpha(system, settingsImplicit)
+files = system.Export(directory, name='BarJacobians', jacobians=jacobians)
+try:
+    files = CompileExport(files)
+except RuntimeError as error:
+    files = None
+if files is not None:
+    compiled = CompiledSystem(files)
+    CompareJacobians(compiled, 'C++ export')
+    simulated = compiled.Simulate(settingsImplicit, exu.DynamicSolverType.GeneralizedAlpha) #Newton in the compiled code
+    difference = np.max(np.abs(simulated['q'] - referenceImplicit['q']))
+    exu.Print('CompiledSystem.Simulate, generalized-alpha, against SolveGeneralizedAlpha, difference of q', difference)
+    Check(difference < 1e-12 and simulated['newtonIterations'] == referenceImplicit['newtonIterations'], 'Simulate GeneralizedAlpha')
+
+#refused: an unknown result, another language, a driver with other results, a Jacobian of another result
 for (arguments, what) in [({'results': ['forces']}, 'an unknown result'), ({'language': 'Fortran'}, 'a language'),
-                          ({'driver': True, 'results': ['ODE2RHS']}, 'a driver without the mass matrix')]:
+                          ({'driver': True, 'results': ['ODE2RHS']}, 'a driver without the mass matrix'),
+                          ({'jacobians': [('massMatrix', 'q')]}, 'a Jacobian of the mass matrix'),
+                          ({'results': ['massMatrix'], 'jacobians': jacobians}, 'Jacobians without ODE2RHS')]:
     try:
         system.Export(directory, name='Refused', **arguments)
         Check(False, 'refused: ' + what)

@@ -77,15 +77,25 @@ compiler that setuptools finds, and `CompiledSystem(files)` loads an export as a
 with `SetParameterValues` for the named parameters. For a system of ODE2 coordinates - nodes with Euler parameters
 included, their constraint as `SolveExplicit` treats it - the export has the explicit steps as well (`Model_StepRK4`,
 `Model_StepExplicitEuler`, `Model_Simulate`), and `compiled.Simulate(simulationSettings, solverType)` runs all steps
-of explicit Euler or RK44 in the compiled code, without Python in the loop (#3520):
+of explicit Euler or RK44 in the compiled code, without Python in the loop.
+`jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')]` exports the derivatives of the forces as a second function, by
+`esym.Jacobian`; the implicit solvers then take them instead of differences, and the C++ export has the
+generalized-alpha method (`Model_StepGeneralizedAlpha`, `Model_SimulateGeneralizedAlpha`): `Simulate` with
+`exu.DynamicSolverType.GeneralizedAlpha` runs Newton's method in the compiled code, as `SolveGeneralizedAlpha` computes
+it, the Euler parameters by their constraint. The function templates take any number type, also one of automatic
+differentiation (#3520):
 
 ```python
 from exudyn.symbolics.systemExport import CompileExport, CompiledSystem
-files = CompileExport(system.Export('export', name='Robot'))
+files = CompileExport(system.Export('export', name='Robot', jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')]))
 compiled = CompiledSystem(files)
 result = SolveExplicit(compiled, simulationSettings)   #the solver of exudyn.symbolics on the compiled equations
 result = compiled.Simulate(simulationSettings)           #all steps in the compiled code
+result = compiled.Simulate(simulationSettings, exu.DynamicSolverType.GeneralizedAlpha)
 ```
+
+A symbolic Jacobian of a recursive tree is large - for a quadruped 8 times the operations of the forces -, so for large
+trees the compiled implicit step gains less than the explicit one.
 
 The following notebook builds two mass points on spring-dampers, shows their equations, integrates them with
 `SolveGeneralizedAlpha` and shows the solution in `mbs`:

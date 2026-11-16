@@ -6520,6 +6520,30 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg14-5-4"></a>
+### RG14.5.4 — the Jacobians of the export and the implicit step (2026-11-16, #3520)
+
+- `ExportSystem(..., jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')])` (also `SymbolicSystem.Export`): the
+  derivatives by exudyn.symbolic.Jacobian as a second function name_ODE2RHS_q_ODE2RHS_q_t of the same arguments, each
+  as the values of its pattern (in the header); numpy: a second Python function, dense. A function of its own, so
+  that the explicit steps do not compute them; a helper written by the first program is not written twice. The
+  description has the Jacobians, their function and their operations.
+- CompiledSystem: ODE2ResidualLHSJacobian from the exported Jacobians (factor_q_tt M - factor_q f_q - factor_q_t
+  f_q_t, the derivative of M(q) q_tt left out), and through it SystemJacobian; against the SymbolicSystem 2e-16
+  relative.
+- C++, with the explicit steps and both Jacobians: name_StepGeneralizedAlpha (the predictor, Newton with the residual
+  M q_tt - f + C^T z, p^T p - 1, the scaling of SolveGeneralizedAlpha, modified Newton, the norm divisor of
+  weightTolerancePerCoordinate, the dense Gauss elimination) and name_SimulateGeneralizedAlpha (initial accelerations by
+  name_Accelerations, output rows t, q, q_t, q_tt, z); CompiledSystem.Simulate(settings, GeneralizedAlpha). The same
+  Newton iterations as SolveGeneralizedAlpha, q equal to 3e-16 (bar test model), TX2-90L 7e-16, ANYmal 3e-14 (1000
+  steps), and to mbs.SolveDynamic.
+- The AD part of D4 is the template on the number type that every exported function has.
+- Measured, 1000 steps h = 1 ms: TX2-90L 2.4 ms (SolveGeneralizedAlpha 265 ms, native 9 ms), ANYmal 32.7 ms
+  (556 ms, native 49 ms); the Jacobians 7274 and 40773 operations against 1317 and 5071 of f and M. systemExport.md
+  section 1.
+- symbolicSystemExportTest.py: the Jacobians numpy and C++, Simulate GeneralizedAlpha, two more refusals;
+  test_symbolicSystemExportRobots.py: TX2-90L and ANYmal in the compiled generalized-alpha method.
+
 <a id="rg22-3-1-2"></a>
 ### RG22.3.1.2 — the generated material classes and the reference pages (2026-11-16, #3522)
 
