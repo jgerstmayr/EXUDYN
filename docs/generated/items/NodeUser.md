@@ -12,7 +12,7 @@ A node with any number of {ref}`ODE2 <ODE2>` coordinates, whose position, and op
 
 - Provides: `Position`, `Orientation`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectbeamgeometricallyexact)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidtetrahedron)
 
 ## Parameters
 

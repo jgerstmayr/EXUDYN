@@ -52,7 +52,7 @@ baseType = {}
 for _spec in [dt.TReal, dt.Tfloat, dt.TIndex, dt.TArrayIndex]:
     for _form in _spec.constrainedForms.values():
         baseType[_form] = str(_spec)
-itemIndexKinds = [dt.TIndex.constrainedForms[kind] for kind in [dt.ItemNode, dt.ItemObject, dt.ItemMarker, dt.ItemLoad, dt.ItemSensor]]
+itemIndexKinds = [dt.TIndex.constrainedForms[kind] for kind in [dt.ItemNode, dt.ItemObject, dt.ItemMarker, dt.ItemLoad, dt.ItemSensor, dt.ItemMaterial]]
 
 userFunctionSignatures = dt.userFunctionSignatures
 userFunctionStorageTemplate = 'PythonUserFunctionBase< {UFT} >'   #how items store a user function

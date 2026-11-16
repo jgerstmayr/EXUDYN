@@ -59,6 +59,8 @@ The class **OutputVariableType** has the following **functions and structures**:
 - **`ForceLocal`**: measure local force, e.g., in joint or beam (resultant force)
 - **`Torque`**: measure torque, e.g., in joint or beam (resultant couple/moment)
 - **`TorqueLocal`**: measure local torque, e.g., in joint or beam (resultant couple/moment)
+- **`Strain`**: measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates
+- **`Stress`**: measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress
 - **`StrainLocal`**: measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain
 - **`StressLocal`**: measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress
 - **`CurvatureLocal`**: measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame

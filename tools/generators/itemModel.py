@@ -180,6 +180,7 @@ def IsItemIndex(parameterType):
         (parameterType == 'MarkerIndex') or
         (parameterType == 'LoadIndex') or
         (parameterType == 'SensorIndex') or
+        (parameterType == 'MaterialIndex') or
         (parameterType == 'NodeIndex2') or
         (parameterType == 'NodeIndex3') or
         (parameterType == 'NodeIndex4') or

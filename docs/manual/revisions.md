@@ -70,6 +70,13 @@ its materials. The classes `MaterialSolidBasic`, `MaterialSolidNeoHooke`, `Mater
 `LawDampingRayleigh` of `exudyn.itemInterface` give them as `ObjectMassPoint` gives an object, and the reference manual
 has a page for each. The finite elements that use them follow (#3522).
 
+**Solid tetrahedra**: `ObjectSolidTetrahedron` is a geometrically nonlinear solid element with 4 or 10 `NodePoint`
+nodes (TET4, TET10) on a material item - St. Venant-Kirchhoff (`MaterialSolidBasic`), Neo-Hooke or Mooney-Rivlin, with
+the Rayleigh damping of the material -, with an analytic Jacobian, the consistent or lumped mass, `linearKinematics`, and
+`activeElement=False` for an element that only reads its nodes. The output variables `Strain` and `Stress` give the
+Euler-Almansi strain and the Cauchy stress in global coordinates, `StrainLocal` and `StressLocal` the Green-Lagrange
+strain and the second Piola-Kirchhoff stress (#3529).
+
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
 during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).

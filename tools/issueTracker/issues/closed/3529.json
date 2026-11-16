@@ -1,0 +1,16 @@
+{
+  "number": 3529,
+  "title": "ObjectSolidTetrahedron: TET4/TET10 element on a material item, analytic Jacobian, activeElement",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The element kernel of the nonlinear tetrahedra (#3453): ObjectSolidTetrahedron, a FiniteElement on 4 or 10 NodePoint nodes in the C3D4/C3D10 order, total Lagrangian, its solid law from the material item (St. Venant-Kirchhoff, compressible Neo-Hooke and Mooney-Rivlin, free functions on CMaterial), integration with 1, 4 or 5 points, the consistent or lumped mass, the Rayleigh damping of the material (mass-proportional and objective Kelvin-Voigt), the analytic Jacobian and numericalJacobian as its check, linearKinematics, activeElement for a view; outputs StrainLocal/StressLocal (Green-Lagrange, second Piola-Kirchhoff) and Strain/Stress (Euler-Almansi, Cauchy, global), so the reserved output variables Strain and Stress are used; MaterialIndex as a parameter type of items.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 10:03",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectSolidTetrahedron.cpp",
+  "releaseNotes": "ObjectSolidTetrahedron: a geometrically nonlinear solid element with 4 or 10 NodePoint nodes (TET4, TET10, the node order of Abaqus C3D4/C3D10) on a material item - St. Venant-Kirchhoff, compressible Neo-Hooke or Mooney-Rivlin with the Rayleigh damping of the material -, total Lagrangian, 1, 4 or 5 integration points, consistent or lumped mass, analytic Jacobian (numericalJacobian as its check), linearKinematics, and activeElement=False for an element that only reads its nodes. The output variables Strain and Stress (Euler-Almansi strain, Cauchy stress, global) are used for the first time; StrainLocal and StressLocal give the Green-Lagrange strain and the second Piola-Kirchhoff stress. MaterialIndex is a parameter type of items. Test model solidTetrahedronTest.py: patch test, Jacobians, mass, a free and a falling cube.",
+  "resolvedInVersion": "1.13.672"
+}

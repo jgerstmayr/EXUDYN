@@ -71,7 +71,7 @@ def ItemHeaderDirectory(definition):
 #%%************************************************
 def ItemIndexKind(typeName):
     """NodeIndex for NodeIndex, ArrayNodeIndex and NodeIndex2/3/4; the kind an item index is checked against"""
-    for kind in ['Node', 'Object', 'Marker', 'Load', 'Sensor']:
+    for kind in ['Node', 'Object', 'Marker', 'Load', 'Sensor', 'Material']:
         if kind + 'Index' in typeName:
             return kind + 'Index'
     raise ValueError('ItemIndexKind: not an item index type: ' + typeName)

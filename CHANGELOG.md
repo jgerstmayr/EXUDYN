@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 640 | 1.13.671 |
+| 1.13 | Newborn | 641 | 1.13.672 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.672** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidTetrahedron: TET4/TET10 element on a material item, analytic Jacobian, activeElement (#3529)
+  - description: The element kernel of the nonlinear tetrahedra (\#3453): ObjectSolidTetrahedron, a FiniteElement on 4 or 10 NodePoint nodes in the C3D4/C3D10 order, total Lagrangian, its solid law from the material item (St. Venant-Kirchhoff, compressible Neo-Hooke and Mooney-Rivlin, free functions on CMaterial), integration with 1, 4 or 5 points, the consistent or lumped mass, the Rayleigh damping of the material (mass-proportional and objective Kelvin-Voigt), the analytic Jacobian and numericalJacobian as its check, linearKinematics, activeElement for a view; outputs StrainLocal/StressLocal (Green-Lagrange, second Piola-Kirchhoff) and Strain/Stress (Euler-Almansi, Cauchy, global), so the reserved output variables Strain and Stress are used; MaterialIndex as a parameter type of items.
+  - **notes:** ObjectSolidTetrahedron: a geometrically nonlinear solid element with 4 or 10 NodePoint nodes (TET4, TET10, the node order of Abaqus C3D4/C3D10) on a material item - St. Venant-Kirchhoff, compressible Neo-Hooke or Mooney-Rivlin with the Rayleigh damping of the material -, total Lagrangian, 1, 4 or 5 integration points, consistent or lumped mass, analytic Jacobian (numericalJacobian as its check), linearKinematics, and activeElement=False for an element that only reads its nodes. The output variables Strain and Stress (Euler-Almansi strain, Cauchy stress, global) are used for the first time; StrainLocal and StressLocal give the Green-Lagrange strain and the second Piola-Kirchhoff stress. MaterialIndex is a parameter type of items. Test model solidTetrahedronTest.py: patch test, Jacobians, mass, a free and a falling cube.
+  - date resolved: **2026-11-16 10:03**, date raised: 2026-11-16
 - **1.13.671** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ImportMeshFromNGsolve: Tet10 elements in the C3D10 order with meshOrder=2, element sets per material (#3528)
   - description: With meshOrder=2, FEMinterface.ImportMeshFromNGsolve stored only the four corners of each tetrahedron as Tet4, so the 10-node connectivity of the mesh was missing; the materials of the mesh gave no element sets. The import stores Tet10 (meshOrder=2) or Tet4 (meshOrder=1) in the node order of Abaqus C3D10/C3D4 - NETGEN orients its tetrahedra negatively, so corners 1 and 2 are swapped, and its mid nodes are reordered to the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 - and one element set per material. ComputePostProcessingModes takes the corners of a Tet10. Needed by the nonlinear tetrahedra (\#3453).
   - **notes:** FEMinterface.ImportMeshFromNGsolve stores the elements as Tet4 (meshOrder=1) or Tet10 (meshOrder=2) in the node order of Abaqus C3D4 and C3D10, the corners positively oriented, and elementSets has one set per material of the mesh; ComputePostProcessingModes takes the corners of a Tet10; VolumeToSurfaceElements gives outward triangles for tetrahedra of either orientation (those of Abaqus meshes pointed inward). Test model NGsolveTetrahedraImportTest.py.

@@ -405,11 +405,12 @@ ItemObject           = 'Object'
 ItemMarker           = 'Marker'
 ItemLoad             = 'Load'
 ItemSensor           = 'Sensor'
+ItemMaterial         = 'Material'   #the materials (#3522)
 
 #--------------------------------------------------------------------- scalars with ranges
 TReal                = TypeSpec('Real', constrained={'greaterThan': 'PReal', 'minimum': 'UReal'})
 Tfloat               = TypeSpec('float', constrained={'greaterThan': 'PFloat', 'minimum': 'UFloat'})
-TIndex               = TypeSpec('Index', constrained={'Load': 'LoadIndex', 'Marker': 'MarkerIndex', 'Node': 'NodeIndex', 'Object': 'ObjectIndex', 'Sensor': 'SensorIndex', 'greaterThan': 'PInt', 'minimum': 'UInt'})
+TIndex               = TypeSpec('Index', constrained={'Load': 'LoadIndex', 'Marker': 'MarkerIndex', 'Node': 'NodeIndex', 'Object': 'ObjectIndex', 'Sensor': 'SensorIndex', 'Material': 'MaterialIndex', 'greaterThan': 'PInt', 'minimum': 'UInt'})
 TArrayIndex          = TypeSpec('ArrayIndex', constrained={'Marker': 'ArrayMarkerIndex', 'Node': 'ArrayNodeIndex', 'Object': 'ArrayObjectIndex', 'Sensor': 'ArraySensorIndex'})
 
 #--------------------------------------------------------------------- shapes

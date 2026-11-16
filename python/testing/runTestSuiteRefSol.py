@@ -219,6 +219,7 @@ def TestExamplesReferenceSolution():
         'inactiveBodiesTest.py':8.61996198, #new 2026-11-16: activeBody of ObjectRigidBody and ObjectMassPoint, inactive bodies skipped in the mass matrix, implicit and explicit, the system energy, activated by SetObjectParameter (#3527)
         'materialItemsTest.py':13, #new 2026-11-16: materials as items, AddMaterial, GetMaterial, ModifyMaterial, SetMaterialParameter, DeleteMaterial, pickle, the classes of itemInterface, 13 refused calls (#3522)
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
+        'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
         'symbolicUserConnectorsTest.py':6.340335689918898, #2026-11-01: also one rigid-body spring-damper of each formulation in one system (#3203), before 4.340335689918898; new 2026-11-01: CreateCartesianSpringDamper, CreateRigidBodySpringDamper, CreateCoordinateConstraint, CreateTorque of UserItemCreator against the built-in items and SymbolicSystem (#3193)
         'ode1LoadsJacobianTest.py':2.9190873782554334, #2026-11-06: the ODE1 coordinates start from their derivatives at the initial state (#3258), before 2.927867492140418; new 2026-11-02: the Jacobian of loads on ODE1 coordinates and of the ODE1 dependencies of loads, AddODE1LoadDependencies, fewer Newton iterations (#1548)
         'genericDAEDataTest.py':3.0016605544097006, #new 2026-11-01: data nodes and postNewtonStepUserFunction of ObjectGenericDAE, a held controller against a PreStepUserFunction (#3195)
@@ -662,6 +663,7 @@ def MiniExamplesReferenceSolution():
         'ObjectBeamGeometricallyExact2D.py':-0.3381249616596102,
         'ObjectBeamGeometricallyExact.py':-0.33812496093079464,
         'ObjectANCFThinPlate.py':-0.06986346700419381, #2026-10-13: the clamping joints act on the symmetric basis of the slopes (#2228), before -0.06987478663348738; 2026-10-05: material curvature measure, Gauss 5x5 (#2857); before -0.06987553667440825
+        'ObjectSolidTetrahedron.py':0.0022812709519621777, #new 2026-11-16: one TET4 of a material item, statically loaded (#3453)
         'ObjectALEANCFCable2D.py':0.2500092945807542,
         'ObjectJointALEMoving2D.py':0.7249978132591198,
         'ObjectConnectorCoordinateSpringDamperExt.py':0.050495049504950505,

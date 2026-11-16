@@ -100,6 +100,10 @@ outputVariableTypes = [
                    'measure torque, e.g., in joint or beam (resultant couple/moment)'),
     OutputVariable('TorqueLocal', 25,
                    'measure local torque, e.g., in joint or beam (resultant couple/moment)'),
+    OutputVariable('Strain', 26,
+                   'measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates'),
+    OutputVariable('Stress', 27,
+                   'measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress'),
     OutputVariable('StrainLocal', 28,
                    'measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain'),
     OutputVariable('StressLocal', 29,
@@ -124,8 +128,6 @@ outputVariableTypes = [
 #bits allocated to variables that were considered and are not implemented. They are listed so
 #that the numbers are never handed out again; the emitter writes them as a comment.
 reservedBits = [
-    OutputVariable('Strain', 26, 'considered for finite elements or fluids; never implemented', reserved=True),
-    OutputVariable('Stress', 27, 'considered for finite elements or fluids; never implemented', reserved=True),
     ]
 
 #one module-level constant per variable - OVPosition, OVForceLocal, ... - so an item definition

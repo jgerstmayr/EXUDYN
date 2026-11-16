@@ -1,0 +1,238 @@
+/** ***********************************************************************************************
+* @class        CObjectSolidTetrahedronParameters
+* @brief        Parameter class for CObjectSolidTetrahedron
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+* @date         2026-11-16  09:31:01 (last modified)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#ifndef COBJECTSOLIDTETRAHEDRONPARAMETERS__H
+#define COBJECTSOLIDTETRAHEDRONPARAMETERS__H
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+#include "System/CMaterialSolid.h" //the material and its solid laws (#3522)
+
+//! AUTO: Parameters for class CObjectSolidTetrahedronParameters
+class CObjectSolidTetrahedronParameters // AUTO:
+{
+public: // AUTO:
+    ArrayIndex nodeNumbers;                       //!< AUTO: 4 (TET4) or 10 (TET10) NodePoint node numbers, in the node order of Abaqus C3D4 and C3D10
+    Index materialNumber;                         //!< AUTO: the material item, with a solid law; its density, solid law and damping are used (#3522)
+    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
+    bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
+    bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element
+    bool numericalJacobian;                       //!< AUTO: True: the Jacobian of the element by central differences of its forces, a check of the analytic one
+    bool activeElement;                           //!< AUTO: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh
+    //! AUTO: default constructor with parameter initialization
+    CObjectSolidTetrahedronParameters()
+    {
+        nodeNumbers = ArrayIndex();
+        materialNumber = EXUstd::InvalidIndex;
+        numberOfIntegrationPoints = 0;
+        lumpedMass = false;
+        linearKinematics = false;
+        numericalJacobian = false;
+        activeElement = true;
+    };
+};
+
+
+/** ***********************************************************************************************
+* @class        CObjectSolidTetrahedron
+* @brief        A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+//! AUTO: CObjectSolidTetrahedron
+class CObjectSolidTetrahedron: public CObjectBody // AUTO:
+{
+protected: // AUTO:
+    static constexpr Index maxNodes = 10; //!< TET10
+    static constexpr Index maxCoordinates = 30; //!< 3 per node
+    mutable bool precomputed = false; //!< the integration point data and the mass terms are computed
+    mutable Index precomputedMaterial = -1; //!< the material and its change counter of the mass terms (#3522)
+    mutable Index precomputedCounter = -1;
+    mutable std::vector<Real> gradients; //!< per integration point and node the reference gradient of the shape function
+    mutable std::vector<Real> weights; //!< per integration point its weight times det J0
+    mutable ConstSizeMatrix<maxCoordinates*maxCoordinates> massMatrix; //!< the constant mass matrix
+    mutable ConstSizeVector<maxNodes> massIntegrals; //!< int rho N_i dV
+    mutable Real volume = 0.; //!< the reference volume
+    CObjectSolidTetrahedronParameters parameters; //! AUTO: contains all parameters for CObjectSolidTetrahedron
+
+public: // AUTO:
+    //! the element forces (elastic and damping, left-hand side) of the nodal positions x and velocities v (3 per node);
+    //! with computeJacobian the derivatives by x (jacobianX) and by v (jacobianV)
+    void ComputeElementForces(const ConstSizeVector<maxCoordinates>& x, const ConstSizeVector<maxCoordinates>& v,
+        ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
+        ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianV) const;
+    //! the reference gradients, the weights, the mass matrix and the mass integrals, if not done or the material changed
+    void PreCompute() const;
+    //! the material of the object
+    const CMaterial& GetMaterial() const;
+    //! the nodal positions (3 per node) in a configuration; reference: the reference positions
+    void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
+    //! the nodal velocities (3 per node) in a configuration
+    void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
+    //! the deformation gradient at a natural position, of the nodal positions x
+    Matrix3D DeformationGradient(const Vector3D& localPosition, const ConstSizeVector<maxCoordinates>& x) const;
+    //! the strain energy of the configuration, integrated with the rule of the forces
+    Real ComputeStrainEnergy(ConfigurationType configuration) const;
+
+    // AUTO: access functions
+    //! AUTO: Write (Reference) access to parameters
+    virtual CObjectSolidTetrahedronParameters& GetParameters() { return parameters; }
+    //! AUTO: Read access to parameters
+    virtual const CObjectSolidTetrahedronParameters& GetParameters() const { return parameters; }
+
+    //! AUTO:  return if connector is active-->speeds up computation
+    virtual bool IsActive() const override
+    {
+        return parameters.activeElement;
+    }
+
+    //! AUTO:  Computational function: compute mass matrix
+    virtual void ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse=false) const override;
+
+    //! AUTO:  Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to 'ode2Lhs'
+    virtual void ComputeODE2LHS(Vector& ode2Lhs) const override;
+
+    //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
+    virtual JacobianType::Type GetAvailableJacobians() const override
+    {
+        return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);
+    }
+
+    //! AUTO:  Computational function: compute jacobian (dense or sparse mode, see parent CObject function)
+    virtual void ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE2, JacobianTemp& temp, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg) const override;
+
+    //! AUTO:  Flags to determine, which access (forces, moments, connectors, ...) to object are possible
+    virtual AccessFunctionType GetAccessFunctionTypes() const override
+    {
+        return (AccessFunctionType)((Index)AccessFunctionType::TranslationalVelocity_qt + (Index)AccessFunctionType::DisplacementMassIntegral_q);
+    }
+
+    //! AUTO:  the position Jacobian d(v)/d(q_t) at localPosition, 3 x n
+    virtual void GetPositionJacobian(const Vector3D& localPosition, Matrix& value) const override;
+
+    //! AUTO:  the mass-weighted position Jacobian int(rho J_pos dV), 3 x n
+    virtual void GetMassWeightedPositionJacobian(Matrix& value) const override;
+
+    //! AUTO:  provide according output variable in 'value'
+    virtual void GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition, ConfigurationType configuration, Vector& value) const override;
+
+    //! AUTO:  return the (global) position of 'localPosition' according to configuration type
+    virtual Vector3D GetPosition(const Vector3D& localPosition, ConfigurationType configuration = ConfigurationType::Current) const override;
+
+    //! AUTO:  return the (global) displacement of 'localPosition' according to configuration type
+    virtual Vector3D GetDisplacement(const Vector3D& localPosition, ConfigurationType configuration = ConfigurationType::Current) const override;
+
+    //! AUTO:  return the (global) velocity of 'localPosition' according to configuration type
+    virtual Vector3D GetVelocity(const Vector3D& localPosition, ConfigurationType configuration = ConfigurationType::Current) const override;
+
+    //! AUTO:  return the (global) acceleration of 'localPosition' according to configuration type
+    Vector3D GetAcceleration(const Vector3D& localPosition, ConfigurationType configuration = ConfigurationType::Current) const;
+
+    //! AUTO:  the shape functions at a local position, the natural coordinates
+    void ShapeFunctions(const Vector3D& localPosition, ConstSizeVector<maxNodes>& shapeFunctions) const;
+
+    //! AUTO:  return the local position of the center of mass, needed for equations of motion and for massProportionalLoad
+    virtual Vector3D GetLocalCenterOfMass() const override
+    {
+        return Vector3D({0.25,0.25,0.25});
+    }
+
+    //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
+    virtual Index GetNodeNumber(Index localIndex) const override
+    {
+        return parameters.nodeNumbers[localIndex];
+    }
+
+    //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
+    virtual void SetNodeNumber(Index localIndex, Index nodeNumber) override
+    {
+        parameters.nodeNumbers[localIndex]=nodeNumber;
+    }
+
+    //! AUTO:  number of nodes; needed for every object; can depend on the configuration
+    virtual Index GetNumberOfNodes() const override
+    {
+        return parameters.nodeNumbers.NumberOfItems();
+    }
+
+    //! AUTO:  number of ABRV:ODE2 coordinates; needed for object?
+    virtual Index GetODE2Size() const override
+    {
+        return 3*parameters.nodeNumbers.NumberOfItems();
+    }
+
+    //! AUTO:  Get type of object, e.g. to categorize and distinguish during assembly and computation
+    virtual CObjectType GetType() const override
+    {
+        return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded);
+    }
+
+    //! AUTO:  return true if object has time and coordinate independent (=constant) mass matrix
+    virtual bool HasConstantMassMatrix() const override
+    {
+        return true;
+    }
+
+    //! AUTO:  This flag is reset upon change of parameters; says that mass matrix (future: other pre-computed values) need to be recomputed
+    virtual void ParametersHaveChanged() override
+    {
+        precomputed = false;
+    }
+
+    virtual OutputVariableType GetOutputVariableTypes() const override
+    {
+        return (OutputVariableType)(
+            (Index64)OutputVariableType::Position +
+            (Index64)OutputVariableType::Displacement +
+            (Index64)OutputVariableType::Velocity +
+            (Index64)OutputVariableType::Acceleration +
+            (Index64)OutputVariableType::StrainLocal +
+            (Index64)OutputVariableType::StressLocal +
+            (Index64)OutputVariableType::Strain +
+            (Index64)OutputVariableType::Stress +
+            (Index64)OutputVariableType::KineticEnergy +
+            (Index64)OutputVariableType::PotentialEnergy );
+    }
+
+};
+
+
+//! AUTO: the member functions that the declarations of CObjectSolidTetrahedron require (#2866)
+#include <type_traits>
+static_assert(!std::is_same<decltype(&CObjectSolidTetrahedron::GetOutputVariableBody), decltype(&CObjectBody::GetOutputVariableBody)>::value, "CObjectSolidTetrahedron declares output variables and must implement GetOutputVariableBody; the default of CObjectBody raises");
+static_assert(!std::is_same<decltype(&CObjectSolidTetrahedron::GetPosition), decltype(&CObjectBody::GetPosition)>::value, "CObjectSolidTetrahedron declares TranslationalVelocity_qt and must implement GetPosition; the default of CObjectBody raises");
+static_assert(!std::is_same<decltype(&CObjectSolidTetrahedron::GetVelocity), decltype(&CObjectBody::GetVelocity)>::value, "CObjectSolidTetrahedron declares TranslationalVelocity_qt and must implement GetVelocity; the default of CObjectBody raises");
+static_assert(!std::is_same<decltype(&CObjectSolidTetrahedron::GetDisplacement), decltype(&CObjectBody::GetDisplacement)>::value, "CObjectSolidTetrahedron declares TranslationalVelocity_qt and must implement GetDisplacement; the default of CObjectBody raises");
+static_assert(!std::is_same<decltype(&CObjectSolidTetrahedron::GetLocalCenterOfMass), decltype(&CObjectBody::GetLocalCenterOfMass)>::value, "CObjectSolidTetrahedron declares DisplacementMassIntegral_q and must implement GetLocalCenterOfMass; the default of CObjectBody raises");
+
+#endif //#ifdef include once...

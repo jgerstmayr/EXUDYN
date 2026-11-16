@@ -481,3 +481,13 @@ No point is open.
 | new issues | temperature as ODE1 unknowns (Section 6.2); deformable triangles in GeneralContact; a system matrix keeping its pattern; surface loads on the plate, line loads on beams | - |
 
 RG22.2 can start after RG22.1.6. The material category is RG22.3 ([materials.md](materials.md) §8).
+
+**RG22.1.4 as built** (2026-11-16, #3529): `ObjectSolidTetrahedron` in `src/ImplObjects/CObjectSolidTetrahedron.cpp`, the
+solid laws as free functions on `CMaterial` in `src/System/CMaterialSolid.h` (St. Venant-Kirchhoff in closed form, the
+hyperelastic laws through the derivatives of $\psi(I_1, I_2, I_3)$, one routine for $\Sm$ and $\mathbb{D}$). Different
+from the sections above: the outputs at a local position are evaluated at the position, not extrapolated from the
+integration points; the force integration takes 1, 4 or 5 points (11 and 14 later, if needed), the mass is integrated
+with 4 (TET4) or 14 points (TET10, exact for straight edges); `temperature` and `dataNodeNumber` come with RG22.1.9 and
+RG22.1.8. The shape functions, the rules and the strain operator are in a namespace of the .cpp, to be moved into a header
+when `ObjectSolidFEM` (RG22.1.6) uses them. `MaterialIndex` is a parameter type of items, the output variables `Strain`
+and `Stress` are no longer reserved.

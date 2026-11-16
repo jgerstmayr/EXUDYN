@@ -46,6 +46,8 @@ enum class OutputVariableType : Index64 {
     ForceLocal                     = 1ull << 23, //!< measure local force, e.g., in joint or beam (resultant force)
     Torque                         = 1ull << 24, //!< measure torque, e.g., in joint or beam (resultant couple/moment)
     TorqueLocal                    = 1ull << 25, //!< measure local torque, e.g., in joint or beam (resultant couple/moment)
+    Strain                         = 1ull << 26, //!< measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates
+    Stress                         = 1ull << 27, //!< measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress
     StrainLocal                    = 1ull << 28, //!< measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain
     StressLocal                    = 1ull << 29, //!< measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress
     CurvatureLocal                 = 1ull << 30, //!< measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame
@@ -58,10 +60,6 @@ enum class OutputVariableType : Index64 {
     UserType1                      = 1ull << 37, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
     UserType2                      = 1ull << 38, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
     UserType3                      = 1ull << 39, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-
-    //bits below are ALLOCATED and must not be reused:
-    //Strain                       = 1ull << 26, //!< considered for finite elements or fluids; never implemented
-    //Stress                       = 1ull << 27, //!< considered for finite elements or fluids; never implemented
 };
 
 //! return whether given OutputVariableType can be evaluated for reference configuration
@@ -119,6 +117,8 @@ inline const char* GetOutputVariableTypeString(OutputVariableType var)
     case OutputVariableType::ForceLocal: return "ForceLocal";
     case OutputVariableType::Torque: return "Torque";
     case OutputVariableType::TorqueLocal: return "TorqueLocal";
+    case OutputVariableType::Strain: return "Strain";
+    case OutputVariableType::Stress: return "Stress";
     case OutputVariableType::StrainLocal: return "StrainLocal";
     case OutputVariableType::StressLocal: return "StressLocal";
     case OutputVariableType::CurvatureLocal: return "CurvatureLocal";

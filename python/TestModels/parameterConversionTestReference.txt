@@ -25,6 +25,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectGround: referenceHT(set)
   ObjectJointALEMoving2D: nodeNumbers(class,dict,set)
   ObjectKinematicTree: jointHTs(set)
+  ObjectSolidTetrahedron: nodeNumbers(class,dict,set)
   ObjectUserBody: nodeNumbers(class,dict,set)
   SensorUserFunction: sensorNumbers(class,dict,set)
   SimulationSettings.linearSolver: solverType(attribute,dict)
@@ -236,6 +237,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectJointSpherical: Vcolor(class,dict,set)
   ObjectJournalBearing: Vcolor(class,dict,set)
   ObjectKinematicTree: Vcolor(class,dict,set)
+  ObjectSolidTetrahedron: Vcolor(class,dict,set)
   VisualizationSettings.bodies: defaultColor(attribute,dict)
   VisualizationSettings.bodies.beams: drawVerticalColor(attribute,dict)
   VisualizationSettings.bodies.shells: drawNormalColor(attribute,dict)
@@ -700,6 +702,7 @@ outcome: !ExudynValueError int=0.0 int=2.0 !ExudynTypeError !ExudynTypeError int
   NodeGenericData: numberOfDataCoordinates(class,dict,set)
   ObjectContactCurveCircles: contactModel(class,dict,set)
   ObjectContactSphereTriangle: includeEdges(class,dict,set)
+  ObjectSolidTetrahedron: numberOfIntegrationPoints(class,dict,set)
   SensorKinematicTree: linkNumber(class,dict,set)
   SensorSuperElement: meshNodeNumber(class,dict,set)
   SimulationSettings: consolePrecision(attribute,dict)
@@ -846,6 +849,9 @@ outcome: MarkerType MarkerType MarkerType !RuntimeError !RuntimeError MarkerType
   MarkerBodyUser: providedMarkerType(class,dict,set)
   ObjectConnectorUser: requestedMarkerType(class,dict,set)
 
+outcome: MaterialIndex MaterialIndex MaterialIndex !ExudynTypeError !ExudynTypeError MaterialIndex !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  ObjectSolidTetrahedron: materialNumber(class,dict,set)
+
 outcome: NodeIndex NodeIndex
   Node1D: (defaults)
   NodeGenericData: (defaults)
@@ -952,6 +958,7 @@ outcome: ObjectIndex ObjectIndex
   ObjectRigidBody: (defaults)
   ObjectRigidBody2D: (defaults)
   ObjectRotationalMass1D: (defaults)
+  ObjectSolidTetrahedron: (defaults)
   ObjectUserBody: (defaults)
 
 outcome: ObjectIndex ObjectIndex ObjectIndex !ExudynTypeError !ExudynTypeError ObjectIndex !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError ObjectIndex !ExudynTypeError !ExudynTypeError
@@ -1078,6 +1085,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   ObjectRigidBody: Vshow(class,dict,set) activeBody(class,dict,set)
   ObjectRigidBody2D: Vshow(class,dict,set)
   ObjectRotationalMass1D: Vshow(class,dict,set)
+  ObjectSolidTetrahedron: Vshow(class,dict,set) activeElement(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) numericalJacobian(class,dict,set)
   ObjectUserBody: Vshow(class,dict,set) constantMassMatrix(class,dict,set)
   SensorBody: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
   SensorKinematicTree: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
@@ -1494,6 +1502,7 @@ outcome: str=default
   ObjectRigidBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) activeBody(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit) physicsInertia(omit)
   ObjectRigidBody2D: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit)
   ObjectRotationalMass1D: VgraphicsData(omit) Vshow(omit) inertia(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
+  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit)
   ObjectUserBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) constantMassMatrix(omit) forceUserFunction(omit) massIntegralUserFunction(omit) massMatrixUserFunction(omit) nodeNumbers(omit) outputVariableUserFunction(omit) parameters(omit) positionJacobianUserFunction(omit) positionUserFunction(omit) rotationJacobianUserFunction(omit) rotationMatrixUserFunction(omit)
   SensorBody: Vshow(omit) bodyNumber(omit) fileName(omit) localPosition(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)
   SensorKinematicTree: Vshow(omit) fileName(omit) localPosition(omit) objectNumber(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)

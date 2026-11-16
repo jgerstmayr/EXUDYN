@@ -260,6 +260,7 @@ sliderCrank3Dtest
 sliderCrankFloatingTest
 SlidingJoint2DTest
 slidingJointRotationTest
+solidTetrahedronTest
 solutionFileWithoutCoordinatesTest
 solverExplicitODE1ODE2test
 solverFailureMessageTest

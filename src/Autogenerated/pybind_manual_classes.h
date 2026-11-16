@@ -32,6 +32,8 @@
 		.value("ForceLocal", OutputVariableType::ForceLocal, "measure local force, e.g., in joint or beam (resultant force)")
 		.value("Torque", OutputVariableType::Torque, "measure torque, e.g., in joint or beam (resultant couple/moment)")
 		.value("TorqueLocal", OutputVariableType::TorqueLocal, "measure local torque, e.g., in joint or beam (resultant couple/moment)")
+		.value("Strain", OutputVariableType::Strain, "measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates")
+		.value("Stress", OutputVariableType::Stress, "measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress")
 		.value("StrainLocal", OutputVariableType::StrainLocal, "measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain")
 		.value("StressLocal", OutputVariableType::StressLocal, "measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress")
 		.value("CurvatureLocal", OutputVariableType::CurvatureLocal, "measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame")

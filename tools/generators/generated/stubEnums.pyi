@@ -67,6 +67,10 @@ class OutputVariableType(Enum):
     """measure torque, e.g., in joint or beam (resultant couple/moment)"""
     TorqueLocal = int
     """measure local torque, e.g., in joint or beam (resultant couple/moment)"""
+    Strain = int
+    """measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates"""
+    Stress = int
+    """measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress"""
     StrainLocal = int
     """measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain"""
     StressLocal = int

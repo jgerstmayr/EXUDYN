@@ -6520,6 +6520,30 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-4"></a>
+### RG22.1.4 — the element kernel and ObjectSolidTetrahedron (2026-11-16, #3529)
+
+- `ObjectSolidTetrahedron` (definitions/itemDefsObjects.py, src/ImplObjects/CObjectSolidTetrahedron.cpp): FiniteElement on
+  4 or 10 NodePoint in the C3D4/C3D10 order, local positions in natural coordinates; per integration point the
+  reference gradients and w det J0, the mass matrix (4 points TET4, 14 points TET10) and the mass integrals, recomputed
+  when the material or its change counter differs (M5). Forces B^T S with the strain operator B(F), Kelvin-Voigt
+  beta D0 B v, alpha M v; Jacobian B^T D B + the geometric term of the total stress + beta B^T D0 B(Fdot) by the
+  coordinates, beta B^T D0 B + alpha M by the velocities; `numericalJacobian` by central differences of the element
+  forces; `linearKinematics`; lumped mass (row sums TET4, HRZ TET10); `activeElement`; outputs Position, Displacement,
+  Velocity, Acceleration, StrainLocal, StressLocal, Strain, Stress, KineticEnergy, PotentialEnergy; drawing the four faces.
+- src/System/CMaterialSolid.h: MaterialSolid::Stress (S and D in Voigt form), StrainEnergyDensity, LinearElasticity;
+  Neo-Hooke and Mooney-Rivlin by one routine of psi_a, psi_ab of the invariants.
+- Generators: MaterialIndex as an item index kind (definitionTypes TIndex(itemKind=ItemMaterial), typeModel, itemModel,
+  itemHeaderEmitter); the output variables Strain (26) and Stress (27) moved from the reserved bits into the list; the
+  contour takes the Mises norm of Stress as of StressLocal. msvc project and sources.json, MainObjectFactory.cpp, the
+  pre-assemble check (4 or 10 Point nodes, 1/4/5 points, a material with an active solid law, positive orientation).
+- solidTetrahedronTest.py: the patch test (uniaxial stretch 0.2, free contraction) exact to 7e-16 for TET4/TET10,
+  St. Venant-Kirchhoff and Neo-Hooke, S and Cauchy stress; analytic against numerical Jacobian 3e-11 to 6e-10 relative for
+  the three laws, damped, linear; kinetic energy of a translation (consistent, lumped); a view equal to its element; a
+  free TET10 cube: zero strain energy for a rigid rotation, energy change 6e-5 in 200 steps (rho = 1); a TET4 cube under
+  gravity by MarkerBodyMass, its mass center falling as a point to 2e-15. Mini example (one TET4, static).
+- parameterConversionTestReference.txt regenerated; checkDescriptions --mark ObjectSolidTetrahedron.
+
 <a id="rg22-1-3"></a>
 ### RG22.1.3 — NGsolve tetrahedra in the C3D4/C3D10 order, element sets per material (2026-11-16, #3528)
 

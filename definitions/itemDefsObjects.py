@@ -7238,6 +7238,210 @@ definitions.append(ItemDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectSolidTetrahedron   ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectSolidTetrahedron',
+    addIncludesC=r"""#include "System/CMaterialSolid.h" //the material and its solid laws (#3522)
+""",
+    drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration.',
+    addProtectedC=r"""    static constexpr Index maxNodes = 10; //!< TET10
+    static constexpr Index maxCoordinates = 30; //!< 3 per node
+    mutable bool precomputed = false; //!< the integration point data and the mass terms are computed
+    mutable Index precomputedMaterial = -1; //!< the material and its change counter of the mass terms (#3522)
+    mutable Index precomputedCounter = -1;
+    mutable std::vector<Real> gradients; //!< per integration point and node the reference gradient of the shape function
+    mutable std::vector<Real> weights; //!< per integration point its weight times det J0
+    mutable ConstSizeMatrix<maxCoordinates*maxCoordinates> massMatrix; //!< the constant mass matrix
+    mutable ConstSizeVector<maxNodes> massIntegrals; //!< int rho N_i dV
+    mutable Real volume = 0.; //!< the reference volume
+""",
+    addPublicC=r"""    //! the element forces (elastic and damping, left-hand side) of the nodal positions x and velocities v (3 per node);
+    //! with computeJacobian the derivatives by x (jacobianX) and by v (jacobianV)
+    void ComputeElementForces(const ConstSizeVector<maxCoordinates>& x, const ConstSizeVector<maxCoordinates>& v,
+        ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
+        ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianV) const;
+    //! the reference gradients, the weights, the mass matrix and the mass integrals, if not done or the material changed
+    void PreCompute() const;
+    //! the material of the object
+    const CMaterial& GetMaterial() const;
+    //! the nodal positions (3 per node) in a configuration; reference: the reference positions
+    void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
+    //! the nodal velocities (3 per node) in a configuration
+    void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
+    //! the deformation gradient at a natural position, of the nodal positions x
+    Matrix3D DeformationGradient(const Vector3D& localPosition, const ConstSizeVector<maxCoordinates>& x) const;
+    //! the strain energy of the configuration, integrated with the rule of the forces
+    Real ComputeStrainEnergy(ConfigurationType configuration) const;
+""",
+    cParentClass=ParentClassCObjectBody,
+    overallDescription=r'A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.',
+    classType=ClassTypeObject,
+    detailedDescription=r"""
+    #### Nodes and coordinates
+
+    Four nodes (TET4) or ten nodes (TET10) of type `NodePoint`, in the node order of Abaqus C3D4 and C3D10: the corners
+    $0, 1, 2, 3$ positively oriented, $(\pv_1 - \pv_0) \times (\pv_2 - \pv_0) \cdot (\pv_3 - \pv_0) > 0$, then the mid
+    nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3. `FEMinterface.ImportMeshFromNGsolve` and the Abaqus import give this
+    order. The local position is given in the natural coordinates $(\xi,\,\eta,\,\zeta)$ of the element, the barycentric
+    coordinates $L_1 = \xi$, $L_2 = \eta$, $L_3 = \zeta$, $L_0 = 1 - \xi - \eta - \zeta$; corner $k$ is at $L_k = 1$.
+
+    #### Kinematics
+
+    The shape functions are $N_k = L_k$ (TET4), and $N_k = L_k(2L_k - 1)$ at the corners and $4 L_k L_l$ at the mid nodes
+    (TET10). With the reference positions $\mathbf{X}_i$ and the current positions $\xv_i$ of the nodes, the deformation gradient
+    is $\Fm = \sum_i \xv_i \otimes \nabla_X N_i$, the Green-Lagrange strain $\Em = \frac{1}{2}(\Fm\tp\Fm - \Im)$. The material
+    item `materialNumber` gives the second Piola-Kirchhoff stress $\Sm(\Fm)$ and its tangent $\mathbb{D} = \partial\Sm/\partial\Em$;
+    with `linearKinematics`, $\Em = \frac{1}{2}(\Hm + \Hm\tp)$ with the displacement gradient $\Hm = \Fm - \Im$ and $\Sm = \mathbb{D}_0 \Em$,
+    $\mathbb{D}_0$ the linear elasticity of the small-strain limit of the material.
+
+    #### Forces, mass matrix, damping and Jacobian
+
+    The elastic forces $\fv_i = \int_{V_0} \Fm\,\Sm\,\nabla_X N_i\, dV$ are integrated with 1 point (TET4) or 4 points (TET10), or
+    with `numberOfIntegrationPoints` 1, 4 or 5. The mass matrix $\Mm_{ij} = \int_{V_0} \rho N_i N_j\, dV\,\Im$ is constant and
+    integrated exactly for straight edges; `lumpedMass` gives $\rho V/4$ per node (TET4) or the diagonal of the consistent
+    matrix scaled to the mass of the element (TET10). The damping of the material: $\alpha \Mm \dot\qv$, and the
+    Kelvin-Voigt stress $\beta\, \mathbb{D}_0\, \dot\Em$ with $\dot\Em = \mathrm{sym}(\Fm\tp\dot\Fm)$, which vanishes for a rigid
+    body motion. The Jacobian is analytic - the material and the geometric stiffness, the derivatives of the damping
+    forces -, or with `numericalJacobian` by central differences of the element forces.
+
+    #### Outputs
+
+    At a local position: `StrainLocal` $= \Em$ and `StressLocal` $= \Sm$ in the reference configuration, `Strain` the
+    Euler-Almansi strain $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$ and `Stress` the Cauchy stress $J^{-1}\Fm\Sm\Fm\tp$ in global
+    coordinates, all as $[\cdot_{xx},\, \cdot_{yy},\, \cdot_{zz},\, \cdot_{yz},\, \cdot_{xz},\, \cdot_{xy}]$ with the engineering
+    shear strains $2E_{yz}$, ..., the order of `FEMinterface.ComputePostProcessingModes`; they are evaluated at the
+    position itself, not extrapolated. The stresses are those of the elastic law, without damping.
+
+    #### Inactive element
+
+    With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
+    outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453).
+    """,
+    mainParentClass=MainParentClassMainObjectBody,
+    miniExample=r"""    #one TET4 of steel, the face z = 0 clamped, pulled at its top corner
+    steel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+    corners = [[0,0,0], [1,0,0], [0,1,0], [0,0,1]]
+    nodes = [mbs.AddNode(NodePoint(referenceCoordinates=p)) for p in corners]
+    oTet = mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=nodes, materialNumber=steel))
+    for node in nodes[:3]:
+        mbs.AddObject(ObjectConnectorCartesianSpringDamper(markerNumbers=[mbs.AddMarker(MarkerNodePosition(nodeNumber=node)),
+                      mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=corners[nodes.index(node)]))],
+                      stiffness=[1e12]*3))
+    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[3])), loadVector=[0,0,1e8]))
+
+    mbs.Assemble()
+    mbs.SolveStatic()
+
+    #the vertical displacement of the loaded corner
+    exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displacement)[2]
+    """,
+    objectType=ObjectTypeFiniteElement,
+    outputVariables=[
+        ItemOutputVariable(OVPosition, r"""$\LU{0}{\pv\cConfig(\xi,\eta,\zeta)} = \sum_i N_i \xv_i$global position vector of the local position"""),
+        ItemOutputVariable(OVDisplacement, r"""$\LU{0}{\uv\cConfig(\xi,\eta,\zeta)} = \LU{0}{\pv\cConfig} - \LU{0}{\pv\cRef}$global displacement vector of the local position"""),
+        ItemOutputVariable(OVVelocity, r"""$\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$global velocity vector of the local position"""),
+        ItemOutputVariable(OVAcceleration, r"""$\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$global acceleration vector of the local position"""),
+        ItemOutputVariable(OVStrainLocal, r"""$\Em$Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain"""),
+        ItemOutputVariable(OVStressLocal, r"""$\Sm$second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress"""),
+        ItemOutputVariable(OVStrain, r"""$\mathbf{e}$Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal"""),
+        ItemOutputVariable(OVStress, r"""$\tsigma$Cauchy stress in global coordinates at the local position, $J^{-1}\Fm\Sm\Fm\tp$, as StressLocal; component -1 the Mises stress"""),
+        ItemOutputVariable(OVKineticEnergy, r"""$T = \frac{1}{2} \dot\qv\tp \Mm\, \dot\qv$kinetic energy of the element; localPosition must be $[0,0,0]$"""),
+        ItemOutputVariable(OVPotentialEnergy, r"""$V = \int_{V_0} \psi\, dV$strain energy of the element, with the integration rule of the forces; localPosition must be $[0,0,0]$"""),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"objects's unique name"),
+        ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'4 (TET4) or 10 (TET10) NodePoint node numbers, in the node order of Abaqus C3D4 and C3D10'),
+        ItemParameter(type=TIndex(itemKind=ItemMaterial), destination=DestComp+DestParam,
+            pythonName='materialNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'the material item, with a solid law; its density, solid law and damping are used (#3522)'),
+        ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
+            pythonName='numberOfIntegrationPoints',
+            defaultValue=0,
+            description=r'the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='lumpedMass',
+            defaultValue=False,
+            description=r'True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='linearKinematics',
+            defaultValue=False,
+            description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='numericalJacobian',
+            defaultValue=False,
+            description=r'True: the Jacobian of the element by central differences of its forces, a check of the analytic one'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeElement',
+            defaultValue=True,
+            description=r'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh'),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeElement;'),
+        ItemFunctionDef('ComputeMassMatrix'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunctionDef('ComputeJacobianODE2_ODE2'),
+        ItemAccessFunctionTypes(),
+        ItemFunctionDef('GetPositionJacobian'),
+        ItemFunctionDef('GetMassWeightedPositionJacobian'),
+        ItemFunctionDef('GetOutputVariableBody'),
+        ItemFunctionDef('GetPosition'),
+        ItemFunctionDef('GetDisplacement'),
+        ItemFunctionDef('GetVelocity'),
+        ItemFunction(type=TVectorND(3), destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='GetAcceleration',
+            args='const Vector3D& localPosition, ConfigurationType configuration = ConfigurationType::Current',
+            description=r"return the (global) acceleration of 'localPosition' according to configuration type"),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ShapeFunctions',
+            args='const Vector3D& localPosition, ConstSizeVector<maxNodes>& shapeFunctions',
+            description=r'the shape functions at a local position, the natural coordinates'),
+        ItemFunctionDef('GetLocalCenterOfMass',
+            implementation='return Vector3D({0.25,0.25,0.25});'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "SolidTetrahedron";',
+            description=r'Get type name of object; could also be realized via a string -> type conversion?'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation='return parameters.nodeNumbers[localIndex];'),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumbers[localIndex]=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return parameters.nodeNumbers.NumberOfItems();'),
+        ItemFunctionDef('GetODE2Size',
+            implementation='return 3*parameters.nodeNumbers.NumberOfItems();'),
+        ItemRequestedTypes('Node', ['Position']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded);',
+            description=r'Get type of object, e.g. to categorize and distinguish during assembly and computation'),
+        ItemFunctionDef('HasConstantMassMatrix',
+            implementation='return true;'),
+        ItemFunctionDef('ParametersHaveChanged',
+            implementation='precomputed = false;'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the object; if R==-1, use default color'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   ObjectConnectorSpringDamper   +++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

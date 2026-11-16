@@ -12,7 +12,7 @@ A 3D point/slope vector node for thin ANCF (absolute nodal coordinate formulatio
 
 - Provides: `Position`, `Orientation`, `PointSlope12`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectancfthinplate)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectancfthinplate), [](#sec-item-objectsolidtetrahedron)
 
 ## Parameters
 

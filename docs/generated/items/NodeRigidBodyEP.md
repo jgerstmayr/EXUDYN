@@ -13,7 +13,7 @@ A 3D rigid body node based on Euler parameters for rigid bodies or beams. The no
 - Python names: `NodeRigidBodyEP` or `RigidEP`, and `VRigidEP` for its visualization
 - Provides: `Position`, `Orientation`, `RigidBody`, `RotationEulerParameters`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectrigidbody), [](#sec-item-objectbeamgeometricallyexact)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectrigidbody), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidtetrahedron)
 
 ## Parameters
 

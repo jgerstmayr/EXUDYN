@@ -88,15 +88,16 @@ __all__ = [
     'ObjectANCFBeam', 'ANCFBeam', 'VANCFBeam', 'VObjectBeamGeometricallyExact2D',
     'ObjectBeamGeometricallyExact2D', 'Beam2D', 'VBeam2D', 'VObjectBeamGeometricallyExact',
     'ObjectBeamGeometricallyExact', 'Beam3D', 'VBeam3D', 'VObjectANCFThinPlate',
-    'ObjectANCFThinPlate', 'VObjectConnectorSpringDamper', 'ObjectConnectorSpringDamper',
-    'SpringDamper', 'VSpringDamper', 'VObjectConnectorCartesianSpringDamper',
-    'ObjectConnectorCartesianSpringDamper', 'CartesianSpringDamper', 'VCartesianSpringDamper',
-    'VObjectConnectorRigidBodySpringDamper', 'ObjectConnectorRigidBodySpringDamper',
-    'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorLinearSpringDamper',
-    'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper', 'VLinearSpringDamper',
-    'VObjectConnectorTorsionalSpringDamper', 'ObjectConnectorTorsionalSpringDamper',
-    'TorsionalSpringDamper', 'VTorsionalSpringDamper', 'VObjectConnectorCoordinateSpringDamper',
-    'ObjectConnectorCoordinateSpringDamper', 'CoordinateSpringDamper', 'VCoordinateSpringDamper',
+    'ObjectANCFThinPlate', 'VObjectSolidTetrahedron', 'ObjectSolidTetrahedron',
+    'VObjectConnectorSpringDamper', 'ObjectConnectorSpringDamper', 'SpringDamper', 'VSpringDamper',
+    'VObjectConnectorCartesianSpringDamper', 'ObjectConnectorCartesianSpringDamper',
+    'CartesianSpringDamper', 'VCartesianSpringDamper', 'VObjectConnectorRigidBodySpringDamper',
+    'ObjectConnectorRigidBodySpringDamper', 'RigidBodySpringDamper', 'VRigidBodySpringDamper',
+    'VObjectConnectorLinearSpringDamper', 'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper',
+    'VLinearSpringDamper', 'VObjectConnectorTorsionalSpringDamper',
+    'ObjectConnectorTorsionalSpringDamper', 'TorsionalSpringDamper', 'VTorsionalSpringDamper',
+    'VObjectConnectorCoordinateSpringDamper', 'ObjectConnectorCoordinateSpringDamper',
+    'CoordinateSpringDamper', 'VCoordinateSpringDamper',
     'VObjectConnectorCoordinateSpringDamperExt', 'ObjectConnectorCoordinateSpringDamperExt',
     'CoordinateSpringDamperExt', 'VCoordinateSpringDamperExt', 'VObjectConnectorGravity',
     'ObjectConnectorGravity', 'ConnectorGravity', 'VConnectorGravity',
@@ -5482,6 +5483,81 @@ class ObjectANCFThinPlate:
             yield 'physicsStrainCoefficients', self.physicsStrainCoefficients
         if self.physicsCurvatureCoefficients is not None:
             yield 'physicsCurvatureCoefficients', self.physicsCurvatureCoefficients
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VObjectSolidTetrahedron:
+    """Visualization data for ObjectSolidTetrahedron.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        color: RGBA color of the object; if R==-1, use default color; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectSolidTetrahedron:
+    """A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.
+    
+    Args:
+        name: objects's unique name; type: str
+
+        nodeNumbers: 4 (TET4) or 10 (TET10) NodePoint node numbers, in the node order of Abaqus C3D4 and C3D10; type: ArrayNodeIndex
+
+        materialNumber: the material item, with a solid law; its density, solid law and damping are used (#3522); type: MaterialIndex
+
+        numberOfIntegrationPoints: the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
+
+        lumpedMass: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix; type: bool
+
+        linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element; type: bool
+
+        numericalJacobian: True: the Jacobian of the element by central differences of its forces, a check of the analytic one; type: bool
+
+        activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
+
+        visualization: visualization data, see VObjectSolidTetrahedron
+
+    Notes:
+        Object has/provides the following types: ``Body``, ``MultiNoded``
+
+        Requested Node type: ``Position``
+
+    """
+    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, activeElement = True, visualization = None):
+        self.name = name
+        self.nodeNumbers = copy.copy(nodeNumbers)
+        self.materialNumber = materialNumber
+        self.numberOfIntegrationPoints = numberOfIntegrationPoints
+        self.lumpedMass = lumpedMass
+        self.linearKinematics = linearKinematics
+        self.numericalJacobian = numericalJacobian
+        self.activeElement = activeElement
+        self.visualization = _ItemVisualization(visualization, VObjectSolidTetrahedron)
+
+    def __iter__(self):
+        yield 'objectType', 'SolidTetrahedron'
+        yield 'name', self.name
+        yield 'nodeNumbers', self.nodeNumbers
+        yield 'materialNumber', self.materialNumber
+        yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
+        yield 'lumpedMass', self.lumpedMass
+        yield 'linearKinematics', self.linearKinematics
+        yield 'numericalJacobian', self.numericalJacobian
+        yield 'activeElement', self.activeElement
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'Vcolor', dict(self.visualization)["color"]
 
     def __repr__(self):
         return str(dict(self))

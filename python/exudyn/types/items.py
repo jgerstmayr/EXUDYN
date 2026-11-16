@@ -796,6 +796,27 @@ items = {
     },
     'deprecatedParameters': {'physicsThickness': 'thickness', 'physicsDensity': 'density', 'physicsMassProportionalDamping': 'massProportionalDamping', 'physicsStrainCoefficients': 'strainCoefficients', 'physicsCurvatureCoefficients': 'curvatureCoefficients'},
   },
+  'ObjectSolidTetrahedron': {
+    'kind': 'Object',
+    'types': ['Body', 'MultiNoded'],
+    'requestedNodeTypes': ['Position'],
+    'accessFunctionTypes': ['TranslationalVelocity_qt', 'DisplacementMassIntegral_q'],
+    'outputVariables': ['Position', 'Displacement', 'Velocity', 'Acceleration', 'StrainLocal', 'StressLocal', 'Strain', 'Stress', 'KineticEnergy', 'PotentialEnergy'],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "objects's unique name"},
+      'nodeNumbers': {'type': 'ArrayNodeIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': '4 (TET4) or 10 (TET10) NodePoint node numbers, in the node order of Abaqus C3D4 and C3D10'},
+      'materialNumber': {'type': 'MaterialIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the material item, with a solid law; its density, solid law and damping are used (#3522)'},
+      'numberOfIntegrationPoints': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '0', 'mustBeGiven': False, 'description': 'the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5'},
+      'lumpedMass': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix'},
+      'linearKinematics': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element'},
+      'numericalJacobian': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the Jacobian of the element by central differences of its forces, a check of the analytic one'},
+      'activeElement': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the object; if R==-1, use default color'},
+    },
+  },
   'ObjectConnectorSpringDamper': {
     'kind': 'Object',
     'types': ['Connector'],

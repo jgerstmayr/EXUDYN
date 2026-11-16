@@ -47,10 +47,11 @@ namespace EXUvis {
 	{
 		if (outputVariableComponent == VisualizationSystem::GetContourPlotNormFlag())
 		{
-			if (!(outputVariableType == OutputVariableType::RotationMatrix || outputVariableType == OutputVariableType::StrainLocal))
+			if (!(outputVariableType == OutputVariableType::RotationMatrix || outputVariableType == OutputVariableType::StrainLocal
+				|| outputVariableType == OutputVariableType::Strain)) //the Mises norm of a stress (#3453)
 			{
 				Real contourValue = 0;
-				if ((outputVariableType == OutputVariableType::StressLocal) && value.NumberOfItems() == 6)
+				if ((outputVariableType == OutputVariableType::StressLocal || outputVariableType == OutputVariableType::Stress) && value.NumberOfItems() == 6)
 				{
 					Real Sx = value[0];
 					Real Sy = value[1];
