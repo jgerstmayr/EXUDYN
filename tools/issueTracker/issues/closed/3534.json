@@ -1,0 +1,17 @@
+{
+  "number": 3534,
+  "title": "solidFEMCantilever.py: mesh refinement, PARDISO for the static solve of fine meshes, two periods of the swing",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The static solve of the example did not get faster with more threads: the sparse factorization takes 85-90 % of it, and EigenSparse factorizes on one thread. Decided: a factor meshRefinement for the mesh; PardisoMKL, where MKL is installed, for the static solve from meshRefinement 2 on, EigenSparse for the dynamic solve, which mostly back-substitutes; the dynamic run over 2 s, two periods of the swing, and the description of the motion corrected.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 14:52",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/solidFEMCantilever.py",
+  "releaseNotes": "solidFEMCantilever.py has a factor meshRefinement; the static solve of a fine mesh uses PardisoMKL where MKL is installed, whose factorization runs on all threads (12960 TET10: 41 s instead of 138 s); the dynamic run shows two periods of the swing.",
+  "resolvedInVersion": "1.13.713"
+}

@@ -1,0 +1,15 @@
+{
+  "number": 859,
+  "title": "GeneralContact",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "split searchtree into regions, proportional to number of threads (FinalizeContact); use 2 splits in x, 2 splits in y, etc. until uneven number left; add class Box3Dindexed:Box3D, which adds index for region in searchtree; add access in GeneralContact for adding bounding box, creating the index; index is -1, if overlapping, filled in serially",
+  "dateRaised": "2022-01-13",
+  "deadline": "2022-03-14",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: not done in GeneralContact; the idea is kept in docs/dev/design/futureContactModule.md for a future contact module (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.690"
+}

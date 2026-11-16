@@ -1,0 +1,15 @@
+{
+  "number": 1008,
+  "title": "Contact switching",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "Test improved contact integration method with resolution of switching and correction of integration of discontinuous forces; compare to switching point resolution",
+  "dateRaised": "2022-03-26",
+  "deadline": "2022-05-25",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16); the idea is kept in docs/dev/design/futureContactModule.md",
+  "resolvedInVersion": "1.13.700"
+}

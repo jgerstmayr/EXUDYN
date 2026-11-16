@@ -1,0 +1,15 @@
+{
+  "number": 161,
+  "title": "SlimArray",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Add template specializations to SlimArray<T,2..4> similar to SlimVector to speed up initialization of short vectors",
+  "dateRaised": "2019-06-02",
+  "deadline": "2019-08-01",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16): the fixed-size matrices and vectors of #3455 serve the short vectors",
+  "resolvedInVersion": "1.13.677"
+}

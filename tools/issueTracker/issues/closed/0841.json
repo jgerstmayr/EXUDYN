@@ -1,0 +1,15 @@
+{
+  "number": 841,
+  "title": "GeneralContact regularized friction",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "extend regularized friction (Haff-Werner) to integrated form using either Cundall-Stack friction or breaking tangential springs",
+  "dateRaised": "2021-12-19",
+  "deadline": "2022-02-17",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: not done in GeneralContact; the idea is kept in docs/dev/design/futureContactModule.md for a future contact module (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.689"
+}

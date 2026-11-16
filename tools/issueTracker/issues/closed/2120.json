@@ -1,0 +1,15 @@
+{
+  "number": 2120,
+  "title": "Screw graphics",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "add function to generate graphics for screw",
+  "dateRaised": "2025-07-02",
+  "deadline": "2025-12-29",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "done: ScrewThread, HexagonPrism, Bolt and Nut in exudyn.graphics (#3425)",
+  "resolvedInVersion": "1.13.712"
+}

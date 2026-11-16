@@ -1,0 +1,15 @@
+{
+  "number": 988,
+  "title": "ComputeConstraintJacobianDerivative",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "make sparse version similar to numerically differentiated single objects in JacobianODE2RHS",
+  "dateRaised": "2022-03-15",
+  "deadline": "2022-05-14",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "obsolete: ComputeConstraintJacobianDerivative no longer exists since the revision of the system Jacobians (#3201) (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.699"
+}

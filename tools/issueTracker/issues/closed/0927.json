@@ -1,0 +1,15 @@
+{
+  "number": 927,
+  "title": "GeneralContact ANCF",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "test if 3 maxTangentialVelocities in 3-point Lobatto integration lead to better Newton performance",
+  "dateRaised": "2022-02-04",
+  "deadline": "2022-04-05",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: not done in GeneralContact; the idea is kept in docs/dev/design/futureContactModule.md for a future contact module (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.697"
+}

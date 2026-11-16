@@ -14,8 +14,9 @@ You can view and download this file on Github: [solidFEMCantilever.py](https://g
 #           2 x 0.2 x 0.2 of a soft material, TET10 of FEMinterface.CreateTetrahedralBlockMesh, clamped at x = 0 and
 #           bent by a force at its end, distributed on the nodes of the end face by their areas; the
 #           static solution in load steps, at large deflection, against ObjectBeamGeometricallyExact with the
-#           same section; then the same force applied suddenly to the straight bar, which swings about the static
-#           deflection, on 4 threads, the bending stress as contour colors.
+#           same section; then the same force applied suddenly to the straight bar, whose end swings between the
+#           straight position and 1.6 times the static deflection, with a period of about 1 s; the bending stress as
+#           contour colors. meshRefinement refines the mesh in all directions.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-16
@@ -34,13 +35,19 @@ L, a = 2., 0.2                      #length and the side of the square section
 youngsModulus, density = 1e7, 1000. #a soft material; Poisson's ratio 0, so that the beam has the same section
 EI = youngsModulus*a**4/12
 force = -2*EI/L**2                  #a large deflection: P L^2/(E I) = 2
+meshRefinement = 1                  #1: 480 TET10, 2: 3840, 3: 12960
+numberOfThreads = 8
+#the sparse factorization dominates the static solve of a fine mesh: EigenSparse factorizes on one thread whatever
+#numberOfThreads is, PardisoMKL (where MKL is installed) on all of them; it is faster for the static solve from
+#meshRefinement = 2 on and slower for the dynamic one, which back-substitutes far more often than it factorizes
+usePardiso = meshRefinement >= 2 and exu.special.solver.PardisoInfo()['available']
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the bar of tetrahedra
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 fem = FEMinterface()
-fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[20, 2, 2], meshOrder=2, position=[0, -a/2, -a/2])
+fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[20*meshRefinement, 2*meshRefinement, 2*meshRefinement], meshOrder=2, position=[0, -a/2, -a/2])
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=0))
 [oBar, nodes] = fem.CreateSolidFEM(mbs, material)
 exu.Print('the bar:', len(fem.GetSolidElements()), 'TET10,', len(nodes), 'nodes')
@@ -60,12 +67,14 @@ sEnd = mbs.AddSensor(SensorMarker(markerNumber=mEnd, outputVariableType=exu.Outp
 mbs.Assemble()
 
 settings = exu.SimulationSettings()
-settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+settings.linearSolver.solverType = exu.LinearSolverType.PardisoMKL if usePardiso else exu.LinearSolverType.EigenSparse
+settings.parallel.numberOfThreads = numberOfThreads
 settings.staticSolver.numberOfLoadSteps = 10
 settings.staticSolver.verboseMode = 1
-settings.solution.file.write = False
+settings.solution.file.write = True
 mbs.SolveStatic(settings)
 endBar = mbs.GetSensorValues(sEnd)
+mbs.SolutionViewer()
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the geometrically exact beam with the same section, Poisson's ratio 0: shear modulus E/2, shear correction 5/6,
@@ -96,20 +105,20 @@ exu.Print('the end of the beam ', endBeam)
 exu.Print('difference relative to the deflection', np.linalg.norm(endBar - endBeam)/abs(endBeam[2]))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the same force applied suddenly to the straight bar, which swings about the static deflection; 4 threads, the mesh
-#gives one task per 64 elements
+#the same force applied suddenly to the straight bar, two periods of the swing; the mesh gives one task per 64
+#elements
+settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 settings.timeIntegration.numberOfSteps = 1000 #the suddenly applied force excites high frequencies: steps of 5 ms diverge
-settings.timeIntegration.endTime = 1
+settings.timeIntegration.endTime = 2
 settings.timeIntegration.verboseMode = 1
 settings.timeIntegration.newton.useModifiedNewton = True
-settings.parallel.numberOfThreads = 4
 settings.solution.file.write = True
 settings.solution.file.writePeriod = 0.01
 SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
 SC.visualizationSettings.contour.outputVariableComponent = 0
 SC.visualizationSettings.nodes.show = False
 mbs.SolveDynamic(settings)
-exu.Print('the end of the bar after 1 s', mbs.GetSensorValues(sEnd))
+exu.Print('the end of the bar after 2 s', mbs.GetSensorValues(sEnd))
 
 mbs.SolutionViewer()
 ```

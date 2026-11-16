@@ -1,0 +1,15 @@
+{
+  "number": 1078,
+  "title": "BeamSectionGeometry",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "add BeamSectionGeometry to 2D beam elements",
+  "dateRaised": "2022-05-09",
+  "deadline": "2022-07-08",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16): the 2D beams are drawn without a section geometry",
+  "resolvedInVersion": "1.13.701"
+}

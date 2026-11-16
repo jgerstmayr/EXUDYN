@@ -6520,6 +6520,75 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg20-11"></a>
+### RG20.11 and RG20.11.1 — prescribed values at the stage times: the evaluation and the solver chapter (2026-11-16, #3535)
+
+- The hooks (call sites):
+  - `PreStepUserFunction`: `CSolverBase.cpp:1102` (InitializeStep), once per step for all solvers, with the time of
+    the end of the step;
+  - `PreNewtonResidualUserFunction`: `CSolverBase.cpp:1490`, `:1602`, `:1768` before each residual of
+    `CSolverBase::Newton` - generalized-alpha, TrapezoidalIndex2, the static solver; the implicit Runge-Kutta solvers
+    replace `Newton` by their own step (`CSolverImplicitSecondOrder.cpp:195`) and never call it; the explicit solvers
+    neither;
+  - the implicit Runge-Kutta solvers set the stage time in `SetStageState` (`CSolverImplicitRungeKutta.cpp:167-177`),
+    the explicit ones in the stage loop (`CSolverExplicit.cpp:281`): the user functions of the items see it.
+- Measured on two Mass1D on a spring (k = 100, d = 1): (a) node 0 prescribed as $\sin 2t$ by a CoordinateConstraint,
+  (b) a load $10 \sin 2t$ on node 1; the error of $x_1(1)$ at $h = 0.005$ against Radau5 at $h = 10^{-3}$, the order
+  $p$ from $h = 0.01$ to 0.005; uf: time user functions (offsetUserFunction with offsetUserFunction_t,
+  loadUserFunction), pre: SetObjectParameter / SetLoadParameter in PreStepUserFunction.
+
+  | solver | (a) uf | (a) pre | (b) uf | (b) pre |
+  |---|---|---|---|---|
+  | GeneralizedAlpha | 2.0e-4, p=2 | 2.0e-4, p=2 | 2.2e-5, p=2 | 2.2e-5, p=2 |
+  | TrapezoidalIndex2 | drift check aborts | drift check aborts | 2.2e-5, p=2 | 2.2e-5, p=2 |
+  | TrapezoidalGGL | 2.0e-4, p=2 | 3.1e-3, p=0.3 | 2.2e-5, p=2 | 2.2e-5, p=2 |
+  | Radau3 | 1.5e-6, p=3 | 1.3e-4, p=0.7 | 1.4e-7, p=3 | 6.6e-5, p=0.9 |
+  | Radau5 | 4.2e-11, p=5 | 2.8e-4, p=0.9 | 3.8e-12, p=5 | 6.6e-5, p=0.9 |
+  | LobattoIIIA4 | 7.6e-9, p=4 | 2.4e-5, p=2 | 8.3e-10, p=4 | 4.5e-5, p=1 |
+  | LobattoIIIC4GGL | 1.1e-8, p=4 | 2.1e-3, no convergence | 1.2e-9, p=4 | 6.6e-5, p=0.9 |
+  | ExplicitMidpoint | 4.0e-4, p=2 | 1.7e-3, no convergence | 4.3e-5, p=2 | 1.0e-4, p=1.4 |
+  | RK44 | 4.5e-8, p=4 | 2.1e-3, no convergence | 4.9e-9, p=4 | 6.6e-5, p=0.9 |
+  | DOPRI5, fixed step | 7.7e-11, p=5 | 2.1e-3, no convergence | 6.9e-12, p=5 | 6.6e-5, p=0.9 |
+
+  Set in PreNewtonResidualUserFunction instead, the values agree with generalized-alpha and are never applied by the
+  Runge-Kutta solvers. TrapezoidalIndex2 aborted case (a) at $t = 0$ by its drift check (0.19 with the PreStep
+  offset); with offsetUserFunction and offsetUserFunction_t it ran at $h = 0.005$ only. Newton converged in all runs.
+- RG20.11.1: the section *Prescribed values and the stage times* in the implicit Runge-Kutta solvers of solver.md,
+  and the docstring of `SetPreStepUserFunction` refers to it; its old clause "step time will be available only in
+  object-user functions" is replaced.
+- Proposed for RG20.11.2 and RG20.11.3: `PreNewtonResidualUserFunction` in the Newton loop of
+  `CSolverImplicitRungeKutta::Step`; `SetPreStageUserFunction(function)`, `function(mbs, t)`, after `SetStageState`, at
+  the start of each explicit stage and before each residual of `CSolverBase::Newton`. Seen on the way, not checked:
+  no post-Newton step in `CSolverImplicitRungeKutta::Step` (`:810`).
+
+<a id="rg22-1-13"></a>
+### RG22.1.13 — solidFEMCantilever.py: mesh refinement, PARDISO for the static solve, two periods of the swing (2026-11-16, #3534)
+
+- The static solver uses the threads for the residuals and the Jacobian, but the sparse factorization takes 85-92 % of
+  it, and EigenSparse (SparseLU) factorizes on one thread. Measured, 10 load steps unless noted:
+
+  | mesh | linear solver, threads | static solve | factorization |
+  |---|---|---|---|
+  | 480 TET10 (refinement 1) | EigenSparse, 4 | 0.99 s | 69 % |
+  | 480 TET10 | PardisoMKL, 4 | 1.23 s | 72 % |
+  | 3840 TET10 (2), 2 load steps | EigenSparse, 1 / 4 | 5.9 s / 5.1 s | 85 % / 92 % |
+  | 3840 TET10 (2), 2 load steps | PardisoMKL, 4 | 2.2 s | 74 % |
+  | 12960 TET10 (3) | EigenSparse, 4 | 137.8 s | |
+  | 12960 TET10 (3) | PardisoMKL, 8 | 40.6 s | 84 % |
+
+  The dynamic run (modified Newton, 400 steps, 480 TET10, 8 threads) takes 3.3 s with EigenSparse and 6.4 s with
+  PardisoMKL, whose back-substitution is slower.
+- The example: `meshRefinement` multiplies the divisions in all directions; `numberOfThreads`; PardisoMKL for the
+  static solve if `meshRefinement >= 2` and `exu.special.solver.PardisoInfo()` finds MKL, EigenSparse otherwise and
+  always for the dynamic run; the maintainer's SolutionViewer after the static solve kept.
+- The swing: the dynamic run starts from the straight bar and its end moves between 0 and -1.57 (the static
+  deflection -1.0), with a period of 1.05 s; the run of 1 s showed one fall and part of the return. Now 2 s in steps
+  of 2 ms (1000 steps, the cost of before; 5 ms diverge), the description says what moves. The solution file has the
+  motion; the viewer itself was not checked here, no window.
+- Found on the way: `SC.renderer.GetGraphicsData()` after a solve applies the pending visualization state of the
+  solver, so a state set by `SetSolutionState(..., Visualization)` before it is overwritten by the current state - for
+  any model, not only the mesh. Not changed.
+
 <a id="rg22-3-2"></a>
 ### RG22.3.2 and RG22.1.9.1 — thermal expansion and the prescribed temperature (2026-11-16, #3522, #3533)
 

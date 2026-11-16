@@ -908,6 +908,26 @@ that grows as the step shrinks. A residual of a position constraint below $16 \v
 q_j|$, $\varepsilon$ the machine precision, therefore counts as zero, and the Newton iteration reaches tolerances of
 $10^{-12}$ also with steps of $10^{-5}$ (#3307).
 
+(sec-solver-stagetimes)=
+### Prescribed values and the stage times
+
+The implicit Runge-Kutta solvers, like the explicit Runge-Kutta solvers of {ref}`sec-explicitsolver`, evaluate the
+system at the stage times $t_0 + c_i h$. A value prescribed by a time user function of an item - `offsetUserFunction`
+together with `offsetUserFunction_t` of a constraint, `loadUserFunction`, a symbolic user function, a lookup table over
+$t$ - is evaluated at each stage time, and the solver keeps its order. A value set in `PreStepUserFunction` stays
+constant during the step:
+
+- a load, or the target of a controller such as the joint angles of a serial robot, set there reduces the solvers
+  with stages inside the step - `Radau3`, `Radau5`, the Lobatto solvers and the explicit Runge-Kutta solvers - to
+  about order 1; on a model of two masses on a spring, `Radau5` drops from order 5 to 0.9;
+- the offset of a constraint set there is the same at all stages, and its time derivative, which the velocity
+  constraint needs, is zero: `LobattoIIIC4GGL` and the explicit Runge-Kutta solvers do not converge with the step
+  size, `TrapezoidalGGL`, `Radau3` and `Radau5` converge with an order below 1, `LobattoIIIA4` with order 2.
+
+Generalized-alpha and `TrapezoidalIndex2` evaluate the system at the end of the step, the time passed to
+`PreStepUserFunction`; a load or a target set there keeps their order 2. `PreNewtonResidualUserFunction` is not
+called by the implicit Runge-Kutta solvers (#3535).
+
 ### Error estimates and automatic step size
 
 With `timeIntegration.automaticStepSize = True` the step size follows the controller of {ref}`sec-explicitsolver`,

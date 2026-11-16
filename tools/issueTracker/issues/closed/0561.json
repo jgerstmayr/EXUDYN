@@ -1,0 +1,15 @@
+{
+  "number": 561,
+  "title": "Gen alpha2",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "setup new generalized alpha integrator with GGL",
+  "dateRaised": "2021-01-26",
+  "deadline": "2021-03-27",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "done: TrapezoidalGGL, the generalized trapezoidal rule with the GGL stabilization (revision2026c steps RG20.1, RG20.7)",
+  "resolvedInVersion": "1.13.682"
+}

@@ -1,0 +1,15 @@
+{
+  "number": 833,
+  "title": "GeneralContact rolling pivoting",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "add rolling and pivoting (drilling, boring) friction to spheres and triangles",
+  "dateRaised": "2021-12-17",
+  "deadline": "2022-02-15",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: not done in GeneralContact; the idea is kept in docs/dev/design/futureContactModule.md for a future contact module (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.685"
+}

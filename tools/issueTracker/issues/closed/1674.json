@@ -1,0 +1,15 @@
+{
+  "number": 1674,
+  "title": "license.ext",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "split into internal and external licenses",
+  "dateRaised": "2023-10-29",
+  "deadline": "2024-04-26",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.705"
+}

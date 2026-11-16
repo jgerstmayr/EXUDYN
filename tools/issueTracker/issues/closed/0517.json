@@ -1,0 +1,15 @@
+{
+  "number": 517,
+  "title": "item number textures",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "add special textures for item numbers",
+  "dateRaised": "2020-12-22",
+  "deadline": "2021-02-20",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.681"
+}

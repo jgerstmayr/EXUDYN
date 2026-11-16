@@ -1,0 +1,15 @@
+{
+  "number": 614,
+  "title": "sensor dependencies",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "add functionality to compute sensor-dependencies (for LTG computation), used in controller connectors? alternatively add dependentNodes to existing connectors",
+  "dateRaised": "2021-03-21",
+  "deadline": "2021-05-20",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16): no dependencies of sensors in the coordinate lists",
+  "resolvedInVersion": "1.13.683"
+}

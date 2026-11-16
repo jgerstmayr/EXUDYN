@@ -1,0 +1,226 @@
+# Rolling and drilling resistance and the bristle stiffness of the contact objects
+
+A design note for #2131 (rolling resistance of the contact objects) and #2097 (a tangential stiffness like the
+bristle model of the ANCF contact in ObjectContactSphereTriangle). It evaluates which contact objects get rolling
+and drilling (spin, pivoting) resistance and an elastic tangential (bristle) stiffness, how the parameters read, how
+they are modelled, and what of the existing data coordinates and post-Newton logic they reuse. GeneralContact does
+not get them; its ideas go to [futureContactModule.md](futureContactModule.md), which also takes over #833 (rolling
+and pivoting friction of the spheres and triangles of GeneralContact).
+
+## 1. What exists
+
+| object | geometry | friction today | rolling / drilling | state (data node) |
+|---|---|---|---|---|
+| ObjectContactSphereSphere | sphere - sphere (hollow sphere 1) | `dynamicFriction`, `frictionProportionalZone`: regularized Coulomb, linear below the zone | none | 4 per contact: gap, tangential velocity, impact velocity, plastic overlap |
+| ObjectContactSphereTriangle | sphere - triangle, edges, infinite plane | as above, `contactForceUserFunction` | none | 4, as above |
+| ObjectContactSphereCylinder | sphere - finite cylinder | as above | none | 3: gap, tangential velocity, impact velocity |
+| ObjectContactSphereTorus | sphere - torus | as above | none | as above |
+| ObjectContactCylinderCylinder, ConeCone, ConeTriangle, CylinderTriangle, ConvexConvex, PrimitiveConvex (RG9.12, RG9.13) | the primitives, capsules, convex polytopes | as above, through `ContactPrimitiveForce` (`src/ImplObjects/ContactPrimitiveForce.h`, #3320), one or several contact points | none | per contact point |
+| ObjectConnectorRollingDiscPenalty | disc - plane | `dryFriction` (two directions), `dryFrictionProportionalZone`, `viscousFriction` | `rollingViscousFriction`: a force $\mu_{rv} \lvert f_n\rvert \vv_{trail}$ against the velocity of the trail point (#926, RG4.24); no drilling | 4: gap, slip direction, ... |
+| ObjectContactConvexRoll | polynomial roller - plane | `dynamicFriction`, `staticFrictionOffset`, `exponentialDecayStatic`, `viscousFriction` | none | data node |
+| ObjectContactFrictionCircleCable2D | circle - ANCF cable 2D | `frictionCoefficient`, `frictionVelocityPenalty`, **`frictionStiffness`**: the bristle model | none (2D) | 3 per segment: gap, stick/slip, last sticking position |
+| ObjectContactCurveCircles | circles - curve in 2D | `dynamicFriction`, `frictionProportionalZone` | none | per segment |
+| ObjectContactCoordinate | 1D gap | none | - | gap |
+| GeneralContact | spheres, triangles, ANCF cables | `frictionPairings`, `frictionProportionalZone`, `sphereSphereFrictionRecycle` | none (#833) | in the contact module |
+
+What they share: all 3D primitive contacts have a normal force from the penalty or impact law of
+`ContactPrimitiveForce` (Hertz exponent, Hunt-Crossley or restitution impact model, adhesion and plasticity for some),
+and the same regularized friction: below the relative velocity `frictionProportionalZone` the friction force is
+linear in the velocity, $\fv_t = -\mu f_n \vv_t / v_\varepsilon$, above it $-\mu f_n \vv_t/\lvert\vv_t\rvert$. The
+data node holds the gap and the tangential velocity of the last post-Newton step, so the contact and the friction
+regime do not switch during the Newton iteration. Their markers are rigid-body markers where a rotation is needed
+(the sphere contacts use the angular velocity at the contact point if the marker has one).
+
+## 2. Which objects get what
+
+| object | rolling resistance | drilling resistance | bristle stiffness |
+|---|---|---|---|
+| ContactSphereSphere | yes | yes | yes |
+| ContactSphereTriangle | yes (#2131) | yes | yes (#2097) |
+| ContactSphereCylinder, SphereTorus | yes | yes | yes |
+| ContactCylinderCylinder, CylinderTriangle, ConeCone, ConeTriangle | rolling about the axis: yes, on the line or patch contact; drilling: only where the contact is a point (crossed axes) | as left | yes |
+| ConvexConvex, PrimitiveConvex | not now: several contact points already resist rolling by their lever arms; a face contact rolls only by tipping | no | yes |
+| ConnectorRollingDiscPenalty | has a viscous one; add the dry one, same parameter names | yes (spin of a disc about the plane normal, e.g. a coin) | possibly, for the two tangential directions |
+| ContactConvexRoll | as the rolling disc | no | no |
+| ContactFrictionCircleCable2D, CurveCircles | 2D: rolling resistance of the circle on the cable possible, low value | no (2D) | the cable contact has it; CurveCircles could take it |
+
+Recommendation: start with the sphere contacts (sphere-sphere, sphere-triangle), where a single contact point,
+a contact radius and the rolling angular velocity are unambiguous and analytic tests exist; then the other
+point contacts of `ContactPrimitiveForce`; the line contacts and the rolling disc last.
+
+## 3. The model
+
+### 3.1 Kinematics at a contact point
+
+With the normal $\nv$ (from body 0 to body 1), the angular velocities $\omegav_0$, $\omegav_1$ (global) and the
+relative angular velocity $\omegav_r = \omegav_1 - \omegav_0$:
+
+- drilling (spin): $\omega_d = \nv\tp\omegav_r$,
+- rolling: $\omegav_\rho = \omegav_r - \omega_d\,\nv$, tangential.
+
+The sliding velocity at the contact point stays as it is today; rolling without sliding gives $\vv_t = 0$ and
+$\omegav_\rho \neq 0$.
+
+### 3.2 Rolling resistance
+
+A torque against the rolling angular velocity, applied with opposite signs to the two bodies:
+
+$$
+\tauv_\rho = -\left( \mu_\rho\, r_\rho\, f_n\, \frac{\omegav_\rho}{\max(\lvert\omegav_\rho\rvert,\ \omega_\varepsilon)}
++ d_\rho\, \omegav_\rho \right)
+$$
+
+- $\mu_\rho$: the dimensionless rolling resistance coefficient (dry), as $\mu$ for sliding; with the rolling
+  radius $r_\rho$ it gives the lever arm $\mu_\rho r_\rho$ (the "coefficient of rolling resistance" in length,
+  $e = \mu_\rho r_\rho$, of the literature). $r_\rho$ is the effective radius: $R_0R_1/(R_0+R_1)$ for two spheres,
+  the sphere radius against a plane or triangle.
+- $\omega_\varepsilon$: the regularization, linear below it, the same scheme as `frictionProportionalZone`. Expressed
+  through the velocity, $\omega_\varepsilon = v_\varepsilon / r_\rho$, so the existing `frictionProportionalZone`
+  serves for all three (sliding, rolling, drilling) and no new regularization parameter is needed.
+- $d_\rho$ [N m s]: a viscous rolling damping; proportional to $f_n$ as in the rolling disc
+  (`rollingViscousFriction` gives a force $\mu_{rv} \lvert f_n \rvert \vv_{trail}$) or constant. Proposal: the
+  rolling disc form, proportional to the normal force, so that it vanishes without contact and scales with the load:
+  $d_\rho = \mu_{\rho v}\, r_\rho^2 f_n$ with $\mu_{\rho v}$ in s/m, which equals `rollingViscousFriction` of the
+  disc.
+- The torque acts only while the contact acts (as the friction force), and it is limited by the dry part: the
+  viscous part is a damping, not a limit.
+
+### 3.3 Drilling resistance
+
+The same form about the normal, with an effective contact patch radius $a$:
+
+$$
+\tau_d = -\left( \mu_d\, a\, f_n\, \frac{\omega_d}{\max(\lvert\omega_d\rvert,\ \omega_\varepsilon)} + \mu_{dv} a^2 f_n\, \omega_d \right)\nv
+$$
+
+- For a Hertzian contact the patch radius follows from the overlap, $a = \sqrt{r_\rho\,\delta}$, and a uniform
+  pressure on a disc gives the dry drilling torque $\tfrac{2}{3}\mu a f_n$ with the sliding coefficient. Two
+  options: (a) a user coefficient $\mu_d$ with a given length `drillingRadius` (simple, the length is a model
+  parameter like $r_\rho$), (b) $a$ from the overlap and the sliding $\mu$. (b) has no new parameter but is stiff
+  and tiny for a penalty contact with small overlap, and zero at first contact. Proposal: (a), with the documentation
+  of (b) as a guide to choose the radius.
+
+### 3.4 Bristle stiffness (#2097)
+
+The ANCF circle contact (ObjectContactFrictionCircleCable2D) stores per segment the stick/slip state and the last
+sticking position; in stick the tangential force is $f_t = k_t (s - s_{stick}) + d_t v_t$, in slip
+$\mu f_n$ in the direction of the velocity, and the post-Newton step moves the sticking position so that the spring
+force equals the limit when the contact slips (`frictionStiffness`, `frictionVelocityPenalty`).
+
+For the 3D point contacts the same with vectors:
+
+- state per contact point: the bristle displacement $\uv_b$ (3 components, kept tangential) instead of the scalar
+  sticking position, and a stick/slip flag;
+- force: $\fv_t = -(k_t \uv_b + d_t \vv_t)$, limited to $\mu f_n$; in slip $\uv_b$ is shortened to $\mu f_n / k_t$
+  in the post-Newton step, as the ANCF contact does;
+- $\uv_b$ is integrated as $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$ from the start of the step (the data of the start
+  of the step and the current velocity), or from the relative position of the material points if the contact stores
+  them in body coordinates (exact, no integration error, but needs the material points; the sphere has them by its
+  orientation). Proposal: the material points in body coordinates for the sphere contacts, so that a body in stick
+  under a constant load stays exactly at rest; the integration for the others.
+- After a contact opens, $\uv_b$ is reset to zero.
+- Rolling and drilling get the same bristle form with angles in place of displacements ($k_\rho$, $k_d$), useful
+  where a body must rest on a slope without creeping, which the regularization alone cannot give (with
+  `frictionProportionalZone` a sphere on a slope creeps with the velocity at which the linear zone balances the
+  load).
+- With $k_t = 0$ the model is today's regularized friction, so existing models do not change.
+
+### 3.5 Parameters
+
+Names consistent across the objects; all default 0 (off), so that no existing model changes:
+
+| parameter | unit | meaning |
+|---|---|---|
+| `rollingFriction` | 1 | dry rolling resistance coefficient $\mu_\rho$, lever arm $\mu_\rho r_\rho$ |
+| `rollingViscousFriction` | s/m | viscous rolling resistance, the torque $\mu_{\rho v} r_\rho^2 f_n \omegav_\rho$; the name of the rolling disc |
+| `drillingFriction` | 1 | dry drilling coefficient $\mu_d$ |
+| `drillingRadius` | m | the effective radius $a$ of the contact patch for the drilling torque |
+| `drillingViscousFriction` | s/m | viscous drilling resistance |
+| `frictionStiffness` | N/m | the bristle stiffness of the sliding friction (#2097); the name of the ANCF contact |
+| `frictionDamping` | N s/m | the bristle damping; replaces the role of `frictionVelocityPenalty` of the ANCF contact (which keeps its name) |
+| `rollingStiffness`, `drillingStiffness` | N m/rad | the bristle stiffness of rolling and drilling, later |
+
+`frictionProportionalZone` stays the one regularization; the rolling radius is not a parameter where the geometry
+gives it (spheres, cylinders); it is for the rolling disc (`discRadius`).
+
+The rolling disc gets `rollingFriction` beside its `rollingViscousFriction`; `rollingFrictionViscous` is already a
+deprecated alias there and stays so.
+
+## 4. Implementation
+
+- **The law**: one function beside `ContactPrimitiveForce` (`ContactPrimitiveTorque`, same header) that takes
+  $\nv$, $\omegav_r$, $f_n$, the radii, the regime flags and returns the torque on body 0. Templated on `TReal`
+  as the force, so that the automatic differentiation of the local Jacobians (#3201) covers it.
+- **The markers**: the torques need rigid markers on both sides (a sphere on a position marker cannot roll). The
+  Assemble check refuses the rolling and drilling parameters with a position marker. For the triangle and the plane
+  of ground: marker 0 rigid on ground, angular velocity 0.
+- **The data node**: the regime of rolling and drilling must not switch in the Newton iteration either, so the data
+  block gets the rolling and drilling velocities of the last post-Newton step (two more data coordinates) and, with
+  the bristle model, $\uv_b$ (3) and the angles of rolling (2 or 3) and drilling (1). Proposal: the data node size
+  depends on the options (`GetDataVariablesSize` from the parameters), checked at Assemble against the
+  `NodeGenericData`; `CreateContact...` helpers or the mini examples create the right size. The sizes differ
+  between objects today (3 and 4), so a table per object in its description is needed anyway.
+- **The post-Newton step**: as today: compute the regimes from the current state, compare with the data, write the
+  data, and return the error that makes the Newton restart if a regime changed. The bristle update adds the
+  shortening of $\uv_b$ in slip. The `ContactActs` logic of #2848 decides for the torques as for the force.
+- **Jacobians**: the analytic local Jacobians of the contact objects do not exist; they are numerical by the marker
+  kinematics (#3201). The new terms depend on the angular velocities, so the velocity Jacobian ODE2_t becomes
+  non-zero in the rotation coordinates; the local numerical Jacobian covers this without change. The regularized
+  dry part is stiff in $\omega$ below $\omega_\varepsilon$ (as the sliding friction), which is the same for the
+  step size.
+- **Outputs**: the output variables get `TorqueLocal`/`Torque` where missing (the rolling and drilling torque on
+  marker 0), and the visualization of `contact.showContactForces` the torque as an arrow (optional).
+- **Explicit solvers**: the torques are smooth with the regularization and need no post-Newton state; with the
+  bristle stiffness the state is updated in the post-step of the explicit solver as for the other data nodes.
+
+## 5. Tests
+
+Analytic, as test models in `python/TestModels`:
+
+1. **A sphere rolling to rest on a plane** (ContactSphereTriangle, `infinitePlane`): with dry rolling resistance
+   the rolling deceleration is $a = \mu_\rho g\, r\, m r / (I + m r^2)$, i.e. $\tfrac{5}{7}\mu_\rho g$ for a full
+   sphere; the stopping distance $v_0^2/(2a)$ to the penalty and regularization error; with only the viscous part an
+   exponential decay of the velocity with the rate $\mu_{\rho v} r^2 m g / (I + m r^2)$.
+2. **A spinning sphere stopping** on a plane by drilling resistance: $\dot\omega_d = -\mu_d a m g / I$, linear
+   decay to zero in $t = I\omega_0/(\mu_d a m g)$.
+3. **Stick under a small tangential load** (#2097): a sphere (or a block of a sphere at the corners) on a plane,
+   a horizontal force below $\mu m g$: with `frictionStiffness` the displacement settles at $F/k_t$ and stays
+   (no creep), without it the creep velocity $F v_\varepsilon/(\mu m g)$ - both checked.
+4. **Slip limit**: the same load above $\mu m g$ slides with the Coulomb force.
+5. **Sphere on a slope**: with rolling resistance the sphere stays at rest below the angle
+   $\tan\alpha = \mu_\rho$ (with the bristle rolling stiffness exactly, without it creeping slowly), above it rolls.
+6. **Sphere-sphere**: a sphere rolling on a large fixed sphere, the effective radius in the lever arm.
+7. **Rolling disc**: the dry rolling resistance of the disc, deceleration as in 1 with the disc inertia; the existing
+   rollingDiscRollingFrictionTest stays unchanged (the default 0).
+8. **Defaults**: all existing contact test models unchanged (the parameters default to 0, the data node sizes stay).
+
+## 6. Recommendation and sub-steps
+
+Recommendation: rolling and drilling resistance as torques with a dry regularized part and a viscous part, and the
+bristle stiffness as an optional state per contact point; all off by default; one shared law beside
+`ContactPrimitiveForce`; the data node grows by the options. Sub-steps:
+
+1. The law (`ContactPrimitiveTorque`) and ContactSphereTriangle with rolling and drilling resistance, data node
+   with the regimes; tests 1, 2, 5 (without bristle).
+2. ContactSphereSphere, SphereCylinder, SphereTorus; test 6.
+3. The bristle stiffness of the sliding friction in the sphere contacts (#2097); tests 3, 4.
+4. The point contacts of `ContactPrimitiveForce` (cylinder, cone, convex) where the contact point and the radius are
+   defined; the line contacts with rolling about the axis.
+5. The dry rolling resistance and drilling of ConnectorRollingDiscPenalty; test 7.
+6. The rolling and drilling bristle stiffness, if 3 shows the need.
+7. The documentation: one general section on friction, rolling and drilling for the contact objects (with the
+   parameter table of 3.5) instead of the same text per object.
+
+## 7. Open questions
+
+1. The viscous rolling and drilling terms proportional to the normal force (as the rolling disc) or constant
+   dampings? Proposed: proportional.
+2. The drilling radius as a parameter (proposed) or from the overlap of the Hertz contact?
+3. The bristle state from the material points in body coordinates (exact, proposed for the spheres) or integrated
+   from the velocity (simpler, works for all objects)?
+4. Should the data node size depend on the options (proposed), or should every contact object get the full data
+   block always (simpler, a fixed size, wasted memory and a change of size for existing models)?
+5. The names: `rollingFriction`/`drillingFriction` (proposed, with `dynamicFriction` for sliding), or
+   `rollingResistance`/`drillingResistance`?
+6. Is the rolling disc's force form of `rollingViscousFriction` (a force at the trail point) kept, or changed to the
+   torque form of 3.2 (equivalent for a disc on a plane up to the lever arm)?

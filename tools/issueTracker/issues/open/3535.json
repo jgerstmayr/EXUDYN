@@ -1,0 +1,13 @@
+{
+  "number": 3535,
+  "title": "Prescribed values at the stage times of the multi-stage solvers: PreStageUserFunction, PreNewtonResidualUserFunction in the implicit Runge-Kutta solvers, the solver chapter",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "A value set in PreStepUserFunction is constant during the step. The multi-stage solvers (TrapezoidalGGL, Radau3, Radau5, LobattoIIIA4, LobattoIIIC4GGL, the explicit Runge-Kutta solvers) evaluate the system at stage times, so that a load or control target set there gives order 1, and a constraint offset set there does not converge with the step size (two-mass model: Radau5 from order 5 to 0.9; RK44, DOPRI5 and LobattoIIIC4GGL without convergence); generalized-alpha keeps order 2. PreNewtonResidualUserFunction is not called by the implicit Runge-Kutta solvers. Decided: a section of the solver chapter on prescribed values and stage times, referenced from SetPreStepUserFunction; then PreNewtonResidualUserFunction in the Newton loop of the implicit Runge-Kutta solvers, and a hook called before each evaluation of the system at a stage time, with a test model of the orders and a serial robot whose targets are set in it.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "file": "src/Solver/CSolverImplicitRungeKutta.cpp"
+}

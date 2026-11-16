@@ -1,0 +1,15 @@
+{
+  "number": 710,
+  "title": "CollectCurrentNodeData",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "implement CollectCurrentNodeData for NodeRigidBody2D, optimize CollectCurrentNodeData for all rigid body nodes",
+  "dateRaised": "2021-07-08",
+  "deadline": "2021-09-06",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.684"
+}

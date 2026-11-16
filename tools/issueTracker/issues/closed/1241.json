@@ -1,0 +1,15 @@
+{
+  "number": 1241,
+  "title": "Register Items",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "consider mechanism to self-register items: objects, nodes, ...; same a swith TimerStructure registration; this allows to add user-defined objects without touching the overall code",
+  "dateRaised": "2022-08-24",
+  "deadline": "2022-10-23",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "done: items register themselves in the item factory by the generated objectFactoryAutoReg.h; the shared registry for plugins is #1140 (revision2026c step RG8.1)",
+  "resolvedInVersion": "1.13.703"
+}

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.676.dev1
+- Exudyn version = 1.13.713.dev1
 - last change = 2026-11-16
-- Number of issues = 3534
-- Number of resolved issues = 3453 (676 in current version)
+- Number of issues = 3536
+- Number of resolved issues = 3490 (713 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Prescribed values at the stage times of the multi-stage solvers: PreStageUserFunction, PreNewtonResidualUserFunction in the implicit Runge-Kutta solvers, the solver chapter (#3535)
+  - description: A value set in PreStepUserFunction is constant during the step. The multi-stage solvers (TrapezoidalGGL, Radau3, Radau5, LobattoIIIA4, LobattoIIIC4GGL, the explicit Runge-Kutta solvers) evaluate the system at stage times, so that a load or control target set there gives order 1, and a constraint offset set there does not converge with the step size (two-mass model: Radau5 from order 5 to 0.9; RK44, DOPRI5 and LobattoIIIC4GGL without convergence); generalized-alpha keeps order 2. PreNewtonResidualUserFunction is not called by the implicit Runge-Kutta solvers. Decided: a section of the solver chapter on prescribed values and stage times, referenced from SetPreStepUserFunction; then PreNewtonResidualUserFunction in the Newton loop of the implicit Runge-Kutta solvers, and a hook called before each evaluation of the system at a stage time, with a test model of the orders and a serial robot whose targets are set in it.
+  - date raised: 2026-11-16
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The Jacobian of a load on a superelement marker differentiates by all coordinates of the object (#3532)
   - description: CSystem::JacobianODE2Loads differentiates each load numerically by the coordinates ComputeODE2SingleLoadLTG gives; for a load on MarkerSuperElementPosition or MarkerSuperElementRigid these are all coordinates of the object, so the local Jacobian is dense, n x n, with n residuals of the load. On an ObjectSolidFEM of 3075 coordinates (480 TET10) a LoadForceVector on the 25 nodes of an end face makes each Jacobian 0.29 s instead of 6 ms; the static solve of the cantilever takes 14.5 s instead of 1.0 s. The rows and columns are only the coordinates of the mesh nodes of the marker (and of the reference frame, if any); a constant force on a position marker without a frame has no Jacobian at all. Applies to ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM.
   - date raised: 2026-11-16
@@ -9114,12 +9117,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-01-27
 - `EXTENSION` `MEDIUM EFF` ObjectContact (#2131)
   - description: add rolling resistance
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
+  - **remarks:** evaluated 2026-11-16 together with \#2131 and \#2097 in docs/dev/design/advancedItemContact.md: rolling and drilling resistance (dry and viscous) and a bristle stiffness for the 3D contact objects; the implementation step is proposed and waits for the maintainer
   - date raised: 2025-07-05
-- `EXTENSION` `LOW EFF` Screw graphics (#2120)
-  - description: add function to generate graphics for screw
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2025-07-02
 - `EXTENSION` `HIGH EFF` solver (#2110)
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -9130,26 +9129,16 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2025-06-21
 - `EXTENSION` `MEDIUM EFF` ContactSphereTriangle (#2097)
   - description: add frictionStiffness similar to bristle model in ANCF contact
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
+  - **remarks:** evaluated 2026-11-16 together with \#2131 and \#2097 in docs/dev/design/advancedItemContact.md: rolling and drilling resistance (dry and viscous) and a bristle stiffness for the 3D contact objects; the implementation step is proposed and waits for the maintainer
   - date raised: 2025-06-15
 - `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
   - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-04-15
-- `EXTENSION` `MEDIUM EFF` ContactSphereSphere (#1920)
-  - description: add autodiff Jacobian
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2024-11-02
 - `EXTENSION` `HIGH EFF` Reference/link data (#1904)
   - description: evaluate further options to link to internal data, such as objects, nodes, etc.; possibly with GetObjectParameter(...) and similar functions possibly automated; this would highly speed up user functions as it reduces the number of exudyn function calls
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2024-10-19
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#1896)
-  - description: add option to completely freeze searchTree bins if all velocities are below a certain threshold; mark these contact objects as inactive by checking activity from time to time; reactivate bins only if item at boundary exceeds velocity limit at active boundary
-  - date raised: 2024-10-16
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#1894)
-  - description: add n\*max(velocity)\*stepSize safety for bounding box, in order to update some objects less frequently (when max dist is reached)
-  - date raised: 2024-10-16
 - `EXTENSION` `HUGE EFF` inverse dynamics (#1822)
   - description: consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -9174,21 +9163,10 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: add file for cpp user functions, registration mechanism like timers
   - **remarks:** planned as revision2026b step RG8.10 (triage 2026-10-07)
   - date raised: 2024-02-02
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#1764)
-  - description: add pickle functionality
-  - date raised: 2024-01-31
 - `EXTENSION` `HIGH EFF` C++ user functions (#1751)
   - description: check injection of user functions with special item-function method, and separate cpp file holding prototypes of those functions, which may be injected accordingly; use mechanism to record user functions in exudyn.functions.userCpp.SpringDamper
   - **remarks:** planned as revision2026b step RG8.10 (triage 2026-10-07)
   - date raised: 2024-01-29
-- `EXAMPLE` `MEDIUM EFF` Mainsystem extensions (#1720)
-  - description: change create2D functions into separate Create functions
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-12-08
-- `EXAMPLE` `MEDIUM EFF` generated examples (#1719)
-  - description: add set of generically generated examples, generated examples
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-12-08
 - `EXTENSION` `HIGH EFF` ItemIndices (#1676)
   - description: consider overriding \_\_getattr\_\_ and \_\_setattr\_\_ methods through pybind (or in Python with patching); this should allow to access data directly mapped via the dictionary
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -9197,26 +9175,10 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: consider adding MainSystem\* to indices; this would allow to directly operate on Nodes
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2023-10-29
-- `CHANGE` `LOW EFF` license.ext (#1674)
-  - description: split into internal and external licenses
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-10-29
 - `EXTENSION` `MEDIUM EFF` CoordinateSpringDamperExt (#1415)
   - description: add flag for stepSizeRecommendation, where 0 is no recommendation, -1 is automatic and \>0 is a directly recommended step size
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2023-01-22
-- `EXTENSION` `MEDIUM EFF` InteractiveDialog (#1414)
-  - description: extend for explicit solver; needs internally different setup of solvers; use dynamicSolverType with default generalizedAlpha changable to Newmark/Index2 as well as explicit solvers
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-01-22
-- `EXTENSION` `HIGH EFF` Register Items (#1241)
-  - description: consider mechanism to self-register items: objects, nodes, ...; same a swith TimerStructure registration; this allows to add user-defined objects without touching the overall code
-  - **remarks:** planned as revision2026b step RG8.1 (triage 2026-10-07)
-  - date raised: 2022-08-24
-- `EXTENSION` `MEDIUM EFF` generalizedAlpha scaling (#1194)
-  - description: turn on/off scaling in interface to test symmetric solver speedup
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-07-11
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` c++ user elements (#1140)
   - description: add auto registration for C++ user items
   - **remarks:** planned as revision2026b step RG8.1 (triage 2026-10-07)
@@ -9229,108 +9191,22 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: complete implementation of all functions (rigid marker, etc.)
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2022-05-16
-- `EXTENSION` `MEDIUM EFF` BeamSectionGeometry (#1078)
-  - description: add BeamSectionGeometry to 2D beam elements
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-05-09
 - `EXTENSION` `MEDIUM EFF` ObjectConnectorCoordinateVector (#1032)
   - description: cleanup, consider better UF and check implementation with theory (jac?)
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2022-04-04
-- `EXTENSION` `HIGH EFF` Contact switching (#1008)
-  - description: Test improved contact integration method with resolution of switching and correction of integration of discontinuous forces; compare to switching point resolution
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-03-26
-- `EXTENSION` `MEDIUM EFF` ComputeConstraintJacobianDerivative (#988)
-  - description: make sparse version similar to numerically differentiated single objects in JacobianODE2RHS
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-03-15
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#937)
-  - description: add option to draw contact forces
-  - date raised: 2022-02-10
-- `EXTENSION` `MEDIUM EFF` GeneralContact ANCF (#927)
-  - description: test if 3 maxTangentialVelocities in 3-point Lobatto integration lead to better Newton performance
-  - date raised: 2022-02-04
-- `CHANGE` `MEDIUM EFF` GeneralContact (#912)
-  - description: add second CCactiveSetError mode, which computes error for given active set ==\> error for PostNewton computed (error in assumed conditions forces)
-  - date raised: 2022-02-02
-- `EXTENSION` `HIGH EFF` GeneralContact (#911)
-  - description: implement contact laws
-  - date raised: 2022-02-02
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#910)
-  - description: implement recommended step size (with error bound and separate min stepsize to avoid too small steps
-  - date raised: 2022-02-02
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#909)
-  - description: add functionality to store/restore contact state for start of time step
-  - date raised: 2022-02-02
-- `EXTENSION` `HIGH EFF` GeneralContact (#907)
-  - description: add implicit Trig-Sphere contact
-  - date raised: 2022-02-02
-- `CHANGE` `MEDIUM EFF` GeneralContact (#867)
-  - description: change deltaV terms in ANCFCable and TrigSphere contact to fit signs used in docu
-  - date raised: 2022-01-17
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#859)
-  - description: split searchtree into regions, proportional to number of threads (FinalizeContact); use 2 splits in x, 2 splits in y, etc. until uneven number left; add class Box3Dindexed:Box3D, which adds index for region in searchtree; add access in GeneralContact for adding bounding box, creating the index; index is -1, if overlapping, filled in serially
-  - date raised: 2022-01-13
-- `EXTENSION` `HIGH EFF` GeneralContact regularized friction (#841)
-  - description: extend regularized friction (Haff-Werner) to integrated form using either Cundall-Stack friction or breaking tangential springs
-  - date raised: 2021-12-19
-- `EXTENSION` `HIGH EFF` GeneralContact add cone (#836)
-  - description: for 3D cables add cone (including cylinder) to contact with 3D cables
-  - date raised: 2021-12-19
-- `EXTENSION` `MEDIUM EFF` GeneralContact add dissipative laws (#835)
-  - description: add common dissipative (coeff of restitution, etc. laws to contact
-  - date raised: 2021-12-19
-- `EXTENSION` `HIGH EFF` GeneralContact add contact laws (#834)
-  - description: add Hertzian contact laws to contacts, using separate enum for contact laws and additional parameter
-  - date raised: 2021-12-19
-- `EXTENSION` `HIGH EFF` GeneralContact rolling pivoting (#833)
-  - description: add rolling and pivoting (drilling, boring) friction to spheres and triangles
-  - date raised: 2021-12-17
 - `EXTENSION` `MEDIUM EFF` ContactCoordinate (#737)
   - description: check if is very close to switching, perform switching for end of step and set error very small; if immediate swichting after beginning of step, do not set stepRecommendation to avoid step reduction; repeat step; time integration: if recommended step is set, reduction is performed in first iteration, otherwise iterate
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2021-08-13
-- `EXTENSION` `MEDIUM EFF` CollectCurrentNodeData (#710)
-  - description: implement CollectCurrentNodeData for NodeRigidBody2D, optimize CollectCurrentNodeData for all rigid body nodes
-  - **remarks:** planned as revision2026b step RG5.1.4 (triage 2026-10-07)
-  - date raised: 2021-07-08
-- `EXTENSION` `HIGH EFF` sensor dependencies (#614)
-  - description: add functionality to compute sensor-dependencies (for LTG computation), used in controller connectors? alternatively add dependentNodes to existing connectors
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2021-03-21
 - `EXTENSION` `LOW EFF` recommendedStepSize (#608)
   - description: add recommendedStepSize to ContactCoordinate element
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2021-03-20
-- `EXTENSION` `HIGH EFF` Gen alpha2 (#561)
-  - description: setup new generalized alpha integrator with GGL
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2021-01-26
-- `EXTENSION` `MEDIUM EFF` item number textures (#517)
-  - description: add special textures for item numbers
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2020-12-22
-- `EXTENSION` `MEDIUM EFF` Add user marker (#314)
-  - description: add user marker
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2020-01-10
-- `EXTENSION` `MEDIUM EFF` static computation (#260)
-  - description: add consistent flag to markerdata computation, ODE2RHS computation, etc. for static computation, which does not compute information on velocities then.
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2019-09-10
-- `CHANGE` `MEDIUM EFF` PostNewtonStep (#252)
-  - description: post newton step object functions shall be called from solver including a ResizableVector& dataVariables to be changed; post newton function shall not use direct write access to nodal data coordinates
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2019-08-27
 - `EXTENSION` `MEDIUM EFF` Jacobians (#194)
   - description: Make unique member function names for rotation/orientation jacobians in nodes and bodies
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2019-06-25
-- `EXTENSION` `MEDIUM EFF` SlimArray (#161)
-  - description: Add template specializations to SlimArray\<T,2..4\> similar to SlimVector to speed up initialization of short vectors
-  - **remarks:** planned as revision2026b step RG5.1.4 (triage 2026-10-07)
-  - date raised: 2019-06-02
 
 ## Known bugs
 

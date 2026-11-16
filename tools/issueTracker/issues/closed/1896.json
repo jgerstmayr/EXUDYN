@@ -1,0 +1,15 @@
+{
+  "number": 1896,
+  "title": "GeneralContact",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "add option to completely freeze searchTree bins if all velocities are below a certain threshold; mark these contact objects as inactive by checking activity from time to time; reactivate bins only if item at boundary exceeds velocity limit at active boundary",
+  "dateRaised": "2024-10-16",
+  "deadline": "2025-04-14",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: not done in GeneralContact; the idea is kept in docs/dev/design/futureContactModule.md for a future contact module (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.710"
+}

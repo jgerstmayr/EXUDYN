@@ -1,0 +1,15 @@
+{
+  "number": 910,
+  "title": "GeneralContact",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "implement recommended step size (with error bound and separate min stepsize to avoid too small steps",
+  "dateRaised": "2022-02-02",
+  "deadline": "2022-04-03",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: not done in GeneralContact; the idea is kept in docs/dev/design/futureContactModule.md for a future contact module (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.694"
+}

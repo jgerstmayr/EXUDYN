@@ -1,0 +1,15 @@
+{
+  "number": 1194,
+  "title": "generalizedAlpha scaling",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "turn on/off scaling in interface to test symmetric solver speedup",
+  "dateRaised": "2022-07-11",
+  "deadline": "2022-09-09",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "won't fix (triage 2026-11-16)",
+  "resolvedInVersion": "1.13.702"
+}

@@ -1,0 +1,15 @@
+{
+  "number": 314,
+  "title": "Add user marker",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "add user marker",
+  "dateRaised": "2020-01-10",
+  "deadline": "2020-03-10",
+  "dateResolved": "2026-11-16 14:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "done: MarkerBodyUser and MarkerNodeUser are the user markers (revision2026c steps RG7.5, RG7.18)",
+  "resolvedInVersion": "1.13.680"
+}
