@@ -88,16 +88,16 @@ __all__ = [
     'ObjectANCFBeam', 'ANCFBeam', 'VANCFBeam', 'VObjectBeamGeometricallyExact2D',
     'ObjectBeamGeometricallyExact2D', 'Beam2D', 'VBeam2D', 'VObjectBeamGeometricallyExact',
     'ObjectBeamGeometricallyExact', 'Beam3D', 'VBeam3D', 'VObjectANCFThinPlate',
-    'ObjectANCFThinPlate', 'VObjectSolidTetrahedron', 'ObjectSolidTetrahedron',
-    'VObjectConnectorSpringDamper', 'ObjectConnectorSpringDamper', 'SpringDamper', 'VSpringDamper',
-    'VObjectConnectorCartesianSpringDamper', 'ObjectConnectorCartesianSpringDamper',
-    'CartesianSpringDamper', 'VCartesianSpringDamper', 'VObjectConnectorRigidBodySpringDamper',
-    'ObjectConnectorRigidBodySpringDamper', 'RigidBodySpringDamper', 'VRigidBodySpringDamper',
-    'VObjectConnectorLinearSpringDamper', 'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper',
-    'VLinearSpringDamper', 'VObjectConnectorTorsionalSpringDamper',
-    'ObjectConnectorTorsionalSpringDamper', 'TorsionalSpringDamper', 'VTorsionalSpringDamper',
-    'VObjectConnectorCoordinateSpringDamper', 'ObjectConnectorCoordinateSpringDamper',
-    'CoordinateSpringDamper', 'VCoordinateSpringDamper',
+    'ObjectANCFThinPlate', 'VObjectSolidTetrahedron', 'ObjectSolidTetrahedron', 'VObjectSolidFEM',
+    'ObjectSolidFEM', 'VObjectConnectorSpringDamper', 'ObjectConnectorSpringDamper', 'SpringDamper',
+    'VSpringDamper', 'VObjectConnectorCartesianSpringDamper',
+    'ObjectConnectorCartesianSpringDamper', 'CartesianSpringDamper', 'VCartesianSpringDamper',
+    'VObjectConnectorRigidBodySpringDamper', 'ObjectConnectorRigidBodySpringDamper',
+    'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorLinearSpringDamper',
+    'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper', 'VLinearSpringDamper',
+    'VObjectConnectorTorsionalSpringDamper', 'ObjectConnectorTorsionalSpringDamper',
+    'TorsionalSpringDamper', 'VTorsionalSpringDamper', 'VObjectConnectorCoordinateSpringDamper',
+    'ObjectConnectorCoordinateSpringDamper', 'CoordinateSpringDamper', 'VCoordinateSpringDamper',
     'VObjectConnectorCoordinateSpringDamperExt', 'ObjectConnectorCoordinateSpringDamperExt',
     'CoordinateSpringDamperExt', 'VCoordinateSpringDamperExt', 'VObjectConnectorGravity',
     'ObjectConnectorGravity', 'ConnectorGravity', 'VConnectorGravity',
@@ -5558,6 +5558,95 @@ class ObjectSolidTetrahedron:
         yield 'activeElement', self.activeElement
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VObjectSolidFEM:
+    """Visualization data for ObjectSolidFEM.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        color: RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used; type: [float,float,float,float]
+
+        triangleMesh: the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMinterface.GetSurfaceTriangles and GetSurfaceTriangles6 give it; type: array_like
+
+        showNodes: set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF'; type: bool
+
+    """
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], showNodes = False):
+        self.show = show
+        self.color = np.array(color)
+        self.triangleMesh = np.array(triangleMesh)
+        self.showNodes = showNodes
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'color', self.color
+        yield 'triangleMesh', self.triangleMesh
+        yield 'showNodes', self.showNodes
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectSolidFEM:
+    """A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.
+    
+    Args:
+        name: objects's unique name; type: str
+
+        nodeNumbers: the NodePoint nodes of the mesh; mesh node :math:`k` is nodeNumbers[k]; type: ArrayNodeIndex
+
+        elementNodes: one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10); type: array_like
+
+        materialNumber: the material item, with a solid law; its density, solid law and damping are used (#3522); type: MaterialIndex
+
+        numberOfIntegrationPoints: the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
+
+        lumpedMass: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix; type: bool
+
+        linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; type: bool
+
+        numericalJacobian: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; type: bool
+
+        elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
+
+        visualization: visualization data, see VObjectSolidFEM
+
+    Notes:
+        Object has/provides the following types: ``Body``, ``MultiNoded``, ``SuperElement``
+
+        Requested Node type: ``Position``
+
+    """
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, elementsPerTask = 64, visualization = None):
+        self.name = name
+        self.nodeNumbers = copy.copy(nodeNumbers)
+        self.elementNodes = np.array(elementNodes)
+        self.materialNumber = materialNumber
+        self.numberOfIntegrationPoints = numberOfIntegrationPoints
+        self.lumpedMass = lumpedMass
+        self.linearKinematics = linearKinematics
+        self.numericalJacobian = numericalJacobian
+        self.elementsPerTask = elementsPerTask
+        self.visualization = _ItemVisualization(visualization, VObjectSolidFEM)
+
+    def __iter__(self):
+        yield 'objectType', 'SolidFEM'
+        yield 'name', self.name
+        yield 'nodeNumbers', self.nodeNumbers
+        yield 'elementNodes', self.elementNodes
+        yield 'materialNumber', self.materialNumber
+        yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
+        yield 'lumpedMass', self.lumpedMass
+        yield 'linearKinematics', self.linearKinematics
+        yield 'numericalJacobian', self.numericalJacobian
+        yield 'elementsPerTask', self.elementsPerTask
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+        yield 'VtriangleMesh', dict(self.visualization)["triangleMesh"]
+        yield 'VshowNodes', dict(self.visualization)["showNodes"]
 
     def __repr__(self):
         return str(dict(self))

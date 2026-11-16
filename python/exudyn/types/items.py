@@ -411,7 +411,7 @@ items = {
     'kind': 'Object',
     'types': ['Body', 'MultiNoded', 'SuperElement'],
     'requestedNodeTypes': [],
-    'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'DisplacementMassIntegral_q', 'SuperElement'],
+    'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'SuperElement'],
     'outputVariables': ['CoordinatesTotal', 'Coordinates', 'Coordinates_t', 'Coordinates_tt', 'Force', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "objects's unique name"},
@@ -815,6 +815,30 @@ items = {
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the object; if R==-1, use default color'},
+    },
+  },
+  'ObjectSolidFEM': {
+    'kind': 'Object',
+    'types': ['Body', 'MultiNoded', 'SuperElement'],
+    'requestedNodeTypes': ['Position'],
+    'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'DisplacementMassIntegral_q', 'SuperElement'],
+    'outputVariables': ['Position', 'Displacement', 'Velocity', 'KineticEnergy', 'PotentialEnergy'],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "objects's unique name"},
+      'nodeNumbers': {'type': 'ArrayNodeIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the NodePoint nodes of the mesh; mesh node :math:`k` is nodeNumbers[k]'},
+      'elementNodes': {'type': 'NumpyMatrixI', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10)'},
+      'materialNumber': {'type': 'MaterialIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the material item, with a solid law; its density, solid law and damping are used (#3522)'},
+      'numberOfIntegrationPoints': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '0', 'mustBeGiven': False, 'description': 'the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5'},
+      'lumpedMass': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix'},
+      'linearKinematics': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh'},
+      'numericalJacobian': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the Jacobian of each element by central differences of its forces, a check of the analytic one'},
+      'elementsPerTask': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '64', 'mustBeGiven': False, 'description': 'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used'},
+      'triangleMesh': {'type': 'NumpyMatrixI', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMinterface.GetSurfaceTriangles and GetSurfaceTriangles6 give it'},
+      'showNodes': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': "set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF'"},
     },
   },
   'ObjectConnectorSpringDamper': {

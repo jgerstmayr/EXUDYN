@@ -975,7 +975,8 @@ def _DeriveAccessFunctionTypes(member, members, parentClass):
     if member['ownMarkers'] is not None:
         types.add(member['ownMarkers'])
     declared = [name for name in _accessFunctionTypeOrder if name in types]
-    ownMarkersOnly = member['ownMarkers'] is not None and len(bodyTypes) == 0
+    #the mass integral alone serves MarkerBodyMass, no marker at a local position (#3531)
+    ownMarkersOnly = member['ownMarkers'] is not None and all(t == 'DisplacementMassIntegral_q' for t in bodyTypes)
     member['implementation'] = _TypeSumImplementation('AccessFunctionType', declared + (['OwnMarkersOnly'] if ownMarkersOnly else []))
     member['accessFunctionTypes'] = declared
     member['bodyAccessFunctionTypes'] = bodyTypes

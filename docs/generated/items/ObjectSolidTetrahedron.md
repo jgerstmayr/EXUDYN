@@ -129,4 +129,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM)

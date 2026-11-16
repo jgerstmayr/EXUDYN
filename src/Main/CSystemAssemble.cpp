@@ -433,7 +433,8 @@ bool CSystem::CheckSystemIntegrity(const MainSystem& mainSystem)
 						systemIsInteger = false;
 					}
 					else if (!superElementMarker && !kinematicTreeMarker && EXUstd::IsOfType(afType, AccessFunctionType::OwnMarkersOnly) &&
-						(EXUstd::IsOfType(markerType, Marker::Position) || EXUstd::IsOfType(markerType, Marker::Orientation) || EXUstd::IsOfType(markerType, Marker::BodyMass)))
+						(EXUstd::IsOfType(markerType, Marker::Position) || EXUstd::IsOfType(markerType, Marker::Orientation) ||
+						(EXUstd::IsOfType(markerType, Marker::BodyMass) && !EXUstd::IsOfType(afType, AccessFunctionType::DisplacementMassIntegral_q)))) //MarkerBodyMass by the mass integral (#3531)
 					{
 						PyError(STDstring("Marker ") + EXUstd::ToString(itemIndex) + ", name = '" + item->GetName() + "', type=" + item->GetTypeName() +
 							" cannot be attached to object number " + EXUstd::ToString(objectIndex) + ", which provides access only for its own markers (MarkerSuperElementPosition, MarkerSuperElementRigid, MarkerKinematicTreeRigid, MarkerObjectODE2Coordinates)", PyErrorType::modelError);
@@ -1278,6 +1279,8 @@ cSystemData.objectsBodyWithODE2Coords.Flush();
 				SysError("CSystem::PreComputeItemLists: object " + EXUstd::ToString(i) + " gives several tasks, which needs its own ODE2 Jacobian and none by ODE1 coordinates");
 			}
 			for (Index task = 0; task < nTasks; task++) { tasks.Append(ObjectTask{ i, task }); }
+			//its data computed before the parallel loops, in which its tasks only read it
+			if (object->HasPreCompute()) { cSystemData.listPreComputeObjects.AppendIfItemNotFound(i); }
 		}
 	};
 	AppendTasks(cSystemData.listComputeObjectODE2LhsNoUF, cSystemData.tasksComputeObjectODE2LhsNoUF);

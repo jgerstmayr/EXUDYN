@@ -25,6 +25,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectGround: referenceHT(set)
   ObjectJointALEMoving2D: nodeNumbers(class,dict,set)
   ObjectKinematicTree: jointHTs(set)
+  ObjectSolidFEM: nodeNumbers(class,dict,set)
   ObjectSolidTetrahedron: nodeNumbers(class,dict,set)
   ObjectUserBody: nodeNumbers(class,dict,set)
   SensorUserFunction: sensorNumbers(class,dict,set)
@@ -237,6 +238,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectJointSpherical: Vcolor(class,dict,set)
   ObjectJournalBearing: Vcolor(class,dict,set)
   ObjectKinematicTree: Vcolor(class,dict,set)
+  ObjectSolidFEM: Vcolor(class,dict,set)
   ObjectSolidTetrahedron: Vcolor(class,dict,set)
   VisualizationSettings.bodies: defaultColor(attribute,dict)
   VisualizationSettings.bodies.beams: drawVerticalColor(attribute,dict)
@@ -702,6 +704,7 @@ outcome: !ExudynValueError int=0.0 int=2.0 !ExudynTypeError !ExudynTypeError int
   NodeGenericData: numberOfDataCoordinates(class,dict,set)
   ObjectContactCurveCircles: contactModel(class,dict,set)
   ObjectContactSphereTriangle: includeEdges(class,dict,set)
+  ObjectSolidFEM: elementsPerTask(class,dict,set) numberOfIntegrationPoints(class,dict,set)
   ObjectSolidTetrahedron: numberOfIntegrationPoints(class,dict,set)
   SensorKinematicTree: linkNumber(class,dict,set)
   SensorSuperElement: meshNodeNumber(class,dict,set)
@@ -730,6 +733,7 @@ outcome: !InternalError !InternalError !InternalError !InternalError !RuntimeErr
   ObjectFFRF: VtriangleMesh(class)
   ObjectFFRFreducedOrder: VtriangleMesh(class)
   ObjectGenericODE2: VtriangleMesh(class)
+  ObjectSolidFEM: VtriangleMesh(class) elementNodes(class)
 
 outcome: !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError
   ObjectKinematicTree: jointTypes(class,dict,set)
@@ -850,6 +854,7 @@ outcome: MarkerType MarkerType MarkerType !RuntimeError !RuntimeError MarkerType
   ObjectConnectorUser: requestedMarkerType(class,dict,set)
 
 outcome: MaterialIndex MaterialIndex MaterialIndex !ExudynTypeError !ExudynTypeError MaterialIndex !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  ObjectSolidFEM: materialNumber(class,dict,set)
   ObjectSolidTetrahedron: materialNumber(class,dict,set)
 
 outcome: NodeIndex NodeIndex
@@ -958,6 +963,7 @@ outcome: ObjectIndex ObjectIndex
   ObjectRigidBody: (defaults)
   ObjectRigidBody2D: (defaults)
   ObjectRotationalMass1D: (defaults)
+  ObjectSolidFEM: (defaults)
   ObjectSolidTetrahedron: (defaults)
   ObjectUserBody: (defaults)
 
@@ -1085,6 +1091,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   ObjectRigidBody: Vshow(class,dict,set) activeBody(class,dict,set)
   ObjectRigidBody2D: Vshow(class,dict,set)
   ObjectRotationalMass1D: Vshow(class,dict,set)
+  ObjectSolidFEM: Vshow(class,dict,set) VshowNodes(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) numericalJacobian(class,dict,set)
   ObjectSolidTetrahedron: Vshow(class,dict,set) activeElement(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) numericalJacobian(class,dict,set)
   ObjectUserBody: Vshow(class,dict,set) constantMassMatrix(class,dict,set)
   SensorBody: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
@@ -1386,6 +1393,7 @@ outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !Runtime
   ObjectFFRF: VtriangleMesh(dict)
   ObjectFFRFreducedOrder: VtriangleMesh(dict)
   ObjectGenericODE2: VtriangleMesh(dict)
+  ObjectSolidFEM: VtriangleMesh(dict) elementNodes(dict)
 
 outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !ValueError numpy1x1i=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2i=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !TypeError
   ObjectContactConvexConvex: triangles0(set) triangles1(set)
@@ -1393,6 +1401,7 @@ outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !ValueEr
   ObjectFFRF: VtriangleMesh(set)
   ObjectFFRFreducedOrder: VtriangleMesh(set)
   ObjectGenericODE2: VtriangleMesh(set)
+  ObjectSolidFEM: VtriangleMesh(set) elementNodes(set)
 
 outcome: str=bool=0.0
   ObjectConnectorRigidBodySpringDamper: intrinsicFormulation(omit)
@@ -1502,6 +1511,7 @@ outcome: str=default
   ObjectRigidBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) activeBody(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit) physicsInertia(omit)
   ObjectRigidBody2D: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit)
   ObjectRotationalMass1D: VgraphicsData(omit) Vshow(omit) inertia(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
+  ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) elementNodes(omit) elementsPerTask(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit)
   ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit)
   ObjectUserBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) constantMassMatrix(omit) forceUserFunction(omit) massIntegralUserFunction(omit) massMatrixUserFunction(omit) nodeNumbers(omit) outputVariableUserFunction(omit) parameters(omit) positionJacobianUserFunction(omit) positionUserFunction(omit) rotationJacobianUserFunction(omit) rotationMatrixUserFunction(omit)
   SensorBody: Vshow(omit) bodyNumber(omit) fileName(omit) localPosition(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)

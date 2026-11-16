@@ -77,6 +77,17 @@ the Rayleigh damping of the material -, with an analytic Jacobian, the consisten
 Euler-Almansi strain and the Cauchy stress in global coordinates, `StrainLocal` and `StressLocal` the Green-Lagrange
 strain and the second Piola-Kirchhoff stress (#3529).
 
+**Meshes of solid tetrahedra**: `ObjectSolidFEM` is a mesh of these elements as one object, for large meshes: the
+elements given as rows of mesh node numbers, the mass as sparse triplets, the work of the residual, the Jacobian and the
+mass matrix split into tasks of `elementsPerTask` elements, which run on all threads together with the other items.
+`MarkerSuperElementPosition`, `MarkerSuperElementRigid`, `MarkerBodyMass` and `LoadMassProportional` act on it, and
+the strains and stresses are averaged at the mesh nodes, for sensors and contour colors. `FEMinterface.CreateSolidFEM`
+adds a mesh of a `FEMinterface`, `CreateTetrahedralBlockMesh` makes the mesh of a block without a mesher, and
+`exudyn.FEM.CreateSolidTetrahedraFromFEM` adds single `ObjectSolidTetrahedron` on elements of a mesh, for example as
+views for the stress at a point. The single element now computes with the coordinates of its nodes, the displacements,
+instead of differences of positions, which lowers the residual of round-off; for steel it was above the default
+tolerance of Newton's method (#3531).
+
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
 during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).

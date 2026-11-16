@@ -15,7 +15,7 @@ Authors: Gerstmayr Johannes, Holzinger Stefan
 - Python names: `NodeRigidBodyRotVecLG` or `RigidRotVecLG`, and `VRigidRotVecLG` for its visualization
 - Provides: `Position`, `Orientation`, `RigidBody`, `RotationRotationVector`, `LieGroupWithDirectUpdate`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectrigidbody), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidtetrahedron)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectrigidbody), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidtetrahedron), [](#sec-item-objectsolidfem)
 
 ## Parameters
 

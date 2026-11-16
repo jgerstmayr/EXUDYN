@@ -97,7 +97,7 @@ class Item:
         #a super element or kinematic tree marker needs its kind of object (#2734)
         return (self.kind == 'Object' and needs is not None and self.access != []
                 and all(n in self.access for n in needs + ownMarker)
-                and (self.bodyMarkers or ownMarker != []))
+                and (self.bodyMarkers or ownMarker != [] or needs == ['DisplacementMassIntegral_q'])) #MarkerBodyMass (#3531)
 
 
 def LoadItems():

@@ -44,7 +44,7 @@ __all__ = [
     'ReadNodalCoordinatesFromAnsysTxt', 'ReadElementsFromAnsysTxt', 'MaterialBaseClass',
     'KirchhoffMaterial', 'FiniteElement', 'Tet4', 'ObjectFFRFinterface', 'CMSObjectComputeNorm',
     'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'PostProcessingModesToStorage',
-    'PostProcessingModesFromStorage', 'FEMinterface',
+    'PostProcessingModesFromStorage', 'FEMinterface', 'SolidElementsSurface', 'CreateSolidTetrahedraFromFEM',
     ]
 
 #switch to old format for compatibility:
@@ -3537,6 +3537,124 @@ class FEMinterface:
         return [oGenericODE2, allNodeList]
         
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def CreateTetrahedralBlockMesh(self, size=[1,1,1], divisions=[2,2,2], meshOrder=1, position=[0,0,0]):
+        """create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x
+        divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10
+        (meshOrder=2) in the node order of Abaqus C3D4 or C3D10, with its surface; for tests and examples of
+        ObjectSolidFEM (#3531)
+
+        Args:
+            size: the edge lengths of the block in x, y and z
+            divisions: the number of cells in x, y and z
+            meshOrder: 1 for Tet4, 2 for Tet10 with the mid nodes on the straight edges
+            position: the corner of the block with the smallest coordinates
+
+        Returns:
+            the number of nodes; the nodes, the elements and the surface are stored in the FEMinterface
+
+        Example:
+            fem = FEMinterface()
+            fem.CreateTetrahedralBlockMesh(size=[4,1,1], divisions=[8,2,2], meshOrder=2)
+        """
+        (nx, ny, nz) = divisions
+        h = np.array(size, dtype=float)/np.array(divisions)
+        nodeIndex = {}
+        positions = []
+        def Node(key): #key: twice the grid index, so that the mid nodes are integers as well
+            if key not in nodeIndex:
+                nodeIndex[key] = len(positions)
+                positions.append(np.array(position, dtype=float) + 0.5*np.array(key)*h)
+            return nodeIndex[key]
+        def Corner(i): #the corner i of a cell, as grid offsets
+            return (i % 2, (i//2) % 2, i//4)
+        cellTets = [[0,1,3,7], [0,3,2,7], [0,2,6,7], [0,6,4,7], [0,4,5,7], [0,5,1,7]] #positively oriented, conforming
+        edges = [(0,1), (1,2), (2,0), (0,3), (1,3), (2,3)] #the mid nodes of C3D10
+        elements = []
+        for k in range(nz):
+            for j in range(ny):
+                for i in range(nx):
+                    for tet in cellTets:
+                        keys = [tuple(2*(np.array([i, j, k]) + np.array(Corner(c)))) for c in tet]
+                        element = [Node(key) for key in keys]
+                        if meshOrder == 2:
+                            element += [Node(tuple((np.array(keys[a]) + np.array(keys[b]))//2)) for (a, b) in edges]
+                        elements.append(element)
+        self.nodes = {'Position': np.array(positions)}
+        self.elements = [{'Name': 'block', ('Tet4' if meshOrder == 1 else 'Tet10'): np.array(elements, dtype=int)}]
+        self.elementSets = []
+        self.VolumeToSurfaceElements()
+        return len(positions)
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def GetSolidElements(self, elementSet=None):
+        """the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as
+        ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
+        (#3531)
+
+        Args:
+            elementSet: None for all elements, or the name or the index of an element set of fem.elementSets, whose
+                ElementNumbers are rows of the tetrahedra
+
+        Returns:
+            a numpy array of the mesh node numbers, 4 columns (Tet4) or 10 columns (Tet10)
+        """
+        blocks = [np.array(block[kind]) for block in self.elements for kind in ['Tet4', 'Tet10'] if kind in block]
+        if len(blocks) == 0:
+            raise ValueError('FEMinterface.GetSolidElements: the mesh has no Tet4 or Tet10 elements')
+        if len(set(block.shape[1] for block in blocks)) != 1:
+            raise ValueError('FEMinterface.GetSolidElements: the mesh mixes Tet4 and Tet10 elements')
+        elements = np.vstack(blocks).astype(int)
+        if elementSet is None:
+            return elements
+        if isinstance(elementSet, str):
+            sets = [s for s in self.elementSets if s['Name'] == elementSet]
+            if len(sets) != 1:
+                raise ValueError('FEMinterface.GetSolidElements: no element set named ' + elementSet)
+            elementSet = self.elementSets.index(sets[0])
+        return elements[np.array(self.elementSets[elementSet]['ElementNumbers'], dtype=int)]
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def CreateSolidFEM(self, mbs, materialNumber, elementSet=None, nodeNumbers=None, color=[0.9,0.4,0.4,1.], **parameters):
+        """add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on
+        NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword
+        arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5 (#3531)
+
+        Args:
+            mbs: the system to which the nodes and the object are added
+            materialNumber: the material item, e.g. of mbs.AddMaterial(MaterialSolidBasic(...))
+            elementSet: None for all elements, or the name or the index of an element set (GetSolidElements); several
+                element sets, e.g. of several materials, are several objects on the same nodes
+            nodeNumbers: None: a NodePoint is added for every node of the mesh; or the node list a former call
+                returned, so that the objects share their nodes
+            color: the color of the drawn surface
+
+        Returns:
+            [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes,
+            in the order of fem.nodes['Position']
+
+        Example:
+            fem = FEMinterface()
+            fem.ImportMeshFromNGsolve(mesh, meshOrder=2)
+            steel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+            [oMesh, nodes] = fem.CreateSolidFEM(mbs, steel)
+        """
+        if nodeNumbers is None:
+            nodeNumbers = [mbs.AddNode(eii.NodePoint(referenceCoordinates=list(p))) for p in self.GetNodePositionsAsArray()]
+        elif len(nodeNumbers) != self.NumberOfNodes():
+            raise ValueError('FEMinterface.CreateSolidFEM: nodeNumbers must have one node per mesh node')
+        elements = self.GetSolidElements(elementSet)
+        used = np.unique(elements)                       #the mesh nodes of the object
+        local = -np.ones(self.NumberOfNodes(), dtype=int)
+        local[used] = np.arange(len(used))
+        triangles = SolidElementsSurface(elements)
+        oSolidFEM = mbs.AddObject(eii.ObjectSolidFEM(nodeNumbers=[int(nodeNumbers[k]) for k in used],
+                                                     elementNodes=local[elements], materialNumber=materialNumber,
+                                                     visualization=eii.VObjectSolidFEM(triangleMesh=local[triangles], color=color),
+                                                     **parameters))
+        return [oSolidFEM, list(nodeNumbers)]
+
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, 
                                                    density, youngsModulus, poissonsRatio, 
@@ -4672,3 +4790,84 @@ class FEMinterface:
         self.metaData['source'] = 'Ansys'
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def SolidElementsSurface(elements):
+    """the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns
+    for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the
+    triangleMesh of ObjectSolidFEM takes them (#3531)
+
+    Args:
+        elements: one element per row in the node order of Abaqus C3D4 or C3D10
+
+    Returns:
+        a numpy array of the faces, one per row
+    """
+    elements = np.array(elements, dtype=int)
+    faces = [(0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3)] #outward for (p1-p0) x (p2-p0) . (p3-p0) > 0
+    midNode = {(0, 1): 4, (1, 2): 5, (0, 2): 6, (0, 3): 7, (1, 3): 8, (2, 3): 9}
+    count = {}
+    for element in elements:
+        for face in faces:
+            key = tuple(sorted(element[list(face)]))
+            count[key] = count.get(key, 0) + 1
+    surface = []
+    for element in elements:
+        for (a, b, c) in faces:
+            if count[tuple(sorted(element[[a, b, c]]))] != 1:
+                continue
+            row = [element[a], element[b], element[c]]
+            if elements.shape[1] == 10:
+                row += [element[midNode[tuple(sorted(edge))]] for edge in [(a, b), (b, c), (c, a)]]
+            surface.append(row)
+    return np.array(surface, dtype=int).reshape(-1, 6 if elements.shape[1] == 10 else 3)
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None, activeElement=False, show=False):
+    """add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive,
+    as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active,
+    the whole mesh as single elements; the parameters are copied once, the objects stay independent (#3531)
+
+    Args:
+        mbs: the system of the ObjectSolidFEM
+        objectSolidFEM: the object number of the ObjectSolidFEM
+        elements: the element numbers, rows of its elementNodes; None: all elements, or the element of point
+        point: a reference position: the element containing it, if elements is None
+        activeElement: False: views, which add nothing to the equations; True: elements of the equations
+        show: draw the single elements
+
+    Returns:
+        the list of the object numbers of the ObjectSolidTetrahedron; with point, also the natural coordinates of the
+        point in its element: [[objectNumber], localPosition]
+    """
+    data = mbs.GetObject(objectSolidFEM)
+    if data['objectType'] != 'SolidFEM':
+        raise ValueError('CreateSolidTetrahedraFromFEM: object ' + str(objectSolidFEM) + ' is no ObjectSolidFEM')
+    nodeNumbers = np.array(data['nodeNumbers'], dtype=int)
+    elementNodes = np.array(data['elementNodes'], dtype=int)
+    localPosition = None
+    if elements is None and point is not None:
+        point = np.array(point, dtype=float)
+        for (e, row) in enumerate(elementNodes):
+            corners = np.array([mbs.GetNodeParameter(int(nodeNumbers[k]), 'referenceCoordinates') for k in row[:4]], dtype=float)
+            L = np.linalg.solve((corners[1:] - corners[0]).T, point - corners[0]) #natural coordinates of straight edges
+            if min(L) >= -1e-12 and sum(L) <= 1 + 1e-12:
+                elements = [e]
+                localPosition = list(L)
+                break
+        if elements is None:
+            raise ValueError('CreateSolidTetrahedraFromFEM: the point is in no element of the mesh')
+    elif elements is None:
+        elements = range(len(elementNodes))
+    objects = []
+    for e in elements:
+        objects.append(mbs.AddObject(eii.ObjectSolidTetrahedron(nodeNumbers=[int(nodeNumbers[k]) for k in elementNodes[e]],
+            materialNumber=data['materialNumber'], numberOfIntegrationPoints=data['numberOfIntegrationPoints'],
+            lumpedMass=data['lumpedMass'], linearKinematics=data['linearKinematics'],
+            numericalJacobian=data['numericalJacobian'], activeElement=activeElement,
+            visualization=eii.VObjectSolidTetrahedron(show=show))))
+    if localPosition is not None:
+        return [objects, localPosition]
+    return objects

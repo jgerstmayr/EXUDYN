@@ -1,0 +1,11 @@
+{
+  "number": 3532,
+  "title": "The Jacobian of a load on a superelement marker differentiates by all coordinates of the object",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "CSystem::JacobianODE2Loads differentiates each load numerically by the coordinates ComputeODE2SingleLoadLTG gives; for a load on MarkerSuperElementPosition or MarkerSuperElementRigid these are all coordinates of the object, so the local Jacobian is dense, n x n, with n residuals of the load. On an ObjectSolidFEM of 3075 coordinates (480 TET10) a LoadForceVector on the 25 nodes of an end face makes each Jacobian 0.29 s instead of 6 ms; the static solve of the cantilever takes 14.5 s instead of 1.0 s. The rows and columns are only the coordinates of the mesh nodes of the marker (and of the reference frame, if any); a constant force on a position marker without a frame has no Jacobian at all. Applies to ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15"
+}

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.674.dev1
+- Exudyn version = 1.13.675.dev1
 - last change = 2026-11-16
-- Number of issues = 3531
-- Number of resolved issues = 3451 (674 in current version)
+- Number of issues = 3533
+- Number of resolved issues = 3452 (675 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The Jacobian of a load on a superelement marker differentiates by all coordinates of the object (#3532)
+  - description: CSystem::JacobianODE2Loads differentiates each load numerically by the coordinates ComputeODE2SingleLoadLTG gives; for a load on MarkerSuperElementPosition or MarkerSuperElementRigid these are all coordinates of the object, so the local Jacobian is dense, n x n, with n residuals of the load. On an ObjectSolidFEM of 3075 coordinates (480 TET10) a LoadForceVector on the 25 nodes of an end face makes each Jacobian 0.29 s instead of 6 ms; the static solve of the cantilever takes 14.5 s instead of 1.0 s. The rows and columns are only the coordinates of the mesh nodes of the marker (and of the reference frame, if any); a constant force on a position marker without a frame has no Jacobian at all. Applies to ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM.
+  - date raised: 2026-11-16
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15

@@ -1,0 +1,15 @@
+{
+  "number": 3531,
+  "title": "ObjectSolidFEM: a mesh of solid tetrahedra TET4/TET10 as one object, with FEMinterface.CreateSolidFEM and CreateSolidTetrahedraFromFEM",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A mesh object of geometrically nonlinear tetrahedra on NodePoint nodes and a material item, with the element formulas of ObjectSolidTetrahedron in a shared header: forces, analytic Jacobian, mass as sparse triplets, M q_tt without forming M, tasks of blocks of elements in the parallel loops, the superelement interface and the nodal outputs, MarkerBodyMass and LoadMassProportional. FEMinterface.CreateSolidFEM adds it from a mesh; CreateSolidTetrahedraFromFEM adds single elements on its nodes, as views or active.",
+  "dateRaised": "2026-11-16",
+  "deadline": "2027-05-15",
+  "dateResolved": "2026-11-16 13:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidFEM: a mesh of geometrically nonlinear tetrahedra TET4/TET10 as one object, with the element formulas of ObjectSolidTetrahedron, the mass as sparse triplets, tasks of blocks of elements in the parallel loops, the superelement markers, MarkerBodyMass and LoadMassProportional, and strains and stresses averaged at the mesh nodes. FEMinterface.CreateSolidFEM adds it from a mesh, CreateTetrahedralBlockMesh makes the mesh of a block, CreateSolidTetrahedraFromFEM adds single elements on its nodes. The solid elements compute with the nodal displacements, which lowers their residual of round-off.",
+  "resolvedInVersion": "1.13.675"
+}

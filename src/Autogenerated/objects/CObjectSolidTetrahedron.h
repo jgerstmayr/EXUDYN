@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-16  09:31:01 (last modified)
+* @date         2026-11-16  12:43:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,7 +22,7 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
-#include "System/CMaterialSolid.h" //the material and its solid laws (#3522)
+#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidFEM (#3531)
 
 //! AUTO: Parameters for class CObjectSolidTetrahedronParameters
 class CObjectSolidTetrahedronParameters // AUTO:
@@ -78,17 +78,20 @@ protected: // AUTO:
     mutable bool precomputed = false; //!< the integration point data and the mass terms are computed
     mutable Index precomputedMaterial = -1; //!< the material and its change counter of the mass terms (#3522)
     mutable Index precomputedCounter = -1;
-    mutable std::vector<Real> gradients; //!< per integration point and node the reference gradient of the shape function
-    mutable std::vector<Real> weights; //!< per integration point its weight times det J0
-    mutable ConstSizeMatrix<maxCoordinates*maxCoordinates> massMatrix; //!< the constant mass matrix
+    typedef SolidTetrahedron::ElementVector ElementVector;
+    typedef SolidTetrahedron::ElementMatrix ElementMatrix;
+    mutable Index numberOfPoints = 0; //!< the integration points of the forces
+    mutable ConstSizeVector<SolidTetrahedron::maxPoints*maxNodes*3> gradients; //!< per integration point and node the reference gradient of the shape function
+    mutable ConstSizeVector<SolidTetrahedron::maxPoints> weights; //!< per integration point its weight times det J0
+    mutable ConstSizeVector<maxNodes*maxNodes> nodalMass; //!< the constant nodal mass matrix, nodes x nodes, row by row; the mass matrix is nodalMass times the unit matrix
     mutable ConstSizeVector<maxNodes> massIntegrals; //!< int rho N_i dV
     mutable Real volume = 0.; //!< the reference volume
     CObjectSolidTetrahedronParameters parameters; //! AUTO: contains all parameters for CObjectSolidTetrahedron
 
 public: // AUTO:
-    //! the element forces (elastic and damping, left-hand side) of the nodal positions x and velocities v (3 per node);
-    //! with computeJacobian the derivatives by x (jacobianX) and by v (jacobianV)
-    void ComputeElementForces(const ConstSizeVector<maxCoordinates>& x, const ConstSizeVector<maxCoordinates>& v,
+    //! the element forces (elastic and damping, left-hand side) of the nodal displacements u and velocities v (3 per
+    //! node); with computeJacobian the derivatives by the positions (jacobianX) and by v (jacobianV)
+    void ComputeElementForces(const ConstSizeVector<maxCoordinates>& u, const ConstSizeVector<maxCoordinates>& v,
         ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
         ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianV) const;
     //! the reference gradients, the weights, the mass matrix and the mass integrals, if not done or the material changed
@@ -97,10 +100,10 @@ public: // AUTO:
     const CMaterial& GetMaterial() const;
     //! the nodal positions (3 per node) in a configuration; reference: the reference positions
     void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
+    //! the nodal displacements (3 per node), the coordinates of the nodes, in a configuration; zero in the reference one
+    void GetNodalDisplacements(ConstSizeVector<maxCoordinates>& u, ConfigurationType configuration) const;
     //! the nodal velocities (3 per node) in a configuration
     void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
-    //! the deformation gradient at a natural position, of the nodal positions x
-    Matrix3D DeformationGradient(const Vector3D& localPosition, const ConstSizeVector<maxCoordinates>& x) const;
     //! the strain energy of the configuration, integrated with the rule of the forces
     Real ComputeStrainEnergy(ConfigurationType configuration) const;
 

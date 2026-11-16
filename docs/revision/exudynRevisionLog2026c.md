@@ -6520,6 +6520,48 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-6"></a>
+### RG22.1.6 — ObjectSolidFEM, the mesh of tetrahedra (2026-11-16, #3531)
+
+- `src/ImplObjects/SolidTetrahedronKernel.h`: the element formulas of RG22.1.4 out of the .cpp of the element - shape
+  functions, rules, reference data (gradients, weights, nodal mass matrix, mass integrals), forces with the analytic
+  Jacobian, central differences, strain energy, strains and stresses at a point -, used by both objects.
+  `ObjectSolidTetrahedron` keeps the nodal mass matrix (nodes x nodes) instead of the 30 x 30 one.
+- `ObjectSolidFEM` (SuperElement): `nodeNumbers`, `elementNodes` (4 or 10 columns), `materialNumber`,
+  `numberOfIntegrationPoints`, `lumpedMass`, `linearKinematics`, `numericalJacobian`, `elementsPerTask` (64); the
+  reference data per element in `PreCompute`, which the system now calls before the parallel loops for an object with
+  several tasks; the mass and the Jacobian as element triplets; `AddMassTimesAcceleration` without forming M; the
+  inverse of the lumped mass of the whole object; the tasks of RG22.1.5 for residual, Jacobian and mass; the
+  superelement interface (mesh nodes = nodes), at the mesh nodes the node outputs and the strains and stresses of each
+  element at the node, averaged; as a body the center of mass; the mass integrals for `MarkerBodyMass`; drawing by
+  `VisualizationObjectSuperElement`.
+- Generators: an object with own markers whose only body access is the mass integral is `OwnMarkersOnly`; Assemble
+  refuses `MarkerBodyMass` on such an object only without `DisplacementMassIntegral_q`; `ObjectGenericODE2` no longer
+  declares `DisplacementMassIntegral_q`, which it never computed (MarkerBodyMass was refused anyway).
+- The displacements: the first tests of the mesh with steel stopped Newton's method at a residual of round-off of 5e-8 of
+  the weight, the static solve did not converge with the default tolerance: the elements formed the displacements as
+  differences of positions. Both objects now take the coordinates of the nodes; the static solve converges at the
+  default tolerance, the test model references unchanged.
+- Python: `FEMinterface.GetSolidElements`, `CreateSolidFEM` (nodes or shared nodes, an element set, the surface as
+  `triangleMesh`, 6-node triangles for TET10), `CreateTetrahedralBlockMesh` (a structured block, six tetrahedra per
+  cell, no mesher); `exudyn.FEM.SolidElementsSurface`, `CreateSolidTetrahedraFromFEM` (views or active elements, the
+  element of a point).
+- solidFEMTest.py on blockC3D4/C3D10 of Abaqus: the mesh against the same single elements, residual, Jacobians, mass
+  and a dynamic run 0.0; the tangent at the reference against the Abaqus stiffness 1e-15; the Abaqus mass of C3D4 is
+  the lumped one (ours 5e-16), of C3D10 the consistent one (3e-15) - the open question of section 9 -; eigenfrequencies
+  1e-12; 4 threads in tasks of 16 elements equal to 1 thread; the mass by MarkerBodyMass, the reaction of the weight;
+  the deflection of the clamped block 1.8 % and the stress of a view 11 % from the Euler-Bernoulli beam; explicit RK44
+  with lumped mass, the inverse per body against the global mass 9e-17. 1.7 s.
+- solidFEMCantilever.py: 480 TET10 against 20 ObjectBeamGeometricallyExact, P L^2/(E I) = 2, the end within 0.55 % of
+  the deflection; the force applied suddenly, 1000 steps on 4 threads (steps of 5 ms diverge).
+- perfSolidFEM.py (table in nonlinearTetrahedra.md): 24 000 TET4, residuals 0.59 -> 0.10 s, Jacobian 0.125 ->
+  0.032 s on 8 threads; 3000 TET10 0.29 -> 0.059 s and 0.122 -> 0.035 s; the factorization is 60-80 % of the step, so
+  the fixed pattern of the Jacobian (section 2) is left until a measurement needs it.
+- Found: a load on a superelement marker is differentiated by all coordinates of the object, 0.29 s per Jacobian of
+  the cantilever (#3532, RG22.1.12); the example puts the force on the nodes of the end face.
+- Open: the St. Venant-Kirchhoff strain from C = F^T F loses digits for very small strains; temperature and history
+  data (RG22.1.8, RG22.1.9).
+
 <a id="rg22-1-5"></a>
 ### RG22.1.5 — objects with several tasks in the parallel loops (2026-11-16, #3530)
 

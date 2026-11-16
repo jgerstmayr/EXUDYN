@@ -495,6 +495,17 @@ bool MainObjectSolidTetrahedronIsRegistered = ClassFactoryItemsSystemData<MainOb
 		return object;
 	});
 
+bool MainObjectSolidFEMIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("SolidFEM", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectSolidFEM();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectSolidFEM(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectSolidFEM* vObject = new VisualizationObjectSolidFEM();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectConnectorCartesianSpringDamperIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ConnectorCartesianSpringDamper", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectConnectorCartesianSpringDamper();

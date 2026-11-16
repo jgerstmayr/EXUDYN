@@ -496,3 +496,35 @@ with 4 (TET4) or 14 points (TET10, exact for straight edges); `temperature` and 
 RG22.1.8. The shape functions, the rules and the strain operator are in a namespace of the .cpp, to be moved into a header
 when `ObjectSolidFEM` (RG22.1.6) uses them. `MaterialIndex` is a parameter type of items, the output variables `Strain`
 and `Stress` are no longer reserved.
+
+**RG22.1.6 as built** (2026-11-16, #3531): `ObjectSolidFEM` in `src/ImplObjects/CObjectSolidFEM.cpp`; the element
+formulas of both objects in `src/ImplObjects/SolidTetrahedronKernel.h`. Different from the sections above:
+
+- the Jacobian and the mass matrix are appended as element triplets (900 per TET10), not summed into a fixed pattern:
+  with the measured times below, the factorization costs 60-80 % of a step and the Jacobian 2-7 %, so the pattern waits
+  for a measurement that shows the triplets matter;
+- the strains and stresses at a mesh node are those of each element evaluated at the node, averaged over the elements of
+  the node, not extrapolated from the integration points;
+- no `temperature`, `dataNodeNumbers` and `requireContiguous` yet (RG22.1.8, RG22.1.9); one task per `elementsPerTask`
+  elements (default 64), a parameter of the object;
+- the elements compute with the nodal displacements, the coordinates of the nodes, not with differences of positions,
+  which left a residual of round-off of 5e-8 of the weight of a steel block, above the tolerance of Newton's method;
+- as a body the mesh has the position of its center of mass; `MarkerBodyMass` and `LoadMassProportional` act on it,
+  `MarkerBodyPosition` and `MarkerBodyRigid` are refused (`OwnMarkersOnly` with `DisplacementMassIntegral_q`);
+- `FEMinterface.CreateTetrahedralBlockMesh` makes a structured mesh without a mesher, for tests, examples and the
+  performance model.
+
+Tests 2, 3, 6 and 7 of section 9 in `solidFEMTest.py` and the example `solidFEMCantilever.py`: the mesh equal to the
+single elements (residual, Jacobian, mass matrix, dynamic run: 0.0), the tangent at the reference configuration equal to
+the Abaqus stiffness of blockC3D4/C3D10 to 1e-15, the mass to 5e-16 (C3D4: Abaqus gives the lumped mass) and 3e-15
+(C3D10, consistent), the eigenfrequencies to 1e-12; 4 threads equal to 1; the cantilever of TET10 within 0.55 % of
+ObjectBeamGeometricallyExact at a deflection of half the length. `perfSolidFEM.py`, 10 steps of the generalized-alpha
+method, EigenSparse, Ryzen 9 9950X:
+
+| | 1 thread | 8 threads |
+|---|---:|---:|
+| TET4, 24 000 elements, 14 883 coordinates: step / residuals / Jacobian | 2.58 s / 0.59 s / 0.125 s | 1.84 s / 0.10 s / 0.032 s |
+| TET10, 3000 elements, 14 883 coordinates: step / residuals / Jacobian | 1.78 s / 0.29 s / 0.122 s | 1.06 s / 0.059 s / 0.035 s |
+
+A residual of TET4 costs 0.8 µs per element, about the estimate of section 8. A load on a superelement marker of the
+mesh is differentiated by all coordinates of the object (#3532).

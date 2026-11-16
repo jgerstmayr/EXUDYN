@@ -220,6 +220,7 @@ def TestExamplesReferenceSolution():
         'materialItemsTest.py':13, #new 2026-11-16: materials as items, AddMaterial, GetMaterial, ModifyMaterial, SetMaterialParameter, DeleteMaterial, pickle, the classes of itemInterface, 13 refused calls (#3522)
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
+        'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
         'symbolicUserConnectorsTest.py':6.340335689918898, #2026-11-01: also one rigid-body spring-damper of each formulation in one system (#3203), before 4.340335689918898; new 2026-11-01: CreateCartesianSpringDamper, CreateRigidBodySpringDamper, CreateCoordinateConstraint, CreateTorque of UserItemCreator against the built-in items and SymbolicSystem (#3193)
         'ode1LoadsJacobianTest.py':2.9190873782554334, #2026-11-06: the ODE1 coordinates start from their derivatives at the initial state (#3258), before 2.927867492140418; new 2026-11-02: the Jacobian of loads on ODE1 coordinates and of the ODE1 dependencies of loads, AddODE1LoadDependencies, fewer Newton iterations (#1548)
         'genericDAEDataTest.py':3.0016605544097006, #new 2026-11-01: data nodes and postNewtonStepUserFunction of ObjectGenericDAE, a held controller against a PreStepUserFunction (#3195)
@@ -664,6 +665,7 @@ def MiniExamplesReferenceSolution():
         'ObjectBeamGeometricallyExact.py':-0.33812496093079464,
         'ObjectANCFThinPlate.py':-0.06986346700419381, #2026-10-13: the clamping joints act on the symmetric basis of the slopes (#2228), before -0.06987478663348738; 2026-10-05: material curvature measure, Gauss 5x5 (#2857); before -0.06987553667440825
         'ObjectSolidTetrahedron.py':0.0022812709519621777, #new 2026-11-16: one TET4 of a material item, statically loaded (#3453)
+        'ObjectSolidFEM.py':-0.005084353867814584, #new 2026-11-16: a cube of six TET4 as a mesh of a material item, under gravity, static (#3531)
         'ObjectALEANCFCable2D.py':0.2500092945807542,
         'ObjectJointALEMoving2D.py':0.7249978132591198,
         'ObjectConnectorCoordinateSpringDamperExt.py':0.050495049504950505,
@@ -772,6 +774,7 @@ def PerformanceTestsReferenceSolution():
         'perfConnectorInterface.py':1.887176681522813, #2026-11-06: the composition of rotation vectors (#3288); before 1.8871766817354405; new 2026-10-01 (#2745)
         'perfAccessFunctionsAD.py':439.41627874357835, #new 2026-10-02 (#2744)
         'perfLargeMassSpringChain.py':0.01426191722384829, #2026-09-16: rigid body chain, last run n=20000; before (mass points): 0.03136079550415616
+        'perfSolidFEM.py':4.906261501164709e-06, #new 2026-11-16: ObjectSolidFEM, TET4 and TET10 on 1 and 8 threads (#3531)
         'perfUserFunctions.py':0.6945286696349366, #new 2026-10-16: typical user functions, Python and symbolic (#2996); 2026-10-18: rigid6, ode1x6, mass6, preStep (#2982)
 
         #the single runs of the models that solve several sizes or thread counts. Measured
@@ -823,6 +826,12 @@ def PerformanceTestsReferenceSolution():
         'perfAccessFunctionsAD:rigid2D-n200-implicit':           333.2416865462153, #2026-10-08: modified Newton is the default of timeIntegration.newton since 2026-10-03 (#2815, #2900); before: 333.2416865794323
         'perfAccessFunctionsAD:cable-n200-implicit':             0.14313283378374353, #2026-11-10: a cable of 10 m with a smooth initial velocity, which modified and full Newton give alike (#2914); before: 0.004663297110155585
         'perfAccessFunctionsAD:rigid2D-n200-explicit':           439.41627874357835,
+        #the mesh of nonlinear tetrahedra on 1 and 8 threads, its tasks in the parallel loops (#3531) - measured
+        #2026-11-16 on Windows cp313; the threads with load balancing sum in another order
+        'perfSolidFEM:tet4-threads1':                    4.906084463685795e-06,
+        'perfSolidFEM:tet4-threads8':                    4.9060844636800815e-06,
+        'perfSolidFEM:tet10-threads1':                   4.9062615011601866e-06,
+        'perfSolidFEM:tet10-threads8':                   4.906261501164709e-06,
         }
 
     return refSol

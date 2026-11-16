@@ -1696,8 +1696,8 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemFunctionDef('ComputeJacobianODE2_ODE2'),
         ItemFunctionDef('GetAvailableJacobians'),
         #the types serve MarkerSuperElementPosition/Rigid; it provides none of the access functions of a body, so the general
-        #body markers are refused at Assemble() (#2734)
-        ItemAccessFunctionTypes(ownMarkers='SuperElement', ownMarkerTypes=['TranslationalVelocity_qt', 'AngularVelocity_qt', 'DisplacementMassIntegral_q']),
+        #body markers are refused at Assemble() (#2734), MarkerBodyMass too, as it has no mass integral (#3531)
+        ItemAccessFunctionTypes(ownMarkers='SuperElement', ownMarkerTypes=['TranslationalVelocity_qt', 'AngularVelocity_qt']),
         ItemFunctionDef('GetOutputVariableBody'),
         ItemFunctionDef('GetPosition'),
         ItemFunctionDef('GetDisplacement'),
@@ -7242,7 +7242,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectSolidTetrahedron',
-    addIncludesC=r"""#include "System/CMaterialSolid.h" //the material and its solid laws (#3522)
+    addIncludesC=r"""#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidFEM (#3531)
 """,
     drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration.',
     addProtectedC=r"""    static constexpr Index maxNodes = 10; //!< TET10
@@ -7250,15 +7250,18 @@ definitions.append(ItemDefinition(
     mutable bool precomputed = false; //!< the integration point data and the mass terms are computed
     mutable Index precomputedMaterial = -1; //!< the material and its change counter of the mass terms (#3522)
     mutable Index precomputedCounter = -1;
-    mutable std::vector<Real> gradients; //!< per integration point and node the reference gradient of the shape function
-    mutable std::vector<Real> weights; //!< per integration point its weight times det J0
-    mutable ConstSizeMatrix<maxCoordinates*maxCoordinates> massMatrix; //!< the constant mass matrix
+    typedef SolidTetrahedron::ElementVector ElementVector;
+    typedef SolidTetrahedron::ElementMatrix ElementMatrix;
+    mutable Index numberOfPoints = 0; //!< the integration points of the forces
+    mutable ConstSizeVector<SolidTetrahedron::maxPoints*maxNodes*3> gradients; //!< per integration point and node the reference gradient of the shape function
+    mutable ConstSizeVector<SolidTetrahedron::maxPoints> weights; //!< per integration point its weight times det J0
+    mutable ConstSizeVector<maxNodes*maxNodes> nodalMass; //!< the constant nodal mass matrix, nodes x nodes, row by row; the mass matrix is nodalMass times the unit matrix
     mutable ConstSizeVector<maxNodes> massIntegrals; //!< int rho N_i dV
     mutable Real volume = 0.; //!< the reference volume
 """,
-    addPublicC=r"""    //! the element forces (elastic and damping, left-hand side) of the nodal positions x and velocities v (3 per node);
-    //! with computeJacobian the derivatives by x (jacobianX) and by v (jacobianV)
-    void ComputeElementForces(const ConstSizeVector<maxCoordinates>& x, const ConstSizeVector<maxCoordinates>& v,
+    addPublicC=r"""    //! the element forces (elastic and damping, left-hand side) of the nodal displacements u and velocities v (3 per
+    //! node); with computeJacobian the derivatives by the positions (jacobianX) and by v (jacobianV)
+    void ComputeElementForces(const ConstSizeVector<maxCoordinates>& u, const ConstSizeVector<maxCoordinates>& v,
         ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
         ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianV) const;
     //! the reference gradients, the weights, the mass matrix and the mass integrals, if not done or the material changed
@@ -7267,10 +7270,10 @@ definitions.append(ItemDefinition(
     const CMaterial& GetMaterial() const;
     //! the nodal positions (3 per node) in a configuration; reference: the reference positions
     void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
+    //! the nodal displacements (3 per node), the coordinates of the nodes, in a configuration; zero in the reference one
+    void GetNodalDisplacements(ConstSizeVector<maxCoordinates>& u, ConfigurationType configuration) const;
     //! the nodal velocities (3 per node) in a configuration
     void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
-    //! the deformation gradient at a natural position, of the nodal positions x
-    Matrix3D DeformationGradient(const Vector3D& localPosition, const ConstSizeVector<maxCoordinates>& x) const;
     //! the strain energy of the configuration, integrated with the rule of the forces
     Real ComputeStrainEnergy(ConfigurationType configuration) const;
 """,
@@ -7438,6 +7441,251 @@ definitions.append(ItemDefinition(
             pythonName='color',
             defaultValue=DVDefaultColor,
             description=r'RGBA color of the object; if R==-1, use default color'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectSolidFEM   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectSolidFEM',
+    addIncludesC=r"""#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidTetrahedron (#3531)
+""",
+    drawing=r'Its `triangleMesh` on the mesh nodes, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.',
+    drawingSettings=['nodes.defaultSize', 'nodes.drawNodesAsPoint', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
+    addProtectedC=r"""    typedef SolidTetrahedron::ElementVector ElementVector;
+    typedef SolidTetrahedron::ElementMatrix ElementMatrix;
+    static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< TET10
+    mutable bool precomputed = false; //!< the reference data of the elements is computed
+    mutable Index precomputedMaterial = -1; //!< the material and its change counter of the reference data (#3522)
+    mutable Index precomputedCounter = -1;
+    mutable Index numberOfPoints = 0; //!< the integration points of the forces per element
+    mutable std::vector<Real> gradients; //!< per element, integration point and node the reference gradient of the shape function
+    mutable std::vector<Real> weights; //!< per element and integration point its weight times det J0
+    mutable std::vector<Real> nodalMass; //!< per element its nodal mass matrix, nodes x nodes, row by row
+    mutable std::vector<Real> massIntegrals; //!< per mesh node int rho N_i dV over the mesh
+    mutable std::vector<Index> nodeElementsStart; //!< the elements of mesh node k are nodeElements[nodeElementsStart[k]] ... nodeElements[nodeElementsStart[k+1]-1]
+    mutable std::vector<Index> nodeElements; //!< per mesh node its elements, as element * maxNodes + local node
+    mutable Real volume = 0.; //!< the reference volume of the mesh
+""",
+    addPublicC=r"""    //! the number of elements, the rows of elementNodes
+    Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
+    //! the nodes per element, 4 (TET4) or 10 (TET10)
+    Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
+    //! the material of the object
+    const CMaterial& GetMaterial() const;
+    //! the reference positions X, the displacements u and, if v != nullptr, the velocities of the nodes of an element
+    void GetElementCoordinates(Index element, ElementVector& X, ElementVector& u, ElementVector* v, ConfigurationType configuration) const;
+    //! the forces of an element and, with computeJacobian, their derivatives by the positions and the velocities
+    void ComputeElementForces(Index element, ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV) const;
+    //! M_e q_tt of an element added to its forces
+    void AddElementMassTimesAcceleration(Index element, const Vector& systemAccelerations, const ArrayIndex& ltg, ElementVector& forces) const;
+    //! the Jacobian of an element as triplets in global indices
+    void AppendElementJacobian(Index element, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2, SparseTripletVector& triplets) const;
+    //! the elements [first, end) of a task of the parallel loops
+    void TaskElements(Index task, Index& first, Index& end) const;
+    //! the center of mass of the mesh, or its velocity, in a configuration
+    Vector3D GetCenterOfMass(ConfigurationType configuration, bool velocity) const;
+    //! the strain energy of the mesh in a configuration
+    Real ComputeStrainEnergy(ConfigurationType configuration) const;
+    //! the acceleration of a mesh node
+    Vector3D GetMeshNodeLocalAcceleration(Index meshNodeNumber, ConfigurationType configuration = ConfigurationType::Current) const override;
+    //! the acceleration of a mesh node
+    Vector3D GetMeshNodeAcceleration(Index meshNodeNumber, ConfigurationType configuration = ConfigurationType::Current) const override;
+""",
+    cParentClass=ParentClassCObjectSuperElement,
+    overallDescription=r'A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.',
+    classType=ClassTypeObject,
+    detailedDescription=r"""
+    #### Mesh, nodes and elements
+
+    The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
+    `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
+    columns, TET10), as for `ObjectSolidTetrahedron`. `FEMinterface.CreateSolidFEM` adds the nodes and the object from a
+    mesh of the `FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
+
+    #### Equations
+
+    The forces, the mass matrix, the damping and the Jacobian of each element are those of `ObjectSolidTetrahedron`,
+    with the same parameters, summed over the elements. The mass matrix is constant and given as sparse triplets, so
+    that the object is meant for the sparse solvers; `computeMassMatrixInversePerBody` of the explicit solvers needs
+    `lumpedMass = True` and inverts the nodal masses summed over the elements.
+
+    #### Parallel computation
+
+    The object gives the parallel loops of the residual, the Jacobian and the mass matrix one task per `elementsPerTask`
+    elements, so that one mesh is computed on all threads, together with the other items of the system (#3530).
+
+    #### Markers, loads and outputs
+
+    `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes; `MarkerNodePosition` on a single
+    node; `MarkerBodyMass`, and so `LoadMassProportional`, on the whole mesh with the mass integrals
+    $\int_{V_0} \rho N_k\, dV$ of the mesh nodes. `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
+    an element is reached by an inactive `ObjectSolidTetrahedron` on the nodes of that element, see
+    `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
+
+    As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
+    energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
+    contour colors) the output variables of the node, and `StrainLocal`, `StressLocal`, `Strain` and `Stress` of
+    `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and averaged over these elements.
+    """,
+    mainParentClass=MainParentClassMainObjectBody,
+    miniExample=r"""    #a cube of six TET4 of a soft material, the face z = 0 clamped, under gravity
+    material = mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e6, poissonsRatio=0.3))
+    corners = [[i % 2, (i//2) % 2, i//4] for i in range(8)]
+    nodes = [mbs.AddNode(NodePoint(referenceCoordinates=p)) for p in corners]
+    elements = [[0,1,3,7], [0,3,2,7], [0,2,6,7], [0,6,4,7], [0,4,5,7], [0,5,1,7]]
+    oMesh = mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=elements, materialNumber=material))
+    for k in range(4): #the corners at z = 0 on spherical joints
+        mNode = mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[k]))
+        mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=corners[k]))
+        mbs.AddObject(SphericalJoint(markerNumbers=[mGround, mNode]))
+    mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)), loadVector=[0,0,-9.81]))
+
+    mbs.Assemble()
+    settings = exu.SimulationSettings()
+    settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+    mbs.SolveStatic(settings)
+
+    #the vertical displacement of the top corner
+    exu.sys['testResult'] = mbs.GetNodeOutput(nodes[7], exu.OutputVariableType.Displacement)[2]
+    """,
+    objectType=ObjectTypeSuperElement,
+    outputVariables=[
+        ItemOutputVariable(OVPosition, r"""$\LU{0}{\pv\cConfig} = \frac{1}{m}\sum_k \left(\int_{V_0}\rho N_k\, dV\right) \xv_k + \LU{0}{\pv_{loc}}$the center of mass of the mesh, plus the local position in global axes"""),
+        ItemOutputVariable(OVDisplacement, r"""$\LU{0}{\uv\cConfig}$the displacement of the center of mass of the mesh"""),
+        ItemOutputVariable(OVVelocity, r"""$\LU{0}{\vv\cConfig}$the velocity of the center of mass of the mesh"""),
+        ItemOutputVariable(OVKineticEnergy, r"""$T = \frac{1}{2} \dot\qv\tp \Mm\, \dot\qv$kinetic energy of the mesh; localPosition must be $[0,0,0]$"""),
+        ItemOutputVariable(OVPotentialEnergy, r"""$V = \int_{V_0} \psi\, dV$strain energy of the mesh, with the integration rule of the forces; localPosition must be $[0,0,0]$"""),
+        ],
+    visuParentClass=VisuParentClassVisualizationObjectSuperElement,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"objects's unique name"),
+        ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'the NodePoint nodes of the mesh; mesh node $k$ is nodeNumbers[k]'),
+        ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
+            pythonName='elementNodes',
+            defaultValue='MatrixI()',
+            description=r'one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10)'),
+        ItemParameter(type=TIndex(itemKind=ItemMaterial), destination=DestComp+DestParam,
+            pythonName='materialNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'the material item, with a solid law; its density, solid law and damping are used (#3522)'),
+        ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
+            pythonName='numberOfIntegrationPoints',
+            defaultValue=0,
+            description=r'the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='lumpedMass',
+            defaultValue=False,
+            description=r'True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='linearKinematics',
+            defaultValue=False,
+            description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='numericalJacobian',
+            defaultValue=False,
+            description=r'True: the Jacobian of each element by central differences of its forces, a check of the analytic one'),
+        ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
+            pythonName='elementsPerTask',
+            defaultValue=64,
+            description=r'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='HasPreCompute', implementation='return true;',
+            description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='PreCompute',
+            description=r'the reference data of the elements, the mass integrals of the mesh nodes and the elements of each mesh node; computed again if the material changed (#3522); inside a parallel loop it is only read'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
+            pythonName='NumberOfTasks',
+            description=r'one task per elementsPerTask elements, if there are more (#3530)'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='ComputeODE2LHSTask',
+            args='Index task, const ArrayIndex& ltgODE2, const Vector* systemAccelerations, EXUmath::SparseVector& sparseVector',
+            description=r'the forces of the elements of a task, plus M q_tt, added to sparseVector (#3530)'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='ComputeJacobianODE2Task',
+            args='Index task, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2, SparseTripletVector& triplets',
+            description=r'the Jacobians of the elements of a task as triplets (#3530)'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='ComputeMassMatrixTask',
+            args='Index task, const ArrayIndex& ltg, SparseTripletVector& triplets',
+            description=r'the mass matrices of the elements of a task as triplets (#3530)'),
+        ItemFunctionDef('AddMassTimesAcceleration'),
+        ItemFunctionDef('ComputeMassMatrix'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunctionDef('ComputeJacobianODE2_ODE2'),
+        #the types serve MarkerSuperElementPosition/Rigid, and MarkerBodyMass by the mass integrals; the general body
+        #markers at a local position are refused at Assemble() (#2734)
+        ItemAccessFunctionTypes(ownMarkers='SuperElement', ownMarkerTypes=['TranslationalVelocity_qt', 'AngularVelocity_qt']),
+        ItemFunctionDef('GetMassWeightedPositionJacobian'),
+        ItemFunctionDef('GetOutputVariableBody'),
+        ItemFunctionDef('GetPosition'),
+        ItemFunctionDef('GetDisplacement'),
+        ItemFunctionDef('GetVelocity'),
+        ItemFunctionDef('GetLocalCenterOfMass',
+            implementation='return Vector3D({0.,0.,0.});',
+            description='the local position of the center of mass: the position of the mesh is that of its center of mass'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "SolidFEM";',
+            description=r'Get type name of object; could also be realized via a string -> type conversion?'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation='return parameters.nodeNumbers[localIndex];'),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumbers[localIndex]=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return parameters.nodeNumbers.NumberOfItems();'),
+        ItemFunctionDef('GetODE2Size',
+            implementation='return 3*parameters.nodeNumbers.NumberOfItems();'),
+        ItemRequestedTypes('Node', ['Position']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded + (Index)CObjectType::SuperElement);',
+            description=r'Get type of object, e.g. to categorize and distinguish during assembly and computation'),
+        ItemFunctionDef('HasConstantMassMatrix',
+            implementation='return true;'),
+        ItemFunctionDef('ParametersHaveChanged',
+            implementation='precomputed = false;'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('HasReferenceFrame',
+            implementation='localReferenceFrameNode = 0; return false;'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
+            pythonName='GetNumberOfMeshNodes',
+            implementation='return GetNumberOfNodes();',
+            description=r'the mesh nodes are the nodes'),
+        ItemFunctionDef('GetMeshNode'),
+        ItemFunctionDef('GetMeshNodeLocalPosition'),
+        ItemFunctionDef('GetMeshNodeLocalVelocity'),
+        ItemFunctionDef('GetMeshNodePosition'),
+        ItemFunctionDef('GetMeshNodeVelocity'),
+        ItemFunctionDef('GetAccessFunctionSuperElement'),
+        ItemFunctionDef('GetOutputVariableTypesSuperElement'),
+        ItemFunctionDef('GetOutputVariableSuperElement'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used'),
+        ItemParameter(type=TNumpyMatrixI, destination=DestVisu,
+            pythonName='triangleMesh',
+            defaultValue='MatrixI()',
+            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMinterface.GetSurfaceTriangles and GetSurfaceTriangles6 give it'),
+        ItemParameter(type=TBool, destination=DestVisu,
+            pythonName='showNodes',
+            defaultValue=False,
+            description=r"set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF'"),
         ],
     ))
 

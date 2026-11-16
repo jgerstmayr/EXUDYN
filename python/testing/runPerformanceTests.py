@@ -210,6 +210,7 @@ testGroups = {
                 'perfLargeMassSpringChain.py',
                 'perfConnectorInterface.py',
                 'perfAccessFunctionsAD.py',
+                'perfSolidFEM.py',
              ],
     }
 

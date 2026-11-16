@@ -367,9 +367,9 @@
    "fingerprint": "085e8c870be6"
   },
   "ObjectGenericODE2": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-16",
    "by": "Claude-JG",
-   "fingerprint": "74d87e5f3229"
+   "fingerprint": "7ecdb65cc85e"
   },
   "ObjectGround": {
    "checked": "2026-11-02",
@@ -469,7 +469,7 @@
   "ObjectSolidTetrahedron": {
    "checked": "2026-11-16",
    "by": "Claude-JG",
-   "fingerprint": "65c6dae6ecfd"
+   "fingerprint": "28338cb0ae1b"
   },
   "ObjectUserBody": {
    "checked": "2026-11-13",

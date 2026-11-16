@@ -52,8 +52,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361.
-2. **The first implementation steps of RG22** - the materials, the single tetrahedron and the objects with several
-   tasks in the parallel loops exist; the mesh object (RG22.1.6) follows.
+2. **The first implementation steps of RG22** - the materials, the single tetrahedron and the mesh object exist;
+   thermal expansion in the material (RG22.3.2) with the prescribed temperature of the elements (RG22.1.9) follows.
 3. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -5107,9 +5107,13 @@ P1, option C of nonlinearTetrahedra.md section 7.2: CObject::NumberOfTasks and f
 
 CLOSED 2026-11-16 (#3530 resolved): CObject::NumberOfTasks (default 1), ComputeODE2LHSTask, ComputeJacobianODE2Task, CObjectBody::ComputeMassMatrixTask; the task lists tasksComputeObjectODE2LhsNoUF and tasksBodyWithODE2CoordsNoUF built at Assemble and run in the residual region, the ODE2 Jacobian and the mass matrix, the lower limits counting tasks; serially the functions of the whole object. The path of several tasks is tested with ObjectSolidFEM (RG22.1.6). [log](exudynRevisionLog2026c.md#rg22-1-5)
 
-#### **OPEN_RG22.1.6** ObjectSolidFEM: the mesh object, FEMinterface.CreateSolidFEM and CreateSolidTetrahedraFromFEM
+#### **CLOSED_RG22.1.6** ObjectSolidFEM: the mesh object, FEMinterface.CreateSolidFEM and CreateSolidTetrahedraFromFEM
 
 Mass and Jacobian into a fixed pattern, superelement interface, nodal outputs, its tasks; performance model.
+
+#3531.
+
+CLOSED 2026-11-16 (#3531 resolved): ObjectSolidFEM, a mesh of TET4/TET10 on NodePoint nodes with the element formulas of ObjectSolidTetrahedron in SolidTetrahedronKernel.h: forces, analytic Jacobian and mass as element triplets, M q_tt without forming M, one task per elementsPerTask elements, the superelement interface, strains and stresses averaged at the mesh nodes, MarkerBodyMass and LoadMassProportional; FEMinterface.CreateSolidFEM, GetSolidElements, CreateTetrahedralBlockMesh, exudyn.FEM.CreateSolidTetrahedraFromFEM; the elements compute with the nodal displacements. solidFEMTest.py (tests 2, 3, 7: equal to the single elements, Abaqus matrices to 1e-15, eigenfrequencies 1e-12, threads), solidFEMCantilever.py (test 6: 0.55 % against ObjectBeamGeometricallyExact), perfSolidFEM.py (residuals 5.8 times faster on 8 threads). The fixed pattern of the Jacobian left until a measurement needs it. [log](exudynRevisionLog2026c.md#rg22-1-6)
 
 #### **OPEN_RG22.1.7** The symbolic user law in the elements
 
@@ -5130,6 +5134,10 @@ nonlinearTetrahedra.md section 6.4.
 #### **OPEN_RG22.1.11** MarkerBodySurface and LoadSurfacePressure with an analytic load stiffness
 
 D8: one marker for both reserved surface types, one face integration for mesh, element and plate.
+
+#### **OPEN_RG22.1.12** The Jacobian of a load on a superelement marker by the coordinates of its mesh nodes only
+
+#3532, found in RG22.1.6: JacobianODE2Loads differentiates a load on MarkerSuperElementPosition/Rigid by all coordinates of the object, a dense block of n x n with n load evaluations; 0.29 s instead of 6 ms per Jacobian of a mesh of 3075 coordinates. Also ObjectGenericODE2 and the FFRF objects.
 
 ### **OPEN_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
 

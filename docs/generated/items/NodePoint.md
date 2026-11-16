@@ -13,7 +13,7 @@ A 3D point node for point masses or solid finite elements which has 3 displaceme
 - Python names: `NodePoint` or `Point`, and `VPoint` for its visualization
 - Provides: `Position`
 - Node markers that can be attached: [](#sec-item-markernodeposition)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectsolidtetrahedron)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectsolidtetrahedron), [](#sec-item-objectsolidfem)
 
 ## Parameters
 
