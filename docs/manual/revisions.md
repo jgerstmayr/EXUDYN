@@ -125,6 +125,11 @@ material type is generalized Maxwell viscoelasticity: branches of a spring and a
 parallel to the solid law, their viscous strains kept in the data nodes of `ObjectSolidTetrahedron` and `ObjectSolidFEM`
 (6 values per branch and integration point, #3551).
 
+**Surface pressure**: `ObjectSolidTetrahedron` takes a pressure on its faces, `pressureFaces` (the faces of Abaqus
+C3D4/C3D10) and `pressures`; with `followerPressure` it acts on the current faces with the follower stiffness in the
+Jacobian, otherwise on the reference faces. The static solver ramps it with its load factor. With `activeElement=False`
+only the pressure acts, so that single elements on the surface of an `ObjectSolidFEM` carry a pressure on the mesh (#3559).
+
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
 `temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).

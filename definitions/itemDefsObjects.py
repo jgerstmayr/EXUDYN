@@ -7278,6 +7278,11 @@ definitions.append(ItemDefinition(
     void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
     //! the strain energy of the configuration, integrated with the rule of the forces
     Real ComputeStrainEnergy(ConfigurationType configuration) const;
+    //! subtracts the nodal forces of the pressures of pressureFaces, times the load factor, from the left-hand side
+    //! forces; with jacobian != nullptr adds factor times the derivative of these terms by the positions (#3559)
+    void AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const;
+    //! subtracts the forces of the surface pressures, of the nodal positions x, from lhs (#3559)
+    void AddPressureForcesOfPositions(const ConstSizeVector<maxCoordinates>& x, ConstSizeVector<maxCoordinates>& lhs) const;
 """,
     cParentClass=ParentClassCObjectBody,
     overallDescription=r'A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.',
@@ -7357,10 +7362,29 @@ definitions.append(ItemDefinition(
     after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
     stresses of the branches (#3551).
 
+    #### Surface pressure
+
+    `pressureFaces` lists the local faces with a pressure, in the numbering of Abaqus C3D4 and C3D10: face 0 through the
+    corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3, with the mid nodes of their
+    edges for TET10. `pressures` gives one pressure $p$ per face, or one for all of them; a positive pressure pushes into
+    the body. The nodal forces of a face are
+    $$
+      \fv_i = -p \int_A N_i\, \nv\, \mathrm{d}A = -p \int N_i\, (\xv_{,\xi} \times \xv_{,\eta})\, \mathrm{d}\xi\, \mathrm{d}\eta ,
+    $$
+    with the shape functions $N_i$ of the 3-node or 6-node face and the outward normal $\nv$; for a flat 3-node face
+    $\fv_i = -\frac{p}{6}(\xv_1 - \xv_0) \times (\xv_2 - \xv_0)$ at each corner, for a flat 6-node face the corners get
+    nothing and the mid nodes a third each. With `followerPressure` (the default) the pressure acts on the current face,
+    normal to it and on its current area, and the Jacobian contains its analytic derivative, the follower stiffness;
+    otherwise on the reference face, as constant forces. The static solver scales the pressures with its load factor, as
+    it scales the loads, so that a static solve ramps them; in time they are changed by a `preStepUserFunction` with
+    `mbs.SetObjectParameter`.
+
     #### Inactive element
 
-    With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
-    outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453).
+    With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces -, while
+    its outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453). Its
+    surface pressure still acts: single tetrahedra with `activeElement = False` on the surface of an ObjectSolidFEM
+    carry a pressure on the mesh, which computes the elements (#3559).
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #one TET4 of steel, the face z = 0 clamped, pulled at its top corner
@@ -7434,13 +7458,25 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeElement',
             defaultValue=True,
-            description=r'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh'),
+            description=r'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh'),
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumber',
             defaultValue=DVInvalidIndex,
             description=r'a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551)'),
+        ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
+            pythonName='pressureFaces',
+            defaultValue='ArrayIndex()',
+            description=r'the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559)'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='pressures',
+            defaultValue='Vector()',
+            description=r'[SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='followerPressure',
+            defaultValue=True,
+            description=r'True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces'),
         ItemFunctionDef('IsActive',
-            implementation='return parameters.activeElement;'),
+            implementation='return parameters.activeElement || parameters.pressureFaces.NumberOfItems() != 0;'),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',

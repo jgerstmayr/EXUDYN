@@ -1,0 +1,15 @@
+{
+  "number": 3559,
+  "title": "Surface pressure on ObjectSolidTetrahedron: pressureFaces, pressures, followerPressure with an analytic load stiffness",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectSolidTetrahedron gets the parameters pressureFaces (local faces 0..3 in the numbering of Abaqus C3D4/C3D10), pressures (one per face or one for all, positive pushing into the body) and followerPressure (True: on the current face, with the analytic follower stiffness; False: on the reference face). The pressure is scaled by the load factor of the static solver like a load. With activeElement=False the element contributes only its pressure, so that single tetrahedra on the surface carry a pressure on a mesh computed by ObjectSolidFEM. The face integration (3-node and 6-node faces, forces and stiffness) is in SolidTetrahedronKernel.h.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 18:31",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidTetrahedron takes a surface pressure: pressureFaces (the faces of Abaqus C3D4/C3D10), pressures and followerPressure; the follower pressure acts on the current faces with its analytic stiffness in the Jacobian, the static solver ramps the pressure with its load factor, and an element with activeElement=False contributes only its pressure, so that single elements on the surface of an ObjectSolidFEM carry a pressure on the mesh.",
+  "resolvedInVersion": "1.13.728"
+}

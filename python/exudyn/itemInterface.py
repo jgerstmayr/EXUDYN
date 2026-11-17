@@ -5529,9 +5529,15 @@ class ObjectSolidTetrahedron:
 
         temperature: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
 
-        activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
+        activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
 
         dataNodeNumber: a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551); type: NodeIndex
+
+        pressureFaces: the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559); type: array_like
+
+        pressures: [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver; type: array_like
+
+        followerPressure: True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces; type: bool
 
         visualization: visualization data, see VObjectSolidTetrahedron
 
@@ -5539,7 +5545,7 @@ class ObjectSolidTetrahedron:
         Object has/provides the following types: ``Body``, ``MultiNoded``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], activeElement = True, dataNodeNumber = exudyn.InvalidIndex(), visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], activeElement = True, dataNodeNumber = exudyn.InvalidIndex(), pressureFaces = [], pressures = [], followerPressure = True, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.materialNumber = materialNumber
@@ -5551,6 +5557,9 @@ class ObjectSolidTetrahedron:
         self.temperature = CheckForValidNumpyArray(temperature)
         self.activeElement = activeElement
         self.dataNodeNumber = dataNodeNumber
+        self.pressureFaces = copy.copy(pressureFaces)
+        self.pressures = CheckForValidNumpyArray(pressures)
+        self.followerPressure = followerPressure
         self.visualization = _ItemVisualization(visualization, VObjectSolidTetrahedron)
 
     def __iter__(self):
@@ -5566,6 +5575,9 @@ class ObjectSolidTetrahedron:
         yield 'temperature', self.temperature
         yield 'activeElement', self.activeElement
         yield 'dataNodeNumber', self.dataNodeNumber
+        yield 'pressureFaces', self.pressureFaces
+        yield 'pressures', self.pressures
+        yield 'followerPressure', self.followerPressure
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
 

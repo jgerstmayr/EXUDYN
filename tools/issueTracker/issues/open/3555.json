@@ -1,0 +1,11 @@
+{
+  "number": 3555,
+  "title": "Reaction forces and torques of GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ and JointUser: meaning, sign and frame",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "Evaluate the output variables Force, Torque, ForceLocal, TorqueLocal of ObjectJointGeneric, ObjectJointRevoluteZ, ObjectJointPrismaticX, ObjectJointHelicalZ and ObjectJointUser: in which frame (global, joint frame of marker 0 or of marker 1) the forces and the torques are given, whether components of different frames are mixed, the sign, the effect of offsetUserFunction and of the constrained axes; models with known reactions in rotated configurations. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

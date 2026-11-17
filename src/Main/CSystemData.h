@@ -100,6 +100,7 @@ public:
 	ResizableArray<Index> listObjectProjectedReactionForcesODE2UF;//!< list of objects that produce projected reaction forces for constraints
 	ResizableArray<Index> listObjectProjectedReactionForcesODE2NoUF;//!< list of objects that produce projected reaction forces for constraints
 	ResizableArray<Index> listObjectProjectedReactionTermsODE1;//!< list of objects whose algebraic equations depend on ODE1 coordinates: C_y^T lambda (#3143)
+	const Real* loadFactorSource = nullptr;			//!< the load factor of the solver data of the system, set by CSystem; read by objects with a pressure (#3559)
 
 	//lists for Lie groups (only needed for implicit integration / Jacobians)
 	//DELETE: ResizableArray<Index> listLieGroupDUNodes;			//!< list of lie group nodes
@@ -117,6 +118,9 @@ public: //
 	// access functions
 	//! clone object; specifically for copying instances of derived class, for automatic memory management e.g. in ObjectContainer
 	CSystemData* GetClone() const { return new CSystemData(*this); }
+
+	//! the load factor of the static solver, 1 otherwise; scales the loads and the surface pressures of the objects (#3559)
+	Real GetLoadFactor() const { return loadFactorSource ? *loadFactorSource : 1.; }
 
 	//! Specific destructor do deallocate data (allocated in MainSystem/ObjectFactory)
 	~CSystemData() { Reset(); }

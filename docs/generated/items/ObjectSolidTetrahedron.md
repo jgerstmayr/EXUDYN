@@ -28,8 +28,11 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544) |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
-| **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh |
+| **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh |
 | **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551) |
+| **pressureFaces** | ArrayIndex |  | [] | the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559) |
+| **pressures** | NumpyVector |  | [] | [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver |
+| **followerPressure** | Bool |  | True | True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces |
 | **visualization** | VObjectSolidTetrahedron |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -142,10 +145,30 @@ for a material at rest. The forces use the viscous strains of the start of the s
 after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
 stresses of the branches (#3551).
 
+### Surface pressure
+
+`pressureFaces` lists the local faces with a pressure, in the numbering of Abaqus C3D4 and C3D10: face 0 through the
+corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3, with the mid nodes of their
+edges for TET10. `pressures` gives one pressure $p$ per face, or one for all of them; a positive pressure pushes into
+the body. The nodal forces of a face are
+
+$$
+\fv_i = -p \int_A N_i\, \nv\, \mathrm{d}A = -p \int N_i\, (\xv_{,\xi} \times \xv_{,\eta})\, \mathrm{d}\xi\, \mathrm{d}\eta ,
+$$
+with the shape functions $N_i$ of the 3-node or 6-node face and the outward normal $\nv$; for a flat 3-node face
+$\fv_i = -\frac{p}{6}(\xv_1 - \xv_0) \times (\xv_2 - \xv_0)$ at each corner, for a flat 6-node face the corners get
+nothing and the mid nodes a third each. With `followerPressure` (the default) the pressure acts on the current face,
+normal to it and on its current area, and the Jacobian contains its analytic derivative, the follower stiffness;
+otherwise on the reference face, as constant forces. The static solver scales the pressures with its load factor, as
+it scales the loads, so that a static solve ramps them; in time they are changed by a `preStepUserFunction` with
+`mbs.SetObjectParameter`.
+
 ### Inactive element
 
-With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
-outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453).
+With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces -, while
+its outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453). Its
+surface pressure still acts: single tetrahedra with `activeElement = False` on the surface of an ObjectSolidFEM
+carry a pressure on the mesh, which computes the elements (#3559).
 
 (miniexample-objectsolidtetrahedron)=
 ## Mini example
@@ -171,4 +194,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)

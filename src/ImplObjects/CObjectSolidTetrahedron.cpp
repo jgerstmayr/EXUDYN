@@ -118,7 +118,7 @@ Real CObjectSolidTetrahedron::PostNewtonStepBody(Real& recommendedStepSize)
 {
 	recommendedStepSize = -1.;
 	const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
-	if (parameters.dataNodeNumber == EXUstd::InvalidIndex || nHistory == 0) { return 0.; }
+	if (parameters.dataNodeNumber == EXUstd::InvalidIndex || nHistory == 0 || !parameters.activeElement) { return 0.; }
 	PreCompute();
 	ElementVector u, v, forces;
 	GetNodalDisplacements(u, ConfigurationType::Current);
@@ -143,10 +143,11 @@ void CObjectSolidTetrahedron::ComputeMassMatrix(EXUmath::MatrixContainer& massMa
 	m.SetNumberOfRowsAndColumns(n, n);
 	for (Index r = 0; r < n; r++)
 	{
-		for (Index c = 0; c < n; c++) { m(r, c) = (r % 3 == c % 3) ? nodalMass[(r / 3) * nNodes + c / 3] : 0.; }
+		for (Index c = 0; c < n; c++) { m(r, c) = (r % 3 == c % 3 && parameters.activeElement) ? nodalMass[(r / 3) * nNodes + c / 3] : 0.; }
 	}
 	if (computeInverse)
 	{
+		CHECKandTHROW(parameters.activeElement, "ObjectSolidTetrahedron: computeMassMatrixInversePerBody is not possible for an inactive element with a surface pressure", ExudynValueError);
 		CHECKandTHROW(parameters.lumpedMass, "ObjectSolidTetrahedron: computeMassMatrixInversePerBody needs lumpedMass=True", ExudynValueError);
 		for (Index r = 0; r < n; r++)
 		{
@@ -162,7 +163,9 @@ void CObjectSolidTetrahedron::ComputeODE2LHS(Vector& ode2Lhs) const
 	GetNodalDisplacements(u, ConfigurationType::Current);
 	GetNodalVelocities(v, ConfigurationType::Current);
 	ElementMatrix unused;
-	ComputeElementForces(u, v, forces, false, unused, unused);
+	if (parameters.activeElement) { ComputeElementForces(u, v, forces, false, unused, unused); }
+	else { forces.SetNumberOfItems(u.NumberOfItems()); forces.SetAll(0.); }
+	AddPressureTerms(forces, nullptr, 0.);
 	ode2Lhs.SetNumberOfItems(forces.NumberOfItems());
 	for (Index c = 0; c < forces.NumberOfItems(); c++) { ode2Lhs[c] = forces[c]; }
 }
@@ -175,7 +178,14 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	GetNodalDisplacements(u, ConfigurationType::Current);
 	GetNodalVelocities(v, ConfigurationType::Current);
 	ElementMatrix jacobianX, jacobianV;
-	if (parameters.numericalJacobian) //central differences of the element forces
+	if (!parameters.activeElement) //only the surface pressure (#3559)
+	{
+		jacobianX.SetNumberOfRowsAndColumns(n, n);
+		jacobianX.SetAll(0.);
+		jacobianV.SetNumberOfRowsAndColumns(n, n);
+		jacobianV.SetAll(0.);
+	}
+	else if (parameters.numericalJacobian) //central differences of the element forces
 	{
 		PreCompute();
 		ElementVector X;
@@ -188,6 +198,7 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	{
 		ComputeElementForces(u, v, forces, true, jacobianX, jacobianV);
 	}
+	AddPressureTerms(forces, &jacobianX, 1.);
 	jacobianODE2.SetUseDenseMatrix(true);
 	ResizableMatrix& jac = jacobianODE2.GetInternalDenseMatrix();
 	jac.SetNumberOfRowsAndColumns(n, n);
@@ -197,6 +208,78 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	}
 }
 
+
+//! the forces of the surface pressures of pressureFaces times the load factor, subtracted from the left-hand side lhs;
+//! with jacobian, factor times the derivative of -f by the positions, the follower stiffness (#3559)
+void CObjectSolidTetrahedron::AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const
+{
+	const Index nFaces = parameters.pressureFaces.NumberOfItems();
+	if (nFaces == 0) { return; }
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
+	const Real loadFactor = GetCSystemData()->GetLoadFactor();
+	const bool follower = parameters.followerPressure;
+	if (jacobian && !follower) { return; } //constant forces
+	ConstSizeVector<maxCoordinates> x;
+	GetNodalPositions(x, follower ? ConfigurationType::Current : ConfigurationType::Reference);
+	if (jacobian && parameters.numericalJacobian) //central differences of the pressure forces, a check of the analytic stiffness
+	{
+		const Index n = x.NumberOfItems();
+		ConstSizeVector<maxCoordinates> fPlus, fMinus;
+		for (Index c = 0; c < n; c++)
+		{
+			const Real h = 1e-6 * EXUstd::Maximum(1., fabs(x[c]));
+			const Real xc = x[c];
+			fPlus.SetNumberOfItems(n); fPlus.SetAll(0.);
+			fMinus.SetNumberOfItems(n); fMinus.SetAll(0.);
+			x[c] = xc + h; AddPressureForcesOfPositions(x, fPlus);
+			x[c] = xc - h; AddPressureForcesOfPositions(x, fMinus);
+			x[c] = xc;
+			for (Index r = 0; r < n; r++) { (*jacobian)(r, c) += factor * (fPlus[r] - fMinus[r]) / (2. * h); }
+		}
+		return;
+	}
+	if (!jacobian) { AddPressureForcesOfPositions(x, lhs); return; }
+	Index faceNodes[maxFaceNodes];
+	Real xFace[maxFaceCoordinates], fFace[maxFaceCoordinates], kFace[maxFaceCoordinates * maxFaceCoordinates];
+	for (Index k = 0; k < nFaces; k++)
+	{
+		const Real p = loadFactor * parameters.pressures[parameters.pressures.NumberOfItems() == 1 ? 0 : k];
+		const Index nf = FaceNodes(nNodes, parameters.pressureFaces[k], faceNodes);
+		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { xFace[3 * i + a] = x[3 * faceNodes[i] + a]; } }
+		FacePressureForces(nf, xFace, p, fFace, kFace);
+		const Index nfc = 3 * nf;
+		for (Index i = 0; i < nf; i++)
+		{
+			for (Index j = 0; j < nf; j++)
+			{
+				for (Index a = 0; a < 3; a++)
+				{
+					for (Index b = 0; b < 3; b++)
+					{
+						(*jacobian)(3 * faceNodes[i] + a, 3 * faceNodes[j] + b) -= factor * kFace[(3 * i + a) * nfc + 3 * j + b];
+					}
+				}
+			}
+		}
+	}
+}
+
+//! subtracts the forces of the surface pressures times the load factor, of the nodal positions x, from lhs (#3559)
+void CObjectSolidTetrahedron::AddPressureForcesOfPositions(const ConstSizeVector<maxCoordinates>& x, ConstSizeVector<maxCoordinates>& lhs) const
+{
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
+	const Real loadFactor = GetCSystemData()->GetLoadFactor();
+	Index faceNodes[maxFaceNodes];
+	Real xFace[maxFaceCoordinates], fFace[maxFaceCoordinates];
+	for (Index k = 0; k < parameters.pressureFaces.NumberOfItems(); k++)
+	{
+		const Real p = loadFactor * parameters.pressures[parameters.pressures.NumberOfItems() == 1 ? 0 : k];
+		const Index nf = FaceNodes(nNodes, parameters.pressureFaces[k], faceNodes);
+		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { xFace[3 * i + a] = x[3 * faceNodes[i] + a]; } }
+		FacePressureForces(nf, xFace, p, fFace, nullptr);
+		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { lhs[3 * faceNodes[i] + a] -= fFace[3 * i + a]; } }
+	}
+}
 
 void CObjectSolidTetrahedron::ShapeFunctions(const Vector3D& localPosition, ConstSizeVector<maxNodes>& shapeFunctions) const
 {
@@ -320,11 +403,12 @@ void VisualizationObjectSolidTetrahedron::UpdateGraphics(const VisualizationSett
 	const CObjectSolidTetrahedron* cObject = (const CObjectSolidTetrahedron*)vSystem->systemData->GetCObjects()[itemNumber];
 	Vector3D corners[4];
 	for (Index i = 0; i < 4; i++) { corners[i] = ((const CNodeODE2*)cObject->GetCNode(i))->GetPosition(ConfigurationType::Visualization); }
-	static const Index faces[4][3] = { {0, 2, 1}, {0, 1, 3}, {1, 2, 3}, {2, 0, 3} };
 	const std::array<Float4, 3> colors = { currentColor, currentColor, currentColor };
 	for (Index f = 0; f < 4; f++)
 	{
-		vSystem->graphicsData.AddTriangle(std::array<Vector3D, 3>({ corners[faces[f][0]], corners[faces[f][1]], corners[faces[f][2]] }),
+		Index faceNodes[SolidTetrahedron::maxFaceNodes];
+		SolidTetrahedron::FaceNodes(4, f, faceNodes); //outward
+		vSystem->graphicsData.AddTriangle(std::array<Vector3D, 3>({ corners[faceNodes[0]], corners[faceNodes[1]], corners[faceNodes[2]] }),
 			colors, itemID);
 	}
 	if (visualizationSettings.bodies.showNumbers)

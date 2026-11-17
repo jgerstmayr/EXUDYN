@@ -1,0 +1,11 @@
+{
+  "number": 3554,
+  "title": "Reaction forces of DistanceConstraint, SphericalJoint and RevoluteJoint2D: meaning, sign and frame",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorDistance, ObjectJointSpherical and ObjectJointRevolute2D: the force on which marker, in which frame, the sign; small models with a known reaction (pendulum, a body held against gravity). The results go into docs/dev/design/constraintForces.md and later into the item descriptions.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

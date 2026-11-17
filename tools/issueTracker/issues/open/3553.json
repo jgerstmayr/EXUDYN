@@ -1,0 +1,11 @@
+{
+  "number": 3553,
+  "title": "Reaction forces of CoordinateConstraint and CoordinateVectorConstraint: meaning, sign and frame",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorCoordinate and ObjectConnectorCoordinateVector: which quantity they give (the multiplier, the force on marker 0 or on marker 1), its sign convention, the factors and offsets, static and dynamic solvers alike; small models with a known reaction. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

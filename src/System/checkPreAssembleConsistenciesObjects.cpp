@@ -2404,6 +2404,23 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 			+ ", but has " + EXUstd::ToString(nTemperatures);
 		return false;
 	}
+	//the surface pressure: local faces 0..3, one pressure per face or one for all (#3559)
+	const ArrayIndex& pressureFaces = cObject->GetParameters().pressureFaces;
+	const Index nPressures = cObject->GetParameters().pressures.NumberOfItems();
+	for (Index face : pressureFaces)
+	{
+		if (face < 0 || face > 3)
+		{
+			errorString = "ObjectSolidTetrahedron: pressureFaces must contain local faces 0, 1, 2 or 3, but contains " + EXUstd::ToString(face);
+			return false;
+		}
+	}
+	if ((pressureFaces.NumberOfItems() == 0 && nPressures != 0) || (pressureFaces.NumberOfItems() != 0 && nPressures != 1 && nPressures != pressureFaces.NumberOfItems()))
+	{
+		errorString = "ObjectSolidTetrahedron: pressures must have one value per face of pressureFaces (" + EXUstd::ToString(pressureFaces.NumberOfItems())
+			+ ") or one value for all faces, and be empty without pressureFaces, but has " + EXUstd::ToString(nPressures) + " values";
+		return false;
+	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
 	if (points != 0 && points != 1 && points != 4 && points != 5)
 	{

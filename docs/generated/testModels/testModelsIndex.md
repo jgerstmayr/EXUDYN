@@ -266,6 +266,7 @@ solidFEMPlasticityTest
 solidFEMTest
 solidMeanDilatationTest
 solidPlasticityJ2Test
+solidPressureTest
 solidTetrahedronTest
 solidThermalExpansionTest
 solidViscoelasticMaxwellTest

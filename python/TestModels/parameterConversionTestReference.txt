@@ -110,6 +110,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectJointSliding: constrainRotations(class,dict,set) constrainTranslations(class,dict,set)
   ObjectJointSpherical: constrainedAxes(class,dict,set)
   ObjectKinematicTree: linkParents(class,dict,set)
+  ObjectSolidTetrahedron: pressureFaces(class,dict,set)
   SensorUserFunction: itemNumbers(class,dict,set)
   VisualizationSettings.sensors.traces: listOfPositionSensors(attribute,dict) listOfTriadSensors(attribute,dict) listOfVectorSensors(attribute,dict)
   VisualizationSettings.view0.scene: hideMbs(attribute,dict)
@@ -1093,7 +1094,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   ObjectRigidBody2D: Vshow(class,dict,set)
   ObjectRotationalMass1D: Vshow(class,dict,set)
   ObjectSolidFEM: Vshow(class,dict,set) VshowNodes(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
-  ObjectSolidTetrahedron: Vshow(class,dict,set) activeElement(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
+  ObjectSolidTetrahedron: Vshow(class,dict,set) activeElement(class,dict,set) followerPressure(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
   ObjectUserBody: Vshow(class,dict,set) constantMassMatrix(class,dict,set)
   SensorBody: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
   SensorKinematicTree: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
@@ -1348,7 +1349,7 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError 
   ObjectGenericODE2: forceVector(class,dict)
   ObjectJointUser: parameters(class,dict)
   ObjectSolidFEM: temperature(class,dict)
-  ObjectSolidTetrahedron: temperature(class,dict)
+  ObjectSolidTetrahedron: pressures(class,dict) temperature(class,dict)
   ObjectUserBody: parameters(class,dict)
 
 outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError numpy1f=[1.0] numpy2f=[1.0,2.0] numpy3f=[1.0,2.0,3.0] numpy4f=[1.0,2.0,3.0,4.0] numpy3f=[1.0,2.0,3.0] !InternalError !InternalError !InternalError numpy2f=[0.0,1.0] numpy0f=[]
@@ -1370,7 +1371,7 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !ValueError nu
   ObjectGenericODE2: forceVector(set)
   ObjectJointUser: parameters(set)
   ObjectSolidFEM: temperature(set)
-  ObjectSolidTetrahedron: temperature(set)
+  ObjectSolidTetrahedron: pressures(set) temperature(set)
   ObjectUserBody: parameters(set)
 
 outcome: numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !RuntimeError numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !InternalError !InternalError !InternalError numpy1f=[1.0] !InternalError
@@ -1517,7 +1518,7 @@ outcome: str=default
   ObjectRigidBody2D: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit)
   ObjectRotationalMass1D: VgraphicsData(omit) Vshow(omit) inertia(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
   ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) dataNodeNumbers(omit) elementNodes(omit) elementsPerTask(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
-  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) dataNodeNumber(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
+  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) dataNodeNumber(omit) followerPressure(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) pressureFaces(omit) pressures(omit) temperature(omit)
   ObjectUserBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) constantMassMatrix(omit) forceUserFunction(omit) massIntegralUserFunction(omit) massMatrixUserFunction(omit) nodeNumbers(omit) outputVariableUserFunction(omit) parameters(omit) positionJacobianUserFunction(omit) positionUserFunction(omit) rotationJacobianUserFunction(omit) rotationMatrixUserFunction(omit)
   SensorBody: Vshow(omit) bodyNumber(omit) fileName(omit) localPosition(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)
   SensorKinematicTree: Vshow(omit) fileName(omit) localPosition(omit) objectNumber(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)

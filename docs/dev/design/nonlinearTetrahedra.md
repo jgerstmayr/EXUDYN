@@ -361,8 +361,26 @@ Maintainer 2026-11-17: a good concept first; it could also be done with the tetr
   force of the pressure (the reaction of the supports gives it), drawing of the pressure.
 
 **Recommendation**: (B) for RG22.1.11 - small, parallel and analytic, no new system interface; (A) stays as D8 for the
-plate and the beams, built on the same face kernel, when they need surface loads. To be decided by the maintainer:
-the parameter names, and whether the load factor of the static solver applies.
+plate and the beams, built on the same face kernel, when they need surface loads.
+
+**Decided** (maintainer 2026-11-17, implemented in #3559): (B) for ObjectSolidTetrahedron with `pressureFaces`,
+`pressures`, `followerPressure`, scaled by the load factor of the static solver (`CSystemData::GetLoadFactor`). A
+single tetrahedron with `activeElement=False` contributes only its pressure, so that tetrahedra on the surface carry
+the pressure on a mesh computed by ObjectSolidFEM. The faces are those of Abaqus C3D4/C3D10 (S1..S4), numbered 0..3,
+oriented outward by `SolidTetrahedron::FaceNodes`; the face kernel `FacePressureForces` integrates the 3-node face
+with 1 point and the 6-node face with 6 points (degree 4), both exact. Not `MarkerBodySurface`: the name does not fit
+the mesh objects and superelements. Tests: solidPressureTest.py (the cube in uniaxial stress exactly, the load factor
+ramp, the mesh with inactive tetrahedra, the Cauchy stress $-p$ of the follower and $-p/\lambda^2$ of the reference
+pressure on a free Neo-Hooke cube, the analytic against the numerical stiffness, a closed curved surface in
+equilibrium).
+
+**Plates and beams** (checked 2026-11-17 for RG22.1.11): a surface load is already possible with follower forces at
+the integration points - `LoadForceVector(bodyFixed=True)` on a `MarkerBodyRigid` at each point, the force the
+pressure times the weight of the point. At a large deflection the follower solution equals the solution under constant
+forces pointing in the final directions to 1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and
+ObjectANCFThinPlate, and a small load gives $qL^4/(8EI)$; ObjectANCFBeam and ObjectBeamGeometricallyExact take
+`MarkerBodyRigid` in the same way, ObjectANCFCable (3D) has no orientation and no follower force. Limits: the force is
+per reference length or area, the loads are evaluated one by one and differentiated numerically. No step is needed now.
 
 Tests: a cube face under pressure, linear, the stress $-p$ exactly; a thick-walled cylinder or sphere under internal
 pressure against the Lamé solution (TET10, curved faces); follower against reference pressure on a cantilever bent by

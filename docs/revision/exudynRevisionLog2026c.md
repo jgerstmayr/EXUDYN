@@ -6520,6 +6520,39 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-11"></a>
+### RG22.1.11 — Surface pressure on ObjectSolidTetrahedron: pressureFaces, pressures, followerPressure (2026-11-17, #3559)
+
+- Maintainer 2026-11-17: way (B) of the concept, first for ObjectSolidTetrahedron; the load factor applies; a single
+  tetrahedron may be inactive while ObjectSolidFEM computes the mesh; not `MarkerBodySurface` (the name does not fit
+  mesh objects and superelements); plates and beams not now, check whether follower forces at integration points do it.
+- ObjectSolidTetrahedron: `pressureFaces` (ArrayIndex, the local faces 0..3 of Abaqus C3D4/C3D10, S1..S4), `pressures`
+  (one per face or one for all, positive into the body), `followerPressure` (default True). `IsActive` is true with
+  `activeElement` or a pressure; inactive: no mass, no element forces and no history update, only the pressure
+  (`computeMassMatrixInversePerBody` refused then). `AddPressureTerms` subtracts the face forces from the left-hand side
+  and adds the follower stiffness to the Jacobian (none for the reference faces); with `numericalJacobian` by central
+  differences of the face forces. The drawing takes its faces from the same table. `CheckPreAssembleConsistency`: faces
+  in 0..3, the number of pressures.
+- `SolidTetrahedronKernel.h`: `FaceNodes` (the outward corners and the TET10 mid nodes of a face),
+  `FaceShapeFunctions`, `FacePressureForces` ($\fv_i = -p\int N_i\,\xv_{,\xi}\times\xv_{,\eta}$, 1 point for 3 nodes,
+  Dunavant 6 points of degree 4 for 6 nodes, both exact; the stiffness from $d(\av\times\bv) = -[\bv]_\times d\av +
+  [\av]_\times d\bv$).
+- `CSystemData::GetLoadFactor()`, from `loadFactorSource`, which the constructor of CSystem points to
+  `solverData.loadFactor`: objects read the load factor of the static solver.
+- solidPressureTest.py: the cube of 2 x 2 x 2 cells, TET4 and TET10, linearKinematics, symmetry conditions, pressure on
+  z = 1: the displacement $-p/E$, $\nu p/E$ to 1e-12, the stress $-p$ to 1e-10; the ramp of 4 load steps 0.25..1 to
+  1e-10; ObjectSolidFEM with inactive tetrahedra on the top: the same displacement; a free Neo-Hooke cube (3-2-1) with
+  the pressure on all faces, 100 = 10 % of E: Cauchy stress $-p$ with followerPressure, $-p/\lambda^2$ on the reference
+  faces, to 1e-8 (TET4, TET10); the analytic follower stiffness of a randomly deformed TET10 with three faces against
+  the numerical one, 5e-11; the same element inactive with one pressure on its four curved faces: forces and moments
+  sum to 3e-16; a face 4, three pressures for two faces and pressures without faces refused.
+- Plates and beams (scratchpad check): `LoadForceVector(bodyFixed=True)` on `MarkerBodyRigid` at the three Gauss points
+  of each element: ObjectANCFCable2D, ObjectBeamGeometricallyExact2D (8 elements, a cantilever of length 2 under a
+  distributed follower load bending it beyond 90 degrees) and ObjectANCFThinPlate (a strip of 4 elements, 3 x 3 points)
+  - the follower solution equals the solution of constant forces in the final directions, started from it, to 1e-11,
+  1e-12, 6e-12; a small load gives $qL^4/(8EI)$ (2.9e-9, and the shear part for the 2D GE beam). ObjectANCFCable (3D)
+  has no orientation. No step needed; recorded in nonlinearTetrahedra.md section 6.6.
+
 <a id="rg22-1-8-3"></a>
 ### RG22.1.8.3 — Generalized Maxwell viscoelasticity (LawViscoelasticMaxwell) (2026-11-17, #3551)
 

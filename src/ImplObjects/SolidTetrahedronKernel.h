@@ -830,6 +830,110 @@ namespace SolidTetrahedron
 		}
 		return result;
 	}
+
+	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//SURFACE PRESSURE (#3559)
+
+	static constexpr Index maxFaceNodes = 6;	//!< a face of TET10
+	static constexpr Index maxFaceCoordinates = 18;	//!< 3 per face node
+
+	//! the element nodes of a local face 0..3, the faces of Abaqus C3D4/C3D10 (S1..S4): face 0 the corners 0, 1, 2, face 1
+	//! 0, 1, 3, face 2 1, 2, 3, face 3 0, 2, 3; the corners ordered so that (x1-x0) x (x2-x0) points out of a positively
+	//! oriented element, then (TET10) the mid nodes of the face edges 0-1, 1-2, 2-0; returns the number of face nodes
+	inline Index FaceNodes(Index nNodes, Index face, Index* faceNodes)
+	{
+		static const Index corners[4][3] = { {0, 2, 1}, {0, 1, 3}, {1, 2, 3}, {0, 3, 2} };
+		static const Index edges[6][2] = { {0, 1}, {1, 2}, {2, 0}, {0, 3}, {1, 3}, {2, 3} };
+		for (Index k = 0; k < 3; k++) { faceNodes[k] = corners[face][k]; }
+		if (nNodes == 4) { return 3; }
+		for (Index k = 0; k < 3; k++)
+		{
+			const Index a = faceNodes[k], b = faceNodes[(k + 1) % 3];
+			for (Index e = 0; e < 6; e++)
+			{
+				if ((edges[e][0] == a && edges[e][1] == b) || (edges[e][0] == b && edges[e][1] == a)) { faceNodes[3 + k] = 4 + e; }
+			}
+		}
+		return 6;
+	}
+
+	//! the shape functions of a triangle of 3 or 6 nodes and their derivatives by (xi, eta), the corners at (0,0), (1,0),
+	//! (0,1), the mid nodes of the edges 0-1, 1-2, 2-0
+	inline void FaceShapeFunctions(Index nf, Real xi, Real eta, Real* N, Real* dNxi, Real* dNeta)
+	{
+		const Real L[3] = { 1. - xi - eta, xi, eta };
+		const Real dLxi[3] = { -1., 1., 0. };
+		const Real dLeta[3] = { -1., 0., 1. };
+		if (nf == 3)
+		{
+			for (Index k = 0; k < 3; k++) { N[k] = L[k]; dNxi[k] = dLxi[k]; dNeta[k] = dLeta[k]; }
+			return;
+		}
+		for (Index k = 0; k < 3; k++)
+		{
+			N[k] = L[k] * (2. * L[k] - 1.);
+			dNxi[k] = (4. * L[k] - 1.) * dLxi[k];
+			dNeta[k] = (4. * L[k] - 1.) * dLeta[k];
+			const Index l = (k + 1) % 3;
+			N[3 + k] = 4. * L[k] * L[l];
+			dNxi[3 + k] = 4. * (dLxi[k] * L[l] + L[k] * dLxi[l]);
+			dNeta[3 + k] = 4. * (dLeta[k] * L[l] + L[k] * dLeta[l]);
+		}
+	}
+
+	//! the nodal forces of a pressure p on a face of nf = 3 or 6 nodes at the positions x (3 per face node),
+	//! f_i = -p int N_i (x_xi x x_eta) dxi deta, a positive pressure pushing into the body (the face oriented outward);
+	//! exact for the flat 3-node face (1 point) and the 6-node face (6 points, degree 4); with stiffness != nullptr also
+	//! df_i/dx_j, 3nf x 3nf row by row, from d(a x b) = -[b]x da + [a]x db
+	inline void FacePressureForces(Index nf, const Real* x, Real p, Real* f, Real* stiffness)
+	{
+		//Dunavant, degree 4, the weights summing to 1/2 (the area of the reference triangle)
+		static const Real a1 = 0.445948490915965, w1 = 0.5 * 0.223381589678011;
+		static const Real a2 = 0.091576213509771, w2 = 0.5 * 0.109951743655322;
+		static const Real points6[6][3] = { {a1, a1, w1}, {1. - 2. * a1, a1, w1}, {a1, 1. - 2. * a1, w1},
+			{a2, a2, w2}, {1. - 2. * a2, a2, w2}, {a2, 1. - 2. * a2, w2} };
+		static const Real points1[1][3] = { {1. / 3., 1. / 3., 0.5} };
+		const Index nPoints = (nf == 3) ? 1 : 6;
+		const Real(*points)[3] = (nf == 3) ? points1 : points6;
+		const Index n = 3 * nf;
+		for (Index k = 0; k < n; k++) { f[k] = 0.; }
+		if (stiffness) { for (Index k = 0; k < n * n; k++) { stiffness[k] = 0.; } }
+		for (Index g = 0; g < nPoints; g++)
+		{
+			Real N[maxFaceNodes], dNxi[maxFaceNodes], dNeta[maxFaceNodes];
+			FaceShapeFunctions(nf, points[g][0], points[g][1], N, dNxi, dNeta);
+			Vector3D xXi(0.), xEta(0.);
+			for (Index j = 0; j < nf; j++)
+			{
+				for (Index a = 0; a < 3; a++) { xXi[a] += dNxi[j] * x[3 * j + a]; xEta[a] += dNeta[j] * x[3 * j + a]; }
+			}
+			const Vector3D normal = xXi.CrossProduct(xEta); //|normal| dxi deta = dA
+			const Real w = -p * points[g][2];
+			for (Index i = 0; i < nf; i++)
+			{
+				for (Index a = 0; a < 3; a++) { f[3 * i + a] += w * N[i] * normal[a]; }
+			}
+			if (!stiffness) { continue; }
+			Matrix3D skewXi, skewEta; //[v]x w = v x w
+			skewXi.SetSkewMatrix(xXi);
+			skewEta.SetSkewMatrix(xEta);
+			for (Index i = 0; i < nf; i++)
+			{
+				for (Index j = 0; j < nf; j++)
+				{
+					const Real cEta = w * N[i] * dNeta[j]; //[x_xi]x dx_j N_j,eta
+					const Real cXi = -w * N[i] * dNxi[j]; //-[x_eta]x dx_j N_j,xi
+					for (Index a = 0; a < 3; a++)
+					{
+						for (Index b = 0; b < 3; b++)
+						{
+							stiffness[(3 * i + a) * n + 3 * j + b] += cEta * skewXi(a, b) + cXi * skewEta(a, b);
+						}
+					}
+				}
+			}
+		}
+	}
 }
 
 #endif

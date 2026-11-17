@@ -118,6 +118,7 @@ protected:
 	ResizableArray<GeneralContact*> generalContacts;	//!< array of general contacts, that are not objects
 
 public:
+	CSystem() { cSystemData.loadFactorSource = &solverData.loadFactor; } //the objects read the load factor (#3559)
 	~CSystem() 
 	{ 
 		ResetGeneralContacts(); 

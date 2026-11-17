@@ -1,0 +1,11 @@
+{
+  "number": 3558,
+  "title": "The reaction forces of the constraints and joints in the item descriptions and a general section on the constraints",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "Move the results of docs/dev/design/constraintForces.md into the detailed descriptions of the constraint and joint objects (what the outputs Force and Torque give, their frame and sign) and a general section on the Lagrange multipliers and the reaction forces; the design file keeps only what is internal.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}
