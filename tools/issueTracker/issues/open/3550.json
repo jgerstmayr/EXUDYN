@@ -1,0 +1,11 @@
+{
+  "number": 3550,
+  "title": "ObjectSolidFEM: J2 plasticity with one data node per element",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectSolidFEM with a material of LawPlasticityJ2: dataNodeNumbers, one NodeGenericData of numberOfIntegrationPoints x 7 per element, the history of the start of the step in the forces and the update after each step as ObjectSolidTetrahedron (#3545); FEMinterface.CreateSolidFEM creates the data nodes; a rejected step restores the history.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

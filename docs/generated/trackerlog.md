@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.725.dev1
 - last change = 2026-11-17
-- Number of issues = 3546
+- Number of issues = 3552
 - Number of resolved issues = 3502 (725 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,24 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` LawViscoelasticMaxwell: generalized Maxwell viscoelasticity of the solid elements (#3551)
+  - description: A material law of finite-strain viscoelasticity (generalized Maxwell, Prony series of shear moduli and relaxation times) for ObjectSolidTetrahedron and ObjectSolidFEM, the internal stresses of each branch as history in the data node, the recursive update of the step; with the mechanism of \#3545.
+  - date raised: 2026-11-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: J2 plasticity with one data node per element (#3550)
+  - description: ObjectSolidFEM with a material of LawPlasticityJ2: dataNodeNumbers, one NodeGenericData of numberOfIntegrationPoints x 7 per element, the history of the start of the step in the forces and the update after each step as ObjectSolidTetrahedron (\#3545); FEMinterface.CreateSolidFEM creates the data nodes; a rejected step restores the history.
+  - date raised: 2026-11-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactConvexConvex: the bristle stiffness of the sliding friction (#3549)
+  - description: Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (\#2097). Design: docs/dev/design/advancedItemContact.md.
+  - date raised: 2026-11-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCylinderCylinder: rolling resistance about the axes and the bristle stiffness (#3548)
+  - description: The rolling resistance about the cylinder axes and the bristle stiffness of the sliding friction of the cylinder-cylinder contact (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
+  - date raised: 2026-11-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness (#3547)
+  - description: The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
+  - date raised: 2026-11-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCylinderTriangle: rolling resistance about the cylinder axis and the bristle stiffness (#3546)
+  - description: The rolling resistance (rollingFriction, rollingViscousFriction) of a cylinder rolling on a triangle about its axis, and the bristle stiffness of the sliding friction (frictionStiffness, frictionDamping) with its data coordinates; after the implementation of ContactSphereTriangle (\#2131, \#2097) is checked. Design: docs/dev/design/advancedItemContact.md.
+  - date raised: 2026-11-17
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15

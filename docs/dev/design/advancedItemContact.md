@@ -33,20 +33,21 @@ regime do not switch during the Newton iteration. Their markers are rigid-body m
 
 ## 2. Which objects get what
 
-| object | rolling resistance | drilling resistance | bristle stiffness |
-|---|---|---|---|
-| ContactSphereSphere | yes | yes | yes |
-| ContactSphereTriangle | yes (#2131) | yes | yes (#2097) |
-| ContactSphereCylinder, SphereTorus | yes | yes | yes |
-| ContactCylinderCylinder, CylinderTriangle, ConeCone, ConeTriangle | rolling about the axis: yes, on the line or patch contact; drilling: only where the contact is a point (crossed axes) | as left | yes |
-| ConvexConvex, PrimitiveConvex | not now: several contact points already resist rolling by their lever arms; a face contact rolls only by tipping | no | yes |
-| ConnectorRollingDiscPenalty | has a viscous one; add the dry one, same parameter names | yes (spin of a disc about the plane normal, e.g. a coin) | possibly, for the two tangential directions |
-| ContactConvexRoll | as the rolling disc | no | no |
-| ContactFrictionCircleCable2D, CurveCircles | 2D: rolling resistance of the circle on the cable possible, low value | no (2D) | the cable contact has it; CurveCircles could take it |
+Decided by the maintainer 2026-11-17 (revision2026c step RG4.38): the advanced features only where they are needed
+and stay simple; the other contacts get none of them.
 
-Recommendation: start with the sphere contacts (sphere-sphere, sphere-triangle), where a single contact point,
-a contact radius and the rolling angular velocity are unambiguous and analytic tests exist; then the other
-point contacts of `ContactPrimitiveForce`; the line contacts and the rolling disc last.
+| object | rolling resistance | drilling resistance | bristle stiffness | order |
+|---|---|---|---|---|
+| ContactSphereTriangle | yes (#2131) | yes | yes (#2097) | first, checked by the maintainer before the others |
+| ContactCylinderTriangle | about the cylinder axis | no | yes | second (#3546) |
+| ContactSphereTorus | yes | yes | yes | later (#3547) |
+| ContactCylinderCylinder | about the axes | no | yes | later (#3548) |
+| ContactConvexConvex | no: several contact points already resist rolling by their lever arms | no | yes: a body at rest under a tangential load does not slide by the regularization (#3549) | later |
+| all other contacts (SphereSphere, SphereCylinder, ConeCone, ConeTriangle, PrimitiveConvex, ConnectorRollingDiscPenalty, ConvexRoll, the 2D contacts) | no | no | no | - |
+
+The bristle stiffness adds data coordinates per contact point (the bristle displacement and the stick flag, 3.4);
+the description of each object states its data coordinates with and without it, and the helpers creating the data
+node take the size from the object.
 
 ## 3. The model
 

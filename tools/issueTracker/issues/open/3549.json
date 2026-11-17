@@ -1,0 +1,11 @@
+{
+  "number": 3549,
+  "title": "ObjectContactConvexConvex: the bristle stiffness of the sliding friction",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (#2097). Design: docs/dev/design/advancedItemContact.md.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

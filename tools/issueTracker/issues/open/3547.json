@@ -1,0 +1,11 @@
+{
+  "number": 3547,
+  "title": "ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (#2131, #2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}
