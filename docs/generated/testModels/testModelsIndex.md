@@ -263,6 +263,7 @@ sliderCrankFloatingTest
 SlidingJoint2DTest
 slidingJointRotationTest
 solidFEMTest
+solidMeanDilatationTest
 solidTetrahedronTest
 solidThermalExpansionTest
 solutionFileWithoutCoordinatesTest

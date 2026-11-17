@@ -125,6 +125,31 @@ namespace EXUmath {
 
 
 //! container for storage of different system matrix formats; this shall grant storage-independent access and manipulation; do not access individual entries of matrix directly (may be slow)
+//! counters of the factorizations and solves of a system matrix since the solver was initialized, and the outputs of
+//! the sparse solvers; MainSolver.GetLinearSolverInfo() (#3542)
+struct LinearSolverStatistics
+{
+	Index factorizations = 0;           //!< all factorizations
+	Index factorizationFailures = 0;    //!< factorizations that reported a singular matrix
+	Index solves = 0;                   //!< all solves
+	Index size = 0;                     //!< rows of the last factorized matrix
+	Index nonzeros = 0;                 //!< nonzeros of the last factorized sparse matrix
+	Index sparseLUFactorizations = 0;   //!< factorizations by Eigen's SparseLU, also those after a fallback of PARDISO
+	Index sparseLUAnalyses = 0;         //!< analyses of the pattern by SparseLU
+	Index pardisoFactorizations = 0;    //!< factorizations by PARDISO (phase 22)
+	Index pardisoAnalyses = 0;          //!< analyses of the pattern by PARDISO (phase 11)
+	Index pardisoChecks = 0;            //!< solves whose residual was checked
+	Real pardisoResidualMax = 0;        //!< largest relative residual of a check, before the refinement
+	Index pardisoRefinementSteps = 0;   //!< steps of iterative refinement after failed checks
+	Index pardisoPerturbedPivotsMax = 0;  //!< largest number of perturbed pivots of a factorization (iparm[13])
+	Index pardisoPerturbedPivotsLast = 0; //!< perturbed pivots of the last factorization
+	Index pardisoMatrixFallbacks = 0;   //!< matrices solved with SparseLU after a failure of PARDISO
+	Index pardisoFallenBack = 0;        //!< 1: the simulation continued with SparseLU
+	Index pardisoNonzerosInFactors = 0; //!< nonzeros in the factors of the last factorization (iparm[17])
+	Index pardisoPeakMemoryKB = 0;      //!< largest memory of PARDISO in KB (iparm[14], iparm[15] + iparm[16])
+	void Reset() { *this = LinearSolverStatistics(); }
+};
+
 class GeneralMatrix
 {
 private:
@@ -132,6 +157,8 @@ private:
     Real pivotThreshold;
 
 public:
+	LinearSolverStatistics statistics; //!< counters of the factorizations and solves (#3542)
+
 	virtual ~GeneralMatrix() {} //added for correct deletion of derived classes
 	//! information on storage type
 	virtual LinearSolverType GetSystemMatrixType() const = 0;

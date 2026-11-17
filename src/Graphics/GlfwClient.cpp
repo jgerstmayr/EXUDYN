@@ -136,7 +136,7 @@ GlfwRenderer::GlfwRenderer()
 	//take care, this may not be initialized:
 	rendererActive = false;
 	graphicsDataList = nullptr;
-    depthMask = false;
+    depthMask = true; //as OpenGL starts (#3543)
 
 	ResetStateMachine();
 };
@@ -2607,6 +2607,7 @@ void GlfwRenderer::Render3Dobjects(Index viewID, int screenWidth, int screenHeig
 
 	Float4 bg = visSettings->general.backgroundColor;
 	glClearColor(bg[0], bg[1], bg[2], bg[3]); //(float red, float green, float blue, float alpha);
+	SetGLdepthMask(GL_TRUE); //glClear does not clear the depth buffer while its mask is off, as the text of the last frame may leave it (#3543)
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	glStencilMask(~0); //make sure that all stencil bits are cleared
 	glClearStencil(0);

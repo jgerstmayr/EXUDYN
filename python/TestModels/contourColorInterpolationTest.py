@@ -8,7 +8,8 @@
 #           between the vertices: cyan at a quarter of the quad, green at its middle, yellow at three quarters.
 #           The 6-node triangles with a contour color are split at least openGL.advanced.curvedTriangleContourMinTiling
 #           times per edge (#3540): a flat cube of TET10, the velocity 1 in x at the mid-side nodes and 0 at the
-#           corners, is red in the middle of a face with the default 4, and blue with 1, as one flat triangle.
+#           corners, is red in the middle of a face with the default 4, and blue with 1, as one flat triangle; no pixel
+#           of the face has contourColorMax, which round-off at the end of the range gave before (#3541).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-16
@@ -103,8 +104,12 @@ v2.contour.advanced.showColorBar = False
 for minTiling in [1, 4]:
     v2.openGL.advanced.curvedTriangleContourMinTiling = minTiling
     SC2.renderer.ZoomAll()
-    middle = SC2.renderer.RedrawAndGetImage(useRaytracer=True)[size//2, size//2, :3].astype(int)
+    blockImage = SC2.renderer.RedrawAndGetImage(useRaytracer=True)[:, :, :3].astype(int)
+    middle = blockImage[size//2, size//2]
     exu.Print('curvedTriangleContourMinTiling', minTiling, ': middle of the face', middle)
+    #the value 1 interpolated between vertices with the value 1 is not above the range by round-off (#3541)
+    face = blockImage[size//4:3*size//4, size//4:3*size//4]
+    Check(not np.any(np.all(face >= 250, axis=2)), 'no pixel of contourColorMax inside the face')
     if minTiling == 1:
         Check(middle[2] > 2*middle[0], 'blue with minimum tiling 1')
     else:

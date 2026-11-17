@@ -1,0 +1,15 @@
+{
+  "number": 3543,
+  "title": "OpenGL draws no faces after the first frame when neither the computation info nor the coordinate system is shown",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "With view0.window.showComputationInfo = False and view0.scene.drawCoordinateSystem = 0 the OpenGL window and RedrawAndGetImage show the background only (a white image, or a white rectangle in the middle at small windows), while the raytracer shows the scene. The text of the items is drawn with glDepthMask(GL_FALSE) and the mask is switched back only if the stored state depthMask is true, which starts false and is set true only by the block of the computation info and the coordinate system; with the mask off, glClear of the next frame does not clear the depth buffer, and the faces fail the depth test. Fix: depthMask starts true, as OpenGL, and the mask is switched on before glClear.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 07:58",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "OpenGL showed only the background after the first frame with view0.window.showComputationInfo = False and view0.scene.drawCoordinateSystem = 0; the depth buffer was not cleared (revision2026c step RG6.32)",
+  "resolvedInVersion": "1.13.723"
+}

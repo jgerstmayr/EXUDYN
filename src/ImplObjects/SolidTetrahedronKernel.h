@@ -315,13 +315,22 @@ namespace SolidTetrahedron
 		}
 	}
 
+	//! mean dilatation (#3544): the volumetric energy U = K/2 (theta - 1)^2 of the element is taken with the mean
+	//! dilatation theta = v / V of the element (v the current, V the reference volume) instead of J at each point, the
+	//! isochoric part of the law at the points; this needs a law with these parts apart, Mooney-Rivlin
+	inline void CheckMeanDilatation(const CMaterial& material, const Real* temperatures)
+	{
+		CHECKandTHROW(material.solidLaw == MaterialSolidLaw::MooneyRivlin, "meanDilatation needs a material with an isochoric and a volumetric part: MaterialSolidMooneyRivlin (c01 = 0 is the incompressible Neo-Hooke law)", ExudynModelError);
+		CHECKandTHROW(temperatures == nullptr, "meanDilatation is not available together with the temperature of the nodes", ExudynModelError);
+	}
+
 	//! the element forces (elastic and damping, left-hand side) of the nodal displacements u and velocities v (3 per
 	//! node), with the reference data of ReferenceData; with computeJacobian the derivatives by the positions
 	//! (jacobianX) and by v (jacobianV). The displacements are the coordinates of the nodes, not differences of
 	//! positions, which would cancel digits and leave a residual of round-off far above that of the displacements;
 	//! temperatures: the nodal temperatures for the thermal strain, or nullptr (#3533)
 	inline void ElementForces(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
-		const Real* nodalMass, bool linear, const ElementVector& u, const ElementVector& v, const Real* temperatures,
+		const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& u, const ElementVector& v, const Real* temperatures,
 		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV)
 	{
 		const Index n = 3 * nNodes;
@@ -340,6 +349,19 @@ namespace SolidTetrahedron
 			jacobianV.SetAll(0.);
 		}
 		Real B[6][30], Bdot[6][30];
+		//mean dilatation (#3544): the law without its volumetric part at the points, the volume and its derivatives
+		const bool dilatation = meanDilatation && !linear;
+		CMaterial isochoricMaterial(material);
+		if (dilatation) { CheckMeanDilatation(material, temperatures); isochoricMaterial.bulkModulus = 0.; }
+		const CMaterial& pointMaterial = dilatation ? isochoricMaterial : material;
+		Real referenceVolume = 0., volume = 0.;
+		Real volume_q[30]; //dv/dq
+		Real volume_qq[30][30]; //d^2 v/dq^2, only with the Jacobian
+		if (dilatation)
+		{
+			for (Index c = 0; c < n; c++) { volume_q[c] = 0.; }
+			if (computeJacobian) { for (Index r = 0; r < n; r++) { for (Index c = 0; c < n; c++) { volume_qq[r][c] = 0.; } } }
+		}
 		for (Index g = 0; g < nPoints; g++)
 		{
 			const Real* grad = &gradients[g * nNodes * 3];
@@ -358,8 +380,33 @@ namespace SolidTetrahedron
 			}
 			else
 			{
-				ThermoelasticStress(material, F, theta, S, D, computeJacobian);
+				ThermoelasticStress(pointMaterial, F, theta, S, D, computeJacobian);
 				StrainOperator(nNodes, grad, F, B);
+			}
+			if (dilatation) //v = sum w J, dJ/dq_ia = J (F^-T g_i)_a, d^2J/dq_ia dq_jb = J (h_ia h_jb - h_ib h_ja), h_i = F^-T g_i
+			{
+				const Real J = F.GetDeterminant();
+				const Matrix3D FinvT = F.GetInverse().GetTransposed();
+				Real h[10][3];
+				for (Index i = 0; i < nNodes; i++)
+				{
+					for (Index a = 0; a < 3; a++)
+					{
+						h[i][a] = 0.;
+						for (Index b = 0; b < 3; b++) { h[i][a] += FinvT(a, b) * grad[3 * i + b]; }
+						volume_q[3 * i + a] += w * J * h[i][a];
+					}
+				}
+				referenceVolume += w;
+				volume += w * J;
+				if (computeJacobian)
+				{
+					for (Index i = 0; i < nNodes; i++) { for (Index a = 0; a < 3; a++) {
+						for (Index j = 0; j < nNodes; j++) { for (Index b = 0; b < 3; b++) {
+							volume_qq[3 * i + a][3 * j + b] += w * J * (h[i][a] * h[j][b] - h[i][b] * h[j][a]);
+						} }
+					} }
+				}
 			}
 			Vector6D Sdamping(0.);
 			if (beta != 0.) //Kelvin-Voigt: beta D0 Edot, Edot = B v
@@ -432,6 +479,19 @@ namespace SolidTetrahedron
 				}
 			}
 		}
+		if (dilatation) //the pressure p = U'(theta) = K (theta - 1), f += p dv/dq, K_v = K/V dv/dq dv/dq^T + p d^2v/dq^2
+		{
+			const Real K = material.bulkModulus;
+			const Real pressure = K * (volume / referenceVolume - 1.);
+			for (Index c = 0; c < n; c++) { forces[c] += pressure * volume_q[c]; }
+			if (computeJacobian)
+			{
+				for (Index r = 0; r < n; r++)
+				{
+					for (Index c = 0; c < n; c++) { jacobianX(r, c) += K / referenceVolume * volume_q[r] * volume_q[c] + pressure * volume_qq[r][c]; }
+				}
+			}
+		}
 		if (alpha != 0.) //mass-proportional damping alpha M v, M = m (x) I
 		{
 			for (Index i = 0; i < nNodes; i++)
@@ -451,7 +511,7 @@ namespace SolidTetrahedron
 
 	//! the Jacobians of ElementForces by central differences of the forces, a check of the analytic ones
 	inline void ElementJacobianNumerical(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients,
-		const Real* weights, const Real* nodalMass, bool linear, const ElementVector& X, const ElementVector& u,
+		const Real* weights, const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& X, const ElementVector& u,
 		const ElementVector& v, const Real* temperatures, ElementMatrix& jacobianX, ElementMatrix& jacobianV)
 	{
 		const Index n = 3 * nNodes;
@@ -470,9 +530,9 @@ namespace SolidTetrahedron
 				const Real epsilon = 1e-6 * EXUstd::Maximum(1e-3, which == 0 ? scale : 1.);
 				const Real value = perturbed[c];
 				perturbed[c] = value + epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, uu, vv, temperatures, plus, false, unused, unused);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, plus, false, unused, unused);
 				perturbed[c] = value - epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, uu, vv, temperatures, minus, false, unused, unused);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, minus, false, unused, unused);
 				ElementMatrix& jacobian = (which == 0) ? jacobianX : jacobianV;
 				for (Index r = 0; r < n; r++) { jacobian(r, c) = (plus[r] - minus[r]) / (2. * epsilon); }
 			}
@@ -481,11 +541,15 @@ namespace SolidTetrahedron
 
 	//! the strain energy of an element, integrated with the rule of the forces
 	inline Real StrainEnergy(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
-		bool linear, const ElementVector& u, const Real* temperatures)
+		bool linear, bool meanDilatation, const ElementVector& u, const Real* temperatures)
 	{
 		Matrix6D D0;
 		MaterialSolid::LinearElasticity(material, D0);
 		Real energy = 0.;
+		const bool dilatation = meanDilatation && !linear; //the isochoric energy at the points, K/2 (theta - 1)^2 V (#3544)
+		CMaterial isochoricMaterial(material);
+		if (dilatation) { CheckMeanDilatation(material, temperatures); isochoricMaterial.bulkModulus = 0.; }
+		Real referenceVolume = 0., volume = 0.;
 		for (Index g = 0; g < nPoints; g++)
 		{
 			const Matrix3D H = NodalGradient(nNodes, &gradients[g * nNodes * 3], u);
@@ -500,8 +564,15 @@ namespace SolidTetrahedron
 				Matrix3D F = H;
 				for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
 				F *= 1. / theta; //the elastic part, its energy per volume of the stress-free state, theta^3 per reference volume
-				energy += weights[g] * theta * theta * theta * MaterialSolid::StrainEnergyDensity(material, F);
+				energy += weights[g] * theta * theta * theta * MaterialSolid::StrainEnergyDensity(dilatation ? isochoricMaterial : material, F);
+				referenceVolume += weights[g];
+				volume += weights[g] * F.GetDeterminant();
 			}
+		}
+		if (dilatation && referenceVolume != 0.)
+		{
+			const Real thetaMean = volume / referenceVolume;
+			energy += 0.5 * material.bulkModulus * (thetaMean - 1.) * (thetaMean - 1.) * referenceVolume;
 		}
 		return energy;
 	}

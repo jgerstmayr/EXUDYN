@@ -39,6 +39,7 @@ MainSolverStatic has the following items:
 | `GetAEsize()` | Index |  | number of algebraic equations in solver |
 | `GetDataSize()` | Index |  | number of data (history) variables in solver |
 | `GetErrorString()` | std::string |  | return error string if solver has not been successful |
+| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers (#3542) |
 | `GetNewtonSolution()` | NumpyVector |  | get locally stored / last computed solution (=increment) of Newton |
 | `GetODE1size()` | Index |  | number of {ref}`ODE1 <ODE1>` equations in solver (not yet implemented) |
 | `GetODE2size()` | Index |  | number of {ref}`ODE2 <ODE2>` equations in solver |
@@ -119,6 +120,7 @@ MainSolverImplicitSecondOrder has the following items:
 | `GetAEsize()` | Index |  | number of algebraic equations in solver |
 | `GetDataSize()` | Index |  | number of data (history) variables in solver |
 | `GetErrorString()` | std::string |  | return error string if solver has not been successful |
+| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers (#3542) |
 | `GetNewtonSolution()` | NumpyVector |  | get locally stored / last computed solution (=increment) of Newton |
 | `GetODE1size()` | Index |  | number of {ref}`ODE1 <ODE1>` equations in solver (not yet implemented) |
 | `GetODE2size()` | Index |  | number of {ref}`ODE2 <ODE2>` equations in solver |
@@ -202,6 +204,7 @@ MainSolverExplicit has the following items:
 | `GetAEsize()` | Index |  | number of algebraic equations in solver |
 | `GetDataSize()` | Index |  | number of data (history) variables in solver |
 | `GetErrorString()` | std::string |  | return error string if solver has not been successful |
+| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers (#3542) |
 | `GetMethodOrder()` | Index |  | return order of method (higher value in methods with automatic step size, e.g., DOPRI5=5) |
 | `GetNumberOfStages()` | Index |  | return number of stages in current method |
 | `GetODE1size()` | Index |  | number of {ref}`ODE1 <ODE1>` equations in solver (not yet implemented) |

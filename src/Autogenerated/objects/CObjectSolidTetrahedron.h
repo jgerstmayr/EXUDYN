@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-16  13:31:34 (last modified)
+* @date         2026-11-17  07:35:09 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -33,6 +33,7 @@ public: // AUTO:
     Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element
+    bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of the element by central differences of its forces, a check of the analytic one
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
     bool activeElement;                           //!< AUTO: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh
@@ -44,6 +45,7 @@ public: // AUTO:
         numberOfIntegrationPoints = 0;
         lumpedMass = false;
         linearKinematics = false;
+        meanDilatation = false;
         numericalJacobian = false;
         temperature = Vector();
         activeElement = true;

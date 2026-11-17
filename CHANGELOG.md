@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 653 | 1.13.720 |
+| 1.13 | Newborn | 657 | 1.13.724 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.724** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Mean dilatation of ObjectSolidTetrahedron and ObjectSolidFEM for nearly incompressible materials (#3544)
+  - description: TET4 and TET10 lock for a Poisson's ratio near 0.5. Decided (nonlinearTetrahedra.md section 6.4): meanDilatation, the volumetric energy K/2 (theta - 1)^2 of a Mooney-Rivlin material with the element-mean dilatation theta = v/V, the isochoric part of the law at the points, one pressure per element condensed in the element, with the analytic Jacobian; other laws and nodal temperatures are refused.
+  - **notes:** meanDilatation of ObjectSolidTetrahedron and ObjectSolidFEM: the volumetric energy of a MaterialSolidMooneyRivlin with the mean dilatation of each element, so that nearly incompressible materials do not lock (revision2026c step RG22.1.10)
+  - date resolved: **2026-11-17 07:58**, date raised: 2026-11-17
+- **1.13.723** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` OpenGL draws no faces after the first frame when neither the computation info nor the coordinate system is shown (#3543)
+  - description: With view0.window.showComputationInfo = False and view0.scene.drawCoordinateSystem = 0 the OpenGL window and RedrawAndGetImage show the background only (a white image, or a white rectangle in the middle at small windows), while the raytracer shows the scene. The text of the items is drawn with glDepthMask(GL\_FALSE) and the mask is switched back only if the stored state depthMask is true, which starts false and is set true only by the block of the computation info and the coordinate system; with the mask off, glClear of the next frame does not clear the depth buffer, and the faces fail the depth test. Fix: depthMask starts true, as OpenGL, and the mask is switched on before glClear.
+  - **notes:** OpenGL showed only the background after the first frame with view0.window.showComputationInfo = False and view0.scene.drawCoordinateSystem = 0; the depth buffer was not cleared (revision2026c step RG6.32)
+  - date resolved: **2026-11-17 07:58**, date raised: 2026-11-17
+- **1.13.722** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The outputs of the sparse solvers, retrievable from the solver: a dictionary of the values PARDISO and Eigen report (#3542)
+  - description: For debugging and for the choice of the solver: the main outputs of the sparse linear solvers - factorizations, solves, analyses, the perturbed pivots, refinement steps and residuals of the checks of PARDISO, its fallbacks, the nonzeros of the factors and its peak memory, the failures of Eigen - kept in the solver (CSolverBase) as a dictionary and retrievable by an access function. Design proposed in the plan step, to be decided by the maintainer.
+  - **notes:** solver.GetLinearSolverInfo() of the solver classes, e.g. mbs.sys\['dynamicSolver'\].GetLinearSolverInfo(): the counters of the linear solver of the last simulation as a dict - factorizations and solves of SparseLU and PARDISO, the checks, refinement steps, perturbed pivots, fallbacks, nonzeros in the factors and memory of PARDISO; the mass matrix under massMatrix where it was factorized (revision2026c step RG5.9.13)
+  - date resolved: **2026-11-17 07:58**, date raised: 2026-11-17
+- **1.13.721** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Raytracer: single background pixels inside a flat face of split 6-node triangles (#3541)
+  - description: A cube of TET10 (FEMinterface.CreateTetrahedralBlockMesh, divisions \[1,1,1\], meshOrder 2), its face split 4 times per edge (curvedTriangleContourMinTiling, \#3540), raytraced at 200 x 200 pixels: 43 pixels inside the face are white, along the edges of the flat triangles; with one flat triangle per 6-node triangle none, and a CheckerBoard of 512 flat triangles has none. Either the rays pass between two flat triangles of the split (the intersection test is not watertight at shared edges) or the split leaves gaps; to be found out.
+  - **notes:** Contour colors: a value at the end of the range, interpolated between vertices, is no longer drawn in contourColorMin or contourColorMax by its round-off; split 6-node triangles showed single light pixels (revision2026c step RG6.31)
+  - date resolved: **2026-11-17 07:58**, date raised: 2026-11-17
 - **1.13.720** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contour plots: a minimum tiling of the 6-node triangles and quadratic lines that carry a contour color (#3540)
   - description: A 6-node triangle is split only by its curvature (curvedTriangleTilingAngle, at most curvedTriangleMaxTiling), so a flat element of a contour plot is drawn as one flat triangle with the colors of its corners, although its value varies quadratically. Decided: visualizationSettings.openGL.advanced.curvedTriangleContourMinTiling (default 4) is the minimum number of subdivisions per edge of a 6-node triangle or quadratic line with a contour color, limited by curvedTriangleMaxTiling; 1 splits them by curvature only.
   - **notes:** visualizationSettings.openGL.advanced.curvedTriangleContourMinTiling (default 4): the minimum number of subdivisions per edge of 6-node triangles and quadratic lines with contour colors, so that the quadratic field of a flat element is drawn (revision2026c step RG6.30)

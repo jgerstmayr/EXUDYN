@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.720.dev1
+- Exudyn version = 1.13.724.dev1
 - last change = 2026-11-17
-- Number of issues = 3543
-- Number of resolved issues = 3497 (720 in current version)
+- Number of issues = 3545
+- Number of resolved issues = 3501 (724 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` The outputs of the sparse solvers, retrievable from the solver: a dictionary of the values PARDISO and Eigen report (#3542)
-  - description: For debugging and for the choice of the solver: the main outputs of the sparse linear solvers - factorizations, solves, analyses, the perturbed pivots, refinement steps and residuals of the checks of PARDISO, its fallbacks, the nonzeros of the factors and its peak memory, the failures of Eigen - kept in the solver (CSolverBase) as a dictionary and retrievable by an access function. Design proposed in the plan step, to be decided by the maintainer.
-  - date raised: 2026-11-17
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15
@@ -9207,6 +9204,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Raytracer: single background pixels inside a flat face of split 6-node triangles (#3541)
-  - description: A cube of TET10 (FEMinterface.CreateTetrahedralBlockMesh, divisions \[1,1,1\], meshOrder 2), its face split 4 times per edge (curvedTriangleContourMinTiling, \#3540), raytraced at 200 x 200 pixels: 43 pixels inside the face are white, along the edges of the flat triangles; with one flat triangle per 6-node triangle none, and a CheckerBoard of 512 flat triangles has none. Either the rays pass between two flat triangles of the split (the intersection test is not watertight at shared edges) or the split leaves gaps; to be found out.
-  - date raised: 2026-11-17

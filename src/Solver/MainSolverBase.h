@@ -341,6 +341,8 @@ public: //
 	virtual py::object GetSystemJacobian(bool sparse = false) const;
 	//! get locally stored / last computed mass matrix of solver: a numpy array, or with sparse a scipy.sparse.csr_matrix
 	virtual py::object GetSystemMassMatrix(bool sparse = false) const;
+	//! the counters and outputs of the linear solver since the start of the simulation, as a dict (#3542)
+	virtual py::object GetLinearSolverInfo() const;
 	//! get locally stored / last computed system residual
 	virtual py::array_t<Real> GetSystemResidual() const;
 	//! get locally stored / last computed solution (=increment) of Newton

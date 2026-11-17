@@ -94,7 +94,7 @@ void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoor
 {
 	PreCompute();
 	ElementForces(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-		nodalMass.GetDataPointer(), parameters.linearKinematics, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV);
+		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV);
 }
 
 void CObjectSolidTetrahedron::ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse) const
@@ -145,7 +145,7 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		ElementVector X;
 		GetNodalPositions(X, ConfigurationType::Reference);
 		ElementJacobianNumerical(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-			nodalMass.GetDataPointer(), parameters.linearKinematics, X, u, v, NodalTemperatures(), jacobianX, jacobianV);
+			nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, X, u, v, NodalTemperatures(), jacobianX, jacobianV);
 	}
 	else
 	{
@@ -226,7 +226,7 @@ Real CObjectSolidTetrahedron::ComputeStrainEnergy(ConfigurationType configuratio
 	ElementVector u;
 	GetNodalDisplacements(u, configuration);
 	return StrainEnergy(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-		parameters.linearKinematics, u, NodalTemperatures());
+		parameters.linearKinematics, parameters.meanDilatation, u, NodalTemperatures());
 }
 
 void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition,

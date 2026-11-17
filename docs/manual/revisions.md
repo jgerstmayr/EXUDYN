@@ -30,7 +30,10 @@ PARDISO when MKL is installed in the Python environment (`pip install mkl`); Exu
 changes without it. The residual is checked after the factorizations; above the tolerance the solve is refined on the
 factorization (`pardisoRefinementSteps`, 3), and a matrix that still fails is solved with `EigenSparse`'s SparseLU, the
 next one with PARDISO again, up to `pardisoMaximumFallbacks` (10) times, after which the simulation continues with
-SparseLU, with a warning; the settings are in `exu.special.solver` (#3431, #3538). With several threads,
+SparseLU, with a warning; the settings are in `exu.special.solver` (#3431, #3538). `solver.GetLinearSolverInfo()`
+of the solver classes, for example `mbs.sys['dynamicSolver'].GetLinearSolverInfo()`, gives the counters of the linear
+solver of the last simulation as a dict: the factorizations and solves, those of SparseLU and of PARDISO, the checks,
+refinement steps, perturbed pivots, fallbacks, the nonzeros in the factors and the memory of PARDISO (#3542). With several threads,
 `exu.special.solver.suspendWorkersDuringFactorization` lets the worker threads sleep during a factorization (#3428).
 `exu.special.solver.StartPersistentThreads(n)` keeps `n` threads for all solvers with `parallel.numberOfThreads = n`,
 sleeping between the runs (#3437). `exu.special.solver.parallelSubstitution` (experimental) solves the factors of
@@ -68,7 +71,12 @@ shows all colors of the bar instead of a mix of its end colors; the 6-node trian
 quadratically. OpenGL interpolates the colors of the vertices as before, and `SC.renderer.GetGraphicsData()` returns
 these colors (#3539). The 6-node triangles and quadratic lines with a contour color are split at least
 `openGL.advanced.curvedTriangleContourMinTiling` times per edge (default 4, at most `curvedTriangleMaxTiling`), so that
-the quadratic field of a flat element is drawn; 1 splits them by their curvature only (#3540).
+the quadratic field of a flat element is drawn; 1 splits them by their curvature only (#3540). A value at the end of
+the range is no longer drawn in the color outside the range by the round-off of the interpolation (#3541).
+
+**OpenGL draws the faces without the computation info and the coordinate system**: with
+`view0.window.showComputationInfo = False` and `view0.scene.drawCoordinateSystem = 0` the window and
+`SC.renderer.RedrawAndGetImage()` showed only the background after the first frame (#3543).
 
 **Tetrahedra from NGsolve**: `FEMinterface.ImportMeshFromNGsolve` stores the elements as `Tet4` (`meshOrder=1`) or
 `Tet10` (`meshOrder=2`) in the node order of Abaqus C3D4 and C3D10, the corners positively oriented, and
@@ -102,7 +110,9 @@ views for the stress at a point. The single element now computes with the coordi
 instead of differences of positions, which lowers the residual of round-off; for steel it was above the default
 tolerance of Newton's method (#3531). A load on `MarkerSuperElementPosition` or `MarkerSuperElementRigid` is
 differentiated by the coordinates of its mesh nodes and of the reference frame only, not by all coordinates of the
-object; a static solve of 19683 coordinates with an end load takes 15 s instead of 570 s (#3532).
+object; a static solve of 19683 coordinates with an end load takes 15 s instead of 570 s (#3532). `meanDilatation` of
+`ObjectSolidTetrahedron` and `ObjectSolidFEM` takes the volumetric energy of a `MaterialSolidMooneyRivlin` with the
+mean dilatation of each element, one pressure per element, so that nearly incompressible materials do not lock (#3544).
 
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,

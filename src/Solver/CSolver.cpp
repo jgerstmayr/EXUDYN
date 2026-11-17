@@ -168,6 +168,9 @@ void SolverLocalData::SetLinearSolverType(LinearSolverType linearSolverType, boo
 	}
 	//MKL PARDISO factorizes and solves the sparse matrices; a fallback of a previous simulation is reset (#3431)
 	bool usePardiso = (linearSolverType == LinearSolverType::PardisoMKL);
+	systemJacobian->statistics.Reset(); //the counters of this simulation (#3542)
+	systemMassMatrix->statistics.Reset();
+	jacobianAE->statistics.Reset();
 	systemJacobianSparse.UsePardiso(usePardiso);
 	systemMassMatrixSparse.UsePardiso(usePardiso);
 	jacobianAEsparse.UsePardiso(usePardiso);

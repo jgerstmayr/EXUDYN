@@ -7329,6 +7329,15 @@ definitions.append(ItemDefinition(
     `preStepUserFunction`, and each change computes the reference data of the element again. `StrainLocal` and `Strain` are
     the total strains, the stresses those of the elastic part.
 
+    #### Mean dilatation
+
+    With `meanDilatation`, for a nearly incompressible `MaterialSolidMooneyRivlin`, the volumetric energy
+    $U = \frac{K}{2}(\bar J - 1)^2$ is taken with the mean dilatation $\bar J = v/V$ of the element, its current volume
+    $v = \int_{V} J\,\mathrm{d}V$ divided by its reference volume $V$, and the isochoric part of the law at the integration points:
+    one pressure $p = K(\bar J - 1)$ per element. The elements do not lock for $K \gg \mu$; a coarse mesh of TET10 is
+    somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$: 1.03 of the converged deflection,
+    0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point (#3544).
+
     #### Inactive element
 
     With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
@@ -7391,6 +7400,10 @@ definitions.append(ItemDefinition(
             pythonName='linearKinematics',
             defaultValue=False,
             description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='meanDilatation',
+            defaultValue=False,
+            description=r'True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='numericalJacobian',
             defaultValue=False,
@@ -7612,6 +7625,10 @@ definitions.append(ItemDefinition(
             pythonName='linearKinematics',
             defaultValue=False,
             description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='meanDilatation',
+            defaultValue=False,
+            description=r'True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='numericalJacobian',
             defaultValue=False,

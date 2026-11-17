@@ -2,10 +2,14 @@
   "number": 3542,
   "title": "The outputs of the sparse solvers, retrievable from the solver: a dictionary of the values PARDISO and Eigen report",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "For debugging and for the choice of the solver: the main outputs of the sparse linear solvers - factorizations, solves, analyses, the perturbed pivots, refinement steps and residuals of the checks of PARDISO, its fallbacks, the nonzeros of the factors and its peak memory, the failures of Eigen - kept in the solver (CSolverBase) as a dictionary and retrievable by an access function. Design proposed in the plan step, to be decided by the maintainer.",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 07:58",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "solver.GetLinearSolverInfo() of the solver classes, e.g. mbs.sys['dynamicSolver'].GetLinearSolverInfo(): the counters of the linear solver of the last simulation as a dict - factorizations and solves of SparseLU and PARDISO, the checks, refinement steps, perturbed pivots, fallbacks, nonzeros in the factors and memory of PARDISO; the mass matrix under massMatrix where it was factorized (revision2026c step RG5.9.13)",
+  "resolvedInVersion": "1.13.722"
 }

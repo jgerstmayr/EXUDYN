@@ -6520,6 +6520,45 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg5-9-13"></a>
+### RG5.9.13, RG6.31, RG6.32 and RG22.1.10 — the outputs of the linear solvers, the round-off at the end of the contour range, the depth mask of OpenGL, mean dilatation (2026-11-17, #3541-#3544)
+
+- RG5.9.13 (maintainer 2026-11-17: totals are enough if the numbers of PARDISO and Eigen factorizations are there;
+  counters in the matrix): `LinearSolverStatistics` in `GeneralMatrix`, counted in `FactorizeNew`, `Solve`,
+  `FactorizePardiso`, `PardisoFallBack` of the dense and the sparse matrix, reset in `SetLinearSolverType`;
+  `MainSolverBase::GetLinearSolverInfo()` gives the dict of the Jacobian and, if it was factorized, of the mass matrix
+  under `massMatrix`. PARDISO: perturbed pivots iparm[13], nonzeros in the factors iparm[17], memory max(iparm[14],
+  iparm[15] + iparm[16]). The plate of RG5.9.12 at 3402 coordinates: 2 PARDISO factorizations with 9 perturbed pivots,
+  the largest residual 5.4e-4, 3 refinement steps, 1 matrix fallback, 696736 nonzeros in the factors, 17 MB.
+- RG6.31: the 43 white pixels were not the background (black background: still white) and not the search tree
+  (searchTreeFactor 1 and 8, and an enlarged bin box: the same 43). They are `contourColorMax`: the value 1 at the
+  vertices, interpolated by the raytracer, is 1 + 1 ulp, above the range. They appear only where the split puts several
+  vertices on the maximum (tiling 4, not 2 or 3). `ContourColorBarColor` takes values within 1e-5 of the ends as the ends.
+- RG6.32: the white image of OpenGL with `showComputationInfo = False` and `drawCoordinateSystem = 0` (each alone
+  is fine): the text of the items is drawn with `glDepthMask(GL_FALSE)` and switched back only if the stored
+  `depthMask` is true, which started false and was set true only by the block of the computation info and the
+  coordinate system; with the mask off, `glClear` does not clear the depth buffer, and the faces of the next frame fail
+  the depth test. `depthMask` starts true, and the mask is switched on before `glClear`. The contour quad of RG6.29 in
+  OpenGL now goes from blue to red through purple, the colors of the vertices.
+- RG22.1.10: `meanDilatation` of both objects, Mooney-Rivlin only (the energy has the isochoric and the volumetric part
+  apart; NeoHooke and Basic are refused, as the nodal temperatures): the isochoric law (`bulkModulus = 0`) at the points,
+  $U = \frac{K}{2}(\bar J - 1)^2$ with $\bar J = v/V$, $v = \sum_g w_g J_g$; forces $p\,\partial v/\partial \qv$,
+  Jacobian $\frac{K}{V}\,\partial v/\partial \qv \otimes \partial v/\partial \qv + p\,\partial^2 v/\partial \qv^2$ with
+  $\partial^2 J/\partial q_{ia}\partial q_{jb} = J (h_{ia} h_{jb} - h_{ib} h_{ja})$, $\hv_i = \Fm^{-T} \nabla N_i$; the
+  strain energy adds $V U(\bar J)$. The analytic Jacobian against the numerical one below 1e-7 (TET4, TET10, damped),
+  the forces the derivative of the energy. A cantilever of TET10, $K = 1000\mu$, deflection over the beam theory:
+
+  | cells | without | with |
+  |---|---|---|
+  | 8 x 1 x 1 | 0.830 | 1.460 |
+  | 16 x 2 x 2 | 0.938 | 1.028 |
+  | 24 x 3 x 3 | 0.962 | 1.003 |
+  | 32 x 4 x 4 | 0.972 | 0.996 |
+
+  With $K = 2\mu$ (no locking) 8 x 1 x 1 gives 0.982 without and 1.600 with: one pressure per TET10 leaves a coarse mesh
+  too soft, and it converges from above; documented in the description. The stresses of the outputs are those of the law
+  at the point, without the mean pressure.
+
 <a id="rg5-9-12"></a>
 ### RG5.9.12 and RG6.30 — PARDISO refined and falling back per matrix; the minimum tiling of contour triangles (2026-11-17, #3538, #3540)
 

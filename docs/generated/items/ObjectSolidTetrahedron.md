@@ -25,6 +25,7 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5 |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element |
+| **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544) |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh |
@@ -112,6 +113,15 @@ $\alpha_T \Delta T$ without stress. The temperatures are prescribed: they can be
 `preStepUserFunction`, and each change computes the reference data of the element again. `StrainLocal` and `Strain` are
 the total strains, the stresses those of the elastic part.
 
+### Mean dilatation
+
+With `meanDilatation`, for a nearly incompressible `MaterialSolidMooneyRivlin`, the volumetric energy
+$U = \frac{K}{2}(\bar J - 1)^2$ is taken with the mean dilatation $\bar J = v/V$ of the element, its current volume
+$v = \int_{V} J\,\mathrm{d}V$ divided by its reference volume $V$, and the isochoric part of the law at the integration points:
+one pressure $p = K(\bar J - 1)$ per element. The elements do not lock for $K \gg \mu$; a coarse mesh of TET10 is
+somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$: 1.03 of the converged deflection,
+0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point (#3544).
+
 ### Inactive element
 
 With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
@@ -141,4 +151,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM)

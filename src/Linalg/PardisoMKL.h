@@ -64,6 +64,10 @@ public:
 	bool PatternChanged() const { return patternChanged; }
 	//! number of perturbed pivots of the last factorization (iparm[13])
 	int PerturbedPivots() const { return iparm[13]; }
+	//! nonzeros in the factors of the last factorization (#3542)
+	int NonzerosInFactors() const { return iparm[17]; }
+	//! the larger of the peak memory of the analysis and the memory of factorization and solve, in KB (#3542)
+	int PeakMemoryKB() const { return iparm[14] > iparm[15] + iparm[16] ? iparm[14] : iparm[15] + iparm[16]; }
 	//! the right-hand side of the last Solve, kept as rhs and solution may be the same vector
 	const double* LastRhs() const { return rhsCopy.data(); }
 	//! number of iterative refinement steps of the last solve (iparm[6])

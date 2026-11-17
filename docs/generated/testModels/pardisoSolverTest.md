@@ -79,6 +79,8 @@ def Solve(kind, solverType, numberOfThreads=1, show=False):
     simulationSettings.solution.file.write = show
     simulationSettings.solution.sensors.writePeriod = 0.5
     mbs.SolveDynamic(simulationSettings)
+    global linearSolverInfo
+    linearSolverInfo = mbs.sys['dynamicSolver'].GetLinearSolverInfo() #the counters of the linear solver (#3542)
     if show:
         mbs.SolutionViewer()
     return np.array(mbs.GetSensorValues(sensor))
@@ -88,6 +90,9 @@ settingsBefore = (special.pardisoResidualTolerance, special.pardisoFallback, spe
                   special.suspendWorkersMinimumSize)
 
 reference = {kind: Solve(kind, exu.LinearSolverType.EigenSparse) for kind in ['springs', 'revolute']}
+Check(linearSolverInfo['factorizations'] > 0 and linearSolverInfo['sparseLUFactorizations'] == linearSolverInfo['factorizations']
+      and linearSolverInfo['pardisoFactorizations'] == 0 and linearSolverInfo['solves'] >= linearSolverInfo['factorizations'],
+      'GetLinearSolverInfo of EigenSparse')
 exu.Print('pardisoSolverTest: reference positions', reference)
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -110,6 +115,9 @@ if info['available']:
         fallbacksBefore = special.pardisoFallbacks
         position = Solve('revolute', exu.LinearSolverType.PardisoMKL)
         Check(special.pardisoFallbacks - fallbacksBefore == maximumFallbacks + 1, 'pardisoMaximumFallbacks ' + str(maximumFallbacks))
+        Check(linearSolverInfo['pardisoMatrixFallbacks'] == maximumFallbacks + 1 and linearSolverInfo['pardisoFallenBack'] == 1
+              and linearSolverInfo['pardisoFactorizations'] == maximumFallbacks + 1
+              and linearSolverInfo['pardisoRefinementSteps'] == 3*(maximumFallbacks + 1), 'GetLinearSolverInfo of the fallbacks')
         Check(cMath.norm(position - reference['revolute']) < 1e-10, 'the single fallbacks give the reference')
         special.pardisoMaximumFallbacks = maximumBefore
 

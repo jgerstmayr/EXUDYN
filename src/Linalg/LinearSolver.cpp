@@ -28,6 +28,8 @@ extern PySpecial pySpecial;           //!special.solver: the sleeping workers (#
 Index GeneralMatrixEXUdense::FactorizeNew() //bool ignoreRedundantEquation, Index redundantEquationsStart)
 {
     Index  rv;
+    statistics.factorizations++; //(#3542)
+    statistics.size = matrix.NumberOfRows();
 
     if (useEigenSolverType == 0)
     {
@@ -86,6 +88,7 @@ Index GeneralMatrixEXUdense::FactorizeNew() //bool ignoreRedundantEquation, Inde
     else
     {
         SetMatrixIsFactorized(false);
+        statistics.factorizationFailures++;
 }
     return rv;
 }
@@ -93,6 +96,7 @@ Index GeneralMatrixEXUdense::FactorizeNew() //bool ignoreRedundantEquation, Inde
 //!after factorization of matrix (=A), solve provides a solution vector (=x) for A*x = rhs ==> soluation = A^{-1}*rhs
 void GeneralMatrixEXUdense::Solve(const Vector& rhs, Vector& solution)
 {
+    statistics.solves++; //(#3542)
     if (!IsMatrixIsFactorized()) { SysError("GeneralMatrixEXUdense::Solve(...): matrix is not factorized!"); }
 
     if (!useEigenSolverType)
@@ -480,11 +484,13 @@ void GeneralMatrixEigenSparse::PardisoFallBack(const std::string& reason)
 	}
 	pySpecial.solver.pardisoFallbacks++;
 	pardisoMatrixFallbacks++;
+	statistics.pardisoMatrixFallbacks = pardisoMatrixFallbacks;
 	if (pardisoMatrixFallbacks > pySpecial.solver.pardisoMaximumFallbacks)
 	{
 		PyWarning("LinearSolverType.PardisoMKL: " + reason + "; this simulation continues with SparseLU (as EigenSparse), after " +
 			EXUstd::ToString(pardisoMatrixFallbacks) + " fallbacks (exudyn.special.solver.pardisoMaximumFallbacks)");
 		pardisoFallenBack = true;
+		statistics.pardisoFallenBack = 1;
 	}
 	else if (pardisoMatrixFallbacks == 1) //one warning for the single matrices (#3538)
 	{
@@ -505,7 +511,15 @@ bool GeneralMatrixEigenSparse::FactorizePardiso()
 		EXUstd::Maximum(ExuThreading::TaskManager::GetNumThreads(), (Index)1);
 	int error = pardisoSolver->Factorize((int)NumberOfRows(), matrix.outerIndexPtr(), matrix.innerIndexPtr(), matrix.valuePtr(),
 		(int)numberOfThreads, pySpecial.solver.pardisoParameters);
-	if (pardisoSolver->PatternChanged()) { pardisoFactorizations = 0; }
+	if (pardisoSolver->PatternChanged()) { pardisoFactorizations = 0; statistics.pardisoAnalyses++; }
+	statistics.pardisoFactorizations++; //(#3542)
+	if (error == 0)
+	{
+		statistics.pardisoPerturbedPivotsLast = pardisoSolver->PerturbedPivots();
+		statistics.pardisoPerturbedPivotsMax = EXUstd::Maximum(statistics.pardisoPerturbedPivotsMax, statistics.pardisoPerturbedPivotsLast);
+		statistics.pardisoNonzerosInFactors = pardisoSolver->NonzerosInFactors();
+		statistics.pardisoPeakMemoryKB = EXUstd::Maximum(statistics.pardisoPeakMemoryKB, (Index)pardisoSolver->PeakMemoryKB());
+	}
 	if (error != 0)
 	{
 		PardisoFallBack("the factorization failed with the error " + EXUstd::ToString(error) + " of PARDISO");
@@ -529,6 +543,9 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 {
 	CHECKandTHROW(IsMatrixBuiltFromTriplets(), "GeneralMatrixEigenSparse::Factorize(): matrix must be built before factorization!");
 	SuspendWorkersDuringFactorization suspendWorkers(NumberOfRows()); //resumes the workers on every return (#3428)
+	statistics.factorizations++; //(#3542)
+	statistics.size = NumberOfRows();
+	statistics.nonzeros = (Index)matrix.nonZeros();
 
 	if (PardisoActive())
 	{
@@ -566,10 +583,12 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 			if (analyzedPatternLastNNZ != matrix.nonZeros())
 			{
 				solver.analyzePattern(matrix);
+				statistics.sparseLUAnalyses++;
 			}
 
 			// Compute the numerical factorization 
 			solver.factorize(matrix);
+			statistics.sparseLUFactorizations++;
 			rv = solver.info();
 		}
 		//if factorize failed with reuced pattern, repeat step!
@@ -578,6 +597,8 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 			reuseFailed = true;
 			solver.analyzePattern(matrix);
 			solver.factorize(matrix);
+			statistics.sparseLUAnalyses++;
+			statistics.sparseLUFactorizations++;
 		}
 
 		//Eigen::ComputationInfo: 0=Success, 1=NumericalIssue, 2=NoConvergence, 3=InvalidInput.
@@ -596,6 +617,7 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 			return -1;
 		}
 		analyzedPatternLastNNZ = 0;
+		statistics.factorizationFailures++;
 		return NumberOfRows(); //failed, causing row unknown: the caller prints no row for this value
 
 	}
@@ -613,7 +635,7 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 		//0: successful factorization; 1: numerical issue
 		rv = solverSymmetric.info();
 		if (rv == 0) { SetMatrixIsFactorized(true); return -1; }
-		else { return NumberOfRows(); } //undefined error; symmetric solver does not determine causing row!
+		else { statistics.factorizationFailures++; return NumberOfRows(); } //undefined error; symmetric solver does not determine causing row!
 	}
 }
 
@@ -725,6 +747,7 @@ void GeneralMatrixEigenSparse::MultMatrixTransposedVector(const Vector& x, Vecto
 //! after factorization of matrix (=A), solve provides a solution vector (=x) for A*x = rhs ==> soluation = A^{-1}*rhs
 void GeneralMatrixEigenSparse::Solve(const Vector& rhs, Vector& solution)
 {
+	statistics.solves++; //(#3542)
 	CHECKandTHROW(IsMatrixIsFactorized(), "GeneralMatrixEigenSparse::Solve( ...): matrix is not factorized!");
 
 	if (PardisoActive() && !pardisoMatrixBySparseLU)
@@ -744,6 +767,8 @@ void GeneralMatrixEigenSparse::Solve(const Vector& rhs, Vector& solution)
 			Real residual = r.norm();
 			Real bNorm = b.norm();
 			Real tolerance = pySpecial.solver.pardisoResidualTolerance * bNorm;
+			statistics.pardisoChecks++; //(#3542)
+			statistics.pardisoResidualMax = EXUstd::Maximum(statistics.pardisoResidualMax, bNorm != 0. ? residual / bNorm : residual);
 			//iterative refinement on the factorization: a factor of about 50 per step with a perturbed pivot (#3538)
 			Index steps = 0;
 			std::vector<double> rhsRefinement, dx;
@@ -757,6 +782,7 @@ void GeneralMatrixEigenSparse::Solve(const Vector& rhs, Vector& solution)
 				residual = r.norm();
 				steps++;
 			}
+			statistics.pardisoRefinementSteps += steps;
 			if (!(residual <= tolerance)) //also catches NaN
 			{
 				reason = "the relative residual of the solve, " + EXUstd::ToString(bNorm != 0. ? residual / bNorm : residual) +
@@ -769,6 +795,8 @@ void GeneralMatrixEigenSparse::Solve(const Vector& rhs, Vector& solution)
 		PardisoFallBack(reason);
 		solver.analyzePattern(matrix);
 		solver.factorize(matrix);
+		statistics.sparseLUAnalyses++;
+		statistics.sparseLUFactorizations++;
 		if (solver.info() != 0) { SysError("LinearSolverType.PardisoMKL: the factorization by SparseLU after the fallback failed as well", PyErrorType::solverError); }
 		Eigen::VectorXd x = solver.solve(b);
 		for (Index i = 0; i < n; i++) { solution[i] = x[i]; }

@@ -1,0 +1,15 @@
+{
+  "number": 3544,
+  "title": "Mean dilatation of ObjectSolidTetrahedron and ObjectSolidFEM for nearly incompressible materials",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "TET4 and TET10 lock for a Poisson's ratio near 0.5. Decided (nonlinearTetrahedra.md section 6.4): meanDilatation, the volumetric energy K/2 (theta - 1)^2 of a Mooney-Rivlin material with the element-mean dilatation theta = v/V, the isochoric part of the law at the points, one pressure per element condensed in the element, with the analytic Jacobian; other laws and nodal temperatures are refused.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 07:58",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "meanDilatation of ObjectSolidTetrahedron and ObjectSolidFEM: the volumetric energy of a MaterialSolidMooneyRivlin with the mean dilatation of each element, so that nearly incompressible materials do not lock (revision2026c step RG22.1.10)",
+  "resolvedInVersion": "1.13.724"
+}

@@ -165,6 +165,43 @@ py::object MainSolverBase::GetSystemMassMatrix(bool sparse) const
 	return SystemMatrixToPython(*this->GetCSolver().data.systemMassMatrix, sparse, "GetSystemMassMatrix");
 }
 
+//! the counters of a system matrix as a dict (#3542)
+static py::dict LinearSolverStatisticsToDict(const LinearSolverStatistics& s)
+{
+	py::dict d;
+	d["factorizations"] = s.factorizations;
+	d["factorizationFailures"] = s.factorizationFailures;
+	d["solves"] = s.solves;
+	d["size"] = s.size;
+	d["nonzeros"] = s.nonzeros;
+	d["sparseLUFactorizations"] = s.sparseLUFactorizations;
+	d["sparseLUAnalyses"] = s.sparseLUAnalyses;
+	d["pardisoFactorizations"] = s.pardisoFactorizations;
+	d["pardisoAnalyses"] = s.pardisoAnalyses;
+	d["pardisoChecks"] = s.pardisoChecks;
+	d["pardisoResidualMax"] = s.pardisoResidualMax;
+	d["pardisoRefinementSteps"] = s.pardisoRefinementSteps;
+	d["pardisoPerturbedPivotsMax"] = s.pardisoPerturbedPivotsMax;
+	d["pardisoPerturbedPivotsLast"] = s.pardisoPerturbedPivotsLast;
+	d["pardisoMatrixFallbacks"] = s.pardisoMatrixFallbacks;
+	d["pardisoFallenBack"] = s.pardisoFallenBack;
+	d["pardisoNonzerosInFactors"] = s.pardisoNonzerosInFactors;
+	d["pardisoPeakMemoryKB"] = s.pardisoPeakMemoryKB;
+	return d;
+}
+
+//! the counters and outputs of the linear solver since the start of the simulation (#3542)
+py::object MainSolverBase::GetLinearSolverInfo() const
+{
+	const SolverLocalData& data = this->GetCSolver().data;
+	py::dict info = LinearSolverStatisticsToDict(data.systemJacobian->statistics);
+	if (data.systemMassMatrix->statistics.factorizations != 0)
+	{
+		info["massMatrix"] = LinearSolverStatisticsToDict(data.systemMassMatrix->statistics);
+	}
+	return info;
+}
+
 //! get locally stored / last computed system residual
 py::array_t<Real> MainSolverBase::GetSystemResidual() const
 {

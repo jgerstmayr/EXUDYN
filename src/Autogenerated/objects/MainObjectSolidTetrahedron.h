@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-16  13:31:34 (last modified)
+* @date         2026-11-17  07:35:09 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -119,6 +119,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "numberOfIntegrationPoints")) { EPyUtils::FromPython(d["numberOfIntegrationPoints"], cObjectSolidTetrahedron->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidTetrahedron.numberOfIntegrationPoints"); }
         if (EPyUtils::DictItemExists(d, "lumpedMass")) { EPyUtils::FromPython(d["lumpedMass"], cObjectSolidTetrahedron->GetParameters().lumpedMass, "ObjectSolidTetrahedron.lumpedMass"); }
         if (EPyUtils::DictItemExists(d, "linearKinematics")) { EPyUtils::FromPython(d["linearKinematics"], cObjectSolidTetrahedron->GetParameters().linearKinematics, "ObjectSolidTetrahedron.linearKinematics"); }
+        if (EPyUtils::DictItemExists(d, "meanDilatation")) { EPyUtils::FromPython(d["meanDilatation"], cObjectSolidTetrahedron->GetParameters().meanDilatation, "ObjectSolidTetrahedron.meanDilatation"); }
         if (EPyUtils::DictItemExists(d, "numericalJacobian")) { EPyUtils::FromPython(d["numericalJacobian"], cObjectSolidTetrahedron->GetParameters().numericalJacobian, "ObjectSolidTetrahedron.numericalJacobian"); }
         if (EPyUtils::DictItemExists(d, "temperature")) { EPyUtils::FromPython(d["temperature"], cObjectSolidTetrahedron->GetParameters().temperature); }
         if (EPyUtils::DictItemExists(d, "activeElement")) { EPyUtils::FromPython(d["activeElement"], cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); }
@@ -138,6 +139,7 @@ public: // AUTO:
         d["numberOfIntegrationPoints"] = (Index)cObjectSolidTetrahedron->GetParameters().numberOfIntegrationPoints;
         d["lumpedMass"] = (bool)cObjectSolidTetrahedron->GetParameters().lumpedMass;
         d["linearKinematics"] = (bool)cObjectSolidTetrahedron->GetParameters().linearKinematics;
+        d["meanDilatation"] = (bool)cObjectSolidTetrahedron->GetParameters().meanDilatation;
         d["numericalJacobian"] = (bool)cObjectSolidTetrahedron->GetParameters().numericalJacobian;
         d["temperature"] = EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().temperature);
         d["activeElement"] = (bool)cObjectSolidTetrahedron->GetParameters().activeElement;
@@ -156,6 +158,7 @@ public: // AUTO:
         else if (parameterName.compare("numberOfIntegrationPoints") == 0) { return py::cast((Index)cObjectSolidTetrahedron->GetParameters().numberOfIntegrationPoints); } //! AUTO: get parameter
         else if (parameterName.compare("lumpedMass") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().lumpedMass); } //! AUTO: get parameter
         else if (parameterName.compare("linearKinematics") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().linearKinematics); } //! AUTO: get parameter
+        else if (parameterName.compare("meanDilatation") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().meanDilatation); } //! AUTO: get parameter
         else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().numericalJacobian); } //! AUTO: get parameter
         else if (parameterName.compare("temperature") == 0) { return EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().temperature); } //! AUTO: get parameter
         else if (parameterName.compare("activeElement") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().activeElement); } //! AUTO: get parameter
@@ -175,6 +178,7 @@ public: // AUTO:
         else if (parameterName.compare("numberOfIntegrationPoints") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidTetrahedron.numberOfIntegrationPoints"); } //! AUTO: set parameter
         else if (parameterName.compare("lumpedMass") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().lumpedMass, "ObjectSolidTetrahedron.lumpedMass"); } //! AUTO: set parameter
         else if (parameterName.compare("linearKinematics") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().linearKinematics, "ObjectSolidTetrahedron.linearKinematics"); } //! AUTO: set parameter
+        else if (parameterName.compare("meanDilatation") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().meanDilatation, "ObjectSolidTetrahedron.meanDilatation"); } //! AUTO: set parameter
         else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().numericalJacobian, "ObjectSolidTetrahedron.numericalJacobian"); } //! AUTO: set parameter
         else if (parameterName.compare("temperature") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().temperature); } //! AUTO: set parameter
         else if (parameterName.compare("activeElement") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); } //! AUTO: set parameter

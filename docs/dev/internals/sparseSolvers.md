@@ -43,6 +43,10 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | `special.solver.pardisoFallback` | True | False: an error instead of the fallback |
 | `special.solver.pardisoParameters` | `{}` | expert: `{index: value}` written into `iparm` after Exudyn's defaults |
 | `special.solver.pardisoFallbacks` | 0 | counter: fallbacks since the import |
+
+The counters of one simulation, per system matrix (`LinearSolverStatistics` of `GeneralMatrix`, reset by
+`SetLinearSolverType`), are returned by `solver.GetLinearSolverInfo()` as a dict; the mass matrix under `massMatrix`
+where it was factorized (#3542).
 | `special.solver.suspendWorkersDuringFactorization` | False | the workers sleep during a factorization of at least `suspendWorkersMinimumSize` (1000) unknowns |
 
 The PARDISO settings are in `exudyn.special` while the type is experimental. Tests in `python/TestModels`:

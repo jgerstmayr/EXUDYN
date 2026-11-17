@@ -35,6 +35,11 @@ namespace EXUvis {
 		const Float4& color3 = advanced.contourColor3;
 		const Float4& color4 = advanced.contourColor4;
 		float v = s;
+		//a value interpolated between vertices at the end of the range is off by round-off, which must not give the
+		//colors outside the range (#3541)
+		const float tolerance = 1e-5f;
+		if (v < 0.f && v >= -tolerance) { v = 0.f; }
+		else if (v > 1.f && v <= 1.f + tolerance) { v = 1.f; }
 
 		if (v < 0.f)
 		{

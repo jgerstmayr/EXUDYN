@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-16  13:31:34 (last modified)
+* @date         2026-11-17  07:35:09 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -120,6 +120,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "numberOfIntegrationPoints")) { EPyUtils::FromPython(d["numberOfIntegrationPoints"], cObjectSolidFEM->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.numberOfIntegrationPoints"); }
         if (EPyUtils::DictItemExists(d, "lumpedMass")) { EPyUtils::FromPython(d["lumpedMass"], cObjectSolidFEM->GetParameters().lumpedMass, "ObjectSolidFEM.lumpedMass"); }
         if (EPyUtils::DictItemExists(d, "linearKinematics")) { EPyUtils::FromPython(d["linearKinematics"], cObjectSolidFEM->GetParameters().linearKinematics, "ObjectSolidFEM.linearKinematics"); }
+        if (EPyUtils::DictItemExists(d, "meanDilatation")) { EPyUtils::FromPython(d["meanDilatation"], cObjectSolidFEM->GetParameters().meanDilatation, "ObjectSolidFEM.meanDilatation"); }
         if (EPyUtils::DictItemExists(d, "numericalJacobian")) { EPyUtils::FromPython(d["numericalJacobian"], cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); }
         if (EPyUtils::DictItemExists(d, "temperature")) { EPyUtils::FromPython(d["temperature"], cObjectSolidFEM->GetParameters().temperature); }
         if (EPyUtils::DictItemExists(d, "elementsPerTask")) { EPyUtils::FromPython(d["elementsPerTask"], cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); }
@@ -142,6 +143,7 @@ public: // AUTO:
         d["numberOfIntegrationPoints"] = (Index)cObjectSolidFEM->GetParameters().numberOfIntegrationPoints;
         d["lumpedMass"] = (bool)cObjectSolidFEM->GetParameters().lumpedMass;
         d["linearKinematics"] = (bool)cObjectSolidFEM->GetParameters().linearKinematics;
+        d["meanDilatation"] = (bool)cObjectSolidFEM->GetParameters().meanDilatation;
         d["numericalJacobian"] = (bool)cObjectSolidFEM->GetParameters().numericalJacobian;
         d["temperature"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature);
         d["elementsPerTask"] = (Index)cObjectSolidFEM->GetParameters().elementsPerTask;
@@ -163,6 +165,7 @@ public: // AUTO:
         else if (parameterName.compare("numberOfIntegrationPoints") == 0) { return py::cast((Index)cObjectSolidFEM->GetParameters().numberOfIntegrationPoints); } //! AUTO: get parameter
         else if (parameterName.compare("lumpedMass") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().lumpedMass); } //! AUTO: get parameter
         else if (parameterName.compare("linearKinematics") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().linearKinematics); } //! AUTO: get parameter
+        else if (parameterName.compare("meanDilatation") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().meanDilatation); } //! AUTO: get parameter
         else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().numericalJacobian); } //! AUTO: get parameter
         else if (parameterName.compare("temperature") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature); } //! AUTO: get parameter
         else if (parameterName.compare("elementsPerTask") == 0) { return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); } //! AUTO: get parameter
@@ -185,6 +188,7 @@ public: // AUTO:
         else if (parameterName.compare("numberOfIntegrationPoints") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.numberOfIntegrationPoints"); } //! AUTO: set parameter
         else if (parameterName.compare("lumpedMass") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().lumpedMass, "ObjectSolidFEM.lumpedMass"); } //! AUTO: set parameter
         else if (parameterName.compare("linearKinematics") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().linearKinematics, "ObjectSolidFEM.linearKinematics"); } //! AUTO: set parameter
+        else if (parameterName.compare("meanDilatation") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().meanDilatation, "ObjectSolidFEM.meanDilatation"); } //! AUTO: set parameter
         else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); } //! AUTO: set parameter
         else if (parameterName.compare("temperature") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().temperature); } //! AUTO: set parameter
         else if (parameterName.compare("elementsPerTask") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); } //! AUTO: set parameter

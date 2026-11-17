@@ -5523,6 +5523,8 @@ class ObjectSolidTetrahedron:
 
         linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element; type: bool
 
+        meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544); type: bool
+
         numericalJacobian: True: the Jacobian of the element by central differences of its forces, a check of the analytic one; type: bool
 
         temperature: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
@@ -5537,13 +5539,14 @@ class ObjectSolidTetrahedron:
         Requested Node type: ``Position``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, temperature = [], activeElement = True, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], activeElement = True, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.materialNumber = materialNumber
         self.numberOfIntegrationPoints = numberOfIntegrationPoints
         self.lumpedMass = lumpedMass
         self.linearKinematics = linearKinematics
+        self.meanDilatation = meanDilatation
         self.numericalJacobian = numericalJacobian
         self.temperature = CheckForValidNumpyArray(temperature)
         self.activeElement = activeElement
@@ -5557,6 +5560,7 @@ class ObjectSolidTetrahedron:
         yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
         yield 'lumpedMass', self.lumpedMass
         yield 'linearKinematics', self.linearKinematics
+        yield 'meanDilatation', self.meanDilatation
         yield 'numericalJacobian', self.numericalJacobian
         yield 'temperature', self.temperature
         yield 'activeElement', self.activeElement
@@ -5612,6 +5616,8 @@ class ObjectSolidFEM:
 
         linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; type: bool
 
+        meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544); type: bool
+
         numericalJacobian: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; type: bool
 
         temperature: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
@@ -5626,7 +5632,7 @@ class ObjectSolidFEM:
         Requested Node type: ``Position``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, numericalJacobian = False, temperature = [], elementsPerTask = 64, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], elementsPerTask = 64, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.elementNodes = np.array(elementNodes)
@@ -5634,6 +5640,7 @@ class ObjectSolidFEM:
         self.numberOfIntegrationPoints = numberOfIntegrationPoints
         self.lumpedMass = lumpedMass
         self.linearKinematics = linearKinematics
+        self.meanDilatation = meanDilatation
         self.numericalJacobian = numericalJacobian
         self.temperature = CheckForValidNumpyArray(temperature)
         self.elementsPerTask = elementsPerTask
@@ -5648,6 +5655,7 @@ class ObjectSolidFEM:
         yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
         yield 'lumpedMass', self.lumpedMass
         yield 'linearKinematics', self.linearKinematics
+        yield 'meanDilatation', self.meanDilatation
         yield 'numericalJacobian', self.numericalJacobian
         yield 'temperature', self.temperature
         yield 'elementsPerTask', self.elementsPerTask
