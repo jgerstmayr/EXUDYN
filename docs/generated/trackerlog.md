@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.732.dev1
-- last change = 2026-11-17
-- Number of issues = 3562
-- Number of resolved issues = 3509 (732 in current version)
+- Exudyn version = 1.13.737.dev1
+- last change = 2026-11-18
+- Number of issues = 3571
+- Number of resolved issues = 3514 (737 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` An example of ObjectSolidFEM with J2 plasticity; the solid test models show what they compute (#3569)
+  - description: solidFEMPlasticClip.py: a C-shaped steel clip of TET10 opened beyond its yield stress by a force that rises and falls in static load steps, springing back to a permanently opened shape, the stress as contour colors. solidPlasticityJ2Test, solidMeanDilatationTest and coordinateConstraintForceTest show their solution when run directly.
+  - date raised: 2026-11-17
+- `DOCU` `LOW EFF` `raised by: Claude-JG` ObjectANCFThinPlate is no longer under construction (#3568)
+  - description: The overall and detailed description and the output variables say under construction; with the benchmark tests in the suite this is removed and the description names the benchmarks the element is verified on.
+  - date raised: 2026-11-17
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Convergence studies and graphics in the ANCF thin plate tests (#3566)
+  - description: The Schwab plate, the hemispherical shell and the cantilever as a function of the mesh: run directly a table and a plot of the error over the meshes, in the test suite one coarser mesh checked for a larger error; the Schwab plate shows an eigenmode, the static models end with the SolutionViewer.
+  - date raised: 2026-11-17
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The reaction forces of the constraints and joints in the item descriptions and a general section on the constraints (#3558)
   - description: Move the results of docs/dev/design/constraintForces.md into the detailed descriptions of the constraint and joint objects (what the outputs Force and Torque give, their frame and sign) and a general section on the Lagrange multipliers and the reaction forces; the design file keeps only what is internal.
   - date raised: 2026-11-17
@@ -9050,9 +9059,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-17
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Reaction forces and torques of GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ and JointUser: meaning, sign and frame (#3555)
   - description: Evaluate the output variables Force, Torque, ForceLocal, TorqueLocal of ObjectJointGeneric, ObjectJointRevoluteZ, ObjectJointPrismaticX, ObjectJointHelicalZ and ObjectJointUser: in which frame (global, joint frame of marker 0 or of marker 1) the forces and the torques are given, whether components of different frames are mixed, the sign, the effect of offsetUserFunction and of the constrained axes; models with known reactions in rotated configurations. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
-  - date raised: 2026-11-17
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Reaction forces of DistanceConstraint, SphericalJoint and RevoluteJoint2D: meaning, sign and frame (#3554)
-  - description: Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorDistance, ObjectJointSpherical and ObjectJointRevolute2D: the force on which marker, in which frame, the sign; small models with a known reaction (pendulum, a body held against gravity). The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
   - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactConvexConvex: the bristle stiffness of the sliding friction (#3549)
   - description: Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (\#2097). Design: docs/dev/design/advancedItemContact.md.
@@ -9231,3 +9237,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Newton stagnates or fails with LawPlasticityJ2 when plastic zones unload or reverse (#3570)
+  - description: A clip of 432 TET10 of steel (E 2.1e11, yield 3e8, H 1e9) opened by prescribed displacements: Newton stagnates at a relative error of about 1e-6 in the first plastic load steps (relativeTolerance 1e-8 is not reached; 1e-6 is), also with linearKinematics and with numericalJacobian, so not the analytic tangent alone; releasing the constraints of the opened clip in one static step makes Newton oscillate (residuals alternating 3e4 and 5e5), and a dynamic release fails in steps at reversed yielding. The force-controlled loading and unloading in static steps converges. To be analysed: the switching of integration points between elastic and plastic within Newton, the round-off of the residual, a line search.
+  - date raised: 2026-11-17
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The mass-proportional load of ObjectANCFThinPlate is wrong for curved elements (#3567)
+  - description: GetMassWeightedPositionJacobian integrates with 2 x 2 Gauss points and the constant GetElementJacobian(), the mass matrix with 5 x 5 points, the local area element and thickness: the weight of a quarter hemisphere of 8 x 8 elements is 6.3 percent too small. The mass-weighted position Jacobian is the mass matrix times the rigid translations (partition of unity), so the load becomes M g.
+  - date raised: 2026-11-17

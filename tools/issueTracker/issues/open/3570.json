@@ -1,0 +1,13 @@
+{
+  "number": 3570,
+  "title": "Newton stagnates or fails with LawPlasticityJ2 when plastic zones unload or reverse",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "A clip of 432 TET10 of steel (E 2.1e11, yield 3e8, H 1e9) opened by prescribed displacements: Newton stagnates at a relative error of about 1e-6 in the first plastic load steps (relativeTolerance 1e-8 is not reached; 1e-6 is), also with linearKinematics and with numericalJacobian, so not the analytic tangent alone; releasing the constraints of the opened clip in one static step makes Newton oscillate (residuals alternating 3e4 and 5e5), and a dynamic release fails in steps at reversed yielding. The force-controlled loading and unloading in static steps converges. To be analysed: the switching of integration points between elastic and plastic within Newton, the round-off of the residual, a line search.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "file": "src/ImplObjects/SolidTetrahedronKernel.h",
+  "line": "428"
+}

@@ -1,0 +1,11 @@
+{
+  "number": 3569,
+  "title": "An example of ObjectSolidFEM with J2 plasticity; the solid test models show what they compute",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "solidFEMPlasticClip.py: a C-shaped steel clip of TET10 opened beyond its yield stress by a force that rises and falls in static load steps, springing back to a permanently opened shape, the stress as contour colors. solidPlasticityJ2Test, solidMeanDilatationTest and coordinateConstraintForceTest show their solution when run directly.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

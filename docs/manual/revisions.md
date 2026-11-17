@@ -142,7 +142,9 @@ of the constraints and joints, with the sign of the dynamic solvers; before, the
 solve. A script that reads a reaction force after `SolveStatic` sees the opposite sign now. The Jacobian of the static
 solver now contains the derivative of the reaction forces with the sign of its residual. `CoordinateConstraint` and
 `CoordinateVectorConstraint` give $\lambda$, the generalized force on marker 0; the force on marker 1 is
-$-k_{m1}\lambda$ (#3552, #3553).
+$-k_{m1}\lambda$ (#3552, #3553). The ODE2 rows of the residual and the Jacobian of the static solver, as
+`MainSolverStatic` gives them, have the signs of the time integration: $\Km\qv - \fv + \Cm_{\qv}\tp\tlambda$ and the
+tangent stiffness $\Km$ (#3562).
 
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,

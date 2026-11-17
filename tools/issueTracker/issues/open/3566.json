@@ -1,0 +1,11 @@
+{
+  "number": 3566,
+  "title": "Convergence studies and graphics in the ANCF thin plate tests",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "The Schwab plate, the hemispherical shell and the cantilever as a function of the mesh: run directly a table and a plot of the error over the meshes, in the test suite one coarser mesh checked for a larger error; the Schwab plate shows an eigenmode, the static models end with the SolutionViewer.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

@@ -77,7 +77,7 @@ def TestExamplesReferenceSolution():
         'ANCFcontactFrictionTest.py':-0.014187561328096003,         #with old ObjectContactFrictionCircleCable2D until : 2022-03-09: -0.014188649931059739,
         'ANCFgeneralContactCircle.py':-0.5816542531620952, #2026-11-11: the substitution by the rows of the factors (#3441); before -0.5816542531639006; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before -0.581654253165756;new 2022-07-11 (CState Parallel); #before some update to contact module(iterations decreased!):-0.5816521429557808, #2022-02-01
         'ANCFmovingRigidBodyTest.py':-0.1289309693499551,          #new 2022-12-25; old solution differs for 1e-10 since several updates -0.12893096921737698,
-        'ANCFslidingAndALEjointTest.py':-4.426408391497691,         #2026-11-17: the static solver with -C_q^T lambda, its Jacobian consistent (#3552), before -4.426408394755268; before 2023-05-01 (loads jacobian): -4.426408390697862,         #before 2022-12-25(resolved BUG 1274): -4.426403044189653; with old ObjectContactFrictionCircleCable2D until: 2022-03-09: -4.42640304418963,
+        'ANCFslidingAndALEjointTest.py':-4.426408423264769,         #2026-11-17: the static residual with the signs of the time integration (#3562), the same Newton iterates up to round-off, before -4.426408391497691; 2026-11-17: the static solver with -C_q^T lambda, its Jacobian consistent (#3552), before -4.426408394755268; before 2023-05-01 (loads jacobian): -4.426408390697862,         #before 2022-12-25(resolved BUG 1274): -4.426403044189653; with old ObjectContactFrictionCircleCable2D until: 2022-03-09: -4.42640304418963,
         'ballBearingTest.py':0.03785241400815142, #2026-11-11: the substitution by the rows of the factors (#3441); before 0.037852414010131834; 2026-11-06: the initial accelerations: the differences of fourth order in another order of summation (#303), before 0.037852414007063746; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.03785241401039906; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.037852414003386826; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.03785241403274696; 2026-10-01: the cage's CartesianSpringDamper on the connector interface (#2745), round-off of the projection; before 0.03785241402944885
         'bricardMechanism.py': 4.172189592784478, #2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.172189592784658; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.172189651042737; 2026-10-02: JointGeneric on the connector interface, reaction forces summed in another order (#2745), before 4.172189649306256; #2026-10-02: rigid joints on the connector interface, reaction forces summed in another order (#2745), before 4.172189649306508;
         'carRollingDiscTest.py':-0.2394004880419081, #2026-11-10: the joints with analytic derivatives (#2884), before -0.2394004875461003; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before -0.23940048754619528; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before -0.23940048692143728; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before -0.2394004871711386
@@ -138,7 +138,7 @@ def TestExamplesReferenceSolution():
         'geometricallyExactBeamMarkerTest.py':0.22853106396053818, #2026-09-30: consistent mass matrix (#1273); #body markers on the 3D beam = loads on its nodes (#2730)
         'geometricallyExactBeamJacobianTest.py':4.282489188464191, #analytic against numerical Jacobian of the 3D beam (#1550)
         'geometricallyExactBeamCurvedTest.py':4.561491685469839, #the 45-degree bend, stress-free in its curved reference configuration (#1494)
-        'geometricallyExactBeamRightAngleFrame.py':3.306181076847569, #2026-11-17: the static solver with -C_q^T lambda, its Jacobian consistent (#3552), before 3.3061810772089983; 2026-11-11: the substitution by the rows of the factors (#3441); before 3.3061810769580746; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 3.306181715978533; 2026-10-02: JointGeneric on the connector interface, reaction forces summed in another order (#2745), before 3.306181714013268; #lateral buckling of the right-angle frame at 1.088 N (#1499)
+        'geometricallyExactBeamRightAngleFrame.py':3.306181077208998, #2026-11-17: the static residual with the signs of the time integration (#3562), before 3.306181076847569; 2026-11-17: the static solver with -C_q^T lambda, its Jacobian consistent (#3552), before 3.3061810772089983; 2026-11-11: the substitution by the rows of the factors (#3441); before 3.3061810769580746; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 3.306181715978533; 2026-10-02: JointGeneric on the connector interface, reaction forces summed in another order (#2745), before 3.306181714013268; #lateral buckling of the right-angle frame at 1.088 N (#1499)
         'rightAngleFrame.py':4.371823197994706, #2026-11-17: P = -Force with the sign of the time integration, the Jacobian of the static solver consistent (#3552), before 4.371823197994703; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.3718231979938516; 2026-10-02: JointGeneric on the connector interface, reaction forces summed in another order (#2745), before 4.371823197993865; #the same frame driven by displacement, past the buckling point (#2762)
         'energiesFlexibleBodiesTest.py':5.850196680023826, #2026-11-13: 0.25 s instead of 1 s, 12 s of test time (#3497), before 5.850170605188874; 2026-11-02: the Jacobian of ObjectKinematicTree its own, with d(M q_tt)/dq (#3211), before 5.850170605200625; 2026-10-14: the strains of ObjectANCFBeam in the symmetric basis (#2992), +2.8e-10; before 5.850170604918973; 2026-10-05: the ANCF thin plate of the working copy 2026 (#2857), round-off; before 5.850170604919896; #elastic energy of beams, plate and kinematic tree in free oscillations (#2202)
         'accessFunctionsTest.py':1.255546526424125, #new 2026-10-02: the access functions of a body at a local position, and what Assemble() refuses (#2744); 2026-10-02: a force at the rim of ObjectRotationalMass1D (#2775)
@@ -351,6 +351,13 @@ def TestExamplesReferenceSolution():
         'solidViscoelasticMaxwellTest.py':14.30219988, #new 2026-11-17: generalized Maxwell law, the relaxed stress (#3551)
         'solidPressureTest.py':-0.002, #new 2026-11-17: surface pressure of ObjectSolidTetrahedron, the displacement -p/E (#3559)
         'coordinateConstraintForceTest.py':-50.0, #new 2026-11-17: the Force of CoordinateConstraint, the same sign in all solvers (#3552, #3553)
+        'jointForceBasicTest.py':-160.0, #new 2026-11-17: the Force of DistanceConstraint, SphericalJoint, RevoluteJoint2D, the same sign in all solvers (#3554)
+        'ANCFThinPlateCantileverTest.py':3.9748842151838932, #new 2026-11-17: large deflection of a cantilever, ANCF thin plate strip vs. ANCFCable2D, full and reduced integration (Sze et al. 2004); the strip under an end moment (#3564, #3565)
+        'ANCFThinPlateSlitAnnularPlateTest.py':2.6788075040376365, #new 2026-11-17: slit annular plate under a lifting line force, polar surface map (Sze et al. 2004) (#3564)
+        'ANCFThinPlateHemisphericalShellTest.py':0.5277247633332154, #new 2026-11-17: quarter of the hemispherical shell with a hole under radial forces (Sze et al. 2004); the linear case of MacNeal and Harder (#3564, #3565)
+        'ANCFThinPlateFallingTaperedPlateTest.py':-0.49291946550832466, #new 2026-11-17: plate with linearly varying thickness falling under gravity, pinned at a corner (#3564)
+        'ANCFThinPlatePinchedCylinderTest.py':0.11501650740872393, #new 2026-11-17: pinched cylinder with rigid diaphragms, octant, displacement control (Sze et al. 2004) (#3564)
+        'ANCFThinPlateSchwabPlateTest.py':2.310471688007392, #new 2026-11-17: square plate of Schwab et al. 2007, static cantilever and eigenfrequencies (#3564)
         'contactSphereTriangleRollingTest.py':0.649634086275136, #new 2026-11-17: rolling resistance of ContactSphereTriangle, the velocity after 1 s (#3560)
         'raytracerNOGLFWtest.py':0.28115557230831,                  #2026-11-12: soft shadows sampled on a rotated spiral, adaptive, depth-aware filtering, transparent occluders, relative shadow-ray offset (#3470-#3477); before 0.28013531271596; 2026-10-10: the edges of the bricks in front of the focal plane are drawn (#2951); before 0.28161678591179; 2026-10-01: the node of the rigid body is raytraced as a sphere (#2709); new 2026-01-03
         'reevingSystemSpringsTest.py':2.2156643963423805, #2026-11-11: the common tangent of two sheaves normalizes nB by its own length (#3412), before 2.2155575717433043; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 2.215557571743304;new 2023-07-17 (old solution contained compression forces: 2.213190117855691),
@@ -373,7 +380,6 @@ def TestExamplesReferenceSolution():
         'userKinematicTreeJointsTest.py':4.09659912, #new 2026-11-15: the revolute, prismatic and spherical joints of UserItemCreator on the markers of the user kinematic tree against the built-in items, SymbolicSystem (#3517)
         'userKinematicTreeSymbolicSystemTest.py':2.11965789, #new 2026-11-15: the user kinematic tree with its markers, connectors, a distance constraint and loads in SymbolicSystem (#3515)
         'userKinematicTreeMarkerTest.py':25.15828016, #new 2026-11-14: UserItemCreator.AddKinematicTreeMarker against MarkerKinematicTreeRigid, connectors, loads, sensor, joint, GeneralContact (#3513) #new 2026-11-14: UserItemCreator.CreateKinematicTree on a floating NodeRigidBodyEP against ObjectKinematicTree, implicit and explicit (#3511)
-        'ANCFThinPlateBenchmarkTest.py':1.4589940595383237, #new 2026-11-14: ObjectANCFThinPlate, a strip rolled into a quarter cylinder against ANCFCable2D, the pinched hemisphere against MacNeal and Harder (#2229, #2230)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)
         'linearSolverDropThresholdTest.py':0.8802969138878017, #new 2026-11-12: linearSolver.dropThreshold, the near-zero entries of the sparse Newton Jacobian left out (#3448)
@@ -499,8 +505,6 @@ def DeliberatelyNotRun():
     return {
         #--- not headless: a hard 'useGraphics = True' AFTER the exudynTestGlobals block
         #    overrides the runner's False, so these open a render window and never return
-        'ANCFThinPlateTests.py':
-            'useGraphics=True at line 32 overrides the runner; opens AnimateModes (timeout >300s)',
         'modelLibrary.py':
             'the library of models for tests (GetModel), not a test model; modelLibraryTest.py runs it (#3257)',
         'ANCFoutputTest.py':
@@ -903,7 +907,7 @@ def AVX2ReferenceSolutionUpdate():
         'createSphereTriangleContact.py':          4.840244060766908,         #drift 5.1e-10
         'geometricallyExactBeamMassTest.py':       2.994207079253935,         #drift 3.6e-10
         'homogeneousTransformationParameterTest.py': 8.98193284701776,         #drift 3.5e-10
-        'geometricallyExactBeamRightAngleFrame.py': 3.306181076929815,         #drift 2.5e-11 (2026-11-17, the static solver #3552)
+        'geometricallyExactBeamRightAngleFrame.py': 3.306181076888073,         #drift 3e-10 (2026-11-17, the static solver #3552, #3562)
         'ObjectJointGeneric.py':                   -3.13402019710573,       #drift 3.6e-11
         'userJointTest.py':                        28.41174846636034,        #drift 1.6e-11
         'fourBarMechanismIftomm.py':               0.17216652708895938,       #drift 8.9e-12
@@ -945,7 +949,6 @@ def AVX2ReferenceSolutionUpdate():
         'createRollingDiscPenaltyTest.py':         2.112992719992146,         #M q_tt per body (#3500)
         'sphericalJointTest.py':                   4.409080445924432,         #M q_tt per body (#3500)
         'slidingJointRotationTest.py':             5.471677575472522,         #the sums of the AVX2 module (#2317)
-        'ANCFThinPlateBenchmarkTest.py':           1.4589940595403,           #the sums of the AVX2 module (#2229, #2230)
         }
 
     return refSolAVX2

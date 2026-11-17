@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 665 | 1.13.732 |
+| 1.13 | Newborn | 670 | 1.13.737 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.737** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ANCFThinPlateBenchmarkTest merged into the cantilever and hemispherical shell tests (#3565)
+  - description: The strip under an end moment goes into ANCFThinPlateCantileverTest, the linear pinched hemisphere into ANCFThinPlateHemisphericalShellTest, as checks against their former values; a failed check adds 1000 to the result, so the reference values stay.
+  - **notes:** ANCFThinPlateBenchmarkTest.py is merged into the cantilever and the hemispherical shell test models.
+  - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
+- **1.13.736** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The ANCF thin plate benchmark tests in python/TestModels (#3564)
+  - description: Six test models of ObjectANCFThinPlate (cantilever strip, slit annular plate, hemispherical shell, pinched cylinder of Sze et al. 2004, the square plate of Schwab et al. 2007, a falling tapered plate) with their reference values; ANCFThinPlateTests.py (2021) is replaced by the Schwab plate test.
+  - **notes:** Six benchmark test models of ObjectANCFThinPlate (cantilever strip, slit annular plate, hemispherical shell and pinched cylinder of Sze et al. 2004, the square plate of Schwab et al. 2007, a falling tapered plate), fast in the test suite and with the meshes of the literature and graphics when run directly.
+  - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
+- **1.13.735** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` shells.py and beltDriveALE.py pass the removed show and color of NodeGenericODE2, ObjectConnectorCoordinateVector and MarkerNodeCoordinate (#3563)
+  - description: \_CreateMPCZeroMarker and \_AddSlopeDeviationConstraint pass visualization={'show': ...}, which raises a ValueError since the ineffective visualization parameters were removed: AddSlopeConformityConstraints, AddDistributedClampToEdge and the slope constraints fail; the example beltDriveALE.py passes show to the visualization of MarkerNodeCoordinate and fails the same way.
+  - **notes:** exudyn.shells (AddSlopeConformityConstraints, AddDistributedClampToEdge, the slope constraints) and the example beltDriveALE.py work again: they no longer pass the removed visualization parameters show and color.
+  - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
+- **1.13.734** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The static solver writes its residual with the signs of the dynamic solvers (#3562)
+  - description: CSolverStatic writes the ODE2 rows as -RHS + C\_q^T lambda, as the time integration does (M a - RHS + C\_q^T lambda): the Jacobian is \[\[K, C\_q^T\],\[C\_q, 0\]\], symmetric for symmetric K and the layout of the dynamic solvers and of the linearization in exudyn.solver; the reaction forces are added in place. The Newton iterates do not change (rows negated in residual and Jacobian); the residual and the Jacobian read through MainSolverStatic have the negated ODE2 rows.
+  - **notes:** The static solver writes its residual and Jacobian with the signs of the time integration, K u - f + C\_q^T lambda and the tangent stiffness K; the Lagrange multipliers are unchanged.
+  - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
+- **1.13.733** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reaction forces of DistanceConstraint, SphericalJoint and RevoluteJoint2D: meaning, sign and frame (#3554)
+  - description: Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorDistance, ObjectJointSpherical and ObjectJointRevolute2D: the force on which marker, in which frame, the sign; small models with a known reaction (pendulum, a body held against gravity). The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
+  - **notes:** DistanceConstraint, SphericalJoint and RevoluteJoint2D evaluated: DistanceConstraint gives the tension lambda, independent of the order of the markers; SphericalJoint and RevoluteJoint2D give the force on marker 0 in global coordinates; the same values in the static and the implicit solvers (jointForceBasicTest.py).
+  - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
 - **1.13.732** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateKinematicTree ignores show; the docs of TreeLink and CreateKinematicTree are wrong (#3561)
   - description: Reported by a user (1.13.716): the docstring of TreeLink does not explain jointType, its example has the typo 'jointType = =' and passes graphicsData instead of graphicsDataList (a TypeError); the docstring of CreateKinematicTree lists showLinks and showJoints, which the function does not take, lists show twice and opens with the text of the mass point function. In addition, CreateKinematicTree checks show but does not pass it to the visualization, so show=False has no effect.
   - **notes:** CreateKinematicTree passes show to the visualization, so show=False hides the tree; its docstring describes the function and no longer lists showLinks and showJoints, which it does not take; the docstring of TreeLink explains jointType and its example uses graphicsDataList (reported by a user).

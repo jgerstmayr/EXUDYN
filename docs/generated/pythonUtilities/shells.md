@@ -25,7 +25,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 - **output**: list of CoordinateConstraint object indices.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateBenchmarkTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateBenchmarkTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateHemisphericalShellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateHemisphericalShellTest.py) (TM), [`ANCFThinPlatePinchedCylinderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlatePinchedCylinderTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM)
 
 
 (sec-shells-addsphericaljointtoground)=
@@ -38,6 +38,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
   - `mbs`: the MainSystem
   - `nodeNumber`: the NodePointSlope12 node
 - **output**: list of CoordinateConstraint object indices
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateFallingTaperedPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateFallingTaperedPlateTest.py) (TM)
 
 
 (sec-shells-addclamptoground)=
@@ -53,10 +56,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
 - **output**: list of CoordinateConstraint object indices
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateSlitAnnularPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py) (TM)
+
+
 (sec-shells-addslopeconformityconstraints)=
 ## Function: AddSlopeConformityConstraints
 
-[`AddSlopeConformityConstraints(mbs, plateMesh, direction = 'x', components = (0, 1, 2))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1058)
+[`AddSlopeConformityConstraints(mbs, plateMesh, direction = 'x', components = (0, 1, 2))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1056)
 
 - **function description**: Suppress the non-conforming transverse-slope modes of ALL plate elements. The blended (ACM-type) ANCFThinPlate basis interpolates the transverse slope r_,x along edge lines NON-conformingly: between the nodes it deviates from the linear nodal interpolation by contributions of the far-node DOFs.  This deviation is CONSTANT in xi (the eta-nonlinear terms of sf_,xi carry only constant-in-xi factors), so constraining it on ONE face per element removes it from the whole element; analogously for r_,y in eta. Effect: with direction='x', the membrane strain field of a beam-like strip (ny=1) reproduces ANCFCable2D EXACTLY (verified: identical L2/max membrane error vs fine cable reference), eliminating the spurious self-equilibrated strain oscillations across the width at clamps and inter-element lines. CAUTION: this stiffens the element (removes the non-conforming modes that contribute to 2D bending/twist softness).  Intended for beam-like verification/benchmark setups, not for general shell meshes. Do NOT combine with AddDistributedClampToEdge on the same elements (duplicate equations -> singular Jacobian). LIMITATION: direction='both' creates REDUNDANT constraints (singular Jacobian) on meshes with ny>=2 (rank check: the y-direction rows of stacked element rows become dependent); use 'both' only for ny=1 (and 'y'+nx>=2 analogously untested) -- for the beam-like strip use the default 'x'.
 - **input**:
@@ -67,10 +73,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
 - **output**: list of constraint object indices.
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM)
+
+
 (sec-shells-adddistributedclamptoedge)=
 ## Function: AddDistributedClampToEdge
 
-[`AddDistributedClampToEdge(mbs, plateMesh, edgeKey, components = (0, 1, 2))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1112)
+[`AddDistributedClampToEdge(mbs, plateMesh, edgeKey, components = (0, 1, 2))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1110)
 
 - **function description**: Constrain the TRANSVERSE slope field along a clamped edge at the 2 interior Gauss points of every edge element ('distributed clamp'). Background: nodal clamps (AddClampToGround) fix the edge POSITION field completely (it is conforming), but the transverse slope r_,n along the edge is the classic ACM-type NON-CONFORMING field: between the nodes it receives contributions from the interior/far-node DOFs of the edge element, so the clamp condition is violated mid-edge.  This produces a spurious self-equilibrated strain oscillation across the clamped edge (boundary layer). Constraint formulation (per edge element, per Gauss point +-1/sqrt(3), per component): the transverse slope at the interior edge point must equal the LINEAR interpolation of the two nodal transverse slopes, r_,n(s*) - [(1-s*)/2 r_,n(-1) + (1+s*)/2 r_,n(+1)] = 0. This kills exactly the non-conforming deviation while leaving the nodal slope DOFs (e.g. free axial stretch sx_x of a clamp like [1,1,1, 0,1,1, 1,0,1]) untouched -- mirroring an ideal 1D (cable-like) clamp.  Since the transverse slope is cubic along the edge, 2 interior points reduce it exactly to the linear nodal interpolation.  Each constraint is a LINEAR multipoint constraint on the element's 36 ODE2 coordinates (MarkerObjectODE2Coordinates + ObjectConnectorCoordinateVector with exact constant Jacobian). NOTE: this makes the strain AT the clamp face exact (matches an ideal 1D clamp), but the suppressed non-conforming mode reappears at the next inter-element line (overall L2 error barely changes).  To suppress the non-conformity in the WHOLE mesh (e.g. to reproduce ANCFCable2D exactly with a beam-like strip), use AddSlopeConformityConstraints instead -- but do not combine both on the same elements (duplicate equations -> singular Jacobian).
 - **input**:
@@ -84,7 +93,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
 (sec-shells-applyedgeload)=
 ## Function: ApplyEdgeLoad
 
-[`ApplyEdgeLoad(mbs, plateMesh, edgeKey, loadVector = None, torqueVector = None, distributed = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1184)
+[`ApplyEdgeLoad(mbs, plateMesh, edgeKey, loadVector = None, torqueVector = None, distributed = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1182)
 
 - **function description**: Apply a uniformly distributed force/torque along one plate edge. Accepts the TOTAL load/torque; the force is distributed in one of two ways: distributed=False (default, nodal): Trapezoidal rule on the edge nodes: corner nodes receive 1x the per-element base, interior nodes receive 2x, so the sum equals the total exactly.  NOTE: nodal point forces are NOT work-equivalent to a uniform line load on the cubic (Hermite) edge interpolation -- the slope-conjugate load components are missing, which excites a spurious Saint-Venant boundary layer (local membrane/bending oscillation across the width) at the loaded edge. distributed=True (consistent line load): Work-equivalent uniform line load: per edge element, the force is applied at the 2 Gauss points of the edge (local coordinate +-1/sqrt(3)) via MarkerBodyPosition with weight 1/2 each.  Since the edge field is cubic and the load direction is constant, 2-point Gauss integration of f = int S^T(edge) q ds is EXACT -- including the Hermite slope-conjugate components that nodal forces miss.  Use this to reproduce ideal beam-like load introduction (e.g. matching an ANCFCable2D tip load on a beam-like strip). Torques are always applied nodally (trapezoidal rule).
 - **input**:
@@ -96,10 +105,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
   - `distributed`: if True, apply force as consistent line load (see above)
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateSlitAnnularPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py) (TM)
+
+
 (sec-shells-addrotationalspringdamper)=
 ## Function: AddRotationalSpringDamper
 
-[`AddRotationalSpringDamper(mbs, nodeA, nodeB, dofs, stiffness, damping = 0.0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1274)
+[`AddRotationalSpringDamper(mbs, nodeA, nodeB, dofs, stiffness, damping = 0.0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1272)
 
 - **function description**: Add a CoordinateSpringDamper on each selected DOF between nodeA and nodeB. Used to add a rotational spring/damper at an ANCF plate hinge: dofs=[3,4,5]  resists relative rotation about the y-edge-axis (sx slopes). dofs=[6,7,8]  resists relative twist about the x-edge-axis (sy slopes).
 - **input**:
@@ -115,7 +127,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
 (sec-shells-addedgespringdamper)=
 ## Function: AddEdgeSpringDamper
 
-[`AddEdgeSpringDamper(mbs, nodesA, nodesB, dofs, totalStiffness, totalDamping = 0.0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1305)
+[`AddEdgeSpringDamper(mbs, nodesA, nodesB, dofs, totalStiffness, totalDamping = 0.0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1303)
 
 - **function description**: Distribute a total rotational spring-damper along matching edge node lists. Mirrors ApplyEdgeLoad: distributes totalStiffness via the trapezoidal rule so that the effective stiffness per unit length is uniform regardless of mesh refinement.  Corner nodes (first/last) receive 1x the base weight; interior nodes receive 2x, giving the correct trapezoidal integration.
 - **input**:
@@ -168,7 +180,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
   - `useReducedOrderIntegration`: the integration rule of ObjectANCFThinPlate: 0 = Gauss 5 x 5; 1 and 2 = Lobatto 3 x 3 for the membrane and Gauss 2 x 2 for the bending, which avoids membrane locking (Ntarladima, Pieber, Gerstmayr 2023)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateBenchmarkTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateBenchmarkTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`ANCFThinPlateRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRotationTest.py) (TM), [`ANCFThinPlateTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`shellMeshSlopesScalingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/shellMeshSlopesScalingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateFallingTaperedPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateFallingTaperedPlateTest.py) (TM), [`ANCFThinPlateHemisphericalShellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateHemisphericalShellTest.py) (TM), [`ANCFThinPlatePinchedCylinderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlatePinchedCylinderTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`ANCFThinPlateRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRotationTest.py) (TM), [`ANCFThinPlateSchwabPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSchwabPlateTest.py) (TM), [`ANCFThinPlateSlitAnnularPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py) (TM), ...
 
 
 (sec-module-shells-class-surfacemap)=

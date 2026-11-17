@@ -1,0 +1,11 @@
+{
+  "number": 3568,
+  "title": "ObjectANCFThinPlate is no longer under construction",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The overall and detailed description and the output variables say under construction; with the benchmark tests in the suite this is removed and the description names the benchmarks the element is verified on.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16"
+}

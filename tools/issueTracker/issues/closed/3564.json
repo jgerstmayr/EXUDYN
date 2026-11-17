@@ -1,0 +1,15 @@
+{
+  "number": 3564,
+  "title": "The ANCF thin plate benchmark tests in python/TestModels",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "Six test models of ObjectANCFThinPlate (cantilever strip, slit annular plate, hemispherical shell, pinched cylinder of Sze et al. 2004, the square plate of Schwab et al. 2007, a falling tapered plate) with their reference values; ANCFThinPlateTests.py (2021) is replaced by the Schwab plate test.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 00:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Six benchmark test models of ObjectANCFThinPlate (cantilever strip, slit annular plate, hemispherical shell and pinched cylinder of Sze et al. 2004, the square plate of Schwab et al. 2007, a falling tapered plate), fast in the test suite and with the meshes of the literature and graphics when run directly.",
+  "resolvedInVersion": "1.13.736"
+}

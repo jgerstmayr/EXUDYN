@@ -1010,7 +1010,6 @@ def _CreateMPCZeroMarker(mbs, nCoords=36):
         initialCoordinates=[0.0] * nCoords,
         initialCoordinates_t=[0.0] * nCoords,
         numberOfODE2Coordinates=nCoords,
-        visualization={'show': False},
     ))
     AddNodeConstraints(mbs, nZero, dofs=list(range(nCoords)))
     return mbs.AddMarker(MarkerNodeCoordinates(nodeNumber=nZero))
@@ -1051,7 +1050,6 @@ def _AddSlopeDeviationConstraint(mbs, elem, rowFunc, groundMarker=None,
         scalingMarker0=np.zeros(C.shape),
         scalingMarker1=C,
         offset=offset,
-        visualization={'show': False, 'color': [-1., -1., -1., -1.]},
     ))
 
 

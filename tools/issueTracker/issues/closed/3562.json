@@ -1,0 +1,15 @@
+{
+  "number": 3562,
+  "title": "The static solver writes its residual with the signs of the dynamic solvers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "CSolverStatic writes the ODE2 rows as -RHS + C_q^T lambda, as the time integration does (M a - RHS + C_q^T lambda): the Jacobian is [[K, C_q^T],[C_q, 0]], symmetric for symmetric K and the layout of the dynamic solvers and of the linearization in exudyn.solver; the reaction forces are added in place. The Newton iterates do not change (rows negated in residual and Jacobian); the residual and the Jacobian read through MainSolverStatic have the negated ODE2 rows.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 00:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The static solver writes its residual and Jacobian with the signs of the time integration, K u - f + C_q^T lambda and the tangent stiffness K; the Lagrange multipliers are unchanged.",
+  "resolvedInVersion": "1.13.734"
+}

@@ -2,10 +2,14 @@
   "number": 3554,
   "title": "Reaction forces of DistanceConstraint, SphericalJoint and RevoluteJoint2D: meaning, sign and frame",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "MEDIUM",
   "description": "Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorDistance, ObjectJointSpherical and ObjectJointRevolute2D: the force on which marker, in which frame, the sign; small models with a known reaction (pendulum, a body held against gravity). The results go into docs/dev/design/constraintForces.md and later into the item descriptions.",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 00:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "DistanceConstraint, SphericalJoint and RevoluteJoint2D evaluated: DistanceConstraint gives the tension lambda, independent of the order of the markers; SphericalJoint and RevoluteJoint2D give the force on marker 0 in global coordinates; the same values in the static and the implicit solvers (jointForceBasicTest.py).",
+  "resolvedInVersion": "1.13.733"
 }

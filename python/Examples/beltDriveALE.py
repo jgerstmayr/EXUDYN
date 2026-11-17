@@ -144,8 +144,7 @@ if useALE:
     ANCFElementType = ALECable2D
     nALE = mbs.AddNode(NodeGenericODE2(numberOfODE2Coordinates=1, referenceCoordinates=[0], 
                                           initialCoordinates=[0], initialCoordinates_t=[0]))
-    mALE = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber = nALE, coordinate=0, 
-                                              visualization = {'show':True})) #ALE velocity
+    mALE = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber = nALE, coordinate=0)) #ALE velocity
     nodesANCF = [-1,-1, nALE]
 
     #Constraint for eulerian coordinate

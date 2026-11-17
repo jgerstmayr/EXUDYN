@@ -6520,6 +6520,32 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-40-1"></a>
+### RG4.40.1, RG4.41.2, RG4.42.1 to RG4.42.3 — The static residual with the signs of the time integration; the Force of the basic joints; the ANCF thin plate benchmark tests (2026-11-17, #3562, #3554, #3563, #3564, #3565)
+
+- #3562 (maintainer: approved as proposed): `CSolverStatic::ComputeNewtonResidual` negates the ODE2 rows after
+  `ComputeSystemODE2RHS` and adds $\Cm_\qv\tp\tlambda$ in place, as the time integration (one pass instead of the
+  temporary vector of #3552); the stabilizer term with the opposite sign; `ComputeNewtonJacobian` passes -1 to
+  `JacobianODE2RHS` and +1 to the ODE2-AE block of `JacobianAE`: the Jacobian $[[\Km, \Cm_\qv\tp], [\Cm_\qv, 0]]$, symmetric
+  for a symmetric $\Km$, the layout of the dynamic solvers and of `exudyn.solver`. The multipliers unchanged; the
+  converged static solutions within the Newton tolerance: geometricallyExactBeamRightAngleFrame.py 3.306181076847569 ->
+  3.306181077208998 (the value before #3552), AVX2 3.306181076929815 -> 3.306181076888073, ANCFslidingAndALEjointTest.py
+  -4.426408391497691 -> -4.426408423264769. Not bitwise, although residual and Jacobian only change the sign of the
+  ODE2 rows: not explained in detail (the numerical differentiation of the objects without analytic Jacobian is the
+  candidate). constraintForces.md 3.0, revisions.md.
+- #3554 (RG4.41.2), constraintForces.md 3.2, jointForceBasicTest.py: DistanceConstraint `Force` = $\lambda$, positive in
+  tension, independent of the marker order; SphericalJoint and RevoluteJoint2D the force on marker 0, global
+  ($(0, -mg, 0)$ with the ground as marker 0); the same in the static and the implicit solvers.
+- #3563: `exudyn/shells.py` `_CreateMPCZeroMarker`, `_AddSlopeDeviationConstraint` and `Examples/beltDriveALE.py` without
+  the removed visualization parameters show/color.
+- #3564, #3565 (maintainer: RG4.42 approved, the merge and the checks adding 1000): the six models of the colleague in
+  python/TestModels, their reference values reproduced to the last digit (0.3-0.8 s each); ANCFThinPlateTests.py (2021)
+  and ANCFThinPlateBenchmarkTest.py deleted; the strip under an end moment is a second load case of
+  ANCFThinPlateCantileverTest.py, the linear pinched hemisphere (12 x 12) one of ANCFThinPlateHemisphericalShellTest.py,
+  each checked against the analytic radius / ANCFCable2D and the literature, a failed check adding 1000; the print of
+  the cantilever with cMath.norm (checkPythonMath).
+- Raised: #3569 (RG22.1.15, a plasticity example), #3570 (RG22.1.16, Newton with J2 plasticity at unloading).
+
 <a id="rg4-40"></a>
 ### RG4.40, RG4.41.1 — The sign of the multipliers in the static solver; the Force of the coordinate constraints (2026-11-17, #3552, #3553)
 

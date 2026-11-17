@@ -22,9 +22,14 @@ ANCFcontactFrictionTest
 ANCFgeneralContactCircle
 ANCFmovingRigidBodyTest
 ANCFslidingAndALEjointTest
-ANCFThinPlateBenchmarkTest
+ANCFThinPlateCantileverTest
+ANCFThinPlateFallingTaperedPlateTest
+ANCFThinPlateHemisphericalShellTest
+ANCFThinPlatePinchedCylinderTest
 ANCFThinPlateRevisionTest
 ANCFThinPlateRotationTest
+ANCFThinPlateSchwabPlateTest
+ANCFThinPlateSlitAnnularPlateTest
 appendSystemTest
 automaticStepLieGroupTest
 ballBearingTest
@@ -153,6 +158,7 @@ inspectTest
 itemParameterRenamesTest
 itemVisualizationArgumentTest
 jointArgsTest
+jointForceBasicTest
 journalBearingTest
 kinematicChainTest
 kinematicTreeAndMBStest

@@ -151,6 +151,7 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
     //the objects, loads, reaction forces and algebraic equations in one parallel region; merged below (#3494)
     computationalSystem.ComputeResidualPartsParallel(data.tempCompDataArray, &solutionAE, true, false);
     computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, ode2Residual); //ode2Residual contains RHS (linear case: ode2Residual = F_applied - K*u - D*v)
+    ode2Residual *= -1.; //the ODE2 rows as in the time integration, LHS - RHS = K*u - F_applied + C_q^T lambda (#3562)
     STOPTIMER(timer.ODE2RHS);
 
     STARTTIMER(timer.ODE1RHS);
@@ -202,7 +203,7 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
 		{
 			data.tempODE2[i] -= x[i];
 		}
-		data.tempODE2 *= -currentODE2stabilizer;
+		data.tempODE2 *= currentODE2stabilizer; //LHS - RHS (#3562)
 
 		data.systemMassMatrix->MultMatrixVector(data.tempODE2, data.temp2ODE2);
 		for (Index i = 0; i < data.nODE2; i++)
@@ -213,13 +214,10 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
 		timer.massMatrix += EXUstd::GetTimeInSeconds();
 	}
 
-	//subtract CqT*lambda: the residual is the negative of the one of the time integration, F - K u - C_q^T lambda, so that
-	//the Lagrange multipliers have the same sign in the static and the dynamic solvers (#3552)
+	//add CqT*lambda: the ODE2 rows of the time integration with zero accelerations, so that the Lagrange multipliers
+	//have the same sign in the static and the dynamic solvers (#3552, #3562)
 	timer.reactionForces -= EXUstd::GetTimeInSeconds();
-	data.tempODE2.SetNumberOfItems(data.nODE2);
-	data.tempODE2.SetAll(0.);
-	computationalSystem.ComputeODE2ProjectedReactionForces(data.tempCompDataArray, solutionAE, data.tempODE2);
-	ode2Residual -= data.tempODE2;
+	computationalSystem.ComputeODE2ProjectedReactionForces(data.tempCompDataArray, solutionAE, ode2Residual);
 	timer.reactionForces += EXUstd::GetTimeInSeconds();
 	computationalSystem.ResetResidualParts(); //none may be left for a later call (#3494)
 
@@ -252,7 +250,7 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
 	//compute jacobian (w.r.t. U ==> also add V); jacobianAE used as temporary matrix
 	STARTTIMER(timer.jacobianODE2);
 	computationalSystem.JacobianODE2RHS(data.tempCompDataArray, newton.numericalDifferentiation, *(data.systemJacobian), 
-        1., 0., 1., simulationSettings.staticSolver.computeLoadsJacobian); //ODE2_t part not needed, but ODE1 included!
+        -1., 0., -1., simulationSettings.staticSolver.computeLoadsJacobian); //-d(RHS)/dq = K, as the ODE2 rows are LHS - RHS (#3562); ODE2_t part not needed, but ODE1 included!
 	STOPTIMER(timer.jacobianODE2);
 
     STARTTIMER(timer.jacobianODE1);
@@ -275,8 +273,8 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
 
 	STARTTIMER(timer.jacobianAE);
 	//add jacobian algebraic equations part to system jacobian:
-	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), 1., 1., 1., false, -1.,
-		simulationSettings.staticSolver.constrainODE1Coordinates ? 0. : -1.);// -C_q^T as in the residual (#3552); the ODE1 rows without lambda if they are constrained (#3143)
+	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), 1., 1., 1., false, 1.,
+		simulationSettings.staticSolver.constrainODE1Coordinates ? 0. : -1.);// C_q^T as in the time integration (#3562); the ODE1 rows without lambda if they are constrained (#3143)
 	STOPTIMER(timer.jacobianAE);
 
 	//pout << "stabilizerODE2term=" << simulationSettings.staticSolver.stabilizerODE2term << "\n";
@@ -289,7 +287,7 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
 		data.systemMassMatrix->SetNumberOfRowsAndColumns(data.nODE2, data.nODE2);
 		data.systemMassMatrix->SetAllZero();
 		computationalSystem.ComputeMassMatrix(data.tempCompDataArray, *(data.systemMassMatrix));
-		data.systemMassMatrix->MultiplyWithFactor(-currentODE2stabilizer);
+		data.systemMassMatrix->MultiplyWithFactor(currentODE2stabilizer); //LHS - RHS (#3562)
 
 		data.systemJacobian->AddSubmatrix(*(data.systemMassMatrix));
 		STOPTIMER(timer.massMatrix);

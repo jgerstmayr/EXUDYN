@@ -47,11 +47,14 @@ All implicit solvers solve $\Mm\ddot\qv + \Cm_\qv\tp\tlambda = \fv$ (solver.md, 
 the constraints on the coordinates is $-\Cm_\qv\tp\tlambda$. The static solver had the residual
 $\fv - \Km\qv + \Cm_\qv\tp\tlambda$, the negative of the dynamic one but with the same sign of the reaction term, so its
 multipliers had the opposite sign: a NodePoint held at 0.1 against a spring of 100 gave $+10$ after `SolveStatic`
-and $-10$ after `SolveDynamic`. Since #3552 the static residual is $\fv - \Km\qv - \Cm_\qv\tp\tlambda$ (and
-$-\Cm_\yv\tp\tlambda$ in the ODE1 rows), the Jacobian with $-\Cm_\qv\tp$; the derivative of the reaction forces by
-$\qv$, which `JacobianODE2RHS` adds as $-\partial(\Cm_\qv\tp\tlambda)/\partial\qv$, has now the sign of the residual -
-before it had the opposite sign in the static solver; the static solutions change only within the tolerance of
-Newton (rightAngleFrame.py to 1e-15 after the sign, ANCFslidingAndALEjointTest.py 7e-10).
+and $-10$ after `SolveDynamic`. Since #3552 and #3562 the ODE2 rows of the static residual are those of the time
+integration with zero accelerations, $\Km\qv - \fv + \Cm_\qv\tp\tlambda$ (and $-\Cm_\yv\tp\tlambda$ in the ODE1 rows, as
+there), the Jacobian $\left[\begin{smallmatrix}\Km & \Cm_\qv\tp\\ \Cm_\qv & 0\end{smallmatrix}\right]$ - symmetric for a
+symmetric $\Km$, the layout of the dynamic solvers and of the linearization in `exudyn.solver`; the derivative of the
+reaction forces by $\qv$, which `JacobianODE2RHS` adds, has the sign of the residual - before #3552 it had the opposite
+sign in the static solver; the static solutions changed only within the tolerance of Newton (rightAngleFrame.py to
+1e-15 after the sign, ANCFslidingAndALEjointTest.py 7e-10). Negating the ODE2 rows in residual and Jacobian (#3562)
+does not change the Newton iterates.
 
 The explicit solvers (RK44, DOPRI5, ExplicitEuler, ...) do not compute multipliers: a CoordinateConstraint to the
 ground is eliminated as a fixed coordinate, its `Force` stays 0; constraints between bodies are refused.
@@ -81,7 +84,28 @@ TrapezoidalGGL and LobattoIIIA4 give the same).
 
 ### 3.2 DistanceConstraint, SphericalJoint, RevoluteJoint2D (RG4.41.2, #3554)
 
-Open.
+Checked with jointForceBasicTest.py (static, generalized-alpha index 3 and 2, TrapezoidalIndex2): a body of mass 2
+under gravity 10 in $-y$, at rest in the equilibrium, held by the constraint.
+
+- **DistanceConstraint**: `Force` is $\lambda$ of $c = |\pv_{m1} - \pv_{m0}| - d$, unscaled. With $\ev$ the unit vector
+  from marker 0 to marker 1, $-\partial c/\partial\pv_{m0}\,\lambda = +\lambda\ev$ acts on marker 0 and $-\lambda\ev$ on
+  marker 1: $\lambda > 0$ pulls the markers together - **positive in tension**, $+20$ for the hanging body, independent
+  of the order of the markers. The velocity level form $\ev\tp(\vv_{m1} - \vv_{m0})$ has the same Jacobian and gives the
+  same $\lambda$. No frame: a scalar.
+- **SphericalJoint**: `Force` is $\tlambda$ of $\cv = \pv_{m1} - \pv_{m0}$ in global coordinates, the force on marker 0;
+  marker 1 gets $-\tlambda$. With the ground as marker 0, $(0, -20, 0)$ - the force on the ground, the negative of the
+  force that holds the body; with the markers swapped $(0, +20, 0)$. An axis with `constrainedAxes` 0 has the equation
+  $\lambda_i = 0$, so its component is 0.
+- **RevoluteJoint2D**: `Force` is $[\lambda_0, \lambda_1, 0]$ of $\cv = (\pv_{m1} - \pv_{m0})_{xy}$, global, the force on
+  marker 0, the same signs as SphericalJoint; a 2D body rotated by 0.7 does not change it (the marker positions only).
+- **Solvers**: the same values in the static and all implicit solvers.
+- **The common rule** of the three and of the coordinate constraints (3.1): $\cv$ is a function of marker 1 minus
+  marker 0, and `Force` is $\tlambda$, the force on marker 0 - for the distance a positive tension. The maintainer
+  (2026-11-17) prefers this one interpretation for all, positive on marker 0, although a user holding a body by a joint
+  to the ground expects the opposite sign.
+- **For the description** (#3558): DistanceConstraint "`Force`: the tension $\lambda$; the force on marker 0 is
+  $\lambda\ev$, on marker 1 $-\lambda\ev$, $\ev$ the unit vector from marker 0 to marker 1"; SphericalJoint and
+  RevoluteJoint2D "`Force`: the force of the joint on marker 0, in global coordinates; marker 1 gets the negative".
 
 ### 3.3 GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ, JointUser (RG4.41.3, #3555)
 
