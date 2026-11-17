@@ -117,7 +117,8 @@ mean dilatation of each element, one pressure per element, so that nearly incomp
 **Plasticity**: `LawPlasticityJ2` (`yieldStress`, `hardeningModulus`) in the group `plasticity` of
 `MaterialSolidBasic` is J2 plasticity with linear isotropic hardening, additive in the Green-Lagrange strain;
 `ObjectSolidTetrahedron` keeps the plastic strain of its integration points in a `NodeGenericData` (`dataNodeNumber`),
-computes the stress by the radial return with the consistent tangent and writes the history after each step (#3545).
+computes the stress by the radial return with the consistent tangent and writes the history after each step (#3545); `ObjectSolidFEM` takes it with one data node per element
+(`dataNodeNumbers`), which `FEMinterface.CreateSolidFEM` adds; the stress outputs include the plastic strain (#3550).
 
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,

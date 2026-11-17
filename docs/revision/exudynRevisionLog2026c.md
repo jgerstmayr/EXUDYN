@@ -6520,6 +6520,31 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-8-2"></a>
+### RG22.1.8.2 — J2 plasticity of ObjectSolidFEM: dataNodeNumbers, CreateSolidFEM creates the data nodes (2026-11-17, #3550)
+
+- ObjectSolidFEM: `dataNodeNumbers`, one NodeGenericData per element in the order of the rows of `elementNodes`
+  (D18), appended to the nodes of the object after the mesh nodes, so that the system assembles their data
+  coordinates; `GetNumberOfMeshNodes` counts the mesh nodes only; the requested node type is _None, the point nodes and
+  the data nodes checked in `CheckPreAssembleConsistency` (count = elements, size numberOfIntegrationPoints x 7, empty
+  without plasticity). The forces read the history of the start of the step of each element; `PostNewtonStepBody`
+  repeats the return mapping of all elements with the converged coordinates and writes the data nodes (serial).
+- `CObjectSuperElement::GetMeshNodesLocalODE2Coordinates` accepts further nodes after the mesh and frame nodes if they
+  have no ODE2 coordinates, so that the sparse load Jacobian of #3532 stays with data nodes.
+- The stress outputs (StressLocal, Stress) of both solid objects use the elastic strain, the total strain minus the
+  plastic strain averaged over the integration points of the element (`StrainOrStress(..., plasticStrain)`).
+- `FEMinterface.CreateSolidFEM` adds the data nodes if the material has plasticity (from `mbs.GetMaterial`), unless
+  `dataNodeNumbers` is given.
+- Not done: the batched path for consecutive data nodes and `requireContiguous` (D19) - there is no batched evaluation
+  of the elements yet (Section 11 of the note), so the general path is the only one.
+- solidFEMPlasticityTest.py: a unit cube of 2 x 2 x 2 cells (48 TET4, and TET10) in uniaxial stress, linearKinematics,
+  loading and unloading in static steps: the reaction and the nodal stress output equal the analytic curve to 1e-8; a
+  quasi-static dynamic run with three steps rejected by a post-Newton user function (an error above the tolerance and a
+  smaller step) after the post-Newton step of the mesh wrote the history: force and equivalent plastic strain equal the
+  analytic values (1e-5, 1e-6); plasticity without data nodes refused.
+- Observed: the reaction force of a CoordinateConstraint at the same state has the opposite sign after SolveStatic
+  (offset) and after SolveDynamic (offsetUserFunction); the tests use its magnitude.
+
 <a id="rg22-1-8-1"></a>
 ### RG22.1.8.1 — J2 plasticity of ObjectSolidTetrahedron, the history in a data node (2026-11-17, #3545)
 

@@ -466,10 +466,15 @@
    "by": "Claude-JG",
    "fingerprint": "35c0d5a5acfb"
   },
+  "ObjectSolidFEM": {
+   "checked": "2026-11-17",
+   "by": "Claude-JG",
+   "fingerprint": "2500a7f418e8"
+  },
   "ObjectSolidTetrahedron": {
    "checked": "2026-11-17",
    "by": "Claude-JG",
-   "fingerprint": "e099b83022b8"
+   "fingerprint": "e55364c8edb7"
   },
   "ObjectUserBody": {
    "checked": "2026-11-13",

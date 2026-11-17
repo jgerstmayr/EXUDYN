@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-17  07:35:09 (last modified)
+* @date         2026-11-17  09:05:28 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,6 +38,7 @@ public: // AUTO:
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
     Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)
+    ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material; empty without plasticity (#3550)
     //! AUTO: default constructor with parameter initialization
     CObjectSolidFEMParameters()
     {
@@ -51,6 +52,7 @@ public: // AUTO:
         numericalJacobian = false;
         temperature = Vector();
         elementsPerTask = 64;
+        dataNodeNumbers = ArrayIndex();
     };
 };
 
@@ -198,19 +200,19 @@ public: // AUTO:
     //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
     virtual Index GetNodeNumber(Index localIndex) const override
     {
-        return parameters.nodeNumbers[localIndex];
+        const Index n = parameters.nodeNumbers.NumberOfItems(); return localIndex < n ? parameters.nodeNumbers[localIndex] : parameters.dataNodeNumbers[localIndex - n];
     }
 
     //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
     virtual void SetNodeNumber(Index localIndex, Index nodeNumber) override
     {
-        parameters.nodeNumbers[localIndex]=nodeNumber;
+        const Index n = parameters.nodeNumbers.NumberOfItems(); if (localIndex < n) { parameters.nodeNumbers[localIndex]=nodeNumber; } else { parameters.dataNodeNumbers[localIndex - n]=nodeNumber; }
     }
 
     //! AUTO:  number of nodes; needed for every object; can depend on the configuration
     virtual Index GetNumberOfNodes() const override
     {
-        return parameters.nodeNumbers.NumberOfItems();
+        return parameters.nodeNumbers.NumberOfItems() + parameters.dataNodeNumbers.NumberOfItems();
     }
 
     //! AUTO:  number of ABRV:ODE2 coordinates; needed for object?
@@ -218,6 +220,15 @@ public: // AUTO:
     {
         return 3*parameters.nodeNumbers.NumberOfItems();
     }
+
+    //! AUTO:  true with data nodes: the history of the plasticity is written after each step (#3550)
+    virtual bool HasPostNewtonStepBody() const override
+    {
+        return parameters.dataNodeNumbers.NumberOfItems() != 0;
+    }
+
+    //! AUTO:  writes the history of the integration points of the converged step into the data nodes of the elements; returns 0 (#3550)
+    virtual Real PostNewtonStepBody(Real& recommendedStepSize) override;
 
     //! AUTO:  Get type of object, e.g. to categorize and distinguish during assembly and computation
     virtual CObjectType GetType() const override
@@ -243,10 +254,10 @@ public: // AUTO:
         localReferenceFrameNode = 0; return false;
     }
 
-    //! AUTO:  the mesh nodes are the nodes
+    //! AUTO:  the mesh nodes are the nodes of nodeNumbers, without the data nodes
     virtual Index GetNumberOfMeshNodes() const override
     {
-        return GetNumberOfNodes();
+        return parameters.nodeNumbers.NumberOfItems();
     }
 
     //! AUTO:  return the mesh node pointer; for consistency checks

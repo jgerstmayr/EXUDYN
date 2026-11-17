@@ -7346,7 +7346,8 @@ definitions.append(ItemDefinition(
     step: the radial return gives the stress and the consistent tangent of the current strain; after each step the
     element writes the updated history into the data node, so that the history is part of the system state, restored
     with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
-    are those of the elastic law of the total strain, without the plastic strain (#3545).
+    are those of the elastic law of the total strain minus the plastic strain of the history, averaged over the
+    integration points of the element (#3545, #3550).
 
     #### Inactive element
 
@@ -7568,6 +7569,14 @@ definitions.append(ItemDefinition(
     With `temperature`, one temperature per mesh node, the thermal expansion of the material acts as for
     `ObjectSolidTetrahedron`.
 
+    #### Plasticity
+
+    A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) needs `dataNodeNumbers`, one `NodeGenericData` per
+    element in the order of the rows of `elementNodes`, each with 7 data coordinates per integration point, as the
+    `dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
+    `FEMinterface.CreateSolidFEM` adds the data nodes for such a material. The data nodes are nodes of the object after
+    the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
+
     #### Parallel computation
 
     The object gives the parallel loops of the residual, the Jacobian and the mass matrix one task per `elementsPerTask`
@@ -7661,6 +7670,10 @@ definitions.append(ItemDefinition(
             pythonName='elementsPerTask',
             defaultValue=64,
             description=r'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)'),
+        ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='dataNodeNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material; empty without plasticity (#3550)'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPreCompute', implementation='return true;',
             description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),
@@ -7704,14 +7717,20 @@ definitions.append(ItemDefinition(
             implementation='return "SolidFEM";',
             description=r'Get type name of object; could also be realized via a string -> type conversion?'),
         ItemFunctionDef('GetNodeNumber',
-            implementation='return parameters.nodeNumbers[localIndex];'),
+            implementation='const Index n = parameters.nodeNumbers.NumberOfItems(); return localIndex < n ? parameters.nodeNumbers[localIndex] : parameters.dataNodeNumbers[localIndex - n];'),
         ItemFunctionDef('SetNodeNumber',
-            implementation='parameters.nodeNumbers[localIndex]=nodeNumber;'),
+            implementation='const Index n = parameters.nodeNumbers.NumberOfItems(); if (localIndex < n) { parameters.nodeNumbers[localIndex]=nodeNumber; } else { parameters.dataNodeNumbers[localIndex - n]=nodeNumber; }'),
         ItemFunctionDef('GetNumberOfNodes',
-            implementation='return parameters.nodeNumbers.NumberOfItems();'),
+            implementation='return parameters.nodeNumbers.NumberOfItems() + parameters.dataNodeNumbers.NumberOfItems();'),
         ItemFunctionDef('GetODE2Size',
             implementation='return 3*parameters.nodeNumbers.NumberOfItems();'),
-        ItemRequestedTypes('Node', ['Position']),
+        ItemRequestedTypes('Node', [], description=r'the NodePoint nodes, and the NodeGenericData of dataNodeNumbers; checked by CheckPreAssembleConsistency'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='HasPostNewtonStepBody', implementation='return parameters.dataNodeNumbers.NumberOfItems() != 0;',
+            description=r'true with data nodes: the history of the plasticity is written after each step (#3550)'),
+        ItemFunction(type=TReal, destination=DestComp,
+            pythonName='PostNewtonStepBody', args='Real& recommendedStepSize',
+            description=r'writes the history of the integration points of the converged step into the data nodes of the elements; returns 0 (#3550)'),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded + (Index)CObjectType::SuperElement);',
@@ -7725,8 +7744,8 @@ definitions.append(ItemDefinition(
             implementation='localReferenceFrameNode = 0; return false;'),
         ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
             pythonName='GetNumberOfMeshNodes',
-            implementation='return GetNumberOfNodes();',
-            description=r'the mesh nodes are the nodes'),
+            implementation='return parameters.nodeNumbers.NumberOfItems();',
+            description=r'the mesh nodes are the nodes of nodeNumbers, without the data nodes'),
         ItemFunctionDef('GetMeshNode'),
         ItemFunctionDef('GetMeshNodeLocalPosition'),
         ItemFunctionDef('GetMeshNodeLocalVelocity'),

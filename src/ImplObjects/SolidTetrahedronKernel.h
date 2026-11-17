@@ -689,9 +689,10 @@ namespace SolidTetrahedron
 	//! StrainLocal, StressLocal (Green-Lagrange, second Piola-Kirchhoff), Strain or Stress (Euler-Almansi, Cauchy) at
 	//! natural coordinates p, of the reference positions X and the nodal displacements u, as Voigt vector with engineering
 	//! shear strains, of the elastic law without damping; the strains are the total ones, the stresses those of the elastic
-	//! part with the nodal temperatures (nullptr: none)
+	//! part with the nodal temperatures (nullptr: none); with plasticStrain (Voigt, engineering shear; nullptr: none) the
+	//! stress of MaterialSolidBasic of the strain minus the plastic strain (#3550)
 	inline Vector6D StrainOrStress(OutputVariableType variableType, const CMaterial& material, Index nNodes, bool linear,
-		const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures)
+		const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures, const Real* plasticStrain = nullptr)
 	{
 		const Matrix3D F = DeformationGradient(nNodes, p, X, u);
 		Matrix3D H = F;
@@ -706,7 +707,16 @@ namespace SolidTetrahedron
 			theta = ThermalStretch(material, temperature);
 		}
 		Matrix3D S, E;
-		if (linear)
+		if (plasticStrain) //J2 plasticity: MaterialSolidBasic, no temperature (CheckPlasticity)
+		{
+			E = 0.5 * (linear ? (H + H.GetTransposed()) : (F.GetTransposed() * F - EXUmath::unitMatrix3D));
+			Matrix6D D0;
+			MaterialSolid::LinearElasticity(material, D0);
+			Vector6D elasticStrain = StrainToVoigt(E);
+			for (Index I = 0; I < 6; I++) { elasticStrain[I] -= plasticStrain[I]; }
+			S = FromVoigt(D0 * elasticStrain);
+		}
+		else if (linear)
 		{
 			E = 0.5 * (H + H.GetTransposed());
 			Matrix6D D0;

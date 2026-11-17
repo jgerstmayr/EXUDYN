@@ -2463,7 +2463,7 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	CObjectSolidFEM* cObject = (CObjectSolidFEM*)GetCObject();
-	const Index nNodes = cObject->GetNumberOfNodes();
+	const Index nNodes = cObject->GetNumberOfMeshNodes(); //the NodePoint nodes, without the data nodes (#3550)
 	for (Index i = 0; i < nNodes; i++)
 	{
 		if (std::strcmp(mainSystem.GetMainSystemData().GetMainNode(cObject->GetNodeNumber(i)).GetTypeName(), "Point") != 0)
@@ -2529,12 +2529,33 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName() + "': the solid law is not active (its stiffness is 0)";
 		return false;
 	}
-	if (MaterialIsGroupActive(*materials[materialNumber], MaterialGroup::Plasticity))
+	//the history of plasticity: one NodeGenericData of numberOfIntegrationPoints x 7 coordinates per element (#3550)
+	const Index nHistory = MaterialNumberOfHistoryVariables(*materials[materialNumber]);
+	const Index nElements = elements.NumberOfRows();
+	const Index nData = cObject->GetParameters().dataNodeNumbers.NumberOfItems();
+	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(elements.NumberOfColumns(), points);
+	if (nHistory != 0 && nData != nElements)
 	{
-		errorString = "ObjectSolidFEM: material " + EXUstd::ToString(materialNumber) + " '"
-			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName()
-			+ "' has plasticity, which ObjectSolidFEM does not take; ObjectSolidTetrahedron elements with a data node take it (#3545)";
+		errorString = "ObjectSolidFEM: the material has plasticity, whose history needs one NodeGenericData with "
+			+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates per element in dataNodeNumbers, " + EXUstd::ToString(nElements)
+			+ " data nodes, but there are " + EXUstd::ToString(nData) + "; FEMinterface.CreateSolidFEM adds them";
 		return false;
+	}
+	if (nHistory == 0 && nData != 0)
+	{
+		errorString = "ObjectSolidFEM: dataNodeNumbers must be empty, because the material has no plasticity";
+		return false;
+	}
+	for (Index e = 0; e < nData; e++)
+	{
+		const CNode* node = cObject->GetCNode(nNodes + e);
+		if (node->GetType() != Node::GenericData || node->GetNumberOfDataCoordinates() != nPointsUsed * nHistory)
+		{
+			errorString = "ObjectSolidFEM: dataNodeNumbers[" + EXUstd::ToString(e) + "] must be a NodeGenericData with numberOfIntegrationPoints x 7 = "
+				+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates for the plasticity of the material, but has "
+				+ EXUstd::ToString(node->GetNumberOfDataCoordinates());
+			return false;
+		}
 	}
 	return true;
 }

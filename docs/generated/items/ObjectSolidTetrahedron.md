@@ -131,7 +131,8 @@ equivalent plastic strain $\alpha$, all zero for a virgin material. The forces u
 step: the radial return gives the stress and the consistent tangent of the current strain; after each step the
 element writes the updated history into the data node, so that the history is part of the system state, restored
 with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
-are those of the elastic law of the total strain, without the plastic strain (#3545).
+are those of the elastic law of the total strain minus the plastic strain of the history, averaged over the
+integration points of the element (#3545, #3550).
 
 ### Inactive element
 

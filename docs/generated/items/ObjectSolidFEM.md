@@ -10,8 +10,8 @@ A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint
 
 ## Interface
 
-- Nodes it takes: [](#sec-item-nodepoint), [](#sec-item-noderigidbodyep), [](#sec-item-noderigidbodyrxyz), [](#sec-item-noderigidbodyrotveclg), [](#sec-item-nodepointslope1), [](#sec-item-nodepointslope12), [](#sec-item-nodepointslope23), [](#sec-item-nodepointground), [](#sec-item-nodeuser)
 - Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markersuperelementposition), [](#sec-item-markersuperelementrigid)
+- Nodes: see the detailed description
 
 ## Parameters
 
@@ -30,6 +30,7 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530) |
+| **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material; empty without plasticity (#3550) |
 | **visualization** | VObjectSolidFEM |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -85,6 +86,14 @@ that the object is meant for the sparse solvers; `computeMassMatrixInversePerBod
 
 With `temperature`, one temperature per mesh node, the thermal expansion of the material acts as for
 `ObjectSolidTetrahedron`.
+
+### Plasticity
+
+A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) needs `dataNodeNumbers`, one `NodeGenericData` per
+element in the order of the rows of `elementNodes`, each with 7 data coordinates per integration point, as the
+`dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
+`FEMinterface.CreateSolidFEM` adds the data nodes for such a material. The data nodes are nodes of the object after
+the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
 
 ### Parallel computation
 

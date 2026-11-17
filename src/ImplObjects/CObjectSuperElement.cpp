@@ -27,8 +27,12 @@ bool CObjectSuperElement::GetMeshNodesLocalODE2Coordinates(const ArrayIndex& mes
 {
 	Index frameNode = 0;
 	bool hasFrame = HasReferenceFrame(frameNode);
-	Index nNodes = GetNumberOfNodes();
-	if (GetNumberOfMeshNodes() + (hasFrame ? 1 : 0) != nNodes) { return false; } //mesh nodes that are not nodes, as modes
+	const Index nNodes = GetNumberOfMeshNodes() + (hasFrame ? 1 : 0); //the nodes with ODE2 coordinates come first
+	if (nNodes > GetNumberOfNodes()) { return false; } //mesh nodes that are not nodes, as modes
+	for (Index i = nNodes; i < GetNumberOfNodes(); i++) //further nodes only without ODE2 coordinates, as data nodes (#3550)
+	{
+		if (GetCNode(i)->GetNumberOfODE2Coordinates() != 0) { return false; }
+	}
 
 	//the first local coordinate of each node
 	thread_local std::vector<Index> nodeStart;

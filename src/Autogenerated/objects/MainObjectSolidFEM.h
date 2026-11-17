@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-17  07:35:09 (last modified)
+* @date         2026-11-17  09:05:28 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -101,10 +101,10 @@ public: // AUTO:
         return "SolidFEM";
     }
 
-    //! AUTO:  provide requested nodeType for objects; used for automatic checks in CheckSystemIntegrity(); where no exact type can be given, a generic type is used and the check is done in CheckPreAssembleConsistency(...)
+    //! AUTO:  the NodePoint nodes, and the NodeGenericData of dataNodeNumbers; checked by CheckPreAssembleConsistency
     virtual Node::Type GetRequestedNodeType() const override
     {
-        return Node::Position;
+        return Node::_None;
     }
 
     //! AUTO:  Check consistency prior to CSystem::Assemble(); needs to find all possible violations such that Assemble() would fail
@@ -124,6 +124,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "numericalJacobian")) { EPyUtils::FromPython(d["numericalJacobian"], cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); }
         if (EPyUtils::DictItemExists(d, "temperature")) { EPyUtils::FromPython(d["temperature"], cObjectSolidFEM->GetParameters().temperature); }
         if (EPyUtils::DictItemExists(d, "elementsPerTask")) { EPyUtils::FromPython(d["elementsPerTask"], cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); }
+        if (EPyUtils::DictItemExists(d, "dataNodeNumbers")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["dataNodeNumbers"], cObjectSolidFEM->GetParameters().dataNodeNumbers); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); }
@@ -147,6 +148,7 @@ public: // AUTO:
         d["numericalJacobian"] = (bool)cObjectSolidFEM->GetParameters().numericalJacobian;
         d["temperature"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature);
         d["elementsPerTask"] = (Index)cObjectSolidFEM->GetParameters().elementsPerTask;
+        d["dataNodeNumbers"] = EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers);
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectSolidFEM->GetShow();
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor());
@@ -169,6 +171,7 @@ public: // AUTO:
         else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().numericalJacobian); } //! AUTO: get parameter
         else if (parameterName.compare("temperature") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature); } //! AUTO: get parameter
         else if (parameterName.compare("elementsPerTask") == 0) { return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); } //! AUTO: get parameter
+        else if (parameterName.compare("dataNodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectSolidFEM->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); } //! AUTO: get parameter
         else if (parameterName.compare("VtriangleMesh") == 0) { return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); } //! AUTO: get parameter
@@ -192,6 +195,7 @@ public: // AUTO:
         else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); } //! AUTO: set parameter
         else if (parameterName.compare("temperature") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().temperature); } //! AUTO: set parameter
         else if (parameterName.compare("elementsPerTask") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); } //! AUTO: set parameter
+        else if (parameterName.compare("dataNodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); } //! AUTO: set parameter
         else if (parameterName.compare("VtriangleMesh") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); } //! AUTO: set parameter

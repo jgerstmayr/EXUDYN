@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.725.dev1
+- Exudyn version = 1.13.726.dev1
 - last change = 2026-11-17
-- Number of issues = 3552
-- Number of resolved issues = 3502 (725 in current version)
+- Number of issues = 3553
+- Number of resolved issues = 3503 (726 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9042,9 +9042,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` LawViscoelasticMaxwell: generalized Maxwell viscoelasticity of the solid elements (#3551)
   - description: A material law of finite-strain viscoelasticity (generalized Maxwell, Prony series of shear moduli and relaxation times) for ObjectSolidTetrahedron and ObjectSolidFEM, the internal stresses of each branch as history in the data node, the recursive update of the step; with the mechanism of \#3545.
   - date raised: 2026-11-17
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: J2 plasticity with one data node per element (#3550)
-  - description: ObjectSolidFEM with a material of LawPlasticityJ2: dataNodeNumbers, one NodeGenericData of numberOfIntegrationPoints x 7 per element, the history of the start of the step in the forces and the update after each step as ObjectSolidTetrahedron (\#3545); FEMinterface.CreateSolidFEM creates the data nodes; a rejected step restores the history.
-  - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactConvexConvex: the bristle stiffness of the sliding friction (#3549)
   - description: Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (\#2097). Design: docs/dev/design/advancedItemContact.md.
   - date raised: 2026-11-17
@@ -9222,3 +9219,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` CoordinateConstraint: the output Force has opposite signs after SolveStatic and SolveDynamic (#3552)
+  - description: The same equilibrium state (a NodePoint held by a CoordinateConstraint with offset 0.1 against a CoordinateSpringDamper of stiffness 100) gives the output variable Force +10 after SolveStatic and -10 after SolveDynamic (generalized-alpha), with offset and with offsetUserFunction. One of the solvers stores the Lagrange multipliers with the other sign, or the output reads them differently; to be checked for the other constraints and the reaction forces (\#3516).
+  - date raised: 2026-11-17

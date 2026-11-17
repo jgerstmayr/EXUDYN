@@ -823,7 +823,7 @@ items = {
   'ObjectSolidFEM': {
     'kind': 'Object',
     'types': ['Body', 'MultiNoded', 'SuperElement'],
-    'requestedNodeTypes': ['Position'],
+    'requestedNodeTypes': [],
     'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'DisplacementMassIntegral_q', 'SuperElement'],
     'outputVariables': ['Position', 'Displacement', 'Velocity', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
@@ -838,6 +838,7 @@ items = {
       'numericalJacobian': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the Jacobian of each element by central differences of its forces, a check of the analytic one'},
       'temperature': {'type': 'NumpyVector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': '[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'},
       'elementsPerTask': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '64', 'mustBeGiven': False, 'description': 'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)'},
+      'dataNodeNumbers': {'type': 'ArrayNodeIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'one NodeGenericData per element, aligned with the rows of elementNodes, each with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material; empty without plasticity (#3550)'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},

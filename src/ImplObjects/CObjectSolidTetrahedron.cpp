@@ -275,8 +275,17 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		ElementVector X, u;
 		GetNodalPositions(X, ConfigurationType::Reference);
 		GetNodalDisplacements(u, configuration);
+		PreCompute(); //numberOfPoints
+		const Real* history = DataNodeHistory(*this, configuration);
+		Real plasticStrain[6]; //averaged over the integration points (#3550)
+		const bool plastic = history && MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity);
+		for (Index I = 0; plastic && I < 6; I++)
+		{
+			plasticStrain[I] = 0.;
+			for (Index g = 0; g < numberOfPoints; g++) { plasticStrain[I] += history[g * historyJ2 + I] / (Real)numberOfPoints; }
+		}
 		value.CopyFrom(StrainOrStress(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), parameters.linearKinematics, X, u, localPosition,
-			NodalTemperatures()));
+			NodalTemperatures(), plastic ? plasticStrain : nullptr));
 		break;
 	}
 	case OutputVariableType::KineticEnergy:

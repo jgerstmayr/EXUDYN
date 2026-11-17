@@ -3617,7 +3617,8 @@ class FEMinterface:
     def CreateSolidFEM(self, mbs, materialNumber, elementSet=None, nodeNumbers=None, color=[0.9,0.4,0.4,1.], **parameters):
         """add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on
         NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword
-        arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5 (#3531)
+        arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5 (#3531); for a
+        material with plasticity, one NodeGenericData per element for the history, as dataNodeNumbers (#3550)
 
         Args:
             mbs: the system to which the nodes and the object are added
@@ -3647,6 +3648,16 @@ class FEMinterface:
         local = -np.ones(self.NumberOfNodes(), dtype=int)
         local[used] = np.arange(len(used))
         triangles = SolidElementsSurface(elements)
+        if 'dataNodeNumbers' not in parameters:
+            plasticity = mbs.GetMaterial(materialNumber).get('plasticity', {})
+            if plasticity.get('yieldStress', 0.) != 0.: #7 history values per integration point (#3550)
+                nPoints = parameters.get('numberOfIntegrationPoints', 0)
+                if nPoints == 0:
+                    nPoints = 1 if elements.shape[1] == 4 else 4
+                nData = 7*nPoints
+                parameters['dataNodeNumbers'] = [mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData,
+                                                                                 initialCoordinates=[0.]*nData))
+                                                 for e in range(len(elements))]
         oSolidFEM = mbs.AddObject(eii.ObjectSolidFEM(nodeNumbers=[int(nodeNumbers[k]) for k in used],
                                                      elementNodes=local[elements], materialNumber=materialNumber,
                                                      visualization=eii.VObjectSolidFEM(triangleMesh=local[triangles], color=color),

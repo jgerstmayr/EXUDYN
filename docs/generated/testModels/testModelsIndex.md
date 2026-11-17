@@ -262,6 +262,7 @@ sliderCrank3Dtest
 sliderCrankFloatingTest
 SlidingJoint2DTest
 slidingJointRotationTest
+solidFEMPlasticityTest
 solidFEMTest
 solidMeanDilatationTest
 solidPlasticityJ2Test

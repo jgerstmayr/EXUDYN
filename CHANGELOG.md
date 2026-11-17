@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 658 | 1.13.725 |
+| 1.13 | Newborn | 659 | 1.13.726 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.726** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: J2 plasticity with one data node per element (#3550)
+  - description: ObjectSolidFEM with a material of LawPlasticityJ2: dataNodeNumbers, one NodeGenericData of numberOfIntegrationPoints x 7 per element, the history of the start of the step in the forces and the update after each step as ObjectSolidTetrahedron (\#3545); FEMinterface.CreateSolidFEM creates the data nodes; a rejected step restores the history.
+  - **notes:** ObjectSolidFEM takes LawPlasticityJ2: dataNodeNumbers, one NodeGenericData per element with 7 history values per integration point; FEMinterface.CreateSolidFEM adds them; the stress outputs of ObjectSolidFEM and ObjectSolidTetrahedron include the plastic strain.
+  - date resolved: **2026-11-17 09:24**, date raised: 2026-11-17
 - **1.13.725** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` J2 plasticity of ObjectSolidTetrahedron: LawPlasticityJ2 and the history of the integration points in a data node (#3545)
   - description: The first law with history (nonlinearTetrahedra.md section 4.2, D18): LawPlasticityJ2 (yieldStress, hardeningModulus) in the material group plasticity, additive in the Green-Lagrange strain with linear isotropic hardening, with MaterialSolidBasic; 7 values per integration point (plastic strain, equivalent plastic strain) in a NodeGenericData of the element (dataNodeNumber); the residual reads the history of the start of the step and performs the radial return with the consistent tangent, PostNewtonStepBody writes the updated history. ObjectSolidFEM (dataNodeNumbers) and generalized Maxwell follow.
   - **notes:** J2 plasticity: LawPlasticityJ2 (yieldStress, hardeningModulus) in the group plasticity of MaterialSolidBasic, additive in the Green-Lagrange strain with linear isotropic hardening; ObjectSolidTetrahedron keeps the history of its integration points in a NodeGenericData (dataNodeNumber), computes the stress by the radial return with the consistent tangent and writes the history after each step (revision2026c step RG22.1.8.1)

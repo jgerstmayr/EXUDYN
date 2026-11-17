@@ -5626,15 +5626,15 @@ class ObjectSolidFEM:
 
         elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
 
+        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material; empty without plasticity (#3550); type: ArrayNodeIndex
+
         visualization: visualization data, see VObjectSolidFEM
 
     Notes:
         Object has/provides the following types: ``Body``, ``MultiNoded``, ``SuperElement``
 
-        Requested Node type: ``Position``
-
     """
-    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], elementsPerTask = 64, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], elementsPerTask = 64, dataNodeNumbers = [], visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.elementNodes = np.array(elementNodes)
@@ -5646,6 +5646,7 @@ class ObjectSolidFEM:
         self.numericalJacobian = numericalJacobian
         self.temperature = CheckForValidNumpyArray(temperature)
         self.elementsPerTask = elementsPerTask
+        self.dataNodeNumbers = copy.copy(dataNodeNumbers)
         self.visualization = _ItemVisualization(visualization, VObjectSolidFEM)
 
     def __iter__(self):
@@ -5661,6 +5662,7 @@ class ObjectSolidFEM:
         yield 'numericalJacobian', self.numericalJacobian
         yield 'temperature', self.temperature
         yield 'elementsPerTask', self.elementsPerTask
+        yield 'dataNodeNumbers', self.dataNodeNumbers
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
         yield 'VtriangleMesh', dict(self.visualization)["triangleMesh"]
