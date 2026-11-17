@@ -153,8 +153,8 @@ __all__ = [
     'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement',
     'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker',
     'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
-    'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2', 'MaterialSolidBasic',
-    'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin',
+    'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell',
+    'MaterialSolidBasic', 'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin',
     ]
 
 
@@ -5531,7 +5531,7 @@ class ObjectSolidTetrahedron:
 
         activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
 
-        dataNodeNumber: a NodeGenericData with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material (the plastic strain and the equivalent plastic strain of each integration point); invalid without plasticity (#3545); type: NodeIndex
+        dataNodeNumber: a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551); type: NodeIndex
 
         visualization: visualization data, see VObjectSolidTetrahedron
 
@@ -5626,7 +5626,7 @@ class ObjectSolidFEM:
 
         elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
 
-        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material; empty without plasticity (#3550); type: ArrayNodeIndex
+        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551); type: ArrayNodeIndex
 
         visualization: visualization data, see VObjectSolidFEM
 
@@ -11848,6 +11848,30 @@ class LawPlasticityJ2:
     def __repr__(self):
         return str(dict(self))
 
+class LawViscoelasticMaxwell:
+    """Generalized Maxwell viscoelasticity of the group viscoelasticity: Maxwell branches of shear moduli and relaxation times parallel to the solid law.
+    
+    Args:
+        shearModuli: [SI:N/m^2] the shear moduli of the Maxwell branches, at most 8; empty: no viscoelasticity
+
+        relaxationTimes: [SI:s] the relaxation times of the branches, positive, one per shear modulus
+
+    Notes:
+        The law is active if shearModuli is not zero.
+
+    """
+    def __init__(self, shearModuli = [], relaxationTimes = []):
+        self.shearModuli = shearModuli
+        self.relaxationTimes = relaxationTimes
+
+    def __iter__(self):
+        yield 'lawType', 'ViscoelasticMaxwell'
+        yield 'shearModuli', self.shearModuli
+        yield 'relaxationTimes', self.relaxationTimes
+
+    def __repr__(self):
+        return str(dict(self))
+
 class MaterialSolidBasic:
     r"""An isotropic elastic solid given by Young's modulus and Poisson's ratio: the Saint Venant-Kirchhoff law in a geometrically nonlinear element, Hooke's law in a linear one.
     
@@ -11866,11 +11890,13 @@ class MaterialSolidBasic:
 
         plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
 
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+
     Notes:
         The solid law is active if youngsModulus is not zero.
 
     """
-    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None):
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
         self.youngsModulus = youngsModulus
@@ -11878,6 +11904,7 @@ class MaterialSolidBasic:
         self.damping = LawDampingRayleigh() if damping is None else damping
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
+        self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
 
     def __iter__(self):
         yield 'materialType', 'SolidBasic'
@@ -11888,6 +11915,7 @@ class MaterialSolidBasic:
         yield 'damping', dict(self.damping)
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)
+        yield 'viscoelasticity', dict(self.viscoelasticity)
 
     def __repr__(self):
         return str(dict(self))
@@ -11910,11 +11938,13 @@ class MaterialSolidNeoHooke:
 
         plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
 
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+
     Notes:
         The solid law is active if youngsModulus is not zero.
 
     """
-    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None):
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
         self.youngsModulus = youngsModulus
@@ -11922,6 +11952,7 @@ class MaterialSolidNeoHooke:
         self.damping = LawDampingRayleigh() if damping is None else damping
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
+        self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
 
     def __iter__(self):
         yield 'materialType', 'SolidNeoHooke'
@@ -11932,6 +11963,7 @@ class MaterialSolidNeoHooke:
         yield 'damping', dict(self.damping)
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)
+        yield 'viscoelasticity', dict(self.viscoelasticity)
 
     def __repr__(self):
         return str(dict(self))
@@ -11956,11 +11988,13 @@ class MaterialSolidMooneyRivlin:
 
         plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
 
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+
     Notes:
         The solid law is active if c10 or c01 is not zero.
 
     """
-    def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None, plasticity = None):
+    def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
         self.c10 = c10
@@ -11969,6 +12003,7 @@ class MaterialSolidMooneyRivlin:
         self.damping = LawDampingRayleigh() if damping is None else damping
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
+        self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
 
     def __iter__(self):
         yield 'materialType', 'SolidMooneyRivlin'
@@ -11980,6 +12015,7 @@ class MaterialSolidMooneyRivlin:
         yield 'damping', dict(self.damping)
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)
+        yield 'viscoelasticity', dict(self.viscoelasticity)
 
     def __repr__(self):
         return str(dict(self))

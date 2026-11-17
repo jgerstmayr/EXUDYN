@@ -19,6 +19,7 @@
 
 #include "Utilities/ReleaseAssert.h"
 #include "Utilities/BasicDefinitions.h" //Real, Index
+#include <vector>
 
 //! the law of the group solid; the material type chooses it
 enum class MaterialSolidLaw { None = 0, Basic = 1, NeoHooke = 2, MooneyRivlin = 3 };
@@ -28,8 +29,10 @@ enum class MaterialDampingLaw { None = 0, Rayleigh = 1 };
 enum class MaterialThermalExpansionLaw { None = 0, Isotropic = 1 };
 //! the law of the group plasticity (#3545)
 enum class MaterialPlasticityLaw { None = 0, J2 = 1 };
+//! the law of the group viscoelasticity (#3551)
+enum class MaterialViscoelasticityLaw { None = 0, Maxwell = 1 };
 //! the groups of a material, for MaterialIsGroupActive
-enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2, Plasticity = 3 };
+enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2, Plasticity = 3, Viscoelasticity = 4 };
 
 class CMaterial
 {
@@ -54,6 +57,10 @@ public:
 	MaterialPlasticityLaw plasticityLaw = MaterialPlasticityLaw::J2; //!< the plasticity law (#3545)
 	Real yieldStress = 0.;                             //!< initial yield stress [SI:N/m^2]; 0: elastic
 	Real hardeningModulus = 0.;                        //!< linear isotropic hardening modulus [SI:N/m^2]
+
+	MaterialViscoelasticityLaw viscoelasticityLaw = MaterialViscoelasticityLaw::Maxwell; //!< the viscoelasticity law (#3551)
+	std::vector<Real> maxwellShearModuli;              //!< the shear moduli of the Maxwell branches [SI:N/m^2]; empty: elastic
+	std::vector<Real> maxwellRelaxationTimes;          //!< the relaxation times of the Maxwell branches [SI:s]
 
 	Index changeCounter = 0;                           //!< incremented by every change of the material (M5)
 
@@ -91,15 +98,22 @@ inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group
 		return material.thermalExpansionLaw == MaterialThermalExpansionLaw::Isotropic && material.thermalExpansionCoefficient != 0.;
 	case MaterialGroup::Plasticity:
 		return material.plasticityLaw == MaterialPlasticityLaw::J2 && material.yieldStress != 0.;
+	case MaterialGroup::Viscoelasticity:
+		if (material.viscoelasticityLaw != MaterialViscoelasticityLaw::Maxwell) { return false; }
+		for (Real G : material.maxwellShearModuli) { if (G != 0.) { return true; } }
+		return false;
 	default: return false;
 	}
 }
 
 //! the number of history variables per integration point of the material: 7 for J2 plasticity (the plastic strain in
-//! Voigt form and the equivalent plastic strain), 0 without history (#3545)
+//! Voigt form and the equivalent plastic strain, #3545), 6 per branch of the Maxwell law (the viscous strain of the
+//! branch in Voigt form, #3551), 0 without history
 inline Index MaterialNumberOfHistoryVariables(const CMaterial& material)
 {
-	return MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? 7 : 0;
+	Index n = MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? 7 : 0;
+	if (MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity)) { n += 6 * (Index)material.maxwellShearModuli.size(); }
+	return n;
 }
 
 #endif

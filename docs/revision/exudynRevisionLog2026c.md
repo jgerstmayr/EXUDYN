@@ -6520,6 +6520,29 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-8-3"></a>
+### RG22.1.8.3 — Generalized Maxwell viscoelasticity (LawViscoelasticMaxwell) (2026-11-17, #3551)
+
+- `LawViscoelasticMaxwell` (`shearModuli`, `relaxationTimes`, lists) in the group `viscoelasticity` of every material
+  type (definitions, `CMaterial::maxwellShearModuli/maxwellRelaxationTimes`, `MainMaterial::SetViscoelasticity`,
+  lawType 'ViscoelasticMaxwell'); active if a shear modulus is not 0; `MaterialNumberOfHistoryVariables` adds 6 per
+  branch.
+- The branches act on the deviator of the Green-Lagrange (or the linearized) strain, parallel to the solid law of any
+  material type: $\Sm_i = 2G_i(\Em^{dev} - \Em_{v,i})$, $\tau_i\dot\Em_{v,i} = \Em^{dev} - \Em_{v,i}$, backward Euler over
+  the step, $\Em^{dev} - \Em_{v,i} = \frac{\tau_i}{\tau_i + \Delta t}(\Em^{dev} - \Em_{v,i}^0)$; tangent
+  $2G_i\frac{\tau_i}{\tau_i+\Delta t}\mathbb{I}_d$. `SolidTetrahedron::MaxwellBranches`, `MaxwellEnergy`; the step
+  $\Delta t$ is the current time minus the time of the start of the step (`StepSize` in both objects), passed to
+  `ElementForces` and `ElementJacobianNumerical`. The history stride is `MaterialNumberOfHistoryVariables` instead of
+  7; at most 8 branches (`maxMaxwellBranches`). Refused together with plasticity, nodal temperatures and meanDilatation
+  (`CheckViscoelasticity`).
+- The data nodes of both objects and `CreateSolidFEM` take 6 values per branch and point; the messages of
+  `CheckPreAssembleConsistency` name the size per law.
+- solidViscoelasticMaxwellTest.py: the group in the material dictionary; relaxation of a cube of 48 TET4
+  (ObjectSolidFEM) held at a uniaxial strain, two branches, 25 steps: the reaction equals the backward Euler solution
+  to 1e-10 for the linear and the nonlinear element, the strain energy with the branch energy to 1e-10, the exponential
+  relaxation within 2 %; the analytic Jacobian of Neo-Hooke with the branches (six TET10 with a history) against the
+  numerical one; plasticity with viscoelasticity refused.
+
 <a id="rg22-1-8-2"></a>
 ### RG22.1.8.2 — J2 plasticity of ObjectSolidFEM: dataNodeNumbers, CreateSolidFEM creates the data nodes (2026-11-17, #3550)
 

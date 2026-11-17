@@ -51,7 +51,8 @@ Check(mbs.GetMaterial(rubber)['c01'] == 2e4 and mbs.GetMaterial(rubber)['damping
 Check(mbs.GetMaterialDefaults('SolidNeoHooke') == {'materialType': 'SolidNeoHooke', 'name': '', 'density': 0.,
       'youngsModulus': 0., 'poissonsRatio': 0., 'damping': {'lawType': 'DampingRayleigh', 'alpha': 0., 'beta': 0.},
       'thermalExpansion': {'lawType': 'ThermalExpansion', 'coefficient': 0., 'referenceTemperature': 0.},
-      'plasticity': {'lawType': 'PlasticityJ2', 'yieldStress': 0., 'hardeningModulus': 0.}}, #(#3545)
+      'plasticity': {'lawType': 'PlasticityJ2', 'yieldStress': 0., 'hardeningModulus': 0.}, #(#3545)
+      'viscoelasticity': {'lawType': 'ViscoelasticMaxwell', 'shearModuli': [], 'relaxationTimes': []}}, #(#3551)
       'the defaults: every parameter zero')
 
 for (typeName, materialClass) in [('SolidBasic', MaterialSolidBasic), ('SolidNeoHooke', MaterialSolidNeoHooke),

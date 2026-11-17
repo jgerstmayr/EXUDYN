@@ -268,6 +268,7 @@ solidMeanDilatationTest
 solidPlasticityJ2Test
 solidTetrahedronTest
 solidThermalExpansionTest
+solidViscoelasticMaxwellTest
 solutionFileWithoutCoordinatesTest
 solverExplicitODE1ODE2test
 solverFailureMessageTest

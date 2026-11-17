@@ -109,6 +109,11 @@ public:
 		plasticity["yieldStress"] = cMaterial->yieldStress;
 		plasticity["hardeningModulus"] = cMaterial->hardeningModulus;
 		d["plasticity"] = plasticity;
+		py::dict viscoelasticity;
+		viscoelasticity["lawType"] = "ViscoelasticMaxwell";
+		viscoelasticity["shearModuli"] = py::cast(cMaterial->maxwellShearModuli);
+		viscoelasticity["relaxationTimes"] = py::cast(cMaterial->maxwellRelaxationTimes);
+		d["viscoelasticity"] = viscoelasticity;
 		return d;
 	}
 
@@ -146,6 +151,7 @@ public:
 			else if (key == "damping") { SetDamping(item.second); }
 			else if (key == "thermalExpansion") { SetThermalExpansion(item.second); }
 			else if (key == "plasticity") { SetPlasticity(item.second); }
+			else if (key == "viscoelasticity") { SetViscoelasticity(item.second); }
 			else if (std::find(solid.begin(), solid.end(), key) != solid.end())
 			{
 				if (key == "youngsModulus") { cMaterial->youngsModulus = ReadReal(item.second, key); }
@@ -162,7 +168,7 @@ public:
 			}
 			else
 			{
-				STDstring keys = "name, density, damping, thermalExpansion, plasticity";
+				STDstring keys = "name, density, damping, thermalExpansion, plasticity, viscoelasticity";
 				for (const STDstring& s : solid) { keys += ", " + s; }
 				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter '" + key
 					+ "'; the parameters: " + keys).c_str(), ExudynValueError);
@@ -242,6 +248,49 @@ public:
 			{
 				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter 'plasticity." + key
 					+ "'; the parameters of plasticity: lawType, yieldStress, hardeningModulus").c_str(), ExudynValueError);
+			}
+		}
+	}
+
+	//! a list of non-negative numbers of the dictionary, refused with the material and the key named
+	std::vector<Real> ReadRealList(const py::handle& value, const STDstring& key) const
+	{
+		std::vector<Real> list;
+		try { list = py::cast<std::vector<Real>>(value); }
+		catch (const std::exception&)
+		{
+			CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): " + key + " must be a list of numbers, but received '"
+				+ STDstring(py::str(value)) + "'").c_str(), ExudynValueError);
+		}
+		for (Real x : list)
+		{
+			CHECKandTHROW(x >= 0., ("material '" + name + "' (" + materialType + "): " + key
+				+ " must have values zero or positive, but has " + EXUstd::ToString(x)).c_str(), ExudynValueError);
+		}
+		return list;
+	}
+
+	//! the group viscoelasticity from its dictionary (#3551)
+	void SetViscoelasticity(const py::handle& value)
+	{
+		CHECKandTHROW(py::isinstance<py::dict>(value), ("material '" + name + "' (" + materialType
+			+ "): viscoelasticity must be a dictionary {'lawType': 'ViscoelasticMaxwell', 'shearModuli': [...], 'relaxationTimes': [...]}").c_str(), ExudynValueError);
+		py::dict viscoelasticity = py::cast<py::dict>(value);
+		for (auto item : viscoelasticity)
+		{
+			STDstring key = py::cast<STDstring>(item.first);
+			if (key == "lawType")
+			{
+				STDstring law = py::cast<STDstring>(item.second);
+				CHECKandTHROW(law == "ViscoelasticMaxwell", ("material '" + name + "': viscoelasticity lawType '" + law
+					+ "' is unknown; the viscoelasticity laws: ViscoelasticMaxwell").c_str(), ExudynValueError);
+			}
+			else if (key == "shearModuli") { cMaterial->maxwellShearModuli = ReadRealList(item.second, "viscoelasticity.shearModuli"); }
+			else if (key == "relaxationTimes") { cMaterial->maxwellRelaxationTimes = ReadRealList(item.second, "viscoelasticity.relaxationTimes"); }
+			else
+			{
+				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter 'viscoelasticity." + key
+					+ "'; the parameters of viscoelasticity: lawType, shearModuli, relaxationTimes").c_str(), ExudynValueError);
 			}
 		}
 	}

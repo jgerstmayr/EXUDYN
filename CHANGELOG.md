@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 659 | 1.13.726 |
+| 1.13 | Newborn | 660 | 1.13.727 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.727** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LawViscoelasticMaxwell: generalized Maxwell viscoelasticity of the solid elements (#3551)
+  - description: A material law of finite-strain viscoelasticity (generalized Maxwell, Prony series of shear moduli and relaxation times) for ObjectSolidTetrahedron and ObjectSolidFEM, the internal stresses of each branch as history in the data node, the recursive update of the step; with the mechanism of \#3545.
+  - **notes:** LawViscoelasticMaxwell (shearModuli, relaxationTimes) in the group viscoelasticity of the materials: generalized Maxwell viscoelasticity on the deviatoric strain, parallel to any solid law, for ObjectSolidTetrahedron and ObjectSolidFEM, the viscous strains of the branches in their data nodes.
+  - date resolved: **2026-11-17 09:45**, date raised: 2026-11-17
 - **1.13.726** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: J2 plasticity with one data node per element (#3550)
   - description: ObjectSolidFEM with a material of LawPlasticityJ2: dataNodeNumbers, one NodeGenericData of numberOfIntegrationPoints x 7 per element, the history of the start of the step in the forces and the update after each step as ObjectSolidTetrahedron (\#3545); FEMinterface.CreateSolidFEM creates the data nodes; a rejected step restores the history.
   - **notes:** ObjectSolidFEM takes LawPlasticityJ2: dataNodeNumbers, one NodeGenericData per element with 7 history values per integration point; FEMinterface.CreateSolidFEM adds them; the stress outputs of ObjectSolidFEM and ObjectSolidTetrahedron include the plastic strain.

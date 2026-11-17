@@ -15,7 +15,7 @@
 #           contain, and how it is checked.
 #
 # Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh,
-#           LawThermalExpansion, LawPlasticityJ2
+#           LawThermalExpansion, LawPlasticityJ2, LawViscoelasticMaxwell
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -40,7 +40,10 @@ def _Groups():
                               description=r"""the law of the group thermalExpansion; with its defaults the material has no thermal strain"""),
             MaterialParameter(pythonName='plasticity', type=TypeSpec('LawPlasticityJ2'), defaultValue='LawPlasticityJ2()',
                               group='plasticity',
-                              description=r"""the law of the group plasticity; with its defaults the material is elastic (#3545)""")]
+                              description=r"""the law of the group plasticity; with its defaults the material is elastic (#3545)"""),
+            MaterialParameter(pythonName='viscoelasticity', type=TypeSpec('LawViscoelasticMaxwell'), defaultValue='LawViscoelasticMaxwell()',
+                              group='viscoelasticity',
+                              description=r"""the law of the group viscoelasticity; with its defaults the material is elastic (#3551)""")]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MaterialSolidBasic   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -186,5 +189,39 @@ definitions.append(MaterialDefinition(
     consistent tangent; after each step it stores $\Em_p$ and $\alpha$, 7 values per integration point, in its data
     node (`ObjectSolidTetrahedron`). In a uniaxial test the stress follows $E$ up to $\sigma_y$ and then the slope
     $E H / (E + H)$; unloading is elastic. A linear element uses the linearized strain and the small-strain stress.
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LawViscoelasticMaxwell   ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='LawViscoelasticMaxwell',
+    group='viscoelasticity',
+    overallDescription=r"""Generalized Maxwell viscoelasticity of the group viscoelasticity: Maxwell branches of shear moduli and relaxation times parallel to the solid law.""",
+    active=('any', ['shearModuli']),
+    members=[
+        MaterialParameter(pythonName='shearModuli', type=TNumpyVector, defaultValue='Vector()',
+                          description=r"""$[G_1, \ldots, G_n]$ [SI:N/m^2] the shear moduli of the Maxwell branches, at most 8; empty: no viscoelasticity"""),
+        MaterialParameter(pythonName='relaxationTimes', type=TNumpyVector, defaultValue='Vector()',
+                          description=r"""$[\tau_1, \ldots, \tau_n]$ [SI:s] the relaxation times of the branches, positive, one per shear modulus"""),
+        ],
+    detailedDescription=r"""
+    Each branch $i$ is a spring of the shear modulus $G_i$ in series with a dashpot, acting on the deviator of the
+    Green-Lagrange strain, $\Em^{dev} = \Em - \frac{1}{3}\mathrm{tr}(\Em)\Im$. With the viscous strain $\Em_{v,i}$ of the
+    branch, its stress and the evolution of the viscous strain are
+
+    $$
+    \Sm_i = 2 G_i \left(\Em^{dev} - \Em_{v,i}\right), \quad \tau_i \dot \Em_{v,i} = \Em^{dev} - \Em_{v,i} .
+    $$
+
+    The stress of the material is that of its solid law plus the stresses of the branches. At a sudden strain the
+    material responds with its solid law plus all $G_i$; held at that strain, the stress of branch $i$ relaxes with
+    $e^{-t/\tau_i}$ to that of the solid law alone. An element integrates the viscous strains by the backward Euler
+    method over the step $\Delta t$,
+    $\Em_{v,i} = \Em^{dev} - \frac{\tau_i}{\tau_i + \Delta t}\left(\Em^{dev} - \Em_{v,i}^{0}\right)$ from those of the
+    start of the step $\Em_{v,i}^{0}$, and uses the consistent tangent; after each step it stores the viscous strains,
+    6 values per branch and integration point, in its data node (`ObjectSolidTetrahedron`, `ObjectSolidFEM`). A linear
+    element uses the linearized strain. In a static solve, $\Delta t$ is the step of the load factor. The law works
+    with every solid law, not together with `LawPlasticityJ2`, the temperature of the nodes or `meanDilatation`.
     """,
     ))

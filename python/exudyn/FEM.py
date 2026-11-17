@@ -3618,7 +3618,8 @@ class FEMinterface:
         """add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on
         NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword
         arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5 (#3531); for a
-        material with plasticity, one NodeGenericData per element for the history, as dataNodeNumbers (#3550)
+        material with plasticity or viscoelasticity, one NodeGenericData per element for the history, as dataNodeNumbers
+        (#3550, #3551)
 
         Args:
             mbs: the system to which the nodes and the object are added
@@ -3649,12 +3650,16 @@ class FEMinterface:
         local[used] = np.arange(len(used))
         triangles = SolidElementsSurface(elements)
         if 'dataNodeNumbers' not in parameters:
-            plasticity = mbs.GetMaterial(materialNumber).get('plasticity', {})
-            if plasticity.get('yieldStress', 0.) != 0.: #7 history values per integration point (#3550)
+            material = mbs.GetMaterial(materialNumber)
+            nHistory = 7 if material.get('plasticity', {}).get('yieldStress', 0.) != 0. else 0 #per integration point (#3550)
+            shearModuli = material.get('viscoelasticity', {}).get('shearModuli', [])
+            if any(G != 0. for G in shearModuli):
+                nHistory += 6*len(shearModuli) #per Maxwell branch (#3551)
+            if nHistory != 0:
                 nPoints = parameters.get('numberOfIntegrationPoints', 0)
                 if nPoints == 0:
                     nPoints = 1 if elements.shape[1] == 4 else 4
-                nData = 7*nPoints
+                nData = nHistory*nPoints
                 parameters['dataNodeNumbers'] = [mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData,
                                                                                  initialCoordinates=[0.]*nData))
                                                  for e in range(len(elements))]

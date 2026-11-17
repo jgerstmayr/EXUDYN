@@ -317,6 +317,57 @@ volumetric part of $\psi$, the pressure condensed per element - no new coordinat
   (coarse, point-wise). Deformable triangles in GeneralContact (the surface `Trigs` of the object, moving with the
   nodes) are a GeneralContact extension and an issue of its own.
 
+### 6.6 Surface pressure: the concept (RG22.1.11)
+
+Maintainer 2026-11-17: a good concept first; it could also be done with the tetrahedral objects directly. The two ways:
+
+**(A) Items** (D8, Section 6.5): `MarkerBodySurface` with a face list and `LoadSurfacePressure`.
+
+- For: one mechanism for the mesh, the single element, later the plate and the beams; a load is ramped by the static
+  load factor and has a `loadUserFunction` of time like every load; a load on faces of several objects is possible.
+- Against: the system differentiates every load numerically by the coordinates of its marker
+  (`CSystem::JacobianODE2Loads`): for a face list of $n_f$ faces on $n$ coordinates that is $n$ evaluations of all
+  faces, $O(n_f\, n)$ - with #3532 restricted to the coordinates of the face nodes, still one evaluation of the whole
+  list per coordinate. A pressure on 2000 faces of a mesh of 20000 coordinates would cost more than all elements
+  together. (A) therefore needs a new interface - a load, through its marker, that gives its own Jacobian as
+  triplets - and a branch in `JacobianODE2Loads`; the loads are also evaluated in one serial loop, not in the tasks of
+  the mesh. Further a new access of a marker to the face geometry of a body (positions of the face nodes, their
+  local coordinates).
+
+**(B) In the objects**: the faces and the pressures are parameters of the object.
+
+| parameter | object | meaning |
+|---|---|---|
+| `pressureFaces` | ObjectSolidFEM | MatrixI, one face per row: 3 mesh node numbers (flat) or 6 (curved, TET10), oriented so that $(\xv_1-\xv_0)\times(\xv_2-\xv_0)$ points out of the body, as `FEMinterface.GetSurfaceTriangles`/`GetSurfaceTriangles6` give them |
+| `pressureFaces` | ObjectSolidTetrahedron | the local face numbers 0..3 of the element |
+| `pressures` | both | one pressure per face, or one value for all faces; positive pressure pushes into the body |
+| `followerPressure` | both | True (default): on the current face and normal; False: on the reference face, constant forces |
+
+- The nodal forces of a face are $\fv_i = -\int_A p\, N_i\, \nv\, dA = -p \int N_i\, (\xv_{,\xi}\times\xv_{,\eta})\, d\xi\, d\eta$;
+  for a flat 3-node face exactly $\fv_i = -\frac{p}{6}\,(\xv_1-\xv_0)\times(\xv_2-\xv_0)$ for each node, for the 6-node
+  face by a 3- or 6-point rule. The follower stiffness follows from the derivative of the cross product by the nodal
+  positions (skew matrices of the tangent vectors); it is non-symmetric for a single face and symmetric for a closed
+  surface or fixed edges (a conservative pressure).
+- The faces are computed in the same tasks as the elements (the face list divided like the element list, or blocks of
+  faces appended to the tasks), the forces into the residual and the analytic stiffness into the triplets of the
+  Jacobian: no change of the system, parallel, analytic from the start.
+- Time and load factor: the pressures are a parameter, changed in time by a `PreStepUserFunction`
+  (`mbs.SetObjectParameter`); the static solver's load factor scales them as it scales the loads, so that a static
+  solve ramps a pressure like a force - stated in the description, because objects otherwise ignore the load factor.
+  No Python user function per object (it would run inside the threads of the mesh).
+- The kernel of the face integration (forces, follower stiffness, flat and curved faces) is written once in
+  `SolidTetrahedronKernel.h`; (A) can reuse it later for plates and beams, without a second derivation.
+- Not covered: a pressure on faces of several objects at once (one per object instead), an output of the resulting
+  force of the pressure (the reaction of the supports gives it), drawing of the pressure.
+
+**Recommendation**: (B) for RG22.1.11 - small, parallel and analytic, no new system interface; (A) stays as D8 for the
+plate and the beams, built on the same face kernel, when they need surface loads. To be decided by the maintainer:
+the parameter names, and whether the load factor of the static solver applies.
+
+Tests: a cube face under pressure, linear, the stress $-p$ exactly; a thick-walled cylinder or sphere under internal
+pressure against the Lamé solution (TET10, curved faces); follower against reference pressure on a cantilever bent by
+a large angle; the analytic Jacobian of the faces against the numerical one; the static ramp with the load factor.
+
 ## 7. Jacobian and parallelism
 
 ### 7.1 Analytic

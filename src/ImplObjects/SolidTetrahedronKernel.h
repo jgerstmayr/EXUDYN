@@ -338,6 +338,90 @@ namespace SolidTetrahedron
 		CHECKandTHROW(history != nullptr, "LawPlasticityJ2 needs the data node of the element for its history (dataNodeNumber)", ExudynModelError);
 	}
 
+	//! the most branches of the Maxwell law, and the most history values per integration point (#3551)
+	static constexpr Index maxMaxwellBranches = 8;
+	static constexpr Index maxHistory = 6 * maxMaxwellBranches;
+
+	//! the generalized Maxwell law of the element (#3551): branches and relaxation times of the same number, at most
+	//! maxMaxwellBranches, relaxation times positive; not with plasticity, temperature and mean dilatation; the history
+	inline void CheckViscoelasticity(const CMaterial& material, const Real* temperatures, bool meanDilatation, const Real* history)
+	{
+		CHECKandTHROW(material.maxwellShearModuli.size() == material.maxwellRelaxationTimes.size(), "LawViscoelasticMaxwell: shearModuli and relaxationTimes must have the same length", ExudynModelError);
+		CHECKandTHROW((Index)material.maxwellShearModuli.size() <= maxMaxwellBranches, "LawViscoelasticMaxwell: at most 8 branches", ExudynModelError);
+		for (Real tau : material.maxwellRelaxationTimes) { CHECKandTHROW(tau > 0., "LawViscoelasticMaxwell: the relaxationTimes must be positive", ExudynModelError); }
+		CHECKandTHROW(!MaterialIsGroupActive(material, MaterialGroup::Plasticity), "LawViscoelasticMaxwell is not available together with LawPlasticityJ2", ExudynModelError);
+		CHECKandTHROW(temperatures == nullptr, "LawViscoelasticMaxwell is not available together with the temperature of the nodes", ExudynModelError);
+		CHECKandTHROW(!meanDilatation, "LawViscoelasticMaxwell is not available together with meanDilatation", ExudynModelError);
+		CHECKandTHROW(history != nullptr, "LawViscoelasticMaxwell needs the data node of the element for its history (dataNodeNumber, dataNodeNumbers)", ExudynModelError);
+	}
+
+	//! the Maxwell branches (#3551): to the stress S (Voigt) of the strain E (Voigt, engineering shear) the stress of each
+	//! branch i, 2 G_i (dev E - E_v,i), with the viscous strain of the backward Euler step of tau_i dE_v/dt = dev E - E_v
+	//! from the history h0 of the start of the step over timeStep; with computeTangent its tangent added to D; with h1
+	//! the updated history
+	inline void MaxwellBranches(const CMaterial& material, const Vector6D& E, const Real* h0, Real timeStep,
+		Vector6D& S, Matrix6D& D, bool computeTangent, Real* h1)
+	{
+		Vector6D deviator(E);
+		const Real trace = E[0] + E[1] + E[2];
+		for (Index I = 0; I < 3; I++) { deviator[I] -= trace / 3.; }
+		for (size_t i = 0; i < material.maxwellShearModuli.size(); i++)
+		{
+			const Real G = material.maxwellShearModuli[i];
+			const Real tau = material.maxwellRelaxationTimes[i];
+			const Real c = tau / (tau + timeStep); //dev E - E_v,new = c (dev E - E_v,old)
+			const Real* Ev = &h0[6 * i];
+			for (Index I = 0; I < 6; I++)
+			{
+				const Real a = c * (deviator[I] - Ev[I]);
+				S[I] += 2. * G * a * (I < 3 ? 1. : 0.5); //the tensor shear is half the engineering shear
+				if (h1) { h1[6 * i + I] = deviator[I] - a; }
+			}
+			if (computeTangent) //2 G c times the deviatoric projector, strain (engineering) to stress
+			{
+				for (Index I = 0; I < 6; I++)
+				{
+					for (Index J = 0; J < 6; J++)
+					{
+						Real Id = 0.;
+						if (I < 3 && J < 3) { Id = (I == J ? 2. / 3. : -1. / 3.); }
+						else if (I == J) { Id = 0.5; }
+						D(I, J) += 2. * G * c * Id;
+					}
+				}
+			}
+		}
+	}
+
+	//! the energy stored in the Maxwell branches per volume, sum G_i (dev E - E_v,i) : (dev E - E_v,i), of the strain E
+	//! (Voigt, engineering shear) and the history h of the viscous strains (#3551)
+	inline Real MaxwellEnergy(const CMaterial& material, const Vector6D& E, const Real* h)
+	{
+		const Real trace = E[0] + E[1] + E[2];
+		Real energy = 0.;
+		for (size_t i = 0; i < material.maxwellShearModuli.size(); i++)
+		{
+			for (Index I = 0; I < 6; I++)
+			{
+				const Real a = E[I] - (I < 3 ? trace / 3. : 0.) - h[6 * i + I];
+				energy += material.maxwellShearModuli[i] * a * a * (I < 3 ? 1. : 0.5);
+			}
+		}
+		return energy;
+	}
+
+	//! the strain of the history laws: linearized, or Green-Lagrange, in Voigt form with engineering shear
+	inline Vector6D HistoryStrain(bool linear, const Matrix3D& H)
+	{
+		if (linear) { return LinearStrain(H, 1.); }
+		Matrix3D F = H;
+		for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
+		Matrix3D E = F.GetTransposed() * F;
+		for (Index a = 0; a < 3; a++) { E(a, a) -= 1.; }
+		E *= 0.5;
+		return StrainToVoigt(E);
+	}
+
 	//! the radial return of J2 plasticity with linear isotropic hardening, additive in the strain (#3545): the stress S
 	//! (Voigt) of the strain E (Voigt, engineering shear) and the history h0 of the start of the step (Ep, alpha); with
 	//! computeTangent the consistent tangent D; with h1 the updated history
@@ -390,15 +474,19 @@ namespace SolidTetrahedron
 	//! node), with the reference data of ReferenceData; with computeJacobian the derivatives by the positions
 	//! (jacobianX) and by v (jacobianV). The displacements are the coordinates of the nodes, not differences of
 	//! positions, which would cancel digits and leave a residual of round-off far above that of the displacements;
-	//! temperatures: the nodal temperatures for the thermal strain, or nullptr (#3533)
+	//! temperatures: the nodal temperatures for the thermal strain, or nullptr (#3533); history: the history of the
+	//! start of the step, historyOut: the updated one or nullptr, timeStep: the size of the step, for the Maxwell law
 	inline void ElementForces(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
 		const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& u, const ElementVector& v, const Real* temperatures,
 		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
-		const Real* history = nullptr, Real* historyOut = nullptr)
+		const Real* history = nullptr, Real* historyOut = nullptr, Real timeStep = 0.)
 	{
 		const Index n = 3 * nNodes;
 		const bool plastic = MaterialIsGroupActive(material, MaterialGroup::Plasticity); //(#3545)
 		if (plastic) { CheckPlasticity(material, temperatures, meanDilatation, history); }
+		const bool viscous = MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity); //(#3551)
+		if (viscous) { CheckViscoelasticity(material, temperatures, meanDilatation, history); }
+		const Index nHistory = MaterialNumberOfHistoryVariables(material);
 		const Real alpha = (material.dampingLaw == MaterialDampingLaw::Rayleigh) ? material.dampingAlpha : 0.;
 		const Real beta = (material.dampingLaw == MaterialDampingLaw::Rayleigh) ? material.dampingBeta : 0.;
 		Matrix6D D0;
@@ -450,17 +538,13 @@ namespace SolidTetrahedron
 			}
 			if (plastic) //the stress and the tangent of the return mapping from the history of the start of the step (#3545)
 			{
-				Vector6D strain;
-				if (linear) { strain = LinearStrain(H, 1.); }
-				else
-				{
-					Matrix3D E = F.GetTransposed() * F;
-					for (Index a = 0; a < 3; a++) { E(a, a) -= 1.; }
-					E *= 0.5;
-					strain = StrainToVoigt(E);
-				}
-				ReturnMappingJ2(material, D0, strain, &history[g * historyJ2], S, D, computeJacobian,
-					historyOut ? &historyOut[g * historyJ2] : nullptr);
+				ReturnMappingJ2(material, D0, HistoryStrain(linear, H), &history[g * nHistory], S, D, computeJacobian,
+					historyOut ? &historyOut[g * nHistory] : nullptr);
+			}
+			if (viscous) //the stresses of the Maxwell branches from the history of the start of the step (#3551)
+			{
+				MaxwellBranches(material, HistoryStrain(linear, H), &history[g * nHistory], timeStep, S, D, computeJacobian,
+					historyOut ? &historyOut[g * nHistory] : nullptr);
 			}
 			if (dilatation) //v = sum w J, dJ/dq_ia = J (F^-T g_i)_a, d^2J/dq_ia dq_jb = J (h_ia h_jb - h_ib h_ja), h_i = F^-T g_i
 			{
@@ -592,7 +676,7 @@ namespace SolidTetrahedron
 	inline void ElementJacobianNumerical(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients,
 		const Real* weights, const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& X, const ElementVector& u,
 		const ElementVector& v, const Real* temperatures, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
-		const Real* history = nullptr)
+		const Real* history = nullptr, Real timeStep = 0.)
 	{
 		const Index n = 3 * nNodes;
 		jacobianX.SetNumberOfRowsAndColumns(n, n);
@@ -610,9 +694,9 @@ namespace SolidTetrahedron
 				const Real epsilon = 1e-6 * EXUstd::Maximum(1e-3, which == 0 ? scale : 1.);
 				const Real value = perturbed[c];
 				perturbed[c] = value + epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, plus, false, unused, unused, history);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, plus, false, unused, unused, history, nullptr, timeStep);
 				perturbed[c] = value - epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, minus, false, unused, unused, history);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, minus, false, unused, unused, history, nullptr, timeStep);
 				ElementMatrix& jacobian = (which == 0) ? jacobianX : jacobianV;
 				for (Index r = 0; r < n; r++) { jacobian(r, c) = (plus[r] - minus[r]) / (2. * epsilon); }
 			}
@@ -634,20 +718,15 @@ namespace SolidTetrahedron
 		{
 			const Matrix3D H = NodalGradient(nNodes, &gradients[g * nNodes * 3], u);
 			const Real theta = PointThermalStretch(material, nNodes, nPoints, g, temperatures);
+			const Index nHistory = MaterialNumberOfHistoryVariables(material);
+			if (history && MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity)) //the energy of the branches (#3551)
+			{
+				energy += weights[g] * MaxwellEnergy(material, HistoryStrain(linear, H), &history[g * nHistory]);
+			}
 			if (history && MaterialIsGroupActive(material, MaterialGroup::Plasticity)) //the elastic part of the strain (#3545)
 			{
-				Vector6D strain;
-				if (linear) { strain = LinearStrain(H, 1.); }
-				else
-				{
-					Matrix3D F = H;
-					for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
-					Matrix3D E = F.GetTransposed() * F;
-					for (Index a = 0; a < 3; a++) { E(a, a) -= 1.; }
-					E *= 0.5;
-					strain = StrainToVoigt(E);
-				}
-				for (Index I = 0; I < 6; I++) { strain[I] -= history[g * historyJ2 + I]; }
+				Vector6D strain = HistoryStrain(linear, H);
+				for (Index I = 0; I < 6; I++) { strain[I] -= history[g * nHistory + I]; }
 				energy += weights[g] * 0.5 * (strain * (D0 * strain));
 			}
 			else if (linear)

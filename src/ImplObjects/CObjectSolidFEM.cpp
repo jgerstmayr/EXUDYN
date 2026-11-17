@@ -116,6 +116,13 @@ static const Real* ElementHistory(const CObjectSolidFEM& object, Index element, 
 	return node->GetCoordinateVector(configuration).GetDataPointer();
 }
 
+//! the size of the current step, current time minus the time of the start of the step, for the Maxwell law (#3551)
+static Real StepSize(const CObjectSolidFEM& object)
+{
+	const CData& data = object.GetCSystemData()->GetCData();
+	return data.currentState.time - data.startOfStepState.time;
+}
+
 //! the plastic strain of an element, averaged over its integration points, for the stress outputs (#3550); nullptr
 //! without plasticity
 static const Real* AveragePlasticStrain(const CMaterial& material, const Real* history, Index nPoints, Real* plasticStrain)
@@ -143,13 +150,14 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 	Real temperatureValues[maxNodes];
 	const Real* T = ElementTemperatures(element, temperatureValues);
 	const Real* history = ElementHistory(*this, element, ConfigurationType::StartOfStep);
+	const Real timeStep = StepSize(*this);
 	if (computeJacobian && parameters.numericalJacobian)
 	{
 		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, false, jacobianX, jacobianV, history);
-		ElementJacobianNumerical(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, X, u, v, T, jacobianX, jacobianV, history);
+		ElementJacobianNumerical(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, X, u, v, T, jacobianX, jacobianV, history, timeStep);
 		return;
 	}
-	ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, computeJacobian, jacobianX, jacobianV, history);
+	ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, computeJacobian, jacobianX, jacobianV, history, nullptr, timeStep);
 }
 
 //! the history of the converged step into the data nodes: the return mapping of each element once more with the
@@ -157,21 +165,23 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 {
 	recommendedStepSize = -1.;
-	if (parameters.dataNodeNumbers.NumberOfItems() == 0 || !MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity)) { return 0.; }
+	const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
+	if (parameters.dataNodeNumbers.NumberOfItems() == 0 || nHistory == 0) { return 0.; }
 	PreCompute();
 	const Index nNodes = NodesPerElement();
 	ElementVector X, u, v, forces;
 	ElementMatrix unused;
-	Real historyNew[maxPoints * historyJ2];
+	Real historyNew[maxPoints * maxHistory];
+	const Real timeStep = StepSize(*this);
 	Real temperatureValues[maxNodes];
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
 		GetElementCoordinates(e, X, u, &v, ConfigurationType::Current);
 		ElementForces(GetMaterial(), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
 			&nodalMass[e * nNodes * nNodes], parameters.linearKinematics, parameters.meanDilatation, u, v, ElementTemperatures(e, temperatureValues),
-			forces, false, unused, unused, ElementHistory(*this, e, ConfigurationType::StartOfStep), historyNew);
+			forces, false, unused, unused, ElementHistory(*this, e, ConfigurationType::StartOfStep), historyNew, timeStep);
 		LinkedDataVector current = ((CNodeData*)GetCNode(GetNumberOfMeshNodes() + e))->GetCoordinateVector(ConfigurationType::Current);
-		for (Index k = 0; k < numberOfPoints * historyJ2; k++) { current[k] = historyNew[k]; }
+		for (Index k = 0; k < numberOfPoints * nHistory; k++) { current[k] = historyNew[k]; }
 	}
 	return 0.; //the nonlinearity is inside the residual: no discontinuous iteration
 }

@@ -95,6 +95,13 @@ static const Real* DataNodeHistory(const CObjectSolidTetrahedron& object, Config
 	return node->GetCoordinateVector(configuration).GetDataPointer();
 }
 
+//! the size of the current step, current time minus the time of the start of the step, for the Maxwell law (#3551)
+static Real StepSize(const CObjectSolidTetrahedron& object)
+{
+	const CData& data = object.GetCSystemData()->GetCData();
+	return data.currentState.time - data.startOfStepState.time;
+}
+
 //! the elastic and the damping forces, and their derivatives by the positions and the velocities
 void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoordinates>& u, const ConstSizeVector<maxCoordinates>& v,
 	ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
@@ -103,25 +110,26 @@ void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoor
 	PreCompute();
 	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV,
-		DataNodeHistory(*this, ConfigurationType::StartOfStep)); //the history of the start of the step (#3545)
+		DataNodeHistory(*this, ConfigurationType::StartOfStep), nullptr, StepSize(*this)); //the history of the start of the step (#3545)
 }
 
 //! the history of the converged step into the data node: the return mapping once more with the current coordinates (#3545)
 Real CObjectSolidTetrahedron::PostNewtonStepBody(Real& recommendedStepSize)
 {
 	recommendedStepSize = -1.;
-	if (parameters.dataNodeNumber == EXUstd::InvalidIndex || !MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity)) { return 0.; }
+	const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
+	if (parameters.dataNodeNumber == EXUstd::InvalidIndex || nHistory == 0) { return 0.; }
 	PreCompute();
 	ElementVector u, v, forces;
 	GetNodalDisplacements(u, ConfigurationType::Current);
 	GetNodalVelocities(v, ConfigurationType::Current);
 	ElementMatrix unused;
-	Real historyNew[maxPoints * historyJ2];
+	Real historyNew[maxPoints * maxHistory];
 	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, false, unused, unused,
-		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew);
+		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew, StepSize(*this));
 	LinkedDataVector current = ((CNodeData*)GetCNode(parameters.nodeNumbers.NumberOfItems()))->GetCoordinateVector(ConfigurationType::Current);
-	for (Index k = 0; k < numberOfPoints * historyJ2; k++) { current[k] = historyNew[k]; }
+	for (Index k = 0; k < numberOfPoints * nHistory; k++) { current[k] = historyNew[k]; }
 	return 0.; //the nonlinearity is inside the residual: no discontinuous iteration
 }
 

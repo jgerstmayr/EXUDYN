@@ -2,10 +2,14 @@
   "number": 3551,
   "title": "LawViscoelasticMaxwell: generalized Maxwell viscoelasticity of the solid elements",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "A material law of finite-strain viscoelasticity (generalized Maxwell, Prony series of shear moduli and relaxation times) for ObjectSolidTetrahedron and ObjectSolidFEM, the internal stresses of each branch as history in the data node, the recursive update of the step; with the mechanism of #3545.",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 09:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "LawViscoelasticMaxwell (shearModuli, relaxationTimes) in the group viscoelasticity of the materials: generalized Maxwell viscoelasticity on the deviatoric strain, parallel to any solid law, for ObjectSolidTetrahedron and ObjectSolidFEM, the viscous strains of the branches in their data nodes.",
+  "resolvedInVersion": "1.13.727"
 }

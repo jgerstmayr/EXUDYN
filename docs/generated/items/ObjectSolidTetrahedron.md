@@ -29,7 +29,7 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh |
-| **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material (the plastic strain and the equivalent plastic strain of each integration point); invalid without plasticity (#3545) |
+| **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551) |
 | **visualization** | VObjectSolidTetrahedron |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -134,6 +134,14 @@ with a rejected step and written to the solution file with `exportDataCoordinate
 are those of the elastic law of the total strain minus the plastic strain of the history, averaged over the
 integration points of the element (#3545, #3550).
 
+### Viscoelasticity
+
+A material with `LawViscoelasticMaxwell` needs the data node in the same way, with 6 data coordinates per Maxwell
+branch and integration point, the viscous strains of the branches in Voigt form with engineering shear, all zero
+for a material at rest. The forces use the viscous strains of the start of the step and the size of the step;
+after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
+stresses of the branches (#3551).
+
 ### Inactive element
 
 With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
@@ -163,4 +171,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)

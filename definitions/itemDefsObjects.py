@@ -7349,6 +7349,14 @@ definitions.append(ItemDefinition(
     are those of the elastic law of the total strain minus the plastic strain of the history, averaged over the
     integration points of the element (#3545, #3550).
 
+    #### Viscoelasticity
+
+    A material with `LawViscoelasticMaxwell` needs the data node in the same way, with 6 data coordinates per Maxwell
+    branch and integration point, the viscous strains of the branches in Voigt form with engineering shear, all zero
+    for a material at rest. The forces use the viscous strains of the start of the step and the size of the step;
+    after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
+    stresses of the branches (#3551).
+
     #### Inactive element
 
     With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
@@ -7430,7 +7438,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'a NodeGenericData with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material (the plastic strain and the equivalent plastic strain of each integration point); invalid without plasticity (#3545)'),
+            description=r'a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551)'),
         ItemFunctionDef('IsActive',
             implementation='return parameters.activeElement;'),
         ItemFunctionDef('ComputeMassMatrix'),
@@ -7569,12 +7577,12 @@ definitions.append(ItemDefinition(
     With `temperature`, one temperature per mesh node, the thermal expansion of the material acts as for
     `ObjectSolidTetrahedron`.
 
-    #### Plasticity
+    #### Plasticity and viscoelasticity
 
-    A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) needs `dataNodeNumbers`, one `NodeGenericData` per
-    element in the order of the rows of `elementNodes`, each with 7 data coordinates per integration point, as the
+    A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) or `LawViscoelasticMaxwell` needs `dataNodeNumbers`,
+    one `NodeGenericData` per element in the order of the rows of `elementNodes`, each with the data coordinates of the
     `dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
-    `FEMinterface.CreateSolidFEM` adds the data nodes for such a material. The data nodes are nodes of the object after
+    `FEMinterface.CreateSolidFEM` adds the data nodes for such a material (#3550, #3551). The data nodes are nodes of the object after
     the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
 
     #### Parallel computation
@@ -7673,7 +7681,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumbers',
             defaultValue='ArrayIndex()',
-            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material; empty without plasticity (#3550)'),
+            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551)'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPreCompute', implementation='return true;',
             description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),
