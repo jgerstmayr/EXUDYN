@@ -41,12 +41,43 @@ From the generated reference pages (2026-11-17):
 
 ## 3. Findings
 
+### 3.0 The solvers (RG4.40, #3552)
+
+All implicit solvers solve $\Mm\ddot\qv + \Cm_\qv\tp\tlambda = \fv$ (solver.md, eq-system-eom): the generalized force of
+the constraints on the coordinates is $-\Cm_\qv\tp\tlambda$. The static solver had the residual
+$\fv - \Km\qv + \Cm_\qv\tp\tlambda$, the negative of the dynamic one but with the same sign of the reaction term, so its
+multipliers had the opposite sign: a NodePoint held at 0.1 against a spring of 100 gave $+10$ after `SolveStatic`
+and $-10$ after `SolveDynamic`. Since #3552 the static residual is $\fv - \Km\qv - \Cm_\qv\tp\tlambda$ (and
+$-\Cm_\yv\tp\tlambda$ in the ODE1 rows), the Jacobian with $-\Cm_\qv\tp$; the derivative of the reaction forces by
+$\qv$, which `JacobianODE2RHS` adds as $-\partial(\Cm_\qv\tp\tlambda)/\partial\qv$, has now the sign of the residual -
+before it had the opposite sign in the static solver; the static solutions change only within the tolerance of
+Newton (rightAngleFrame.py to 1e-15 after the sign, ANCFslidingAndALEjointTest.py 7e-10).
+
+The explicit solvers (RK44, DOPRI5, ExplicitEuler, ...) do not compute multipliers: a CoordinateConstraint to the
+ground is eliminated as a fixed coordinate, its `Force` stays 0; constraints between bodies are refused.
+
 ### 3.1 CoordinateConstraint, CoordinateVectorConstraint (RG4.41.1, #3553)
 
-- #3552: at the same equilibrium (a NodePoint held by a CoordinateConstraint against a spring) `Force` is $+10$ after
-  `SolveStatic` and $-10$ after `SolveDynamic`.
+Checked with coordinateConstraintForceTest.py (static, generalized-alpha index 3 and 2, TrapezoidalIndex2, Radau5;
+TrapezoidalGGL and LobattoIIIA4 give the same).
 
-Open.
+- **Quantity**: `Force` is the multiplier $\lambda$ of $c = k_{m1} q_{m1} - q_{m0} - l_{off}$ (`factor1` $= k_{m1}$),
+  unscaled.
+- **Acting on**: $-\partial c/\partial q\,\lambda$ is the generalized force: $+\lambda$ on the coordinate of marker 0,
+  $-k_{m1}\lambda$ on that of marker 1. With the ground as marker 0 - the usual order - `Force` is the force on the
+  ground, the negative of the force that holds the node: a node held at 0.1 against a spring of 100 needs $+10$,
+  `Force` is $-10$; with `factor1` = 2 it is $-5$; with the markers swapped $+10$.
+- **Frame**: none - a generalized force of the coordinate; for a rotation coordinate a torque (a 2D rigid body held
+  against a torsional spring: $-10$ for the torque $+10$ on the body).
+- **CoordinateVectorConstraint**: `Force` is $\tlambda$ of $\cv = \Xm_{m1}\qv_{m1} + \ldots - \Xm_{m0}\qv_{m0} - \ldots$;
+  the generalized forces are $\Xm_{m0}\tp\tlambda$ on marker 0 and $-\Xm_{m1}\tp\tlambda$ on marker 1 (with the
+  quadratic terms $\pm 2\,\mathrm{diag}(\qv)\Ym\tp\tlambda$); $\Xm_{m1} = \mathrm{diag}(2, 1)$ holding $(0.1, 0.2)$ against
+  springs of 100 gives $\tlambda = (-5, -20)$.
+- **Solvers**: the same value in all implicit solvers and the static solver (#3552); 0 in the explicit solvers.
+- **For the description** (#3558): "`Force`: the Lagrange multiplier $\lambda$, the generalized force on marker 0;
+  the force on marker 1 is $-k_{m1}\lambda$. With the ground as marker 0, the force holding the node is $-\lambda$."
+  Whether the output should rather give the force on marker 1 (what a user holding a node expects) is a decision of
+  the maintainer for RG4.41.6; it would change the sign for every script.
 
 ### 3.2 DistanceConstraint, SphericalJoint, RevoluteJoint2D (RG4.41.2, #3554)
 

@@ -2,10 +2,14 @@
   "number": 3552,
   "title": "CoordinateConstraint: the output Force has opposite signs after SolveStatic and SolveDynamic",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "MEDIUM",
   "description": "The same equilibrium state (a NodePoint held by a CoordinateConstraint with offset 0.1 against a CoordinateSpringDamper of stiffness 100) gives the output variable Force +10 after SolveStatic and -10 after SolveDynamic (generalized-alpha), with offset and with offsetUserFunction. One of the solvers stores the Lagrange multipliers with the other sign, or the output reads them differently; to be checked for the other constraints and the reaction forces (#3516).",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 20:04",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "SolveStatic gives the Lagrange multipliers, and so the output Force of the constraints and joints, with the sign of the dynamic solvers: the static residual subtracts the reaction forces C_q^T lambda, as the equations of motion do; the derivative of the reaction forces in the static Jacobian has the sign of the residual.",
+  "resolvedInVersion": "1.13.730"
 }

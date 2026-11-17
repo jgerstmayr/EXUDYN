@@ -98,7 +98,7 @@ def Uniaxial(linearKinematics, strains):
             mbs.SetObjectParameter(c, 'offset', strain)
         mbs.SolveStatic(settings)
         mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(exu.ConfigurationType.Current), exu.ConfigurationType.Initial)
-        stresses.append(sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded)) #the face has area 1
+        stresses.append(-sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded)) #Force acts on the ground (marker 0); the face has area 1
     return stresses
 
 def Analytic(strains):

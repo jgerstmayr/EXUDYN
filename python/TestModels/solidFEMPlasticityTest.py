@@ -92,7 +92,7 @@ for meshOrder in [1, 2]:
             mbs.SetObjectParameter(c, 'offset', strain)
         mbs.SolveStatic(settings)
         mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(exu.ConfigurationType.Current), exu.ConfigurationType.Initial)
-        stresses.append(abs(sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded))) #the face has area 1
+        stresses.append(-sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded)) #Force acts on the ground (marker 0); the face has area 1
         nodalStresses.append(mbs.GetObjectOutputSuperElement(oMesh, exu.OutputVariableType.StressLocal, 0)[0])
     error = max(abs(s - a) for (s, a) in zip(stresses, analytic))
     errorNodal = max(abs(s - a) for (s, a) in zip(nodalStresses, analytic))
@@ -125,7 +125,7 @@ def Pulled(rejectSteps, endStrain=0.03):
     settings.timeIntegration.adaptiveStep = True
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.5
     mbs.SolveDynamic(settings)
-    force = abs(sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded))
+    force = -sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded)
     alpha = mbs.GetNodeOutput(mbs.GetObject(oMesh)['dataNodeNumbers'][0], exu.OutputVariableType.Coordinates)[6]
     return force, alpha, rejected, SC, mbs
 

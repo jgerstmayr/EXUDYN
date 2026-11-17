@@ -239,7 +239,7 @@ The description of solvers in this section follows the nomenclature given in {re
 Both in the static as well as in the dynamic case, the solvers run in a loop to solve a nonlinear system of (differential and/or algebraic) equations over a given time or load interval. Explicit solvers only perform a factorization of the mass matrix, but the `Newton` loop, see {numref}`fig-solver-newton-iteration`, is replaced by an explicit computation of the time step according to a given Runge-Kutta tableau.
 
 In case of an implicit time integration, {numref}`fig-solver-time-integration` shows the basic loops for the solution process. The inner loops are shown in {numref}`fig-solver-solve-steps` and {numref}`fig-solver-discontinuous-iteration`.
-The static solver behaves very similar, while no velocities or accelerations need to be solved and time is replaced by load steps.
+The static solver behaves very similar, while no velocities or accelerations need to be solved and time is replaced by load steps. It solves {eq}`eq-system-eom` with the accelerations set to zero, so that its Lagrange multipliers - and the reaction forces of the constraints - have the same meaning and sign as those of the dynamic solvers (#3552).
 
 Settings for the solver substructures, like timer, output, iterations, etc., are described in Sections {ref}`sec-csolvertimer` -- {ref}`sec-solveroutputdata`.
 The description of interfaces for solvers starts in {ref}`sec-mainsolverstatic`.

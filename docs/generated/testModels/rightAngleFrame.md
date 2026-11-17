@@ -149,7 +149,7 @@ if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop()
 
-force = mbs.GetSensorStoredData(sForce)[:, 1]       #the load P on the tip: the force of the drive
+force = -mbs.GetSensorStoredData(sForce)[:, 1]      #the load P on the tip: -Force, as Force acts on the ground (marker 0)
 uz = mbs.GetSensorStoredData(sDisp)[:, 3]           #out-of-plane displacement of the tip
 testResult = 0
 for displacement in [1e-3, 5e-3, 1e-2]:

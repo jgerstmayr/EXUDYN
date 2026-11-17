@@ -63,6 +63,7 @@ contourColorInterpolationTest
 ConvexContactTest
 convexConvexContactTest
 convexDistanceTest
+coordinateConstraintForceTest
 coordinateSpringDamperExt
 coordinateSpringDamperExtVelocityOffsetTest
 CoordinateSpringDamperTest

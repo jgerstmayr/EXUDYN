@@ -160,7 +160,7 @@ settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 mbs.SolveStatic(settings)
 reaction = sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in constraints[2::3])
 exu.Print('vertical reaction force', reaction, '; weight', mass*g[2])
-Check(abs(reaction + mass*g[2]) < 1e-8*abs(mass*g[2]), 'the reaction force of the weight') #the force on the ground
+Check(abs(reaction - mass*g[2]) < 1e-8*abs(mass*g[2]), 'the reaction force of the weight') #the force on the ground (marker 0), the weight
 #the deflection of the tip and the bending stress at the point of the view against the Euler-Bernoulli beam of the
 #block, clamped at x = 0, length 4, square section 1 x 1, line load rho g; the coarse mesh and the shear give some %
 (L, q, I) = (4., density*9.81, 1/12)

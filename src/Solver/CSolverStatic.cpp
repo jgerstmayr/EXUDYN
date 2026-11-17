@@ -173,7 +173,7 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
         //unclear if this works:
         computationalSystem.ComputeSystemODE1RHS(data.tempCompData, ode1Residual);
         computationalSystem.ComputeODE1ProjectedReactionTerms(data.tempCompDataArray,
-            computationalSystem.GetSystemData().GetCData().currentState.AECoords, ode1Residual, 1.); //C_y^T lambda, as C_q^T lambda in the ODE2 rows (#3143)
+            computationalSystem.GetSystemData().GetCData().currentState.AECoords, ode1Residual, -1.); //-C_y^T lambda, as -C_q^T lambda in the ODE2 rows (#3143, #3552)
     }
     STOPTIMER(timer.ODE1RHS);
 
@@ -213,9 +213,13 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
 		timer.massMatrix += EXUstd::GetTimeInSeconds();
 	}
 
-	//compute CqT*lambda:
+	//subtract CqT*lambda: the residual is the negative of the one of the time integration, F - K u - C_q^T lambda, so that
+	//the Lagrange multipliers have the same sign in the static and the dynamic solvers (#3552)
 	timer.reactionForces -= EXUstd::GetTimeInSeconds();
-	computationalSystem.ComputeODE2ProjectedReactionForces(data.tempCompDataArray, solutionAE, ode2Residual); //add the forces directly!
+	data.tempODE2.SetNumberOfItems(data.nODE2);
+	data.tempODE2.SetAll(0.);
+	computationalSystem.ComputeODE2ProjectedReactionForces(data.tempCompDataArray, solutionAE, data.tempODE2);
+	ode2Residual -= data.tempODE2;
 	timer.reactionForces += EXUstd::GetTimeInSeconds();
 	computationalSystem.ResetResidualParts(); //none may be left for a later call (#3494)
 
@@ -271,8 +275,8 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
 
 	STARTTIMER(timer.jacobianAE);
 	//add jacobian algebraic equations part to system jacobian:
-	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), 1., 1., 1., false, 1.,
-		simulationSettings.staticSolver.constrainODE1Coordinates ? 0. : 1.);// the ODE1 rows without lambda if they are constrained (#3143)
+	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), 1., 1., 1., false, -1.,
+		simulationSettings.staticSolver.constrainODE1Coordinates ? 0. : -1.);// -C_q^T as in the residual (#3552); the ODE1 rows without lambda if they are constrained (#3143)
 	STOPTIMER(timer.jacobianAE);
 
 	//pout << "stabilizerODE2term=" << simulationSettings.staticSolver.stabilizerODE2term << "\n";

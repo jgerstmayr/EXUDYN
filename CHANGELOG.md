@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 662 | 1.13.729 |
+| 1.13 | Newborn | 664 | 1.13.731 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.731** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reaction forces of CoordinateConstraint and CoordinateVectorConstraint: meaning, sign and frame (#3553)
+  - description: Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorCoordinate and ObjectConnectorCoordinateVector: which quantity they give (the multiplier, the force on marker 0 or on marker 1), its sign convention, the factors and offsets, static and dynamic solvers alike; small models with a known reaction. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
+  - **notes:** CoordinateConstraint and CoordinateVectorConstraint checked: Force is the Lagrange multiplier lambda, the generalized force on marker 0; the force on marker 1 is -factor1\*lambda (CoordinateVectorConstraint: X\_m0^T lambda and -X\_m1^T lambda), the same in the static and all implicit solvers; test model coordinateConstraintForceTest.py.
+  - date resolved: **2026-11-17 20:04**, date raised: 2026-11-17
+- **1.13.730** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CoordinateConstraint: the output Force has opposite signs after SolveStatic and SolveDynamic (#3552)
+  - description: The same equilibrium state (a NodePoint held by a CoordinateConstraint with offset 0.1 against a CoordinateSpringDamper of stiffness 100) gives the output variable Force +10 after SolveStatic and -10 after SolveDynamic (generalized-alpha), with offset and with offsetUserFunction. One of the solvers stores the Lagrange multipliers with the other sign, or the output reads them differently; to be checked for the other constraints and the reaction forces (\#3516).
+  - **notes:** SolveStatic gives the Lagrange multipliers, and so the output Force of the constraints and joints, with the sign of the dynamic solvers: the static residual subtracts the reaction forces C\_q^T lambda, as the equations of motion do; the derivative of the reaction forces in the static Jacobian has the sign of the residual.
+  - date resolved: **2026-11-17 20:04**, date raised: 2026-11-17
 - **1.13.729** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ContactSphereTriangle: rolling and drilling resistance and the bristle stiffness of the sliding friction (#3560)
   - description: ObjectContactSphereTriangle gets rollingFriction, rollingViscousFriction, drillingFriction, drillingRadius, drillingViscousFriction (torques against the rolling and the drilling relative angular velocity, proportional to the normal force, the dry parts regularized with frictionProportionalZone divided by the radius) and frictionStiffness, frictionDamping (an elastic bristle with the Coulomb limit instead of the regularized friction, so that a body under a load below the limit rests without creeping). The bristle needs 4 more data coordinates (its displacement and the slip flag), stated in the description; rolling and drilling need none. The law ContactPrimitiveTorque beside ContactPrimitiveForce; CreateSphereTriangleContact takes the parameters and sizes the data node. First implementation of the advanced contact features (\#2131, \#2097), checked by the maintainer before the other contacts.
   - **notes:** ObjectContactSphereTriangle takes a rolling resistance (rollingFriction, rollingViscousFriction) and a drilling resistance (drillingFriction, drillingRadius, drillingViscousFriction), torques proportional to the normal force, and an elastic bristle of the sliding friction (frictionStiffness, frictionDamping), so that a body under a load below the Coulomb limit rests without creeping; the bristle needs 8 data coordinates instead of 4, CreateSphereTriangleContact sizes the data node.

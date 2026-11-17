@@ -137,6 +137,13 @@ sliding friction (`frictionStiffness`, `frictionDamping`), so that a body under 
 without creeping. The bristle needs 8 data coordinates instead of 4; `CreateSphereTriangleContact` takes the
 parameters and sizes the data node (#3560).
 
+**The static solver and the reaction forces**: `SolveStatic` gives the Lagrange multipliers, and so the output `Force`
+of the constraints and joints, with the sign of the dynamic solvers; before, they had the opposite sign after a static
+solve. A script that reads a reaction force after `SolveStatic` sees the opposite sign now. The Jacobian of the static
+solver now contains the derivative of the reaction forces with the sign of its residual. `CoordinateConstraint` and
+`CoordinateVectorConstraint` give $\lambda$, the generalized force on marker 0; the force on marker 1 is
+$-k_{m1}\lambda$ (#3552, #3553).
+
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
 `temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).

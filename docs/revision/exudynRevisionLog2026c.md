@@ -6520,6 +6520,35 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-40"></a>
+### RG4.40, RG4.41.1 — The sign of the multipliers in the static solver; the Force of the coordinate constraints (2026-11-17, #3552, #3553)
+
+- Cause of #3552: the time integration solves $\Mm\ddot\qv - \fv + \Cm_\qv\tp\tlambda = 0$, the static solver
+  $\fv - \Km\qv + \Cm_\qv\tp\tlambda = 0$ - the negative residual with the same sign of the reaction term, so the static
+  multipliers had the opposite sign. `CSolverStatic::ComputeNewtonResidual` subtracts $\Cm_\qv\tp\tlambda$ (into
+  `data.tempODE2`, then from the residual) and $\Cm_\yv\tp\tlambda$ in the ODE1 rows (factor -1);
+  `ComputeNewtonJacobian` passes -1 for the blocks ODE2-AE and ODE1-AE of `JacobianAE`. The derivative of the
+  reaction forces by $\qv$, which `JacobianODE2RHS` adds as $-\partial(\Cm_\qv\tp\tlambda)/\partial\qv$, has now the
+  sign of the static residual; before it had the opposite one.
+- Signs: NodePoint at 0.1 against a spring of 100: Force -10 after SolveStatic, generalized-alpha (index 3 and 2),
+  TrapezoidalIndex2, TrapezoidalGGL, Radau5, LobattoIIIA4; 0 in RK44, DOPRI5, ExplicitEuler (the constraint to the
+  ground eliminated); a CoordinateVectorConstraint between bodies refused by the explicit solvers.
+- Test models with the static reaction: solidFEMTest.py (the weight on the ground, now $m g_z$), solidPlasticityJ2Test.py,
+  solidFEMPlasticityTest.py and solidViscoelasticMaxwellTest.py (the stress is -Force, no abs() any more),
+  rightAngleFrame.py (P = -Force, the reference 4.371823197994703 -> 4.371823197994706). References within the Newton
+  tolerance: ANCFslidingAndALEjointTest.py (-4.426408394755268 -> -4.426408391497691) and
+  geometricallyExactBeamRightAngleFrame.py (3.3061810772089983 -> 3.306181076847569). runTestExamples: unchanged, except
+  beltDriveALE.py, which fails since before this step (`VMarkerNodeCoordinate` has no `show` any more, the example
+  passes it).
+- RG4.41.1 (#3553), docs/dev/design/constraintForces.md sections 3.0 and 3.1: Force of CoordinateConstraint is $\lambda$
+  of $k_{m1}q_{m1} - q_{m0} - l_{off}$, the generalized force on marker 0, $-k_{m1}\lambda$ on marker 1 (factor1 = 2:
+  -5; markers swapped: +10; a rotation coordinate: the torque); CoordinateVectorConstraint $\Xm_{m0}\tp\tlambda$ on
+  marker 0, $-\Xm_{m1}\tp\tlambda$ on marker 1 (diag(2, 1): (-5, -20)). Whether Force should rather give the force on
+  marker 1 is left to the maintainer for RG4.41.6.
+- coordinateConstraintForceTest.py: these cases in the static and the implicit solvers, to 1e-8.
+- solver.md: the static solver solves eq-system-eom with zero accelerations, the multipliers of the same sign;
+  revisions.md: the changed sign after SolveStatic.
+
 <a id="rg4-38-1"></a>
 ### RG4.38.1, RG4.38.3 — ContactSphereTriangle: rolling and drilling resistance, the bristle stiffness (2026-11-17, #3560)
 

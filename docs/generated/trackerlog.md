@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.729.dev1
+- Exudyn version = 1.13.731.dev1
 - last change = 2026-11-17
 - Number of issues = 3561
-- Number of resolved issues = 3506 (729 in current version)
+- Number of resolved issues = 3508 (731 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9054,9 +9054,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Reaction forces of DistanceConstraint, SphericalJoint and RevoluteJoint2D: meaning, sign and frame (#3554)
   - description: Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorDistance, ObjectJointSpherical and ObjectJointRevolute2D: the force on which marker, in which frame, the sign; small models with a known reaction (pendulum, a body held against gravity). The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
   - date raised: 2026-11-17
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Reaction forces of CoordinateConstraint and CoordinateVectorConstraint: meaning, sign and frame (#3553)
-  - description: Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorCoordinate and ObjectConnectorCoordinateVector: which quantity they give (the multiplier, the force on marker 0 or on marker 1), its sign convention, the factors and offsets, static and dynamic solvers alike; small models with a known reaction. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
-  - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactConvexConvex: the bristle stiffness of the sliding friction (#3549)
   - description: Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (\#2097). Design: docs/dev/design/advancedItemContact.md.
   - date raised: 2026-11-17
@@ -9234,6 +9231,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` CoordinateConstraint: the output Force has opposite signs after SolveStatic and SolveDynamic (#3552)
-  - description: The same equilibrium state (a NodePoint held by a CoordinateConstraint with offset 0.1 against a CoordinateSpringDamper of stiffness 100) gives the output variable Force +10 after SolveStatic and -10 after SolveDynamic (generalized-alpha), with offset and with offsetUserFunction. One of the solvers stores the Lagrange multipliers with the other sign, or the output reads them differently; to be checked for the other constraints and the reaction forces (\#3516).
-  - date raised: 2026-11-17

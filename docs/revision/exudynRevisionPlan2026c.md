@@ -58,8 +58,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 3. **Rolling and drilling resistance of the contact objects** (RG4.38) - ContactSphereTriangle is done and waits
    for the check by the maintainer; then ContactCylinderTriangle (RG4.38.8) and the bristle of ContactConvexConvex
    (RG4.38.11).
-4. **The reaction forces of the constraints and joints** (RG4.40, RG4.41) - the sign of #3552 first, then the
-   evaluation by classes of joints into a design file, finally into the item descriptions.
+4. **The reaction forces of the constraints and joints** (RG4.41) - the static solver and the coordinate constraints
+   are done; next the point joints (RG4.41.2) and the frames of GenericJoint and the 3D joints (RG4.41.3).
 5. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
@@ -68,8 +68,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG4** Implementation problems and bugs
   - RG4.31 Find why contactPrimitivesTableTest differs on macOS ARM
   - RG4.38 Rolling and drilling resistance and the bristle stiffness of the contact objects (6 open sub-steps)
-  - RG4.40 CoordinateConstraint: the same sign of the output Force after SolveStatic and SolveDynamic
-  - RG4.41 Evaluate the reaction forces of the constraints and joints: meaning, sign and frame (6 open sub-steps)
+  - RG4.41 Evaluate the reaction forces of the constraints and joints: meaning, sign and frame (5 open sub-steps)
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
@@ -113,7 +112,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG1 | CLOSED | 0 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
-| RG4 | OPEN | 16 | Implementation problems and bugs |
+| RG4 | OPEN | 14 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
@@ -656,17 +655,21 @@ Maintainer 2026-11-16: no rollingStiffness - it would be the bristle stiffness o
 
 CLOSED 2026-11-16 (#3536): pyproject.toml, the extras table of condaEnvironments.md and the revisions.
 
-### **OPEN_RG4.40** CoordinateConstraint: the same sign of the output Force after SolveStatic and SolveDynamic
+### **CLOSED_RG4.40** CoordinateConstraint: the same sign of the output Force after SolveStatic and SolveDynamic
 
 #3552 (maintainer 2026-11-17: approved as a step of its own). Found in RG22.1.8.2: +10 after SolveStatic, -10 after SolveDynamic at the same state; the tests of the plasticity compare the magnitude.
+
+CLOSED 2026-11-17 (#3552): the static residual subtracts C_q^T lambda (and C_y^T lambda), its Jacobian with -C_q^T: the multipliers have the sign of the time integration; the derivative of the reaction forces now consistent in the static Jacobian. [log](exudynRevisionLog2026c.md#rg4-40)
 
 ### **OPEN_RG4.41** Evaluate the reaction forces of the constraints and joints: meaning, sign and frame
 
 Maintainer 2026-11-17: check the constraint forces of the basic constraints and the joints, their interpretation and signs; at least the documentation says which forces and torques an output gives, ideally they are what a user expects (in some GenericJoint cases the torques are possibly mixed in the two body frames). One sub-step per class of joints; the results go into the design file [constraintForces.md](../dev/design/constraintForces.md) and, after completion, mostly into the item descriptions (RG4.41.6) rather than into internals. #3552 (RG4.40) is the first finding.
 
-#### **OPEN_RG4.41.1** CoordinateConstraint and CoordinateVectorConstraint
+#### **CLOSED_RG4.41.1** CoordinateConstraint and CoordinateVectorConstraint
 
 #3553.
+
+CLOSED 2026-11-17 (#3553): Force is lambda, the generalized force on marker 0, -k lambda on marker 1 (CoordinateVectorConstraint: X_m0^T lambda, -X_m1^T lambda); the same in the static and all implicit solvers, 0 in the explicit ones; constraintForces.md sections 3.0, 3.1; coordinateConstraintForceTest.py. Open for the maintainer (RG4.41.6): whether Force should give the force on marker 1. [log](exudynRevisionLog2026c.md#rg4-40)
 
 #### **OPEN_RG4.41.2** DistanceConstraint, SphericalJoint and RevoluteJoint2D
 

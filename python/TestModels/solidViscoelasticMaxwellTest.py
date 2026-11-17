@@ -76,7 +76,7 @@ def Relaxation(linearKinematics):
     settings.timeIntegration.verboseMode = 0
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     mbs.SolveDynamic(settings)
-    force = abs(sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded)) #the face has area 1
+    force = -sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded) #Force acts on the ground (marker 0); the face has area 1
     energy = mbs.GetObjectOutputBody(oMesh, exu.OutputVariableType.PotentialEnergy, [0, 0, 0])
     return force, energy, SC, mbs
 
