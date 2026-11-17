@@ -75,7 +75,7 @@ Check(d['plasticity']['lawType'] == 'PlasticityJ2' and d['plasticity']['yieldStr
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2), (3) uniaxial stress, loading and unloading by a prescribed displacement of the face x = 1
-def Uniaxial(linearKinematics, strains):
+def Uniaxial(linearKinematics, strains, show=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     (elements, nodes) = Cube(mbs, mbs.AddMaterial(Material()), linearKinematics=linearKinematics)
@@ -89,16 +89,23 @@ def Uniaxial(linearKinematics, strains):
             loaded.append(mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=0))])))
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = False
+    settings.solution.file.write = show #run alone: the load path in the SolutionViewer
     settings.staticSolver.verboseMode = 0
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     stresses = []
-    for strain in strains:
+    for (i, strain) in enumerate(strains):
+        settings.solution.file.append = (i > 0)
         for c in loaded:
             mbs.SetObjectParameter(c, 'offset', strain)
         mbs.SolveStatic(settings)
         mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(exu.ConfigurationType.Current), exu.ConfigurationType.Initial)
         stresses.append(-sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded)) #Force acts on the ground (marker 0); the face has area 1
+    if show: #the cube along the path of strains, the stress xx as contour colors
+        SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
+        SC.visualizationSettings.contour.outputVariableComponent = 0
+        SC.visualizationSettings.bodies.deformationScaleFactor = 10
+        SC.visualizationSettings.nodes.show = False
+        mbs.SolutionViewer()
     return stresses
 
 def Analytic(strains):
@@ -125,6 +132,9 @@ for linearKinematics in [True, False]:
     Check(error < tolerance, 'uniaxial stress, linearKinematics ' + str(linearKinematics) + ': ' + str(error))
     if linearKinematics:
         finalStress = stresses[-1]
+
+if not testIsActive:
+    Uniaxial(True, path, show=True)
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(4) the analytic Jacobian at a plastic state against the numerical one

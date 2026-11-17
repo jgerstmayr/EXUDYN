@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.737.dev1
+- Exudyn version = 1.13.738.dev1
 - last change = 2026-11-18
 - Number of issues = 3571
-- Number of resolved issues = 3514 (737 in current version)
+- Number of resolved issues = 3515 (738 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` An example of ObjectSolidFEM with J2 plasticity; the solid test models show what they compute (#3569)
-  - description: solidFEMPlasticClip.py: a C-shaped steel clip of TET10 opened beyond its yield stress by a force that rises and falls in static load steps, springing back to a permanently opened shape, the stress as contour colors. solidPlasticityJ2Test, solidMeanDilatationTest and coordinateConstraintForceTest show their solution when run directly.
-  - date raised: 2026-11-17
 - `DOCU` `LOW EFF` `raised by: Claude-JG` ObjectANCFThinPlate is no longer under construction (#3568)
   - description: The overall and detailed description and the output variables say under construction; with the benchmark tests in the suite this is removed and the description names the benchmarks the element is verified on.
   - date raised: 2026-11-17

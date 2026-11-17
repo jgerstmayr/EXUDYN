@@ -139,6 +139,17 @@ for solver in ['static', DST.GeneralizedAlpha]:
     exu.Print('(5)', solver, ': Force =', force)
     Check(np.max(np.abs(force - np.array([-5, -20]))) < 1e-8, 'CoordinateVectorConstraint, ' + str(solver) + ': ' + str(force))
 
+if not testIsActive: #run alone: the node released from the constraint, oscillating on the spring about x = 0
+    mbs, n, c = SpringModel()
+    mbs.SetObjectParameter(c, 'activeConnector', False)
+    s = Settings()
+    s.timeIntegration.endTime = 2
+    s.timeIntegration.numberOfSteps = 400
+    s.solution.file.write = True
+    s.solution.file.writePeriod = 0.01
+    mbs.SolveDynamic(s)
+    mbs.SolutionViewer()
+
 exu.Print('coordinateConstraintForceTest: failed checks =', failed)
 exu.sys['testResult'] = failed + result
 exu.Print('coordinateConstraintForceTest result =', exu.sys['testResult'])

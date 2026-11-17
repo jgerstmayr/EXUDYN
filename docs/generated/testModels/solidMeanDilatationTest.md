@@ -137,7 +137,7 @@ for order in [1, 2]:
 #(3) a nearly incompressible cantilever: locking without the mean dilatation
 L, a = 1., 0.1
 mu = 2*(c10 + 0)
-def TipDeflection(meanDilatation):
+def TipDeflection(meanDilatation, show=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     fem = FEMinterface()
@@ -157,9 +157,15 @@ def TipDeflection(meanDilatation):
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-    settings.solution.file.write = False
+    settings.solution.file.write = show
     settings.staticSolver.verboseMode = 0
     mbs.SolveStatic(settings)
+    if show: #run alone: the deflection magnified, the stress xx as contour colors
+        SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
+        SC.visualizationSettings.contour.outputVariableComponent = 0
+        SC.visualizationSettings.bodies.deformationScaleFactor = 1000
+        SC.visualizationSettings.nodes.show = False
+        mbs.SolutionViewer()
     deflection = -mbs.GetMarkerOutput(mEnd, exu.OutputVariableType.Displacement)[2]
     beam = P*L**3/(3*E*a**4/12)
     return deflection/beam
@@ -181,6 +187,9 @@ try:
     Check(False, 'meanDilatation with MaterialSolidNeoHooke raises')
 except Exception as e:
     Check('MooneyRivlin' in str(e), 'the error names MaterialSolidMooneyRivlin: ' + str(e)[:200])
+
+if not testIsActive:
+    TipDeflection(True, show=True)
 
 exu.Print('solidMeanDilatationTest: failed checks:', failed)
 result += failed

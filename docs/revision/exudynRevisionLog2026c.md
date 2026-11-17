@@ -6520,6 +6520,18 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-15"></a>
+### RG22.1.15 — An example of ObjectSolidFEM with plasticity; the solid test models show what they compute (2026-11-17, #3569)
+
+- Examples/solidFEMPlasticClip.py: a C-clip of steel, ring radius 20 mm, section 5 x 2 mm, open over 60 degrees, 432
+  TET10 of a block mesh mapped onto the ring, one end clamped, a force at the other end rising to 45 N and falling to 0
+  as sin(pi t) of the load factor in 60 static load steps: the gap 20 -> 45.8 mm under the force (24.5 mm elastic), 41.5
+  mm after the release; about 12 s with the elastic comparison. The first version opened the clip by prescribed
+  displacements and released the constraints in a static step and then in a dynamic one: Newton failed (#3570).
+- solidPlasticityJ2Test.py (the cube along the strain path), solidMeanDilatationTest.py (the cantilever, deflection
+  magnified) and coordinateConstraintForceTest.py (the node released, oscillating) show their solution when run
+  directly; the results unchanged.
+
 <a id="rg4-40-1"></a>
 ### RG4.40.1, RG4.41.2, RG4.42.1 to RG4.42.3 — The static residual with the signs of the time integration; the Force of the basic joints; the ANCF thin plate benchmark tests (2026-11-17, #3562, #3554, #3563, #3564, #3565)
 

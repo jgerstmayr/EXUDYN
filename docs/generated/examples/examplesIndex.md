@@ -153,6 +153,7 @@ sliderCrank3DwithANCFbeltDrive
 sliderCrank3DwithANCFbeltDrive2
 slidercrankWithMassSpring
 solidFEMCantilever
+solidFEMPlasticClip
 solutionViewerMultipleSimulations
 solutionViewerPreStepUserFunction
 solutionViewerTest

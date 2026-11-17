@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 670 | 1.13.737 |
+| 1.13 | Newborn | 671 | 1.13.738 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.738** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An example of ObjectSolidFEM with J2 plasticity; the solid test models show what they compute (#3569)
+  - description: solidFEMPlasticClip.py: a C-shaped steel clip of TET10 opened beyond its yield stress by a force that rises and falls in static load steps, springing back to a permanently opened shape, the stress as contour colors. solidPlasticityJ2Test, solidMeanDilatationTest and coordinateConstraintForceTest show their solution when run directly.
+  - **notes:** Example solidFEMPlasticClip.py: a C-shaped steel clip of TET10 with J2 plasticity, opened beyond its yield stress and released, springs back to a permanently opened shape; the solid test models show their solution when run directly.
+  - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
 - **1.13.737** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ANCFThinPlateBenchmarkTest merged into the cantilever and hemispherical shell tests (#3565)
   - description: The strip under an end moment goes into ANCFThinPlateCantileverTest, the linear pinched hemisphere into ANCFThinPlateHemisphericalShellTest, as checks against their former values; a failed check adds 1000 to the result, so the reference values stay.
   - **notes:** ANCFThinPlateBenchmarkTest.py is merged into the cantilever and the hemispherical shell test models.
