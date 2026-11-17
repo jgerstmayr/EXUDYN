@@ -33,11 +33,41 @@ TReal CObjectContactSphereTriangle::ComputeContactForces(TReal gap, const SlimVe
 		deltaVnormal, deltaVji, dryFriction, frictionRegularizedRegion, fVec, fFriction, forceFrictionMode);
 }
 
+//! the bristle of the sliding friction (#2097): u = u0 + dt vt from the bristle u0 of the start of the step, projected
+//! onto the tangent plane; stick: k u + d vt; slip: the Coulomb limit along u, u shortened to it
+void CObjectContactSphereTriangle::BristleForce(const LinkedDataVector& data, const Vector3D& n0, const Vector3D& vTangent, Real normalForce,
+	bool regimeFromData, Vector3D& fFriction, Vector3D& uNew, bool& slip, Real& uTrialNorm) const
+{
+	const Index i = DataIndexBristle();
+	LinkedDataVector dataStart = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep);
+	Vector3D u0({ dataStart[i], dataStart[i + 1], dataStart[i + 2] });
+	u0 -= (u0 * n0) * n0;
+	const CData& cData = GetCSystemData()->GetCData();
+	const Real dt = cData.currentState.time - cData.startOfStepState.time;
+	const Vector3D uTrial = u0 + dt * vTangent;
+	const Real k = parameters.frictionStiffness;
+	const Real limit = parameters.dynamicFriction * normalForce;
+	uTrialNorm = uTrial.GetL2Norm();
+	slip = regimeFromData ? (data[i + 3] != 0.) : (k * uTrialNorm > limit);
+	if (!slip)
+	{
+		uNew = uTrial;
+		fFriction = k * uTrial + parameters.frictionDamping * vTangent;
+	}
+	else
+	{
+		uNew.SetAll(0.);
+		if (uTrialNorm != 0.) { uNew = (limit / (k * uTrialNorm)) * uTrial; }
+		fFriction = k * uNew;
+	}
+}
+
 //compute the properties which are needed for computation of LHS and needed for OutputVariables
 void CObjectContactSphereTriangle::ComputeConnectorProperties(const MarkerDataStructure& markerData, const LinkedDataVector& data,
-	Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV, 
-	Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData) const
+	Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV,
+	Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData, Vector3D* torque) const
 {
+	if (torque) { torque->SetAll(0.); }
 	//0=Sphere, 1=Triangle
 	const Matrix3D& A1 = markerData.GetMarkerData(1).orientation;
 	const Vector3D& p1 = markerData.GetMarkerData(1).position;
@@ -85,13 +115,13 @@ void CObjectContactSphereTriangle::ComputeConnectorProperties(const MarkerDataSt
 	Vector3D vTrigJ = (A1 * omega1).CrossProduct(trigPP - p1) + v1;
 	//global sphere velocity at contact point:
 	Vector3D vSphereI = v0;
-	if (parameters.dynamicFriction != 0) //only in this case, the A0 and omega0 exist and velocity can be computed
+	Vector3D omega0Global(0.);
+	if (UsesSphereOrientation()) //only in this case, the A0 and omega0 exist and velocity can be computed
 	{
 		const Matrix3D& A0 = markerData.GetMarkerData(0).orientation;
 		const Vector3D& omega0 = markerData.GetMarkerData(0).angularVelocityLocal;
-
-		vSphereI += (A0 * omega0).CrossProduct(trigPP - p0);
-
+		omega0Global = A0 * omega0;
+		vSphereI += omega0Global.CrossProduct(trigPP - p0);
 	}
 	deltaV = vTrigJ - vSphereI;
 	//Real deltaVnormal = n0 * deltaV; //unused
@@ -119,8 +149,22 @@ void CObjectContactSphereTriangle::ComputeConnectorProperties(const MarkerDataSt
 		}
 		else
 		{
-			ComputeContactForces<Real>(gap, n0, deltaVnormal, deltaV,
-				frictionCoeff, frictionRegularizedRegion, fVec, fFriction, contactFromData);
+			const bool bristle = parameters.frictionStiffness != 0.; //the bristle instead of the regularized friction (#2097)
+			const Real contactForce = ComputeContactForces<Real>(gap, n0, deltaVnormal, deltaV,
+				bristle ? 0. : frictionCoeff, frictionRegularizedRegion, fVec, fFriction, contactFromData);
+			const Real normalForce = EXUstd::Maximum(0., -contactForce);
+			if (bristle)
+			{
+				Vector3D uNew;
+				bool slip;
+				Real uTrialNorm;
+				BristleForce(data, n0, deltaV - deltaVnormal * n0, normalForce, contactFromData, fFriction, uNew, slip, uTrialNorm);
+				fVec += fFriction;
+			}
+			if (torque && HasRollingOrDrilling()) //the rolling and drilling torque (#2131)
+			{
+				*torque = ContactPrimitiveTorque(parameters, normalForce, n0, A1 * omega1 - omega0Global, parameters.sphereRadius);
+			}
 		}
 		//pout << "** fVec=" << fVec << ", gap=" << gap << ",ff=" << fFriction <<	"\n";
 	}
@@ -134,6 +178,7 @@ void CObjectContactSphereTriangle::ComputeConnectorProperties(const MarkerDataSt
 	{
 		fVec *= 0;
 		fFriction *= 0;
+		if (torque) { torque->SetAll(0.); }
 	}
 }
 
@@ -151,14 +196,14 @@ void CObjectContactSphereTriangle::ComputeConnectorForceRigid(FlatArray<const Ma
 	MarkerDataStructure& markerData = temporary.Get();
 	MarkerDataFromKinematics(markers, t, markerData);
 	LinkedDataVector data = GetCNode(0)->GetCurrentCoordinateVector();
-	Vector3D deltaP, deltaV, fVec, fFriction, n0;
+	Vector3D deltaP, deltaV, fVec, fFriction, n0, torque;
 	Real frictionCoeff, gap;
-	ComputeConnectorProperties(markerData, data, frictionCoeff, gap, deltaP, deltaV, fVec, fFriction, n0);
+	ComputeConnectorProperties(markerData, data, frictionCoeff, gap, deltaP, deltaV, fVec, fFriction, n0, true, &torque);
 	Vector3D contactPoint = markerData.GetMarkerData(0).position + (parameters.sphereRadius + 0.5 * gap) * n0;
 	forces[1] = fVec;
-	torques[1] = (contactPoint - markerData.GetMarkerData(1).position).CrossProduct(fVec);
+	torques[1] = (contactPoint - markerData.GetMarkerData(1).position).CrossProduct(fVec) + torque;
 	forces[0] = -fVec;
-	if (frictionCoeff != 0) { torques[0] = (-(parameters.sphereRadius + 0.5 * gap) * n0).CrossProduct(fVec); }
+	if (UsesSphereOrientation()) { torques[0] = (-(parameters.sphereRadius + 0.5 * gap) * n0).CrossProduct(fVec) - torque; }
 }
 
 //! provide according output variable in "value"
@@ -170,12 +215,13 @@ void CObjectContactSphereTriangle::GetOutputVariableConnector(OutputVariableType
 	Vector3D fVec;
 	Vector3D fFriction;
 	Vector3D n0;
+	Vector3D torque;
 
 	Real frictionCoeff;
 	Real gap;
 
 	ComputeConnectorProperties(markerData, data,
-		frictionCoeff, gap, deltaP, deltaV, fVec, fFriction, n0);
+		frictionCoeff, gap, deltaP, deltaV, fVec, fFriction, n0, true, &torque);
 
 	switch (variableType)
 	{
@@ -189,7 +235,7 @@ void CObjectContactSphereTriangle::GetOutputVariableConnector(OutputVariableType
 	case OutputVariableType::Velocity: value.CopyFrom(deltaV); break;
 	case OutputVariableType::Director1: value.CopyFrom(n0); break;
 	case OutputVariableType::Force: value.CopyFrom(fVec); break;
-	case OutputVariableType::Torque: value.CopyFrom(((parameters.sphereRadius + 0.5 * gap) * n0).CrossProduct(fVec)); break; //the torque on marker 0 (#3328)
+	case OutputVariableType::Torque: value.CopyFrom(((parameters.sphereRadius + 0.5 * gap) * n0).CrossProduct(fVec) + torque); break; //the torque on marker 0 (#3328), with rolling and drilling (#2131)
 	default:
 		SysError("CObjectContactSphereTriangle::GetOutputVariableConnector failed"); //error should not occur, because types are checked!
 	}
@@ -219,8 +265,10 @@ Real CObjectContactSphereTriangle::PostNewtonStep(const MarkerDataStructure& mar
 
 	Real frictionCoeff;
 	Real currentGap;
+	Vector3D torque;
 
-	ComputeConnectorProperties(markerDataCurrent, data, frictionCoeff, currentGap, deltaP, deltaV, fVec, fFriction, n0, false);
+	ComputeConnectorProperties(markerDataCurrent, data, frictionCoeff, currentGap, deltaP, deltaV, fVec, fFriction, n0, false, &torque);
+	const Real normalForce = (currentGap < 0) ? EXUstd::Maximum(0., -(fVec * n0)) : 0.;
 
 	Real vGap = n0 * deltaV; //required for Hunt-Crossley and similar models
 
@@ -251,8 +299,27 @@ Real CObjectContactSphereTriangle::PostNewtonStep(const MarkerDataStructure& mar
 		flags = PostNewtonFlags::UpdateJacobian;
 	}
 
+	//the bristle (#2097): the regime and the bristle after the return mapping; reset without contact
+	if (parameters.frictionStiffness != 0.)
+	{
+		const Index i = DataIndexBristle();
+		Vector3D uNew(0.), fBristle;
+		bool slip = false;
+		Real uTrialNorm = 0.;
+		if (currentGap < 0)
+		{
+			BristleForce(data, n0, deltaV - (n0 * deltaV) * n0, normalForce, false, fBristle, uNew, slip, uTrialNorm);
+			if (slip != (data[i + 3] != 0.))
+			{
+				discontinuousError += fabs(parameters.frictionStiffness * uTrialNorm - parameters.dynamicFriction * normalForce);
+			}
+		}
+		for (Index j = 0; j < 3; j++) { data[i + j] = uNew[j]; }
+		data[i + 3] = slip ? 1. : 0.;
+	}
+
 	//compute error for friction:
-	if (currentGap < 0 && parameters.frictionProportionalZone != 0.)
+	if (currentGap < 0 && parameters.frictionProportionalZone != 0. && parameters.frictionStiffness == 0.)
 	{
 		if ( (data[dataIndexVtangent] < parameters.frictionProportionalZone && lastVtangent > parameters.frictionProportionalZone) ||
 			(data[dataIndexVtangent] > parameters.frictionProportionalZone && lastVtangent < parameters.frictionProportionalZone) )

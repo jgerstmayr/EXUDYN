@@ -2676,6 +2676,8 @@ def MainSystemCreateSphereTriangleContact(mbs, name='', itemNumbers=[None, None]
                                        dataInitialCoordinates = [0,0,0,0],
                                        activeConnector=True,
                                        localPosition1 = [0.,0.,0.], infinitePlane = False,
+                                       rollingFriction = 0., rollingViscousFriction = 0., drillingFriction = 0., drillingRadius = 0.,
+                                       drillingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0.,
                                        show=False, color=exudyn.graphics.color.default, radiusSphere=None, bodyNumbers=None, bodyOrNodeList=None) -> exudyn.ObjectIndex:
     """Create penalty-based sphere-triangle contact between two rigid bodies, mass points or according nodes; the contact is based on ObjectContactSphereTriangle; note that this approach is only intended to be used for small number of contact objects, while GeneralContact shall be used for large scale systems
 
@@ -2695,10 +2697,17 @@ def MainSystemCreateSphereTriangleContact(mbs, name='', itemNumbers=[None, None]
         restitutionCoefficient: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
         impactModel: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
-        dataInitialCoordinates: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused
+        dataInitialCoordinates: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; the 4 data coordinates of the bristle are added as zeros, or the full list of 8 is given
         activeConnector: flag to activate or deactivate the connector
         localPosition1: local position (as 3D list or numpy array) of triangle1 on body1; this is usually not needed and adds simply an offset to the triangle coordinates
         infinitePlane: if True, the contact is with the plane of the triangle, of any size, as a floor or a wall (#3347)
+        rollingFriction: dry rolling resistance coefficient [SI:1], the lever arm rollingFriction*sphereRadius (#2131)
+        rollingViscousFriction: viscous rolling resistance [SI:s/m]
+        drillingFriction: dry drilling resistance coefficient [SI:1], with drillingRadius
+        drillingRadius: the effective radius of the contact patch for the drilling torque [SI:m]
+        drillingViscousFriction: viscous drilling resistance [SI:s/m]
+        frictionStiffness: the bristle stiffness of the sliding friction [SI:N/m], with dynamicFriction (#2097)
+        frictionDamping: the damping of the bristle in stick [SI:N s/m]
         show: if True, connector visualization is drawn
         color: color of connector
         radiusSphere: deprecated name of sphereRadius
@@ -2750,9 +2759,21 @@ def MainSystemCreateSphereTriangleContact(mbs, name='', itemNumbers=[None, None]
         if not isinstance(impactModel, exu.ContactImpactModel) and (not IsValidInt(impactModel) or impactModel < 0 or impactModel > 2):
             RaiseTypeError(where=where, argumentName='impactModel', received = impactModel, expectedType = 'expected exu.ContactImpactModel or int in range [0,2]')
 
-        if not IsVector(dataInitialCoordinates, 4):
-            RaiseTypeError(where=where, argumentName='dataInitialCoordinates', received = dataInitialCoordinates, expectedType = ExpectedType.Vector, dim=4)
+        for (argumentName, value) in [('rollingFriction', rollingFriction), ('rollingViscousFriction', rollingViscousFriction),
+                                      ('drillingFriction', drillingFriction), ('drillingRadius', drillingRadius),
+                                      ('drillingViscousFriction', drillingViscousFriction), ('frictionStiffness', frictionStiffness),
+                                      ('frictionDamping', frictionDamping)]:
+            if not IsValidURealInt(value):
+                RaiseTypeError(where=where, argumentName=argumentName, received = value, expectedType = ExpectedType.Real)
 
+    #the size of the data node: 4, 4 more with the bristle (#2097)
+    dataSize = 4 + (4 if frictionStiffness != 0 else 0)
+    if not exudyn.__useExudynFast:
+        if not (IsVector(dataInitialCoordinates, 4) or IsVector(dataInitialCoordinates, dataSize)):
+            RaiseTypeError(where=where, argumentName='dataInitialCoordinates', received = dataInitialCoordinates, expectedType = ExpectedType.Vector, dim=4)
+    dataInitialCoordinates = list(dataInitialCoordinates) + [0.]*(dataSize - len(dataInitialCoordinates))
+
+    if not exudyn.__useExudynFast:
         if not IsValidBool(activeConnector):
             RaiseTypeError(where=where, argumentName='activeConnector', received = activeConnector, expectedType = ExpectedType.Bool)
         if not IsValidBool(show):
@@ -2781,6 +2802,13 @@ def MainSystemCreateSphereTriangleContact(mbs, name='', itemNumbers=[None, None]
                                                     restitutionCoefficient = restitutionCoefficient,
                                                     minimumImpactVelocity = minimumImpactVelocity,
                                                     impactModel = impactModel,
+                                                    rollingFriction = rollingFriction,
+                                                    rollingViscousFriction = rollingViscousFriction,
+                                                    drillingFriction = drillingFriction,
+                                                    drillingRadius = drillingRadius,
+                                                    drillingViscousFriction = drillingViscousFriction,
+                                                    frictionStiffness = frictionStiffness,
+                                                    frictionDamping = frictionDamping,
                                                     activeConnector = activeConnector,
                                                     visualization=eii.VObjectContactSphereTriangle(show=show, color=color),
                                                     ))

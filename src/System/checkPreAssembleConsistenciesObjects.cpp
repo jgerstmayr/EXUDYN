@@ -894,14 +894,31 @@ bool MainObjectContactSphereTriangle::CheckPreAssembleConsistency(const MainSyst
 
 
 	Index requestedMarkerType = (Index)(Marker::Position);
-	if (cObject->GetParameters().dynamicFriction != 0.) { requestedMarkerType += (Index)Marker::Orientation; }
+	if (cObject->UsesSphereOrientation()) { requestedMarkerType += (Index)Marker::Orientation; } //friction, rolling, drilling (#2131)
 
 	const ArrayIndex& nMarkers = cObject->GetMarkerNumbers();
 	CHECKandTHROW(nMarkers.NumberOfItems() >= 2, "CObjectContactSphereTriangle: number of markers must be 2", ExudynModelError);
 
 	if (!EXUstd::IsOfTypeAndNotNone((Index)mainSystem.GetCSystem().GetSystemData().GetCMarker(nMarkers[0]).GetType(), requestedMarkerType))
 	{
-		errorString = STDstring("CObjectContactSphereTriangle: Marker 0 must generally be of type = 'Rigid' (Position + Orientation) or of type Position, if friction is zero");
+		errorString = STDstring("CObjectContactSphereTriangle: Marker 0 must generally be of type = 'Rigid' (Position + Orientation) or of type Position, if friction, rolling and drilling resistance are zero");
+		return false;
+	}
+	//rolling, drilling and the bristle (#2131, #2097)
+	const auto& parameters = cObject->GetParameters();
+	if ((parameters.drillingFriction != 0. || parameters.drillingViscousFriction != 0.) && parameters.drillingRadius == 0.)
+	{
+		errorString = "CObjectContactSphereTriangle: drillingFriction and drillingViscousFriction need a drillingRadius > 0";
+		return false;
+	}
+	if (parameters.frictionStiffness != 0. && parameters.dynamicFriction == 0.)
+	{
+		errorString = "CObjectContactSphereTriangle: frictionStiffness needs dynamicFriction, the Coulomb limit of the bristle";
+		return false;
+	}
+	if (parameters.contactForceUserFunction && (cObject->HasRollingOrDrilling() || parameters.frictionStiffness != 0.))
+	{
+		errorString = "CObjectContactSphereTriangle: contactForceUserFunction cannot be combined with rolling or drilling resistance or frictionStiffness";
 		return false;
 	}
 

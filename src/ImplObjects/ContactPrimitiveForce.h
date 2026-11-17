@@ -131,4 +131,34 @@ TReal ContactPrimitiveForce(const TParameters& parameters, Real impactVelocity, 
 	return contactForce;
 }
 
+//! the rolling and drilling torque of a contact point (#2131), in the sign of the connector forces on marker 1, which
+//! is the torque acting on marker 0: with the relative angular velocity omegaRel = omega_m1 - omega_m0 (global),
+//! the drilling part about n0 and the rolling part normal to it,
+//! (mu_r r/max(|w_r|, zone_r) + mu_rv r^2) f_n w_r + (mu_d a/max(|w_d|, zone_d) + mu_dv a^2) f_n w_d n0, the zones
+//! frictionProportionalZone divided by the radius; the torque is continuous in the angular velocities, so that the
+//! regimes follow from the current ones, without an active set in the data node;
+//! parameters: rollingFriction, rollingViscousFriction, drillingFriction, drillingRadius, drillingViscousFriction
+template<class TParameters>
+Vector3D ContactPrimitiveTorque(const TParameters& parameters, Real normalForce, const Vector3D& n0, const Vector3D& omegaRel,
+	Real rollingRadius)
+{
+	const Real vZone = parameters.frictionProportionalZone;
+	const Real omegaDrilling = n0 * omegaRel;
+	const Vector3D omegaRolling = omegaRel - omegaDrilling * n0;
+	//the factor of a dry part: mu*radius/max(|w|, zone), linear in the zone
+	auto DryFactor = [&](Real mu, Real radius, Real omegaNorm)
+	{
+		if (mu == 0. || radius == 0.) { return 0.; }
+		const Real denominator = EXUstd::Maximum(omegaNorm, vZone / radius);
+		return (denominator != 0.) ? mu * radius / denominator : 0.;
+	};
+	const Real r = rollingRadius;
+	const Real a = parameters.drillingRadius;
+	const Real factorRolling = DryFactor(parameters.rollingFriction, r, omegaRolling.GetL2Norm())
+		+ parameters.rollingViscousFriction * r * r;
+	const Real factorDrilling = DryFactor(parameters.drillingFriction, a, fabs(omegaDrilling))
+		+ parameters.drillingViscousFriction * a * a;
+	return (factorRolling * normalForce) * omegaRolling + (factorDrilling * normalForce * omegaDrilling) * n0;
+}
+
 #endif

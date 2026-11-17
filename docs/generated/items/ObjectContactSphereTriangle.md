@@ -15,7 +15,7 @@ Author: Gerstmayr Johannes
 ## Interface
 
 - Nodes it takes: [](#sec-item-nodegenericdata)
-- Markers it acts on: those providing `Position` (and `Orientation` if `dynamicFriction` is not zero): [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementposition), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
+- Markers it acts on: those providing `Position` (and `Orientation` if `dynamicFriction` is not zero) (and `Orientation` if `rollingFriction` is not zero) (and `Orientation` if `rollingViscousFriction` is not zero) (and `Orientation` if `drillingFriction` is not zero) (and `Orientation` if `drillingViscousFriction` is not zero): [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementposition), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -25,13 +25,20 @@ The parameters of the item; in a dictionary, its type is 'ContactSphereTriangle'
 |---|---|---|---|---|
 | **name** | String |  | '' | constraints's unique name |
 | **markerNumbers** | ArrayMarkerIndex | 2 | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) list of markers representing the center of the sphere (marker 0) and the reference point of the triangle (marker 1), where triangle nodal positions are defined in the local coordinates of marker 1. |
-| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 4 dataCoordinates, needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused. |
+| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 4, or 8 with frictionStiffness (the bristle), needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; data[4..7] the bristle and its slip flag, see the table of the data coordinates. |
 | **sphereRadius** | PReal |  | 0. | (symbol: $r_S$) radius of sphere [SI:m]; **must be given**: the default is only a placeholder |
 | **trianglePoints** | Vector3DList |  | [] | (symbol: $[\LU{m_1}{\pv}_0,\LU{m_1}{\pv}_1,\LU{m_1}{\pv}_2]$) triangle points, defined in marker 1 local coordinates |
 | **includeEdges** | UInt |  | 7 | Binary flag, where 1 defines contact with edges 0, 2 with edge 1 and 4 with edge 2; 7 means that contact with all edges is included; edge 0 is the edge between node 0 and node 1 |
 | **infinitePlane** | Bool |  | False | if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored (#3323) |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
+| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$ (#2131) |
+| **rollingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{\rho v}$) viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} r_S^2 f_n \tomega_\rho$ |
+| **drillingFriction** | UReal |  | 0. | (symbol: $\mu_{dr}$) dry drilling resistance coefficient [SI:1], the torque $\mu_{dr} a f_n$ about the normal; needs drillingRadius |
+| **drillingRadius** | UReal |  | 0. | (symbol: $a$) the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about $\sqrt{r_S \delta}$ with the penetration $\delta$ |
+| **drillingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{dv}$) viscous drilling resistance [SI:s/m], the torque $\mu_{dv} a^2 f_n \omega_d$; needs drillingRadius |
+| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#2097) |
+| **frictionDamping** | UReal |  | 0. | (symbol: $d_t$) the damping of the bristle in stick [SI:N s/m] |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
@@ -76,7 +83,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | DisplacementLocal |  | 1D Vector, containing only gap |
 | Director1 |  | normalized vector from sphere midpoint (marker 0) to triangle contact point |
 | Force |  | global contact force vector |
-| Torque |  | global torque due to friction on marker 0 |
+| Torque |  | global torque on marker 0 due to friction about the sphere center, plus the rolling and drilling torque |
 
 (description-objectcontactspheretriangle)=
 ## Detailed description
@@ -90,7 +97,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | marker m1 orientation | $\LU{0,m1}{\Rot}$ | rotation of the triangle, provided by marker m1 |
 | triangle points | $\LU{0}{\pv}_{i} = \LU{0}{\pv}_{m1} + \LU{0,m1}{\Rot}\, \LU{m1}{\pv}_i$ | the three `trianglePoints` in the global frame |
 | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$ | global velocities |
-| data coordinates | $\xv=[x_0,\,x_1,\,x_2,\,x_3]\tp$ | the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused |
+| data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused; 4 more with the bristle, see the table below |
 
 ### Geometric relations
 
@@ -125,6 +132,49 @@ on marker 1 is $\LU{0}{\fv}$, the force on marker 0 is $-\LU{0}{\fv}$; the frict
 torque about the centers. The data coordinates hold the gap, the tangential velocity and the impact
 velocity of the last post Newton step, which decide on contact and on the friction regime during the
 Newton iterations (active set).
+
+### Rolling and drilling resistance
+
+With the angular velocities $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ of the markers, the relative angular
+velocity $\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$ is split into the drilling part about the
+normal, $\omega_d = \nv\tp\tomega_r$, and the rolling part $\tomega_\rho = \tomega_r - \omega_d\,\nv$. With the
+normal force $f_n \ge 0$ and the rolling radius $r_\rho = r_S$, the torque on marker 0 is
+
+$$
+\ttau = \left( \frac{\mu_\rho\, r_\rho}{\max(|\tomega_\rho|,\ \omega_{\varepsilon\rho})} + \mu_{\rho v}\, r_\rho^2 \right) f_n\, \tomega_\rho
++ \left( \frac{\mu_{dr}\, a}{\max(|\omega_d|,\ \omega_{\varepsilon d})} + \mu_{dv}\, a^2 \right) f_n\, \omega_d\, \nv ,
+$$
+and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$,
+`drillingFriction` $\mu_{dr}$, `drillingViscousFriction` $\mu_{dv}$ and the radius $a$ of the contact patch,
+`drillingRadius`. The dry parts are regularized as the sliding friction, linear below
+$\omega_{\varepsilon\rho} = v_{reg}/r_\rho$ and $\omega_{\varepsilon d} = v_{reg}/a$ with `frictionProportionalZone`
+$v_{reg}$. The lever arm $\mu_\rho r_\rho$ is the coefficient of rolling resistance (a length) of the literature: a
+sphere rolling on a plane decelerates by $\frac{5}{7}\mu_\rho g$. The torques are continuous in the angular
+velocities and need no data coordinates. Marker 0 must give the orientation.
+
+### Bristle stiffness
+
+With `frictionStiffness` $k_t \neq 0$ the sliding friction is an elastic bristle with Coulomb's limit instead of
+the regularized friction: the tangential displacement $\uv_b$ of the contact point is integrated from the start
+of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane and
+$\vv_t$ the tangential relative velocity; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
+`frictionDamping` $d_t$, as long as $k_t|\uv_b| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along
+$\uv_b$, which is shortened to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load
+below the limit therefore rests at the displacement of the bristle and does not creep. The bristle is reset when
+the contact opens; its state is written in the post Newton step, so that it needs an implicit solver (or the
+static solver, in which the velocities are zero). `frictionStiffness` needs `dynamicFriction`.
+
+### Data coordinates
+
+The `NodeGenericData` of `nodeNumber` must have the size that the parameters need:
+
+| data coordinates | used | content |
+|---|---|---|
+| 0..3 | always | the gap, the norm of the tangential velocity, the impact velocity, unused |
+| 4..7 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+So 4 data coordinates without the bristle and 8 with it; rolling and drilling need none;
+`CreateSphereTriangleContact` creates the node of the right size, and Assemble refuses a node of another size.
 
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
@@ -194,4 +244,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactComparisonTest.py) (TM), [`contactDistanceOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDistanceOutputTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py) (TM), [`sphereTrianglePlaneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTrianglePlaneTest.py) (TM), [`sphereTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest.py) (TM), [`sphereTriangleTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest2.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactComparisonTest.py) (TM), [`contactDistanceOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDistanceOutputTest.py) (TM), [`contactSphereTriangleRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTriangleRollingTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py) (TM), [`sphereTrianglePlaneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTrianglePlaneTest.py) (TM), [`sphereTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest.py) (TM), [`sphereTriangleTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest2.py) (TM)

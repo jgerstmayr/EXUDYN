@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-17  19:00:13 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -31,13 +31,20 @@ class CObjectContactSphereTriangleParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of markers representing the center of the sphere (marker 0) and the reference point of the triangle (marker 1), where triangle nodal positions are defined in the local coordinates of marker 1.
-    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 4 dataCoordinates, needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused.
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 4, or 8 with frictionStiffness (the bristle), needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; data[4..7] the bristle and its slip flag, see the table of the data coordinates.
     Real sphereRadius;                            //!< AUTO: must be > 0;  radius of sphere [SI:m]
     Vector3DList trianglePoints;                  //!< AUTO:  triangle points, defined in marker 1 local coordinates
     Index includeEdges;                           //!< AUTO: must be >= 0; Binary flag, where 1 defines contact with edges 0, 2 with edge 1 and 4 with edge 2; 7 means that contact with all edges is included; edge 0 is the edge between node 0 and node 1
     bool infinitePlane;                           //!< AUTO: if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored (#3323)
     Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)
+    Real rollingFriction;                         //!< AUTO: must be >= 0; dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is \f$\mu_\rho r_S\f$ (#2131)
+    Real rollingViscousFriction;                  //!< AUTO: must be >= 0; viscous rolling resistance [SI:s/m], the torque \f$\mu_{\rho v} r_S^2 f_n \tomega_\rho\f$
+    Real drillingFriction;                        //!< AUTO: must be >= 0; dry drilling resistance coefficient [SI:1], the torque \f$\mu_{dr} a f_n\f$ about the normal; needs drillingRadius
+    Real drillingRadius;                          //!< AUTO: must be >= 0; the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about \f$\sqrt{r_S \delta}\f$ with the penetration \f$\delta\f$
+    Real drillingViscousFriction;                 //!< AUTO: must be >= 0; viscous drilling resistance [SI:s/m], the torque \f$\mu_{dv} a^2 f_n \omega_d\f$; needs drillingRadius
+    Real frictionStiffness;                       //!< AUTO: must be >= 0; the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#2097)
+    Real frictionDamping;                         //!< AUTO: must be >= 0; the damping of the bristle in stick [SI:N s/m]
     Real contactStiffness;                        //!< AUTO: must be >= 0; normal contact stiffness [SI:N/m] (units in case that \f$n_\mathrm{exp}=1\f$)
     Real contactDamping;                          //!< AUTO: must be >= 0; linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact
     Real contactStiffnessExponent;                //!< AUTO: must be > 0; exponent in normal contact model [SI:1]
@@ -57,6 +64,13 @@ public: // AUTO:
         infinitePlane = false;
         dynamicFriction = 0.;
         frictionProportionalZone = 0.001;
+        rollingFriction = 0.;
+        rollingViscousFriction = 0.;
+        drillingFriction = 0.;
+        drillingRadius = 0.;
+        drillingViscousFriction = 0.;
+        frictionStiffness = 0.;
+        frictionDamping = 0.;
         contactStiffness = 0.;
         contactDamping = 0.;
         contactStiffnessExponent = 1.;
@@ -101,6 +115,18 @@ protected: // AUTO:
     CObjectContactSphereTriangleParameters parameters; //! AUTO: contains all parameters for CObjectContactSphereTriangle
 
 public: // AUTO:
+    //! rolling or drilling resistance is used (#2131)
+    bool HasRollingOrDrilling() const { return parameters.rollingFriction != 0. || parameters.rollingViscousFriction != 0. ||
+        parameters.drillingFriction != 0. || parameters.drillingViscousFriction != 0.; }
+    //! the sphere needs the orientation of marker 0: friction, rolling or drilling
+    bool UsesSphereOrientation() const { return parameters.dynamicFriction != 0. || HasRollingOrDrilling(); }
+    //! the first data coordinate of the bristle: its displacement (3, global) and the slip flag (#2097)
+    Index DataIndexBristle() const { return nDataVariables; }
+    //! the bristle friction force fFriction on marker 1 in the sign of the connector forces, from the bristle of the start
+    //! of the step and the tangential velocity vTangent; uNew the bristle after the return mapping, slip its regime
+    //! (from the data with regimeFromData), uTrialNorm the length of the trial bristle (#2097)
+    void BristleForce(const LinkedDataVector& data, const Vector3D& n0, const Vector3D& vTangent, Real normalForce,
+        bool regimeFromData, Vector3D& fFriction, Vector3D& uNew, bool& slip, Real& uTrialNorm) const;
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
@@ -157,7 +183,7 @@ public: // AUTO:
     //! AUTO:  data (history) variable simplifies contact switching for implicit time integration and Newton method
     virtual Index GetDataVariablesSize() const override
     {
-        return nDataVariables;
+        return nDataVariables + (parameters.frictionStiffness != 0. ? 4 : 0);
     }
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration
@@ -212,12 +238,12 @@ public: // AUTO:
     template<typename TReal> TReal ComputeContactForces(TReal gap, const SlimVectorBase<TReal, 3>& n0, TReal deltaVnormal, const SlimVectorBase<TReal, 3>& deltaVji, TReal dryFriction, bool frictionRegularizedRegion, SlimVectorBase<TReal, 3>& fVec, SlimVectorBase<TReal, 3>& fFriction, bool forceFrictionMode = true) const;
 
     //! AUTO:  main function to compute contact kinematics and forces
-    void ComputeConnectorProperties(const MarkerDataStructure& markerData, const LinkedDataVector& data, Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV, Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData = true) const;
+    void ComputeConnectorProperties(const MarkerDataStructure& markerData, const LinkedDataVector& data, Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV, Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData = true, Vector3D* torque = nullptr) const;
 
     //! AUTO:  provide requested markerType for connector
     virtual Marker::Type GetRequestedMarkerType() const override
     {
-        return (Marker::Type)((Index)Marker::Position + (parameters.dynamicFriction != 0)*(Index)Marker::Orientation);
+        return (Marker::Type)((Index)Marker::Position + (parameters.dynamicFriction != 0 || parameters.rollingFriction != 0 || parameters.rollingViscousFriction != 0 || parameters.drillingFriction != 0 || parameters.drillingViscousFriction != 0)*(Index)Marker::Orientation);
     }
 
     //! AUTO:  return object type (for node treatment in computation)

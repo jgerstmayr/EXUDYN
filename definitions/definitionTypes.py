@@ -826,7 +826,10 @@ def _TypeSumImplementation(cppName, types, conditional=()):
             raise ValueError(repr(name) + ' is not a value of ' + cppName)
     scope = cppName[:-len('::Type')] if cppName.endswith('::Type') else cppName
     terms = ['(Index)' + scope + '::' + name for name in types]
-    terms += ['(parameters.' + parameter + ' != 0)*(Index)' + scope + '::' + name for name, parameter in conditional]
+    #several parameters for one type: the type once, if one of them is not zero (#2131)
+    conditionalNames = list(dict.fromkeys(c[0] for c in conditional))
+    terms += ['(' + ' || '.join('parameters.' + parameter + ' != 0' for (n, parameter) in conditional if n == name) + ')*(Index)'
+              + scope + '::' + name for name in conditionalNames]
     if not terms:
         return 'return ' + scope + '::_None;'
     if len(terms) == 1 and not conditional:
@@ -839,8 +842,8 @@ def ItemRequestedTypes(kind, types, conditional=(), description=None):
     of C++ written into the definition. kind is 'Node' or 'Marker'; types are
     value names of Node::Type / Marker::Type in definitions/enumTypes.py, combined as bits; an empty
     list is _None (no single type can be required). conditional holds (typeName, parameterName)
-    pairs: the type is added when that parameter is not zero - the only condition the tree needs
-    (ObjectContactSphereSphere, ObjectContactSphereTriangle: Orientation if dynamicFriction != 0).
+    pairs: the type is added when that parameter is not zero, or one of the parameters of that type -
+    the only condition the tree needs (ObjectContactSphereTriangle: Orientation with friction, rolling or drilling).
     Expands to GetRequested<kind>Type from definitions/itemFunctions.py with a generated body."""
     if kind not in ('Node', 'Marker'):
         raise ValueError('ItemRequestedTypes: kind must be Node or Marker, not ' + repr(kind))

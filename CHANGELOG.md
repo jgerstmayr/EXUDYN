@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 661 | 1.13.728 |
+| 1.13 | Newborn | 662 | 1.13.729 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.729** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ContactSphereTriangle: rolling and drilling resistance and the bristle stiffness of the sliding friction (#3560)
+  - description: ObjectContactSphereTriangle gets rollingFriction, rollingViscousFriction, drillingFriction, drillingRadius, drillingViscousFriction (torques against the rolling and the drilling relative angular velocity, proportional to the normal force, the dry parts regularized with frictionProportionalZone divided by the radius) and frictionStiffness, frictionDamping (an elastic bristle with the Coulomb limit instead of the regularized friction, so that a body under a load below the limit rests without creeping). The bristle needs 4 more data coordinates (its displacement and the slip flag), stated in the description; rolling and drilling need none. The law ContactPrimitiveTorque beside ContactPrimitiveForce; CreateSphereTriangleContact takes the parameters and sizes the data node. First implementation of the advanced contact features (\#2131, \#2097), checked by the maintainer before the other contacts.
+  - **notes:** ObjectContactSphereTriangle takes a rolling resistance (rollingFriction, rollingViscousFriction) and a drilling resistance (drillingFriction, drillingRadius, drillingViscousFriction), torques proportional to the normal force, and an elastic bristle of the sliding friction (frictionStiffness, frictionDamping), so that a body under a load below the Coulomb limit rests without creeping; the bristle needs 8 data coordinates instead of 4, CreateSphereTriangleContact sizes the data node.
+  - date resolved: **2026-11-17 19:07**, date raised: 2026-11-17
 - **1.13.728** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Surface pressure on ObjectSolidTetrahedron: pressureFaces, pressures, followerPressure with an analytic load stiffness (#3559)
   - description: ObjectSolidTetrahedron gets the parameters pressureFaces (local faces 0..3 in the numbering of Abaqus C3D4/C3D10), pressures (one per face or one for all, positive pushing into the body) and followerPressure (True: on the current face, with the analytic follower stiffness; False: on the reference face). The pressure is scaled by the load factor of the static solver like a load. With activeElement=False the element contributes only its pressure, so that single tetrahedra on the surface carry a pressure on a mesh computed by ObjectSolidFEM. The face integration (3-node and 6-node faces, forces and stiffness) is in SolidTetrahedronKernel.h.
   - **notes:** ObjectSolidTetrahedron takes a surface pressure: pressureFaces (the faces of Abaqus C3D4/C3D10), pressures and followerPressure; the follower pressure acts on the current faces with its analytic stiffness in the Jacobian, the static solver ramps the pressure with its load factor, and an element with activeElement=False contributes only its pressure, so that single elements on the surface of an ObjectSolidFEM carry a pressure on the mesh.

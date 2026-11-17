@@ -130,6 +130,13 @@ C3D4/C3D10) and `pressures`; with `followerPressure` it acts on the current face
 Jacobian, otherwise on the reference faces. The static solver ramps it with its load factor. With `activeElement=False`
 only the pressure acts, so that single elements on the surface of an `ObjectSolidFEM` carry a pressure on the mesh (#3559).
 
+**Rolling, drilling and the bristle of a contact**: `ObjectContactSphereTriangle` takes a rolling resistance
+(`rollingFriction`, `rollingViscousFriction`), a drilling resistance about the normal (`drillingFriction`,
+`drillingRadius`, `drillingViscousFriction`), both proportional to the normal force, and an elastic bristle of the
+sliding friction (`frictionStiffness`, `frictionDamping`), so that a body under a load below the Coulomb limit rests
+without creeping. The bristle needs 8 data coordinates instead of 4; `CreateSphereTriangleContact` takes the
+parameters and sizes the data node (#3560).
+
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
 `temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).

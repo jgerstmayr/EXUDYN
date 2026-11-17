@@ -57,6 +57,7 @@ contactPrimitivesTableTest
 contactSphereSphereTest
 contactSphereSphereTestEAPM
 contactSphereTorusMomentumTest
+contactSphereTriangleRollingTest
 contactUserFunctionTest
 contourColorInterpolationTest
 ConvexContactTest

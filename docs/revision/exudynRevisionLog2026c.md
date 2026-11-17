@@ -6520,6 +6520,39 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-1"></a>
+### RG4.38.1, RG4.38.3 — ContactSphereTriangle: rolling and drilling resistance, the bristle stiffness (2026-11-17, #3560)
+
+- Maintainer 2026-11-17: the concept of advancedItemContact.md approved; sphere-triangle first, checked by the
+  maintainer after RG4.38.3 before the other contacts.
+- ObjectContactSphereTriangle: `rollingFriction`, `rollingViscousFriction`, `drillingFriction`, `drillingRadius`,
+  `drillingViscousFriction`, `frictionStiffness`, `frictionDamping`, all 0 by default. `ContactPrimitiveTorque`
+  (ContactPrimitiveForce.h): the torque on marker 0, $(\mu_\rho r/\max(|\omega_\rho|, v_{reg}/r) + \mu_{\rho v} r^2)
+  f_n \omega_\rho$ plus the same about the normal with `drillingRadius`; applied with `-torque` on marker 0 and
+  `+torque` on marker 1 in the sign of the connector forces, added to the output Torque.
+- Deviation from the note: rolling and drilling without data coordinates, the regime from the current angular
+  velocity (the torque is continuous). The active set from the data, as the friction does it, was implemented first:
+  with the data initialized to 0 the first step of a sphere rolling with 10 rad/s took the regularized torque (49
+  instead of 0.049 Nm), threw the sphere into sliding and the discontinuous iteration accepted the slip regime (the
+  rolling deceleration 1.5 times too large, the drilling 1.12 times).
+- The bristle: `BristleForce`, $\uv_b = \uv_{b,0} + \Delta t\,\vv_t$ from the start of the step projected onto the
+  tangent plane, stick $k_t\uv_b + d_t\vv_t$, slip $\mu f_n$ along the trial bristle shortened to the limit; the
+  post-Newton step writes $\uv_b$ and the slip flag (data 4..7), resets them without contact and returns
+  $|k_t|\uv_{trial}| - \mu f_n|$ when the regime switches; the regularized friction is off with the bristle.
+  `GetDataVariablesSize`: 4, or 8 with the bristle.
+- Marker 0 rigid also with rolling or drilling: `ItemRequestedTypes` conditional with several parameters for one type
+  (`definitionTypes._TypeSumImplementation` ORs them; before, the bits were added once per parameter); the
+  consistency check refuses drilling without radius, the bristle without `dynamicFriction`, the advanced parameters
+  with `contactForceUserFunction`.
+- `CreateSphereTriangleContact`: the seven parameters; the data node of 4 or 8 coordinates, `dataInitialCoordinates`
+  padded with zeros.
+- contactSphereTriangleRollingTest.py, a sphere on the infinite plane of a ground triangle, generalized-alpha, 1 ms:
+  dry rolling resistance 0.05 from 1 m/s, velocity after 1 s 0.649634 against $v_0 - \frac{5}{7}\mu_\rho g t$ =
+  0.649643; viscous rolling 0.030138 against 0.030090; drilling from 10 rad/s, 5.09505 against 5.095 after 0.4 s, the
+  output torque; a block on four spheres under $0.4\mu m g$: with the bristle at rest at 4.917e-5 (F/(4k_t) =
+  4.905e-5, the block tilts a little), velocity 3e-16, without it the creep velocity $F v_{reg}/(\mu m g)$ to 1e-12;
+  under $1.5\mu m g$ the slip, 2.4491 against 2.4525 m/s; the data sizes and the refused wrong size.
+
 <a id="rg22-1-11"></a>
 ### RG22.1.11 — Surface pressure on ObjectSolidTetrahedron: pressureFaces, pressures, followerPressure (2026-11-17, #3559)
 

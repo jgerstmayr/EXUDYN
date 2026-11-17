@@ -7942,7 +7942,7 @@ class ObjectContactSphereTriangle:
 
         markerNumbers: list of markers representing the center of the sphere (marker 0) and the reference point of the triangle (marker 1), where triangle nodal positions are defined in the local coordinates of marker 1.; type: ArrayMarkerIndex
 
-        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 4 dataCoordinates, needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused.; type: NodeIndex
+        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 4, or 8 with frictionStiffness (the bristle), needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; data[4..7] the bristle and its slip flag, see the table of the data coordinates.; type: NodeIndex
 
         sphereRadius: radius of sphere [SI:m]; type: float
 
@@ -7955,6 +7955,20 @@ class ObjectContactSphereTriangle:
         dynamicFriction: dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
+
+        rollingFriction: dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is :math:`\mu_\rho r_S` (#2131); type: float
+
+        rollingViscousFriction: viscous rolling resistance [SI:s/m], the torque :math:`\mu_{\rho v} r_S^2 f_n \tomega_\rho`; type: float
+
+        drillingFriction: dry drilling resistance coefficient [SI:1], the torque :math:`\mu_{dr} a f_n` about the normal; needs drillingRadius; type: float
+
+        drillingRadius: the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about :math:`\sqrt{r_S \delta}` with the penetration :math:`\delta`; type: float
+
+        drillingViscousFriction: viscous drilling resistance [SI:s/m], the torque :math:`\mu_{dv} a^2 f_n \omega_d`; needs drillingRadius; type: float
+
+        frictionStiffness: the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#2097); type: float
+
+        frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
         contactStiffness: normal contact stiffness [SI:N/m] (units in case that :math:`n_\mathrm{exp}=1`); type: float
 
@@ -7984,7 +7998,7 @@ class ObjectContactSphereTriangle:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., trianglePoints = None, includeEdges = 7, infinitePlane = False, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactSphereTriangleContactForceUserFunction, int] = 0, radiusSphere = None, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., trianglePoints = None, includeEdges = 7, infinitePlane = False, dynamicFriction = 0., frictionProportionalZone = 0.001, rollingFriction = 0., rollingViscousFriction = 0., drillingFriction = 0., drillingRadius = 0., drillingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactSphereTriangleContactForceUserFunction, int] = 0, radiusSphere = None, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -7994,6 +8008,13 @@ class ObjectContactSphereTriangle:
         self.infinitePlane = infinitePlane
         self.dynamicFriction = dynamicFriction
         self.frictionProportionalZone = frictionProportionalZone
+        self.rollingFriction = rollingFriction
+        self.rollingViscousFriction = rollingViscousFriction
+        self.drillingFriction = drillingFriction
+        self.drillingRadius = drillingRadius
+        self.drillingViscousFriction = drillingViscousFriction
+        self.frictionStiffness = frictionStiffness
+        self.frictionDamping = frictionDamping
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
         self.contactStiffnessExponent = contactStiffnessExponent
@@ -8016,6 +8037,13 @@ class ObjectContactSphereTriangle:
         yield 'infinitePlane', self.infinitePlane
         yield 'dynamicFriction', self.dynamicFriction
         yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'rollingFriction', self.rollingFriction
+        yield 'rollingViscousFriction', self.rollingViscousFriction
+        yield 'drillingFriction', self.drillingFriction
+        yield 'drillingRadius', self.drillingRadius
+        yield 'drillingViscousFriction', self.drillingViscousFriction
+        yield 'frictionStiffness', self.frictionStiffness
+        yield 'frictionDamping', self.frictionDamping
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping
         yield 'contactStiffnessExponent', self.contactStiffnessExponent

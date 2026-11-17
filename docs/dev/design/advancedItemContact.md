@@ -180,6 +180,25 @@ deprecated alias there and stays so.
 - **Explicit solvers**: the torques are smooth with the regularization and need no post-Newton state; with the
   bristle stiffness the state is updated in the post-step of the explicit solver as for the other data nodes.
 
+### 4.1 Implemented for ContactSphereTriangle (2026-11-17, #3560)
+
+- `ContactPrimitiveTorque` in `ContactPrimitiveForce.h`, the torque on marker 0 in the sign of the connector forces.
+- **Rolling and drilling without data coordinates**, unlike the proposal above: the regularized torque is continuous
+  in the angular velocity, so its regime follows from the current angular velocities. The active set of the
+  proposal failed at the start: with the data initialized to 0, the first step took the regularized regime of a
+  sphere rolling with 10 rad/s, a torque ten times too large, which threw the sphere into sliding, and the
+  discontinuous iteration then accepted the slip regime; the sphere lost a third of its speed in that step.
+- **The bristle** integrated from the velocity, $\uv_b = \uv_{b,0} + \Delta t\,\vv_t$ (not from the material
+  points), with the return mapping to the Coulomb limit; the slip flag in the data node is the active set, 0 (stick)
+  for a new contact. Data coordinates 4..7: $\uv_b$ (global) and the slip flag; 8 in all with the bristle, 4
+  without. With the bristle the regularized friction is not used.
+- Marker 0 must be rigid with rolling or drilling; the requested marker type is generated from the declared
+  conditions, which may now name several parameters for one type.
+- Refused: drilling without `drillingRadius`, `frictionStiffness` without `dynamicFriction`, the advanced parameters
+  with `contactForceUserFunction`.
+- Test contactSphereTriangleRollingTest.py: tests 1, 2 (dry and viscous rolling), the drilling test, 3 and 4 (stick
+  and slip of a block on four spheres) of section 5; test 5 (the slope) waits for RG4.38.6.
+
 ## 5. Tests
 
 Analytic, as test models in `python/TestModels`:

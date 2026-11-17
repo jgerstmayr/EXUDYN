@@ -1,0 +1,15 @@
+{
+  "number": 3560,
+  "title": "ContactSphereTriangle: rolling and drilling resistance and the bristle stiffness of the sliding friction",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectContactSphereTriangle gets rollingFriction, rollingViscousFriction, drillingFriction, drillingRadius, drillingViscousFriction (torques against the rolling and the drilling relative angular velocity, proportional to the normal force, the dry parts regularized with frictionProportionalZone divided by the radius) and frictionStiffness, frictionDamping (an elastic bristle with the Coulomb limit instead of the regularized friction, so that a body under a load below the limit rests without creeping). The bristle needs 4 more data coordinates (its displacement and the slip flag), stated in the description; rolling and drilling need none. The law ContactPrimitiveTorque beside ContactPrimitiveForce; CreateSphereTriangleContact takes the parameters and sizes the data node. First implementation of the advanced contact features (#2131, #2097), checked by the maintainer before the other contacts.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-17 19:07",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactSphereTriangle takes a rolling resistance (rollingFriction, rollingViscousFriction) and a drilling resistance (drillingFriction, drillingRadius, drillingViscousFriction), torques proportional to the normal force, and an elastic bristle of the sliding friction (frictionStiffness, frictionDamping), so that a body under a load below the Coulomb limit rests without creeping; the bristle needs 8 data coordinates instead of 4, CreateSphereTriangleContact sizes the data node.",
+  "resolvedInVersion": "1.13.729"
+}
