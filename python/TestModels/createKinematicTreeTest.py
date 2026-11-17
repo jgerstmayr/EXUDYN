@@ -175,7 +175,17 @@ if not testIsActive:
 ode2 = mbs.systemData.GetODE2Coordinates()
 
 u = cMath.norm(ode2)
-exu.Print('solution of createKinematicTreeTest=',u) 
+
+#show=False hides the tree (#3561); the link given with graphicsDataList, as in the example of TreeLink
+mbsHidden = exu.SystemContainer().AddSystem()
+linkHidden = TreeLink(linkInertia=link0Inertia, jointType=exu.JointType.RevoluteZ, parent=-1,
+                      graphicsDataList=[graphics.Brick(centerPoint=[0.125,0,0], size=[0.25,0.08,0.08], color=graphics.color.blue)])
+oHidden = mbsHidden.CreateKinematicTree(listOfTreeLinks=[linkHidden], show=False)
+if mbsHidden.GetObject(oHidden)['Vshow'] != False:
+    exu.Print('createKinematicTreeTest: FAILED: show=False is not passed to the visualization')
+    u += 1000
+
+exu.Print('solution of createKinematicTreeTest=',u)
 
 exu.sys['testResult'] = u
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

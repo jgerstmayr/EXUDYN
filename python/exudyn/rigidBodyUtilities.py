@@ -794,26 +794,27 @@ class TreeLink:
 
     Example:
         link3 = TreeLink(linkInertia = InertiaCuboid(2800, [0.25,0.08,0.08]).Translated([0.125,0,0]),
-                         jointType = =exu.JointType.RevoluteZ,
+                         jointType = exu.JointType.RevoluteZ,
                          parent = 1,
-                         graphicsData = graphics.Brick(centerPoint=[0.125,0,0], size=[0.25,0.08,0.08],
-                                                       color=graphics.color.blue),
+                         graphicsDataList = [graphics.Brick(centerPoint=[0.125,0,0], size=[0.25,0.08,0.08],
+                                                            color=graphics.color.blue)],
                          )
     """
-    def __init__(self, linkInertia, 
+    def __init__(self, linkInertia,
                  jointType=exu.JointType.RevoluteZ,
                  jointHT=None,
-                 parent=None, 
-                 PDcontrol=None, 
+                 parent=None,
+                 PDcontrol=None,
                  graphicsDataList=None):
-        """initialize inertia
+        """a link of a kinematic tree and the joint that connects it to its parent
 
         Args:
-            linkInertia: RigidBodyInertia class, containing mass, inertia, and COM
+            linkInertia: RigidBodyInertia class, containing mass, inertia, and COM, in the frame of this link's joint
+            jointType: the joint between the parent and this link, an exu.JointType: RevoluteX, RevoluteY, RevoluteZ (a rotation about the local axis) or PrismaticX, PrismaticY, PrismaticZ (a translation along it); the axis is that of the joint frame given by jointHT
             jointHT: transformation from previous link to this link's joint, an exu.HT or a 4x4 matrix; None for the identity
             parent: index to parent link; if parent link is ground, use -1; if all parents in a serial kinematic tree are None, parent indices are computed automatically
-            PDcontrol: tuple of PD control parameters
-            graphicsData: graphicsDataList link; None automatically adds a suitable graphical object from next joint to this joint; use empty list [] to add no graphics for link
+            PDcontrol: None, or a tuple (P, D) of the proportional and the derivative gain of the joint control
+            graphicsDataList: list of graphics data of the link, in the frame of its joint; None automatically adds a suitable graphical object from next joint to this joint; use empty list [] to add no graphics for link
         """
         self.jointType = jointType
         self.linkInertia = linkInertia

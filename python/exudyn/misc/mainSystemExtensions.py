@@ -3641,7 +3641,7 @@ def MainSystemCreateKinematicTree(mbs,
                            linkRoundness = 0.2,
                            show = True, 
                            ) -> exudyn.ObjectIndex: 
-    """helper function to create 2D or 3D mass point object and node, using arguments as in NodePoint and MassPoint; uses TreeLink as defined in exudyn.rigidBodyUtilities
+    """helper function to create an ObjectKinematicTree with its NodeGenericODE2 (one coordinate per joint) from a list of TreeLink, as defined in exudyn.rigidBodyUtilities; graphics for links and joints are created automatically for each TreeLink with graphicsDataList=None
 
     Args:
         mbs: the MainSystem where items are created
@@ -3658,16 +3658,13 @@ def MainSystemCreateKinematicTree(mbs,
         jointPositionOffsetVector: a list or numpy array of scalar set coordinates per joint; use PreStepUserFunction to change values over time
         jointVelocityOffsetVector: a list or numpy array of scalar set velocities per joint; use PreStepUserFunction to change values over time
         forceUserFunction: A Python user function which computes the generalized force vector on RHS with identical action as jointForceVector; for description see ObjectKinematicTree
-        show: show kinematic tree
-        showLinks: set true, if links shall be shown; if graphicsDataList is empty, a standard drawing for links is used (drawing a cylinder from previous joint or base to next joint; size relative to frame size in KinematicTree visualization settings); else graphicsDataList are used per link; NOTE visualization of joint and COM frames can be modified via visualizationSettings.bodies.kinematicTree
-        showJoints: set true, if joints shall be shown; if graphicsDataList is empty, a standard drawing for joints is used (drawing a cylinder for revolute joints; size relative to frame size in KinematicTree visualization settings)
         jointRadius: for generic visualization of joints and links
         jointWidth: for generic visualization of joints and links
         colors: either one general color for kinematic tree, or list with one color per link
         colorsJoints: either one color for all joints or list with one color per joint
         baseGraphicsDataList: graphics for base; if None, it is computed automatically; otherwise a list of graphicsData or empty list
         linkRoundness: for automatic generation of graphics for links, roundness=0 give brick-shape, roundness<1 give transition of brick to ellipsoid and roundness=1 give cylinders
-        show: show kinematic tree
+        show: False hides the kinematic tree (its links, joints and frames); the frames are set in visualizationSettings.bodies.kinematicTree
 
     Returns:
         :ObjectIndex: returns kinematic tree object index
@@ -3736,7 +3733,7 @@ def MainSystemCreateKinematicTree(mbs,
                                                 forceUserFunction = forceUserFunction,
                                                 baseOffset = baseOffset,
                                                 gravity=gravity,
-                                                visualization=eii.VObjectKinematicTree(graphicsDataList = graphicsDataList)
+                                                visualization=eii.VObjectKinematicTree(show = show, graphicsDataList = graphicsDataList)
                                                 ))
 
     return oKT

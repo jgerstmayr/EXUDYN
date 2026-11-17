@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 664 | 1.13.731 |
+| 1.13 | Newborn | 665 | 1.13.732 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.732** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateKinematicTree ignores show; the docs of TreeLink and CreateKinematicTree are wrong (#3561)
+  - description: Reported by a user (1.13.716): the docstring of TreeLink does not explain jointType, its example has the typo 'jointType = =' and passes graphicsData instead of graphicsDataList (a TypeError); the docstring of CreateKinematicTree lists showLinks and showJoints, which the function does not take, lists show twice and opens with the text of the mass point function. In addition, CreateKinematicTree checks show but does not pass it to the visualization, so show=False has no effect.
+  - **notes:** CreateKinematicTree passes show to the visualization, so show=False hides the tree; its docstring describes the function and no longer lists showLinks and showJoints, which it does not take; the docstring of TreeLink explains jointType and its example uses graphicsDataList (reported by a user).
+  - date resolved: **2026-11-17 22:39**, date raised: 2026-11-17
 - **1.13.731** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reaction forces of CoordinateConstraint and CoordinateVectorConstraint: meaning, sign and frame (#3553)
   - description: Evaluate the output variables Force (and the Lagrange multipliers) of ObjectConnectorCoordinate and ObjectConnectorCoordinateVector: which quantity they give (the multiplier, the force on marker 0 or on marker 1), its sign convention, the factors and offsets, static and dynamic solvers alike; small models with a known reaction. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
   - **notes:** CoordinateConstraint and CoordinateVectorConstraint checked: Force is the Lagrange multiplier lambda, the generalized force on marker 0; the force on marker 1 is -factor1\*lambda (CoordinateVectorConstraint: X\_m0^T lambda and -X\_m1^T lambda), the same in the static and all implicit solvers; test model coordinateConstraintForceTest.py.
