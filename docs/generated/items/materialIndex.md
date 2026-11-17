@@ -12,4 +12,5 @@ MaterialSolidNeoHooke
 MaterialSolidMooneyRivlin
 LawDampingRayleigh
 LawThermalExpansion
+LawPlasticityJ2
 ```

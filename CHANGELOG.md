@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 657 | 1.13.724 |
+| 1.13 | Newborn | 658 | 1.13.725 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.725** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` J2 plasticity of ObjectSolidTetrahedron: LawPlasticityJ2 and the history of the integration points in a data node (#3545)
+  - description: The first law with history (nonlinearTetrahedra.md section 4.2, D18): LawPlasticityJ2 (yieldStress, hardeningModulus) in the material group plasticity, additive in the Green-Lagrange strain with linear isotropic hardening, with MaterialSolidBasic; 7 values per integration point (plastic strain, equivalent plastic strain) in a NodeGenericData of the element (dataNodeNumber); the residual reads the history of the start of the step and performs the radial return with the consistent tangent, PostNewtonStepBody writes the updated history. ObjectSolidFEM (dataNodeNumbers) and generalized Maxwell follow.
+  - **notes:** J2 plasticity: LawPlasticityJ2 (yieldStress, hardeningModulus) in the group plasticity of MaterialSolidBasic, additive in the Green-Lagrange strain with linear isotropic hardening; ObjectSolidTetrahedron keeps the history of its integration points in a NodeGenericData (dataNodeNumber), computes the stress by the radial return with the consistent tangent and writes the history after each step (revision2026c step RG22.1.8.1)
+  - date resolved: **2026-11-17 08:23**, date raised: 2026-11-17
 - **1.13.724** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Mean dilatation of ObjectSolidTetrahedron and ObjectSolidFEM for nearly incompressible materials (#3544)
   - description: TET4 and TET10 lock for a Poisson's ratio near 0.5. Decided (nonlinearTetrahedra.md section 6.4): meanDilatation, the volumetric energy K/2 (theta - 1)^2 of a Mooney-Rivlin material with the element-mean dilatation theta = v/V, the isochoric part of the law at the points, one pressure per element condensed in the element, with the analytic Jacobian; other laws and nodal temperatures are refused.
   - **notes:** meanDilatation of ObjectSolidTetrahedron and ObjectSolidFEM: the volumetric energy of a MaterialSolidMooneyRivlin with the mean dilatation of each element, so that nearly incompressible materials do not lock (revision2026c step RG22.1.10)

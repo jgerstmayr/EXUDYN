@@ -26,8 +26,10 @@ enum class MaterialSolidLaw { None = 0, Basic = 1, NeoHooke = 2, MooneyRivlin = 
 enum class MaterialDampingLaw { None = 0, Rayleigh = 1 };
 //! the law of the group thermalExpansion
 enum class MaterialThermalExpansionLaw { None = 0, Isotropic = 1 };
+//! the law of the group plasticity (#3545)
+enum class MaterialPlasticityLaw { None = 0, J2 = 1 };
 //! the groups of a material, for MaterialIsGroupActive
-enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2 };
+enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2, Plasticity = 3 };
 
 class CMaterial
 {
@@ -48,6 +50,10 @@ public:
 	MaterialThermalExpansionLaw thermalExpansionLaw = MaterialThermalExpansionLaw::Isotropic; //!< the thermal expansion law
 	Real thermalExpansionCoefficient = 0.;             //!< linear coefficient of thermal expansion [SI:1/K]
 	Real referenceTemperature = 0.;                    //!< the temperature without thermal strain [SI:K]
+
+	MaterialPlasticityLaw plasticityLaw = MaterialPlasticityLaw::J2; //!< the plasticity law (#3545)
+	Real yieldStress = 0.;                             //!< initial yield stress [SI:N/m^2]; 0: elastic
+	Real hardeningModulus = 0.;                        //!< linear isotropic hardening modulus [SI:N/m^2]
 
 	Index changeCounter = 0;                           //!< incremented by every change of the material (M5)
 
@@ -83,8 +89,17 @@ inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group
 		return material.dampingLaw == MaterialDampingLaw::Rayleigh && (material.dampingAlpha != 0. || material.dampingBeta != 0.);
 	case MaterialGroup::ThermalExpansion:
 		return material.thermalExpansionLaw == MaterialThermalExpansionLaw::Isotropic && material.thermalExpansionCoefficient != 0.;
+	case MaterialGroup::Plasticity:
+		return material.plasticityLaw == MaterialPlasticityLaw::J2 && material.yieldStress != 0.;
 	default: return false;
 	}
+}
+
+//! the number of history variables per integration point of the material: 7 for J2 plasticity (the plastic strain in
+//! Voigt form and the equivalent plastic strain), 0 without history (#3545)
+inline Index MaterialNumberOfHistoryVariables(const CMaterial& material)
+{
+	return MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? 7 : 0;
 }
 
 #endif

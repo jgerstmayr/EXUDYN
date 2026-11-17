@@ -799,7 +799,7 @@ items = {
   'ObjectSolidTetrahedron': {
     'kind': 'Object',
     'types': ['Body', 'MultiNoded'],
-    'requestedNodeTypes': ['Position'],
+    'requestedNodeTypes': [],
     'accessFunctionTypes': ['TranslationalVelocity_qt', 'DisplacementMassIntegral_q'],
     'outputVariables': ['Position', 'Displacement', 'Velocity', 'Acceleration', 'StrainLocal', 'StressLocal', 'Strain', 'Stress', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
@@ -813,6 +813,7 @@ items = {
       'numericalJacobian': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the Jacobian of the element by central differences of its forces, a check of the analytic one'},
       'temperature': {'type': 'NumpyVector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': '[SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'},
       'activeElement': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh'},
+      'dataNodeNumber': {'type': 'NodeIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'a NodeGenericData with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material (the plastic strain and the equivalent plastic strain of each integration point); invalid without plasticity (#3545)'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},

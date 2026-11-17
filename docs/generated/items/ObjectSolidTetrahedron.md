@@ -10,8 +10,8 @@ A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, T
 
 ## Interface
 
-- Nodes it takes: [](#sec-item-nodepoint), [](#sec-item-noderigidbodyep), [](#sec-item-noderigidbodyrxyz), [](#sec-item-noderigidbodyrotveclg), [](#sec-item-nodepointslope1), [](#sec-item-nodepointslope12), [](#sec-item-nodepointslope23), [](#sec-item-nodepointground), [](#sec-item-nodeuser)
 - Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition)
+- Nodes: see the detailed description
 
 ## Parameters
 
@@ -29,6 +29,7 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh |
+| **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material (the plastic strain and the equivalent plastic strain of each integration point); invalid without plasticity (#3545) |
 | **visualization** | VObjectSolidTetrahedron |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -122,6 +123,16 @@ one pressure $p = K(\bar J - 1)$ per element. The elements do not lock for $K \g
 somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$: 1.03 of the converged deflection,
 0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point (#3544).
 
+### Plasticity
+
+A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) needs a `NodeGenericData` as `dataNodeNumber`, with
+7 data coordinates per integration point: the plastic strain $\Em_p$ in Voigt form with engineering shear and the
+equivalent plastic strain $\alpha$, all zero for a virgin material. The forces use the history of the start of the
+step: the radial return gives the stress and the consistent tangent of the current strain; after each step the
+element writes the updated history into the data node, so that the history is part of the system state, restored
+with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
+are those of the elastic law of the total strain, without the plastic strain (#3545).
+
 ### Inactive element
 
 With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
@@ -151,4 +162,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM)

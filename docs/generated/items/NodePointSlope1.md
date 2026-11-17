@@ -12,7 +12,7 @@ A 3D point/slope vector node for spatial Bernoulli-Euler ANCF (absolute nodal co
 
 - Provides: `Position`, `PointSlope1`
 - Node markers that can be attached: [](#sec-item-markernodeposition)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfcable), [](#sec-item-objectsolidtetrahedron), [](#sec-item-objectsolidfem)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfcable), [](#sec-item-objectsolidfem)
 
 ## Parameters
 

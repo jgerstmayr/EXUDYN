@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-17  07:35:09 (last modified)
+* @date         2026-11-17  08:02:39 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -101,10 +101,10 @@ public: // AUTO:
         return "SolidTetrahedron";
     }
 
-    //! AUTO:  provide requested nodeType for objects; used for automatic checks in CheckSystemIntegrity(); where no exact type can be given, a generic type is used and the check is done in CheckPreAssembleConsistency(...)
+    //! AUTO:  the NodePoint nodes, and the NodeGenericData of dataNodeNumber; checked by CheckPreAssembleConsistency
     virtual Node::Type GetRequestedNodeType() const override
     {
-        return Node::Position;
+        return Node::_None;
     }
 
     //! AUTO:  Check consistency prior to CSystem::Assemble(); needs to find all possible violations such that Assemble() would fail
@@ -123,6 +123,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "numericalJacobian")) { EPyUtils::FromPython(d["numericalJacobian"], cObjectSolidTetrahedron->GetParameters().numericalJacobian, "ObjectSolidTetrahedron.numericalJacobian"); }
         if (EPyUtils::DictItemExists(d, "temperature")) { EPyUtils::FromPython(d["temperature"], cObjectSolidTetrahedron->GetParameters().temperature); }
         if (EPyUtils::DictItemExists(d, "activeElement")) { EPyUtils::FromPython(d["activeElement"], cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); }
+        if (EPyUtils::DictItemExists(d, "dataNodeNumber")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["dataNodeNumber"], cObjectSolidTetrahedron->GetParameters().dataNodeNumber); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectSolidTetrahedron->GetShow(), "ObjectSolidTetrahedron.Vshow"); }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationObjectSolidTetrahedron->GetColor(), "ObjectSolidTetrahedron.Vcolor"); }
@@ -143,6 +144,7 @@ public: // AUTO:
         d["numericalJacobian"] = (bool)cObjectSolidTetrahedron->GetParameters().numericalJacobian;
         d["temperature"] = EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().temperature);
         d["activeElement"] = (bool)cObjectSolidTetrahedron->GetParameters().activeElement;
+        d["dataNodeNumber"] = (NodeIndex)cObjectSolidTetrahedron->GetParameters().dataNodeNumber;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectSolidTetrahedron->GetShow();
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectSolidTetrahedron->GetColor());
@@ -162,6 +164,7 @@ public: // AUTO:
         else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().numericalJacobian); } //! AUTO: get parameter
         else if (parameterName.compare("temperature") == 0) { return EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().temperature); } //! AUTO: get parameter
         else if (parameterName.compare("activeElement") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().activeElement); } //! AUTO: get parameter
+        else if (parameterName.compare("dataNodeNumber") == 0) { return py::cast((NodeIndex)cObjectSolidTetrahedron->GetParameters().dataNodeNumber); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectSolidTetrahedron->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidTetrahedron->GetColor())); } //! AUTO: get parameter
         else {PyError(STDstring("ObjectSolidTetrahedron::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
@@ -182,6 +185,7 @@ public: // AUTO:
         else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().numericalJacobian, "ObjectSolidTetrahedron.numericalJacobian"); } //! AUTO: set parameter
         else if (parameterName.compare("temperature") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().temperature); } //! AUTO: set parameter
         else if (parameterName.compare("activeElement") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); } //! AUTO: set parameter
+        else if (parameterName.compare("dataNodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidTetrahedron->GetParameters().dataNodeNumber); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidTetrahedron->GetShow(), "ObjectSolidTetrahedron.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidTetrahedron->GetColor(), "ObjectSolidTetrahedron.Vcolor"); } //! AUTO: set parameter
         else {PyError(STDstring("ObjectSolidTetrahedron::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user

@@ -7338,6 +7338,16 @@ definitions.append(ItemDefinition(
     somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$: 1.03 of the converged deflection,
     0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point (#3544).
 
+    #### Plasticity
+
+    A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) needs a `NodeGenericData` as `dataNodeNumber`, with
+    7 data coordinates per integration point: the plastic strain $\Em_p$ in Voigt form with engineering shear and the
+    equivalent plastic strain $\alpha$, all zero for a virgin material. The forces use the history of the start of the
+    step: the radial return gives the stress and the consistent tangent of the current strain; after each step the
+    element writes the updated history into the data node, so that the history is part of the system state, restored
+    with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
+    are those of the elastic law of the total strain, without the plastic strain (#3545).
+
     #### Inactive element
 
     With `activeElement = False` the element contributes nothing to the equations - no mass, no forces -, while its
@@ -7416,6 +7426,10 @@ definitions.append(ItemDefinition(
             pythonName='activeElement',
             defaultValue=True,
             description=r'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh'),
+        ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
+            pythonName='dataNodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'a NodeGenericData with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material (the plastic strain and the equivalent plastic strain of each integration point); invalid without plasticity (#3545)'),
         ItemFunctionDef('IsActive',
             implementation='return parameters.activeElement;'),
         ItemFunctionDef('ComputeMassMatrix'),
@@ -7445,14 +7459,20 @@ definitions.append(ItemDefinition(
             implementation='return "SolidTetrahedron";',
             description=r'Get type name of object; could also be realized via a string -> type conversion?'),
         ItemFunctionDef('GetNodeNumber',
-            implementation='return parameters.nodeNumbers[localIndex];'),
+            implementation='return localIndex < parameters.nodeNumbers.NumberOfItems() ? parameters.nodeNumbers[localIndex] : parameters.dataNodeNumber;'),
         ItemFunctionDef('SetNodeNumber',
-            implementation='parameters.nodeNumbers[localIndex]=nodeNumber;'),
+            implementation='if (localIndex < parameters.nodeNumbers.NumberOfItems()) { parameters.nodeNumbers[localIndex]=nodeNumber; } else { parameters.dataNodeNumber=nodeNumber; }'),
         ItemFunctionDef('GetNumberOfNodes',
-            implementation='return parameters.nodeNumbers.NumberOfItems();'),
+            implementation='return parameters.nodeNumbers.NumberOfItems() + (parameters.dataNodeNumber != EXUstd::InvalidIndex ? 1 : 0);'),
         ItemFunctionDef('GetODE2Size',
             implementation='return 3*parameters.nodeNumbers.NumberOfItems();'),
-        ItemRequestedTypes('Node', ['Position']),
+        ItemRequestedTypes('Node', [], description=r'the NodePoint nodes, and the NodeGenericData of dataNodeNumber; checked by CheckPreAssembleConsistency'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='HasPostNewtonStepBody', implementation='return parameters.dataNodeNumber != EXUstd::InvalidIndex;',
+            description=r'true with a data node: the history of the plasticity is written after each step (#3545)'),
+        ItemFunction(type=TReal, destination=DestComp,
+            pythonName='PostNewtonStepBody', args='Real& recommendedStepSize',
+            description=r'writes the history of the integration points of the converged step into the data node; returns 0 (#3545)'),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded);',

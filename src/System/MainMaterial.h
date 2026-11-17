@@ -104,6 +104,11 @@ public:
 		thermalExpansion["coefficient"] = cMaterial->thermalExpansionCoefficient;
 		thermalExpansion["referenceTemperature"] = cMaterial->referenceTemperature;
 		d["thermalExpansion"] = thermalExpansion;
+		py::dict plasticity;
+		plasticity["lawType"] = "PlasticityJ2";
+		plasticity["yieldStress"] = cMaterial->yieldStress;
+		plasticity["hardeningModulus"] = cMaterial->hardeningModulus;
+		d["plasticity"] = plasticity;
 		return d;
 	}
 
@@ -140,6 +145,7 @@ public:
 			if (key == "density") { cMaterial->density = ReadReal(item.second, key); }
 			else if (key == "damping") { SetDamping(item.second); }
 			else if (key == "thermalExpansion") { SetThermalExpansion(item.second); }
+			else if (key == "plasticity") { SetPlasticity(item.second); }
 			else if (std::find(solid.begin(), solid.end(), key) != solid.end())
 			{
 				if (key == "youngsModulus") { cMaterial->youngsModulus = ReadReal(item.second, key); }
@@ -156,7 +162,7 @@ public:
 			}
 			else
 			{
-				STDstring keys = "name, density, damping, thermalExpansion";
+				STDstring keys = "name, density, damping, thermalExpansion, plasticity";
 				for (const STDstring& s : solid) { keys += ", " + s; }
 				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter '" + key
 					+ "'; the parameters: " + keys).c_str(), ExudynValueError);
@@ -211,6 +217,31 @@ public:
 			{
 				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter 'thermalExpansion." + key
 					+ "'; the parameters of thermalExpansion: lawType, coefficient, referenceTemperature").c_str(), ExudynValueError);
+			}
+		}
+	}
+
+	//! the group plasticity from its dictionary (#3545)
+	void SetPlasticity(const py::handle& value)
+	{
+		CHECKandTHROW(py::isinstance<py::dict>(value), ("material '" + name + "' (" + materialType
+			+ "): plasticity must be a dictionary {'lawType': 'PlasticityJ2', 'yieldStress': ..., 'hardeningModulus': ...}").c_str(), ExudynValueError);
+		py::dict plasticity = py::cast<py::dict>(value);
+		for (auto item : plasticity)
+		{
+			STDstring key = py::cast<STDstring>(item.first);
+			if (key == "lawType")
+			{
+				STDstring law = py::cast<STDstring>(item.second);
+				CHECKandTHROW(law == "PlasticityJ2", ("material '" + name + "': plasticity lawType '" + law
+					+ "' is unknown; the plasticity laws: PlasticityJ2").c_str(), ExudynValueError);
+			}
+			else if (key == "yieldStress") { cMaterial->yieldStress = ReadReal(item.second, "plasticity.yieldStress"); }
+			else if (key == "hardeningModulus") { cMaterial->hardeningModulus = ReadReal(item.second, "plasticity.hardeningModulus"); }
+			else
+			{
+				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter 'plasticity." + key
+					+ "'; the parameters of plasticity: lawType, yieldStress, hardeningModulus").c_str(), ExudynValueError);
 			}
 		}
 	}

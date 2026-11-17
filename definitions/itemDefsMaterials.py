@@ -15,7 +15,7 @@
 #           contain, and how it is checked.
 #
 # Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh,
-#           LawThermalExpansion
+#           LawThermalExpansion, LawPlasticityJ2
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -37,7 +37,10 @@ def _Groups():
                               description=r"""the law of the damping group; with its defaults the material has no damping"""),
             MaterialParameter(pythonName='thermalExpansion', type=TypeSpec('LawThermalExpansion'), defaultValue='LawThermalExpansion()',
                               group='thermalExpansion',
-                              description=r"""the law of the group thermalExpansion; with its defaults the material has no thermal strain""")]
+                              description=r"""the law of the group thermalExpansion; with its defaults the material has no thermal strain"""),
+            MaterialParameter(pythonName='plasticity', type=TypeSpec('LawPlasticityJ2'), defaultValue='LawPlasticityJ2()',
+                              group='plasticity',
+                              description=r"""the law of the group plasticity; with its defaults the material is elastic (#3545)""")]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MaterialSolidBasic   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -152,5 +155,36 @@ definitions.append(MaterialDefinition(
     Piola-Kirchhoff stress is $\Sm = \vartheta \, \Sm(\Fm_e)$ and the strain energy $\vartheta^3 \psi(\Fm_e)$, per unit volume
     of the reference configuration. A linear element subtracts the thermal strain $\alpha_T (T - T_0) \Im$ from the strain.
     The temperature is given to the element, see `ObjectSolidTetrahedron` and `ObjectSolidFEM`.
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LawPlasticityJ2   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='LawPlasticityJ2',
+    group='plasticity',
+    overallDescription=r"""J2 (von Mises) plasticity with linear isotropic hardening of the group plasticity, for MaterialSolidBasic.""",
+    active=('any', ['yieldStress']),
+    members=[
+        MaterialParameter(pythonName='yieldStress', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$\sigma_y$ [SI:N/m^2] initial yield stress; 0: no plasticity"""),
+        MaterialParameter(pythonName='hardeningModulus', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$H$ [SI:N/m^2] linear isotropic hardening modulus, the slope of the yield stress over the equivalent plastic strain"""),
+        ],
+    detailedDescription=r"""
+    The Green-Lagrange strain is split additively into an elastic and a plastic part, $\Em = \Em_e + \Em_p$, and the
+    second Piola-Kirchhoff stress is that of `MaterialSolidBasic` of the elastic part,
+    $\Sm = \lambda \, \mathrm{tr}(\Em_e) \Im + 2 \mu \, \Em_e$; this holds for small strains with large rotations.
+    The yield function, with the deviator
+    $\Sm^{dev}$ and the equivalent plastic strain $\alpha$, is
+
+    $$
+    f = \sqrt{\frac{3}{2}\, \Sm^{dev} : \Sm^{dev}} - (\sigma_y + H \alpha) \le 0 .
+    $$
+
+    An element computes the stress by the radial return from the history of the start of the step and uses the
+    consistent tangent; after each step it stores $\Em_p$ and $\alpha$, 7 values per integration point, in its data
+    node (`ObjectSolidTetrahedron`). In a uniaxial test the stress follows $E$ up to $\sigma_y$ and then the slope
+    $E H / (E + H)$; unloading is elastic. A linear element uses the linearized strain and the small-strain stress.
     """,
     ))

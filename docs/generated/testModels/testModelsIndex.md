@@ -264,6 +264,7 @@ SlidingJoint2DTest
 slidingJointRotationTest
 solidFEMTest
 solidMeanDilatationTest
+solidPlasticityJ2Test
 solidTetrahedronTest
 solidThermalExpansionTest
 solutionFileWithoutCoordinatesTest

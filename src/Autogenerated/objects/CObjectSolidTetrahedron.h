@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-17  07:35:09 (last modified)
+* @date         2026-11-17  08:02:39 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -37,6 +37,7 @@ public: // AUTO:
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of the element by central differences of its forces, a check of the analytic one
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
     bool activeElement;                           //!< AUTO: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh
+    Index dataNodeNumber;                         //!< AUTO: a NodeGenericData with numberOfIntegrationPoints x 7 data coordinates for the history of LawPlasticityJ2 of the material (the plastic strain and the equivalent plastic strain of each integration point); invalid without plasticity (#3545)
     //! AUTO: default constructor with parameter initialization
     CObjectSolidTetrahedronParameters()
     {
@@ -49,6 +50,7 @@ public: // AUTO:
         numericalJacobian = false;
         temperature = Vector();
         activeElement = true;
+        dataNodeNumber = EXUstd::InvalidIndex;
     };
 };
 
@@ -179,19 +181,19 @@ public: // AUTO:
     //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
     virtual Index GetNodeNumber(Index localIndex) const override
     {
-        return parameters.nodeNumbers[localIndex];
+        return localIndex < parameters.nodeNumbers.NumberOfItems() ? parameters.nodeNumbers[localIndex] : parameters.dataNodeNumber;
     }
 
     //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
     virtual void SetNodeNumber(Index localIndex, Index nodeNumber) override
     {
-        parameters.nodeNumbers[localIndex]=nodeNumber;
+        if (localIndex < parameters.nodeNumbers.NumberOfItems()) { parameters.nodeNumbers[localIndex]=nodeNumber; } else { parameters.dataNodeNumber=nodeNumber; }
     }
 
     //! AUTO:  number of nodes; needed for every object; can depend on the configuration
     virtual Index GetNumberOfNodes() const override
     {
-        return parameters.nodeNumbers.NumberOfItems();
+        return parameters.nodeNumbers.NumberOfItems() + (parameters.dataNodeNumber != EXUstd::InvalidIndex ? 1 : 0);
     }
 
     //! AUTO:  number of ABRV:ODE2 coordinates; needed for object?
@@ -199,6 +201,15 @@ public: // AUTO:
     {
         return 3*parameters.nodeNumbers.NumberOfItems();
     }
+
+    //! AUTO:  true with a data node: the history of the plasticity is written after each step (#3545)
+    virtual bool HasPostNewtonStepBody() const override
+    {
+        return parameters.dataNodeNumber != EXUstd::InvalidIndex;
+    }
+
+    //! AUTO:  writes the history of the integration points of the converged step into the data node; returns 0 (#3545)
+    virtual Real PostNewtonStepBody(Real& recommendedStepSize) override;
 
     //! AUTO:  Get type of object, e.g. to categorize and distinguish during assembly and computation
     virtual CObjectType GetType() const override

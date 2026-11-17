@@ -2382,7 +2382,7 @@ bool MainObjectJointALEMoving2D::CheckPreAssembleConsistency(const MainSystem& m
 bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	CObjectSolidTetrahedron* cObject = (CObjectSolidTetrahedron*)GetCObject();
-	const Index nNodes = cObject->GetNumberOfNodes();
+	const Index nNodes = cObject->GetParameters().nodeNumbers.NumberOfItems(); //the NodePoint nodes, without the data node (#3545)
 	if (nNodes != 4 && nNodes != 10)
 	{
 		errorString = "ObjectSolidTetrahedron: must have 4 (TET4) or 10 (TET10) nodes, but received " + EXUstd::ToString(nNodes);
@@ -2423,6 +2423,27 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 		errorString = "ObjectSolidTetrahedron: material " + EXUstd::ToString(materialNumber) + " '"
 			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName() + "': the solid law is not active (its stiffness is 0)";
 		return false;
+	}
+	//the history of plasticity in the data node: NodeGenericData of numberOfIntegrationPoints x 7 coordinates (#3545)
+	const Index nHistory = MaterialNumberOfHistoryVariables(*materials[materialNumber]);
+	const Index dataNode = cObject->GetParameters().dataNodeNumber;
+	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(nNodes, points);
+	if (nHistory != 0 && dataNode == EXUstd::InvalidIndex)
+	{
+		errorString = "ObjectSolidTetrahedron: the material has plasticity, whose history needs a NodeGenericData with "
+			+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates as dataNodeNumber";
+		return false;
+	}
+	if (dataNode != EXUstd::InvalidIndex)
+	{
+		const CNode* node = cObject->GetCNode(nNodes);
+		if (node->GetType() != Node::GenericData || node->GetNumberOfDataCoordinates() != nPointsUsed * nHistory)
+		{
+			errorString = "ObjectSolidTetrahedron: dataNodeNumber must be a NodeGenericData with numberOfIntegrationPoints x 7 = "
+				+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates for the plasticity of the material, but has "
+				+ EXUstd::ToString(node->GetNumberOfDataCoordinates()) + (nHistory == 0 ? " (the material has no plasticity)" : "");
+			return false;
+		}
 	}
 	Vector3D corners[4];
 	for (Index i = 0; i < 4; i++)
@@ -2506,6 +2527,13 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	{
 		errorString = "ObjectSolidFEM: material " + EXUstd::ToString(materialNumber) + " '"
 			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName() + "': the solid law is not active (its stiffness is 0)";
+		return false;
+	}
+	if (MaterialIsGroupActive(*materials[materialNumber], MaterialGroup::Plasticity))
+	{
+		errorString = "ObjectSolidFEM: material " + EXUstd::ToString(materialNumber) + " '"
+			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName()
+			+ "' has plasticity, which ObjectSolidFEM does not take; ObjectSolidTetrahedron elements with a data node take it (#3545)";
 		return false;
 	}
 	return true;

@@ -6520,6 +6520,31 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-8-1"></a>
+### RG22.1.8.1 — J2 plasticity of ObjectSolidTetrahedron, the history in a data node (2026-11-17, #3545)
+
+- `LawPlasticityJ2` (`yieldStress`, `hardeningModulus`) in the group `plasticity` of every material type
+  (definitions, `CMaterial::plasticityLaw`, `MainMaterial::SetPlasticity`, lawType 'PlasticityJ2'); active if
+  `yieldStress` != 0; `MaterialNumberOfHistoryVariables` 7 then. The element refuses it with another law than
+  MaterialSolidBasic, with nodal temperatures and with meanDilatation (`CheckPlasticity`), ObjectSolidFEM refuses it
+  at Assemble (RG22.1.8.2).
+- `SolidTetrahedron::ReturnMappingJ2`: trial $\Sm = \mathbb{D}_0(\Em - \Em_p)$, $q = \sqrt{3/2}\,|\Sm^{dev}|$,
+  $\Delta\gamma = f/(3\mu + H)$, $\Sm = \Sm^{tr} - 2\mu \frac{3}{2}\frac{\Delta\gamma}{q}\Sm^{dev}$; the consistent tangent
+  $\mathbb{D}_0 - \frac{6\mu^2\Delta\gamma}{q}\mathbb{I}_d + 6\mu^2(\frac{\Delta\gamma}{q} - \frac{1}{3\mu + H})\Nv \otimes \Nv$
+  in Voigt form with engineering shear ($\mathbb{I}_d$ with 1/2 on the shear diagonal). `ElementForces` takes the
+  history of the start of the step and, for the post-Newton step, a buffer for the new one; `StrainEnergy` the elastic
+  energy of $\Em - \Em_p$.
+- ObjectSolidTetrahedron: `dataNodeNumber` (NodeGenericData, numberOfIntegrationPoints x 7), the last node of the
+  object (`GetNumberOfNodes` + 1), so that the system assembles its data coordinates; the requested node type is
+  _None, the check of the point nodes and of the data node in `CheckPreAssembleConsistency`; `HasPostNewtonStepBody`
+  with a data node, `PostNewtonStepBody` repeats the return mapping with the converged coordinates, writes the
+  current data coordinates and returns 0.
+- solidPlasticityJ2Test.py: the cube of six TET4 in uniaxial stress, prescribed displacement in 7 static solves
+  (loading 0.004 ... 0.03, unloading to 0.02), the reaction on the face against the analytic curve: linearKinematics
+  exact to 1e-8 (4, 8, 10.18, 10.91, 11.82, 6.82, 1.82); the nonlinear element within 3.3 % of the yield stress at
+  these strains; the consistent tangent equal to the numerical Jacobian at a plastic state; plasticity without data node
+  refused. Not tested yet: a rejected step restoring the history (dynamic run with step reduction).
+
 <a id="rg5-9-13"></a>
 ### RG5.9.13, RG6.31, RG6.32 and RG22.1.10 — the outputs of the linear solvers, the round-off at the end of the contour range, the depth mask of OpenGL, mean dilatation (2026-11-17, #3541-#3544)
 

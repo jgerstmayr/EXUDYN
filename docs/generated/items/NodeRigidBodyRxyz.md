@@ -13,7 +13,7 @@ A 3D rigid body node based on Euler / Tait-Bryan angles for rigid bodies or beam
 - Python names: `NodeRigidBodyRxyz` or `RigidRxyz`, and `VRigidRxyz` for its visualization
 - Provides: `Position`, `Orientation`, `RigidBody`, `RotationRxyz`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectrigidbody), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidtetrahedron), [](#sec-item-objectsolidfem)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectrigidbody), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidfem)
 
 ## Parameters
 

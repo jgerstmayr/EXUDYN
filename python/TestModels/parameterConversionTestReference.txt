@@ -909,6 +909,7 @@ outcome: NodeIndex NodeIndex NodeIndex !ExudynTypeError !ExudynTypeError NodeInd
   ObjectRigidBody: nodeNumber(class,dict,set)
   ObjectRigidBody2D: nodeNumber(class,dict,set)
   ObjectRotationalMass1D: nodeNumber(class,dict,set)
+  ObjectSolidTetrahedron: dataNodeNumber(class,dict,set)
   SensorNode: nodeNumber(class,dict,set)
 
 outcome: ObjectIndex ObjectIndex
@@ -1516,7 +1517,7 @@ outcome: str=default
   ObjectRigidBody2D: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit)
   ObjectRotationalMass1D: VgraphicsData(omit) Vshow(omit) inertia(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
   ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) elementNodes(omit) elementsPerTask(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
-  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
+  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) dataNodeNumber(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
   ObjectUserBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) constantMassMatrix(omit) forceUserFunction(omit) massIntegralUserFunction(omit) massMatrixUserFunction(omit) nodeNumbers(omit) outputVariableUserFunction(omit) parameters(omit) positionJacobianUserFunction(omit) positionUserFunction(omit) rotationJacobianUserFunction(omit) rotationMatrixUserFunction(omit)
   SensorBody: Vshow(omit) bodyNumber(omit) fileName(omit) localPosition(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)
   SensorKinematicTree: Vshow(omit) fileName(omit) localPosition(omit) objectNumber(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)

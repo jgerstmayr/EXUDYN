@@ -31,7 +31,7 @@ const CMaterial& CObjectSolidTetrahedron::GetMaterial() const
 
 void CObjectSolidTetrahedron::GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const
 {
-	const Index nNodes = GetNumberOfNodes();
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
 	x.SetNumberOfItems(3 * nNodes);
 	for (Index i = 0; i < nNodes; i++)
 	{
@@ -43,7 +43,7 @@ void CObjectSolidTetrahedron::GetNodalPositions(ConstSizeVector<maxCoordinates>&
 //! the displacements of the nodes, their coordinates; zero in the reference configuration
 void CObjectSolidTetrahedron::GetNodalDisplacements(ConstSizeVector<maxCoordinates>& u, ConfigurationType configuration) const
 {
-	const Index nNodes = GetNumberOfNodes();
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
 	u.SetNumberOfItems(3 * nNodes);
 	u.SetAll(0.);
 	if (configuration == ConfigurationType::Reference) { return; }
@@ -56,7 +56,7 @@ void CObjectSolidTetrahedron::GetNodalDisplacements(ConstSizeVector<maxCoordinat
 
 void CObjectSolidTetrahedron::GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const
 {
-	const Index nNodes = GetNumberOfNodes();
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
 	v.SetNumberOfItems(3 * nNodes);
 	for (Index i = 0; i < nNodes; i++)
 	{
@@ -70,7 +70,7 @@ void CObjectSolidTetrahedron::PreCompute() const
 {
 	const CMaterial& material = GetMaterial();
 	if (precomputed && precomputedMaterial == parameters.materialNumber && precomputedCounter == material.changeCounter) { return; }
-	const Index nNodes = GetNumberOfNodes();
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
 	ElementVector X;
 	GetNodalPositions(X, ConfigurationType::Reference);
 
@@ -87,20 +87,48 @@ void CObjectSolidTetrahedron::PreCompute() const
 	precomputed = true;
 }
 
+//! the history of the integration points in the data node, of the configuration (#3545); nullptr without data node
+static const Real* DataNodeHistory(const CObjectSolidTetrahedron& object, ConfigurationType configuration)
+{
+	if (object.GetParameters().dataNodeNumber == EXUstd::InvalidIndex) { return nullptr; }
+	const CNodeData* node = (const CNodeData*)object.GetCNode(object.GetParameters().nodeNumbers.NumberOfItems());
+	return node->GetCoordinateVector(configuration).GetDataPointer();
+}
+
 //! the elastic and the damping forces, and their derivatives by the positions and the velocities
 void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoordinates>& u, const ConstSizeVector<maxCoordinates>& v,
 	ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
 	ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianV) const
 {
 	PreCompute();
-	ElementForces(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV);
+	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
+		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV,
+		DataNodeHistory(*this, ConfigurationType::StartOfStep)); //the history of the start of the step (#3545)
+}
+
+//! the history of the converged step into the data node: the return mapping once more with the current coordinates (#3545)
+Real CObjectSolidTetrahedron::PostNewtonStepBody(Real& recommendedStepSize)
+{
+	recommendedStepSize = -1.;
+	if (parameters.dataNodeNumber == EXUstd::InvalidIndex || !MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity)) { return 0.; }
+	PreCompute();
+	ElementVector u, v, forces;
+	GetNodalDisplacements(u, ConfigurationType::Current);
+	GetNodalVelocities(v, ConfigurationType::Current);
+	ElementMatrix unused;
+	Real historyNew[maxPoints * historyJ2];
+	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
+		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, false, unused, unused,
+		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew);
+	LinkedDataVector current = ((CNodeData*)GetCNode(parameters.nodeNumbers.NumberOfItems()))->GetCoordinateVector(ConfigurationType::Current);
+	for (Index k = 0; k < numberOfPoints * historyJ2; k++) { current[k] = historyNew[k]; }
+	return 0.; //the nonlinearity is inside the residual: no discontinuous iteration
 }
 
 void CObjectSolidTetrahedron::ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse) const
 {
 	PreCompute();
-	const Index nNodes = GetNumberOfNodes();
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
 	const Index n = 3 * nNodes;
 	massMatrixC.SetUseDenseMatrix(true);
 	ResizableMatrix& m = massMatrixC.GetInternalDenseMatrix();
@@ -144,8 +172,9 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		PreCompute();
 		ElementVector X;
 		GetNodalPositions(X, ConfigurationType::Reference);
-		ElementJacobianNumerical(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-			nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, X, u, v, NodalTemperatures(), jacobianX, jacobianV);
+		ElementJacobianNumerical(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
+			nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, X, u, v, NodalTemperatures(), jacobianX, jacobianV,
+			DataNodeHistory(*this, ConfigurationType::StartOfStep));
 	}
 	else
 	{
@@ -163,7 +192,7 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 
 void CObjectSolidTetrahedron::ShapeFunctions(const Vector3D& localPosition, ConstSizeVector<maxNodes>& shapeFunctions) const
 {
-	const Index nNodes = GetNumberOfNodes();
+	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
 	Real N[10], dN[10][3];
 	SolidTetrahedron::ShapeFunctions(nNodes, localPosition, N, dN);
 	shapeFunctions.SetNumberOfItems(nNodes);
@@ -225,8 +254,8 @@ Real CObjectSolidTetrahedron::ComputeStrainEnergy(ConfigurationType configuratio
 	PreCompute();
 	ElementVector u;
 	GetNodalDisplacements(u, configuration);
-	return StrainEnergy(GetMaterial(), GetNumberOfNodes(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-		parameters.linearKinematics, parameters.meanDilatation, u, NodalTemperatures());
+	return StrainEnergy(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
+		parameters.linearKinematics, parameters.meanDilatation, u, NodalTemperatures(), DataNodeHistory(*this, configuration));
 }
 
 void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition,
@@ -246,7 +275,7 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		ElementVector X, u;
 		GetNodalPositions(X, ConfigurationType::Reference);
 		GetNodalDisplacements(u, configuration);
-		value.CopyFrom(StrainOrStress(variableType, GetMaterial(), GetNumberOfNodes(), parameters.linearKinematics, X, u, localPosition,
+		value.CopyFrom(StrainOrStress(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), parameters.linearKinematics, X, u, localPosition,
 			NodalTemperatures()));
 		break;
 	}

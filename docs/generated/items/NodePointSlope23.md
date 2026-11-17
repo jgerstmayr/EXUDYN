@@ -12,7 +12,7 @@ A 3D point/slope vector node for spatial, shear and cross-section deformable ANC
 
 - Provides: `Position`, `Orientation`, `PointSlope23`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfbeam), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidtetrahedron), [](#sec-item-objectsolidfem)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfbeam), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectsolidfem)
 
 ## Parameters
 

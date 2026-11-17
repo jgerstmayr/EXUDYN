@@ -324,6 +324,68 @@ namespace SolidTetrahedron
 		CHECKandTHROW(temperatures == nullptr, "meanDilatation is not available together with the temperature of the nodes", ExudynModelError);
 	}
 
+	//! the number of history values per integration point of J2 plasticity: the plastic strain (Voigt, engineering
+	//! shear) and the equivalent plastic strain (#3545)
+	static constexpr Index historyJ2 = 7;
+
+	//! J2 plasticity of the element (#3545): MaterialSolidBasic, without temperature and mean dilatation, with the
+	//! history of the start of the step
+	inline void CheckPlasticity(const CMaterial& material, const Real* temperatures, bool meanDilatation, const Real* history)
+	{
+		CHECKandTHROW(material.solidLaw == MaterialSolidLaw::Basic, "LawPlasticityJ2 needs MaterialSolidBasic, whose stress is linear in the elastic Green-Lagrange strain", ExudynModelError);
+		CHECKandTHROW(temperatures == nullptr, "LawPlasticityJ2 is not available together with the temperature of the nodes", ExudynModelError);
+		CHECKandTHROW(!meanDilatation, "LawPlasticityJ2 is not available together with meanDilatation", ExudynModelError);
+		CHECKandTHROW(history != nullptr, "LawPlasticityJ2 needs the data node of the element for its history (dataNodeNumber)", ExudynModelError);
+	}
+
+	//! the radial return of J2 plasticity with linear isotropic hardening, additive in the strain (#3545): the stress S
+	//! (Voigt) of the strain E (Voigt, engineering shear) and the history h0 of the start of the step (Ep, alpha); with
+	//! computeTangent the consistent tangent D; with h1 the updated history
+	inline void ReturnMappingJ2(const CMaterial& material, const Matrix6D& D0, const Vector6D& E, const Real* h0,
+		Vector6D& S, Matrix6D& D, bool computeTangent, Real* h1)
+	{
+		Real lambda, mu;
+		MaterialSolid::LameConstants(material, lambda, mu);
+		Vector6D Ee;
+		for (Index I = 0; I < 6; I++) { Ee[I] = E[I] - h0[I]; }
+		S = D0 * Ee; //the trial stress
+		const Real alpha0 = h0[6];
+		const Real pressure = (S[0] + S[1] + S[2]) / 3.;
+		Vector6D s(S);
+		for (Index I = 0; I < 3; I++) { s[I] -= pressure; }
+		const Real normS = std::sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2] + 2. * (s[3] * s[3] + s[4] * s[4] + s[5] * s[5]));
+		const Real q = std::sqrt(1.5) * normS;
+		const Real H = material.hardeningModulus;
+		const Real f = q - (material.yieldStress + H * alpha0);
+		if (computeTangent) { D = D0; }
+		if (h1) { for (Index k = 0; k < historyJ2; k++) { h1[k] = h0[k]; } }
+		if (f <= 0. || normS == 0.) { return; } //elastic
+
+		const Real deltaGamma = f / (3. * mu + H);
+		const Real factor = 1.5 * deltaGamma / q; //S = S_trial - 2 mu factor s
+		for (Index I = 0; I < 6; I++) { S[I] -= 2. * mu * factor * s[I]; }
+		if (h1)
+		{
+			for (Index I = 0; I < 6; I++) { h1[I] = h0[I] + factor * s[I] * (I < 3 ? 1. : 2.); } //engineering shear
+			h1[6] = alpha0 + deltaGamma;
+		}
+		if (computeTangent) //D0 - 6 mu^2 dgamma/q Id + 6 mu^2 (dgamma/q - 1/(3 mu + H)) N (x) N, N = s/|s|
+		{
+			const Real c1 = 6. * mu * mu * deltaGamma / q;
+			const Real c2 = 6. * mu * mu * (deltaGamma / q - 1. / (3. * mu + H));
+			for (Index I = 0; I < 6; I++)
+			{
+				for (Index J = 0; J < 6; J++)
+				{
+					Real Id = 0.; //the deviatoric projector, strain (engineering) to stress
+					if (I < 3 && J < 3) { Id = (I == J ? 2. / 3. : -1. / 3.); }
+					else if (I == J) { Id = 0.5; }
+					D(I, J) += -c1 * Id + c2 * (s[I] / normS) * (s[J] / normS);
+				}
+			}
+		}
+	}
+
 	//! the element forces (elastic and damping, left-hand side) of the nodal displacements u and velocities v (3 per
 	//! node), with the reference data of ReferenceData; with computeJacobian the derivatives by the positions
 	//! (jacobianX) and by v (jacobianV). The displacements are the coordinates of the nodes, not differences of
@@ -331,9 +393,12 @@ namespace SolidTetrahedron
 	//! temperatures: the nodal temperatures for the thermal strain, or nullptr (#3533)
 	inline void ElementForces(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
 		const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& u, const ElementVector& v, const Real* temperatures,
-		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV)
+		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
+		const Real* history = nullptr, Real* historyOut = nullptr)
 	{
 		const Index n = 3 * nNodes;
+		const bool plastic = MaterialIsGroupActive(material, MaterialGroup::Plasticity); //(#3545)
+		if (plastic) { CheckPlasticity(material, temperatures, meanDilatation, history); }
 		const Real alpha = (material.dampingLaw == MaterialDampingLaw::Rayleigh) ? material.dampingAlpha : 0.;
 		const Real beta = (material.dampingLaw == MaterialDampingLaw::Rayleigh) ? material.dampingBeta : 0.;
 		Matrix6D D0;
@@ -382,6 +447,20 @@ namespace SolidTetrahedron
 			{
 				ThermoelasticStress(pointMaterial, F, theta, S, D, computeJacobian);
 				StrainOperator(nNodes, grad, F, B);
+			}
+			if (plastic) //the stress and the tangent of the return mapping from the history of the start of the step (#3545)
+			{
+				Vector6D strain;
+				if (linear) { strain = LinearStrain(H, 1.); }
+				else
+				{
+					Matrix3D E = F.GetTransposed() * F;
+					for (Index a = 0; a < 3; a++) { E(a, a) -= 1.; }
+					E *= 0.5;
+					strain = StrainToVoigt(E);
+				}
+				ReturnMappingJ2(material, D0, strain, &history[g * historyJ2], S, D, computeJacobian,
+					historyOut ? &historyOut[g * historyJ2] : nullptr);
 			}
 			if (dilatation) //v = sum w J, dJ/dq_ia = J (F^-T g_i)_a, d^2J/dq_ia dq_jb = J (h_ia h_jb - h_ib h_ja), h_i = F^-T g_i
 			{
@@ -512,7 +591,8 @@ namespace SolidTetrahedron
 	//! the Jacobians of ElementForces by central differences of the forces, a check of the analytic ones
 	inline void ElementJacobianNumerical(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients,
 		const Real* weights, const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& X, const ElementVector& u,
-		const ElementVector& v, const Real* temperatures, ElementMatrix& jacobianX, ElementMatrix& jacobianV)
+		const ElementVector& v, const Real* temperatures, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
+		const Real* history = nullptr)
 	{
 		const Index n = 3 * nNodes;
 		jacobianX.SetNumberOfRowsAndColumns(n, n);
@@ -530,9 +610,9 @@ namespace SolidTetrahedron
 				const Real epsilon = 1e-6 * EXUstd::Maximum(1e-3, which == 0 ? scale : 1.);
 				const Real value = perturbed[c];
 				perturbed[c] = value + epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, plus, false, unused, unused);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, plus, false, unused, unused, history);
 				perturbed[c] = value - epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, minus, false, unused, unused);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, minus, false, unused, unused, history);
 				ElementMatrix& jacobian = (which == 0) ? jacobianX : jacobianV;
 				for (Index r = 0; r < n; r++) { jacobian(r, c) = (plus[r] - minus[r]) / (2. * epsilon); }
 			}
@@ -541,7 +621,7 @@ namespace SolidTetrahedron
 
 	//! the strain energy of an element, integrated with the rule of the forces
 	inline Real StrainEnergy(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
-		bool linear, bool meanDilatation, const ElementVector& u, const Real* temperatures)
+		bool linear, bool meanDilatation, const ElementVector& u, const Real* temperatures, const Real* history = nullptr)
 	{
 		Matrix6D D0;
 		MaterialSolid::LinearElasticity(material, D0);
@@ -554,7 +634,23 @@ namespace SolidTetrahedron
 		{
 			const Matrix3D H = NodalGradient(nNodes, &gradients[g * nNodes * 3], u);
 			const Real theta = PointThermalStretch(material, nNodes, nPoints, g, temperatures);
-			if (linear)
+			if (history && MaterialIsGroupActive(material, MaterialGroup::Plasticity)) //the elastic part of the strain (#3545)
+			{
+				Vector6D strain;
+				if (linear) { strain = LinearStrain(H, 1.); }
+				else
+				{
+					Matrix3D F = H;
+					for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
+					Matrix3D E = F.GetTransposed() * F;
+					for (Index a = 0; a < 3; a++) { E(a, a) -= 1.; }
+					E *= 0.5;
+					strain = StrainToVoigt(E);
+				}
+				for (Index I = 0; I < 6; I++) { strain[I] -= history[g * historyJ2 + I]; }
+				energy += weights[g] * 0.5 * (strain * (D0 * strain));
+			}
+			else if (linear)
 			{
 				const Vector6D epsilon = LinearStrain(H, theta);
 				energy += weights[g] * 0.5 * (epsilon * (D0 * epsilon));

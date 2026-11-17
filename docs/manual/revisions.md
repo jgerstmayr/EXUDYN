@@ -114,6 +114,11 @@ object; a static solve of 19683 coordinates with an end load takes 15 s instead 
 `ObjectSolidTetrahedron` and `ObjectSolidFEM` takes the volumetric energy of a `MaterialSolidMooneyRivlin` with the
 mean dilatation of each element, one pressure per element, so that nearly incompressible materials do not lock (#3544).
 
+**Plasticity**: `LawPlasticityJ2` (`yieldStress`, `hardeningModulus`) in the group `plasticity` of
+`MaterialSolidBasic` is J2 plasticity with linear isotropic hardening, additive in the Green-Lagrange strain;
+`ObjectSolidTetrahedron` keeps the plastic strain of its integration points in a `NodeGenericData` (`dataNodeNumber`),
+computes the stress by the radial return with the consistent tangent and writes the history after each step (#3545).
+
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
 `temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).
