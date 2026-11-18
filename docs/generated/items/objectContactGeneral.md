@@ -33,7 +33,21 @@ The contact state is discontinuous. A contact - except `ObjectJournalBearing`, w
 `NodeGenericData`, whose data coordinates hold the state of the last post Newton step: the gap, the friction regime
 and the impact velocity, for each contact point. During the Newton iterations of a step, contact and friction
 regime are those of the data node; the post Newton step updates them, and the solver repeats the step where they
-changed (active set strategy).
+changed (active set strategy), with a new Jacobian for the modified Newton method
+(`discontinuous.updateJacobianAfterSwitch`, #3574).
+
+## Rolling and drilling resistance
+
+`ObjectContactSphereTriangle`, `ObjectContactCylinderTriangle` and `ObjectContactCylinderCylinder` take a rolling
+resistance, the sphere-triangle contact also a drilling resistance about the normal: a torque proportional to the
+normal force, against the relative angular velocity, regularized in a small zone of the angular velocity like the
+sliding friction. They have no stick state: below the limit torque the resistance is proportional to the angular
+velocity, so a body under a constant torque below the limit - a sphere on a slope flatter than the angle of the
+rolling resistance, a body twisted about the normal - does not rest but creeps slowly, with an angular velocity up
+to the zone, and a rolling wheel is slowed down by the rolling resistance but does not stop completely by it alone.
+Unlike the sliding friction, whose bristle (`frictionStiffness`) keeps a body at rest under a load below the
+Coulomb limit, this is intended: the resistance models the dissipation of rolling, not a static holding torque
+(#3590).
 
 ## Create functions
 

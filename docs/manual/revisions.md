@@ -172,7 +172,7 @@ tangent stiffness $\Km$ (#3562).
 `ObjectJointPrismaticX` and `ObjectJointHelicalZ` is the torque of the joint on marker 0 in the joint frame $J0$, as
 `ForceLocal` is the force. Before, it copied the multipliers of the rotation equations: the components about $y$ and $z$
 had the opposite sign, and for the revolute joints the components about $x$ and $y$ were exchanged; a script reading
-`TorqueLocal` gets other values now (#3581). `ObjectJointPrismatic2D` gives its torque as `Torque` (#3583).
+`TorqueLocal` gets other values now (#3581): a value $\tv_{old}$ recorded before converts to $(t_{old,x},\, -t_{old,y},\, -t_{old,z})$, for `ObjectJointRevoluteZ` and a `ObjectJointGeneric` with a free rotation about $z$ to $(t_{old,y},\, -t_{old,x},\, 0)$, at a deflected joint only approximately (#3587). `ObjectJointPrismatic2D` gives its torque as `Torque` (#3583).
 `ObjectJointGeneric` refuses `alternativeConstraints=True`, whose equations have a singular Jacobian at the solution
 (#3582). The descriptions of all constraints and joints say which marker and frame their reaction outputs refer to: the
 force on marker 0, except the force on the disc of `ObjectJointRollingDisc` (#3558).
@@ -184,7 +184,9 @@ reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM`
 **The plastic strain as output and the strain as contour**: `ObjectSolidTetrahedron` and, at the mesh nodes,
 `ObjectSolidFEM` give `StrainPlasticLocal`, the plastic part of the Green-Lagrange strain of `LawPlasticityJ2`. As
 contour with component -1, `StrainLocal`, `Strain` and `StrainPlasticLocal` of six components show the equivalent
-strain; before, they showed no colors (#3575).
+strain; before, they showed no colors (#3575). `ObjectSolidTetrahedron` draws the contour colors at its corners; before, its faces had one color (#3585).
+
+**The renderer started after a solve** shows the current state: `SC.renderer.Start()` copies it to the visualization state; before, a renderer started after `SolveStatic` showed the state of the last update, often the initial one. If a SystemContainer created later took the renderer, `SC.renderer.Start()` and `mbs.SolutionViewer()` attach it to `SC` again, as long as it is not running (#3584).
 
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set

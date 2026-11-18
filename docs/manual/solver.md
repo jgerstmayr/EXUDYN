@@ -233,6 +233,32 @@ template, and their derivatives come from automatic differentiation of it; `Obje
 from the data of their markers. `mbs.ComputeItem(object, exu.ComputeItemType.ConstraintJacobian)` gives the Jacobian
 of a constraint, and `exudyn.systemUtilities.NumericalJacobian` its numerical derivative to compare with.
 
+(sec-constraintreactionforces)=
+#### The reaction forces of a constraint
+
+In {eq}`eq-system-eom` the constraints act on the coordinates with $-\Cm_{\qv}\tp\tlambda$ on the right-hand side, and per
+marker $k$ with the force and the torque
+
+$$
+  \fv_k = -\left(\frac{\partial \gv}{\partial \pv_k}\right)\tp \tlambda , \quad
+  \ttau_k = -\left(\frac{\partial \gv}{\partial \ttheta_k}\right)\tp \tlambda .
+$$
+
+The constraints write their equations as marker 1 minus marker 0, e.g. $\gv = \pv_1 - \pv_0$ of the spherical joint;
+then $\partial\gv/\partial\pv_0 = -\Im$, and $\fv_0 = \tlambda$: the multipliers are the force on marker 0, and marker 1
+gets $-\tlambda$. The reaction outputs of the constraints follow this: `Force` and `ForceLocal` are the force on marker 0,
+global or in the joint frame $J0$. A constraint whose equations are not a difference of positions - the rotations of the
+3D joints, which are scalar products of axes - gives the torque on marker 0, about its point and in $J0$, from the rows of
+all its equations (#3581),
+
+$$
+  \LU{J0}{\ttau}_0 = -\Am_{J0}\tp \sum_i \left(\frac{\partial g_i}{\partial \ttheta_0}\right)\tp \lambda_i ,
+$$
+
+which is exact at any state and includes, for `ObjectJointHelicalZ`, the torque of its thread. The static solver solves
+{eq}`eq-system-eom` with zero accelerations and gives the same multipliers (#3552); the explicit solvers compute none.
+What each constraint gives is listed in [](#sec-constraint-reactionforces).
+
 ## General solver structure
 
 The description of solvers in this section follows the nomenclature given in {ref}`sec-generalnotation`.

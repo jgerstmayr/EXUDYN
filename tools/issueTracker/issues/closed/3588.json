@@ -1,0 +1,16 @@
+{
+  "number": 3588,
+  "title": "The reaction outputs of constraints against stiff spring-dampers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "DistanceConstraint against ObjectConnectorSpringDamper, SphericalJoint against ObjectConnectorCartesianSpringDamper, GenericJoint against ObjectConnectorRigidBodySpringDamper with a high stiffness under the same load: the same sign and value of Force, ForceLocal and TorqueLocal.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 16:27",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/jointForce3DTest.py",
+  "releaseNotes": "A test model checks that the spring-dampers give the same sign as the constraints: RigidBodySpringDamper as GenericJoint, SpringDamper as DistanceConstraint, CartesianSpringDamper as SphericalJoint.",
+  "resolvedInVersion": "1.13.764"
+}

@@ -18,8 +18,10 @@ You can view and download this file on Github: [jointForce3DTest.py](https://git
 #           markers swapped -F and -T; the same after SolveStatic and generalized-alpha, and for a rotated body.
 #           HelicalJointZ with the pitch h couples the axial force and the torque, T_z = -h F_z. PrismaticJoint2D: a
 #           2D rigid body held by the joint, loaded by a torque M about z: Torque = (0, 0, M) on the ground.
-#           GenericJoint refuses alternativeConstraints (#3582). The result is the number of failed checks plus the
-#           sum of the components of the outputs of the first case.
+#           GenericJoint refuses alternativeConstraints (#3582). The spring-dampers give the same sign as the
+#           constraints (#3588): ObjectConnectorRigidBodySpringDamper as GenericJoint, and for a mass point hanging under
+#           gravity SpringDamper as DistanceConstraint (the tension) and CartesianSpringDamper as SphericalJoint. The
+#           result is the number of failed checks plus the sum of the components of the outputs of the first case.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-18
@@ -44,6 +46,7 @@ def Check(condition, message):
         failed += 1
 
 R = RotXYZ2RotationMatrix([0.3, -0.5, 0.7]) #the joint frame J0 in global coordinates
+stiff = 1e6 #the stiffness of the spring-dampers compared with the constraints (#3588)
 
 def Model(kind, F, T, swap=False, bodyRotation=np.eye(3), constrainedAxes=[1,1,1,1,1,1], pitch=0.1, alternative=False):
     """a rigid body held by the joint to the ground and loaded by F and T, given in J0, at the joint point"""
@@ -65,6 +68,8 @@ def Model(kind, F, T, swap=False, bodyRotation=np.eye(3), constrainedAxes=[1,1,1
         joint = mbs.AddObject(ObjectJointPrismaticX(markerNumbers=markers))
     elif kind == 'helicalZ':
         joint = mbs.AddObject(ObjectJointHelicalZ(markerNumbers=markers, pitch=pitch))
+    elif kind == 'rigidBodySpringDamper': #a stiff spring-damper in place of the joint (#3588)
+        joint = mbs.AddObject(ObjectConnectorRigidBodySpringDamper(markerNumbers=markers, stiffness=np.diag([stiff]*6)))
     mCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
     mbs.AddLoad(LoadForceVector(markerNumber=mCenter, loadVector=list(R @ F)))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mCenter, loadVector=list(R @ T)))
@@ -122,6 +127,50 @@ try:
     Check(False, 'alternativeConstraints not refused')
 except Exception:
     exu.Print('alternativeConstraints refused, as expected')
+
+#the spring-dampers against the constraints (#3588): the same sign and, up to 1/stiffness, the same value
+#GenericJoint and ObjectConnectorRigidBodySpringDamper with the load of the first case
+for swap in [False, True]:
+    values = []
+    for kind in ['generic', 'rigidBodySpringDamper']:
+        SC, mbs, joint = Model(kind, F, T, swap=swap)
+        Solve(mbs, 'static')
+        values.append(np.hstack([mbs.GetObjectOutput(joint, exu.OutputVariableType.ForceLocal),
+                                 mbs.GetObjectOutput(joint, exu.OutputVariableType.TorqueLocal)]))
+    exu.Print('GenericJoint / RigidBodySpringDamper' + (' swapped' if swap else '') + ':', np.round(values[0], 6), np.round(values[1], 6))
+    Check(cMath.norm(values[0] - values[1]) < 1e-4, 'GenericJoint against RigidBodySpringDamper') #the frames of the spring turned by its deflection, about 1/stiff
+#a mass point hanging under gravity at L below the ground point: DistanceConstraint and SpringDamper (the tension),
+#SphericalJoint and CartesianSpringDamper (the force on marker 0, the ground)
+(m, g, L) = (2., 10., 0.5)
+for swap in [False, True]:
+    values = {}
+    for kind in ['DistanceConstraint', 'SpringDamper', 'SphericalJoint', 'CartesianSpringDamper']:
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        nPoint = mbs.AddNode(NodePoint(referenceCoordinates=[0, -L, 0]))
+        point = mbs.AddObject(MassPoint(physicsMass=m, nodeNumber=nPoint))
+        mGroundCoordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+        for c in ([0, 2] if kind in ['DistanceConstraint', 'SpringDamper'] else []): #x, z fixed for a regular static problem
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGroundCoordinate, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=c))]))
+        mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=point)), loadVector=[0, -m*g, 0]))
+        markers = [mbs.AddMarker(MarkerBodyPosition(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0, 0, 0] if 'Distance' in kind or 'SpringDamper' == kind else [0, -L, 0])),
+                   mbs.AddMarker(MarkerBodyPosition(bodyNumber=point))]
+        if swap:
+            markers.reverse()
+        if kind == 'DistanceConstraint':
+            item = mbs.AddObject(DistanceConstraint(markerNumbers=markers, distance=L))
+        elif kind == 'SpringDamper':
+            item = mbs.AddObject(SpringDamper(markerNumbers=markers, referenceLength=L, stiffness=stiff))
+        elif kind == 'SphericalJoint':
+            item = mbs.AddObject(SphericalJoint(markerNumbers=markers))
+        else:
+            item = mbs.AddObject(CartesianSpringDamper(markerNumbers=markers, stiffness=[stiff]*3))
+        mbs.Assemble()
+        Solve(mbs, 'static')
+        values[kind] = np.array(mbs.GetObjectOutput(item, exu.OutputVariableType.ForceLocal if kind == 'SpringDamper' else exu.OutputVariableType.Force))
+    exu.Print('mass point' + (' swapped' if swap else '') + ':', {k: np.round(v, 6) for (k, v) in values.items()})
+    Check(abs(values['DistanceConstraint'] - values['SpringDamper']) < 1e-6 and values['SpringDamper'] > 0, 'DistanceConstraint against SpringDamper')
+    Check(cMath.norm(values['SphericalJoint'] - values['CartesianSpringDamper']) < 1e-6, 'SphericalJoint against CartesianSpringDamper')
 
 #PrismaticJoint2D: a 2D rigid body held to the ground, loaded by a torque M about z
 M = 0.7

@@ -145,6 +145,7 @@ Check(abs(end[2] + deflection) < 1e-12 and abs(energy) < 1e-20, 'the bar bent by
 if not testIsActive: #the bent bar
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StrainLocal
     SC.visualizationSettings.contour.outputVariableComponent = 0
+    SC.visualizationSettings.openGL.initialModelRotation = [[1,0,0],[0,0,1],[0,-1,0]] #the x-z plane of the bending
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop()

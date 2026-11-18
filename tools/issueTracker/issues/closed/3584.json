@@ -1,0 +1,16 @@
+{
+  "number": 3584,
+  "title": "SC.renderer.Start() after a solve shows the state of the last visualization update, not the current one",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "A solver copies the current state to the visualization state only while the renderer runs; a renderer started after SolveStatic showed the initial state (solidThermalExpansionTest.py). Start copies the current state of the assembled systems first, as RedrawAndGetImage does.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 16:27",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Main/MainSystemContainer.cpp",
+  "releaseNotes": "SC.renderer.Start() shows the current state of the systems, also after a solve without renderer, and attaches SC again if a SystemContainer created later took the renderer; mbs.SolutionViewer() therefore shows its own system.",
+  "resolvedInVersion": "1.13.761"
+}

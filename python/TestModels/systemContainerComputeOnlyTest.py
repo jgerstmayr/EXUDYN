@@ -3,8 +3,9 @@
 #
 # Details:  A SystemContainer only to compute (#2259): SystemContainer(attachToRenderer=False) is not attached to the
 #           renderer, so the render window stays with the container of the model while another one computes, is
-#           destroyed, or the inverse kinematics of a robot is computed; SC.renderer.Attach() attaches it later. The
-#           container the renderer is attached to is exu.special.currentRendererSystemContainer.
+#           destroyed, or the inverse kinematics of a robot is computed; SC.renderer.Attach() attaches it later, and
+#           SC.renderer.Start() of a renderer that is not running attaches SC again (#3584). The container the renderer
+#           is attached to is exu.special.currentRendererSystemContainer.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-14
@@ -50,6 +51,16 @@ SCcompute.renderer.Attach()
 checks += [RendererContainer() is SCcompute or not hasRenderer]
 SC.renderer.Attach()
 del SCcompute, SCother
+gc.collect()
+
+#a container created later takes the renderer; SC.renderer.Start() of a renderer that is not running attaches SC
+#again, as SolutionViewer does through it (#3584)
+SCother = exu.SystemContainer()
+checks += [RendererContainer() is SCother or not hasRenderer]
+SC.renderer.Start()
+checks += [RendererContainer() is SC or not hasRenderer]
+SC.renderer.Stop()
+del SCother
 gc.collect()
 
 #the inverse kinematics needs no container (#3269) and leaves the renderer with SC

@@ -1,0 +1,15 @@
+{
+  "number": 3587,
+  "title": "The reaction forces of the constraints in the documentation",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "From docs/dev/design/constraintForces.md: the table of what each reaction output gives in the general section of the constraints (itemKindDefinitions.py), the derivation - the generalized reaction forces, the convention of marker 0, the torque from the rows, the solvers - as a section of solver.md, and the conversion of the old TorqueLocal in revisions.md.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 16:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The documentation of the constraints lists what each reaction output gives; the theory chapter derives the reaction forces; the revisions say how to convert an old TorqueLocal.",
+  "resolvedInVersion": "1.13.763"
+}

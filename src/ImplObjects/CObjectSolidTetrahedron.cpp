@@ -404,13 +404,26 @@ void VisualizationObjectSolidTetrahedron::UpdateGraphics(const VisualizationSett
 	const CObjectSolidTetrahedron* cObject = (const CObjectSolidTetrahedron*)vSystem->systemData->GetCObjects()[itemNumber];
 	Vector3D corners[4];
 	for (Index i = 0; i < 4; i++) { corners[i] = ((const CNodeODE2*)cObject->GetCNode(i))->GetPosition(ConfigurationType::Visualization); }
-	const std::array<Float4, 3> colors = { currentColor, currentColor, currentColor };
+	//the contour colors at the corners, the output of the element at their natural coordinates (#3585)
+	Float4 cornerColors[4] = { currentColor, currentColor, currentColor, currentColor };
+	const OutputVariableType contourVariable = visualizationSettings.contour.outputVariable;
+	if (EXUstd::IsOfTypeAndNotNone(cObject->GetOutputVariableTypes(), contourVariable) &&
+		contourVariable != OutputVariableType::KineticEnergy && contourVariable != OutputVariableType::PotentialEnergy)
+	{
+		Vector& contourValue = vSystem->tempVector;
+		const Index nNodes = cObject->GetParameters().nodeNumbers.NumberOfItems();
+		for (Index i = 0; i < 4; i++)
+		{
+			cObject->GetOutputVariableBody(contourVariable, SolidTetrahedron::NodeLocalPosition(nNodes, i), ConfigurationType::Visualization, contourValue);
+			EXUvis::ComputeContourColor<Vector>(contourValue, contourVariable, visualizationSettings.contour.outputVariableComponent, cornerColors[i]);
+		}
+	}
 	for (Index f = 0; f < 4; f++)
 	{
 		Index faceNodes[SolidTetrahedron::maxFaceNodes];
 		SolidTetrahedron::FaceNodes(4, f, faceNodes); //outward
 		vSystem->graphicsData.AddTriangle(std::array<Vector3D, 3>({ corners[faceNodes[0]], corners[faceNodes[1]], corners[faceNodes[2]] }),
-			colors, itemID);
+			std::array<Float4, 3>({ cornerColors[faceNodes[0]], cornerColors[faceNodes[1]], cornerColors[faceNodes[2]] }), itemID);
 	}
 	if (visualizationSettings.bodies.showNumbers)
 	{

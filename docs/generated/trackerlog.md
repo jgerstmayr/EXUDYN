@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.760.dev1
+- Exudyn version = 1.13.766.dev1
 - last change = 2026-11-18
-- Number of issues = 3584
-- Number of resolved issues = 3537 (760 in current version)
+- Number of issues = 3591
+- Number of resolved issues = 3543 (766 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` ObjectSolidTetrahedron and ObjectSolidFEM give the temperature as output variable (#3586)
+  - description: With the prescribed nodal temperatures of the thermal expansion (\#3533), the temperature field interpolated at the local position (ObjectSolidTetrahedron) and at the mesh nodes (ObjectSolidFEM), for sensors and the contour colors; the output type Temperature, the absolute temperature as given; whether a temperature relative to the reference temperature of the material is needed is to be decided.
+  - date raised: 2026-11-18
 - `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module (#3579)
   - description: In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after \#3574.
   - date raised: 2026-11-18

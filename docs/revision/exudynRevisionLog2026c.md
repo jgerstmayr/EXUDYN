@@ -6520,6 +6520,42 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-19"></a>
+### RG22.1.19, RG22.1.20, RG4.41.7, RG4.41.8, RG4.38.6, RG4.38.17 — the renderer after a solve, the contour of the single tetrahedron, the reaction forces in the documentation, rolling without stick (2026-11-18, #3584-#3590)
+
+- Maintainer 2026-11-18: solidThermalExpansionTest.py run alone showed the bar at t = 0 when SC.renderer.Start() came
+  after SolveStatic; the solver updates the visualization state only while the renderer runs. MainRenderer::Start now
+  calls UpdatePostProcessData of every assembled system first, as RedrawAndGetImage does; also with the suppressed
+  window, which is harmless. The window could not be checked from here; the image by RedrawAndGetImage shows the bent
+  bar with the strain through the thickness; the viewer of the test now looks at the x-z plane of the bending.
+- Maintainer (same day): the limitation appears in other examples, e.g. the SolutionViewer of
+  solidFEMPlasticityTest.py: the model creates further SystemContainers after the one it shows, and the newest one
+  takes the renderer. MainRenderer::Start (also called by SolutionViewer) attaches its container again if the renderer
+  is not running; systemContainerComputeOnlyTest.py checks it (4.0 -> 5.0). 43 test models and examples changed since
+  2026-11-01 create several containers and show one; they are covered by the change in Start, not checked one by one
+  with a window.
+- Maintainer: solidPlasticityJ2Test.py shows no contour. ObjectSolidTetrahedron drew its faces in one color; now the
+  contour values at the corners (GetOutputVariableBody at the natural coordinates of the nodes; KineticEnergy and
+  PotentialEnergy excluded, they need the local position 0); checked by images: StrainPlasticLocal 0.01818 uniform in
+  the released cube, StrainLocal with 252 colors.
+- RG4.38.6 not done (maintainer: no stick state of drilling or rolling); instead the section Rolling and drilling
+  resistance in the general section of the contacts: the creep below the limit, a wheel not stopping completely by
+  rolling resistance alone (#3590); the active set paragraph names the Jacobian update (#3574).
+- RG4.41.7 (#3587): the table of the reaction outputs by item in the general section of the constraints, with a label
+  sec-constraint-reactionforces; solver.md section The reaction forces of a constraint (sec-constraintreactionforces):
+  f_k, tau_k from the rows, the convention, TorqueLocal from the rows, static and explicit solvers; revisions.md: the
+  conversion of an old TorqueLocal.
+- RG4.41.8 (#3588): jointForce3DTest.py compares GenericJoint with ObjectConnectorRigidBodySpringDamper (stiffness 1e6,
+  equal within the deflection, 3e-6 with swapped markers), DistanceConstraint with SpringDamper (both +20, the
+  tension) and SphericalJoint with CartesianSpringDamper ((0, -20, 0), swapped (0, 20, 0)), for a mass point under
+  gravity with x and z fixed for the distance and the spring. Found: SolveStatic of a rigid body on a
+  RigidBodySpringDamper of stiffness 1e9 with rotated joint frames fails (minimum step size), with 1e6 or unrotated
+  frames it runs - not followed up.
+- Cleanup (#3589, maintainer): docs/revision/itemDocumentationState.md and itemDrawingState.md, outdated since
+  revision2026b, removed (copies in tmp/delete); tools/itemDocumentationReport.py and itemDrawingReport.py stay, the
+  latter read by test_itemDrawing.py.
+- Raised: #3586, the temperature as output variable (RG22.1.21).
+
 <a id="rg4-42-4"></a>
 ### RG4.42.4, RG4.42.6 — Convergence studies in the thin plate tests; ObjectANCFThinPlate no longer under construction (2026-11-18, #3566, #3568)
 

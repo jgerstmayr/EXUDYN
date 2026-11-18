@@ -7264,7 +7264,8 @@ definitions.append(ItemDefinition(
     className='ObjectSolidTetrahedron',
     addIncludesC=r"""#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidFEM (#3531)
 """,
-    drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration.',
+    drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners (#3585).',
+    drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
     addProtectedC=r"""    static constexpr Index maxNodes = 10; //!< TET10
     static constexpr Index maxCoordinates = 30; //!< 3 per node
     mutable bool precomputed = false; //!< the integration point data and the mass terms are computed

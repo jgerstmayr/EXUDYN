@@ -15,6 +15,7 @@ the constraint, $\left(\partial \gv / \partial \qv\right)\tp \tlambda$: the mult
 reaction forces and torques of the constraint, in the directions the page of each constraint says.
 This page holds for the joints as well.
 
+(sec-constraint-reactionforces)=
 ## Reaction forces: the convention
 
 The equations of a constraint are written as marker 1 minus marker 0 - $\gv = \pv_{m1} - \pv_{m0}$
@@ -28,7 +29,28 @@ gives its tension, positive when the markers are pulled together, independent of
 
 The static solver and the implicit time integrators give the same multipliers, so the outputs have
 the same value and sign after `SolveStatic` and `SolveDynamic`. The explicit integrators compute no
-multipliers: a coordinate constraint to the ground, which they eliminate, reports 0.
+multipliers: a coordinate constraint to the ground, which they eliminate, reports 0. The derivation is in
+[](#sec-constraintreactionforces).
+
+What the reaction outputs give, by item (#3587):
+
+| item | output | what it is | frame |
+|---|---|---|---|
+| `ObjectConnectorCoordinate` | `Force` | $\lambda$, the generalized force on the coordinate of marker 0; marker 1 gets $-k_{m1}\lambda$ | none; a torque for a rotation coordinate |
+| `ObjectConnectorCoordinateVector` | `Force` | $\tlambda$; marker 0 gets $\Xm_{m0}\tp\tlambda$, marker 1 $-\Xm_{m1}\tp\tlambda$ | none |
+| `ObjectConnectorDistance` | `Force` | $\lambda$, the tension: $\lambda\ev$ on marker 0, $-\lambda\ev$ on marker 1, $\ev$ from marker 0 to marker 1 | scalar |
+| `ObjectJointSpherical` | `Force` | the force on marker 0 | global |
+| `ObjectJointRevolute2D` | `Force` | the force on marker 0, $[\lambda_0,\, \lambda_1,\, 0]\tp$ | global |
+| `ObjectJointGeneric`, `ObjectJointRevoluteZ`, `ObjectJointPrismaticX`, `ObjectJointHelicalZ` | `ForceLocal`, `TorqueLocal` | the force and the torque on marker 0, the torque about the point of marker 0 | $J0$ |
+| `ObjectJointPrismatic2D` | `ForceLocal`, `Torque` | the force on marker 0 normal to the axis; the torque on marker 0 | $J0$; `Torque` global |
+| `ObjectJointSliding2D`, `ObjectJointSliding`, `ObjectJointALEMoving2D` | `Force` | the force on marker 0, the sliding point; the cable or beam gets the negative | global |
+| `ObjectJointUser` | `Force` | $\tlambda$ of the user's equations; the force on marker 0 if they are written as marker 1 minus marker 0 | as the equations |
+| `ObjectJointRollingDisc` | `ForceLocal` | the exception: the force on marker 1, the disc, as for `ObjectConnectorRollingDiscPenalty` | (lateral, forward, normal) of the contact |
+
+The spring-dampers report their forces by the same convention: in comparable situations
+`ObjectConnectorSpringDamper` (`ForceLocal`, the tension) and `ObjectConnectorDistance`,
+`ObjectConnectorCartesianSpringDamper` and `ObjectJointSpherical`, `ObjectConnectorRigidBodySpringDamper` and
+`ObjectJointGeneric` give the same sign (#3588).
 
 ## Index 3 and index 2
 

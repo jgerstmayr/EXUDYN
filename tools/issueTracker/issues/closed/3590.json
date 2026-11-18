@@ -1,0 +1,15 @@
+{
+  "number": 3590,
+  "title": "Rolling and drilling resistance of the contact objects: no stick state, its effects documented",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The rolling and drilling resistance are regularized, without a stick state: a body under a torque below the limit creeps slowly, a rolling wheel does not stop completely by rolling resistance alone, a sphere on a slope below the limit angle creeps. Decided not to add a stick state (no rotational bristle); the descriptions of the contact objects with rolling and drilling say so.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 16:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The documentation of the contacts says that rolling and drilling resistance have no stick state: below the limit a body creeps slowly, and a wheel is not stopped completely by rolling resistance alone.",
+  "resolvedInVersion": "1.13.766"
+}

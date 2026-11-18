@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 693 | 1.13.760 |
+| 1.13 | Newborn | 699 | 1.13.766 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,30 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.766** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Rolling and drilling resistance of the contact objects: no stick state, its effects documented (#3590)
+  - description: The rolling and drilling resistance are regularized, without a stick state: a body under a torque below the limit creeps slowly, a rolling wheel does not stop completely by rolling resistance alone, a sphere on a slope below the limit angle creeps. Decided not to add a stick state (no rotational bristle); the descriptions of the contact objects with rolling and drilling say so.
+  - **notes:** The documentation of the contacts says that rolling and drilling resistance have no stick state: below the limit a body creeps slowly, and a wheel is not stopped completely by rolling resistance alone.
+  - date resolved: **2026-11-18 16:27**, date raised: 2026-11-18
+- **1.13.765** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` docs/revision/itemDocumentationState.md and itemDrawingState.md removed (#3589)
+  - description: The two reports were written by tools/itemDocumentationReport.py and tools/itemDrawingReport.py in revision2026b (2026-09/10) and are outdated; the drawing settings are in the item definitions and checked by test\_itemDrawing.py. The files are removed from the repository; the tools stay.
+  - **notes:** The outdated reports itemDocumentationState.md and itemDrawingState.md are removed from docs/revision.
+  - date resolved: **2026-11-18 16:27**, date raised: 2026-11-18
+- **1.13.764** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The reaction outputs of constraints against stiff spring-dampers (#3588)
+  - description: DistanceConstraint against ObjectConnectorSpringDamper, SphericalJoint against ObjectConnectorCartesianSpringDamper, GenericJoint against ObjectConnectorRigidBodySpringDamper with a high stiffness under the same load: the same sign and value of Force, ForceLocal and TorqueLocal.
+  - **notes:** A test model checks that the spring-dampers give the same sign as the constraints: RigidBodySpringDamper as GenericJoint, SpringDamper as DistanceConstraint, CartesianSpringDamper as SphericalJoint.
+  - date resolved: **2026-11-18 16:27**, date raised: 2026-11-18
+- **1.13.763** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The reaction forces of the constraints in the documentation (#3587)
+  - description: From docs/dev/design/constraintForces.md: the table of what each reaction output gives in the general section of the constraints (itemKindDefinitions.py), the derivation - the generalized reaction forces, the convention of marker 0, the torque from the rows, the solvers - as a section of solver.md, and the conversion of the old TorqueLocal in revisions.md.
+  - **notes:** The documentation of the constraints lists what each reaction output gives; the theory chapter derives the reaction forces; the revisions say how to convert an old TorqueLocal.
+  - date resolved: **2026-11-18 16:27**, date raised: 2026-11-18
+- **1.13.762** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidTetrahedron draws no contour colors (#3585)
+  - description: The faces of ObjectSolidTetrahedron are drawn in one color; with contour.outputVariable StressLocal or StrainLocal the color bar shows 0 (solidPlasticityJ2Test.py, solidThermalExpansionTest.py run alone). The contour values at the nodes of the element, as ObjectSolidFEM draws them at the mesh nodes.
+  - **notes:** ObjectSolidTetrahedron draws the contour colors at its corners.
+  - date resolved: **2026-11-18 16:27**, date raised: 2026-11-18
+- **1.13.761** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SC.renderer.Start() after a solve shows the state of the last visualization update, not the current one (#3584)
+  - description: A solver copies the current state to the visualization state only while the renderer runs; a renderer started after SolveStatic showed the initial state (solidThermalExpansionTest.py). Start copies the current state of the assembled systems first, as RedrawAndGetImage does.
+  - **notes:** SC.renderer.Start() shows the current state of the systems, also after a solve without renderer, and attaches SC again if a SystemContainer created later took the renderer; mbs.SolutionViewer() therefore shows its own system.
+  - date resolved: **2026-11-18 16:27**, date raised: 2026-11-18
 - **1.13.760** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PostNewtonFlags::UpdateJacobian is set by the connectors and contact objects but read by no solver (#3574)
   - description: CObjectConnectorCoordinateSpringDamperExt, CObjectConnectorUser, the contact objects (ContactCoordinate, ContactCurveCircles, ContactSphereCylinder, ContactSphereSphere, ContactSphereTorus, ContactSphereTriangle and those of ContactPrimitivePoints.h) set the flag in PostNewtonStep after a switch of their contact or friction state; no solver reads it, so the modified Newton method keeps the Jacobian of the previous state after the switch. Found with \#3573: a Jacobian update from the flag did not help there and would change every contact model. To check: whether the solvers should update the Jacobian on the flag (with measurements on the contact test models and examples), or the flag is removed.
   - **notes:** The modified Newton method updates its Jacobian for the next discontinuous iteration when a contact or another switching connector reports a change of its state (discontinuous.updateJacobianAfterSwitch, default True); before, the flag was read by no solver.

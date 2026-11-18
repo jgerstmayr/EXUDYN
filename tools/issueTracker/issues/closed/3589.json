@@ -1,0 +1,15 @@
+{
+  "number": 3589,
+  "title": "docs/revision/itemDocumentationState.md and itemDrawingState.md removed",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The two reports were written by tools/itemDocumentationReport.py and tools/itemDrawingReport.py in revision2026b (2026-09/10) and are outdated; the drawing settings are in the item definitions and checked by test_itemDrawing.py. The files are removed from the repository; the tools stay.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 16:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The outdated reports itemDocumentationState.md and itemDrawingState.md are removed from docs/revision.",
+  "resolvedInVersion": "1.13.765"
+}

@@ -1,0 +1,16 @@
+{
+  "number": 3585,
+  "title": "ObjectSolidTetrahedron draws no contour colors",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "The faces of ObjectSolidTetrahedron are drawn in one color; with contour.outputVariable StressLocal or StrainLocal the color bar shows 0 (solidPlasticityJ2Test.py, solidThermalExpansionTest.py run alone). The contour values at the nodes of the element, as ObjectSolidFEM draws them at the mesh nodes.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 16:27",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectSolidTetrahedron.cpp",
+  "releaseNotes": "ObjectSolidTetrahedron draws the contour colors at its corners.",
+  "resolvedInVersion": "1.13.762"
+}

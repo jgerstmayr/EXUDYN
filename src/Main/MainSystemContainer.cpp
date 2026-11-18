@@ -440,6 +440,18 @@ bool MainRenderer::Start(Index verbose)
 	//is true whether or not a window opens, and this is the moment both are known. With no settings
 	//file - which is every test run, EXUDYN_NO_USER_SETTINGS - the check returns at once
 	WarnAboutRenderWindowConflicts(mainSystemContainer->PyGetVisualizationSettings());
+	//a container created later took the renderer: a renderer that is not running is attached to this container again,
+	//so that SC.renderer.Start() and SolutionViewer show the systems of SC (#3584)
+	if (MainSystemContainer::currentRendererContainer != mainSystemContainer && !PyIsRendererActive(false))
+	{
+		mainSystemContainer->AttachToRenderEngineInternal(false);
+	}
+	//the current state of the assembled systems to the visualization state: a solver updates it only while the
+	//renderer runs, so a renderer started after a solve showed the state of the last update, e.g. the initial one (#3584)
+	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
+	{
+		if (mainSystem->GetCSystem().IsSystemConsistent()) { mainSystem->GetCSystem().UpdatePostProcessData(); }
+	}
 	if (pySpecial.userInterface.suppressRenderer) { PrintRendererSuppressedNotice(); return false; }
 	return PyStartOpenGLRenderer(verbose, false); //false=no deprecation warning
 }
