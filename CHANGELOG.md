@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 672 | 1.13.739 |
+| 1.13 | Newborn | 673 | 1.13.740 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.740** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCylinderTriangle: rolling resistance about the cylinder axis and the bristle stiffness (#3546)
+  - description: The rolling resistance (rollingFriction, rollingViscousFriction) of a cylinder rolling on a triangle about its axis, and the bristle stiffness of the sliding friction (frictionStiffness, frictionDamping) with its data coordinates; after the implementation of ContactSphereTriangle (\#2131, \#2097) is checked. Design: docs/dev/design/advancedItemContact.md.
+  - **notes:** ObjectContactCylinderTriangle: rollingFriction and rollingViscousFriction about the cylinder axis (zero for a cylinder on its cap), frictionStiffness and frictionDamping, an elastic bristle of the sliding friction of each contact point with 4 more data coordinates per point; CreateCylinderTriangleContact takes the parameters and sizes the data node
+  - date resolved: **2026-11-18 07:17**, date raised: 2026-11-17
 - **1.13.739** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Newton stagnates or fails with LawPlasticityJ2 when plastic zones unload or reverse (#3570)
   - description: A clip of 432 TET10 of steel (E 2.1e11, yield 3e8, H 1e9) opened by prescribed displacements: Newton stagnates at a relative error of about 1e-6 in the first plastic load steps (relativeTolerance 1e-8 is not reached; 1e-6 is), also with linearKinematics and with numericalJacobian, so not the analytic tangent alone; releasing the constraints of the opened clip in one static step makes Newton oscillate (residuals alternating 3e4 and 5e5), and a dynamic release fails in steps at reversed yielding. The force-controlled loading and unloading in static steps converges. To be analysed: the switching of integration points between elastic and plastic within Newton, the round-off of the residual, a line search.
   - **notes:** ObjectSolidTetrahedron, ObjectSolidFEM with LawPlasticityJ2: a point on the yield surface within a relative 1e-10 counts as elastic, so that every step starts with the elastic tangent; an unloading step, also a release in one step, converges like an elastic one instead of cycling between the elastic and the elastoplastic tangent

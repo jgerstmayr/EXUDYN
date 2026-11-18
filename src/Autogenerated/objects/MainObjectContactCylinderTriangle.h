@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-07  19:12:28 (last modified)
+* @date         2026-11-18  07:14:08 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -123,6 +123,10 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "infinitePlane")) { EPyUtils::FromPython(d["infinitePlane"], cObjectContactCylinderTriangle->GetParameters().infinitePlane, "ObjectContactCylinderTriangle.infinitePlane"); }
         if (EPyUtils::DictItemExists(d, "dynamicFriction")) { EPyUtils::FromPython(d["dynamicFriction"], cObjectContactCylinderTriangle->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.dynamicFriction"); }
         if (EPyUtils::DictItemExists(d, "frictionProportionalZone")) { EPyUtils::FromPython(d["frictionProportionalZone"], cObjectContactCylinderTriangle->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.frictionProportionalZone"); }
+        if (EPyUtils::DictItemExists(d, "rollingFriction")) { EPyUtils::FromPython(d["rollingFriction"], cObjectContactCylinderTriangle->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.rollingFriction"); }
+        if (EPyUtils::DictItemExists(d, "rollingViscousFriction")) { EPyUtils::FromPython(d["rollingViscousFriction"], cObjectContactCylinderTriangle->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.rollingViscousFriction"); }
+        if (EPyUtils::DictItemExists(d, "frictionStiffness")) { EPyUtils::FromPython(d["frictionStiffness"], cObjectContactCylinderTriangle->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.frictionStiffness"); }
+        if (EPyUtils::DictItemExists(d, "frictionDamping")) { EPyUtils::FromPython(d["frictionDamping"], cObjectContactCylinderTriangle->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.frictionDamping"); }
         if (EPyUtils::DictItemExists(d, "contactStiffness")) { EPyUtils::FromPython(d["contactStiffness"], cObjectContactCylinderTriangle->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.contactStiffness"); }
         if (EPyUtils::DictItemExists(d, "contactDamping")) { EPyUtils::FromPython(d["contactDamping"], cObjectContactCylinderTriangle->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.contactDamping"); }
         if (EPyUtils::DictItemExists(d, "contactStiffnessExponent")) { EPyUtils::FromPython(d["contactStiffnessExponent"], cObjectContactCylinderTriangle->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCylinderTriangle.contactStiffnessExponent"); }
@@ -154,6 +158,10 @@ public: // AUTO:
         d["infinitePlane"] = (bool)cObjectContactCylinderTriangle->GetParameters().infinitePlane;
         d["dynamicFriction"] = (Real)cObjectContactCylinderTriangle->GetParameters().dynamicFriction;
         d["frictionProportionalZone"] = (Real)cObjectContactCylinderTriangle->GetParameters().frictionProportionalZone;
+        d["rollingFriction"] = (Real)cObjectContactCylinderTriangle->GetParameters().rollingFriction;
+        d["rollingViscousFriction"] = (Real)cObjectContactCylinderTriangle->GetParameters().rollingViscousFriction;
+        d["frictionStiffness"] = (Real)cObjectContactCylinderTriangle->GetParameters().frictionStiffness;
+        d["frictionDamping"] = (Real)cObjectContactCylinderTriangle->GetParameters().frictionDamping;
         d["contactStiffness"] = (Real)cObjectContactCylinderTriangle->GetParameters().contactStiffness;
         d["contactDamping"] = (Real)cObjectContactCylinderTriangle->GetParameters().contactDamping;
         d["contactStiffnessExponent"] = (Real)cObjectContactCylinderTriangle->GetParameters().contactStiffnessExponent;
@@ -184,6 +192,10 @@ public: // AUTO:
         else if (parameterName.compare("infinitePlane") == 0) { return py::cast((bool)cObjectContactCylinderTriangle->GetParameters().infinitePlane); } //! AUTO: get parameter
         else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().dynamicFriction); } //! AUTO: get parameter
         else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
+        else if (parameterName.compare("rollingFriction") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().rollingFriction); } //! AUTO: get parameter
+        else if (parameterName.compare("rollingViscousFriction") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().rollingViscousFriction); } //! AUTO: get parameter
+        else if (parameterName.compare("frictionStiffness") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().frictionStiffness); } //! AUTO: get parameter
+        else if (parameterName.compare("frictionDamping") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().frictionDamping); } //! AUTO: get parameter
         else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().contactStiffness); } //! AUTO: get parameter
         else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().contactDamping); } //! AUTO: get parameter
         else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactCylinderTriangle->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
@@ -215,6 +227,10 @@ public: // AUTO:
         else if (parameterName.compare("infinitePlane") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().infinitePlane, "ObjectContactCylinderTriangle.infinitePlane"); } //! AUTO: set parameter
         else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.dynamicFriction"); } //! AUTO: set parameter
         else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.frictionProportionalZone"); } //! AUTO: set parameter
+        else if (parameterName.compare("rollingFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.rollingFriction"); } //! AUTO: set parameter
+        else if (parameterName.compare("rollingViscousFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.rollingViscousFriction"); } //! AUTO: set parameter
+        else if (parameterName.compare("frictionStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.frictionStiffness"); } //! AUTO: set parameter
+        else if (parameterName.compare("frictionDamping") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.frictionDamping"); } //! AUTO: set parameter
         else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.contactStiffness"); } //! AUTO: set parameter
         else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.contactDamping"); } //! AUTO: set parameter
         else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCylinderTriangle.contactStiffnessExponent"); } //! AUTO: set parameter

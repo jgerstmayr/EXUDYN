@@ -3,7 +3,9 @@
 *				function, the generalized forces, the outputs and the post Newton step of all points (#3329)
 * @details		Details:
 *				- a contact has up to N points, each with a block of 3 data coordinates: the gap, the norm of the
-*				  tangential velocity and the impact velocity of the last post Newton step
+*				  tangential velocity and the impact velocity of the last post Newton step; 4 with the plastic overlap,
+*				  and 4 more with the bristle of an item with frictionStiffness (#3546)
+*				- the rolling resistance about the axis of the cylinder of marker 0, for an item with rollingFriction
 *				- used by ObjectContactCylinderCylinder, CylinderTriangle, ConvexConvex and PrimitiveConvex
 *
 * @author		Gerstmayr Johannes
@@ -23,10 +25,28 @@
 
 namespace ContactPoints {
 
-	//! the data coordinates of a point: gap, tangential velocity, impact velocity, and the plastic overlap with the
-	//! adhesive elasto-plastic model (#3336)
+	//! the parameters of the bristle (#3546) and of the rolling resistance (#2131), for the items which have them
+	template<class T, class = void> struct HasBristle : std::false_type {};
+	template<class T> struct HasBristle<T, std::void_t<decltype(std::declval<T>().frictionStiffness)>> : std::true_type {};
+	template<class T, class = void> struct HasRolling : std::false_type {};
+	template<class T> struct HasRolling<T, std::void_t<decltype(std::declval<T>().rollingFriction)>> : std::true_type {};
+
+	//! the bristle stiffness of an item; 0 for the items without it
 	template<class TParameters>
-	Index BlockSize(const TParameters& parameters) { return parameters.contactPlasticityRatio != 0. ? 4 : 3; }
+	Real FrictionStiffness(const TParameters& parameters)
+	{
+		if constexpr (HasBristle<TParameters>::value) { return parameters.frictionStiffness; }
+		else { return 0.; }
+	}
+
+	//! the data coordinates of a point before those of the bristle: gap, tangential velocity, impact velocity, and the
+	//! plastic overlap with the adhesive elasto-plastic model (#3336)
+	template<class TParameters>
+	Index BristleIndex(const TParameters& parameters) { return parameters.contactPlasticityRatio != 0. ? 4 : 3; }
+
+	//! the data coordinates of a point: those of BristleIndex, and the bristle (3, global) with the slip flag (#3546)
+	template<class TParameters>
+	Index BlockSize(const TParameters& parameters) { return BristleIndex(parameters) + (FrictionStiffness(parameters) != 0. ? 4 : 0); }
 
 	//! the parameters of the adhesive elasto-plastic model of an item, with the plastic overlap of a point
 	template<class TParameters>
@@ -150,8 +170,67 @@ namespace ContactPoints {
 		void AddClosest() { Add(closest.point0, closest.point1, closest.normal, closest.distance); }
 	};
 
+	//! the bristle of a contact point (#3546), as in ObjectContactSphereTriangle: u = u0 + dt vt from the bristle u0 of
+	//! the start of the step in the block at index, projected onto the tangent plane; stick: k u + d vt; slip: the
+	//! Coulomb limit along u, u shortened to it; the friction force on marker 0, the regime from the data with
+	//! regimeFromData
+	template<class TItem>
+	void BristleForce(const TItem& item, const LinkedDataVector& data, Index index, const Vector3D& normal, const Vector3D& vTangent,
+		Real normalForce, bool regimeFromData, Vector3D& fFriction, Vector3D& uNew, bool& slip, Real& uTrialNorm)
+	{
+		if constexpr (HasBristle<std::decay_t<decltype(item.GetParameters())>>::value)
+		{
+			const auto& parameters = item.GetParameters();
+			LinkedDataVector dataStart = ((CNodeData*)item.GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep);
+			Vector3D u0({ dataStart[index], dataStart[index + 1], dataStart[index + 2] });
+			u0 -= (u0 * normal) * normal;
+			const CData& cData = item.GetCSystemData()->GetCData();
+			const Real dt = cData.currentState.time - cData.startOfStepState.time;
+			const Vector3D uTrial = u0 + dt * vTangent;
+			const Real k = parameters.frictionStiffness;
+			const Real limit = parameters.dynamicFriction * normalForce;
+			uTrialNorm = uTrial.GetL2Norm();
+			slip = regimeFromData ? (data[index + 3] != 0.) : (k * uTrialNorm > limit);
+			if (!slip)
+			{
+				uNew = uTrial;
+				fFriction = k * uTrial + parameters.frictionDamping * vTangent;
+			}
+			else
+			{
+				uNew.SetAll(0.);
+				if (uTrialNorm != 0.) { uNew = (limit / (k * uTrialNorm)) * uTrial; }
+				fFriction = k * uNew;
+			}
+		}
+	}
+
+	//! the rolling resistance of a cylinder of marker 0 about its axis, the local z axis (#2131): the torque on marker 0
+	//! from the relative angular velocity about the axis, its part normal to the contact normal, the sum of the normal
+	//! forces and the radius; zero for the items without rollingFriction
+	template<class TItem>
+	Vector3D RollingTorque(const TItem& item, const MarkerDataStructure& markerData, const Vector3D& normalForceVector, Real radius)
+	{
+		Vector3D torque({ 0., 0., 0. });
+		if constexpr (HasRolling<std::decay_t<decltype(item.GetParameters())>>::value)
+		{
+			const auto& parameters = item.GetParameters();
+			const Real normalForce = normalForceVector.GetL2Norm();
+			if (normalForce == 0. || (parameters.rollingFriction == 0. && parameters.rollingViscousFriction == 0.)) { return torque; }
+			const Vector3D normal = (1. / normalForce) * normalForceVector;
+			const MarkerData& marker0 = markerData.GetMarkerData(0);
+			const MarkerData& marker1 = markerData.GetMarkerData(1);
+			const Vector3D axis({ marker0.orientation(0, 2), marker0.orientation(1, 2), marker0.orientation(2, 2) });
+			const Vector3D omegaRel = marker1.orientation * marker1.angularVelocityLocal - marker0.orientation * marker0.angularVelocityLocal;
+			const Vector3D omegaRolling = (axis * omegaRel) * (axis - (axis * normal) * normal); //vanishes for a cylinder on its cap
+			torque = (ContactResistanceFactor(parameters.rollingFriction, parameters.rollingViscousFriction, radius,
+				omegaRolling.GetL2Norm(), parameters.frictionProportionalZone) * normalForce) * omegaRolling;
+		}
+		return torque;
+	}
+
 	//! the force on marker 0 of a contact point by the law or the user function; the contact state of the point from
-	//! its data block (contactFromData) or from its gap
+	//! its data block (contactFromData) or from its gap; with the bristle, the friction of the bristle
 	template<class TItem>
 	void PointForce(const TItem& item, const MarkerDataStructure& markerData, const LinkedDataVector& data, Index block,
 		const Point& point, const char* itemName, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData)
@@ -183,20 +262,33 @@ namespace ContactPoints {
 				//frictionRegularizedRegion is only used in case that contactFromData=true
 				bool frictionRegularizedRegion = data[index + 1] < parameters.frictionProportionalZone;
 				Vector3D fFriction;
-				ContactPlasticity plasticity = Plasticity(parameters, blockSize == 4 ? data[index + 3] : 0.);
+				const Index bristleIndex = BristleIndex(parameters);
+				const bool bristle = FrictionStiffness(parameters) != 0.; //the bristle instead of the regularized friction (#3546)
+				ContactPlasticity plasticity = Plasticity(parameters, bristleIndex == 4 ? data[index + 3] : 0.);
 				ContactPrimitiveForce<Real>(parameters, data[index + 2], itemName, point.gap, point.normal, deltaVnormal,
-					deltaV, parameters.dynamicFriction, frictionRegularizedRegion, fVec, fFriction, contactFromData, &plasticity);
+					deltaV, bristle ? 0. : parameters.dynamicFriction, frictionRegularizedRegion, fVec, fFriction, contactFromData, &plasticity);
+				if (bristle)
+				{
+					Vector3D uNew;
+					bool slip;
+					Real uTrialNorm;
+					BristleForce(item, data, index + bristleIndex, point.normal, deltaV - deltaVnormal * point.normal,
+						EXUstd::Maximum(0., -(fVec * point.normal)), contactFromData, fFriction, uNew, slip, uTrialNorm);
+					fVec += fFriction;
+				}
 			}
 		}
 	}
 
 	//! the generalized forces of all contact points, in the sign of the left-hand side (#2745): the force fVec on
 	//! marker 0 at each contact point and its negative on marker 1
+	//! with rollingRadius > 0, the rolling torque of RollingTorque on marker 0 and its negative on marker 1
 	template<class TItem, class TPoints>
 	void ForcesRigid(const TItem& item, const MarkerDataStructure& markerData, const TPoints& points, const char* itemName,
-		FlatArray<Vector3D> forces, FlatArray<Vector3D> torques)
+		FlatArray<Vector3D> forces, FlatArray<Vector3D> torques, Real rollingRadius = 0.)
 	{
 		LinkedDataVector data = item.GetCNode(0)->GetCurrentCoordinateVector();
+		Vector3D normalForces({ 0., 0., 0. });
 		for (Index i = 0; i < points.count; i++)
 		{
 			Vector3D contactPoint, deltaV, fVec;
@@ -205,17 +297,25 @@ namespace ContactPoints {
 			torques[0] -= (contactPoint - markerData.GetMarkerData(0).position).CrossProduct(fVec);
 			forces[1] += fVec;
 			torques[1] += (contactPoint - markerData.GetMarkerData(1).position).CrossProduct(fVec);
+			normalForces += EXUstd::Maximum(0., -(fVec * points.point[i].normal)) * points.point[i].normal;
+		}
+		if (rollingRadius > 0.)
+		{
+			const Vector3D torque = RollingTorque(item, markerData, normalForces, rollingRadius);
+			torques[0] -= torque;
+			torques[1] += torque;
 		}
 	}
 
 	//! the output variables: the distance and normal of GJK and EPA, the force and torque of all points, the position
 	//! their center weighted by the normal forces, else the middle of the closest points
+	//! with rollingRadius > 0, the Torque includes the rolling torque on marker 0
 	template<class TItem, class TPoints>
 	void OutputVariable(const TItem& item, OutputVariableType variableType, const MarkerDataStructure& markerData,
-		const TPoints& points, const char* itemName, Vector& value)
+		const TPoints& points, const char* itemName, Vector& value, Real rollingRadius = 0.)
 	{
 		LinkedDataVector data = item.GetCNode(0)->GetCurrentCoordinateVector();
-		Vector3D force({ 0., 0., 0. }), torque({ 0., 0., 0. }), center({ 0., 0., 0. });
+		Vector3D force({ 0., 0., 0. }), torque({ 0., 0., 0. }), center({ 0., 0., 0. }), normalForceVector({ 0., 0., 0. });
 		Real normalForces = 0.;
 		for (Index i = 0; i < points.count; i++)
 		{
@@ -226,7 +326,9 @@ namespace ContactPoints {
 			Real normalForce = fabs(fVec * points.point[i].normal);
 			center += normalForce * contactPoint;
 			normalForces += normalForce;
+			normalForceVector += EXUstd::Maximum(0., -(fVec * points.point[i].normal)) * points.point[i].normal;
 		}
+		if (rollingRadius > 0.) { torque += RollingTorque(item, markerData, normalForceVector, rollingRadius); }
 		Vector3D position = 0.5 * (points.closest.point0 + points.closest.point1);
 		if (normalForces > 0.) { position = (1. / normalForces) * center; }
 		Vector3D velocity[2];
@@ -289,13 +391,15 @@ namespace ContactPoints {
 			Index index = i * blockSize;
 			Real currentGap = 1.; //a point that is not there is apart
 			Real vGap = 0., vTangent = 0., normalForce = 0.;
+			Vector3D tangentialVelocity({ 0., 0., 0. });
 			if (i < points.count)
 			{
 				Vector3D contactPoint, deltaV, fVec;
 				PointForce(item, markerData, data, i, points.point[i], itemName, contactPoint, deltaV, fVec, false);
 				currentGap = points.point[i].gap;
 				vGap = points.point[i].normal * deltaV;
-				vTangent = (deltaV - vGap * points.point[i].normal).GetL2Norm();
+				tangentialVelocity = deltaV - vGap * points.point[i].normal;
+				vTangent = tangentialVelocity.GetL2Norm();
 				normalForce = fVec * points.point[i].normal;
 			}
 			Real lastGap = data[index];
@@ -316,8 +420,29 @@ namespace ContactPoints {
 				flags = PostNewtonFlags::UpdateJacobian;
 			}
 
+			//the bristle (#3546): the regime and the bristle after the return mapping; reset without contact
+			const Real frictionStiffness = FrictionStiffness(parameters);
+			if (frictionStiffness != 0.)
+			{
+				const Index b = index + BristleIndex(parameters);
+				Vector3D uNew({ 0., 0., 0. }), fBristle;
+				bool slip = false;
+				Real uTrialNorm = 0.;
+				if (currentGap < 0 && i < points.count && !parameters.contactForceUserFunction)
+				{
+					const Real fN = EXUstd::Maximum(0., -normalForce);
+					BristleForce(item, data, b, points.point[i].normal, tangentialVelocity, fN, false, fBristle, uNew, slip, uTrialNorm);
+					if (slip != (data[b + 3] != 0.))
+					{
+						discontinuousError += fabs(frictionStiffness * uTrialNorm - parameters.dynamicFriction * fN);
+					}
+				}
+				for (Index j = 0; j < 3; j++) { data[b + j] = uNew[j]; }
+				data[b + 3] = slip ? 1. : 0.;
+			}
+
 			//the error of the friction: switching between stick and slip
-			if (currentGap < 0 && parameters.frictionProportionalZone != 0.)
+			if (currentGap < 0 && parameters.frictionProportionalZone != 0. && frictionStiffness == 0.)
 			{
 				if ((vTangent < parameters.frictionProportionalZone && lastVtangent > parameters.frictionProportionalZone) ||
 					(vTangent > parameters.frictionProportionalZone && lastVtangent < parameters.frictionProportionalZone))
@@ -327,7 +452,7 @@ namespace ContactPoints {
 			}
 
 			//the plastic overlap: the largest of the current contact, kept from the start of the step (#3336)
-			if (blockSize == 4)
+			if (BristleIndex(parameters) == 4)
 			{
 				Real deltaPlastic = 0.;
 				if (currentGap < 0)

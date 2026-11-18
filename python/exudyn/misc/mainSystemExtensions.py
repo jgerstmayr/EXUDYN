@@ -2873,7 +2873,8 @@ def CheckPrimitiveContact(where, name, itemNumbers, localPositions, localAxes, p
         if not all(IsValidPRealInt(x) for x in values):
             RaiseTypeError(where=where, argumentName=key, received = value, expectedType = 'positive real' + (' values' if len(values) > 1 else ''))
     for key in ['dynamicFriction', 'frictionProportionalZone', 'contactStiffness', 'contactDamping', 'minimumImpactVelocity',
-                'contactPlasticityRatio', 'adhesionCoefficient', 'constantPullOffForce']:
+                'contactPlasticityRatio', 'adhesionCoefficient', 'constantPullOffForce', 'rollingFriction',
+                'rollingViscousFriction', 'frictionStiffness', 'frictionDamping']:
         if key in law and not IsValidURealInt(law[key]):
             RaiseTypeError(where=where, argumentName=key, received = law[key], expectedType = ExpectedType.Real)
     for key in ['contactStiffnessExponent', 'restitutionCoefficient', 'adhesionExponent']:
@@ -2892,8 +2893,8 @@ def CheckPrimitiveContact(where, name, itemNumbers, localPositions, localAxes, p
 @docmeta(public=False)
 def AddPrimitiveContact(mbs, ItemType, VisuType, markers, numberOfPoints, law, show, color, shape):
     """the data node of numberOfPoints contact points - blocks of 3 coordinates, of 4 with contactPlasticityRatio > 0,
-    apart at the start - and the contact item"""
-    blockSize = 4 if law.get('contactPlasticityRatio', 0) != 0 else 3
+    4 more with frictionStiffness (#3546), apart at the start - and the contact item"""
+    blockSize = (4 if law.get('contactPlasticityRatio', 0) != 0 else 3) + (4 if law.get('frictionStiffness', 0) != 0 else 0)
     nData = mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=numberOfPoints*blockSize,
                                             initialCoordinates=([1] + [0]*(blockSize - 1))*numberOfPoints))
     return mbs.AddObject(ItemType(markerNumbers=markers, nodeNumber=nData, visualization=VisuType(show=show, color=color),
@@ -3053,9 +3054,10 @@ def MainSystemCreateCylinderTriangleContact(mbs, name='', itemNumbers=[None, Non
                                            contactStiffnessExponent=1, restitutionCoefficient=1, minimumImpactVelocity=0,
                                            impactModel=exu.ContactImpactModel.Linear, contactPlasticityRatio=0., adhesionCoefficient=0.,
                                            adhesionExponent=1., constantPullOffForce=0., contactForceUserFunction=0,
+                                           rollingFriction=0., rollingViscousFriction=0., frictionStiffness=0., frictionDamping=0.,
                                            activeConnector=True, show=False, color=exudyn.graphics.color.default) -> exudyn.ObjectIndex:
     """Create the penalty contact of a finite cylinder and a triangle or its plane, ObjectContactCylinderTriangle, with its
-    markers and its data node of 4 contact points (#3342)
+    markers and its data node of 4 contact points, of the size the parameters need (#3342)
 
     Args:
         mbs: the MainSystem where the markers, the data node and the contact are created
@@ -3081,6 +3083,10 @@ def MainSystemCreateCylinderTriangleContact(mbs, name='', itemNumbers=[None, Non
         adhesionExponent: exponent of the adhesion of the adhesive elasto-plastic model
         constantPullOffForce: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
         contactForceUserFunction: a Python or symbolic user function replacing the contact law, see ObjectContactCylinderTriangle
+        rollingFriction: dry rolling resistance coefficient about the axis of the cylinder [SI:1], the lever arm rollingFriction*cylinderRadius (#3546)
+        rollingViscousFriction: viscous rolling resistance about the axis of the cylinder [SI:s/m]
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction (#3546)
+        frictionDamping: the damping of the bristle in stick [SI:N s/m]
         activeConnector: flag to activate or deactivate the contact
         show: if True, the contact item is drawn with the settings visualizationSettings.contact
         color: color of the drawn shapes, unless the default
@@ -3108,7 +3114,9 @@ def MainSystemCreateCylinderTriangleContact(mbs, name='', itemNumbers=[None, Non
                frictionProportionalZone=frictionProportionalZone, contactStiffnessExponent=contactStiffnessExponent,
                restitutionCoefficient=restitutionCoefficient, minimumImpactVelocity=minimumImpactVelocity, impactModel=impactModel,
                contactPlasticityRatio=contactPlasticityRatio, adhesionCoefficient=adhesionCoefficient, adhesionExponent=adhesionExponent,
-               constantPullOffForce=constantPullOffForce, contactForceUserFunction=contactForceUserFunction, activeConnector=activeConnector)
+               constantPullOffForce=constantPullOffForce, contactForceUserFunction=contactForceUserFunction, activeConnector=activeConnector,
+               rollingFriction=rollingFriction, rollingViscousFriction=rollingViscousFriction, frictionStiffness=frictionStiffness,
+               frictionDamping=frictionDamping)
     points = TrianglePointsArgument(where, trianglePoints)
     if not exudyn.__useExudynFast and not IsValidBool(infinitePlane):
         RaiseTypeError(where=where, argumentName='infinitePlane', received = infinitePlane, expectedType = ExpectedType.Bool)

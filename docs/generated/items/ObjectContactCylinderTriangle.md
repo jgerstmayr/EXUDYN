@@ -25,13 +25,17 @@ The parameters of the item; in a dictionary, its type is 'ContactCylinderTriangl
 |---|---|---|---|---|
 | **name** | String |  | '' | connector's unique name |
 | **markerNumbers** | ArrayMarkerIndex | 2 | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) list of markers: the center of the cylinder (marker 0), whose local z axis is the axis of the cylinder, and the frame of the triangle points (marker 1) |
-| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 12, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap |
+| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 12, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates |
 | **cylinderRadius** | PReal |  | 0. | (symbol: $r$) radius of the cylinder [SI:m]; **must be given**: the default is only a placeholder |
 | **cylinderLength** | PReal |  | 0. | (symbol: $L$) length of the cylinder along the local z axis of marker 0, from $-L/2$ to $L/2$ [SI:m]; **must be given**: the default is only a placeholder |
 | **trianglePoints** | Vector3DList |  | [] | (symbol: $[\LU{m_1}{\pv}_0,\LU{m_1}{\pv}_1,\LU{m_1}{\pv}_2]$) the 3 triangle points, defined in marker 1 local coordinates; their order gives the normal of the triangle |
 | **infinitePlane** | Bool |  | False | if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
+| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1] about the axis of the cylinder; the lever arm of the rolling resistance is $\mu_\rho r$ (#3546) |
+| **rollingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{\rho v}$) viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} r^2 f_n \tomega_\rho$ |
+| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3546) |
+| **frictionDamping** | UReal |  | 0. | (symbol: $d_t$) the damping of the bristle in stick [SI:N s/m] |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
@@ -77,7 +81,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | DisplacementLocal |  | 1D Vector, containing only gap |
 | Director1 |  | the contact normal, the unit vector from the cylinder towards the triangle |
 | Force |  | global contact force on marker 0, the cylinder, the sum of the contact points; marker 1 gets its negative |
-| Torque |  | global torque of the contact forces on marker 0, about its position |
+| Torque |  | global torque of the contact forces on marker 0, about its position, plus the rolling torque |
 
 (description-objectcontactcylindertriangle)=
 ## Detailed description
@@ -91,7 +95,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | triangle points | $\LU{0}{\pv}_{Ti} = \LU{0}{\pv}_{m1} + \LU{0,m1}{\Rot}\, \LU{m1}{\pv}_i$ | global points of the triangle, $i = 0,1,2$ |
 | triangle normal | $\LU{0}{\nv}_T = \frac{(\LU{0}{\pv}_{T1}-\LU{0}{\pv}_{T0}) \times (\LU{0}{\pv}_{T2}-\LU{0}{\pv}_{T0})}{\Vert (\LU{0}{\pv}_{T1}-\LU{0}{\pv}_{T0}) \times (\LU{0}{\pv}_{T2}-\LU{0}{\pv}_{T0}) \Vert}$ | by the order of the points |
 | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$, $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ | global velocities and angular velocities |
-| data coordinates | $\xv=[x_0,\,\ldots,\,x_{11}]\tp$ | for contact point $i$: the gap ($3i$), the norm of the tangential velocity ($3i+1$), the impact velocity ($3i+2$) |
+| data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | a block per contact point: the gap, the norm of the tangential velocity, the impact velocity, see the table of the data coordinates below |
 
 ### Geometric relations
 
@@ -137,6 +141,51 @@ contact point, with the torque $(\LU{0}{\pv}_{c,k} - \LU{0}{\pv}_{m0}) \times \L
 $-\LU{0}{\fv}_k$ on marker 1; the outputs Force and Torque are their sums on marker 0. The data coordinates of
 each point hold its gap, tangential velocity and impact velocity of the last post Newton step, which decide on
 contact and on the friction regime during the Newton iterations (active set).
+
+### Rolling resistance
+
+A cylinder rolling on its side is resisted about its axis. With the relative angular velocity
+$\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$, its part about the axis is taken normal to the contact
+normal, $\tomega_\rho = (\LU{0}{\av}\tp\tomega_r)\,(\LU{0}{\av} - (\LU{0}{\av}\tp\nv)\,\nv)$, which vanishes for
+a cylinder standing on its cap. With the sum $f_n \ge 0$ of the normal forces of the contact points and their mean
+normal $\nv$, the torque on marker 0 is
+
+$$
+\ttau = \left( \frac{\mu_\rho\, r}{\max(|\tomega_\rho|,\ v_{reg}/r)} + \mu_{\rho v}\, r^2 \right) f_n\, \tomega_\rho ,
+$$
+and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$ and the
+regularization of the sliding friction, as for ObjectContactSphereTriangle. The lever arm $\mu_\rho r$ is the
+coefficient of rolling resistance (a length): a solid cylinder rolling on a plane decelerates by
+$\frac{2}{3}\mu_\rho g$. The torque is continuous in the angular velocities and needs no data coordinates. There is
+no drilling resistance.
+
+### Bristle stiffness
+
+With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
+Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
+displacement $\uv_b$ of the point is integrated from the start of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$,
+with $\uv_{b,0}$ projected onto the current tangent plane; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
+`frictionDamping` $d_t$, as long as $k_t|\uv_b| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along $\uv_b$, which is
+shortened to $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point, so a cylinder lying on its side is held
+by $2 k_t$. The bristle of a point belongs to its number in the order of the contact points; it is reset when the
+point loses contact, and a change of the points - a cylinder tipping from its side onto its cap - starts the
+bristles anew. The state is written in the post Newton step, so that it needs an implicit solver (or the static
+solver). `frictionStiffness` needs `dynamicFriction`.
+
+### Data coordinates
+
+The `NodeGenericData` of `nodeNumber` holds a block for each of the 4 contact points, of the size that the
+parameters need; block $i$ starts at $i$ times the block size:
+
+| data coordinates of a block | used | content |
+|---|---|---|
+| 0..2 | always | the gap, the norm of the tangential velocity, the impact velocity |
+| 3 | `contactPlasticityRatio` not 0 | the plastic overlap |
+| the next 4 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+So 12 data coordinates in the basic case, 16 with the plastic overlap, 28 with the bristle and 32 with both;
+rolling resistance needs none. `CreateCylinderTriangleContact` creates the node of the right size, and Assemble
+refuses a node of another size.
 
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
@@ -207,4 +256,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Velocity)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactCylinderTriangleRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderTriangleRollingTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM)

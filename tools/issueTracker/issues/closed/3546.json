@@ -2,10 +2,14 @@
   "number": 3546,
   "title": "ObjectContactCylinderTriangle: rolling resistance about the cylinder axis and the bristle stiffness",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "The rolling resistance (rollingFriction, rollingViscousFriction) of a cylinder rolling on a triangle about its axis, and the bristle stiffness of the sliding friction (frictionStiffness, frictionDamping) with its data coordinates; after the implementation of ContactSphereTriangle (#2131, #2097) is checked. Design: docs/dev/design/advancedItemContact.md.",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 07:17",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactCylinderTriangle: rollingFriction and rollingViscousFriction about the cylinder axis (zero for a cylinder on its cap), frictionStiffness and frictionDamping, an elastic bristle of the sliding friction of each contact point with 4 more data coordinates per point; CreateCylinderTriangleContact takes the parameters and sizes the data node",
+  "resolvedInVersion": "1.13.740"
 }

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-18  07:14:08 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -31,13 +31,17 @@ class CObjectContactCylinderTriangleParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of markers: the center of the cylinder (marker 0), whose local z axis is the axis of the cylinder, and the frame of the triangle points (marker 1)
-    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 12, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 contact points \f$i\f$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 12, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 contact points \f$i\f$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates
     Real cylinderRadius;                          //!< AUTO: must be > 0; radius of the cylinder [SI:m]
     Real cylinderLength;                          //!< AUTO: must be > 0; length of the cylinder along the local z axis of marker 0, from \f$-L/2\f$ to \f$L/2\f$ [SI:m]
     Vector3DList trianglePoints;                  //!< AUTO:  the 3 triangle points, defined in marker 1 local coordinates; their order gives the normal of the triangle
     bool infinitePlane;                           //!< AUTO: if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges
     Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)
+    Real rollingFriction;                         //!< AUTO: must be >= 0; dry rolling resistance coefficient [SI:1] about the axis of the cylinder; the lever arm of the rolling resistance is \f$\mu_\rho r\f$ (#3546)
+    Real rollingViscousFriction;                  //!< AUTO: must be >= 0; viscous rolling resistance [SI:s/m], the torque \f$\mu_{\rho v} r^2 f_n \tomega_\rho\f$
+    Real frictionStiffness;                       //!< AUTO: must be >= 0; the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3546)
+    Real frictionDamping;                         //!< AUTO: must be >= 0; the damping of the bristle in stick [SI:N s/m]
     Real contactStiffness;                        //!< AUTO: must be >= 0; normal contact stiffness [SI:N/m] (units in case that \f$n_\mathrm{exp}=1\f$)
     Real contactDamping;                          //!< AUTO: must be >= 0; linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact
     Real contactStiffnessExponent;                //!< AUTO: must be > 0; exponent in normal contact model [SI:1]
@@ -61,6 +65,10 @@ public: // AUTO:
         infinitePlane = false;
         dynamicFriction = 0.;
         frictionProportionalZone = 0.001;
+        rollingFriction = 0.;
+        rollingViscousFriction = 0.;
+        frictionStiffness = 0.;
+        frictionDamping = 0.;
         contactStiffness = 0.;
         contactDamping = 0.;
         contactStiffnessExponent = 1.;
@@ -105,6 +113,8 @@ protected: // AUTO:
 
 public: // AUTO:
     static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
+    //! the data coordinates of a contact point: 3, 4 with the plastic overlap, 4 more with the bristle (#3546)
+    Index DataBlockSize() const { return (parameters.contactPlasticityRatio != 0. ? 4 : 3) + (parameters.frictionStiffness != 0. ? 4 : 0); }
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
@@ -161,7 +171,7 @@ public: // AUTO:
     //! AUTO:  data (history) variable simplifies contact switching for implicit time integration and Newton method
     virtual Index GetDataVariablesSize() const override
     {
-        return 4 * (parameters.contactPlasticityRatio != 0. ? 4 : 3);
+        return 4 * DataBlockSize();
     }
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration

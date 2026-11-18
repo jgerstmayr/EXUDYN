@@ -6520,6 +6520,22 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-8"></a>
+### RG4.38.8 — ContactCylinderTriangle: rolling resistance about the axis and the bristle stiffness (2026-11-18, #3546)
+
+- ObjectContactCylinderTriangle: rollingFriction, rollingViscousFriction, frictionStiffness, frictionDamping; no
+  drilling (maintainer 2026-11-17). Implemented in the shared ContactPrimitivePoints.h for the items whose parameters
+  have them (detected at compile time, the other primitive contacts unchanged), so that RG4.38.10 and RG4.38.11 add
+  only the parameters.
+- The bristle per contact point, 4 more data coordinates in each block (12, 16, 28, 32 in all); the rolling torque
+  from the sum of the normal forces and the relative angular velocity about the axis, normal to the contact normal,
+  zero for a cylinder on its cap; ContactResistanceFactor shared with ContactPrimitiveTorque (bitwise the same).
+- CreateCylinderTriangleContact: the parameters, the data node sized. Refused: frictionStiffness without
+  dynamicFriction, the new parameters with contactForceUserFunction.
+- contactCylinderTriangleRollingTest.py: dry rolling 0.6730 m/s after 1 s against 0.673 (2/3 mu_r g), viscous
+  0.03807 against 0.03801, the standing spinning cylinder keeps its 10 rad/s, stick at F/(2 k_t) within 1 % (a little
+  slip in the first steps), slip 2.440 against 2.4525 m/s, the data sizes and the refusal of a wrong one.
+
 <a id="rg22-1-16"></a>
 ### RG22.1.16 — Newton with LawPlasticityJ2 at unloading and reversed yielding (2026-11-18, #3570)
 

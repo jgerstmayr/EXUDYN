@@ -138,6 +138,20 @@ TReal ContactPrimitiveForce(const TParameters& parameters, Real impactVelocity, 
 //! frictionProportionalZone divided by the radius; the torque is continuous in the angular velocities, so that the
 //! regimes follow from the current ones, without an active set in the data node;
 //! parameters: rollingFriction, rollingViscousFriction, drillingFriction, drillingRadius, drillingViscousFriction
+//! the factor of a rolling or drilling torque per normal force and angular velocity (#2131): the dry part
+//! mu radius/max(|w|, zone/radius), linear below the zone frictionProportionalZone/radius, plus the viscous part
+//! muViscous radius^2
+inline Real ContactResistanceFactor(Real mu, Real muViscous, Real radius, Real omegaNorm, Real vZone)
+{
+	Real dry = 0.;
+	if (mu != 0. && radius != 0.)
+	{
+		const Real denominator = EXUstd::Maximum(omegaNorm, vZone / radius);
+		if (denominator != 0.) { dry = mu * radius / denominator; }
+	}
+	return dry + muViscous * radius * radius;
+}
+
 template<class TParameters>
 Vector3D ContactPrimitiveTorque(const TParameters& parameters, Real normalForce, const Vector3D& n0, const Vector3D& omegaRel,
 	Real rollingRadius)
@@ -145,19 +159,10 @@ Vector3D ContactPrimitiveTorque(const TParameters& parameters, Real normalForce,
 	const Real vZone = parameters.frictionProportionalZone;
 	const Real omegaDrilling = n0 * omegaRel;
 	const Vector3D omegaRolling = omegaRel - omegaDrilling * n0;
-	//the factor of a dry part: mu*radius/max(|w|, zone), linear in the zone
-	auto DryFactor = [&](Real mu, Real radius, Real omegaNorm)
-	{
-		if (mu == 0. || radius == 0.) { return 0.; }
-		const Real denominator = EXUstd::Maximum(omegaNorm, vZone / radius);
-		return (denominator != 0.) ? mu * radius / denominator : 0.;
-	};
-	const Real r = rollingRadius;
-	const Real a = parameters.drillingRadius;
-	const Real factorRolling = DryFactor(parameters.rollingFriction, r, omegaRolling.GetL2Norm())
-		+ parameters.rollingViscousFriction * r * r;
-	const Real factorDrilling = DryFactor(parameters.drillingFriction, a, fabs(omegaDrilling))
-		+ parameters.drillingViscousFriction * a * a;
+	const Real factorRolling = ContactResistanceFactor(parameters.rollingFriction, parameters.rollingViscousFriction, rollingRadius,
+		omegaRolling.GetL2Norm(), vZone);
+	const Real factorDrilling = ContactResistanceFactor(parameters.drillingFriction, parameters.drillingViscousFriction,
+		parameters.drillingRadius, fabs(omegaDrilling), vZone);
 	return (factorRolling * normalForce) * omegaRolling + (factorDrilling * normalForce * omegaDrilling) * n0;
 }
 

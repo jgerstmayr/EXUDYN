@@ -199,6 +199,22 @@ deprecated alias there and stays so.
 - Test contactSphereTriangleRollingTest.py: tests 1, 2 (dry and viscous rolling), the drilling test, 3 and 4 (stick
   and slip of a block on four spheres) of section 5; test 5 (the slope) waits for RG4.38.6.
 
+### 4.2 Implemented for ContactCylinderTriangle (2026-11-18, #3546)
+
+- In the shared code of the primitive contacts, `ContactPrimitivePoints.h`, for the items whose parameters have
+  `frictionStiffness` or `rollingFriction` (detected at compile time; the other items unchanged).
+- **The bristle per contact point**: 4 more data coordinates in the block of each point, after the gap, the
+  tangential velocity, the impact velocity and the plastic overlap; block size 3, 4, 7 or 8, the 4 blocks of
+  ContactCylinderTriangle 12, 16, 28 or 32 coordinates. The bristle belongs to the number of the point; a change of
+  the points (a cylinder tipping onto its cap) starts the bristles anew.
+- **Rolling about the axis**: $\tomega_\rho = (\av\tp\tomega_r)(\av - (\av\tp\nv)\nv)$ with the sum of the normal forces
+  of the points and their mean normal - zero for a cylinder on its cap, so no drilling; `ContactResistanceFactor` in
+  `ContactPrimitiveForce.h`, shared with `ContactPrimitiveTorque`.
+- Test contactCylinderTriangleRollingTest.py: dry and viscous rolling ($\frac{2}{3}\mu_\rho g$), the standing
+  cylinder spinning without resistance, stick and slip of the cylinder pushed along its axis, the sizes of the data
+  node. ContactCylinderCylinder (RG4.38.10) and ContactConvexConvex (RG4.38.11, bristle only) get the parameters on
+  the same code.
+
 ## 5. Tests
 
 Analytic, as test models in `python/TestModels`:

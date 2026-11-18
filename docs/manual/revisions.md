@@ -135,7 +135,9 @@ only the pressure acts, so that single elements on the surface of an `ObjectSoli
 `drillingRadius`, `drillingViscousFriction`), both proportional to the normal force, and an elastic bristle of the
 sliding friction (`frictionStiffness`, `frictionDamping`), so that a body under a load below the Coulomb limit rests
 without creeping. The bristle needs 8 data coordinates instead of 4; `CreateSphereTriangleContact` takes the
-parameters and sizes the data node (#3560).
+parameters and sizes the data node (#3560). `ObjectContactCylinderTriangle` takes the rolling resistance about the
+cylinder axis and the bristle of each of its contact points, which adds 4 data coordinates per point;
+`CreateCylinderTriangleContact` takes the parameters and sizes the data node (#3546).
 
 **The static solver and the reaction forces**: `SolveStatic` gives the Lagrange multipliers, and so the output `Force`
 of the constraints and joints, with the sign of the dynamic solvers; before, they had the opposite sign after a static

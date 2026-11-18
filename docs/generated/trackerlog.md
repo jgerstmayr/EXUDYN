@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.739.dev1
+- Exudyn version = 1.13.740.dev1
 - last change = 2026-11-18
 - Number of issues = 3571
-- Number of resolved issues = 3516 (739 in current version)
+- Number of resolved issues = 3517 (740 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9065,9 +9065,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness (#3547)
   - description: The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
-  - date raised: 2026-11-17
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCylinderTriangle: rolling resistance about the cylinder axis and the bristle stiffness (#3546)
-  - description: The rolling resistance (rollingFriction, rollingViscousFriction) of a cylinder rolling on a triangle about its axis, and the bristle stiffness of the sliding friction (frictionStiffness, frictionDamping) with its data coordinates; after the implementation of ContactSphereTriangle (\#2131, \#2097) is checked. Design: docs/dev/design/advancedItemContact.md.
   - date raised: 2026-11-17
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.

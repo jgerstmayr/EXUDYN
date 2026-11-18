@@ -1084,6 +1084,18 @@ bool MainObjectContactCylinderTriangle::CheckPreAssembleConsistency(const MainSy
 		errorString = "ObjectContactCylinderTriangle: the trianglePoints lie on a line or coincide; the triangle needs an area";
 		return false;
 	}
+	//rolling resistance and the bristle (#3546)
+	const auto& parameters = cObject->GetParameters();
+	if (parameters.frictionStiffness != 0. && parameters.dynamicFriction == 0.)
+	{
+		errorString = "ObjectContactCylinderTriangle: frictionStiffness needs dynamicFriction, the Coulomb limit of the bristle";
+		return false;
+	}
+	if (parameters.contactForceUserFunction && (parameters.rollingFriction != 0. || parameters.rollingViscousFriction != 0. || parameters.frictionStiffness != 0.))
+	{
+		errorString = "ObjectContactCylinderTriangle: contactForceUserFunction cannot be combined with rolling resistance or frictionStiffness";
+		return false;
+	}
 	return CheckPreAssembleContactCylinder(mainSystem, cObject, "ObjectContactCylinderTriangle", errorString);
 }
 

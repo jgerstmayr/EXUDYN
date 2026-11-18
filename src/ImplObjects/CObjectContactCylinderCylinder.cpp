@@ -870,7 +870,7 @@ void CObjectContactCylinderTriangle::ComputeConnectorForceRigid(FlatArray<const 
 	MarkerDataFromKinematics(markers, t, markerData);
 	ContactCylinder::Points points;
 	ContactCylinder::ComputePoints(*this, markerData, points);
-	ContactCylinder::ForcesRigid(*this, markerData, points, "ObjectContactCylinderTriangle", forces, torques);
+	ContactCylinder::ForcesRigid(*this, markerData, points, "ObjectContactCylinderTriangle", forces, torques, parameters.cylinderRadius); //with the rolling resistance (#3546)
 }
 
 //! provide according output variable in "value"
@@ -878,7 +878,7 @@ void CObjectContactCylinderTriangle::GetOutputVariableConnector(OutputVariableTy
 {
 	ContactCylinder::Points points;
 	ContactCylinder::ComputePoints(*this, markerData, points);
-	ContactCylinder::OutputVariable(*this, variableType, markerData, points, "ObjectContactCylinderTriangle", value);
+	ContactCylinder::OutputVariable(*this, variableType, markerData, points, "ObjectContactCylinderTriangle", value, parameters.cylinderRadius);
 }
 
 //! function called after Newton method; returns a residual error (force)
