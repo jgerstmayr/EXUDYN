@@ -85,7 +85,6 @@ def Simulate(plastic, show):
     settings = exu.SimulationSettings()
     settings.staticSolver.numberOfLoadSteps = numberOfLoadSteps
     settings.staticSolver.verboseMode = 1
-    settings.staticSolver.newton.relativeTolerance = 1e-7
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.solution.file.write = show
     settings.solution.file.writePeriod = 1/numberOfLoadSteps

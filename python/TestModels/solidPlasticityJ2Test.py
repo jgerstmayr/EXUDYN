@@ -8,7 +8,9 @@
 #           reaction force on the loaded face, against the analytic curve - E up to the yield stress, then the slope
 #           E H / (E + H), unloading with E. (3) The same with the geometrically nonlinear element, close to it at the
 #           small strain. (4) The analytic Jacobian at a plastic state against numericalJacobian=True. (5) Without
-#           data node, the element is refused. The result is the number of failed checks plus the final stress.
+#           data node, the element is refused. (6) The cube stretched into the plastic range and released in one
+#           static step: one Newton step, the permanent strain of the analytic curve (#3570). The result is the number
+#           of failed checks plus the final stress.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-17
@@ -170,6 +172,38 @@ try:
     Check(False, 'plasticity without dataNodeNumber raises')
 except Exception as e:
     Check('dataNodeNumber' in str(e), 'the error names dataNodeNumber: ' + str(e)[:200])
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(6) the release in one static step (#3570): the cube stretched into the plastic range, then the loaded face set free;
+#the points on the yield surface start the step with the elastic tangent, exact for the elastic unloading of
+#linearKinematics, so that Newton needs one step
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+(elements, nodes) = Cube(mbs, mbs.AddMaterial(Material()), linearKinematics=True)
+mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+loaded = []
+for (p, n) in nodes.items():
+    for k in range(3):
+        if p[k] == 0:
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=k))]))
+    if p[0] == 1:
+        loaded.append(mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=0))],
+                                                         offset=0.03)))
+mbs.Assemble()
+settings = exu.SimulationSettings()
+settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
+settings.staticSolver.adaptiveStep = False
+settings.staticSolver.verboseMode = 0
+mbs.SolveStatic(settings)
+mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(exu.ConfigurationType.Current), exu.ConfigurationType.Initial)
+for c in loaded:
+    mbs.SetObjectParameter(c, 'activeConnector', False)
+solver = exu.MainSolverStatic()
+solver.SolveSystem(mbs, settings)
+releasedStrain = mbs.GetNodeOutput(nodes[(1., 1., 1.)], exu.OutputVariableType.Displacement)[0]
+plasticStrain = Analytic([0.03])[0]/E - 0.03 #minus the plastic strain of the analytic curve
+Check(solver.it.newtonStepsCount == 1, 'the release in one Newton step: ' + str(solver.it.newtonStepsCount))
+Check(abs(releasedStrain + plasticStrain) < 1e-10, 'the permanent strain after the release: ' + str(releasedStrain))
 
 exu.Print('solidPlasticityJ2Test: failed checks:', failed)
 result = failed + round(finalStress, 8)

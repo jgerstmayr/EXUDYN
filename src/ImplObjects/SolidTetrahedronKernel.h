@@ -327,6 +327,8 @@ namespace SolidTetrahedron
 	//! the number of history values per integration point of J2 plasticity: the plastic strain (Voigt, engineering
 	//! shear) and the equivalent plastic strain (#3545)
 	static constexpr Index historyJ2 = 7;
+	//! the relative distance to the yield surface below which a point counts as elastic: round-off of the stress (#3570)
+	static constexpr Real yieldTolerance = 1e-10;
 
 	//! J2 plasticity of the element (#3545): MaterialSolidBasic, without temperature and mean dilatation, with the
 	//! history of the start of the step
@@ -440,10 +442,13 @@ namespace SolidTetrahedron
 		const Real normS = std::sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2] + 2. * (s[3] * s[3] + s[4] * s[4] + s[5] * s[5]));
 		const Real q = std::sqrt(1.5) * normS;
 		const Real H = material.hardeningModulus;
-		const Real f = q - (material.yieldStress + H * alpha0);
+		const Real yieldLimit = material.yieldStress + H * alpha0;
+		const Real f = q - yieldLimit;
 		if (computeTangent) { D = D0; }
 		if (h1) { for (Index k = 0; k < historyJ2; k++) { h1[k] = h0[k]; } }
-		if (f <= 0. || normS == 0.) { return; } //elastic
+		//elastic, also on the yield surface within round-off: a point that yielded in the last step starts the next one
+		//with the elastic tangent, which is exact for unloading; with the plastic one, Newton cycles there (#3570)
+		if (f <= yieldTolerance * yieldLimit || normS == 0.) { return; }
 
 		const Real deltaGamma = f / (3. * mu + H);
 		const Real factor = 1.5 * deltaGamma / q; //S = S_trial - 2 mu factor s

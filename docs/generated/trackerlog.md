@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.738.dev1
+- Exudyn version = 1.13.739.dev1
 - last change = 2026-11-18
 - Number of issues = 3571
-- Number of resolved issues = 3515 (738 in current version)
+- Number of resolved issues = 3516 (739 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9234,9 +9234,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Newton stagnates or fails with LawPlasticityJ2 when plastic zones unload or reverse (#3570)
-  - description: A clip of 432 TET10 of steel (E 2.1e11, yield 3e8, H 1e9) opened by prescribed displacements: Newton stagnates at a relative error of about 1e-6 in the first plastic load steps (relativeTolerance 1e-8 is not reached; 1e-6 is), also with linearKinematics and with numericalJacobian, so not the analytic tangent alone; releasing the constraints of the opened clip in one static step makes Newton oscillate (residuals alternating 3e4 and 5e5), and a dynamic release fails in steps at reversed yielding. The force-controlled loading and unloading in static steps converges. To be analysed: the switching of integration points between elastic and plastic within Newton, the round-off of the residual, a line search.
-  - date raised: 2026-11-17
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The mass-proportional load of ObjectANCFThinPlate is wrong for curved elements (#3567)
   - description: GetMassWeightedPositionJacobian integrates with 2 x 2 Gauss points and the constant GetElementJacobian(), the mass matrix with 5 x 5 points, the local area element and thickness: the weight of a quarter hemisphere of 8 x 8 elements is 6.3 percent too small. The mass-weighted position Jacobian is the mass matrix times the rigid translations (partition of unity), so the load becomes M g.
   - date raised: 2026-11-17

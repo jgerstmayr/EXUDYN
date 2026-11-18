@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 671 | 1.13.738 |
+| 1.13 | Newborn | 672 | 1.13.739 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.739** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Newton stagnates or fails with LawPlasticityJ2 when plastic zones unload or reverse (#3570)
+  - description: A clip of 432 TET10 of steel (E 2.1e11, yield 3e8, H 1e9) opened by prescribed displacements: Newton stagnates at a relative error of about 1e-6 in the first plastic load steps (relativeTolerance 1e-8 is not reached; 1e-6 is), also with linearKinematics and with numericalJacobian, so not the analytic tangent alone; releasing the constraints of the opened clip in one static step makes Newton oscillate (residuals alternating 3e4 and 5e5), and a dynamic release fails in steps at reversed yielding. The force-controlled loading and unloading in static steps converges. To be analysed: the switching of integration points between elastic and plastic within Newton, the round-off of the residual, a line search.
+  - **notes:** ObjectSolidTetrahedron, ObjectSolidFEM with LawPlasticityJ2: a point on the yield surface within a relative 1e-10 counts as elastic, so that every step starts with the elastic tangent; an unloading step, also a release in one step, converges like an elastic one instead of cycling between the elastic and the elastoplastic tangent
+  - date resolved: **2026-11-18 07:13**, date raised: 2026-11-17
 - **1.13.738** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An example of ObjectSolidFEM with J2 plasticity; the solid test models show what they compute (#3569)
   - description: solidFEMPlasticClip.py: a C-shaped steel clip of TET10 opened beyond its yield stress by a force that rises and falls in static load steps, springing back to a permanently opened shape, the stress as contour colors. solidPlasticityJ2Test, solidMeanDilatationTest and coordinateConstraintForceTest show their solution when run directly.
   - **notes:** Example solidFEMPlasticClip.py: a C-shaped steel clip of TET10 with J2 plasticity, opened beyond its yield stress and released, springs back to a permanently opened shape; the solid test models show their solution when run directly.

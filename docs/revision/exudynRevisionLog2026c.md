@@ -6520,6 +6520,29 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-16"></a>
+### RG22.1.16 — Newton with LawPlasticityJ2 at unloading and reversed yielding (2026-11-18, #3570)
+
+- Cause: `ReturnMappingJ2` (SolidTetrahedronKernel.h) took a point as plastic for $f > 0$. A point that yielded in the
+  last step lies on the yield surface with the history written by PostNewton, $f$ is round-off of either sign, and
+  about half of those points started the next step with the elastoplastic tangent, here about 1/200 of the elastic
+  one (H = 1e9, E = 2.1e11). For loading that is harmless; for unloading the first Newton step overshoots by that
+  factor and Newton cycles between the two tangents: the static release of the clip in one step and a cantilever
+  released in one step (also with linearKinematics, TET4 and numericalJacobian - the tangent itself is consistent,
+  quadratic convergence wherever the regime does not switch).
+- Fix: elastic for $f \le 10^{-10} (\sigma_y + H\alpha)$ (`yieldTolerance`), the standard elastic predictor. The static
+  release of a bent cantilever now converges in 6 steps (TET10), 4 (TET4), 1 with linearKinematics; the clip example
+  converges with the default relativeTolerance 1e-8 (the workaround 1e-7 removed; gap after the release 41.56 mm
+  instead of 41.54 mm by the tolerance). solidPlasticityJ2Test.py case (6): the cube released in one static step, one
+  Newton step and the permanent strain of the analytic curve - 3 Newton steps with the old check. The suite results
+  unchanged.
+- The dynamic release (generalized-alpha, the clip of #3569): not a plasticity matter - an elastic cantilever fails as
+  well. The released end gets initial accelerations of about 1e10 m/s^2 from `computeInitialAccelerations`, and the
+  predictor moves it by decimetres; without them, or with small first steps, the release runs, elastic and plastic,
+  with the default modified Newton and with full Newton (adaptive steps). The stagnation near 1e-6 of #3570 did not
+  recur after the fix (the displacement-controlled loading of the clip: 5 Newton steps per step to 1e-8). The hint on
+  the initial accelerations is in the description of LawPlasticityJ2.
+
 <a id="rg22-1-15"></a>
 ### RG22.1.15 — An example of ObjectSolidFEM with plasticity; the solid test models show what they compute (2026-11-17, #3569)
 
