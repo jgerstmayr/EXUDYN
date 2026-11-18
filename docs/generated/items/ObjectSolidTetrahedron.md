@@ -28,6 +28,7 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544) |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
+| **initialStress** | NumpyVector |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none (#3597) |
 | **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh |
 | **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551) |
 | **pressureFaces** | ArrayIndex |  | [] | the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559) |
@@ -64,7 +65,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Velocity | $\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$ | global velocity vector of the local position |
 | Acceleration | $\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$ | global acceleration vector of the local position |
 | StrainLocal | $\Em$ | Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain |
-| StrainPlasticLocal | $\Em_p$ | the plastic part of the Green-Lagrange strain with LawPlasticityJ2, averaged over the integration points, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575) |
+| StrainPlasticLocal | $\Em_p$ | the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 (#3596) -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575) |
 | Temperature | $T(\xi,\eta,\zeta) = \sum_i N_i T_i$ | the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material (#3586) |
 | StressLocal | $\Sm$ | second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress |
 | Strain | $\mathbf{e}$ | Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal |
@@ -138,8 +139,8 @@ equivalent plastic strain $\alpha$, all zero for a virgin material. The forces u
 step: the radial return gives the stress and the consistent tangent of the current strain; after each step the
 element writes the updated history into the data node, so that the history is part of the system state, restored
 with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
-are those of the elastic law of the total strain minus the plastic strain of the history, averaged over the
-integration points of the element (#3545, #3550).
+are those of the elastic law of the total strain minus the plastic strain at the position, the linear field of the
+plastic strains of the integration points (#3545, #3550, #3596).
 
 ### Viscoelasticity
 
@@ -148,6 +149,19 @@ branch and integration point, the viscous strains of the branches in Voigt form 
 for a material at rest. The forces use the viscous strains of the start of the step and the size of the step;
 after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
 stresses of the branches (#3551).
+
+### Initial stress
+
+`initialStress` gives an initial second Piola-Kirchhoff stress $\Sm_0$ at each integration point, 6 values per
+point in Voigt form $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]$, point after point; empty: none. It is
+a stress of the reference configuration, there equal to the Cauchy stress in global coordinates, and it is added to
+the stress of the law, $\Sm = \Sm(\Em) + \Sm_0$: in the forces, in the geometric stiffness - the stress stiffening of
+a prestressed part, which `linearKinematics` does not have -, in the strain energy $\psi + \Sm_0 : \Em$, in the trial
+stress of `LawPlasticityJ2`, so that the yield limit sees it, and in the stress outputs, at a local position the
+linear field of the points. It turns with the element. An initial stress not in equilibrium - a traction on a free
+surface - makes the body move until it is; a static solution before the dynamics finds that state.
+`mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, and `InitialStressFromFunction` in
+`exudyn.FEM` evaluates a function of the reference position at the points (#3597).
 
 ### Surface pressure
 

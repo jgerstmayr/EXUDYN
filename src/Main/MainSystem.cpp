@@ -1667,6 +1667,29 @@ py::object MainSystem::PyGetObjectOutputVariableSuperElement(const py::object& i
 	}
 }
 
+//! the output variable at the integration points of a body, one row per point: for a mesh the points of its elements
+//! in their order, the order of the parameter initialStress of ObjectSolidFEM (#3597)
+py::array_t<Real> MainSystem::PyGetObjectOutputIntegrationPoints(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration) const
+{
+	Index itemNumber = EPyUtils::ItemIndexFromPython<ObjectIndex>(itemIndex);
+	if (!EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainObjects().NumberOfItems()))
+	{
+		PyError(STDstring("MainSystem::GetObjectOutputIntegrationPoints: access to invalid object number ") + EXUstd::ToString(itemNumber), PyErrorType::indexError);
+		return py::array_t<Real>();
+	}
+	GetMainSystemData().RaiseIfNotConsistentNorReference("GetObjectOutputIntegrationPoints", configuration, itemNumber, ItemType::Object);
+	const MainObject* mainObject = mainSystemData.GetMainObjects().GetItem(itemNumber);
+	Matrix value;
+	if (!((Index)mainObject->GetCObject()->GetType() & (Index)CObjectType::Body) ||
+		!((const CObjectBody*)mainObject->GetCObject())->GetOutputVariableIntegrationPoints(variableType, configuration, value))
+	{
+		PyError(STDstring("GetObjectOutputIntegrationPoints: Object") + mainObject->GetTypeName() + " gives no OutputVariableType '" +
+			GetOutputVariableTypeString(variableType) + "' at integration points", PyErrorType::valueError);
+		return py::array_t<Real>();
+	}
+	return py::array_t<Real>(std::vector<py::ssize_t>({ value.NumberOfRows(), value.NumberOfColumns() }), value.GetDataPointer());
+}
+
 //! Get (read) parameter 'parameterName' of 'objectNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
 py::object MainSystem::PyGetObjectParameter(const py::object& itemIndex, const STDstring& parameterName) const
 {

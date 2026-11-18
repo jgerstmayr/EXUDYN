@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-17  18:08:10 (last modified)
+* @date         2026-11-18  22:10:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -122,6 +122,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "meanDilatation")) { EPyUtils::FromPython(d["meanDilatation"], cObjectSolidTetrahedron->GetParameters().meanDilatation, "ObjectSolidTetrahedron.meanDilatation"); }
         if (EPyUtils::DictItemExists(d, "numericalJacobian")) { EPyUtils::FromPython(d["numericalJacobian"], cObjectSolidTetrahedron->GetParameters().numericalJacobian, "ObjectSolidTetrahedron.numericalJacobian"); }
         if (EPyUtils::DictItemExists(d, "temperature")) { EPyUtils::FromPython(d["temperature"], cObjectSolidTetrahedron->GetParameters().temperature); }
+        if (EPyUtils::DictItemExists(d, "initialStress")) { EPyUtils::FromPython(d["initialStress"], cObjectSolidTetrahedron->GetParameters().initialStress); }
         if (EPyUtils::DictItemExists(d, "activeElement")) { EPyUtils::FromPython(d["activeElement"], cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); }
         if (EPyUtils::DictItemExists(d, "dataNodeNumber")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["dataNodeNumber"], cObjectSolidTetrahedron->GetParameters().dataNodeNumber); }
         if (EPyUtils::DictItemExists(d, "pressureFaces")) { EPyUtils::FromPython(d["pressureFaces"], cObjectSolidTetrahedron->GetParameters().pressureFaces, "ObjectSolidTetrahedron.pressureFaces"); }
@@ -146,6 +147,7 @@ public: // AUTO:
         d["meanDilatation"] = (bool)cObjectSolidTetrahedron->GetParameters().meanDilatation;
         d["numericalJacobian"] = (bool)cObjectSolidTetrahedron->GetParameters().numericalJacobian;
         d["temperature"] = EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().temperature);
+        d["initialStress"] = EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().initialStress);
         d["activeElement"] = (bool)cObjectSolidTetrahedron->GetParameters().activeElement;
         d["dataNodeNumber"] = (NodeIndex)cObjectSolidTetrahedron->GetParameters().dataNodeNumber;
         d["pressureFaces"] = EPyUtils::ToPythonMember(cObjectSolidTetrahedron->GetParameters().pressureFaces);
@@ -169,6 +171,7 @@ public: // AUTO:
         else if (parameterName.compare("meanDilatation") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().meanDilatation); } //! AUTO: get parameter
         else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().numericalJacobian); } //! AUTO: get parameter
         else if (parameterName.compare("temperature") == 0) { return EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().temperature); } //! AUTO: get parameter
+        else if (parameterName.compare("initialStress") == 0) { return EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().initialStress); } //! AUTO: get parameter
         else if (parameterName.compare("activeElement") == 0) { return py::cast((bool)cObjectSolidTetrahedron->GetParameters().activeElement); } //! AUTO: get parameter
         else if (parameterName.compare("dataNodeNumber") == 0) { return py::cast((NodeIndex)cObjectSolidTetrahedron->GetParameters().dataNodeNumber); } //! AUTO: get parameter
         else if (parameterName.compare("pressureFaces") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectSolidTetrahedron->GetParameters().pressureFaces)); } //! AUTO: get parameter
@@ -193,6 +196,7 @@ public: // AUTO:
         else if (parameterName.compare("meanDilatation") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().meanDilatation, "ObjectSolidTetrahedron.meanDilatation"); } //! AUTO: set parameter
         else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().numericalJacobian, "ObjectSolidTetrahedron.numericalJacobian"); } //! AUTO: set parameter
         else if (parameterName.compare("temperature") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().temperature); } //! AUTO: set parameter
+        else if (parameterName.compare("initialStress") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().initialStress); } //! AUTO: set parameter
         else if (parameterName.compare("activeElement") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); } //! AUTO: set parameter
         else if (parameterName.compare("dataNodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidTetrahedron->GetParameters().dataNodeNumber); } //! AUTO: set parameter
         else if (parameterName.compare("pressureFaces") == 0) { EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().pressureFaces, "ObjectSolidTetrahedron.pressureFaces"); } //! AUTO: set parameter

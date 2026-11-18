@@ -6520,6 +6520,53 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-9-2"></a>
+### RG22.1.9.2 — The initial stress of the solid tetrahedra (2026-11-18, #3597)
+
+- Maintainer 2026-11-18: as proposed in nonlinearTetrahedra.md section 6.3.
+- Kernel (SolidTetrahedronKernel.h): ElementForces, ElementJacobianNumerical, StrainEnergy and StrainOrStress take the
+  initial stress of the points (6 per point, nullptr: none); $S = S(E) + S_0$ after the law, in ReturnMappingJ2 in the
+  trial stress; the geometric stiffness takes the total stress as before; the energy adds $S_0 : E$. PointFieldAt
+  generalizes the linear field of the points of #3596 (PlasticStrainAt calls it), for $S_0$ at a node or position.
+  IntegrationPointValues gives Position, Displacement, the strains and stresses at the points from the history and
+  $S_0$ of the points themselves.
+- Parameters: initialStress of ObjectSolidFEM (TNumpyMatrix, rows of the points of the elements in their order) and of
+  ObjectSolidTetrahedron (TNumpyVector, 6 per point); the sizes checked at Assemble.
+- mbs.GetObjectOutputIntegrationPoints(objectNumber, variableType, configuration): CObjectBody gets the virtual
+  GetOutputVariableIntegrationPoints (false by default), implemented by both objects; a header of nearly all sources,
+  so the build was clean (`--clean`).
+- exudyn.FEM.InitialStressFromFunction(mbs, objectNumber, function): the function of the reference position and the
+  number of the point, or a constant, as 3 x 3 or Voigt; CreateSolidTetrahedraFromFEM passes the rows of its element.
+- solidInitialStressTest.py: (1) free cube, linear and nonlinear, relaxes to $E = -D_0^{-1} S_0$ (4.6e-16) with zero
+  stress (7e-13), energy $-\frac{1}{2} S_0 D_0^{-1} S_0$, the view agrees; (2) clamped bar, 20 x 1 x 1 cells, axial
+  $\sigma = 2$: $\omega^2$ from 1.04204 to 1.28831, the rise 0.24627 against 0.24605 of the Rayleigh quotient of the
+  clamped beam ($c = L^2\int\phi'^2/\int\phi^2$), the numerical Jacobian 7e-6 apart; (3) open ring with a hoop stress from
+  the function: hoop strain $-\sigma/E$ within 1e-3, the radius grows by $\nu\sigma/E$ (0.5 percent with one element
+  through the thickness) - the first expectation, a shrink by $\sigma/E$, was wrong: the radial strain of the
+  eigenstrain sets the radius, the gap opens; (4) J2 with $S_0 = 5$ along the pulling yields at $(10 - 5)/E$, the
+  analytic curve to 1e-8; (5) a wrong size refused.
+
+<a id="rg22-1-22"></a>
+### RG22.1.22 — The plastic strain at the nodes from the integration points (2026-11-18, #3596)
+
+- The maintainer saw spots of the equivalent plastic strain in solidFEMPlasticClip refined. Measured on 108 x 3 x 6
+  cells (11664 TET10) at the state of t = 0.25: at the integration points the field is smooth - the same position in
+  the cells varies along the arc by second differences below 3 percent of the maximum, the scatter about a fit in the
+  radius stays below 3 percent; the nodal output took the mean of the 4 points of each element and averaged these over
+  the elements of a node: 4.5e-4 to 6.9e-4 at the inner surface against 8.3e-4 to 1.0e-3 of the field of the points,
+  varying with the elements around each node of the block mesh (six tetrahedra per cell along one diagonal). The
+  nodal stresses with plasticity used the same mean.
+- SolidTetrahedronKernel.h: PlasticStrainAt, the linear field of the points by least squares at natural coordinates,
+  through the 4 points of TET10, the value of the one point of TET4; ObjectSolidFEM at the node of each element,
+  ObjectSolidTetrahedron at the local position. After it: 7.7e-4 to 8.9e-4 at the inner surface. The linear
+  extrapolation from the points to a corner multiplies by about 1.9, so a node at the border of the plastic zone can
+  show a little plastic strain beyond it, as in the post-processing of the FEM codes.
+- CreateSolidTetrahedraFromFEM did not pass the data node of the element (a view of a plastic mesh was refused at
+  Assemble), nor the temperatures and meanDilatation; it does now.
+- solidPlasticStrainNodesTest.py: a cantilever of TET10 bent beyond yield: the nodal output against the field of the
+  points computed from the data nodes (8.7e-18), a view at its integration points (6.9e-18), the nodes reaching the
+  values of the points (0.01319 against 0.01175).
+
 <a id="rg6-34"></a>
 ### RG6.34 — The icon bar: a second layer, and icons for the contour variable and component (2026-11-18, #3592, #3593)
 

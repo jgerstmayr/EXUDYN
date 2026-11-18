@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-18  17:26:50 (last modified)
+* @date         2026-11-18  22:10:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -36,6 +36,7 @@ public: // AUTO:
     bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of the element by central differences of its forces, a check of the analytic one
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
+    Vector initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none (#3597)
     bool activeElement;                           //!< AUTO: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh
     Index dataNodeNumber;                         //!< AUTO: a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551)
     ArrayIndex pressureFaces;                     //!< AUTO: the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559)
@@ -52,6 +53,7 @@ public: // AUTO:
         meanDilatation = false;
         numericalJacobian = false;
         temperature = Vector();
+        initialStress = Vector();
         activeElement = true;
         dataNodeNumber = EXUstd::InvalidIndex;
         pressureFaces = ArrayIndex();
@@ -120,6 +122,8 @@ public: // AUTO:
     void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
     //! the strain energy of the configuration, integrated with the rule of the forces
     Real ComputeStrainEnergy(ConfigurationType configuration) const;
+    //! the output variable at the integration points, one row per point (#3597)
+    bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const override;
     //! subtracts the nodal forces of the pressures of pressureFaces, times the load factor, from the left-hand side
     //! forces; with jacobian != nullptr adds factor times the derivative of these terms by the positions (#3559)
     void AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const;

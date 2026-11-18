@@ -132,6 +132,9 @@ public:
 	virtual bool GetRadialKinematics(const Vector3D& localPosition, Vector3D& position_r, Matrix3D& rotation_r, Vector& radial_q) const { return false; }
 	//! false if the access functions are not defined at localPosition, with the reason; checked at Assemble()
 	virtual bool IsValidLocalPosition(const Vector3D& localPosition, STDstring& reason) const { return true; }
+	//! the output variable at the integration points of the body, one row per point - for a mesh the points of its
+	//! elements in their order (#3597); false if the body does not provide this variable at its points
+	virtual bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const { return false; }
 
     virtual void GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition, 
 									   ConfigurationType configuration, Vector& value) const {

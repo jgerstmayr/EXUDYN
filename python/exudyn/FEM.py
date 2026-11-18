@@ -44,7 +44,8 @@ __all__ = [
     'ReadNodalCoordinatesFromAnsysTxt', 'ReadElementsFromAnsysTxt', 'MaterialBaseClass',
     'KirchhoffMaterial', 'FiniteElement', 'Tet4', 'ObjectFFRFinterface', 'CMSObjectComputeNorm',
     'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'PostProcessingModesToStorage',
-    'PostProcessingModesFromStorage', 'FEMinterface', 'SolidElementsSurface', 'CreateSolidTetrahedraFromFEM',
+    'PostProcessingModesFromStorage', 'FEMinterface', 'SolidElementsSurface',
+    'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction',
     ]
 
 #switch to old format for compatibility:
@@ -4844,7 +4845,9 @@ def SolidElementsSurface(elements):
 def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None, activeElement=False, show=False):
     """add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive,
     as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active,
-    the whole mesh as single elements; the parameters are copied once, the objects stay independent (#3531)
+    the whole mesh as single elements; the parameters are copied once, the objects stay independent (#3531); each
+    takes the data node of the history of its element, the temperatures of its nodes and the initial stress of its
+    integration points, if the mesh has them (#3596, #3597)
 
     Args:
         mbs: the system of the ObjectSolidFEM
@@ -4878,12 +4881,68 @@ def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None,
     elif elements is None:
         elements = range(len(elementNodes))
     objects = []
+    dataNodeNumbers = list(data['dataNodeNumbers'])
+    temperature = np.array(data['temperature'], dtype=float)
+    initialStress = np.array(data['initialStress'], dtype=float).reshape(-1, 6) if np.size(data['initialStress']) else None
+    nPoints = data['numberOfIntegrationPoints'] if data['numberOfIntegrationPoints'] != 0 else (1 if elementNodes.shape[1] == 4 else 4)
     for e in elements:
+        #the element's data node of the history and the temperatures of its nodes, so that a view of a plastic or a
+        #heated mesh shows its element (#3596)
+        extra = {}
+        if len(dataNodeNumbers):
+            extra['dataNodeNumber'] = int(dataNodeNumbers[e])
+        if len(temperature):
+            extra['temperature'] = list(temperature[elementNodes[e]])
+        if initialStress is not None: #the rows of the points of the element (#3597)
+            extra['initialStress'] = list(initialStress[e*nPoints:(e + 1)*nPoints].flatten())
         objects.append(mbs.AddObject(eii.ObjectSolidTetrahedron(nodeNumbers=[int(nodeNumbers[k]) for k in elementNodes[e]],
             materialNumber=data['materialNumber'], numberOfIntegrationPoints=data['numberOfIntegrationPoints'],
-            lumpedMass=data['lumpedMass'], linearKinematics=data['linearKinematics'],
+            lumpedMass=data['lumpedMass'], linearKinematics=data['linearKinematics'], meanDilatation=data['meanDilatation'],
             numericalJacobian=data['numericalJacobian'], activeElement=activeElement,
-            visualization=eii.VObjectSolidTetrahedron(show=show))))
+            visualization=eii.VObjectSolidTetrahedron(show=show), **extra)))
     if localPosition is not None:
         return [objects, localPosition]
     return objects
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def InitialStressFromFunction(mbs, objectNumber, function):
+    """the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the
+    reference position, evaluated once at the integration points of the object, in the form of its parameter
+    initialStress (#3597)
+
+    Args:
+        mbs: the system of the object, after mbs.Assemble(), as the points are those of the object
+        objectNumber: the number of an ObjectSolidFEM or ObjectSolidTetrahedron
+        function: function(position, point), of the reference position of an integration point (numpy array of 3, global
+            coordinates of the reference configuration) and its number, the row of initialStress; it returns the stress
+            there as a 3 x 3 matrix or as 6 values in Voigt form [xx, yy, zz, yz, xz, xy]; or a constant stress, as 3 x 3 or 6 values
+
+    Returns:
+        for ObjectSolidFEM a numpy array of one row of 6 values per integration point, for ObjectSolidTetrahedron a list of 6
+        values per point; set it with mbs.SetObjectParameter(objectNumber, 'initialStress', ...) and assemble again
+
+    Example:
+        #a hoop stress of 1e6 Pa in a ring about the z axis
+        def Hoop(p, point):
+            e = np.array([-p[1], p[0], 0])/np.linalg.norm(p[0:2])
+            return 1e6*np.outer(e, e)
+        S0 = InitialStressFromFunction(mbs, oRing, Hoop)
+        mbs.SetObjectParameter(oRing, 'initialStress', S0)
+        mbs.Assemble()
+    """
+    def Voigt(S):
+        S = np.array(S, dtype=float)
+        if S.shape == (3, 3):
+            return np.array([S[0, 0], S[1, 1], S[2, 2], S[1, 2], S[0, 2], S[0, 1]])
+        if S.shape == (6,):
+            return S
+        raise ValueError('InitialStressFromFunction: the stress must be a 3 x 3 matrix or 6 values (Voigt), but has the shape ' + str(S.shape))
+    positions = np.array(mbs.GetObjectOutputIntegrationPoints(objectNumber, exu.OutputVariableType.Position, exu.ConfigurationType.Reference))
+    if callable(function):
+        stress = np.array([Voigt(function(position, point)) for (point, position) in enumerate(positions)])
+    else:
+        stress = np.tile(Voigt(function), (len(positions), 1))
+    if mbs.GetObject(objectNumber)['objectType'] == 'SolidTetrahedron':
+        return list(stress.flatten())
+    return stress

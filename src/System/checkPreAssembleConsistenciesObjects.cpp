@@ -2480,6 +2480,15 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 			+ ", but has " + EXUstd::ToString(nTemperatures);
 		return false;
 	}
+	//the initial stress: 6 values per integration point (#3597)
+	const Index nInitialStress = cObject->GetParameters().initialStress.NumberOfItems();
+	const Index pointsTetrahedron = cObject->GetParameters().numberOfIntegrationPoints != 0 ? cObject->GetParameters().numberOfIntegrationPoints : (nNodes == 4 ? 1 : 4);
+	if (nInitialStress != 0 && nInitialStress != 6 * pointsTetrahedron)
+	{
+		errorString = "ObjectSolidTetrahedron: initialStress must be empty or have 6 values (Voigt) per integration point, " + EXUstd::ToString(6 * pointsTetrahedron)
+			+ ", but has " + EXUstd::ToString(nInitialStress);
+		return false;
+	}
 	//the surface pressure: local faces 0..3, one pressure per face or one for all (#3559)
 	const ArrayIndex& pressureFaces = cObject->GetParameters().pressureFaces;
 	const Index nPressures = cObject->GetParameters().pressures.NumberOfItems();
@@ -2607,6 +2616,16 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	if (points != 0 && points != 1 && points != 4 && points != 5)
 	{
 		errorString = "ObjectSolidFEM: numberOfIntegrationPoints must be 0 (the default), 1, 4 or 5, but received " + EXUstd::ToString(points);
+		return false;
+	}
+	//the initial stress: one row of 6 values (Voigt) per integration point of the elements (#3597)
+	const Matrix& initialStress = cObject->GetParameters().initialStress;
+	const Index pointsFEM = points != 0 ? points : (cObject->GetParameters().elementNodes.NumberOfColumns() == 4 ? 1 : 4);
+	const Index rowsFEM = pointsFEM * cObject->GetParameters().elementNodes.NumberOfRows();
+	if (initialStress.NumberOfRows() * initialStress.NumberOfColumns() != 0 && (initialStress.NumberOfRows() != rowsFEM || initialStress.NumberOfColumns() != 6))
+	{
+		errorString = "ObjectSolidFEM: initialStress must be empty or have one row of 6 values (Voigt) per integration point of the elements, "
+			+ EXUstd::ToString(rowsFEM) + " x 6, but has " + EXUstd::ToString(initialStress.NumberOfRows()) + " x " + EXUstd::ToString(initialStress.NumberOfColumns());
 		return false;
 	}
 	const Index materialNumber = cObject->GetParameters().materialNumber;

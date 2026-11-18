@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 709 | 1.13.776 |
+| 1.13 | Newborn | 711 | 1.13.778 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.778** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solid tetrahedra: an initial stress at the integration points (#3597)
+  - description: ObjectSolidFEM and ObjectSolidTetrahedron take an initial second Piola-Kirchhoff stress S0 per integration point (parameter initialStress, empty by default), added to the stress of the material law in the forces, the geometric stiffness, the energy and the outputs, and in the trial stress of LawPlasticityJ2. The stress at the integration points of a model is accessible from Python, and a helper of exudyn.FEM evaluates a function of the reference position at the points, so that a residual or prestress given as a field, or the result of another model, becomes S0.
+  - **notes:** Solid tetrahedra: initialStress of ObjectSolidFEM and ObjectSolidTetrahedron, an initial second Piola-Kirchhoff stress at the integration points added to the stress of the law, in the forces, the geometric stiffness, the strain energy, the trial stress of LawPlasticityJ2 and the outputs; mbs.GetObjectOutputIntegrationPoints gives positions, strains and stresses at the integration points; exudyn.FEM.InitialStressFromFunction evaluates a stress field of the reference position at the points.
+  - date resolved: **2026-11-18 22:43**, date raised: 2026-11-18
+- **1.13.777** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solid tetrahedra: the plastic strain at the nodes from the integration points, not the element average (#3596)
+  - description: The outputs StrainPlasticLocal, StrainLocal, StressLocal, Strain and Stress of ObjectSolidFEM and ObjectSolidTetrahedron with LawPlasticityJ2 take the plastic strain of an element as the mean of its integration points, and ObjectSolidFEM averages these element means over the elements of a node. In a bending zone the nodal value at the surface is too low (30 to 50 percent in solidFEMPlasticClip refined to 108 x 3 x 6 cells) and varies from node to node with the elements around it, which the contour plot shows as a pattern of spots in the mesh; the stresses at the nodes combine the strain of the node with the plastic strain of the mean and lie beyond the yield surface. The values at the integration points are smooth. The plastic strain is to be taken at the node from the integration points as the stresses are - the linear field of the 4 points of TET10, the value of the one point of TET4 -, then averaged over the elements of the node. \[2026-11-18, Claude-JG\]: Correction: the strains and stresses at a node are evaluated from the displacement field of the element at the node, not extrapolated from the integration points; only the plastic strain needs the extrapolation, by the linear field of the 4 points of TET10 (the value of the one point of TET4) to the node.
+  - **notes:** Solid tetrahedra: the plastic strain at a node is the linear field through the integration points of each element (the value of the one point of TET4), averaged over the elements of the node, and the nodal stresses take it; before, the mean of the points of an element gave too low values at a surface and spots in the contour plot of a fine mesh. CreateSolidTetrahedraFromFEM gives each element the data node of its history and the temperatures of its nodes.
+  - date resolved: **2026-11-18 22:43**, date raised: 2026-11-18
 - **1.13.776** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Icon bar: icons for the contour variable and its component (#3593)
   - description: Two icons of the icon bar, each with a second layer: the output variable of the contour plot (None and the variables the bodies of the shown system provide) and its component (-1 for the norm or equivalent value, then 0, 1, ... labelled by the kind of the variable, e.g. 0 X for a vector and 0 XX for a tensor in Voigt order).
   - **notes:** Icon bar: two icons for the contour plot, each with a second layer - the output variable (none and the common ones, with their symbols) and its component (-1 for the norm, Mises or equivalent value, then x, y, z or xx ... xy by the kind of the variable); a click switches the plot off and on again, or takes the next component.

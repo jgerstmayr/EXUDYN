@@ -276,8 +276,10 @@ SlidingJoint2DTest
 slidingJointRotationTest
 solidFEMPlasticityTest
 solidFEMTest
+solidInitialStressTest
 solidMeanDilatationTest
 solidPlasticityJ2Test
+solidPlasticStrainNodesTest
 solidPressureTest
 solidTetrahedronTest
 solidThermalExpansionTest

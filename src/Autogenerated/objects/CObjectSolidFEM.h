@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-17  09:45:07 (last modified)
+* @date         2026-11-18  22:10:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -37,6 +37,7 @@ public: // AUTO:
     bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
+    Matrix initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597)
     Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)
     ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551)
     //! AUTO: default constructor with parameter initialization
@@ -51,6 +52,7 @@ public: // AUTO:
         meanDilatation = false;
         numericalJacobian = false;
         temperature = Vector();
+        initialStress = Matrix();
         elementsPerTask = 64;
         dataNodeNumbers = ArrayIndex();
     };
@@ -120,6 +122,8 @@ public: // AUTO:
     Vector3D GetCenterOfMass(ConfigurationType configuration, bool velocity) const;
     //! the strain energy of the mesh in a configuration
     Real ComputeStrainEnergy(ConfigurationType configuration) const;
+    //! the output variable at the integration points of the elements, one row per point (#3597)
+    bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const override;
     //! the acceleration of a mesh node
     Vector3D GetMeshNodeLocalAcceleration(Index meshNodeNumber, ConfigurationType configuration = ConfigurationType::Current) const override;
     //! the acceleration of a mesh node

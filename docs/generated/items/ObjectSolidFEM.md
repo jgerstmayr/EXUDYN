@@ -29,6 +29,7 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544) |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
+| **initialStress** | NumpyMatrix |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597) |
 | **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530) |
 | **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551) |
 | **visualization** | VObjectSolidFEM |  |  | parameters for visualization of item |
@@ -94,6 +95,15 @@ one `NodeGenericData` per element in the order of the rows of `elementNodes`, ea
 `dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
 `FEMinterface.CreateSolidFEM` adds the data nodes for such a material (#3550, #3551). The data nodes are nodes of the object after
 the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
+
+### Initial stress
+
+`initialStress` is a matrix of one row per integration point of the elements - the points of element 0, then those
+of element 1, ... -, with 6 columns in Voigt form; empty: none. It acts as `initialStress` of
+`ObjectSolidTetrahedron`. `mbs.GetObjectOutputIntegrationPoints` gives, in this order, the reference positions of the
+points (`Position` in the reference configuration) and their stresses (`StressLocal`), which are the initial stress
+for another model on the same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference
+position at the points, for a stress given as a field (#3597).
 
 ### Parallel computation
 

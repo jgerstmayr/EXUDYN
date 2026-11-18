@@ -589,7 +589,16 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputSuperElement', cN
                                 returnType=returnedArray,
                                 )
 
-pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectParameter', cName='PyGetObjectParameter', 
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputIntegrationPoints', cName='PyGetObjectOutputIntegrationPoints',
+                                description="get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt), call after mbs.Assemble() (#3597)",
+                                argList=['objectNumber', 'variableType', 'configuration'],
+                                argTypes=['ObjectIndex','OutputVariableType','ConfigurationType'],
+                                defaultArgs=['','','exu.ConfigurationType::Current'],
+                                example = "S = mbs.GetObjectOutputIntegrationPoints(objectNumber = 1, variableType = exu.OutputVariableType.StressLocal)",
+                                returnType=returnedArray,
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectParameter', cName='PyGetObjectParameter',
                                 description="get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead",
                                 argList=['objectNumber', 'parameterName'],
                                 argTypes=['ObjectIndex','str'],

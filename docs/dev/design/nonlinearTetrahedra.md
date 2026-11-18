@@ -48,7 +48,7 @@ few elements:
 | mass matrix | once at `Assemble`, kept as triplets (as ObjectGenericODE2 keeps `massMatrix`), constant | per element, constant |
 | markers | `MarkerSuperElementPosition/Rigid` (inherited), `MarkerNodePosition` on a mesh node | `MarkerBodyPosition` at a local position, `MarkerBodyMass`, `MarkerNodePosition` |
 | loads | `LoadMassProportional` (`DisplacementMassIntegral_q` from the constant $\int\rho N_i\,dV$); surface pressure on its faces (Section 6.5) | the same per element |
-| outputs | mesh-node values, averaged over the elements of a node; energies | values at a local position (integration points extrapolated); energies |
+| outputs | mesh-node values, averaged over the elements of a node; energies | values at a local position (the plastic strain from the field of the integration points); energies |
 | drawing | one `triangleMesh` of the surface (`fem.GetSurfaceTriangles`, `GetSurfaceTriangles6`) | its faces, or nothing (`show = False`) |
 | history data | a NodeGenericData, a block of data coordinates per element (Section 4.2) | the same data node and the same block as the mesh, or its own |
 | RG22.2 | serves directly | - |
@@ -198,6 +198,7 @@ The parameters both objects share, with the same names and meaning:
 | `numericalJacobian` | Bool | False; True: each element differentiated by central differences inside the object - not the system differentiating the whole object, which would cost nODE2 residuals of the mesh |
 | `linearKinematics` | Bool | False; True: $\Em = \mathrm{sym}(\nabla_X\uv)$, $\Sm$ linear - the linear limit for validation and RG22.2 |
 | `temperature` | Vector | prescribed nodal temperatures (Section 6.2); empty: the reference temperature of the material |
+| `initialStress` | Matrix (mesh), Vector (element) | the initial stress $\mathbf{S}_0$ at the integration points, 6 values (Voigt) per point (Section 6.3); empty: none |
 
 `ObjectSolidFEM` in addition:
 
@@ -227,11 +228,13 @@ The parameters both objects share, with the same names and meaning:
 - `Strain` / `Stress` (26/27, used for the first time): Euler-Almansi strain and Cauchy stress in global coordinates;
   component -1 the Mises stress of the Cauchy stress.
 - The mesh at its nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, contour colors), additionally
-  `Position`, `Displacement`, `Velocity`, `Acceleration`. Stresses and strains are extrapolated from the integration
-  points to the corners (TET10: the linear field of 4 points; mid nodes the mean of their edge) and averaged over the
-  elements of the node.
-- The element at a local position (`GetObjectOutputBody`, `SensorBody`): the same quantities, interpolated from the
-  integration points without averaging, plus `Position`, `Displacement`, `Velocity`.
+  `Position`, `Displacement`, `Velocity`, `Acceleration`. Stresses and strains are evaluated from the displacements of
+  each element at the node and averaged over the elements of the node. The plastic strain, which exists only at the
+  integration points, is taken at the node from the linear field through the 4 points of TET10 (the value of the one
+  point of TET4), not as the mean of the points, which gave too low values at a surface and a pattern of spots in a
+  block mesh (#3596).
+- The element at a local position (`GetObjectOutputBody`, `SensorBody`): the same quantities at that position, without
+  averaging, plus `Position`, `Displacement`, `Velocity`.
 
 **Python.**
 
@@ -374,7 +377,12 @@ with the consistent mass matrix of the object (per node, $\mathbf{P}$ acting on 
 $-\omega^2(\mathbf{I}_n\otimes\mathbf{P})\mathbf{M}$ is the spin softening. A `LoadMassProportional` gives only a
 constant field (`MarkerBodyMass`, the mass-weighted Jacobian). Recommendation: a separate issue for a centrifugal
 field of the solids (axis point, axis, angular velocity), in the object, with its Jacobian; Coriolis forces belong to
-the dynamics in a rotating frame and to the floating frame of RG22.2, not to this.
+the dynamics in a rotating frame and to the floating frame of RG22.2, not to this. Superseded (maintainer
+2026-11-18): the centrifugal field becomes a built-in case of the distributed load of Section 6.7.
+
+*Implemented (2026-11-18, #3597)* as recommended: `initialStress` of both objects, `mbs.GetObjectOutputIntegrationPoints`, `InitialStressFromFunction`, test model `solidInitialStressTest.py`. An open ring with a hoop stress showed that the stress-free state of the eigenstrain $-\mathbb{D}_0^{-1}\mathbf{S}_0$ is not the ring scaled by $-\sigma/E$: the radial strain $
+u\sigma/E$ makes the radius grow by $
+u\sigma/E$ while the hoop strain is $-\sigma/E$ and the gap opens.
 
 *Recommended scope of RG22.1.9.2.* The parameter `initialStress` of both objects as above, in the return mapping of
 J2; the energy; the outputs; the Python helpers (constant, function of the reference position, from another model);
@@ -484,6 +492,112 @@ per reference length or area, the loads are evaluated one by one and differentia
 Tests: a cube face under pressure, linear, the stress $-p$ exactly; a thick-walled cylinder or sphere under internal
 pressure against the Lamé solution (TET10, curved faces); follower against reference pressure on a cantilever bent by
 a large angle; the analytic Jacobian of the faces against the numerical one; the static ramp with the load factor.
+
+### 6.7 Distributed loads of the position: the concept (RG22.1.23)
+
+Maintainer 2026-11-18: a load `LoadDistributed` whose field depends on the reference or the current position - a
+centrifugal field, a magnetic field, any field in space -, valuable for many kinds of bodies; symbolic user functions
+are fast enough and cover the standard cases; the elements (tetrahedra, beams, ...) decide at which points they
+evaluate it, passing the reference or current global position and the density to the function; the centrifugal
+function offered by `exudyn.FEM` or internally; open: how to pass parameters to such a function.
+
+*What exists and why it does not suffice.* A load acts on a marker as one vector: the system multiplies it with the
+Jacobian of the marker. `LoadMassProportional` on `MarkerBodyMass` uses the constant mass-weighted Jacobian
+$\int_{V_0}\rho\,\mathbf{N}\,dV$, which is exact for a constant acceleration field (gravity) and for nothing else. A field
+of the position has no single vector: its generalized force is an integral over the body,
+
+$$
+  \mathbf{Q} = \int_{V_0} \mathbf{N}^{\mathrm{T}}\,\mathbf{b}(t, \mathbf{x}, \mathbf{X}, \dot{\mathbf{x}}, \rho)\,dV_0 ,
+  \qquad
+  \frac{\partial\mathbf{Q}}{\partial\mathbf{q}} = \int_{V_0} \mathbf{N}^{\mathrm{T}}\,\frac{\partial\mathbf{b}}{\partial\mathbf{x}}\,\mathbf{N}\,dV_0 ,
+$$
+
+with $\mathbf{b}$ the force per reference volume, $\mathbf{x}$ and $\mathbf{X}$ the current and the reference
+position of a point, $\dot{\mathbf{x}}$ its velocity (for Coriolis and eddy-current forces, with the derivative by the
+velocities as a damping matrix), $\rho$ the density. Only the body knows its points, its shape functions and its
+density, so the body evaluates the field.
+
+*The proposal.*
+
+1. **`LoadDistributed`**, a load item with `markerNumber` (a `MarkerBodyMass` - it names the body and is already the
+   marker of the mass-proportional load), `fieldType`, `parameters` (a vector), `loadUserFunction` and
+   `loadJacobianUserFunction` (optional), `densityWeighted`. Its field is:
+   - `Acceleration`: $\mathbf{b} = \rho\,\mathbf{a}$, `parameters` = $\mathbf{a}$ - the existing case, for completeness;
+   - `Centrifugal`: $\mathbf{b} = \rho\,\omega^2\,\mathbf{P}(\mathbf{x} - \mathbf{x}_A)$, $\mathbf{P} = \mathbf{I} -
+     \mathbf{e}\mathbf{e}^{\mathrm{T}}$, `parameters` = $[\mathbf{x}_A, \mathbf{e}, \omega]$; built in, with its
+     analytic Jacobian $\rho\,\omega^2\mathbf{P}$ - the spin softening;
+   - `UserFunction`: $\mathbf{b}$ = `loadUserFunction(mbs, t, itemNumber, position, referencePosition, velocity, density, parameters)`,
+     a 3-vector per reference volume; with `densityWeighted` the function returns an acceleration and the body
+     multiplies by $\rho$.
+   The static solver scales it with its load factor, as every load.
+2. **The interface between load and body**: a new access function of the bodies,
+   `ComputeDistributedLoad(field, Q, jacobianX, jacobianV)` - the body loops over its points, asks the field for
+   $\mathbf{b}$ (and its derivatives if the Jacobian is wanted) and integrates. The marker requests the access type
+   `DistributedLoad`; a body that does not provide it is refused at `Assemble`, by the rule of the requested and the
+   provided access types that the other loads use (`CSystem.cpp:292-355`). This is the "improved marker interface": the
+   marker passes the body and the system adds $\mathbf{Q}$ at the coordinates of the body, instead of a vector times a
+   Jacobian. The Jacobian goes into the system Jacobian as the loads on a superelement marker do (RG22.1.12).
+3. **The points, chosen by the body**:
+   - solid tetrahedra: the points of the mass rule (14 for TET10, 4 for TET4), so that the fields linear in
+     $\mathbf{x}$ (acceleration, centrifugal) are integrated exactly; the rule of the forces as an option for speed;
+   - mass point: its point, $\mathbf{Q} = m\,\mathbf{b}/\rho$ (with `densityWeighted`, the acceleration times $m$);
+   - rigid body: the acceleration and the centrifugal field exactly from the mass, the center of mass and the inertia
+     (force $m\,\omega^2\mathbf{P}(\mathbf{x}_c - \mathbf{x}_A)$ and its torque, which needs the inertia tensor about
+     $\mathbf{x}_c$); a user field at the center of mass, force only, said in the description;
+   - beams (ANCF cable, ANCF beam, geometrically exact): their axial integration points, the field at the axis times
+     the mass per length - the cross section enters only through $\rho A$;
+   - meshes of nodes (`ObjectGenericODE2`, `ObjectFFRF`, `ObjectFFRFreducedOrder`): the nodes with their lumped masses;
+     for the reduced model projected by the modes.
+   Every body that implements the access function gets the load; the first ones are the solids, the mass point and
+   the rigid body, then the beams.
+4. **Built-in versus symbolic.** The standard fields are built in (C++, analytic Jacobian, no function call per
+   point). A user function covers the rest: a Python function for trying out, a symbolic user function
+   (`CreateSymbolicUserFunction`) for speed - it runs without the GIL, also in the parallel loops, and its derivative by
+   the position comes from `EvaluateJacobian` of the recording (the one-pass derivative), so that the Jacobian of a
+   symbolic field is exact without a second function. A Python field without `loadJacobianUserFunction` is
+   differentiated numerically per point (6 calls), or left out of the Jacobian with a flag, at the price of slower
+   Newton convergence.
+
+*How to pass parameters.* Two ways, both recommended:
+
+- the item's `parameters`, a vector passed to the function at each call: part of the model, stored with it, changed
+  in time by `mbs.SetLoadParameter(load, 'parameters', ...)` in a `preStepUserFunction`, and several loads can share
+  one function with different parameters;
+- the named symbolic variables of the model (`esym.Real('omega', 10., scope=mbs)`, #3208), which a symbolic user
+  function reads at its evaluation and the script changes by `SetValue`: for a value that several items share, as
+  the angular velocity of a rotor that also drives a joint.
+
+A constant written into the Python function is recorded as a number into a symbolic function and cannot be changed
+afterwards, which is why one of the two ways is needed. `exudyn.FEM` (or `exudyn.physics`) can offer the symbolic
+fields that are not built in - a dipole field, a field of a coil - as functions returning a recorded user function
+for given names of parameters.
+
+*Magnetic and other fields.* A force on a magnetized body is $\mathbf{b} = (\mathbf{M}\cdot\nabla)\mathbf{B}$, on a
+conductor moving in a field $\mathbf{b} = \sigma(\dot{\mathbf{x}}\times\mathbf{B})\times\mathbf{B}$ (eddy-current
+braking): both are force densities of the position and the velocity, which the interface carries; the material
+constants come with `parameters`, as the materials have no magnetic group yet. A field that the bodies change - a
+coupled electromagnetic field - is not a load but a field formulation of its own (decision D2, Section 6.2).
+
+*Questions to the maintainer.*
+
+1. One load type with `fieldType` (proposed), or one load type per built-in field (`LoadCentrifugal`, ...) and
+   `LoadDistributed` only for the user field?
+2. Force per volume as the result of the user function, with `densityWeighted` for an acceleration (proposed), or
+   always an acceleration?
+3. The velocity as an argument from the start (Coriolis, eddy currents), or later?
+4. The rigid body with a user field: the force at the center of mass only (proposed), or a few points of a given
+   rule (for example the corners of the box of its inertia)?
+5. The Euler and Coriolis forces of a rotating frame ($-\rho\,\dot{\boldsymbol\omega}\times\mathbf{x}$,
+   $-2\rho\,\boldsymbol\omega\times\dot{\mathbf{x}}$) as built-in parts of `Centrifugal` (a full "rotating frame" field),
+   or left to the floating frame of RG22.2?
+6. Which bodies first: the solids, the mass point and the rigid body (proposed), then the beams and the meshes?
+
+*Recommendation.* One item `LoadDistributed` on `MarkerBodyMass` with the built-in `Acceleration` and `Centrifugal`
+fields and a user field, the force per reference volume, the item's `parameters` passed to the function, the
+velocity in the interface from the start; the body integrates at points it chooses, with the Jacobian from the
+built-in derivative, the symbolic derivative or differences. A plan step of its own (RG22.x or in RG4 for the loads)
+with an issue, after the decision; it replaces the separate centrifugal field of Section 6.3, whose formula stays the
+built-in one.
 
 ## 7. Jacobian and parallelism
 

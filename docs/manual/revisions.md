@@ -208,6 +208,20 @@ two icons, View and Display, each opening a row of its choices to its left when 
 choose the output variable of the contour plot and its component, from the common ones, with their symbols (#3592,
 #3593). See {ref}`sec-gui-sec-iconbar`.
 
+**The plastic strain of the solid tetrahedra at a node** is the linear field through the integration points of each
+element at the node (the value of the one point of TET4), averaged over the elements of the node; the stresses at the
+node take it as well. Before, the mean of the points of an element was used, which gave too low values at a surface and
+spots in the contour plot of a fine mesh. `CreateSolidTetrahedraFromFEM` gives each element the data node of its
+history and the temperatures of its nodes (#3596).
+
+**An initial stress of the solid tetrahedra**: `initialStress` of `ObjectSolidFEM` (one row of 6 values per integration
+point of the elements) and of `ObjectSolidTetrahedron` (6 values per point) is an initial second Piola-Kirchhoff stress
+$\mathbf{S}_0$ added to the stress of the law - in the forces, the geometric stiffness (the stress stiffening of a
+prestressed part), the strain energy, the trial stress of `LawPlasticityJ2` and the outputs. A residual or prestress
+given as a field is evaluated at the points by `exudyn.FEM.InitialStressFromFunction`; `mbs.GetObjectOutputIntegrationPoints`
+gives the positions, strains and stresses at the integration points, also as the initial stress of another model on
+the same mesh. An initial stress that is not in equilibrium is brought there by a static solution first (#3597).
+
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
 during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).

@@ -1,0 +1,16 @@
+{
+  "number": 3597,
+  "title": "Solid tetrahedra: an initial stress at the integration points",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "HIGH",
+  "description": "ObjectSolidFEM and ObjectSolidTetrahedron take an initial second Piola-Kirchhoff stress S0 per integration point (parameter initialStress, empty by default), added to the stress of the material law in the forces, the geometric stiffness, the energy and the outputs, and in the trial stress of LawPlasticityJ2. The stress at the integration points of a model is accessible from Python, and a helper of exudyn.FEM evaluates a function of the reference position at the points, so that a residual or prestress given as a field, or the result of another model, becomes S0.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 22:43",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Solid tetrahedra: initialStress of ObjectSolidFEM and ObjectSolidTetrahedron, an initial second Piola-Kirchhoff stress at the integration points added to the stress of the law, in the forces, the geometric stiffness, the strain energy, the trial stress of LawPlasticityJ2 and the outputs; mbs.GetObjectOutputIntegrationPoints gives positions, strains and stresses at the integration points; exudyn.FEM.InitialStressFromFunction evaluates a stress field of the reference position at the points.",
+  "resolvedInVersion": "1.13.778"
+}

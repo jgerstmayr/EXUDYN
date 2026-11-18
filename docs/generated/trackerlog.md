@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.776.dev1
+- Exudyn version = 1.13.778.dev1
 - last change = 2026-11-18
-- Number of issues = 3597
-- Number of resolved issues = 3553 (776 in current version)
+- Number of issues = 3598
+- Number of resolved issues = 3555 (778 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9199,6 +9199,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Solid tetrahedra: the plastic strain at the nodes from the integration points, not the element average (#3596)
-  - description: The outputs StrainPlasticLocal, StrainLocal, StressLocal, Strain and Stress of ObjectSolidFEM and ObjectSolidTetrahedron with LawPlasticityJ2 take the plastic strain of an element as the mean of its integration points, and ObjectSolidFEM averages these element means over the elements of a node. In a bending zone the nodal value at the surface is too low (30 to 50 percent in solidFEMPlasticClip refined to 108 x 3 x 6 cells) and varies from node to node with the elements around it, which the contour plot shows as a pattern of spots in the mesh; the stresses at the nodes combine the strain of the node with the plastic strain of the mean and lie beyond the yield surface. The values at the integration points are smooth. The plastic strain is to be taken at the node from the integration points as the stresses are - the linear field of the 4 points of TET10, the value of the one point of TET4 -, then averaged over the elements of the node. \[2026-11-18, Claude-JG\]: Correction: the strains and stresses at a node are evaluated from the displacement field of the element at the node, not extrapolated from the integration points; only the plastic strain needs the extrapolation, by the linear field of the 4 points of TET10 (the value of the one point of TET4) to the node.
-  - date raised: 2026-11-18

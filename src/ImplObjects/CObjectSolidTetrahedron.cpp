@@ -102,6 +102,13 @@ static Real StepSize(const CObjectSolidTetrahedron& object)
 	return data.currentState.time - data.startOfStepState.time;
 }
 
+//! the initial stress of the integration points, 6 values (Voigt) per point (#3597); nullptr without it
+static const Real* InitialStress(const CObjectSolidTetrahedron& object)
+{
+	const Vector& S0 = object.GetParameters().initialStress;
+	return S0.NumberOfItems() ? S0.GetDataPointer() : nullptr;
+}
+
 //! the elastic and the damping forces, and their derivatives by the positions and the velocities
 void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoordinates>& u, const ConstSizeVector<maxCoordinates>& v,
 	ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
@@ -110,7 +117,7 @@ void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoor
 	PreCompute();
 	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV,
-		DataNodeHistory(*this, ConfigurationType::StartOfStep), nullptr, StepSize(*this)); //the history of the start of the step (#3545)
+		DataNodeHistory(*this, ConfigurationType::StartOfStep), nullptr, StepSize(*this), InitialStress(*this)); //the history of the start of the step (#3545)
 }
 
 //! the history of the converged step into the data node: the return mapping once more with the current coordinates (#3545)
@@ -127,7 +134,7 @@ Real CObjectSolidTetrahedron::PostNewtonStepBody(Real& recommendedStepSize)
 	Real historyNew[maxPoints * maxHistory];
 	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, false, unused, unused,
-		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew, StepSize(*this));
+		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew, StepSize(*this), InitialStress(*this));
 	LinkedDataVector current = ((CNodeData*)GetCNode(parameters.nodeNumbers.NumberOfItems()))->GetCoordinateVector(ConfigurationType::Current);
 	for (Index k = 0; k < numberOfPoints * nHistory; k++) { current[k] = historyNew[k]; }
 	return 0.; //the nonlinearity is inside the residual: no discontinuous iteration
@@ -192,7 +199,7 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		GetNodalPositions(X, ConfigurationType::Reference);
 		ElementJacobianNumerical(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 			nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, X, u, v, NodalTemperatures(), jacobianX, jacobianV,
-			DataNodeHistory(*this, ConfigurationType::StartOfStep));
+			DataNodeHistory(*this, ConfigurationType::StartOfStep), StepSize(*this), InitialStress(*this));
 	}
 	else
 	{
@@ -346,7 +353,22 @@ Real CObjectSolidTetrahedron::ComputeStrainEnergy(ConfigurationType configuratio
 	ElementVector u;
 	GetNodalDisplacements(u, configuration);
 	return StrainEnergy(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
-		parameters.linearKinematics, parameters.meanDilatation, u, NodalTemperatures(), DataNodeHistory(*this, configuration));
+		parameters.linearKinematics, parameters.meanDilatation, u, NodalTemperatures(), DataNodeHistory(*this, configuration), InitialStress(*this));
+}
+
+//! the output variable at the integration points, one row per point (#3597)
+bool CObjectSolidTetrahedron::GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const
+{
+	if (!SolidTetrahedron::IsIntegrationPointVariable(variableType)) { return false; }
+	PreCompute();
+	ElementVector X, u;
+	GetNodalPositions(X, ConfigurationType::Reference);
+	GetNodalDisplacements(u, configuration);
+	const bool vector3D = variableType == OutputVariableType::Position || variableType == OutputVariableType::Displacement;
+	value.SetNumberOfRowsAndColumns(numberOfPoints, vector3D ? 3 : 6);
+	SolidTetrahedron::IntegrationPointValues(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints,
+		parameters.linearKinematics, X, u, NodalTemperatures(), DataNodeHistory(*this, configuration), InitialStress(*this), 0, value);
+	return true;
 }
 
 void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition,
@@ -369,15 +391,14 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		GetNodalDisplacements(u, configuration);
 		PreCompute(); //numberOfPoints
 		const Real* history = DataNodeHistory(*this, configuration);
-		Real plasticStrain[6]; //averaged over the integration points (#3550)
+		Real plasticStrain[6]; //the field of the integration points at the local position (#3550, #3596)
 		const bool plastic = history && MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity);
-		for (Index I = 0; plastic && I < 6; I++)
-		{
-			plasticStrain[I] = 0.;
-			for (Index g = 0; g < numberOfPoints; g++) { plasticStrain[I] += history[g * historyJ2 + I] / (Real)numberOfPoints; }
-		}
+		if (plastic) { SolidTetrahedron::PlasticStrainAt(history, numberOfPoints, localPosition, plasticStrain); }
+		const Real* S0 = InitialStress(*this);
+		Real S0point[6]; //the initial stress at the local position, from the field of the points (#3597)
+		if (S0) { SolidTetrahedron::PointFieldAt(S0, 6, numberOfPoints, localPosition, S0point); }
 		value.CopyFrom(StrainOrStress(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), parameters.linearKinematics, X, u, localPosition,
-			NodalTemperatures(), plastic ? plasticStrain : nullptr));
+			NodalTemperatures(), plastic ? plasticStrain : nullptr, S0 ? S0point : nullptr));
 		break;
 	}
 	case OutputVariableType::Temperature: //the interpolated temperature, or the reference temperature (#3586)

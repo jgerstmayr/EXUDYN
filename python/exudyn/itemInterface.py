@@ -5508,7 +5508,7 @@ class VObjectSolidTetrahedron:
         return str(dict(self))
 
 class ObjectSolidTetrahedron:
-    """A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.
+    r"""A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.
     
     Args:
         name: objects's unique name; type: str
@@ -5529,6 +5529,8 @@ class ObjectSolidTetrahedron:
 
         temperature: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
 
+        initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none (#3597); type: array_like
+
         activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
 
         dataNodeNumber: a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551); type: NodeIndex
@@ -5545,7 +5547,7 @@ class ObjectSolidTetrahedron:
         Object has/provides the following types: ``Body``, ``MultiNoded``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], activeElement = True, dataNodeNumber = exudyn.InvalidIndex(), pressureFaces = [], pressures = [], followerPressure = True, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], activeElement = True, dataNodeNumber = exudyn.InvalidIndex(), pressureFaces = [], pressures = [], followerPressure = True, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.materialNumber = materialNumber
@@ -5555,6 +5557,7 @@ class ObjectSolidTetrahedron:
         self.meanDilatation = meanDilatation
         self.numericalJacobian = numericalJacobian
         self.temperature = CheckForValidNumpyArray(temperature)
+        self.initialStress = CheckForValidNumpyArray(initialStress)
         self.activeElement = activeElement
         self.dataNodeNumber = dataNodeNumber
         self.pressureFaces = copy.copy(pressureFaces)
@@ -5573,6 +5576,7 @@ class ObjectSolidTetrahedron:
         yield 'meanDilatation', self.meanDilatation
         yield 'numericalJacobian', self.numericalJacobian
         yield 'temperature', self.temperature
+        yield 'initialStress', self.initialStress
         yield 'activeElement', self.activeElement
         yield 'dataNodeNumber', self.dataNodeNumber
         yield 'pressureFaces', self.pressureFaces
@@ -5613,7 +5617,7 @@ class VObjectSolidFEM:
         return str(dict(self))
 
 class ObjectSolidFEM:
-    """A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.
+    r"""A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.
     
     Args:
         name: objects's unique name; type: str
@@ -5636,6 +5640,8 @@ class ObjectSolidFEM:
 
         temperature: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
 
+        initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597); type: array_like
+
         elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
 
         dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551); type: ArrayNodeIndex
@@ -5646,7 +5652,7 @@ class ObjectSolidFEM:
         Object has/provides the following types: ``Body``, ``MultiNoded``, ``SuperElement``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], elementsPerTask = 64, dataNodeNumbers = [], visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], elementsPerTask = 64, dataNodeNumbers = [], visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.elementNodes = np.array(elementNodes)
@@ -5657,6 +5663,7 @@ class ObjectSolidFEM:
         self.meanDilatation = meanDilatation
         self.numericalJacobian = numericalJacobian
         self.temperature = CheckForValidNumpyArray(temperature)
+        self.initialStress = CheckForValidNumpyArray(initialStress)
         self.elementsPerTask = elementsPerTask
         self.dataNodeNumbers = copy.copy(dataNodeNumbers)
         self.visualization = _ItemVisualization(visualization, VObjectSolidFEM)
@@ -5673,6 +5680,7 @@ class ObjectSolidFEM:
         yield 'meanDilatation', self.meanDilatation
         yield 'numericalJacobian', self.numericalJacobian
         yield 'temperature', self.temperature
+        yield 'initialStress', self.initialStress
         yield 'elementsPerTask', self.elementsPerTask
         yield 'dataNodeNumbers', self.dataNodeNumbers
         yield 'Vshow', dict(self.visualization)["show"]

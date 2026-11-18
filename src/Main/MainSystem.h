@@ -284,6 +284,8 @@ public:
 		const std::vector<Real>& localPosition, ConfigurationType configuration = ConfigurationType::Current) const;
 	//! get output variable from mesh node number of object with type SuperElement (GenericODE2, FFRF, FFRFreduced - CMS) with specific OutputVariableType
 	py::object PyGetObjectOutputVariableSuperElement(const py::object& itemIndex, OutputVariableType variableType, Index meshNodeNumber, ConfigurationType configuration) const;
+	//! the output variable at the integration points of a body, one row per point (#3597)
+	py::array_t<Real> PyGetObjectOutputIntegrationPoints(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration) const;
 
 	//! Get (read) parameter 'parameterName' of 'objectNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
 	virtual py::object PyGetObjectParameter(const py::object& itemIndex, const STDstring& parameterName) const;

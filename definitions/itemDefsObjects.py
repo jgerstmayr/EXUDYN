@@ -7299,6 +7299,8 @@ definitions.append(ItemDefinition(
     void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
     //! the strain energy of the configuration, integrated with the rule of the forces
     Real ComputeStrainEnergy(ConfigurationType configuration) const;
+    //! the output variable at the integration points, one row per point (#3597)
+    bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const override;
     //! subtracts the nodal forces of the pressures of pressureFaces, times the load factor, from the left-hand side
     //! forces; with jacobian != nullptr adds factor times the derivative of these terms by the positions (#3559)
     void AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const;
@@ -7372,8 +7374,8 @@ definitions.append(ItemDefinition(
     step: the radial return gives the stress and the consistent tangent of the current strain; after each step the
     element writes the updated history into the data node, so that the history is part of the system state, restored
     with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
-    are those of the elastic law of the total strain minus the plastic strain of the history, averaged over the
-    integration points of the element (#3545, #3550).
+    are those of the elastic law of the total strain minus the plastic strain at the position, the linear field of the
+    plastic strains of the integration points (#3545, #3550, #3596).
 
     #### Viscoelasticity
 
@@ -7382,6 +7384,19 @@ definitions.append(ItemDefinition(
     for a material at rest. The forces use the viscous strains of the start of the step and the size of the step;
     after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
     stresses of the branches (#3551).
+
+    #### Initial stress
+
+    `initialStress` gives an initial second Piola-Kirchhoff stress $\Sm_0$ at each integration point, 6 values per
+    point in Voigt form $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]$, point after point; empty: none. It is
+    a stress of the reference configuration, there equal to the Cauchy stress in global coordinates, and it is added to
+    the stress of the law, $\Sm = \Sm(\Em) + \Sm_0$: in the forces, in the geometric stiffness - the stress stiffening of
+    a prestressed part, which `linearKinematics` does not have -, in the strain energy $\psi + \Sm_0 : \Em$, in the trial
+    stress of `LawPlasticityJ2`, so that the yield limit sees it, and in the stress outputs, at a local position the
+    linear field of the points. It turns with the element. An initial stress not in equilibrium - a traction on a free
+    surface - makes the body move until it is; a static solution before the dynamics finds that state.
+    `mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, and `InitialStressFromFunction` in
+    `exudyn.FEM` evaluates a function of the reference position at the points (#3597).
 
     #### Surface pressure
 
@@ -7432,7 +7447,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVVelocity, r"""$\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$global velocity vector of the local position"""),
         ItemOutputVariable(OVAcceleration, r"""$\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$global acceleration vector of the local position"""),
         ItemOutputVariable(OVStrainLocal, r"""$\Em$Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain"""),
-        ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2, averaged over the integration points, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575)"""),
+        ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 (#3596) -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575)"""),
         ItemOutputVariable(OVTemperature, r"""$T(\xi,\eta,\zeta) = \sum_i N_i T_i$the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material (#3586)"""),
         ItemOutputVariable(OVStressLocal, r"""$\Sm$second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress"""),
         ItemOutputVariable(OVStrain, r"""$\mathbf{e}$Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal"""),
@@ -7478,6 +7493,10 @@ definitions.append(ItemDefinition(
             pythonName='temperature',
             defaultValue='Vector()',
             description=r'[SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='initialStress',
+            defaultValue='Vector()',
+            description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none (#3597)'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeElement',
             defaultValue=True,
@@ -7608,6 +7627,8 @@ definitions.append(ItemDefinition(
     Vector3D GetCenterOfMass(ConfigurationType configuration, bool velocity) const;
     //! the strain energy of the mesh in a configuration
     Real ComputeStrainEnergy(ConfigurationType configuration) const;
+    //! the output variable at the integration points of the elements, one row per point (#3597)
+    bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const override;
     //! the acceleration of a mesh node
     Vector3D GetMeshNodeLocalAcceleration(Index meshNodeNumber, ConfigurationType configuration = ConfigurationType::Current) const override;
     //! the acceleration of a mesh node
@@ -7643,6 +7664,15 @@ definitions.append(ItemDefinition(
     `dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
     `FEMinterface.CreateSolidFEM` adds the data nodes for such a material (#3550, #3551). The data nodes are nodes of the object after
     the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
+
+    #### Initial stress
+
+    `initialStress` is a matrix of one row per integration point of the elements - the points of element 0, then those
+    of element 1, ... -, with 6 columns in Voigt form; empty: none. It acts as `initialStress` of
+    `ObjectSolidTetrahedron`. `mbs.GetObjectOutputIntegrationPoints` gives, in this order, the reference positions of the
+    points (`Position` in the reference configuration) and their stresses (`StressLocal`), which are the initial stress
+    for another model on the same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference
+    position at the points, for a stress given as a field (#3597).
 
     #### Parallel computation
 
@@ -7736,6 +7766,10 @@ definitions.append(ItemDefinition(
             pythonName='temperature',
             defaultValue='Vector()',
             description=r'[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='initialStress',
+            defaultValue='Matrix()',
+            description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597)'),
         ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
             pythonName='elementsPerTask',
             defaultValue=64,
