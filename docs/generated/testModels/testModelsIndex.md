@@ -160,6 +160,7 @@ inspectTest
 itemParameterRenamesTest
 itemVisualizationArgumentTest
 jointArgsTest
+jointForce3DTest
 jointForceBasicTest
 journalBearingTest
 kinematicChainTest

@@ -157,10 +157,20 @@ void CObjectJointGeneric::GetOutputVariableConnector(OutputVariableType variable
 		value.CopyFrom(force);
 		break;
 	}
-	case OutputVariableType::TorqueLocal:
+	case OutputVariableType::TorqueLocal: //the torque on marker 0 in J0, from the rows of the equations (#3581)
 	{
-		Vector3D torque({ GetCurrentAEcoordinate(3), GetCurrentAEcoordinate(4), GetCurrentAEcoordinate(5) });
-		value.CopyFrom(torque);
+		Vector6D userOffset(0.);
+		if (parameters.offsetUserFunction)
+		{
+			EvaluateUserFunctionOffset(userOffset, cSystemData->GetMainSystemBacklink(), cSystemData->GetCData().GetCurrent().GetTime());
+		}
+		ConstSizeVector<maxConstraintEquations> equations;
+		Vector lambda(6);
+		for (Index i = 0; i < 6; i++) { lambda[i] = GetCurrentAEcoordinate(i); }
+		RigidMarkersDerivatives derivatives;
+		JointGenericEquations(parameters, userOffset, MarkerRigidFromMarkerData(markerData.GetMarkerData(0)),
+			MarkerRigidFromMarkerData(markerData.GetMarkerData(1)), LinkedDataVector(lambda), equations, &derivatives);
+		value.CopyFrom(JointTorqueOnMarker0(derivatives, lambda, A0all));
 		break;
 	}
 	default:

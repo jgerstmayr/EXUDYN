@@ -271,9 +271,15 @@ definitions.append(ItemKindDefinition(
 
     ## Reaction forces
 
-    The multipliers of a joint are its reaction forces and torques; the output variables give them -
-    `ForceLocal` and `TorqueLocal` in the joint frame $J0$ of marker 0 for most joints, `Force` in the
-    global frame for the spherical joint -, as the page of each joint lists them.
+    The multipliers of a joint are its reaction forces and torques. By the convention of the
+    constraints, the outputs give the **force and torque of the joint on marker 0**: `ForceLocal` and
+    `TorqueLocal` in the joint frame $J0$ for the 3D joints (`ObjectJointGeneric`,
+    `ObjectJointRevoluteZ`, `ObjectJointPrismaticX`, `ObjectJointHelicalZ`), `Force` in global
+    coordinates for `ObjectJointSpherical`, `ObjectJointRevolute2D` and the sliding joints. `TorqueLocal`
+    is the torque about the point of marker 0, computed from the rows of the rotation equations, so it
+    is the torque vector at any state of the joint. The one exception is `ObjectJointRollingDisc`,
+    whose `ForceLocal` is the force on the disc, marker 1, as for `ObjectConnectorRollingDiscPenalty`:
+    the ground is always marker 0 there, and the wheel load is what is read.
     """,
     ))
 
@@ -404,6 +410,21 @@ definitions.append(ItemKindDefinition(
     the constraint, $\left(\partial \gv / \partial \qv\right)\tp \tlambda$: the multipliers are the
     reaction forces and torques of the constraint, in the directions the page of each constraint says.
     This page holds for the joints as well.
+
+    ## Reaction forces: the convention
+
+    The equations of a constraint are written as marker 1 minus marker 0 - $\gv = \pv_{m1} - \pv_{m0}$
+    for a spherical joint, $g = k_{m1} q_{m1} - q_{m0}$ for a coordinate constraint -, and its
+    output `Force` (or `ForceLocal`, `TorqueLocal`) is the **force or torque that the constraint applies
+    to marker 0**; marker 1 gets the negative. With the ground as marker 0, the usual order, the output is
+    thus the force on the ground, the negative of the force that holds the body: a body of weight
+    $m g$ hanging on a spherical joint to the ground gives `Force` $= (0, -m g, 0)$, with the markers
+    swapped $(0, m g, 0)$; for the force on marker 1, multiply a sensor by -1. The distance constraint
+    gives its tension, positive when the markers are pulled together, independent of their order.
+
+    The static solver and the implicit time integrators give the same multipliers, so the outputs have
+    the same value and sign after `SolveStatic` and `SolveDynamic`. The explicit integrators compute no
+    multipliers: a coordinate constraint to the ground, which they eliminate, reports 0.
 
     ## Index 3 and index 2
 

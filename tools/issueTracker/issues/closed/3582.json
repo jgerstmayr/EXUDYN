@@ -1,0 +1,16 @@
+{
+  "number": 3582,
+  "title": "GenericJoint refuses alternativeConstraints",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The rotation equations of alternativeConstraints are quadratic at aligned frames, the Jacobian singular at the solution and the reaction forces meaningless (constraintForces.md 3.3, Q4); no example or test uses it. The consistency check refuses it with an error; the parameter is removed after the deprecation period.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 13:45",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsObjects.py",
+  "releaseNotes": "ObjectJointGeneric refuses alternativeConstraints=True, whose equations have a singular Jacobian at the solution; the parameter will be removed.",
+  "resolvedInVersion": "1.13.755"
+}

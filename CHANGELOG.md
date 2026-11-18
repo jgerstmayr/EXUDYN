@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 684 | 1.13.751 |
+| 1.13 | Newborn | 689 | 1.13.756 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.756** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PrismaticJoint2D gives the output Torque (#3583)
+  - description: The torque about z of the joint on marker 0, from the multiplier of the rotation equation (constraintForces.md 3.4, Q5); before only readable from the coordinates of the multipliers.
+  - **notes:** ObjectJointPrismatic2D gives the output Torque, the torque of the joint on marker 0.
+  - date resolved: **2026-11-18 13:45**, date raised: 2026-11-18
+- **1.13.755** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GenericJoint refuses alternativeConstraints (#3582)
+  - description: The rotation equations of alternativeConstraints are quadratic at aligned frames, the Jacobian singular at the solution and the reaction forces meaningless (constraintForces.md 3.3, Q4); no example or test uses it. The consistency check refuses it with an error; the parameter is removed after the deprecation period.
+  - **notes:** ObjectJointGeneric refuses alternativeConstraints=True, whose equations have a singular Jacobian at the solution; the parameter will be removed.
+  - date resolved: **2026-11-18 13:45**, date raised: 2026-11-18
+- **1.13.754** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` TorqueLocal of GenericJoint, RevoluteJointZ, PrismaticJointX and HelicalJointZ is the torque on marker 0 in J0 (#3581)
+  - description: TorqueLocal copied the multipliers of the rotation equations, which are scalar products of the axes: (tau\_x, -tau\_y, -tau\_z) for three locked rotations, (-tau\_y, tau\_x, 0) for the revolute joints, and wrong beyond the sign at a deflected state. It is now computed from the rows of the rotation equations, tau\_J0 = -A\_J0^T sum\_k (dc\_k/dtheta\_0) lambda\_k, the torque on marker 0 in J0, as ForceLocal (constraintForces.md 3.3, Q2).
+  - **notes:** TorqueLocal of ObjectJointGeneric, ObjectJointRevoluteZ, ObjectJointPrismaticX and ObjectJointHelicalZ is the torque of the joint on marker 0 in the joint frame J0; before, the components about y and z had the opposite sign and, for the revolute joints, x and y were exchanged.
+  - date resolved: **2026-11-18 13:45**, date raised: 2026-11-18
+- **1.13.753** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ANCFbeltDrive.py and generalContactFrictionTests.py fail when run alone with EXUDYN\_OUTPUTDIRECTORY (#3580)
+  - description: Both test models read the solution file by LoadSolutionFile('solution/coordinatesSolution.txt') relative to the working directory, while the solver writes it into EXUDYN\_OUTPUTDIRECTORY; run alone they read a stale or missing file and fail (number of columns inconsistent). mbs.SolutionViewer() without the solution reads the file the solver wrote.
+  - **notes:** ANCFbeltDrive.py and generalContactFrictionTests.py run alone also with EXUDYN\_OUTPUTDIRECTORY: the SolutionViewer reads the solution file the solver wrote.
+  - date resolved: **2026-11-18 13:45**, date raised: 2026-11-18
+- **1.13.752** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The reaction forces of the constraints and joints in the item descriptions and a general section on the constraints (#3558)
+  - description: Move the results of docs/dev/design/constraintForces.md into the detailed descriptions of the constraint and joint objects (what the outputs Force and Torque give, their frame and sign) and a general section on the Lagrange multipliers and the reaction forces; the design file keeps only what is internal.
+  - **notes:** The descriptions of the constraints and joints say what their reaction outputs give: the force or torque of the constraint on marker 0, in which frame; marker 1 gets the negative; ObjectJointRollingDisc gives the force on the disc.
+  - date resolved: **2026-11-18 13:45**, date raised: 2026-11-17
 - **1.13.751** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` solidFEMPlasticClip.py: the plastic and the elastic clip side by side in one system (#3577)
   - description: The example built a SystemContainer per simulation, and the second one took the renderer from the first, so that the SolutionViewer of the first failed. Both clips are now in one system, side by side, solved in one static solve; the gaps unchanged.
   - **notes:** solidFEMPlasticClip.py: the plastic and the elastic clip side by side in one system and one static solve; the SolutionViewer works.

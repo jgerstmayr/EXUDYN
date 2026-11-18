@@ -1,0 +1,15 @@
+{
+  "number": 3583,
+  "title": "PrismaticJoint2D gives the output Torque",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The torque about z of the joint on marker 0, from the multiplier of the rotation equation (constraintForces.md 3.4, Q5); before only readable from the coordinates of the multipliers.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 13:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectJointPrismatic2D gives the output Torque, the torque of the joint on marker 0.",
+  "resolvedInVersion": "1.13.756"
+}

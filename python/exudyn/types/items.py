@@ -1760,7 +1760,7 @@ items = {
       'offsetUserFunctionParameters': {'type': 'Vector6D', 'size': '6', 'range': '', 'default': '[0.,0.,0.,0.,0.,0.]', 'mustBeGiven': False, 'description': "vector of 6 parameters for joint's offsetUserFunction"},
       'offsetUserFunction': {'type': 'ObjectJointGenericOffsetUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python function which defines the time-dependent (fixed) offset of translation (indices 0,1,2) and rotation (indices 3,4,5) joint coordinates with parameters (mbs, t, offsetUserFunctionParameters)'},
       'offsetUserFunction_t': {'type': 'ObjectJointGenericOffsetUserFunction_t', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': '(NOT IMPLEMENTED YET)time derivative of offsetUserFunction using the same parameters'},
-      'alternativeConstraints': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'this is an experimental flag, may change in future: if uses alternative contraint equations for rotations, currently in case of 3 locked rotations: :math:`{}^{0}{\\mathbf{t}}_{x0}\\tp ({}^{0}{\\mathbf{t}}_{y1} \\times {}^{0}{\\mathbf{t}}_{z0})`, :math:`{}^{0}{\\mathbf{t}}_{y0}\\tp ({}^{0}{\\mathbf{t}}_{z1} \\times {}^{0}{\\mathbf{t}}_{x0})`, :math:`{}^{0}{\\mathbf{t}}_{z0}\\tp ({}^{0}{\\mathbf{t}}_{x1} \\times {}^{0}{\\mathbf{t}}_{y0})`; this avoids 180° flips of the standard configuration in static computations, but leads to different values in Lagrange multipliers'},
+      'alternativeConstraints': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'deprecated, refused when True: the alternative equations of three locked rotations, :math:`{}^{0}{\\mathbf{t}}_{x0}\\tp ({}^{0}{\\mathbf{t}}_{y1} \\times {}^{0}{\\mathbf{t}}_{z0}) - 1` and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582); the parameter will be removed'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
@@ -1883,7 +1883,7 @@ items = {
     'kind': 'Object',
     'types': ['Connector', 'Constraint'],
     'requestedMarkerTypes': ['Position', 'Orientation'],
-    'outputVariables': ['Distance', 'Rotation', 'Position', 'Velocity', 'DisplacementLocal', 'ForceLocal', 'HomogeneousTransformation', 'HomogeneousTransformationLocal', 'ConstraintEquation'],
+    'outputVariables': ['Distance', 'Rotation', 'Position', 'Velocity', 'DisplacementLocal', 'ForceLocal', 'Torque', 'HomogeneousTransformation', 'HomogeneousTransformationLocal', 'ConstraintEquation'],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "constraints's unique name"},
       'markerNumbers': {'type': 'ArrayMarkerIndex', 'size': '', 'range': '', 'default': '[ exudyn.InvalidIndex(), exudyn.InvalidIndex() ]', 'mustBeGiven': False, 'description': 'list of markers used in connector'},

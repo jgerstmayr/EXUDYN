@@ -170,6 +170,30 @@ inline void JointRelativeFrameEquations_t(const Index* constrainedAxes, bool alt
 	}
 }
 
+//! the torque of a joint on marker 0, about the point of marker 0, in the joint frame J0 (rotation A0all): the
+//! rotational part of the generalized force -D^T lambda of the rows D of its equations (#3581); one lambda per row
+template<class TVector>
+inline Vector3D JointTorqueOnMarker0(const RigidMarkersDerivatives& derivatives, const TVector& lambda,
+	const Matrix3D& A0all)
+{
+	Vector3D torque(0.);
+	for (Index k = 0; k < derivatives.NumberOfRows(); k++)
+	{
+		for (Index c = 0; c < 3; c++) { torque[c] -= derivatives(k, 3 + c) * lambda[k]; }
+	}
+	return Transposed(A0all) * torque;
+}
+
+//! the kinematics of a rigid marker for the connector interface from its marker data, for the outputs of the joints
+inline MarkerRigid<Real> MarkerRigidFromMarkerData(const MarkerData& markerData)
+{
+	MarkerRigid<Real> marker;
+	marker.frame = HomogeneousTransformation(markerData.orientation, markerData.position);
+	marker.velocity = markerData.velocity;
+	marker.angularVelocityLocal = markerData.angularVelocityLocal;
+	return marker;
+}
+
 //! the equations of the constrained axes only, in their order, and their rows - for a joint without Lagrange multipliers
 //! for its free axes (ObjectJointRevoluteZ, ObjectJointPrismaticX)
 inline void JointConstrainedEquations(const Index* constrainedAxes, const Vector6D& values, ConstSizeVector<maxConstraintEquations>& equations,

@@ -210,10 +210,15 @@ void CObjectJointHelicalZ::GetOutputVariableConnector(OutputVariableType variabl
 		value.CopyFrom(force);
 		break;
 	}
-	case OutputVariableType::TorqueLocal:
+	case OutputVariableType::TorqueLocal: //the torque on marker 0 in J0, from the rows of the equations (#3581)
 	{
-		Vector3D torque({ GetCurrentAEcoordinate(3), GetCurrentAEcoordinate(4), -parameters.pitch*GetCurrentAEcoordinate(2) });
-		value.CopyFrom(torque);
+		ConstSizeVector<maxConstraintEquations> equations;
+		Vector lambda(5);
+		for (Index i = 0; i < 5; i++) { lambda[i] = GetCurrentAEcoordinate(i); }
+		RigidMarkersDerivatives derivatives;
+		HelicalJointEquations(parameters, MarkerRigidFromMarkerData(markerData.GetMarkerData(0)),
+			MarkerRigidFromMarkerData(markerData.GetMarkerData(1)), LinkedDataVector(lambda), equations, &derivatives);
+		value.CopyFrom(JointTorqueOnMarker0(derivatives, lambda, A0));
 		break;
 	}
 	default:

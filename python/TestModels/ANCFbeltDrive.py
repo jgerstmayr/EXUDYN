@@ -330,9 +330,8 @@ if not testIsActive:
     SC.visualizationSettings.general.autoFitScene = False
     SC.visualizationSettings.general.graphicsUpdateInterval=0.02
     
-    sol = LoadSolutionFile('solution/coordinatesSolution.txt', safeMode=True)#, maxRows=100)
     exu.Print('start SolutionViewer')
-    mbs.SolutionViewer(sol)
+    mbs.SolutionViewer() #the solution file the solver wrote, also in EXUDYN_OUTPUTDIRECTORY (#3580)
 
 
 if not testIsActive: 

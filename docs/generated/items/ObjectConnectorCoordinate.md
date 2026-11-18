@@ -60,7 +60,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Displacement | $\Delta q$ | relative scalar displacement of marker coordinates, not including factor1 |
 | Velocity | $\Delta v$ | difference of scalar marker velocity coordinates, not including factor1 |
 | ConstraintEquation | $\cv$ | (residuum of) constraint equation |
-| Force | $\lambda_0$ | scalar constraint force (Lagrange multiplier) |
+| Force | $\lambda_0$ | the Lagrange multiplier, the generalized force on the coordinate of marker m0; marker m1 gets $-k_{m1}\lambda_0$, $k_{m1}$ = factorValue1; with the ground as marker m0 the force that holds the coordinate is $-\lambda_0$ (#3553) |
 
 (description-objectconnectorcoordinate)=
 ## Detailed description

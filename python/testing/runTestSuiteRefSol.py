@@ -352,6 +352,7 @@ def TestExamplesReferenceSolution():
         'solidPressureTest.py':-0.002, #new 2026-11-17: surface pressure of ObjectSolidTetrahedron, the displacement -p/E (#3559)
         'coordinateConstraintForceTest.py':-50.0, #new 2026-11-17: the Force of CoordinateConstraint, the same sign in all solvers (#3552, #3553)
         'jointForceBasicTest.py':-160.0, #new 2026-11-17: the Force of DistanceConstraint, SphericalJoint, RevoluteJoint2D, the same sign in all solvers (#3554)
+        'jointForce3DTest.py':6.5, #new 2026-11-18: ForceLocal and TorqueLocal of the 3D joints the force and torque on marker 0 in J0, Torque of PrismaticJoint2D, alternativeConstraints refused (#3581, #3582, #3583)
         'ANCFThinPlateCantileverTest.py':3.9748842151838932, #new 2026-11-17: large deflection of a cantilever, ANCF thin plate strip vs. ANCFCable2D, full and reduced integration (Sze et al. 2004); the strip under an end moment (#3564, #3565)
         'ANCFThinPlateSlitAnnularPlateTest.py':2.6788075040376365, #new 2026-11-17: slit annular plate under a lifting line force, polar surface map (Sze et al. 2004) (#3564)
         'ANCFThinPlateHemisphericalShellTest.py':0.5277247633332154, #new 2026-11-17: quarter of the hemispherical shell with a hole under radial forces (Sze et al. 2004); the linear case of MacNeal and Harder (#3564, #3565)

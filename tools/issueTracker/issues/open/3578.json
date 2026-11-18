@@ -1,0 +1,12 @@
+{
+  "number": 3578,
+  "title": "GJK reports two almost parallel touching faces as touching while they penetrate, EPA returns normals off the face",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Found with #3573: for a box resting on a face, GJK of GeometryConvex.h returned a distance of about 1e-13 with a sideways normal while the faces penetrated by 4.9e-6, and EPA, for 1 in 100 perturbations of 1e-9 m, the normal of a side face with a penetration of the size of the box. ObjectContactConvexConvex corrects it by the separation along the face normals (#3573); exudyn.cUtilities.Distance and the other users of ConvexDistance still give the degenerate result. To do: the correction in GeometryConvex.h for the shapes with faces (box, polytope), or a robust termination of GJK and EPA, tested on the resting box with perturbations.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "file": "src/Linalg/GeometryConvex.h"
+}

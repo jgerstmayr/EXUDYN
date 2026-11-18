@@ -6520,6 +6520,34 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-41-6"></a>
+### RG4.41.6 — The reaction forces in the descriptions, TorqueLocal of the 3D joints, alternativeConstraints, the Torque of PrismaticJoint2D; RG4.38.16 (2026-11-18, #3558, #3580-#3583)
+
+- Maintainer 2026-11-18: Q2-Q7 of constraintForces.md accepted as recommended. Also: #3574 the Jacobian update on the
+  flag, measured in a sub-step (RG4.38.12.1); raise and add steps for the GJK degeneracy (#3578, RG4.38.14), the pushed
+  cylinder (#3579, RG4.38.15, low priority) and the two crashes (#3580, RG4.38.16); RG4.38.6 more information
+  wanted, probably not needed.
+- #3581: JointTorqueOnMarker0 in JointRelativeFrame.h, the torque on marker 0 about its point, in J0:
+  -A_J0^T sum_k D(k, 3..5) lambda_k over all rows D of the equations (the translations included, their lever arm about
+  the point of marker 0); MarkerRigidFromMarkerData gives the kinematics of the connector interface from the marker
+  data of the output. GenericJoint (with the offset of its user function), RevoluteJointZ, PrismaticJointX and
+  HelicalJointZ (its coupling row gives -h lambda_2 by itself). The evaluation of RG4.41.3 again: all cases give the
+  applied T, with the markers swapped -T, static and dynamic, a rotated body unchanged.
+- #3582: MainObjectJointGeneric::CheckPreAssembleConsistency refuses alternativeConstraints=True; the parameter
+  described as deprecated, to be removed; the case GenericAlternative of test_connectorInterface.py (the Jacobian of
+  the alternative equations by AD against central differences) removed with it.
+- #3583: PrismaticJoint2D Torque = -(t0 x n1) lambda_1, global: d(t0*n1) = (t0 x n1)*dtheta0.
+- #3558: the convention (marker 1 minus marker 0, the output on marker 0, the solvers) in the general section of the
+  constraints of itemKindDefinitions.py, the reaction outputs of the joints in theirs, with JointRollingDisc the
+  documented exception; the output texts of CoordinateConstraint, CoordinateVectorConstraint, DistanceConstraint,
+  JointUser, the 3D joints, SphericalJoint, RevoluteJoint2D, PrismaticJoint2D, the sliding joints and JointRollingDisc
+  say the marker and the frame. No separate paragraph per object: the output texts carry it.
+- jointForce3DTest.py: the 7 cases of RG4.41.3 with and without swapped markers, the rotated body, the refusal,
+  PrismaticJoint2D; result 6.5. Examples reading TorqueLocal (pistonEngine.py, ROSMobileManipulator.py) record other
+  values now; no test reference changed.
+- #3580: ANCFbeltDrive.py and generalContactFrictionTests.py call mbs.SolutionViewer() instead of loading
+  'solution/coordinatesSolution.txt' relative to the working directory; both run alone now.
+
 <a id="rg4-38-13"></a>
 ### RG4.38.13 — The contact test models show a ground plate and shadows (2026-11-18, #3576)
 

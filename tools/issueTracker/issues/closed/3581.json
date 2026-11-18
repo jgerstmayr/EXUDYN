@@ -1,0 +1,15 @@
+{
+  "number": 3581,
+  "title": "TorqueLocal of GenericJoint, RevoluteJointZ, PrismaticJointX and HelicalJointZ is the torque on marker 0 in J0",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "TorqueLocal copied the multipliers of the rotation equations, which are scalar products of the axes: (tau_x, -tau_y, -tau_z) for three locked rotations, (-tau_y, tau_x, 0) for the revolute joints, and wrong beyond the sign at a deflected state. It is now computed from the rows of the rotation equations, tau_J0 = -A_J0^T sum_k (dc_k/dtheta_0) lambda_k, the torque on marker 0 in J0, as ForceLocal (constraintForces.md 3.3, Q2).",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 13:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "TorqueLocal of ObjectJointGeneric, ObjectJointRevoluteZ, ObjectJointPrismaticX and ObjectJointHelicalZ is the torque of the joint on marker 0 in the joint frame J0; before, the components about y and z had the opposite sign and, for the revolute joints, x and y were exchanged.",
+  "resolvedInVersion": "1.13.754"
+}

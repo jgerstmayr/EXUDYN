@@ -387,19 +387,19 @@
    "fingerprint": "b53d16e676ed"
   },
   "ObjectJointGeneric": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-18",
    "by": "Claude-JG",
-   "fingerprint": "c14dd2188bbc"
+   "fingerprint": "24e6329a7e3d"
   },
   "ObjectJointPrismatic2D": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-18",
    "by": "Claude-JG",
-   "fingerprint": "982a54a7c6f4"
+   "fingerprint": "38375af93b21"
   },
   "ObjectJointPrismaticX": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-18",
    "by": "Claude-JG",
-   "fingerprint": "964ee6fbd4ff"
+   "fingerprint": "d513d140ee44"
   },
   "ObjectJointRevolute2D": {
    "checked": "2026-11-08",
@@ -407,9 +407,9 @@
    "fingerprint": "49505848e157"
   },
   "ObjectJointRevoluteZ": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-18",
    "by": "Claude-JG",
-   "fingerprint": "6a407cfafe04"
+   "fingerprint": "42436f65cc9e"
   },
   "ObjectJointRollingDisc": {
    "checked": "2026-11-06",

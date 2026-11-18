@@ -109,6 +109,13 @@ void CObjectJointPrismatic2D::GetOutputVariableConnector(OutputVariableType vari
 			value.CopyFrom(Transposed(A0) * (GetCurrentAEcoordinate(0) * n1));
 			break;
 		}
+		case OutputVariableType::Torque: //the torque on marker 0 from the second multiplier: d(t0*n1) = (t0 x n1)*dtheta0 (#3583)
+		{
+			Vector3D t0 = A0 * parameters.axisMarker0;
+			Vector3D n1 = A1 * parameters.normalMarker1;
+			value.CopyFrom(-GetCurrentAEcoordinate(1) * t0.CrossProduct(n1));
+			break;
+		}
 		case OutputVariableType::Distance: //the position of marker 1 along the (normalized) prismatic axis (#2735)
 		{
 			Vector3D t0 = A0 * parameters.axisMarker0;

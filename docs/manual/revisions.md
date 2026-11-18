@@ -157,6 +157,15 @@ $-k_{m1}\lambda$ (#3552, #3553). The ODE2 rows of the residual and the Jacobian 
 `MainSolverStatic` gives them, have the signs of the time integration: $\Km\qv - \fv + \Cm_{\qv}\tp\tlambda$ and the
 tangent stiffness $\Km$ (#3562).
 
+**The reaction torques of the 3D joints**: `TorqueLocal` of `ObjectJointGeneric`, `ObjectJointRevoluteZ`,
+`ObjectJointPrismaticX` and `ObjectJointHelicalZ` is the torque of the joint on marker 0 in the joint frame $J0$, as
+`ForceLocal` is the force. Before, it copied the multipliers of the rotation equations: the components about $y$ and $z$
+had the opposite sign, and for the revolute joints the components about $x$ and $y$ were exchanged; a script reading
+`TorqueLocal` gets other values now (#3581). `ObjectJointPrismatic2D` gives its torque as `Torque` (#3583).
+`ObjectJointGeneric` refuses `alternativeConstraints=True`, whose equations have a singular Jacobian at the solution
+(#3582). The descriptions of all constraints and joints say which marker and frame their reaction outputs refer to: the
+force on marker 0, except the force on the disc of `ObjectJointRollingDisc` (#3558).
+
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
 `temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).

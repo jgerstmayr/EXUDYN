@@ -52,7 +52,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Displacement | $\Delta \qv$ | relative scalar displacement of marker coordinates, not including scaling matrices |
 | Velocity | $\Delta \vv$ | difference of scalar marker velocity coordinates, not including scaling matrices |
 | ConstraintEquation | $\cv$ | (residuum of) constraint equations |
-| Force | $\tlambda$ | constraint force vector (vector of Lagrange multipliers), resulting from action of constraint equations |
+| Force | $\tlambda$ | the Lagrange multipliers; the generalized forces are $\Xm_{m0}\tp\tlambda$ on the coordinates of marker m0 and $-\Xm_{m1}\tp\tlambda$ on those of marker m1, plus the quadratic terms (#3553) |
 
 (description-objectconnectorcoordinatevector)=
 ## Detailed description

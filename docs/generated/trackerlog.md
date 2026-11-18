@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.751.dev1
+- Exudyn version = 1.13.756.dev1
 - last change = 2026-11-18
-- Number of issues = 3578
-- Number of resolved issues = 3528 (751 in current version)
+- Number of issues = 3584
+- Number of resolved issues = 3533 (756 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module (#3579)
+  - description: In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after \#3574.
+  - date raised: 2026-11-18
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Solid elements: the equivalent strain as contour (component -1 of StrainLocal and Strain) and the output StrainPlasticLocal (#3575)
   - description: The contour colors with component -1 (the norm) exclude StrainLocal and Strain, so the solid elements show no strain contour by the norm; for 6 components the equivalent (von Mises) strain is to be used. ObjectSolidTetrahedron draws no contour colors at all. With LawPlasticityJ2 the plastic part of the Green-Lagrange strain is stored per integration point but not available as an output: a new output type StrainPlasticLocal, the plastic Green-Lagrange strain in the representation of StrainLocal, for ObjectSolidTetrahedron (at the local position) and ObjectSolidFEM (averaged at the mesh nodes, as StrainLocal), with the contour and the sensors.
   - date raised: 2026-11-18
@@ -9050,9 +9053,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-17
 - `TESTING` `MEDIUM EFF` `raised by: M. Pieber` Convergence studies and graphics in the ANCF thin plate tests (#3566)
   - description: The Schwab plate, the hemispherical shell and the cantilever as a function of the mesh: run directly a table and a plot of the error over the meshes, in the test suite one coarser mesh checked for a larger error; the Schwab plate shows an eigenmode, the static models end with the SolutionViewer.
-  - date raised: 2026-11-17
-- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The reaction forces of the constraints and joints in the item descriptions and a general section on the constraints (#3558)
-  - description: Move the results of docs/dev/design/constraintForces.md into the detailed descriptions of the constraint and joint objects (what the outputs Force and Torque give, their frame and sign) and a general section on the Lagrange multipliers and the reaction forces; the design file keeps only what is internal.
   - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness (#3547)
   - description: The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
@@ -9222,3 +9222,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` GJK reports two almost parallel touching faces as touching while they penetrate, EPA returns normals off the face (#3578)
+  - description: Found with \#3573: for a box resting on a face, GJK of GeometryConvex.h returned a distance of about 1e-13 with a sideways normal while the faces penetrated by 4.9e-6, and EPA, for 1 in 100 perturbations of 1e-9 m, the normal of a side face with a penetration of the size of the box. ObjectContactConvexConvex corrects it by the separation along the face normals (\#3573); exudyn.cUtilities.Distance and the other users of ConvexDistance still give the degenerate result. To do: the correction in GeometryConvex.h for the shapes with faces (box, polytope), or a robust termination of GJK and EPA, tested on the resting box with perturbations.
+  - date raised: 2026-11-18

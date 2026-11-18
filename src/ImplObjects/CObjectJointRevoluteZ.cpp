@@ -99,10 +99,16 @@ void CObjectJointRevoluteZ::GetOutputVariableConnector(OutputVariableType variab
 		value.CopyFrom(force);
 		break;
 	}
-	case OutputVariableType::TorqueLocal:
+	case OutputVariableType::TorqueLocal: //the torque on marker 0 in J0, from the rows of the equations (#3581)
 	{
-		Vector3D torque({ GetCurrentAEcoordinate(3), GetCurrentAEcoordinate(4), 0.}); //local x, y constrained rotations; z = free rotation
-		value.CopyFrom(torque);
+		ConstSizeVector<maxConstraintEquations> equations;
+		Vector lambda(5);
+		for (Index i = 0; i < 5; i++) { lambda[i] = GetCurrentAEcoordinate(i); }
+		RigidMarkersDerivatives derivatives;
+		JointFixedAxesEquations(revoluteZConstrainedAxes, parameters.rotationMarker0, parameters.rotationMarker1,
+			MarkerRigidFromMarkerData(markerData.GetMarkerData(0)), MarkerRigidFromMarkerData(markerData.GetMarkerData(1)), false,
+			equations, &derivatives);
+		value.CopyFrom(JointTorqueOnMarker0(derivatives, lambda, A0all));
 		break;
 	}
 	default:

@@ -62,7 +62,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Position |  | position vector of joint given by marker0 |
 | Velocity |  | velocity vector of joint given by marker0 |
 | SlidingCoordinate |  | global sliding coordinate along all elements; the maximum sliding coordinate is equivalent to the reference lengths of all sliding elements |
-| Force |  | joint force vector (3D) |
+| Force | $\LU{0}{\fv} = \tlambda$ | the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556) |
 | DisplacementLocal | $[\Delta\pv\tp\tv,\;\Delta\pv\tp\nv,\;0]\tp$ | position of the sliding point on the cable relative to marker m0, $\Delta\pv$, along the unit tangent $\tv$ and the unit normal $\nv$ of the cable there: the drift of the joint |
 | ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
 

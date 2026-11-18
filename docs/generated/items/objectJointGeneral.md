@@ -23,9 +23,15 @@ axis and compute the markers and the joint frames.
 
 ## Reaction forces
 
-The multipliers of a joint are its reaction forces and torques; the output variables give them -
-`ForceLocal` and `TorqueLocal` in the joint frame $J0$ of marker 0 for most joints, `Force` in the
-global frame for the spherical joint -, as the page of each joint lists them.
+The multipliers of a joint are its reaction forces and torques. By the convention of the
+constraints, the outputs give the **force and torque of the joint on marker 0**: `ForceLocal` and
+`TorqueLocal` in the joint frame $J0$ for the 3D joints (`ObjectJointGeneric`,
+`ObjectJointRevoluteZ`, `ObjectJointPrismaticX`, `ObjectJointHelicalZ`), `Force` in global
+coordinates for `ObjectJointSpherical`, `ObjectJointRevolute2D` and the sliding joints. `TorqueLocal`
+is the torque about the point of marker 0, computed from the rows of the rotation equations, so it
+is the torque vector at any state of the joint. The one exception is `ObjectJointRollingDisc`,
+whose `ForceLocal` is the force on the disc, marker 1, as for `ObjectConnectorRollingDiscPenalty`:
+the ground is always marker 0 there, and the wheel load is what is read.
 
 (sec-drawing-objectsjoint)=
 ## Drawing

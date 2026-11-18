@@ -51,7 +51,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 |---|---|---|
 | Position | $\LU{0}{\pv}_{m0}$ | current global position of marker 0 |
 | Displacement | $\LU{0}{\pv}_{m1} - \LU{0}{\pv}_{m0}$ | the position of marker 1 relative to marker 0, global |
-| Force | $\tlambda$ | the Lagrange multipliers of the constraint equations |
+| Force | $\tlambda$ | the Lagrange multipliers of the constraint equations; the generalized forces on the markers are $-\Cm_{m0}\tp\tlambda$ and $-\Cm_{m1}\tp\tlambda$, so for equations of marker m1 minus marker m0 the force on marker m0 |
 | ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
 
 (description-objectjointuser)=

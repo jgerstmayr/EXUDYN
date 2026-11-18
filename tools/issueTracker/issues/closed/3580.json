@@ -1,0 +1,15 @@
+{
+  "number": 3580,
+  "title": "ANCFbeltDrive.py and generalContactFrictionTests.py fail when run alone with EXUDYN_OUTPUTDIRECTORY",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Both test models read the solution file by LoadSolutionFile('solution/coordinatesSolution.txt') relative to the working directory, while the solver writes it into EXUDYN_OUTPUTDIRECTORY; run alone they read a stale or missing file and fail (number of columns inconsistent). mbs.SolutionViewer() without the solution reads the file the solver wrote.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 13:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ANCFbeltDrive.py and generalContactFrictionTests.py run alone also with EXUDYN_OUTPUTDIRECTORY: the SolutionViewer reads the solution file the solver wrote.",
+  "resolvedInVersion": "1.13.753"
+}

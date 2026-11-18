@@ -1,0 +1,13 @@
+{
+  "number": 3579,
+  "title": "ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after #3574.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "file": "python/TestModels/contactCylinderCylinderRollingTest.py"
+}

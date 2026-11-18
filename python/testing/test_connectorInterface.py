@@ -273,25 +273,19 @@ def BuildConstraintModel(kind):
                                 rotationMarker0=rotation, rotationMarker1=rotation))
             mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[0.1, 0, 0]))
             mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=b)), loadVector=[1, -9.81*inertia.Mass(), 0.5]))
-    elif kind in ['Generic', 'GenericAlternative']: #a chain of rigid bodies with generic joints: rigid (alternative constraints), revolute,
-        #universal with a free translation in the frame of marker 0, a spherical one, and a revolute one with an offset;
-        #the alternative constraints have a singular Jacobian at aligned frames, so only the Jacobian is compared for them,
-        #on Rxyz nodes, whose numerical derivative is the one of the rotation increments (#2772)
+    elif kind == 'Generic': #a chain of rigid bodies with generic joints: rigid, revolute, universal with a free translation
+        #in the frame of marker 0, a spherical one, and a revolute one with an offset (alternativeConstraints is refused, #3582)
         inertia = InertiaCuboid(density=1000, sideLengths=[0.2, 0.05, 0.05])
         mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
-        joints = [([1, 1, 1, 1, 1, 1], kind == 'GenericAlternative'), ([1, 1, 1, 0, 1, 1], False), ([1, 0, 1, 1, 0, 0], False),
-                  ([1, 1, 1, 0, 0, 0], False), ([1, 1, 1, 1, 1, 0], False)]
-        for (i, (axes, alternative)) in enumerate(joints):
+        joints = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 0, 1, 1], [1, 0, 1, 1, 0, 0], [1, 1, 1, 0, 0, 0], [1, 1, 1, 1, 1, 0]]
+        for (i, axes) in enumerate(joints):
             ep = RotationMatrix2EulerParameters(np.eye(3))
-            if kind == 'GenericAlternative':
-                n = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0.2*i+0.1, 0, 0, 0, 0, 0], initialVelocities=[0.05, 0.1, 0, 0.1, 0, 0.3]))
-            else:
-                n = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2*i+0.1, 0, 0] + list(ep),
-                                                initialVelocities=[0.05, 0.1, 0] + list(AngularVelocity2EulerParameters_t([0.1, 0, 0.3], ep))))
+            n = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2*i+0.1, 0, 0] + list(ep),
+                                            initialVelocities=[0.05, 0.1, 0] + list(AngularVelocity2EulerParameters_t([0.1, 0, 0.3], ep))))
             b = mbs.AddObject(ObjectRigidBody(nodeNumber=n, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
             rotation = RotXYZ2RotationMatrix([0.2, 0.1, 0.3]) if i == 4 else np.eye(3)
             mbs.AddObject(ObjectJointGeneric(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[-0.1, 0, 0]))],
-                                             constrainedAxes=axes, alternativeConstraints=alternative,
+                                             constrainedAxes=axes,
                                              rotationMarker0=rotation, rotationMarker1=rotation))
             mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[0.1, 0, 0]))
             mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=b)), loadVector=[1, -9.81*inertia.Mass(), 0.5]))
@@ -425,10 +419,9 @@ def test_theReactionForcesWithoutCqAreCqTimesLambda(kind):
     assert min(np.abs(reaction - reactionCq).max(), np.abs(reaction + reactionCq).max()) < 1e-12 * np.abs(reaction).max()
 
 
-@pytest.mark.parametrize('kind', constraintKinds + ['GenericAlternative'])
+@pytest.mark.parametrize('kind', constraintKinds)
 def test_theConstraintJacobianByADIsTheNumericalOne(kind):
-    """C_q of JacobianAE against finite differences of the equations, along the Euler parameters too (#3201);
-    GenericAlternative: the alternative constraints of JointGeneric on Rxyz nodes (#2772)"""
+    """C_q of JacobianAE against finite differences of the equations, along the Euler parameters too (#3201)"""
     (jacobianAD, jacobianFD, reactionJacobian) = ConstraintJacobians(kind)
     assert np.abs(jacobianFD).max() > 0.1
     assert np.abs(jacobianAD - jacobianFD).max() < 1e-6 * np.abs(jacobianFD).max()

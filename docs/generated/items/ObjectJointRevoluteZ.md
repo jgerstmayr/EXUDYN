@@ -67,8 +67,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | VelocityLocal | $\LU{J0}{\Delta\vv}$ | relative translational velocity in local joint0 coordinates |
 | Rotation | $\LU{J0}{\ttheta}= [\theta_0,\theta_1,\theta_2]\tp$ | relative rotation parameters (Tait Bryan Rxyz); Z component represents rotation of joint, other components represent constraint drift |
 | AngularVelocityLocal | $\LU{J0}{\Delta\tomega}$ | relative angular velocity in joint J0 coordinates, giving a vector with Z-component only |
-| ForceLocal | $\LU{J0}{\fv}$ | joint force in local $J0$ coordinates |
-| TorqueLocal | $\LU{J0}{\mv}$ | joint torques in local $J0$ coordinates; torque around Z is zero |
+| ForceLocal | $\LU{J0}{\fv}$ | the joint force on marker m0, in the joint frame $J0$; marker m1 gets the negative |
+| TorqueLocal | $\LU{J0}{\ttau}$ | the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative; the torque about $z$ is zero (#3581) |
 | HomogeneousTransformation | $\LU{0}{\Hm}_{J0}$ | the joint frame $J0$ as homogeneous transformation: its rotation matrix and the position of marker $m0$, as 4x4 matrix $[\LU{0}{\Rot}_{J0}\;\LU{0}{\pv}_{m0};\;\Null\tp\;1]$; the Get...Output functions return it as exu.HT, a sensor stores its 16 values row by row |
 | HomogeneousTransformationLocal | $\LU{J0}{\Hm}_{J1} = \LU{0}{\Hm}_{J0}^{-1}\,\LU{0}{\Hm}_{J1}$ | the joint frame $J1$ relative to the joint frame $J0$: the relative rotation matrix $\LU{0}{\Rot}_{J0}\tp\LU{0}{\Rot}_{J1}$ and the relative position $\LU{0}{\Rot}_{J0}\tp(\LU{0}{\pv}_{m1}-\LU{0}{\pv}_{m0})$; for a joint the identity up to its free axes and its drift; returned and stored as HomogeneousTransformation |
 | ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |

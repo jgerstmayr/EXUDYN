@@ -3,9 +3,10 @@
 A design note for #3553 to #3558 (revision2026c step RG4.41) and #3552 (RG4.40). It says, for each constraint and joint
 object, what a user gets from its output variables `Force`, `Torque`, `ForceLocal` and `TorqueLocal`: which quantity,
 acting on which marker, in which frame, with which sign, and whether the static and the dynamic solvers agree. The
-evaluation of RG4.41.1 to RG4.41.5 is complete; section 5 holds the questions that must be decided before RG4.41.6
-writes the results into the item descriptions and changes the code. The formulas are plain LaTeX, so that the note
-renders in any Markdown preview; the descriptions will use the macros of the documentation.
+evaluation of RG4.41.1 to RG4.41.5 is complete; the maintainer decided the questions of section 5 (2026-11-18), and
+RG4.41.6 changed the code and wrote the results into the descriptions - the output texts of the items and the general
+sections of the constraints and joints (#3558, #3581-#3583). The formulas are plain LaTeX, so that the note renders in
+any Markdown preview; the descriptions use the macros of the documentation.
 
 ## 1. What a user gets
 
@@ -14,7 +15,8 @@ marker 0, and the reaction output is the force (torque) that the constraint appl
 negative (for a torque, without the lever arm). With the ground as marker 0 - the usual order - the output is thus the
 force on the ground, the negative of the force that holds the body.
 
-The state of the code, measured (section 3); **bold** marks what does not follow the convention:
+The state of the code after RG4.41.6 (section 3 holds the measurements from before; jointForce3DTest.py checks the
+new state):
 
 | object | output | what it is | frame |
 |---|---|---|---|
@@ -24,13 +26,12 @@ The state of the code, measured (section 3); **bold** marks what does not follow
 | SphericalJoint | Force | the force on marker 0 | global |
 | RevoluteJoint2D | Force | the force on marker 0, $[\lambda_0, \lambda_1, 0]$ | global |
 | GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ | ForceLocal | the force on marker 0 | J0 |
-| GenericJoint, PrismaticJointX, HelicalJointZ | TorqueLocal | **$(\tau_x, -\tau_y, -\tau_z)$**: the multipliers of the rotation equations, copied | J0 |
-| GenericJoint with one free rotation, RevoluteJointZ | TorqueLocal | **$(-\tau_y, \tau_x, 0)$**: exchanged, one sign wrong | J0 |
-| GenericJoint, alternativeConstraints | ForceLocal, TorqueLocal | **meaningless**: the rotation Jacobian is singular at the solution | - |
+| GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ | TorqueLocal | the torque on marker 0 about its point, from the rows of the equations (#3581); before: the multipliers copied, $(\tau_x, -\tau_y, -\tau_z)$, and $(-\tau_y, \tau_x, 0)$ for the revolute joints | J0 |
+| GenericJoint, alternativeConstraints | - | refused (#3582) | - |
 | JointUser | Force | $\boldsymbol{\lambda}$ of the user's equations; the force on marker 0 if they are written as marker 1 minus marker 0 | as the equations |
-| PrismaticJoint2D | ForceLocal | the force on marker 0, normal to the axis; no torque output ($\lambda_1$ only in the coordinates of the multipliers) | marker 0 |
+| PrismaticJoint2D | ForceLocal, Torque | the force on marker 0, normal to the axis; the torque on marker 0, global (#3583) | marker 0 |
 | JointSliding2D, JointSliding, JointALEMoving2D | Force | the force on marker 0 (the sliding point; the cable or beam is marker 1) | global |
-| JointRollingDisc | ForceLocal | **the force on marker 1, the disc**, (lateral, forward, normal) - as ObjectConnectorRollingDiscPenalty | joint frame of the contact |
+| JointRollingDisc | ForceLocal | the force on marker 1, the disc, (lateral, forward, normal) - the documented exception, as ObjectConnectorRollingDiscPenalty | joint frame of the contact |
 
 $\tau$ is the torque on marker 0 in J0. Static and implicit dynamic solvers give the same values (3.0); the explicit
 solvers give 0.
@@ -132,10 +133,12 @@ the friction. ObjectConnectorRollingDiscPenalty gives the force on the disc as w
   equation it comes from.
 - The output variable texts (`ItemOutputVariable`) say the marker and the frame in one clause.
 
-## 5. Open questions for the maintainer
+## 5. The questions and the decisions
 
-Each question with the options, what would change, and a recommendation. Q1 is answered (2026-11-18) and kept for the
-record.
+Each question with the options, what would change, and a recommendation. Decided by the maintainer 2026-11-18: Q1
+marker 0; Q2-Q7 as recommended - TorqueLocal computed (#3581), JointRollingDisc the documented exception,
+alternativeConstraints refused (#3582), the output Torque of PrismaticJoint2D (#3583), Q6 and Q7 in the descriptions
+only.
 
 **Q1 (decided): which marker the output refers to.** Marker 0 for all, as in section 1. No code changes for the
 objects that follow it; the descriptions say it.
