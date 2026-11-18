@@ -1847,7 +1847,9 @@ Real CSolverBase::PostNewton(CSystem& computationalSystem, const SimulationSetti
 		STOPTIMER(timer.python);
 	}
 
-	discontinuousError += computationalSystem.PostNewtonStep(data.tempCompDataArray, it.recommendedStepSize);
+	bool jacobianUpdate = false;
+	discontinuousError += computationalSystem.PostNewtonStep(data.tempCompDataArray, it.recommendedStepSize, &jacobianUpdate);
+	if (jacobianUpdate && discontinuous.updateJacobianAfterSwitch) { conv.jacobianUpdateRequested = true; } //a switch of a state (#3574)
 	if (!simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize)
 	{
 		it.recommendedStepSize = -1;

@@ -76,6 +76,7 @@ public:
 	MarkerTemp markerTemp[2];				//!< the two markers of a connector on the new path (#2745)
 	Real postNewtonError;    //!< the error of the discontinuous iteration (PostNewtonStep), per thread
 	Real postNewtonStepSize; //!< the step size the discontinuous iteration recommends (PostNewtonStep), per thread
+	bool postNewtonJacobianUpdate; //!< an object of the discontinuous iteration requested a Jacobian update (PostNewtonFlags::UpdateJacobian, #3574), per thread
 };
 
 //! array of temporary data used for parallelized (multithreaded) computations

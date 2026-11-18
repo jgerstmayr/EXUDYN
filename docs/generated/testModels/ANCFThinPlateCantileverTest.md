@@ -18,10 +18,15 @@ You can view and download this file on Github: [ANCFThinPlateCantileverTest.py](
 #           load (ApplyEdgeLoad, distributed=True); then the plate reproduces the cable. The plate normal is
 #           +y, so plate and cable bend in the same plane. Reference: exact elastica for P L^2/EI = 4,
 #           -U/L = 0.328941, W/L = 0.669964.
-#           As test (testIsActive): 4 elements; as example: 16 elements (mesh of Sze et al.) with graphics.
-#           The result is the sum of the normalized tip displacements (-U + W)/L of the four models.
 #           A second load case: a strip under an end moment rolls into a quarter cylinder, checked against the
-#           analytic radius and ObjectANCFCable2D; a failed check adds 1000 to the result.
+#           analytic radius and ObjectANCFCable2D.
+#           As test (testIsActive): 4 elements, the result is the sum of the normalized tip displacements
+#           (-U + W)/L of the four models; the error of 2 elements must be larger for each model, and the end
+#           moment case must pass its checks; a failed check adds 1000 to the result.
+#           As example: a convergence study on 2 to 24 elements, a table and a plot of the relative error over the
+#           number of elements, and the solution on 16 elements (mesh of Sze et al.) with graphics and the
+#           SolutionViewer. From 16 elements on, the error stays at 3e-5, the axial strain P/(EA) of the strip,
+#           which the inextensible elastica does not have.
 #
 # Author:   Michael Pieber
 # Date:     2026-10-06
@@ -50,7 +55,6 @@ tipForce = 4. * bendingStiffness / length**2                    #P L^2/EI = 4
 exactTipDisplacementU = 0.328941 * length                       #-U of the exact elastica
 exactTipDisplacementW = 0.669964 * length                       #W of the exact elastica
 
-numberOfElements = 4 if testIsActive else 16
 numberOfLoadSteps = 4
 plateOffsetZ = 1.5                                              #distance in z between the strips (graphics only)
 
@@ -60,9 +64,10 @@ clampFirstNode = [1, 1, 1, 0, 1, 1, 1, 1, 0]
 clampOtherNodes = [1, 1, 0, 0, 1, 1, 1, 1, 0]
 
 
-def CreatePlateStrip(mbs, integrationMode, positionZ):
+def CreatePlateStrip(mbs, numberOfElements, integrationMode, positionZ):
     """Create the clamped, beam-like strip of ANCF thin plate elements with the tip force.
     @param mbs: main system
+    @param numberOfElements: number of elements along the strip
     @param integrationMode: useReducedOrderIntegration of the plate elements (0 or 1)
     @param positionZ: z coordinate of the edge of the strip at y = 0
     @return: list of the tip node numbers"""
@@ -78,9 +83,10 @@ def CreatePlateStrip(mbs, integrationMode, positionZ):
     return plateMesh.boundaryNodeNumbers['right']
 
 
-def CreateCable(mbs, integrationMode):
+def CreateCable(mbs, numberOfElements, integrationMode):
     """Create the clamped ANCF cable along x with the tip force.
     @param mbs: main system
+    @param numberOfElements: number of elements along the cable
     @param integrationMode: useReducedOrderIntegration of the cable elements (0 or 2)
     @return: list with the tip node number"""
     cableTemplate = Cable2D(massPerLength=density * width * thickness, bendingStiffness=bendingStiffness,
@@ -105,58 +111,64 @@ def TipDisplacements(mbs, tipNodes):
     return -displacement[0], -displacement[1]
 
 
-systemContainer = exu.SystemContainer()
-mbs = systemContainer.AddSystem()
+def RunModel(numberOfElements, showGraphics=False):
+    """The four models in one system, they are independent of each other, under the tip force.
+    @param numberOfElements: number of elements of each strip and cable
+    @param showGraphics: True: renderer during the solution, and the solution file for the SolutionViewer
+    @return: (tipDisplacements, mbs): dictionary of (-U, W) per model and the solved system"""
+    systemContainer = exu.SystemContainer()
+    mbs = systemContainer.AddSystem()
 
-#the four models in one system; they are independent of each other
-models = {'ANCFThinPlate, full integration': CreatePlateStrip(mbs, 0, -plateOffsetZ),
-          'ANCFThinPlate, reduced integration': CreatePlateStrip(mbs, 1, -2 * plateOffsetZ - width),
-          'ANCFCable2D, full integration': CreateCable(mbs, 0),
-          'ANCFCable2D, reduced integration': CreateCable(mbs, 2)}
-mbs.Assemble()
+    models = {'ANCFThinPlate, full integration': CreatePlateStrip(mbs, numberOfElements, 0, -plateOffsetZ),
+              'ANCFThinPlate, reduced integration': CreatePlateStrip(mbs, numberOfElements, 1, -2 * plateOffsetZ - width),
+              'ANCFCable2D, full integration': CreateCable(mbs, numberOfElements, 0),
+              'ANCFCable2D, reduced integration': CreateCable(mbs, numberOfElements, 2)}
+    mbs.Assemble()
 
-simulationSettings = exu.SimulationSettings()
-simulationSettings.staticSolver.numberOfLoadSteps = numberOfLoadSteps
-simulationSettings.staticSolver.newton.relativeTolerance = 1e-12   #converged to round-off: the result does not depend on the load steps
-simulationSettings.staticSolver.newton.absoluteTolerance = 1e-12
-simulationSettings.staticSolver.verboseMode = 0 if testIsActive else 1
-simulationSettings.solution.file.write = False
-simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.staticSolver.numberOfLoadSteps = numberOfLoadSteps
+    simulationSettings.staticSolver.newton.relativeTolerance = 1e-12   #converged to round-off: the result does not depend on the load steps
+    simulationSettings.staticSolver.newton.absoluteTolerance = 1e-12
+    simulationSettings.staticSolver.verboseMode = 1 if showGraphics else 0
+    simulationSettings.solution.file.write = showGraphics          #only the SolutionViewer reads it
+    simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 
-if not testIsActive:
-    systemContainer.visualizationSettings.nodes.show = False
-    systemContainer.visualizationSettings.loads.show = False
-    systemContainer.visualizationSettings.bodies.beams.axialTiling = 32
-    systemContainer.visualizationSettings.contour.outputVariable = exu.OutputVariableType.CurvatureLocal
-    systemContainer.visualizationSettings.contour.outputVariableComponent = 0
-    systemContainer.renderer.Start()
-    systemContainer.renderer.DoIdleTasks()
+    if showGraphics:
+        systemContainer.visualizationSettings.nodes.show = False
+        systemContainer.visualizationSettings.loads.show = False
+        systemContainer.visualizationSettings.bodies.beams.axialTiling = 32
+        systemContainer.visualizationSettings.contour.outputVariable = exu.OutputVariableType.CurvatureLocal
+        systemContainer.visualizationSettings.contour.outputVariableComponent = 0
+        systemContainer.renderer.Start()
+        systemContainer.renderer.DoIdleTasks()
 
-mbs.SolveStatic(simulationSettings)
+    mbs.SolveStatic(simulationSettings)
 
-if not testIsActive:
-    systemContainer.renderer.DoIdleTasks()
-    systemContainer.renderer.Stop()
+    if showGraphics:
+        systemContainer.renderer.DoIdleTasks()
+        systemContainer.renderer.Stop()
 
-testResult = 0.
-plateCableDeviation = 0.
-for label, tipNodes in models.items():
-    tipDisplacementU, tipDisplacementW = TipDisplacements(mbs, tipNodes)
-    testResult += (tipDisplacementU + tipDisplacementW) / length
-    exu.Print(f'{label:36s}: -U = {tipDisplacementU:.6f}, W = {tipDisplacementW:.6f}; elastica: relative deviation '
-              f'{tipDisplacementU / exactTipDisplacementU - 1:+.2e}, {tipDisplacementW / exactTipDisplacementW - 1:+.2e}')
+    return {label: TipDisplacements(mbs, tipNodes) for label, tipNodes in models.items()}, mbs
 
-#the plate strip reproduces the cable with the same integration (full: 0 and 0, reduced: 1 and 2)
-labels = list(models.keys())
-for plateLabel, cableLabel in [(labels[0], labels[2]), (labels[1], labels[3])]:
-    plateDisplacements = np.array(TipDisplacements(mbs, models[plateLabel]))
-    cableDisplacements = np.array(TipDisplacements(mbs, models[cableLabel]))
-    exu.Print(f'{plateLabel} vs {cableLabel}: tip deviation {cMath.norm(plateDisplacements - cableDisplacements):.3e}')
 
-#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#a second load case (#3565): a strip of 1 m x 0.1 m under an end moment M = D b pi/(2 L) rolls into a quarter cylinder
-#of radius R = 2 L/pi, its end reaches (R, R), as ObjectANCFCable2D with the bending stiffness D b; checked against the
-#analytic radius and the cable, a failed check adds 1000 to the result
+def RelativeError(tipDisplacements):
+    """Error against the exact elastica: the larger relative error of -U and W."""
+    return max(abs(tipDisplacements[0] / exactTipDisplacementU - 1), abs(tipDisplacements[1] / exactTipDisplacementW - 1))
+
+
+def PrintResults(numberOfElements, tipDisplacements):
+    """Print the tip displacements of the four models against the elastica, and the plate against the cable."""
+    exu.Print(f'{numberOfElements} elements:')
+    for label, (tipDisplacementU, tipDisplacementW) in tipDisplacements.items():
+        exu.Print(f'  {label:36s}: -U = {tipDisplacementU:.6f}, W = {tipDisplacementW:.6f}; elastica: relative deviation '
+                  f'{tipDisplacementU / exactTipDisplacementU - 1:+.2e}, {tipDisplacementW / exactTipDisplacementW - 1:+.2e}')
+    #the plate strip reproduces the cable with the same integration (full: 0 and 0, reduced: 1 and 2)
+    labels = list(tipDisplacements.keys())
+    for plateLabel, cableLabel in [(labels[0], labels[2]), (labels[1], labels[3])]:
+        deviation = np.array(tipDisplacements[plateLabel]) - np.array(tipDisplacements[cableLabel])
+        exu.Print(f'  {plateLabel} vs {cableLabel}: tip deviation {cMath.norm(deviation):.3e}')
+
+
 failedChecks = 0
 def Check(condition, text):
     global failedChecks
@@ -164,6 +176,47 @@ def Check(condition, text):
         failedChecks += 1
         exu.Print('ANCFThinPlateCantileverTest: FAILED:', text)
 
+
+if testIsActive:
+    numberOfElements = 4
+    tipDisplacements, mbs = RunModel(numberOfElements)
+    PrintResults(numberOfElements, tipDisplacements)
+    testResult = 0.
+    for tipDisplacementU, tipDisplacementW in tipDisplacements.values():
+        testResult += (tipDisplacementU + tipDisplacementW) / length
+
+    #the coarser mesh is farther from the elastica, for each of the four models
+    coarseDisplacements, unusedMbs = RunModel(2)
+    for label in tipDisplacements:
+        exu.Print(f'{label:36s}: relative error 2 elements {RelativeError(coarseDisplacements[label]):.3e}, '
+                  f'{numberOfElements} elements {RelativeError(tipDisplacements[label]):.3e}')
+        Check(RelativeError(coarseDisplacements[label]) > RelativeError(tipDisplacements[label]),
+              label + ': the error of 2 elements is larger than that of 4 elements')
+else:
+    #convergence study; the mesh of Sze et al. (16 elements) with graphics
+    meshes = [2, 4, 8, 16, 24]   #from 32 elements on, the Newton iteration with 4 load steps does not converge
+    errors = []                     #rows: number of elements, relative error of the four models
+    for numberOfElements in meshes:
+        tipDisplacements, meshMbs = RunModel(numberOfElements, showGraphics=(numberOfElements == 16))
+        if numberOfElements == 16:
+            mbs = meshMbs
+            testResult = 0.
+            for tipDisplacementU, tipDisplacementW in tipDisplacements.values():
+                testResult += (tipDisplacementU + tipDisplacementW) / length
+        PrintResults(numberOfElements, tipDisplacements)
+        errors += [[numberOfElements] + [RelativeError(values) for values in tipDisplacements.values()]]
+
+    labels = list(tipDisplacements.keys())
+    exu.Print(f'\nconvergence against the exact elastica, -U/L = {exactTipDisplacementU / length}, '
+              f'W/L = {exactTipDisplacementW / length}: larger relative error of -U and W')
+    exu.Print('elements  ' + '  '.join(f'{label:>34s}' for label in labels))
+    for row in errors:
+        exu.Print(f'{row[0]:8d}  ' + '  '.join(f'{value:34.3e}' for value in row[1:]))
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#a second load case (#3565): a strip of 1 m x 0.1 m under an end moment M = D b pi/(2 L) rolls into a quarter cylinder
+#of radius R = 2 L/pi, its end reaches (R, R), as ObjectANCFCable2D with the bending stiffness D b; checked against the
+#analytic radius and the cable, a failed check adds 1000 to the result
 from exudyn.utilities import MarkerNodeRigid, Torque, ObjectANCFCable2D
 (momentLength, momentWidth, momentThickness, momentE) = (1., 0.1, 0.01, 2.1e9)
 momentElements = 8
@@ -217,4 +270,10 @@ testResult += 1000 * failedChecks
 
 exu.Print('solution of ANCFThinPlateCantileverTest=', testResult)
 exu.sys['testResult'] = testResult
+
+if not testIsActive:
+    mbs.PlotSensor(sensorNumbers=[np.array(errors)] * 4, components=[0, 1, 2, 3], componentsX=[-1] * 4, labels=labels,
+                   xLabel='number of elements', yLabel='relative error of the tip displacement',
+                   markerStyles=['o', 's', 'x', '+'], logScaleX=True, logScaleY=True, closeAll=True)
+    mbs.SolutionViewer()        #the tip force on 16 elements
 ```

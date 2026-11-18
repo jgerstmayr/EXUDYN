@@ -6520,6 +6520,52 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-42-4"></a>
+### RG4.42.4, RG4.42.6 — Convergence studies in the thin plate tests; ObjectANCFThinPlate no longer under construction (2026-11-18, #3566, #3568)
+
+- Maintainer 2026-11-18: do the next steps of RG4.42. The test models of M. Pieber, changed by a helper agent and
+  checked here: the references unchanged, test mode 0.3-1.5 s as before.
+- ANCFThinPlateSchwabPlateTest.py: run directly, ten eigenfrequencies of the free, simply supported and clamped plate
+  on 2, 4, 8, 16, 20 elements per side (14 s), the free plate against Table 4 of the paper (all within 7.3e-5), the
+  error of the first frequency over the mesh plotted, the CCCC eigenmodes on 16 x 16 shown; first eigenfrequency,
+  relative error to the analytic value:
+
+  | mesh | FFFF | SSSS | CCCC |
+  |---|---|---|---|
+  | 2x2 | 1.19e-2 | 9.60e-2 | 2.43e-2 |
+  | 4x4 | 3.94e-3 | 3.01e-2 | 4.66e-2 |
+  | 8x8 | 1.31e-3 | 8.12e-3 | 1.48e-2 |
+  | 16x16 | 3.71e-4 | 2.07e-3 | 3.92e-3 |
+  | 20x20 | 2.42e-4 | 1.33e-3 | 2.52e-3 |
+
+  CCCC is closer on 2x2 than on 4x4, so the test-mode check of the coarser mesh uses SSSS.
+- ANCFThinPlateHemisphericalShellTest.py: relative error against Sze et al. (V_A 4.067, -U_B 8.178) 0.623, 0.159,
+  0.050, 0.020, 0.010 on 4, 8, 12, 16, 20; the linear case tends to 0.0935, 1 % above 0.0924. Test mode checks 3x3
+  against 4x4 (2x2 fails in the static solver).
+- ANCFThinPlateCantileverTest.py: error against the elastica, plate and cable, full and reduced integration, 6.7e-2
+  (2), 1.1e-2 (4), 1.1e-3 (8), 4.8e-5 (16), 3.1e-5 (24); from 16 elements the axial strain P/(EA) = 3.3e-5, which the
+  inextensible elastica has not; 32 elements do not converge with the 4 load steps.
+- RG4.42.6: the overall and the detailed description without "under construction"; a section Verification names the
+  benchmarks and their test models.
+
+<a id="rg4-38-12"></a>
+### RG4.38.12, RG4.38.12.1 — The Jacobian update after a switch of a contact (2026-11-18, #3574)
+
+- Maintainer 2026-11-18: update the Jacobian on the flag (recommended), measured in a sub-step.
+- CSystem::PostNewtonStep initializes the flags of each object (they were read uninitialized where an object sets
+  none), collects UpdateJacobian per thread and returns it; CSolverBase::PostNewton sets jacobianUpdateRequested,
+  so the next Newton of the discontinuous iteration starts with a new Jacobian, if
+  discontinuous.updateJacobianAfterSwitch (new, default True; static solver and time integration).
+- Measured first with a temporary switch, 55 contact test models in test mode (normal module): Newton iterations
+  1164054 -> 1101400 (-5.4 %), Jacobians 326479 -> 326754, time 35.7 -> 31.4 s; contactPrimitivesTableTest 21650 ->
+  6731 iterations (2.55 -> 1.30 s), convexConvexContactTest 32806 -> 6158 (2.45 -> 0.72 s), contactCurveExample 7163 ->
+  4234, createSphereTriangleContact 24020 -> 16970.
+- 15 references moved in both modules, by 1e-14 to 1.5e-5, contactPrimitivesTableTest 1.5e-5 (fast module 7.7e-5),
+  and contactSphereSphereTest 0.4417 -> 0.4114: a sphere bouncing between two spheres with the impact model of
+  Gonthier for 2 s, sensitive to the step size - with h/2 0.3436 (off) / 0.3452 (on), with h/4 0.33267 / 0.33265: both
+  converge to the same value, the new one is closer at h. parameterConversionTestReference.txt re-recorded (the new
+  setting).
+
 <a id="rg22-1-17"></a>
 ### RG22.1.17 — The equivalent strain as contour and the output StrainPlasticLocal (2026-11-18, #3575)
 

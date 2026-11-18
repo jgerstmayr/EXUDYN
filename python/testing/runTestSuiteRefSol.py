@@ -62,7 +62,7 @@ def TestExamplesReferenceSolution():
         'robotInverseDynamicsTest.py': 14.003656075147001, #2026-11-08: 0.4 kg of link 5 on link 6 of the TX2-90L (#3371), before 14.00365089397392; 2026-11-08: the masses and inertias of ManipulatorStaubliTX2_90L from its meshes, 117 kg (#3358)
         'robotModelsTest.py': 14.429203529941592, #new 2026-11-05: the models of exudyn.robotics.models, their configurations and friction (#3277)
         'robotDictionaryTest.py': 9.516713375777167, #2026-11-08: 0.4 kg of link 5 on link 6 of the TX2-90L (#3371), before 9.51611478174561; 2026-11-08: the masses and inertias of ManipulatorStaubliTX2_90L from its meshes, 117 kg (#3358)
-        'robotFrictionEndStopsTest.py': 11.67111504236187, #2026-11-08: 0.4 kg of link 5 on link 6 of the TX2-90L (#3371), before 11.67289361036345; 2026-11-08: the masses and inertias of ManipulatorStaubliTX2_90L from its meshes, 117 kg (#3358)
+        'robotFrictionEndStopsTest.py': 11.671115042361928, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 11.67111504236187;2026-11-08: 0.4 kg of link 5 on link 6 of the TX2-90L (#3371), before 11.67289361036345; 2026-11-08: the masses and inertias of ManipulatorStaubliTX2_90L from its meshes, 117 kg (#3358)
         'raytracerBackFaceTest.py': 0.7, #new 2026-11-05: raytracer.advanced.backFaceColor (#3275)
         'raytracerGlossyReflectionTest.py': 4.2, #new 2026-11-13: material.roughness and raytracer.reflectionSamples, blurred reflections (#3473); 4.2: the check of minimumShadowWeight, a low light (#3486)
         'stlFileImportTest.py': 10.398437499999995, #2026-11-05: the file outward as Exudyn, a check of orientTriangles (#3275), before 9.398437499999998; new 2026-11-05: graphics.FromSTLfile without numpy-stl, the mass properties of the mesh (#3264)
@@ -90,8 +90,8 @@ def TestExamplesReferenceSolution():
         'connectorOutputVariablesTest.py':-1.557855069028514, #new 2026-10-01: output variables of connectors and joints (#2735), from python/testing/test_connectorOutputVariables.py
         'connectorRigidBodySpringDamperTest.py':0.18276224743194636, #new 2022-07-11 (CState Parallel); 
         'contactCoordinateTest.py':0.0553131995062827,
-        'contactCurveExample.py':0.3096143279690792, #2026-11-06: the initial accelerations: the differences of fourth order in another order of summation (#303), before 0.30961432796813537; new 2025-05-11
-        'contactSphereSphereTest.py':0.4416615668422053, #2026-09-30: step size recommended also where a contact ends (#2109); before 0.5348463502652304;           #new 2025-02-03
+        'contactCurveExample.py':0.30961432795188126, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.3096143279690792;2026-11-06: the initial accelerations: the differences of fourth order in another order of summation (#303), before 0.30961432796813537; new 2025-05-11
+        'contactSphereSphereTest.py':0.4113733606870714, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.4416615668422053;2026-09-30: step size recommended also where a contact ends (#2109); before 0.5348463502652304;           #new 2025-02-03
         'contactSphereSphereTestEAPM.py': 0.20000219249662216,      #new 2025-02-03
         'ConvexContactTest.py':0.011770267407335158, #2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.011770267407519278; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.011770267735619335; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.011770267410491468; new 2022-07-11 (CState Parallel); #before 2022-01-25?: 0.05737886603111926,
         'coordinateSpringDamperExt.py':17.432698710805155, #2026-11-02: #3204: the Jacobian with factor0/factor1, the contacts on the connector interface with dv/dq (#3201); before 17.084935539349033; new 2023-01-23
@@ -102,9 +102,9 @@ def TestExamplesReferenceSolution():
         'createFunctionsTest.py':0.042288339698062435, #2026-11-06: the initial accelerations: the differences of fourth order in another order of summation (#303), before 0.042288339697577004; 2026-11-06: the term of the initial velocities in the initial accelerations along the motion, with the part along the Euler parameters (#3289), before 0.04228833970121666; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.04228833966560139; new 2025-05-11
         'createRollingDiscPenaltyTest.py':2.112992719992224,       #new 2025-02-27
         'createRollingDiscTest.py':4.009762936276704, #2026-11-06: the initial accelerations with C_q v of the velocity-level constraints (#574), before 4.009716209090303; new 2025-03-05
-        'createSphereQuadContact.py':1.124394415571958, #2026-11-11: the substitution by the rows of the factors (#3441); before 1.1243943015734743; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 1.12439429771927; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 1.124394415274499; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 1.124394416977545; 2026-09-30: step size recommended also where a contact ends (#2109); before 1.1243776621604573;             #new 2025-06-29
-        'createSphereQuadContact2.py':0.15616582432934, #2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.15616582432943793; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.15616582432918033; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.1561658243294339; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 0.15616582432943388;new 2025-07-05
-        'createSphereTriangleContact.py':4.840244058529438, #2026-11-11: the substitution by the rows of the factors (#3441); before 4.840244058976285; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.840244059597701; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.840244058569561; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 4.840244058316264; 2026-09-30: step size recommended also where a contact ends (#2109); before 4.840960219289836;        #new 2026-09-11; tEnd shortened 0.65->0.25 on adding
+        'createSphereQuadContact.py':1.1243941075318244, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 1.124394415571958;2026-11-11: the substitution by the rows of the factors (#3441); before 1.1243943015734743; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 1.12439429771927; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 1.124394415274499; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 1.124394416977545; 2026-09-30: step size recommended also where a contact ends (#2109); before 1.1243776621604573;             #new 2025-06-29
+        'createSphereQuadContact2.py':0.1561657781050763, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.15616582432934;2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.15616582432943793; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.15616582432918033; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.1561658243294339; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 0.15616582432943388;new 2025-07-05
+        'createSphereTriangleContact.py':4.840231879633858, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 4.840244058529438;2026-11-11: the substitution by the rows of the factors (#3441); before 4.840244058976285; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.840244059597701; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.840244058569561; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 4.840244058316264; 2026-09-30: step size recommended also where a contact ends (#2109); before 4.840960219289836;        #new 2026-09-11; tEnd shortened 0.65->0.25 on adding
         'deleteItemsTest.py':-0.9860528006518324,                   #new 2025-05-10
         'distanceSensor.py':1.7491018054920742, #2026-11-04: RK44 with the clamped coordinates of the cable fixed in its stages (#3240), converged (4 times the steps: 6e-10), before 1.86776431077868
         'driveTrainTest.py':-9.269827527802477e-08, #2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before -9.269855494320467e-08; new 2023-05-20 (mainSystemExtensions); before:-9.269311940229841e-08,
@@ -246,7 +246,7 @@ def TestExamplesReferenceSolution():
         'symbolicUtilitiesTest.py':7.024076141931356, #new 2026-10-23: exudyn.symbolics.kinematics with exudyn.symbolic, numpy, math and cMath against cUtilities (#3069)
         'userJointTest.py':28.41174846637395, #2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 28.411748466347245; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 28.411748466345937; 2026-10-25: the screw over 2.5 turns, periodic, with its jacobianUserFunction, a missing Jacobian refused (#3100, #3101), before -1.8272301913592162; new 2026-10-24: ObjectJointUser, a screw joint against the analytic solution at index 3 and 2, a spherical joint against ObjectJointSpherical, the refusals (#2976)
         'userMarkerTest.py':-0.3569348653534026, #new 2026-10-24: MarkerUser, the midpoint of two mass points and a rigid marker in a revolute joint against built-in markers, the refusals (#3065)
-        'userConnectorContactTest.py':26.270810078736748, #2026-11-06: the sensors at the multiples of the write period within the reduced steps (#3286); before 26.270810078732666; new 2026-10-25: ObjectContactSphereSphere as ObjectConnectorUser with data node and postNewtonStepUserFunction, against the built-in contact, the refusals (#3102)
+        'userConnectorContactTest.py':26.270769709822304, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 26.270810078736748;2026-11-06: the sensors at the multiples of the write period within the reduced steps (#3286); before 26.270810078732666; new 2026-10-25: ObjectContactSphereSphere as ObjectConnectorUser with data node and postNewtonStepUserFunction, against the built-in contact, the refusals (#3102)
         'userConnectorTest.py':0.3942810318185941, #2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.3942810318186798; new 2026-10-23: ObjectConnectorUser with ConnectorMarkers: a spring-damper, a rigid body, a ball on an ANCF cable, the refusals (#2975)
         'userGraphicsDataTest.py':5.65312, #new 2026-10-23: graphicsData of ObjectUserBody in local coordinates, mapped by the positionUserFunction, against ObjectRigidBody and on a bent user cable, Python and symbolic (#3064)
         'userMassIntegralTest.py':-5.686955690889934, #new 2026-10-23: MarkerBodyMass and LoadMassProportional on ObjectUserBody by its massIntegralUserFunction, a user ANCF cable and a mass point (#3063)
@@ -264,17 +264,17 @@ def TestExamplesReferenceSolution():
         'initialAccelerationsTest.py':-0.1433100745972907, #2026-11-06: a prescribed motion at position and velocity level and a rolling coin (#303, #574), before -5.348914688112718; 2026-11-06: a rigid body on a spherical joint with Euler parameters, a Lie group node and Rxyz (#3289), before -2.587; new 2026-10-05: the initial accelerations of the generalized-alpha method with a constraint and initial velocity (#2235)
         'genericODE2matrixFormatsTest.py':2.0892372406725492, #new 2026-10-05: ObjectGenericODE2 with dense and sparse matrices and solvers (#777)
         'restartFileTest.py':-2.931849, #2026-11-06: the composition of rotation vectors without the quantization of small angles (#3288); before -2.93185; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before -2.931759; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before -2.93176; 2026-10-06: the final state rounded to 6 digits, it differs on Linux in the 10th (#2874), before -2.9317602918648324; new 2026-10-05: a simulation continued from its restart file computes what the uninterrupted one computes, generalized-alpha and RK44 (#2850)
-        'createItemNumbersTest.py':10.515707884914624, #2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 10.51570788484358; new 2026-10-05: the Create functions take bodies, nodes or markers in itemNumbers, bodyNumbers deprecated (#2863)
+        'createItemNumbersTest.py':10.51570788491543, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 10.515707884914624;2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 10.51570788484358; new 2026-10-05: the Create functions take bodies, nodes or markers in itemNumbers, bodyNumbers deprecated (#2863)
         'implicitRungeKuttaSolversTest.py': 216.0, #2026-11-08: Radau5, the reference Radau5 with h/8 (#3318), before 206.0; new 2026-11-05: the C++ solvers TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3: their orders and the automatic step size (#3261)
         'implicitRungeKuttaSmallStepTest.py': 8004, #new 2026-11-06: LobattoIIIA4 and Radau3 with steps 1e-5 and the Newton tolerance 1e-12 (#3307)
         'contactDistanceOutputTest.py':5.272467570487764, #new 2026-11-07: the output variable Distance of the sphere contacts, also when deactivated (#3319)
-        'contactUserFunctionTest.py':2.785239240769, #new 2026-11-07: the contactForceUserFunction of the sphere-cylinder and sphere-triangle contacts, Python and symbolic, against the built-in law (#3324)
+        'contactUserFunctionTest.py':2.7852392407685875, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 2.785239240769;new 2026-11-07: the contactForceUserFunction of the sphere-cylinder and sphere-triangle contacts, Python and symbolic, against the built-in law (#3324)
         'convexDistanceTest.py':13.364213562373093,
-        'convexConvexContactTest.py':9.948739073691192, #2026-11-07: an icosahedron dropped flat, the points in contact in the first blocks (#3349), before 8.769306311053006; 2026-11-07: the resting icosahedron, EPA refined (#3346), before 7.769306311053007; 2026-11-07: the resting cube, EPA (#3338), before 6.769306311053007; new 2026-11-07: ObjectContactConvexConvex, Distance, the contact points of faces, friction, the user function (#3331)
+        'convexConvexContactTest.py':9.948739074122265, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 9.948739073691192;2026-11-07: an icosahedron dropped flat, the points in contact in the first blocks (#3349), before 8.769306311053006; 2026-11-07: the resting icosahedron, EPA refined (#3346), before 7.769306311053007; 2026-11-07: the resting cube, EPA (#3338), before 6.769306311053007; new 2026-11-07: ObjectContactConvexConvex, Distance, the contact points of faces, friction, the user function (#3331)
         'coneContactTest.py':6.694817130343234, #new 2026-11-07: ObjectContactConeCone and ObjectContactConeTriangle, Distance, standing, upside down, lying on a side line (#3332)
         'hollowContactTest.py':4.0186324058130305, #new 2026-11-07: isHollowCylinder1 and isHollowCone1: a shaft in a bore, a shaft through a ring, a cone in a seat, the refusal of a shaft too large (#3334)
         'journalBearingTest.py':8.789021494752873, #2026-11-12: the user function without ** and np.dot, the same bits on every platform and in both modules (#3482), before 8.789027047564257; 2026-11-07: journals turning the other way, |w| in the radial force (#3345), before 7.789028309612511; new 2026-11-07: ObjectJournalBearing, the short bearing at its closed-form equilibrium, floating journals, the long bearing, the user function, the dry contact (#3335)
-        'contactPlasticityTest.py':5.400193744426681, #new 2026-11-07: the adhesive elasto-plastic model of the contact points of ObjectContactConvexConvex (#3336)
+        'contactPlasticityTest.py':5.400193744425405, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 5.400193744426681;new 2026-11-07: the adhesive elasto-plastic model of the contact points of ObjectContactConvexConvex (#3336)
         'capsulePrimitiveContactTest.py':16.948902336288814, #new 2026-11-08: capsules and ObjectContactPrimitiveConvex (#3364, #3365, #3366)
         'createPrimitiveContactsTest.py':11.238989678562266, #2026-11-07: a ball on an infinite plane given as a list (#3347), before 10.139087778562265; new 2026-11-07: the Create functions of the primitive contacts, bodies resting at their closed-form heights (#3342)
         'robotFromURDFdataTest.py':7.795297300351321, #new 2026-11-08: a Robot from the data of the URDF import (#3356)
@@ -289,9 +289,9 @@ def TestExamplesReferenceSolution():
         'urdfCompleteInertiasTest.py':22.43333333333333, #new 2026-11-09: estimates of inertias of imported robots (#3357)
         'robotCollisionShapesTest.py':19.9, #new 2026-11-09: the collision shapes of a robot (#3382)
         'robotCollisionModelTest.py':14.05, #new 2026-11-09: the collision check of a robot (#3380)
-        'contactPrimitivesTableTest.py':10.52155087018863, #new 2026-11-07: all primitive contacts on a shaken table, the first 0.4 s, its own tolerance 1e-7 (#3343)
+        'contactPrimitivesTableTest.py':10.52156600189437, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 10.52155087018863;new 2026-11-07: all primitive contacts on a shaken table, the first 0.4 s, its own tolerance 1e-7 (#3343)
         'cylinderContactTest.py':9.846609913220105, #2026-11-07: the gap offset of the side points made continuous (#3332), before 9.846609913280105; new 2026-11-07: ObjectContactCylinderCylinder and ObjectContactCylinderTriangle, Distance, the contact points of line and face contacts, the user function (#3329)
-        'sphereCylinderContactTest.py':8.613788897624831, #new 2026-11-07: ObjectContactSphereCylinder, its Distance against cUtilities.Distance, at rest on cap and side, rolling with friction (#3320) #new 2026-11-07: exudyn.cUtilities.Distance of convex shapes by GJK and EPA against closed forms and random pairs (#3317)
+        'sphereCylinderContactTest.py':8.613788897718097, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 8.613788897624831;new 2026-11-07: ObjectContactSphereCylinder, its Distance against cUtilities.Distance, at rest on cap and side, rolling with friction (#3320) #new 2026-11-07: exudyn.cUtilities.Distance of convex shapes by GJK and EPA against closed forms and random pairs (#3317)
         'sphereTrianglePlaneTest.py':6.456291520443615, #new 2026-11-07: the option infinitePlane of ObjectContactSphereTriangle (#3323)
         'kinematicChainTest.py':37.53287798230574, #new 2026-11-05: exudyn.cUtilities.KinematicChain against the Python functions of Robot (#3259)
         'libraryDeprecationTest.py':4, #new 2026-10-03: a deprecated function and argument of the Python library warn once per session at the user's line and are counted (#2807)
@@ -360,7 +360,7 @@ def TestExamplesReferenceSolution():
         'ANCFThinPlatePinchedCylinderTest.py':0.11501650740872393, #new 2026-11-17: pinched cylinder with rigid diaphragms, octant, displacement control (Sze et al. 2004) (#3564)
         'ANCFThinPlateSchwabPlateTest.py':2.310471688007392, #new 2026-11-17: square plate of Schwab et al. 2007, static cantilever and eigenfrequencies (#3564)
         'contactSphereTriangleRollingTest.py':0.649634086275136, #new 2026-11-17: rolling resistance of ContactSphereTriangle, the velocity after 1 s (#3560)
-        'contactCylinderTriangleRollingTest.py':0.6730120458864391, #new 2026-11-18: rolling resistance of ContactCylinderTriangle, the velocity after 1 s (#3546)
+        'contactCylinderTriangleRollingTest.py':0.6730120458883952, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.6730120458864391;new 2026-11-18: rolling resistance of ContactCylinderTriangle, the velocity after 1 s (#3546)
         'contactCylinderCylinderRollingTest.py':6.321297014927048, #new 2026-11-18: rolling resistance of ContactCylinderCylinder, the angular velocity after 0.5 s (#3548)
         'raytracerNOGLFWtest.py':0.28115557230831,                  #2026-11-12: soft shadows sampled on a rotated spiral, adaptive, depth-aware filtering, transparent occluders, relative shadow-ray offset (#3470-#3477); before 0.28013531271596; 2026-10-10: the edges of the bricks in front of the focal plane are drawn (#2951); before 0.28161678591179; 2026-10-01: the node of the rigid body is raytraced as a sphere (#2709); new 2026-01-03
         'reevingSystemSpringsTest.py':2.2156643963423805, #2026-11-11: the common tangent of two sheaves normalizes nB by its own length (#3412), before 2.2155575717433043; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 2.215557571743304;new 2023-07-17 (old solution contained compression forces: 2.213190117855691),
@@ -415,7 +415,7 @@ def TestExamplesReferenceSolution():
         'sliderCrankFloatingTest.py':0.5916491633788337,
         'solverExplicitODE1ODE2test.py':2.0696926769200483, #2026-11-06: the PI step size controller and the absolute values in the error scale of DOPRI5, smaller errors (#3245); before 3.3767933275918964; new 2022-07-11 (CState Parallel); 
         'sparseMatrixSpringDamperTest.py':-0.06779862812271391,     #changed to analytic Spring-Damper jacobian (missing d(vel)/dpos term): -0.06779862983767654,
-        'sphereTriangleTest2.py':4.356250090534825, #2026-11-11: the substitution by the rows of the factors (#3441); before 4.356250090534689; 2026-11-06: the composition of rotation vectors without the quantization of small angles (#3288); before 4.356293936759868; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.356293936758741; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.356293936760721; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 4.356293935400209; 2026-09-30: step size recommended also where a contact ends (#2109); before 4.35608275479331;                 #changed: 2026-01-23 (sparse acc(vel) initialization); new 2025-06-22
+        'sphereTriangleTest2.py':4.356250093803567, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 4.356250090534825;2026-11-11: the substitution by the rows of the factors (#3441); before 4.356250090534689; 2026-11-06: the composition of rotation vectors without the quantization of small angles (#3288); before 4.356293936759868; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.356293936758741; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.356293936760721; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 4.356293935400209; 2026-09-30: step size recommended also where a contact ends (#2109); before 4.35608275479331;                 #changed: 2026-01-23 (sparse acc(vel) initialization); new 2025-06-22
         'sphericalJointTest.py':4.409080445924648, #2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.409080446574851; 2026-10-01: constraints on the connector interface, reaction forces summed in another order (#2745), before 4.409080446575154;                  #new 2022-07-11 (CState Parallel);
         'springDamperUserFunctionTest.py':0.5062872273010876, #2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 0.5062872273010924;
         'stiffFlyballGovernor.py':0.8962488779109433, #2026-11-06: the composition of rotation vectors without the quantization of small angles (#3288); before 0.8962488779114737; 
@@ -693,7 +693,7 @@ def MiniExamplesReferenceSolution():
         'ObjectContactSphereSphere.py':1.0999019,
         'ObjectContactSphereCylinder.py':0.29990189999999994, #new 2026-11-07 (#3320)
         'ObjectContactCylinderCylinder.py':0.24984590488034125, #new 2026-11-07 (#3329)
-        'ObjectContactCylinderTriangle.py':0.6660221951420814, #new 2026-11-07 (#3329)
+        'ObjectContactCylinderTriangle.py':0.6660221951482568, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.6660221951420814;new 2026-11-07 (#3329)
         'ObjectContactPrimitiveConvex.py':0.29979453984045523, #new 2026-11-08 (#3364)
         'ObjectContactConvexConvex.py':0.2998038, #new 2026-11-07 (#3331)
         'ObjectContactConeCone.py':0.19979453984045525, #new 2026-11-07 (#3332)
@@ -891,23 +891,28 @@ def PerformanceTestsReferenceSolution():
 def AVX2ReferenceSolutionUpdate():
 
     refSolAVX2 = {
+        'ObjectContactCylinderTriangle.py':        0.6660221951482489,        #drift 7.9e-15 (#3574)
+        'contactPlasticityTest.py':                5.400193744425376,         #drift 2.8e-14 (#3574)
+        'createItemNumbersTest.py':                10.515707884915434,        #drift 3.6e-15 (#3574)
+        'contactSphereSphereTest.py':              0.4113703289637088,        #drift 3.0e-06 (#3574)
+        'contactCurveExample.py':                  0.30961432795188104,       #drift 2.2e-16 (#3574)
         'journalBearingTest.py':                   8.789028381051283,         #drift 1.2e-05 (#3482)
         'sliderCrank3Dbenchmark.py':               5.791191499298896,         #drift 7.1e-10 (#3482)
         'generalContactFrictionTests.py':          12.022115875486731,        #drift 4.8e-03
-        'contactPrimitivesTableTest.py':           10.52183673601526,        #drift 6.2e-04
+        'contactPrimitivesTableTest.py':           10.521913820238327,        #drift 3.5e-04 (#3574)
         'generalContactCylinderTest.py':           12.246589711797922,        #drift 3.1e-04
         'explicitSolversPostNewtonTest.py':        4.557770844507367,         #drift 1.1e-04
-        'sphereTriangleTest2.py':                  4.356258097379909,         #drift 8.0e-06
+        'sphereTriangleTest2.py':                  4.356258100644161,         #drift 8.0e-06 (#3574)
         'restartFileTest.py':                      -2.931848,                 #drift 1.0e-06
         'generalContactImplicit1.py':              0.7758156549599001,        #drift 8.9e-08
         'ANCFbeltDrive.py':                        -0.0011715885324635744,    #drift 1.0e-08
         'rollingDiscTangentialForces.py':          1.034201735797848,        #drift 4.4e-09
-        'createSphereQuadContact.py':              1.124394289657356,         #drift 3.2e-09
+        'createSphereQuadContact.py':              1.1243940918402353,        #drift 1.6e-08 (#3574)
         'computeItemTest.py':                      71.26280786192554,         #drift 2.2e-09
         'helicalJointTest.py':                     62.32477542985392,         #drift 1.8e-09
         'coordinateSpringDamperExt.py':            17.432698712456773,        #drift 1.7e-09
-        'convexConvexContactTest.py':              9.948739036586382,         #drift 6.3e-10
-        'createSphereTriangleContact.py':          4.840244060766908,         #drift 5.1e-10
+        'convexConvexContactTest.py':              9.948739074122226,         #drift 3.9e-14 (#3574)
+        'createSphereTriangleContact.py':          4.84023188151058,          #drift 1.9e-09 (#3574)
         'geometricallyExactBeamMassTest.py':       2.994207079253935,         #drift 3.6e-10
         'homogeneousTransformationParameterTest.py': 8.98193284701776,         #drift 3.5e-10
         'geometricallyExactBeamRightAngleFrame.py': 3.306181076888073,         #drift 3e-10 (2026-11-17, the static solver #3552, #3562)
@@ -924,11 +929,11 @@ def AVX2ReferenceSolutionUpdate():
         'connectorRigidBodySpringDamperTest.py':   0.1827622474313096,        #drift 6.4e-13
         'generalContactSpheresTest.py':            -1.1138547720263723,       #drift 6.3e-13
         'revoluteJointPrismaticJointTest.py':      1.25388067963708,         #drift 5.7e-13
-        'contactCylinderTriangleRollingTest.py':   0.6730120458872842,        #drift 8.5e-13 (#3546)
+        'contactCylinderTriangleRollingTest.py':   0.6730120458905576,        #drift 2.2e-12 (#3574)
         'contactCylinderCylinderRollingTest.py':   6.3212970149266,           #drift 4.5e-13 (#3548)
-        'sphereCylinderContactTest.py':            8.613788897624186,         #drift 4.4e-13
+        'sphereCylinderContactTest.py':            8.613788897718896,         #drift 8.0e-13 (#3574)
         'userMarkerTest.py':                       -0.35693486535296615,      #drift 4.4e-13
-        'contactUserFunctionTest.py':              2.785239240768809,        #drift 3.5e-13
+        'contactUserFunctionTest.py':              2.7852392407689277,        #drift 3.4e-13 (#3574)
         'mainSystemExtensionsTests.py':            57.64639447537322,          #drift 2.1e-13
         'userConnectorTest.py':                    0.3942810318185901,        #drift 2.1e-13
         'ObjectJointSpherical.py':                 -0.003786192057133453,     #drift 1.7e-13
@@ -936,11 +941,11 @@ def AVX2ReferenceSolutionUpdate():
         'contactComparisonTest.py':                4.773734739232122,         #drift 1.6e-13
         'rollingDiscRollingFrictionTest.py':       7.475420024768903,         #drift 1.5e-13
         'bricardMechanism.py':                     4.172189592782869,         #drift 1.4e-13
-        'userConnectorContactTest.py':             26.27081007873662,         #drift 1.3e-13
-        'createSphereQuadContact2.py':             0.1561658243292325,        #drift 1.2e-13
+        'userConnectorContactTest.py':             26.27076970982698,         #drift 4.7e-12 (#3574)
+        'createSphereQuadContact2.py':             0.15616577810524457,       #drift 1.7e-13 (#3574)
         'symbolicItemOutputTest.py':               3.4207948324002095,        #drift 1.1e-13
         'carRollingDiscTest.py':                   -0.2394004880419461,      #drift 1.0e-13
-        'robotFrictionEndStopsTest.py':            11.671115042362164,        #drift 1.0e-13
+        'robotFrictionEndStopsTest.py':            11.671115042361873,        #drift 5.5e-14 (#3574)
         'energiesFlexibleBodiesTest.py':           5.850196680023847,         #drift 2.1e-14 (#3497)
         'genericODE2test.py':                      0.03604546349916921,       #drift 8.0e-14
         'userRigidBodyTest.py':                    13.47575502137632,         #drift 7.3e-14

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.757.dev1
+- Exudyn version = 1.13.760.dev1
 - last change = 2026-11-18
 - Number of issues = 3584
-- Number of resolved issues = 3534 (757 in current version)
+- Number of resolved issues = 3537 (760 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9042,15 +9042,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module (#3579)
   - description: In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after \#3574.
   - date raised: 2026-11-18
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` PostNewtonFlags::UpdateJacobian is set by the connectors and contact objects but read by no solver (#3574)
-  - description: CObjectConnectorCoordinateSpringDamperExt, CObjectConnectorUser, the contact objects (ContactCoordinate, ContactCurveCircles, ContactSphereCylinder, ContactSphereSphere, ContactSphereTorus, ContactSphereTriangle and those of ContactPrimitivePoints.h) set the flag in PostNewtonStep after a switch of their contact or friction state; no solver reads it, so the modified Newton method keeps the Jacobian of the previous state after the switch. Found with \#3573: a Jacobian update from the flag did not help there and would change every contact model. To check: whether the solvers should update the Jacobian on the flag (with measurements on the contact test models and examples), or the flag is removed.
-  - date raised: 2026-11-18
-- `DOCU` `LOW EFF` `raised by: M. Pieber` ObjectANCFThinPlate is no longer under construction (#3568)
-  - description: The overall and detailed description and the output variables say under construction; with the benchmark tests in the suite this is removed and the description names the benchmarks the element is verified on.
-  - date raised: 2026-11-17
-- `TESTING` `MEDIUM EFF` `raised by: M. Pieber` Convergence studies and graphics in the ANCF thin plate tests (#3566)
-  - description: The Schwab plate, the hemispherical shell and the cantilever as a function of the mesh: run directly a table and a plot of the error over the meshes, in the test suite one coarser mesh checked for a larger error; the Schwab plate shows an eigenmode, the static models end with the SolutionViewer.
-  - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness (#3547)
   - description: The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
   - date raised: 2026-11-17

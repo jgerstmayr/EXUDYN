@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 690 | 1.13.757 |
+| 1.13 | Newborn | 693 | 1.13.760 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.760** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PostNewtonFlags::UpdateJacobian is set by the connectors and contact objects but read by no solver (#3574)
+  - description: CObjectConnectorCoordinateSpringDamperExt, CObjectConnectorUser, the contact objects (ContactCoordinate, ContactCurveCircles, ContactSphereCylinder, ContactSphereSphere, ContactSphereTorus, ContactSphereTriangle and those of ContactPrimitivePoints.h) set the flag in PostNewtonStep after a switch of their contact or friction state; no solver reads it, so the modified Newton method keeps the Jacobian of the previous state after the switch. Found with \#3573: a Jacobian update from the flag did not help there and would change every contact model. To check: whether the solvers should update the Jacobian on the flag (with measurements on the contact test models and examples), or the flag is removed.
+  - **notes:** The modified Newton method updates its Jacobian for the next discontinuous iteration when a contact or another switching connector reports a change of its state (discontinuous.updateJacobianAfterSwitch, default True); before, the flag was read by no solver.
+  - date resolved: **2026-11-18 14:33**, date raised: 2026-11-18
+- **1.13.759** `DOCU` `LOW EFF` `raised by: M. Pieber` `resolved by: M. Pieber` ObjectANCFThinPlate is no longer under construction (#3568)
+  - description: The overall and detailed description and the output variables say under construction; with the benchmark tests in the suite this is removed and the description names the benchmarks the element is verified on.
+  - **notes:** ObjectANCFThinPlate is no longer marked as under construction; its description names the benchmarks it is checked on.
+  - date resolved: **2026-11-18 14:33**, date raised: 2026-11-17
+- **1.13.758** `TESTING` `MEDIUM EFF` `raised by: M. Pieber` `resolved by: M. Pieber` Convergence studies and graphics in the ANCF thin plate tests (#3566)
+  - description: The Schwab plate, the hemispherical shell and the cantilever as a function of the mesh: run directly a table and a plot of the error over the meshes, in the test suite one coarser mesh checked for a larger error; the Schwab plate shows an eigenmode, the static models end with the SolutionViewer.
+  - **notes:** The ANCF thin plate cantilever, hemispherical shell and Schwab plate tests show their convergence over the mesh when run directly, with tables, plots and the eigenmodes or the SolutionViewer; in the test suite a coarser mesh is checked for a larger error.
+  - date resolved: **2026-11-18 14:33**, date raised: 2026-11-17
 - **1.13.757** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solid elements: the equivalent strain as contour (component -1 of StrainLocal and Strain) and the output StrainPlasticLocal (#3575)
   - description: The contour colors with component -1 (the norm) exclude StrainLocal and Strain, so the solid elements show no strain contour by the norm; for 6 components the equivalent (von Mises) strain is to be used. ObjectSolidTetrahedron draws no contour colors at all. With LawPlasticityJ2 the plastic part of the Green-Lagrange strain is stored per integration point but not available as an output: a new output type StrainPlasticLocal, the plastic Green-Lagrange strain in the representation of StrainLocal, for ObjectSolidTetrahedron (at the local position) and ObjectSolidFEM (averaged at the mesh nodes, as StrainLocal), with the contour and the sensors.
   - **notes:** ObjectSolidTetrahedron and ObjectSolidFEM give StrainPlasticLocal, the plastic part of the Green-Lagrange strain of LawPlasticityJ2; as contour with component -1, the strains of six components show the equivalent strain.

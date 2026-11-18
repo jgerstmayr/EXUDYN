@@ -2,10 +2,14 @@
   "number": 3568,
   "title": "ObjectANCFThinPlate is no longer under construction",
   "author": "M. Pieber",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "LOW",
   "description": "The overall and detailed description and the output variables say under construction; with the benchmark tests in the suite this is removed and the description names the benchmarks the element is verified on.",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 14:33",
+  "resolvedAuthor": "M. Pieber",
+  "releaseNotes": "ObjectANCFThinPlate is no longer marked as under construction; its description names the benchmarks it is checked on.",
+  "resolvedInVersion": "1.13.759"
 }

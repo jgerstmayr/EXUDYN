@@ -6916,11 +6916,9 @@ definitions.append(ItemDefinition(
     static constexpr Index nnc = 9; //!< number of node coordinates
 """,
     cParentClass=ParentClassCObjectBody,
-    overallDescription=r'OBJECT UNDER CONSTRUCTION: A 3D thin Kirchhoff plate finite element based on the absolute nodal coordinate formulation, using 4 nodes of type NodePointSlope12. The geometry as well as (deformed and distorted) reference configuration is given by the nodes. The localPosition follows unit-coordinates in the range [-1,1] for X, Y and Z coordinates; the thickness of the plate is h; This element is under construction.',
+    overallDescription=r'A 3D thin Kirchhoff plate finite element based on the absolute nodal coordinate formulation, using 4 nodes of type NodePointSlope12. The geometry as well as (deformed and distorted) reference configuration is given by the nodes. The localPosition follows unit-coordinates in the range [-1,1] for X, Y and Z coordinates; the thickness of the plate is h.',
     classType=ClassTypeObject,
-    detailedDescription=r"""    **This element is under construction**, as its class description says.
-
-    #### Nodes and coordinates
+    detailedDescription=r"""    #### Nodes and coordinates
 
     Four nodes of type `NodePointSlope12`, each with a position and the two in-plane slopes; 36
     coordinates. The local coordinates $(\xi,\,\eta) \in [-1,1]^2$ place node 0 at $(-1,-1)$, node 1 at
@@ -6981,9 +6979,21 @@ definitions.append(ItemDefinition(
 
     #### Limitations
 
-    Under construction; for output variables, the local position is given in $[-1,1]^3$. The gradients of the 12
+    For output variables, the local position is given in $[-1,1]^3$. The gradients of the 12
     thickness values are per unit length along the slopes of the nodes; the thickness function of `ShellMesh` gives
     them so.
+
+    #### Verification
+
+    The test models check the element against the benchmarks of the literature: the large deflection of a cantilever
+    strip against ObjectANCFCable2D and Sze et al. (2004), and the strip under an end moment
+    (ANCFThinPlateCantileverTest.py); the slit annular plate under a lifting line force (ANCFThinPlateSlitAnnularPlateTest.py),
+    the hemispherical shell with a hole under radial forces, also the linear case of MacNeal and Harder
+    (ANCFThinPlateHemisphericalShellTest.py), and the pinched cylinder with rigid diaphragms
+    (ANCFThinPlatePinchedCylinderTest.py), all of Sze et al. (2004); the static cantilever and the eigenfrequencies of the
+    square plate of Schwab et al. (2007) (ANCFThinPlateSchwabPlateTest.py); a plate of linearly varying thickness falling
+    under gravity (ANCFThinPlateFallingTaperedPlateTest.py); the frame of the slopes and torques
+    (ANCFThinPlateRotationTest.py).
 
     #### Development
 

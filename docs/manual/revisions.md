@@ -148,6 +148,17 @@ as touching (#3573).
 the translation of the load vector, so that the weight of curved elements and of a variable thickness is exact; before,
 it came from a coarser integration of the flat element, 6 % too small for a quarter hemisphere (#3567).
 
+**The modified Newton method after a contact switches**: when a contact, friction or another switching connector reports
+a change of its state in the discontinuous iteration, the modified Newton method updates its Jacobian for the next
+iteration; before, the flag the objects set was read by no solver, and the Jacobian of the previous state was kept.
+On the contact test models this saves 5 % of the Newton iterations and 12 % of the time; the results of contact
+models change within the tolerances of the iterations, a bouncing impact model by its sensitivity to the step size.
+`discontinuous.updateJacobianAfterSwitch = False` keeps the old behaviour (#3574).
+
+**ANCF thin plate**: `ObjectANCFThinPlate` is no longer marked as under construction; its description names the
+benchmarks the element is checked on, and the cantilever, hemispherical shell and Schwab plate tests show their
+convergence over the mesh when run directly (#3566, #3568).
+
 **The static solver and the reaction forces**: `SolveStatic` gives the Lagrange multipliers, and so the output `Force`
 of the constraints and joints, with the sign of the dynamic solvers; before, they had the opposite sign after a static
 solve. A script that reads a reaction force after `SolveStatic` sees the opposite sign now. The Jacobian of the static

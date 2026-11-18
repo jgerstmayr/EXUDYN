@@ -1086,7 +1086,7 @@ void CSystem::ComputeAlgebraicEquations(TemporaryComputationDataArray& tempArray
 
 //! PostNewtonStep: do this for every object (connector), which has a PostNewtonStep ->discontinuous iteration e.g. to resolve contact, friction or plasticity
 //! recommendedStepSize must be initialized with -1 or previous recommendation: [< 0: no recommendation, 0: use minimum step size, >0: use specific step size, if no smaller size requested by other reason]
-Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& recommendedStepSize)
+Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& recommendedStepSize, bool* jacobianUpdate)
 {
 	PreComputeItems();
 //recommendedStepSize (must be initialized with -1 or appropriately)
@@ -1114,6 +1114,7 @@ Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& rec
 		{
 			tempArray[k].postNewtonError = 0; //PNerror
 			tempArray[k].postNewtonStepSize = recommendedStepSize; //recommended step size
+			tempArray[k].postNewtonJacobianUpdate = false;
 			tempArray[k].tempIndex.SetNumberOfItems0(); //stores object indices which shall get a ltg-rebuild
 		}
 
@@ -1122,7 +1123,7 @@ Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& rec
 		{
 			Index i = cSystemData.listDiscontinuousIteration[(Index)j];
 			Index threadID = ExuThreading::TaskManager::GetThreadId();
-			PostNewtonFlags::Type postNewtonFlags;
+			PostNewtonFlags::Type postNewtonFlags = PostNewtonFlags::_None;
 
 			TemporaryComputationData& temp = tempArray[threadID];
 			Real& recommendedStepSizeLocal = temp.postNewtonStepSize;
@@ -1148,6 +1149,7 @@ Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& rec
 				{
 					temp.tempIndex.Append(i);
 				}
+				if (postNewtonFlags&PostNewtonFlags::UpdateJacobian) { temp.postNewtonJacobianUpdate = true; } //#3574
 			}
 		}, taskSplit, costs);
 
@@ -1158,6 +1160,7 @@ Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& rec
 		{
 			TemporaryComputationData& temp = tempArray[k];
 			PNerror = EXUstd::Maximum(temp.postNewtonError, PNerror);
+			if (jacobianUpdate && temp.postNewtonJacobianUpdate) { *jacobianUpdate = true; }
 
 			Real recommendedStepSizeThread = temp.postNewtonStepSize;
 			if (recommendedStepSizeThread >= 0 && (recommendedStepSizeThread < recommendedStepSize || recommendedStepSize == -1))

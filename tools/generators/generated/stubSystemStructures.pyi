@@ -158,6 +158,8 @@ class DiscontinuousSettings:
     """absolute tolerance for discontinuous (post Newton) iterations; the errors represent absolute residuals and can be quite high."""
     maxIterations: int
     """maximum number of discontinuous (post Newton) iterations."""
+    updateJacobianAfterSwitch: bool
+    """if True, the modified Newton method updates the Jacobian for the next discontinuous iteration when an object - a contact, friction, a switching connector - reports that its state switched; False keeps the Jacobian of the previous state, which may need more iterations (#3574)."""
     useRecommendedStepSize: bool
     """some objects (contact-related) provide a recommendedStepSize; if True, this recommendation is used, but may lead to very small step sizes and solver could fail if restrictions are too hard; set to False to ignore this recommendation."""
     def GetDictionary(self) -> dict: ...

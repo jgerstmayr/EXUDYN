@@ -2,10 +2,14 @@
   "number": 3566,
   "title": "Convergence studies and graphics in the ANCF thin plate tests",
   "author": "M. Pieber",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "The Schwab plate, the hemispherical shell and the cantilever as a function of the mesh: run directly a table and a plot of the error over the meshes, in the test suite one coarser mesh checked for a larger error; the Schwab plate shows an eigenmode, the static models end with the SolutionViewer.",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 14:33",
+  "resolvedAuthor": "M. Pieber",
+  "releaseNotes": "The ANCF thin plate cantilever, hemispherical shell and Schwab plate tests show their convergence over the mesh when run directly, with tables, plots and the eigenmodes or the SolutionViewer; in the test suite a coarser mesh is checked for a larger error.",
+  "resolvedInVersion": "1.13.758"
 }

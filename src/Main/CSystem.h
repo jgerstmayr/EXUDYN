@@ -365,7 +365,7 @@ public:
 
 	//! PostNewtonStep: do this for every object (connector), which has a PostNewtonStep ->discontinuous iteration e.g. to resolve contact, friction or plasticity; returns an error (residual)
 	//! recommended step size \f$h_{recom}\f$ after PostNewton(...): \f$h_{recom} < 0\f$: no recommendation, \f$h_{recom}==0\f$: use minimum step size, \f$h_{recom}>0\f$: use specific step size, if no smaller size requested by other reason
-	Real PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& recommendedStepSize);
+	Real PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& recommendedStepSize, bool* jacobianUpdate = nullptr);
 
 	//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
 	void PostDiscontinuousIterationStep();
