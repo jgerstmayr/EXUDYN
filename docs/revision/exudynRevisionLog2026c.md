@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-14"></a>
+### RG4.38.14 — EPA with the face normals as candidates (2026-11-18, #3578)
+
+- Probe: a box, a point set (the corners of the cube) and a cylinder resting on a plate (Box 4 x 4 x 0.2), penetrating
+  by 4.9e-6 and 1e-3 or touching, rotated and moved by random 1e-9; exudyn.cUtilities.Distance wrong in 3 to 15 of
+  400 cases each, the error 1.2 to 2.8 (the normal -z through the plate). EPA gave the right depth but a wrong
+  normal, whose support value is of the size of the shapes; the refinement of a cylinder and of an EPA that did not
+  converge started from that normal.
+- Fix in ConvexDistanceCores after EPA: the support value of C in a direction is an upper bound of the depth; the face
+  normals of a box (3 axes), a triangle and the caps of a cylinder or cone, both signs, replace the normal of EPA if
+  their value is below its support value by more than 1e-10 of the scale; depth, normal, the deepest point of B and its
+  projection along the normal. Then all 4800 probe cases correct to 2e-9 (the perturbation). A point set against a
+  point set has no face normals and is not covered; ObjectContactConvexConvex keeps its own face separation (#3573).
+- At touching within 1e-9 the normal of GJK is off by up to 4.5e-5: the direction of the closest points at that
+  distance, not the bug.
+- Note: the setuptools build does not follow the header dependencies; after a change of GeometryConvex.h the sources
+  including it (CObjectContactConvexConvex, CylinderCylinder, SphereCylinder, Pybind_manual_classes) must be touched.
+- convexDistanceTest.py: the resting shapes, 100 perturbations each; reference 13.364... -> 15.364... (two checks).
+
 <a id="rg6-33"></a>
 ### RG6.33, RG22.1.21, RG6.34 planned — the minimum relative contour range, the output Temperature, the icon bar planned (2026-11-18, #3586, #3591-#3593)
 

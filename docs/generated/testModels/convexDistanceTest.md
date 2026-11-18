@@ -14,7 +14,8 @@ You can view and download this file on Github: [convexDistanceTest.py](https://g
 #           triangles and convex point sets against closed-form distances and penetration depths - crossed capsules,
 #           parallel and crossed cylinders, boxes, a sphere against a triangle -, the analytic sphere-cylinder distance
 #           against GJK and EPA, and random pairs of all shapes: shape 1 moved back along the normal by the distance
-#           touches shape 0. Wrong shapes are refused. The result is the number of passed checks plus the sum of some
+#           touches shape 0; a box, a point set and a cylinder resting on a plate with perturbations of 1e-9 (#3578).
+#           Wrong shapes are refused. The result is the number of passed checks plus the sum of some
 #           distances.
 #
 # Author:   Johannes Gerstmayr
@@ -105,6 +106,23 @@ for k0 in range(6):
             errorApart = max(errorApart, abs(Distance(s0, H0, s1, HT(position1 - (d - 0.01)*n, A1))[0] - 0.01))
 exu.Print('random pairs: largest distance after moving to contact', errorTouching, ', 0.01 apart', errorApart)
 checks += [errorTouching < 1e-6, errorApart < 1e-9]
+
+#a box, a point set and a cylinder resting on a plate, penetrating by 4.9e-6 and 1e-3 or touching, rotated and moved
+#by 1e-9: the faces almost parallel, where EPA returned now and then the normal of a side face (#3578)
+plate = ConvexShape('Box', size=[4, 4, 0.2])
+cube = [[x, y, z] for x in [-0.5, 0.5] for y in [-0.5, 0.5] for z in [-0.5, 0.5]]
+rng = np.random.default_rng(1)
+errorResting = 0.
+errorRestingNormal = 0.
+for top in [ConvexShape('Box', size=[1, 1, 1]), ConvexShape('Points', points=cube), ConvexShape('Cylinder', radius=0.5, length=1)]:
+    for penetration in [4.9e-6, 1e-3, 0.]:
+        for k in range(100):
+            A1 = RotationMatrixX(rng.uniform(-1e-9, 1e-9)) @ RotationMatrixY(rng.uniform(-1e-9, 1e-9))
+            (d, p0, p1, n) = Distance(plate, HT([0, 0, -0.1]), top, HT(np.array([0.3, -0.2, 0.5 - penetration]) + rng.uniform(-1e-9, 1e-9, 3), A1))
+            errorResting = max(errorResting, abs(d + penetration))
+            errorRestingNormal = max(errorRestingNormal, np.max(np.abs(n - [0, 0, 1])))
+exu.Print('resting on a plate: largest error of the distance', errorResting, ', of the normal', errorRestingNormal)
+checks += [errorResting < 1e-8, errorRestingNormal < 1e-4] #the normal of the shapes touching within 1e-9 to about 1e-5
 
 #refused
 for (shapeType, arguments) in [('Cone', {}), ('Sphere', {}), ('Box', {'radius': 1, 'size': [1, 1, 1]}),

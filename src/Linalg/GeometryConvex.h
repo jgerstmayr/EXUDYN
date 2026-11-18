@@ -719,6 +719,53 @@ namespace EGeometry {
 		Real depth;
 		bool solid = epa.Compute(pair, simplex, 1e-10 * scale, depth, normal, pointA, pointB, count);
 		iterations += count;
+		//the face normals of the shapes: the support value of C in a direction is an upper bound of the depth, so a
+		//face normal whose value is below that of the normal of EPA replaces it; on two almost parallel touching faces
+		//EPA returned now and then the normal of a side face, whose support value is of the size of the shape (#3578)
+		if (solid)
+		{
+			Real bound = pair.Support(normal).w * normal;
+			Vector3D directions[6];
+			Index numberOfDirections = 0;
+			auto AddFaceNormals = [&](const ConvexShape& shape, const HomogeneousTransformation& HT)
+			{
+				switch (shape.type)
+				{
+				case ConvexShapeType::Box:
+					for (Index i = 0; i < 3; i++) { directions[numberOfDirections++] = HT.RotateVector(Vector3D({ i == 0 ? 1. : 0., i == 1 ? 1. : 0., i == 2 ? 1. : 0. })); }
+					break;
+				case ConvexShapeType::Cylinder: case ConvexShapeType::Cone: //the caps
+					directions[numberOfDirections++] = HT.RotateVector(Vector3D({ 0., 0., 1. }));
+					break;
+				case ConvexShapeType::Triangle:
+				{
+					Vector3D n = (shape.triangle[1] - shape.triangle[0]).CrossProduct(shape.triangle[2] - shape.triangle[0]);
+					if (n.GetL2NormSquared() > 0.) { n.Normalize(); directions[numberOfDirections++] = HT.RotateVector(n); }
+					break;
+				}
+				default: break;
+				}
+			};
+			AddFaceNormals(shape0, HT0);
+			AddFaceNormals(shape1, HT1);
+			for (Index i = 0; i < numberOfDirections; i++)
+			{
+				for (Real sign : { 1., -1. })
+				{
+					Vector3D n = sign * directions[i];
+					ConvexVertex w = pair.Support(n);
+					Real faceDepth = w.w * n;
+					if (faceDepth < bound - 1e-10 * scale)
+					{
+						bound = faceDepth;
+						depth = faceDepth;
+						normal = n;
+						pointB = w.b; //the deepest point of B, and its projection onto the face of A
+						pointA = w.b + depth * n;
+					}
+				}
+			}
+		}
 		if (!(refine && (cylinder || !epa.converged) && solid)) { return -depth; }
 		//EPA converges slowly on a cylinder, and where it stops early its face is not one of C (#3346): shape 1 moved by
 		//T = (d + delta) n out of shape 0, the closest point of

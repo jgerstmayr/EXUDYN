@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.768.dev1
+- Exudyn version = 1.13.769.dev1
 - last change = 2026-11-18
 - Number of issues = 3594
-- Number of resolved issues = 3545 (768 in current version)
+- Number of resolved issues = 3546 (769 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9216,6 +9216,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` GJK reports two almost parallel touching faces as touching while they penetrate, EPA returns normals off the face (#3578)
-  - description: Found with \#3573: for a box resting on a face, GJK of GeometryConvex.h returned a distance of about 1e-13 with a sideways normal while the faces penetrated by 4.9e-6, and EPA, for 1 in 100 perturbations of 1e-9 m, the normal of a side face with a penetration of the size of the box. ObjectContactConvexConvex corrects it by the separation along the face normals (\#3573); exudyn.cUtilities.Distance and the other users of ConvexDistance still give the degenerate result. To do: the correction in GeometryConvex.h for the shapes with faces (box, polytope), or a robust termination of GJK and EPA, tested on the resting box with perturbations.
-  - date raised: 2026-11-18

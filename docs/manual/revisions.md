@@ -190,6 +190,11 @@ strain; before, they showed no colors (#3575). `ObjectSolidTetrahedron` draws th
 
 **The renderer started after a solve** shows the current state: `SC.renderer.Start()` copies it to the visualization state; before, a renderer started after `SolveStatic` showed the state of the last update, often the initial one. If a SystemContainer created later took the renderer, `SC.renderer.Start()` and `mbs.SolutionViewer()` attach it to `SC` again, as long as it is not running (#3584).
 
+**The distance of convex shapes resting on a face**: `exudyn.cUtilities.Distance` and the contacts using it
+(`ObjectContactCylinderCylinder`, `ObjectContactSphereCylinder`, `ObjectContactConvexConvex`) take the face normals of
+a box, a triangle and the caps of a cylinder or cone as candidates of the penetration normal: for two almost parallel
+touching faces, EPA gave now and then the normal of a side face with a depth of the size of the shape (#3578).
+
 **The automatic contour range of a nearly constant field** is at least `contour.advanced.minimumRelativeRange` (default
 1e-4) times the larger of the absolute minimum and maximum, widened symmetrically: such a field is drawn in the color
 of the middle of the color bar; before, it showed the colors of its round-off. 0 switches it off (#3591).

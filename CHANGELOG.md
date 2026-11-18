@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 701 | 1.13.768 |
+| 1.13 | Newborn | 702 | 1.13.769 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.769** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GJK reports two almost parallel touching faces as touching while they penetrate, EPA returns normals off the face (#3578)
+  - description: Found with \#3573: for a box resting on a face, GJK of GeometryConvex.h returned a distance of about 1e-13 with a sideways normal while the faces penetrated by 4.9e-6, and EPA, for 1 in 100 perturbations of 1e-9 m, the normal of a side face with a penetration of the size of the box. ObjectContactConvexConvex corrects it by the separation along the face normals (\#3573); exudyn.cUtilities.Distance and the other users of ConvexDistance still give the degenerate result. To do: the correction in GeometryConvex.h for the shapes with faces (box, polytope), or a robust termination of GJK and EPA, tested on the resting box with perturbations.
+  - **notes:** After EPA, the face normals of a box, a triangle and the caps of a cylinder or cone are candidates of the penetration normal: one whose support value is below that of the normal of EPA replaces it. For shapes resting on almost parallel faces, exudyn.cUtilities.Distance and the contacts by GJK and EPA no longer give the normal of a side face with a depth of the size of the shape now and then.
+  - date resolved: **2026-11-18 18:12**, date raised: 2026-11-18
 - **1.13.768** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contour plot: the automatic range of a nearly constant field is widened to a minimum relative range (#3591)
   - description: With contour.automaticRange, a range max-min below contour.advanced.minimumRelativeRange (default 1e-4) times the larger of \|min\| and \|max\| is widened symmetrically to that size, so that a nearly constant field is drawn in one color instead of the colors of its round-off; not applied below the magnitude minimumRelativeRange squared; 0 switches it off.
   - **notes:** visualizationSettings.contour.advanced.minimumRelativeRange (default 1e-4): with automaticRange, a range below this value times the larger of \|min\| and \|max\| is widened symmetrically, so that a nearly constant field is drawn in one color; 0 switches it off.

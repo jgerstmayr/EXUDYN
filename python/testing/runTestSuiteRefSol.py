@@ -269,7 +269,7 @@ def TestExamplesReferenceSolution():
         'implicitRungeKuttaSmallStepTest.py': 8004, #new 2026-11-06: LobattoIIIA4 and Radau3 with steps 1e-5 and the Newton tolerance 1e-12 (#3307)
         'contactDistanceOutputTest.py':5.272467570487764, #new 2026-11-07: the output variable Distance of the sphere contacts, also when deactivated (#3319)
         'contactUserFunctionTest.py':2.7852392407685875, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 2.785239240769;new 2026-11-07: the contactForceUserFunction of the sphere-cylinder and sphere-triangle contacts, Python and symbolic, against the built-in law (#3324)
-        'convexDistanceTest.py':13.364213562373093,
+        'convexDistanceTest.py':15.364213562373093, #2026-11-18: two checks of the resting shapes (#3578)
         'convexConvexContactTest.py':9.948739074122265, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 9.948739073691192;2026-11-07: an icosahedron dropped flat, the points in contact in the first blocks (#3349), before 8.769306311053006; 2026-11-07: the resting icosahedron, EPA refined (#3346), before 7.769306311053007; 2026-11-07: the resting cube, EPA (#3338), before 6.769306311053007; new 2026-11-07: ObjectContactConvexConvex, Distance, the contact points of faces, friction, the user function (#3331)
         'coneContactTest.py':6.694817130343234, #new 2026-11-07: ObjectContactConeCone and ObjectContactConeTriangle, Distance, standing, upside down, lying on a side line (#3332)
         'hollowContactTest.py':4.0186324058130305, #new 2026-11-07: isHollowCylinder1 and isHollowCone1: a shaft in a bore, a shaft through a ring, a cone in a seat, the refusal of a shaft too large (#3334)
