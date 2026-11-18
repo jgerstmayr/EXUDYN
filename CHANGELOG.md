@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 706 | 1.13.773 |
+| 1.13 | Newborn | 707 | 1.13.774 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.774** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` EGeometry::ProjectInPlane subtracts the distance to the plane from every component instead of along the normal (#3595)
+  - description: p - ((p - pPlane) n) instead of p - ((p - pPlane) n) n; its only user is ObjectContactSphereTorus, whose groove circle and normal are wrong for a sphere outside the plane of the torus (a sphere at the bottom of a horizontal groove gets about (0, -0.7, -0.7)); the fix changes the results of the torus tests.
+  - **notes:** ObjectContactSphereTorus: a sphere outside the plane of the torus gets its contact by the projection of its center into that plane along the axis of the torus; before, the projection shifted every coordinate by the distance to the plane, so the groove circle and the normal were wrong out of the plane.
+  - date resolved: **2026-11-18 21:00**, date raised: 2026-11-18
 - **1.13.773** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereTorus: PostNewtonStep passed the arguments of ComputeConnectorProperties out of order (#3594)
   - description: The friction switch error of PostNewtonStep was estimated from the position of the center of the groove circle instead of the contact force; with the arguments in order, ballBearingTest changes by 0.2 percent.
   - **notes:** ObjectContactSphereTorus: the friction switch error of PostNewtonStep is computed from the contact force; it was computed from the position of the groove circle (arguments out of order). Results with friction change slightly.

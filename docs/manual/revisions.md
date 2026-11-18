@@ -144,7 +144,9 @@ also in ObjectContactSphereTriangle (#3572). Two cylinders lying side by side wi
 not in contact by their caps (#3571). `ObjectContactConvexConvex` takes the separation along a face normal where GJK reported a box resting on a face
 as touching (#3573). `ObjectContactSphereTorus` takes the rolling and drilling resistance and the bristle
 with the parameters and the data node of `ObjectContactSphereTriangle`, 8 data coordinates with the bristle; its
-post Newton step estimates the error of a switch of the friction regime with the contact force (#3547).
+post Newton step estimates the error of a switch of the friction regime with the contact force (#3547). A sphere outside the plane of the torus
+gets its contact by the projection of its center into that plane along the axis of the torus; before, the
+projection shifted every coordinate by the distance to the plane (#3595).
 
 **The weight of a curved ANCF thin plate**: a mass-proportional load on `ObjectANCFThinPlate` is its mass matrix times
 the translation of the load vector, so that the weight of curved elements and of a variable thickness is exact; before,

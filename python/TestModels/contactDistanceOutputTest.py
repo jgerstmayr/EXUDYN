@@ -39,7 +39,7 @@ def DataNode():
 def GroundMarker(position):
     return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=position))
 
-#inactive: a sphere of radius 0.5 beside the path, a triangle in the plane x = 0.3, a torus about z around the path
+#inactive: a sphere of radius 0.5 beside the path, a triangle in the plane x = 0.3, a torus about an axis parallel to z, 0.1 beside the path
 #(the torus contact is for a sphere inside its tube, so its distance is negative here)
 sphereCenter = [1, 0, 0.5]
 oSphere = mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[GroundMarker(sphereCenter), mBall], nodeNumber=DataNode(),
@@ -49,7 +49,7 @@ oTriangle = mbs.AddObject(ObjectContactSphereTriangle(markerNumbers=[mBall, Grou
                                                       sphereRadius=r, trianglePoints=exu.Vector3DList([[0, -1, -1], [0, 1, -1], [0, 0, 2]]),
                                                       contactStiffness=1e5, contactDamping=1e3, activeConnector=False,
                                                       visualization=VObjectContactSphereTriangle(show=True)))
-oTorus = mbs.AddObject(ObjectContactSphereTorus(markerNumbers=[mBall, GroundMarker([0, 0, 0.5])], nodeNumber=DataNode(),
+oTorus = mbs.AddObject(ObjectContactSphereTorus(markerNumbers=[mBall, GroundMarker([0.1, 0, 0.5])], nodeNumber=DataNode(),
                                                 sphereRadius=r, torusMajorRadius=0.4, torusMinorRadius=0.2, torusAxis=[0, 0, 1],
                                                 contactStiffness=1e5, contactDamping=1e3, activeConnector=False,
                                                 visualization=VObjectContactSphereTorus(show=True)))
@@ -65,7 +65,7 @@ def Distances():
 def ClosedForms(z): #the ball at height z, on the z axis
     return [cMath.sqrt(1 + (z - 0.5)**2) - 0.5 - r, #the sphere
             0.3 - r, #the triangle in the plane x = 0.3, the ball beside its inside (z from -1 to 2)
-            0.2 - cMath.sqrt(0.4**2 + (z - 0.5)**2) - r, #the torus, for a sphere inside its tube: the ball on its axis, the minor circles at 0.4 from it, outside the tube
+            0.2 - cMath.sqrt(0.3**2 + (z - 0.5)**2) - r, #the torus, for a sphere inside its tube: the ball 0.1 beside its axis and out of its plane, the nearest minor circle at 0.3, outside the tube
             z - 0.2 - r]
 
 checks = []

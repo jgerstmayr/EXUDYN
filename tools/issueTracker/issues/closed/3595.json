@@ -2,11 +2,15 @@
   "number": 3595,
   "title": "EGeometry::ProjectInPlane subtracts the distance to the plane from every component instead of along the normal",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "p - ((p - pPlane) n) instead of p - ((p - pPlane) n) n; its only user is ObjectContactSphereTorus, whose groove circle and normal are wrong for a sphere outside the plane of the torus (a sphere at the bottom of a horizontal groove gets about (0, -0.7, -0.7)); the fix changes the results of the torus tests.",
   "dateRaised": "2026-11-18",
   "deadline": "2027-05-17",
-  "file": "src/Linalg/Geometry.h"
+  "dateResolved": "2026-11-18 21:00",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Linalg/Geometry.h",
+  "releaseNotes": "ObjectContactSphereTorus: a sphere outside the plane of the torus gets its contact by the projection of its center into that plane along the axis of the torus; before, the projection shifted every coordinate by the distance to the plane, so the groove circle and the normal were wrong out of the plane.",
+  "resolvedInVersion": "1.13.774"
 }

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.773.dev1
+- Exudyn version = 1.13.774.dev1
 - last change = 2026-11-18
 - Number of issues = 3596
-- Number of resolved issues = 3550 (773 in current version)
+- Number of resolved issues = 3551 (774 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9205,6 +9205,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` EGeometry::ProjectInPlane subtracts the distance to the plane from every component instead of along the normal (#3595)
-  - description: p - ((p - pPlane) n) instead of p - ((p - pPlane) n) n; its only user is ObjectContactSphereTorus, whose groove circle and normal are wrong for a sphere outside the plane of the torus (a sphere at the bottom of a horizontal groove gets about (0, -0.7, -0.7)); the fix changes the results of the torus tests.
-  - date raised: 2026-11-18

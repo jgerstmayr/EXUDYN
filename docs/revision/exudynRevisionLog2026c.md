@@ -6520,6 +6520,21 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-18"></a>
+### RG4.38.18 — ContactSphereTorus: the projection into the plane of the torus along its normal (2026-11-18, #3595)
+
+- EGeometry::ProjectInPlane computed $\pv - ((\pv - \pv_P)\tp\nv)$, the scalar distance subtracted from every
+  component; now $\pv - ((\pv - \pv_P)\tp\nv)\,\nv$. Its only user is ObjectContactSphereTorus, whose description
+  already gave the correct projection.
+- contactDistanceOutputTest had the ball on the axis of the torus, where the nearest groove circle is not defined; the
+  old projection gave a point beside the axis by accident, the correct one threw. The torus is now 0.1 beside the path,
+  and the closed form $0.2 - \sqrt{0.3^2 + (z-0.5)^2} - r$ checks the distance of a ball out of the plane of the torus
+  (error 1e-15): 5.272467570487764 -> 5.359115493374737.
+- ballBearingTest 0.037928434966353994 -> 0.03675600776165853 (-3 percent: the axial force moves the balls out of the
+  plane of the groove circles), contactSphereTorusMomentumTest 4.227231105583975 -> 4.227231107117413; AVX2
+  references 0.03675600776093152 and 4.227231107256069. contactSphereTorusRollingTest keeps its spheres in the plane
+  and is unchanged.
+
 <a id="rg4-38-9"></a>
 ### RG4.38.9, RG4.38.7, RG4.38.18 — ContactSphereTorus with rolling, drilling and bristle; one general section on friction, rolling and drilling (2026-11-18, #3547, #2131, #2097, #3594, #3595)
 

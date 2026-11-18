@@ -275,7 +275,7 @@ namespace EGeometry {
 	//having a plane point and a normalized plane normal, project p into plane
 	inline void ProjectInPlane(const Vector3D& pPlane, const Vector3D& nPlaneNormalized, const Vector3D& p, Vector3D& pProjected)
 	{
-		pProjected = p - ((p - pPlane)* nPlaneNormalized);
+		pProjected = p - ((p - pPlane)* nPlaneNormalized) * nPlaneNormalized;
 	}
 
 	//!Compute line-plane intersection of plane given by point and normal and line given by pLine and direction vLine
