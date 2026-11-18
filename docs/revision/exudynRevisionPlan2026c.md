@@ -5554,6 +5554,8 @@ CLOSED 2026-11-16 (#3533 resolved): the parameter temperature of ObjectSolidTetr
 
 nonlinearTetrahedra.md section 6.3: an initial stress S0 or a deformation F0 per integration point.
 
+Evaluation 2026-11-18 in nonlinearTetrahedra.md section 6.3 (S0 rather than F0, one stored form per integration point, Python helpers instead of user functions during the simulation, not through markers, the centrifugal field as an issue of its own); waits for the maintainer's decision.
+
 #### **CLOSED_RG22.1.10** Mean dilatation for TET10 (near-incompressible)
 
 nonlinearTetrahedra.md section 6.4.

@@ -285,6 +285,105 @@ formulation of its own that interacts with the bodies through a mapping (search 
   $\Fm_0$ per integration point, or an initial stress $\Sm_0$ per integration point added to $\Sm$; both as data per
   point, given by the user or computed by a static solution of another model.
 
+**Evaluation (RG22.1.9.2, 2026-11-18).** The questions of the maintainer: $\mathbf{S}_0$ or $\mathbf{F}_0$, how to
+give it without much data or memory, user functions in global reference coordinates, what FEM codes do, centrifugal
+fields, and whether the term could come through markers as a load.
+
+*Three ways to a prestressed body, and which question each answers.*
+
+1. The prestress results from loads the model can apply - bolt preload, a press fit modelled by contact, centrifugal
+   load, gravity: a static solution of the same model, then the dynamics from it. This exists and is exact: the
+   stress belongs to the deformation; nothing new is needed. It is the first answer to recommend in the documentation.
+2. The stress-free shape differs from the mesh by a known strain - shrink fit, thermal or growth strains: an
+   eigenstrain. The isotropic case exists as the thermal stretch $(1 + \alpha_T(T - T_0))\mathbf{I}$ (Section 6.2):
+   a shrink fit is a prescribed temperature difference. A general $\mathbf{F}_0$ per point extends it to anisotropic
+   eigenstrains.
+3. The stress is known but not the deformation that caused it - measured or computed residual stresses (welding,
+   forming, casting), geostatic stresses, the result of another code: the initial stress $\mathbf{S}_0$.
+
+*$\mathbf{S}_0$ or $\mathbf{F}_0$.* $\mathbf{S}_0$ is what the codes offer and what users have (Abaqus
+`*INITIAL CONDITIONS, TYPE=STRESS`, Ansys `INISTATE`, LS-DYNA `*INITIAL_STRESS_SOLID`, CalculiX the same keyword as
+Abaqus); $\mathbf{F}_0$ is rarely known and its stress depends on the material law. Recommendation: $\mathbf{S}_0$,
+and $\mathbf{F}_0$ only if a case needs an anisotropic eigenstrain - it would be a second parameter of the same form,
+going through the elastic part like the thermal stretch.
+
+*The formulation.* Total Lagrangian: $\mathbf{S}_0$ is a second Piola-Kirchhoff stress in the reference configuration,
+which for the mesh equals the Cauchy stress given in global coordinates of the reference configuration, since
+$\mathbf{F} = \mathbf{I}$ there. At each point
+$\mathbf{S} = \mathbf{S}_{law}(\mathbf{E}) + \mathbf{S}_0$, $\mathbb{D}$ unchanged; the internal forces
+$\int_{V_0}\mathbf{F}\mathbf{S}\nabla_X N_i\,dV$ and the geometric stiffness
+$\int_{V_0}\nabla_X N_i^{\mathrm{T}}\mathbf{S}\nabla_X N_j\,dV\,\mathbf{I}$ take it without a change of the code -
+the geometric stiffness of $\mathbf{S}_0$ is the stress stiffening of a prestressed part, which the codes provide
+by a static step before a modal analysis. The strain energy becomes $\psi(\mathbf{E}) + \mathbf{S}_0:\mathbf{E}$,
+so that `PotentialEnergy` stays the potential of the forces. A rigid rotation leaves $\mathbf{S}_0$ in the material
+frame, as it must: the prestress of a spinning disc turns with the disc. Then:
+
+- J2 plasticity: the trial stress is $\mathbb{D}_0(\mathbf{E} - \mathbf{E}_p) + \mathbf{S}_0$, so that the yield
+  limit sees the residual stress - the purpose of a residual stress in a forming or welding model. It enters
+  `ReturnMappingJ2`, not after it (`SolidTetrahedronKernel.h`); a hydrostatic $\mathbf{S}_0$ does not change the yield.
+- Maxwell viscoelasticity: $\mathbf{S}_0$ adds to the elastic, long-term part; it does not relax.
+- Thermal stretch, mean dilatation, linear kinematics: added after the law, as above.
+- The outputs `StressLocal`, `Stress` and the contour plot include $\mathbf{S}_0$.
+
+*Equilibrium.* An $\mathbf{S}_0$ that is not in equilibrium with the boundary - any non-zero traction
+$\mathbf{S}_0\mathbf{n}$ on a free surface, any non-zero divergence - makes the body move at once, which a dynamic
+simulation shows as a jump. The codes handle it by a first static step (Abaqus `*GEOSTATIC`) in which the body
+deforms to equilibrium. The same in Exudyn: `SolveStatic` first, then the dynamics; the documentation and the
+example say so. The element does not correct $\mathbf{S}_0$.
+
+*The data and its memory.* The codes store $\mathbf{S}_0$ per integration point - also when it is given per element
+- because that is what the element reads. Recommendation, one stored form:
+
+- `ObjectSolidFEM`: a parameter `initialStress`, a matrix with 6 columns (Voigt: xx, yy, zz, yz, xz, xy), one row per
+  integration point of the elements in their order (row $n_{points}\,e + g$); empty by default.
+- `ObjectSolidTetrahedron`: a vector of $6 n_{points}$ values; empty by default.
+- Memory if empty: the empty matrix or vector of the parameter, a few tens of bytes per object - once per mesh for
+  `ObjectSolidFEM`, once per element for the single element, which is not meant for large meshes; nothing per point.
+  The element tests one size; no time is lost without it. With it: 48 bytes per point, for TET10 with 4 points
+  192 bytes per element, 19 MB for $10^5$ elements - less than the precomputed gradients of Section 3.
+- Other forms - constant per element, a nodal field interpolated by the shape functions (the form of `temperature`),
+  a function of the position - would need either a flag of the form or a guess by the size, which is ambiguous when
+  sizes coincide. They are Python helpers that write the one stored form.
+
+*User functions.* A Python function called at the points during the simulation costs a call per point and residual,
+which is far too slow for a mesh, and $\mathbf{S}_0$ does not change with time. The codes evaluate their user
+routine once, at the start, with the coordinates of the point (Abaqus `SIGINI(SIGMA, COORDS, ...)`, CalculiX
+`sigini`). The same here, in Python: `FEMinterface` (or a helper of `exudyn.FEM`) gets the reference positions of the
+integration points of a mesh - in global reference coordinates - and a function `S0(position, element)` returns the
+6 values (or a 3 x 3 matrix) at each; the helper writes the matrix. A circumferential stress of a ring or disc is
+then a few lines: the cylinder basis at the point and $\sigma_\varphi\,\mathbf{e}_\varphi\otimes\mathbf{e}_\varphi$.
+Helpers of the same kind: a constant $\mathbf{S}_0$, and $\mathbf{S}_0$ from the stresses of another Exudyn model at
+its integration points (which needs an access to the stresses at the points, not the averaged nodal values - a
+function of the object, part of the step). A change in time, if ever needed, goes through a `preStepUserFunction`
+that sets the parameter, as for `temperature`.
+
+*Through markers, as a load?* Not recommended. The term $\int_{V_0}\mathbf{F}\mathbf{S}_0\nabla_X N_i\,dV$ depends on
+$\mathbf{F}$, so on the coordinates of the element: a load would have to repeat the element's integration, would
+give no geometric stiffness (a load on a marker does not provide the derivative of the element's strain by its
+coordinates, so Newton converges slowly and the stress stiffening is missing in the eigenvalues), and as a constant force vector $\int\mathbf{B}_0^{\mathrm{T}}\mathbf{S}_0\,dV$
+it is right only in linear kinematics and wrong under large rotation, where it does not turn with the body. Inside
+the element it is one addition at each point, consistent with the analytic Jacobian.
+
+*Centrifugal and other force fields.* They are loads, not part of $\mathbf{S}_0$ - in the codes a load type (Abaqus
+`*DLOAD` `CENTRIF`, Ansys `OMEGA`); the prestress follows from them by the static step of way 1. In a multibody model
+that rotates the body, they come from the inertia and need nothing. They are needed for a body modelled in a
+rotating frame - rotordynamics on a non-rotating mesh, a static prestress of a rotor. The force
+$\rho\,\omega^2 \mathbf{P}(\mathbf{x} - \mathbf{x}_A)$, $\mathbf{P}$ the projection normal to the axis, is linear in
+the current position, so $\mathbf{f}_c = \omega^2 (\mathbf{I}_n\otimes\mathbf{P})\,\mathbf{M}\,(\mathbf{X} + \mathbf{q} - \mathbf{x}_A)$
+with the consistent mass matrix of the object (per node, $\mathbf{P}$ acting on the 3 components), and its Jacobian
+$-\omega^2(\mathbf{I}_n\otimes\mathbf{P})\mathbf{M}$ is the spin softening. A `LoadMassProportional` gives only a
+constant field (`MarkerBodyMass`, the mass-weighted Jacobian). Recommendation: a separate issue for a centrifugal
+field of the solids (axis point, axis, angular velocity), in the object, with its Jacobian; Coriolis forces belong to
+the dynamics in a rotating frame and to the floating frame of RG22.2, not to this.
+
+*Recommended scope of RG22.1.9.2.* The parameter `initialStress` of both objects as above, in the return mapping of
+J2; the energy; the outputs; the Python helpers (constant, function of the reference position, from another model);
+a test model: a free cube with a constant $\mathbf{S}_0$ that `SolveStatic` relaxes to the strain
+$\mathbf{E} = -\mathbb{D}_0^{-1}\mathbf{S}_0$ (linear) and zero total stress; a clamped bar with an axial
+$\mathbf{S}_0$ whose first bending eigenfrequency rises by the stress stiffening as the string formula predicts; a
+ring with a circumferential $\mathbf{S}_0$ from the function helper; J2 with a residual stress yielding earlier. Not
+in it: $\mathbf{F}_0$, the centrifugal field (an issue of its own), a Python user function during the simulation.
+
 ### 6.4 Incompressibility
 
 TET4 and TET10 with displacements only lock for $\nu \to 0.5$; TET10 is usable up to about $\nu = 0.45$. For rubber
