@@ -1,0 +1,16 @@
+{
+  "number": 3594,
+  "title": "ObjectContactSphereTorus: PostNewtonStep passed the arguments of ComputeConnectorProperties out of order",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The friction switch error of PostNewtonStep was estimated from the position of the center of the groove circle instead of the contact force; with the arguments in order, ballBearingTest changes by 0.2 percent.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 19:07",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactSphereTorus.cpp",
+  "releaseNotes": "ObjectContactSphereTorus: the friction switch error of PostNewtonStep is computed from the contact force; it was computed from the position of the groove circle (arguments out of order). Results with friction change slightly.",
+  "resolvedInVersion": "1.13.773"
+}

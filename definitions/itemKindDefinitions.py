@@ -385,18 +385,55 @@ definitions.append(ItemKindDefinition(
     changed (active set strategy), with a new Jacobian for the modified Newton method
     (`discontinuous.updateJacobianAfterSwitch`, #3574).
 
-    ## Rolling and drilling resistance
+    (sec-contact-friction)=
+    ## Sliding friction, bristle, rolling and drilling resistance
 
-    `ObjectContactSphereTriangle`, `ObjectContactCylinderTriangle` and `ObjectContactCylinderCylinder` take a rolling
-    resistance, the sphere-triangle contact also a drilling resistance about the normal: a torque proportional to the
-    normal force, against the relative angular velocity, regularized in a small zone of the angular velocity like the
-    sliding friction. They have no stick state: below the limit torque the resistance is proportional to the angular
+    The sliding friction of a contact point is the regularized Coulomb friction: with the tangential relative velocity
+    $\vv_t$ and the normal force $f_n \ge 0$, the force $\mu_d f_n\, \vv_t/|\vv_t|$ with `dynamicFriction` $\mu_d$,
+    linear in $\vv_t$ below `frictionProportionalZone` $v_{reg}$. Some contacts take in addition the parameters of the
+    following table, all 0 by default:
+
+    | contact | rolling resistance | drilling resistance | bristle |
+    |---|---|---|---|
+    | `ObjectContactSphereTriangle` | yes, $r_\rho = r_S$ | yes | yes, 4 data coordinates more |
+    | `ObjectContactSphereTorus` | yes, $r_\rho = r_S$ | yes | yes, 4 data coordinates more |
+    | `ObjectContactCylinderTriangle` | about the axis, $r_\rho = r$ | no | yes, 4 more per contact point |
+    | `ObjectContactCylinderCylinder` | about the axes, $r_\rho = r_0 r_1/(r_0 + r_1)$, in a hollow cylinder $r_0 r_1/(r_1 - r_0)$ | no | yes, 4 more per contact point |
+    | `ObjectContactConvexConvex` | no | no | yes, 4 more per contact point |
+
+    **The bristle**: with `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic
+    bristle with Coulomb's limit instead of the regularized friction. The tangential displacement $\uv_b$ of the point
+    is integrated from the start of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto
+    the current tangent plane; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as
+    long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened
+    to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load below the limit therefore rests at the
+    displacement of the bristle and does not creep; the stiffness is that of each point in contact. The bristle is
+    reset when its point loses contact. It is stored in 4 data coordinates per contact point - the bristle $\uv_b$
+    (3, global) and 1 in slip, 0 in stick -, written in the post Newton step, so that it needs an implicit solver (or
+    the static solver, in which the velocities are zero). `frictionStiffness` needs `dynamicFriction`.
+
+    **Rolling and drilling resistance**: with the angular velocities $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$
+    of the markers, the relative angular velocity $\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$ is split
+    into the drilling part about the normal, $\omega_d = \nv\tp\tomega_r$, and the rolling part $\tomega_\rho$, which
+    each contact defines - the part normal to $\nv$ for a sphere, the part about the axis for a cylinder. With the
+    rolling radius $r_\rho$ of the table, the torque on marker 0 is
+    $$
+      \ttau = \left( \frac{\mu_\rho\, r_\rho}{\max(|\tomega_\rho|,\ v_{reg}/r_\rho)} + \mu_{\rho v}\, r_\rho^2 \right) f_n\, \tomega_\rho
+      + \left( \frac{\mu_{dr}\, a}{\max(|\omega_d|,\ v_{reg}/a)} + \mu_{dv}\, a^2 \right) f_n\, \omega_d\, \nv ,
+    $$
+    and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$,
+    `drillingFriction` $\mu_{dr}$, `drillingViscousFriction` $\mu_{dv}$ and the radius $a$ of the contact patch,
+    `drillingRadius`. The lever arm $\mu_\rho r_\rho$ is the coefficient of rolling resistance (a length) of the
+    literature: a sphere rolling on a plane decelerates by $\frac{5}{7}\mu_\rho g$, a solid cylinder by
+    $\frac{2}{3}\mu_\rho g$. The torques are continuous in the angular velocities and need no data coordinates; marker
+    0 must give the orientation.
+
+    Rolling and drilling resistance have no stick state: below the limit torque the resistance is proportional to the angular
     velocity, so a body under a constant torque below the limit - a sphere on a slope flatter than the angle of the
     rolling resistance, a body twisted about the normal - does not rest but creeps slowly, with an angular velocity up
     to the zone, and a rolling wheel is slowed down by the rolling resistance but does not stop completely by it alone.
-    Unlike the sliding friction, whose bristle (`frictionStiffness`) keeps a body at rest under a load below the
-    Coulomb limit, this is intended: the resistance models the dissipation of rolling, not a static holding torque
-    (#3590).
+    Unlike the sliding friction, whose bristle keeps a body at rest under a load below the Coulomb limit, this is
+    intended: the resistance models the dissipation of rolling, not a static holding torque (#3590).
 
     ## Create functions
 

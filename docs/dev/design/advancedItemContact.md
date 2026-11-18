@@ -235,6 +235,22 @@ deprecated alias there and stays so.
   sliding friction) loses its angular velocity by $\mu_\rho r^* m g/J$ (dry) or exponentially (viscous), also inside
   the hollow cylinder; stick and slip of the cylinder and of a cube on a box.
 
+### 4.4 Implemented for ContactSphereTorus (2026-11-18, #3547)
+
+- The law and the parameters of ContactSphereTriangle: `ContactPrimitiveTorque` with the contact normal from the
+  center of the groove circle to the sphere center, the relative angular velocity of the markers and the rolling
+  radius $r_S$; the bristle by `ContactPoints::BristleForce` of `ContactPrimitivePoints.h` in data coordinates 4..7.
+  The curvature of the groove does not enter the lever arm.
+- Found on the way: the post Newton step passed its arguments out of order, so that the friction error of a switch
+  between the regimes used the center of the groove circle as the contact force; fixed, as the bristle needs the
+  normal force there (ballBearingTest.py changes by 0.2 %). Not fixed: `EGeometry::ProjectInPlane`, used only by
+  this contact, subtracts the distance from the plane as a scalar from every component instead of along the normal,
+  so that the circle of the groove next to a sphere out of the plane of the torus is wrong (a sphere at the bottom of a
+  horizontal groove is pushed sideways).
+- Test contactSphereTorusRollingTest.py: a sphere pressed outwards into the groove in the plane of the torus, spinning
+  in place without sliding friction: dry and viscous rolling, drilling; a disc with three preloaded spheres: stick and
+  creep below the limit torque, slip above it; the data size and the refusals.
+
 ## 5. Tests
 
 Analytic, as test models in `python/TestModels`:

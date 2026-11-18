@@ -23,13 +23,20 @@ The parameters of the item; in a dictionary, its type is 'ContactSphereTorus':
 |---|---|---|---|---|
 | **name** | String |  | '' | constraints's unique name |
 | **markerNumbers** | ArrayMarkerIndex | 2 | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) list of markers representing centers of sphere (marker 0) and center of torus (marker 1) |
-| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 4 dataCoordinates, needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused. |
+| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 4, or 8 with frictionStiffness (the bristle), needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; data[4..7] the bristle and its slip flag, see the table of the data coordinates. |
 | **sphereRadius** | PReal |  | 0. | (symbol: $r_S$) radius of sphere [SI:m]; **must be given**: the default is only a placeholder |
 | **torusMajorRadius** | PReal |  | 0. | (symbol: $r_{M}$) major radius of torus [SI:m], representing center of rotated circle; **must be given**: the default is only a placeholder |
 | **torusMinorRadius** | PReal |  | 0. | (symbol: $r_{m}$) minor radius of torus [SI:m], representing radius of circle of ring; **must be given**: the default is only a placeholder |
 | **torusAxis** | Vector3D | 3 | [0,0,0] | (symbol: $\vv_{axis}$) Vector containing rotation axis of torus; must be a unit vector. |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
+| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$ (#3547) |
+| **rollingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{\rho v}$) viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} r_S^2 f_n \tomega_\rho$ |
+| **drillingFriction** | UReal |  | 0. | (symbol: $\mu_{dr}$) dry drilling resistance coefficient [SI:1], the torque $\mu_{dr} a f_n$ about the normal; needs drillingRadius |
+| **drillingRadius** | UReal |  | 0. | (symbol: $a$) the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about $\sqrt{r_S \delta}$ with the penetration $\delta$ |
+| **drillingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{dv}$) viscous drilling resistance [SI:s/m], the torque $\mu_{dv} a^2 f_n \omega_d$; needs drillingRadius |
+| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#3547) |
+| **frictionDamping** | UReal |  | 0. | (symbol: $d_t$) the damping of the bristle in stick [SI:N s/m] |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
@@ -75,7 +82,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Director3 |  | normalized vector from the center of the minor circle next to the sphere to the sphere center (marker 0): the contact normal |
 | Velocity |  | velocity of the contact point on the torus relative to the one on the sphere, with the rotations of both |
 | Force |  | global contact force vector |
-| Torque |  | global torque due to friction on marker 0 |
+| Torque |  | global torque on marker 0 due to friction about the sphere center, plus the rolling and drilling torque |
 
 (description-objectcontactspheretorus)=
 ## Detailed description
@@ -90,7 +97,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$ | global velocities of the two centers |
 | marker angular velocities | $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ | global angular velocities of sphere and torus |
 | torus axis | $\LU{0}{\av} = \LU{0,m1}{\Rot}\, \vv_{axis}$ | the axis `torusAxis` in the global frame |
-| data coordinates | $\xv=[x_0,\,x_1,\,x_2,\,x_3]\tp$ | the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused |
+| data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused; 4 more with the bristle, see the table below |
 
 ### Geometric relations
 
@@ -126,6 +133,32 @@ torque about the centers. The data coordinates hold the gap, the tangential velo
 velocity of the last post Newton step, which decide on contact and on the friction regime during the
 Newton iterations (active set).
 
+### Rolling and drilling resistance
+
+The rolling and drilling torque follows [](#sec-contact-friction), as for ObjectContactSphereTriangle: the
+rolling part of the relative angular velocity normal to the contact normal, the rolling radius $r_\rho = r_S$ -
+the curvature of the groove does not enter -, and the drilling part about the normal; `rollingFriction`,
+`rollingViscousFriction`, `drillingFriction`, `drillingViscousFriction` and `drillingRadius`. Marker 0 must give
+the orientation.
+
+### Bristle stiffness
+
+With `frictionStiffness` $k_t \neq 0$ the sliding friction is the elastic bristle with Coulomb's limit of
+[](#sec-contact-friction), with `frictionDamping` $d_t$, instead of the regularized friction; it needs
+`dynamicFriction` and the data coordinates 4..7 of the table below.
+
+### Data coordinates
+
+The `NodeGenericData` of `nodeNumber` must have the size that the parameters need:
+
+| data coordinates | used | content |
+|---|---|---|
+| 0..3 | always | the gap, the norm of the tangential velocity, the impact velocity, unused |
+| 4..7 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+So 4 data coordinates without the bristle and 8 with it; rolling and drilling need none; Assemble refuses a node
+of another size.
+
 (miniexample-objectcontactspheretorus)=
 ## Mini example
 
@@ -154,4 +187,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactDistanceOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDistanceOutputTest.py) (TM), [`contactSphereTorusMomentumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusMomentumTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactDistanceOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDistanceOutputTest.py) (TM), [`contactSphereTorusMomentumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusMomentumTest.py) (TM), [`contactSphereTorusRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusRollingTest.py) (TM)

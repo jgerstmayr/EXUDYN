@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 702 | 1.13.769 |
+| 1.13 | Newborn | 706 | 1.13.773 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.773** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereTorus: PostNewtonStep passed the arguments of ComputeConnectorProperties out of order (#3594)
+  - description: The friction switch error of PostNewtonStep was estimated from the position of the center of the groove circle instead of the contact force; with the arguments in order, ballBearingTest changes by 0.2 percent.
+  - **notes:** ObjectContactSphereTorus: the friction switch error of PostNewtonStep is computed from the contact force; it was computed from the position of the groove circle (arguments out of order). Results with friction change slightly.
+  - date resolved: **2026-11-18 19:07**, date raised: 2026-11-18
+- **1.13.772** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness (#3547)
+  - description: The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
+  - **notes:** ObjectContactSphereTorus takes the rolling and drilling resistance and the bristle stiffness of ContactSphereTriangle; the bristle needs 4 more data coordinates.
+  - date resolved: **2026-11-18 19:07**, date raised: 2026-11-17
+- **1.13.771** `EXTENSION` `MEDIUM EFF` `resolved by: Claude-JG` ObjectContact (#2131)
+  - description: add rolling resistance
+  - **notes:** Rolling resistance (rollingFriction, rollingViscousFriction) in ObjectContactSphereTriangle, SphereTorus, CylinderTriangle and CylinderCylinder, drilling resistance (drillingFriction, drillingRadius, drillingViscousFriction) in the two sphere contacts; the law in the general section of the contacts.
+  - date resolved: **2026-11-18 19:07**, date raised: 2025-07-05
+- **1.13.770** `EXTENSION` `MEDIUM EFF` `resolved by: Claude-JG` ContactSphereTriangle (#2097)
+  - description: add frictionStiffness similar to bristle model in ANCF contact
+  - **notes:** The bristle model of the sliding friction (frictionStiffness, frictionDamping) in ObjectContactSphereTriangle, SphereTorus, CylinderTriangle, CylinderCylinder and ConvexConvex: stick on an elastic bristle up to the Coulomb limit, so that a body under a load below the limit rests instead of creeping; described in the general section of the contacts.
+  - date resolved: **2026-11-18 19:07**, date raised: 2025-06-15
 - **1.13.769** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GJK reports two almost parallel touching faces as touching while they penetrate, EPA returns normals off the face (#3578)
   - description: Found with \#3573: for a box resting on a face, GJK of GeometryConvex.h returned a distance of about 1e-13 with a sideways normal while the faces penetrated by 4.9e-6, and EPA, for 1 in 100 perturbations of 1e-9 m, the normal of a side face with a penetration of the size of the box. ObjectContactConvexConvex corrects it by the separation along the face normals (\#3573); exudyn.cUtilities.Distance and the other users of ConvexDistance still give the degenerate result. To do: the correction in GeometryConvex.h for the shapes with faces (box, polytope), or a robust termination of GJK and EPA, tested on the resting box with perturbations.
   - **notes:** After EPA, the face normals of a box, a triangle and the caps of a cylinder or cone are candidates of the penetration normal: one whose support value is below that of the normal of EPA replaces it. For shapes resting on almost parallel faces, exudyn.cUtilities.Distance and the contacts by GJK and EPA no longer give the normal of a side face with a depth of the size of the shape now and then.

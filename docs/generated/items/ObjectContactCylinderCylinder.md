@@ -154,33 +154,21 @@ contact and on the friction regime during the Newton iterations (active set).
 
 ### Rolling resistance
 
-Two cylinders rolling on each other are resisted about their axes. With the relative angular velocity
-$\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$, the parts of the axes normal to the contact normal
-$\ev_i = \LU{0}{\av}_i - (\LU{0}{\av}_i\tp\nv)\,\nv$ give the rolling part
-$\tomega_\rho = \left((\ev_0\tp\tomega_r)\,\ev_0 + (\ev_1\tp\tomega_r)\,\ev_1\right) / (1 + c)$ with
-$c = (\ev_0\tp\ev_1)^2/(|\ev_0|^2|\ev_1|^2)$: for parallel cylinders the rolling about the common axis, for crossed ones
-the whole rolling part, zero for two cylinders on their caps. With the sum $f_n \ge 0$ of the normal forces of the
-contact points and their mean normal $\nv$, the torque on marker 0 is
-
-$$
-\ttau = \left( \frac{\mu_\rho\, r^*}{\max(|\tomega_\rho|,\ v_{reg}/r^*)} + \mu_{\rho v}\, {r^*}^2 \right) f_n\, \tomega_\rho ,
-$$
-and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$ and the effective
-radius $r^* = r_0 r_1/(r_0 + r_1)$, $r^* = r_0 r_1/(r_1 - r_0)$ inside the hollow cylinder 1, as for
-ObjectContactCylinderTriangle, which has $r^* = r$. There is no drilling resistance.
+Two cylinders rolling on each other are resisted about their axes, with the torque of [](#sec-contact-friction).
+With the parts of the axes normal to the contact normal, $\ev_i = \LU{0}{\av}_i - (\LU{0}{\av}_i\tp\nv)\,\nv$, the
+rolling part is $\tomega_\rho = \left((\ev_0\tp\tomega_r)\,\ev_0 + (\ev_1\tp\tomega_r)\,\ev_1\right) / (1 + c)$
+with $c = (\ev_0\tp\ev_1)^2/(|\ev_0|^2|\ev_1|^2)$: for parallel cylinders the rolling about the common axis, for
+crossed ones the whole rolling part, zero for two cylinders on their caps. $f_n$ is the sum of the normal forces
+of the contact points, $\nv$ their mean normal, and the rolling radius is the effective radius
+$r_\rho = r_0 r_1/(r_0 + r_1)$, $r_0 r_1/(r_1 - r_0)$ inside the hollow cylinder 1; `rollingFriction` and
+`rollingViscousFriction`. There is no drilling resistance.
 
 ### Bristle stiffness
 
-With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
-Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
-displacement $\uv_b$ of the point is integrated from the start of the step,
-$\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane; in stick the
-friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
-$|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
-$|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
-block of data coordinates; it is reset when the point loses contact. A change of the points - a line contact
-going over into a point contact - starts the bristles anew. The state is written in the post Newton step, so
-that it needs an implicit solver (or the static solver). `frictionStiffness` needs `dynamicFriction`.
+With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is the elastic bristle of
+[](#sec-contact-friction), with `frictionDamping` $d_t$. The bristle of a point belongs to its block of data
+coordinates; a change of the points - a line contact going over into a point contact - starts the bristles anew.
+`frictionStiffness` needs `dynamicFriction`.
 
 ### Data coordinates
 

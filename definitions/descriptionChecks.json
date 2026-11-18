@@ -331,6 +331,16 @@
    "by": "Claude-JG",
    "fingerprint": "dbda463bfda7"
   },
+  "ObjectContactCylinderCylinder": {
+   "checked": "2026-11-18",
+   "by": "Claude-JG",
+   "fingerprint": "363137733a30"
+  },
+  "ObjectContactCylinderTriangle": {
+   "checked": "2026-11-18",
+   "by": "Claude-JG",
+   "fingerprint": "aca755143ecd"
+  },
   "ObjectContactFrictionCircleCable2D": {
    "checked": "2026-11-12",
    "by": "Claude-JG",
@@ -347,9 +357,9 @@
    "fingerprint": "046f5ffaf444"
   },
   "ObjectContactSphereTorus": {
-   "checked": "2026-11-08",
+   "checked": "2026-11-18",
    "by": "Claude-JG",
-   "fingerprint": "3063e9b2afb2"
+   "fingerprint": "ff4e112b29fb"
   },
   "ObjectContactSphereTriangle": {
    "checked": "2026-11-18",

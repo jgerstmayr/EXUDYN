@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.769.dev1
+- Exudyn version = 1.13.773.dev1
 - last change = 2026-11-18
-- Number of issues = 3594
-- Number of resolved issues = 3546 (769 in current version)
+- Number of issues = 3596
+- Number of resolved issues = 3550 (773 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9048,9 +9048,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module (#3579)
   - description: In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after \#3574.
   - date raised: 2026-11-18
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness (#3547)
-  - description: The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
-  - date raised: 2026-11-17
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15
@@ -9121,10 +9118,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: add adaptive step refinement for case of divergence - define limit for velocities/solution increment to decide step refinement (+ nan/inf)
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2026-01-27
-- `EXTENSION` `MEDIUM EFF` ObjectContact (#2131)
-  - description: add rolling resistance
-  - **remarks:** evaluated 2026-11-16 together with \#2131 and \#2097 in docs/dev/design/advancedItemContact.md: rolling and drilling resistance (dry and viscous) and a bristle stiffness for the 3D contact objects; the implementation step is proposed and waits for the maintainer
-  - date raised: 2025-07-05
 - `EXTENSION` `HIGH EFF` solver (#2110)
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -9133,10 +9126,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: add function to create chain gears as well as geometry from chain drive; calculate length similar to reeving system, but with two chains (and kinck) to compensate length
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-06-21
-- `EXTENSION` `MEDIUM EFF` ContactSphereTriangle (#2097)
-  - description: add frictionStiffness similar to bristle model in ANCF contact
-  - **remarks:** evaluated 2026-11-16 together with \#2131 and \#2097 in docs/dev/design/advancedItemContact.md: rolling and drilling resistance (dry and viscous) and a bristle stiffness for the 3D contact objects; the implementation step is proposed and waits for the maintainer
-  - date raised: 2025-06-15
 - `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
   - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -9216,3 +9205,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` EGeometry::ProjectInPlane subtracts the distance to the plane from every component instead of along the normal (#3595)
+  - description: p - ((p - pPlane) n) instead of p - ((p - pPlane) n) n; its only user is ObjectContactSphereTorus, whose groove circle and normal are wrong for a sphere outside the plane of the torus (a sphere at the bottom of a horizontal groove gets about (0, -0.7, -0.7)); the fix changes the results of the torus tests.
+  - date raised: 2026-11-18

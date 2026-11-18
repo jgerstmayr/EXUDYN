@@ -14160,6 +14160,14 @@ definitions.append(ItemDefinition(
     static constexpr Index dataIndexImpactVel = 2; //!< index in data node representing last impact velocity
     static constexpr Index dataIndexDeltaPlastic = 3; //!< index in data node representing plastic deformation, according to elasto-plastic adhesion model
 """,
+    addPublicC=r"""    //! rolling or drilling resistance is used (#3547)
+    bool HasRollingOrDrilling() const { return parameters.rollingFriction != 0. || parameters.rollingViscousFriction != 0. ||
+        parameters.drillingFriction != 0. || parameters.drillingViscousFriction != 0.; }
+    //! the sphere needs the orientation of marker 0: friction, rolling or drilling
+    bool UsesSphereOrientation() const { return parameters.dynamicFriction != 0. || HasRollingOrDrilling(); }
+    //! the first data coordinate of the bristle: its displacement (3, global) and the slip flag (#3547)
+    Index DataIndexBristle() const { return nDataVariables; }
+""",
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
     overallDescription=r'A simple contact connector between a sphere (marker0) and a torus (marker1). The sphere is assumed to be placed inside of the torus (outer contact of sphere with torus currently not implemented!).',
@@ -14196,7 +14204,7 @@ definitions.append(ItemDefinition(
     | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$ | global velocities of the two centers |
     | marker angular velocities | $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ | global angular velocities of sphere and torus |
     | torus axis | $\LU{0}{\av} = \LU{0,m1}{\Rot}\, \vv_{axis}$ | the axis `torusAxis` in the global frame |
-    | data coordinates | $\xv=[x_0,\,x_1,\,x_2,\,x_3]\tp$ | the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused |
+    | data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused; 4 more with the bristle, see the table below |
 
     #### Geometric relations
 
@@ -14231,6 +14239,32 @@ definitions.append(ItemDefinition(
     torque about the centers. The data coordinates hold the gap, the tangential velocity and the impact
     velocity of the last post Newton step, which decide on contact and on the friction regime during the
     Newton iterations (active set).
+
+    #### Rolling and drilling resistance
+
+    The rolling and drilling torque follows [](#sec-contact-friction), as for ObjectContactSphereTriangle: the
+    rolling part of the relative angular velocity normal to the contact normal, the rolling radius $r_\rho = r_S$ -
+    the curvature of the groove does not enter -, and the drilling part about the normal; `rollingFriction`,
+    `rollingViscousFriction`, `drillingFriction`, `drillingViscousFriction` and `drillingRadius`. Marker 0 must give
+    the orientation.
+
+    #### Bristle stiffness
+
+    With `frictionStiffness` $k_t \neq 0$ the sliding friction is the elastic bristle with Coulomb's limit of
+    [](#sec-contact-friction), with `frictionDamping` $d_t$, instead of the regularized friction; it needs
+    `dynamicFriction` and the data coordinates 4..7 of the table below.
+
+    #### Data coordinates
+
+    The `NodeGenericData` of `nodeNumber` must have the size that the parameters need:
+
+    | data coordinates | used | content |
+    |---|---|---|
+    | 0..3 | always | the gap, the norm of the tangential velocity, the impact velocity, unused |
+    | 4..7 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+    So 4 data coordinates without the bristle and 8 with it; rolling and drilling need none; Assemble refuses a node
+    of another size.
     """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeContact,
@@ -14244,7 +14278,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDirector3, 'normalized vector from the center of the minor circle next to the sphere to the sphere center (marker 0): the contact normal'),
         ItemOutputVariable(OVVelocity, 'velocity of the contact point on the torus relative to the one on the sphere, with the rotations of both'),
         ItemOutputVariable(OVForce, 'global contact force vector'),
-        ItemOutputVariable(OVTorque, 'global torque due to friction on marker 0'),
+        ItemOutputVariable(OVTorque, 'global torque on marker 0 due to friction about the sphere center, plus the rolling and drilling torque'),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
     members=[
@@ -14259,7 +14293,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 4 dataCoordinates, needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused.'),
+            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 4, or 8 with frictionStiffness (the bristle), needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; data[4..7] the bristle and its slip flag, see the table of the data coordinates.'),
         ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam, cFlags=CFMustBeGiven,
             pythonName='sphereRadius',
             defaultValue=0.,
@@ -14289,6 +14323,34 @@ definitions.append(ItemDefinition(
             pythonName='frictionProportionalZone',
             defaultValue=0.001,
             description=r"""$v_{reg}$limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='rollingFriction',
+            defaultValue=0.,
+            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$ (#3547)'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='rollingViscousFriction',
+            defaultValue=0.,
+            description=r'$\mu_{\rho v}$viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} r_S^2 f_n \tomega_\rho$'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='drillingFriction',
+            defaultValue=0.,
+            description=r'$\mu_{dr}$dry drilling resistance coefficient [SI:1], the torque $\mu_{dr} a f_n$ about the normal; needs drillingRadius'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='drillingRadius',
+            defaultValue=0.,
+            description=r'$a$the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about $\sqrt{r_S \delta}$ with the penetration $\delta$'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='drillingViscousFriction',
+            defaultValue=0.,
+            description=r'$\mu_{dv}$viscous drilling resistance [SI:s/m], the torque $\mu_{dv} a^2 f_n \omega_d$; needs drillingRadius'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionStiffness',
+            defaultValue=0.,
+            description=r'$k_t$the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#3547)'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionDamping',
+            defaultValue=0.,
+            description=r'$d_t$the damping of the bristle in stick [SI:N s/m]'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactStiffness',
             defaultValue=0.,
@@ -14331,7 +14393,7 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('GetNumberOfNodes',
             implementation='return 1;'),
         ItemFunctionDef('GetDataVariablesSize',
-            implementation='return nDataVariables;'),
+            implementation='return nDataVariables + (parameters.frictionStiffness != 0. ? 4 : 0);'),
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
@@ -14351,7 +14413,7 @@ definitions.append(ItemDefinition(
             description=r'unique function to compute contact forces'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeConnectorProperties',
-            args='const MarkerDataStructure& markerData, const LinkedDataVector& data, Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV, Vector3D& pCircle1, Vector3D& contactPoint, Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData = true',
+            args='const MarkerDataStructure& markerData, const LinkedDataVector& data, Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV, Vector3D& pCircle1, Vector3D& contactPoint, Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData = true, Vector3D* torque = nullptr',
             description=r'main function to compute contact kinematics and forces'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemRequestedTypes('Marker', ['Position', 'Orientation']),
@@ -14505,33 +14567,17 @@ definitions.append(ItemDefinition(
 
     #### Rolling and drilling resistance
 
-    With the angular velocities $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ of the markers, the relative angular
-    velocity $\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$ is split into the drilling part about the
-    normal, $\omega_d = \nv\tp\tomega_r$, and the rolling part $\tomega_\rho = \tomega_r - \omega_d\,\nv$. With the
-    normal force $f_n \ge 0$ and the rolling radius $r_\rho = r_S$, the torque on marker 0 is
-    $$
-      \ttau = \left( \frac{\mu_\rho\, r_\rho}{\max(|\tomega_\rho|,\ \omega_{\varepsilon\rho})} + \mu_{\rho v}\, r_\rho^2 \right) f_n\, \tomega_\rho
-      + \left( \frac{\mu_{dr}\, a}{\max(|\omega_d|,\ \omega_{\varepsilon d})} + \mu_{dv}\, a^2 \right) f_n\, \omega_d\, \nv ,
-    $$
-    and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$,
-    `drillingFriction` $\mu_{dr}$, `drillingViscousFriction` $\mu_{dv}$ and the radius $a$ of the contact patch,
-    `drillingRadius`. The dry parts are regularized as the sliding friction, linear below
-    $\omega_{\varepsilon\rho} = v_{reg}/r_\rho$ and $\omega_{\varepsilon d} = v_{reg}/a$ with `frictionProportionalZone`
-    $v_{reg}$. The lever arm $\mu_\rho r_\rho$ is the coefficient of rolling resistance (a length) of the literature: a
-    sphere rolling on a plane decelerates by $\frac{5}{7}\mu_\rho g$. The torques are continuous in the angular
-    velocities and need no data coordinates. Marker 0 must give the orientation.
+    The rolling and drilling torque follows [](#sec-contact-friction): the rolling part of the relative angular
+    velocity is the part normal to the contact normal, $\tomega_\rho = \tomega_r - (\nv\tp\tomega_r)\,\nv$, the
+    rolling radius $r_\rho = r_S$, and the drilling part is about the normal; `rollingFriction`,
+    `rollingViscousFriction`, `drillingFriction`, `drillingViscousFriction` and `drillingRadius`. Marker 0 must give
+    the orientation.
 
     #### Bristle stiffness
 
-    With `frictionStiffness` $k_t \neq 0$ the sliding friction is an elastic bristle with Coulomb's limit instead of
-    the regularized friction: the tangential displacement $\uv_b$ of the contact point is integrated from the start
-    of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane and
-    $\vv_t$ the tangential relative velocity; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-    `frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and
-    $\uv_b$ is shortened to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load
-    below the limit therefore rests at the displacement of the bristle and does not creep. The bristle is reset when
-    the contact opens; its state is written in the post Newton step, so that it needs an implicit solver (or the
-    static solver, in which the velocities are zero). `frictionStiffness` needs `dynamicFriction`.
+    With `frictionStiffness` $k_t \neq 0$ the sliding friction is the elastic bristle with Coulomb's limit of
+    [](#sec-contact-friction), with `frictionDamping` $d_t$, instead of the regularized friction; it needs
+    `dynamicFriction` and the data coordinates 4..7 of the table below.
 
     #### Data coordinates
 
@@ -15145,32 +15191,21 @@ definitions.append(ItemDefinition(
 
     #### Rolling resistance
 
-    Two cylinders rolling on each other are resisted about their axes. With the relative angular velocity
-    $\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$, the parts of the axes normal to the contact normal
-    $\ev_i = \LU{0}{\av}_i - (\LU{0}{\av}_i\tp\nv)\,\nv$ give the rolling part
-    $\tomega_\rho = \left((\ev_0\tp\tomega_r)\,\ev_0 + (\ev_1\tp\tomega_r)\,\ev_1\right) / (1 + c)$ with
-    $c = (\ev_0\tp\ev_1)^2/(|\ev_0|^2|\ev_1|^2)$: for parallel cylinders the rolling about the common axis, for crossed ones
-    the whole rolling part, zero for two cylinders on their caps. With the sum $f_n \ge 0$ of the normal forces of the
-    contact points and their mean normal $\nv$, the torque on marker 0 is
-    $$
-      \ttau = \left( \frac{\mu_\rho\, r^*}{\max(|\tomega_\rho|,\ v_{reg}/r^*)} + \mu_{\rho v}\, {r^*}^2 \right) f_n\, \tomega_\rho ,
-    $$
-    and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$ and the effective
-    radius $r^* = r_0 r_1/(r_0 + r_1)$, $r^* = r_0 r_1/(r_1 - r_0)$ inside the hollow cylinder 1, as for
-    ObjectContactCylinderTriangle, which has $r^* = r$. There is no drilling resistance.
+    Two cylinders rolling on each other are resisted about their axes, with the torque of [](#sec-contact-friction).
+    With the parts of the axes normal to the contact normal, $\ev_i = \LU{0}{\av}_i - (\LU{0}{\av}_i\tp\nv)\,\nv$, the
+    rolling part is $\tomega_\rho = \left((\ev_0\tp\tomega_r)\,\ev_0 + (\ev_1\tp\tomega_r)\,\ev_1\right) / (1 + c)$
+    with $c = (\ev_0\tp\ev_1)^2/(|\ev_0|^2|\ev_1|^2)$: for parallel cylinders the rolling about the common axis, for
+    crossed ones the whole rolling part, zero for two cylinders on their caps. $f_n$ is the sum of the normal forces
+    of the contact points, $\nv$ their mean normal, and the rolling radius is the effective radius
+    $r_\rho = r_0 r_1/(r_0 + r_1)$, $r_0 r_1/(r_1 - r_0)$ inside the hollow cylinder 1; `rollingFriction` and
+    `rollingViscousFriction`. There is no drilling resistance.
 
     #### Bristle stiffness
 
-    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
-    Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
-    displacement $\uv_b$ of the point is integrated from the start of the step,
-    $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane; in stick the
-    friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
-    $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
-    $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
-    block of data coordinates; it is reset when the point loses contact. A change of the points - a line contact
-    going over into a point contact - starts the bristles anew. The state is written in the post Newton step, so
-    that it needs an implicit solver (or the static solver). `frictionStiffness` needs `dynamicFriction`.
+    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is the elastic bristle of
+    [](#sec-contact-friction), with `frictionDamping` $d_t$. The bristle of a point belongs to its block of data
+    coordinates; a change of the points - a line contact going over into a point contact - starts the bristles anew.
+    `frictionStiffness` needs `dynamicFriction`.
 
     #### Data coordinates
 
@@ -16072,17 +16107,10 @@ definitions.append(ItemDefinition(
 
     #### Bristle stiffness
 
-    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
-    Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
-    displacement $\uv_b$ of the point is integrated from the start of the step,
-    $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane; in stick the
-    friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
-    $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
-    $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
-    block of data coordinates; it is reset when the point loses contact. With the bristle the points take the blocks
-    by the numbers of their points in the shapes, not deepest first, so that a point keeps its bristle. The
-    state is written in the post Newton step, so that it needs an implicit solver (or the static solver).
-    `frictionStiffness` needs `dynamicFriction`.
+    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is the elastic bristle of
+    [](#sec-contact-friction), with `frictionDamping` $d_t$. The bristle of a point belongs to its block of data
+    coordinates; with the bristle the points take the blocks by the numbers of their points in the shapes, not
+    deepest first, so that a point keeps its bristle. `frictionStiffness` needs `dynamicFriction`.
 
     #### Data coordinates
 
@@ -16684,32 +16712,20 @@ definitions.append(ItemDefinition(
 
     #### Rolling resistance
 
-    A cylinder rolling on its side is resisted about its axis. With the relative angular velocity
-    $\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$, its part about the axis is taken normal to the contact
-    normal, $\tomega_\rho = (\LU{0}{\av}\tp\tomega_r)\,(\LU{0}{\av} - (\LU{0}{\av}\tp\nv)\,\nv)$, which vanishes for
-    a cylinder standing on its cap. With the sum $f_n \ge 0$ of the normal forces of the contact points and their mean
-    normal $\nv$, the torque on marker 0 is
-    $$
-      \ttau = \left( \frac{\mu_\rho\, r}{\max(|\tomega_\rho|,\ v_{reg}/r)} + \mu_{\rho v}\, r^2 \right) f_n\, \tomega_\rho ,
-    $$
-    and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$ and the
-    regularization of the sliding friction, as for ObjectContactSphereTriangle. The lever arm $\mu_\rho r$ is the
-    coefficient of rolling resistance (a length): a solid cylinder rolling on a plane decelerates by
-    $\frac{2}{3}\mu_\rho g$. The torque is continuous in the angular velocities and needs no data coordinates. There is
-    no drilling resistance.
+    A cylinder rolling on its side is resisted about its axis, with the torque of [](#sec-contact-friction): the part
+    of the relative angular velocity about the axis, taken normal to the contact normal,
+    $\tomega_\rho = (\LU{0}{\av}\tp\tomega_r)\,(\LU{0}{\av} - (\LU{0}{\av}\tp\nv)\,\nv)$, which vanishes for a
+    cylinder standing on its cap; the sum $f_n$ of the normal forces of the contact points, their mean normal $\nv$
+    and the rolling radius $r_\rho = r$; `rollingFriction` and `rollingViscousFriction`. There is no drilling
+    resistance.
 
     #### Bristle stiffness
 
-    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
-    Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
-    displacement $\uv_b$ of the point is integrated from the start of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$,
-    with $\uv_{b,0}$ projected onto the current tangent plane; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-    `frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$
-    is shortened to $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point, so a cylinder lying on its side is held
-    by $2 k_t$. The bristle of a point belongs to its number in the order of the contact points; it is reset when the
-    point loses contact, and a change of the points - a cylinder tipping from its side onto its cap - starts the
-    bristles anew. The state is written in the post Newton step, so that it needs an implicit solver (or the static
-    solver). `frictionStiffness` needs `dynamicFriction`.
+    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is the elastic bristle of
+    [](#sec-contact-friction), with `frictionDamping` $d_t$. The stiffness is that of each point, so a cylinder
+    lying on its side is held by $2 k_t$. The bristle of a point belongs to its number in the order of the contact
+    points; a change of the points - a cylinder tipping from its side onto its cap - starts the bristles anew.
+    `frictionStiffness` needs `dynamicFriction`.
 
     #### Data coordinates
 

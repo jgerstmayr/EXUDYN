@@ -144,33 +144,20 @@ contact and on the friction regime during the Newton iterations (active set).
 
 ### Rolling resistance
 
-A cylinder rolling on its side is resisted about its axis. With the relative angular velocity
-$\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$, its part about the axis is taken normal to the contact
-normal, $\tomega_\rho = (\LU{0}{\av}\tp\tomega_r)\,(\LU{0}{\av} - (\LU{0}{\av}\tp\nv)\,\nv)$, which vanishes for
-a cylinder standing on its cap. With the sum $f_n \ge 0$ of the normal forces of the contact points and their mean
-normal $\nv$, the torque on marker 0 is
-
-$$
-\ttau = \left( \frac{\mu_\rho\, r}{\max(|\tomega_\rho|,\ v_{reg}/r)} + \mu_{\rho v}\, r^2 \right) f_n\, \tomega_\rho ,
-$$
-and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$ and the
-regularization of the sliding friction, as for ObjectContactSphereTriangle. The lever arm $\mu_\rho r$ is the
-coefficient of rolling resistance (a length): a solid cylinder rolling on a plane decelerates by
-$\frac{2}{3}\mu_\rho g$. The torque is continuous in the angular velocities and needs no data coordinates. There is
-no drilling resistance.
+A cylinder rolling on its side is resisted about its axis, with the torque of [](#sec-contact-friction): the part
+of the relative angular velocity about the axis, taken normal to the contact normal,
+$\tomega_\rho = (\LU{0}{\av}\tp\tomega_r)\,(\LU{0}{\av} - (\LU{0}{\av}\tp\nv)\,\nv)$, which vanishes for a
+cylinder standing on its cap; the sum $f_n$ of the normal forces of the contact points, their mean normal $\nv$
+and the rolling radius $r_\rho = r$; `rollingFriction` and `rollingViscousFriction`. There is no drilling
+resistance.
 
 ### Bristle stiffness
 
-With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
-Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
-displacement $\uv_b$ of the point is integrated from the start of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$,
-with $\uv_{b,0}$ projected onto the current tangent plane; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-`frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$
-is shortened to $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point, so a cylinder lying on its side is held
-by $2 k_t$. The bristle of a point belongs to its number in the order of the contact points; it is reset when the
-point loses contact, and a change of the points - a cylinder tipping from its side onto its cap - starts the
-bristles anew. The state is written in the post Newton step, so that it needs an implicit solver (or the static
-solver). `frictionStiffness` needs `dynamicFriction`.
+With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is the elastic bristle of
+[](#sec-contact-friction), with `frictionDamping` $d_t$. The stiffness is that of each point, so a cylinder
+lying on its side is held by $2 k_t$. The bristle of a point belongs to its number in the order of the contact
+points; a change of the points - a cylinder tipping from its side onto its cap - starts the bristles anew.
+`frictionStiffness` needs `dynamicFriction`.
 
 ### Data coordinates
 

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-07  15:39:40 (last modified)
+* @date         2026-11-18  18:16:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -122,6 +122,13 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "torusAxis")) { EPyUtils::FromPython(d["torusAxis"], cObjectContactSphereTorus->GetParameters().torusAxis); }
         if (EPyUtils::DictItemExists(d, "dynamicFriction")) { EPyUtils::FromPython(d["dynamicFriction"], cObjectContactSphereTorus->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.dynamicFriction"); }
         if (EPyUtils::DictItemExists(d, "frictionProportionalZone")) { EPyUtils::FromPython(d["frictionProportionalZone"], cObjectContactSphereTorus->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionProportionalZone"); }
+        if (EPyUtils::DictItemExists(d, "rollingFriction")) { EPyUtils::FromPython(d["rollingFriction"], cObjectContactSphereTorus->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingFriction"); }
+        if (EPyUtils::DictItemExists(d, "rollingViscousFriction")) { EPyUtils::FromPython(d["rollingViscousFriction"], cObjectContactSphereTorus->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingViscousFriction"); }
+        if (EPyUtils::DictItemExists(d, "drillingFriction")) { EPyUtils::FromPython(d["drillingFriction"], cObjectContactSphereTorus->GetParameters().drillingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingFriction"); }
+        if (EPyUtils::DictItemExists(d, "drillingRadius")) { EPyUtils::FromPython(d["drillingRadius"], cObjectContactSphereTorus->GetParameters().drillingRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingRadius"); }
+        if (EPyUtils::DictItemExists(d, "drillingViscousFriction")) { EPyUtils::FromPython(d["drillingViscousFriction"], cObjectContactSphereTorus->GetParameters().drillingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingViscousFriction"); }
+        if (EPyUtils::DictItemExists(d, "frictionStiffness")) { EPyUtils::FromPython(d["frictionStiffness"], cObjectContactSphereTorus->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionStiffness"); }
+        if (EPyUtils::DictItemExists(d, "frictionDamping")) { EPyUtils::FromPython(d["frictionDamping"], cObjectContactSphereTorus->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionDamping"); }
         if (EPyUtils::DictItemExists(d, "contactStiffness")) { EPyUtils::FromPython(d["contactStiffness"], cObjectContactSphereTorus->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactStiffness"); }
         if (EPyUtils::DictItemExists(d, "contactDamping")) { EPyUtils::FromPython(d["contactDamping"], cObjectContactSphereTorus->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactDamping"); }
         if (EPyUtils::DictItemExists(d, "contactStiffnessExponent")) { EPyUtils::FromPython(d["contactStiffnessExponent"], cObjectContactSphereTorus->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.contactStiffnessExponent"); }
@@ -149,6 +156,13 @@ public: // AUTO:
         d["torusAxis"] = EPyUtils::ToPython(cObjectContactSphereTorus->GetParameters().torusAxis);
         d["dynamicFriction"] = (Real)cObjectContactSphereTorus->GetParameters().dynamicFriction;
         d["frictionProportionalZone"] = (Real)cObjectContactSphereTorus->GetParameters().frictionProportionalZone;
+        d["rollingFriction"] = (Real)cObjectContactSphereTorus->GetParameters().rollingFriction;
+        d["rollingViscousFriction"] = (Real)cObjectContactSphereTorus->GetParameters().rollingViscousFriction;
+        d["drillingFriction"] = (Real)cObjectContactSphereTorus->GetParameters().drillingFriction;
+        d["drillingRadius"] = (Real)cObjectContactSphereTorus->GetParameters().drillingRadius;
+        d["drillingViscousFriction"] = (Real)cObjectContactSphereTorus->GetParameters().drillingViscousFriction;
+        d["frictionStiffness"] = (Real)cObjectContactSphereTorus->GetParameters().frictionStiffness;
+        d["frictionDamping"] = (Real)cObjectContactSphereTorus->GetParameters().frictionDamping;
         d["contactStiffness"] = (Real)cObjectContactSphereTorus->GetParameters().contactStiffness;
         d["contactDamping"] = (Real)cObjectContactSphereTorus->GetParameters().contactDamping;
         d["contactStiffnessExponent"] = (Real)cObjectContactSphereTorus->GetParameters().contactStiffnessExponent;
@@ -174,6 +188,13 @@ public: // AUTO:
         else if (parameterName.compare("torusAxis") == 0) { return EPyUtils::ToPython(cObjectContactSphereTorus->GetParameters().torusAxis); } //! AUTO: get parameter
         else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().dynamicFriction); } //! AUTO: get parameter
         else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
+        else if (parameterName.compare("rollingFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().rollingFriction); } //! AUTO: get parameter
+        else if (parameterName.compare("rollingViscousFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().rollingViscousFriction); } //! AUTO: get parameter
+        else if (parameterName.compare("drillingFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingFriction); } //! AUTO: get parameter
+        else if (parameterName.compare("drillingRadius") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingRadius); } //! AUTO: get parameter
+        else if (parameterName.compare("drillingViscousFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingViscousFriction); } //! AUTO: get parameter
+        else if (parameterName.compare("frictionStiffness") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionStiffness); } //! AUTO: get parameter
+        else if (parameterName.compare("frictionDamping") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionDamping); } //! AUTO: get parameter
         else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactStiffness); } //! AUTO: get parameter
         else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactDamping); } //! AUTO: get parameter
         else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
@@ -201,6 +222,13 @@ public: // AUTO:
         else if (parameterName.compare("torusAxis") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().torusAxis); } //! AUTO: set parameter
         else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.dynamicFriction"); } //! AUTO: set parameter
         else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionProportionalZone"); } //! AUTO: set parameter
+        else if (parameterName.compare("rollingFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingFriction"); } //! AUTO: set parameter
+        else if (parameterName.compare("rollingViscousFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingViscousFriction"); } //! AUTO: set parameter
+        else if (parameterName.compare("drillingFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingFriction"); } //! AUTO: set parameter
+        else if (parameterName.compare("drillingRadius") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingRadius"); } //! AUTO: set parameter
+        else if (parameterName.compare("drillingViscousFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingViscousFriction"); } //! AUTO: set parameter
+        else if (parameterName.compare("frictionStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionStiffness"); } //! AUTO: set parameter
+        else if (parameterName.compare("frictionDamping") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionDamping"); } //! AUTO: set parameter
         else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactStiffness"); } //! AUTO: set parameter
         else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactDamping"); } //! AUTO: set parameter
         else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.contactStiffnessExponent"); } //! AUTO: set parameter

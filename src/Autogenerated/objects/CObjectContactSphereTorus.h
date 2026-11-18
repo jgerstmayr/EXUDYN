@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-18  18:16:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -28,13 +28,20 @@ class CObjectContactSphereTorusParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of markers representing centers of sphere (marker 0) and center of torus (marker 1)
-    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 4 dataCoordinates, needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused.
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 4, or 8 with frictionStiffness (the bristle), needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the  gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; data[4..7] the bristle and its slip flag, see the table of the data coordinates.
     Real sphereRadius;                            //!< AUTO: must be > 0;  radius of sphere [SI:m]
     Real torusMajorRadius;                        //!< AUTO: must be > 0;  major radius of torus [SI:m], representing center of rotated circle
     Real torusMinorRadius;                        //!< AUTO: must be > 0;  minor radius of torus [SI:m], representing radius of circle of ring
     Vector3D torusAxis;                           //!< AUTO: Vector containing rotation axis of torus; must be a unit vector.
     Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)
+    Real rollingFriction;                         //!< AUTO: must be >= 0; dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is \f$\mu_\rho r_S\f$ (#3547)
+    Real rollingViscousFriction;                  //!< AUTO: must be >= 0; viscous rolling resistance [SI:s/m], the torque \f$\mu_{\rho v} r_S^2 f_n \tomega_\rho\f$
+    Real drillingFriction;                        //!< AUTO: must be >= 0; dry drilling resistance coefficient [SI:1], the torque \f$\mu_{dr} a f_n\f$ about the normal; needs drillingRadius
+    Real drillingRadius;                          //!< AUTO: must be >= 0; the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about \f$\sqrt{r_S \delta}\f$ with the penetration \f$\delta\f$
+    Real drillingViscousFriction;                 //!< AUTO: must be >= 0; viscous drilling resistance [SI:s/m], the torque \f$\mu_{dv} a^2 f_n \omega_d\f$; needs drillingRadius
+    Real frictionStiffness;                       //!< AUTO: must be >= 0; the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#3547)
+    Real frictionDamping;                         //!< AUTO: must be >= 0; the damping of the bristle in stick [SI:N s/m]
     Real contactStiffness;                        //!< AUTO: must be >= 0; normal contact stiffness [SI:N/m] (units in case that \f$n_\mathrm{exp}=1\f$)
     Real contactDamping;                          //!< AUTO: must be >= 0; linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact
     Real contactStiffnessExponent;                //!< AUTO: must be > 0; exponent in normal contact model [SI:1]
@@ -53,6 +60,13 @@ public: // AUTO:
         torusAxis = Vector3D({0,0,0});
         dynamicFriction = 0.;
         frictionProportionalZone = 0.001;
+        rollingFriction = 0.;
+        rollingViscousFriction = 0.;
+        drillingFriction = 0.;
+        drillingRadius = 0.;
+        drillingViscousFriction = 0.;
+        frictionStiffness = 0.;
+        frictionDamping = 0.;
         contactStiffness = 0.;
         contactDamping = 0.;
         contactStiffnessExponent = 1.;
@@ -96,6 +110,13 @@ protected: // AUTO:
     CObjectContactSphereTorusParameters parameters; //! AUTO: contains all parameters for CObjectContactSphereTorus
 
 public: // AUTO:
+    //! rolling or drilling resistance is used (#3547)
+    bool HasRollingOrDrilling() const { return parameters.rollingFriction != 0. || parameters.rollingViscousFriction != 0. ||
+        parameters.drillingFriction != 0. || parameters.drillingViscousFriction != 0.; }
+    //! the sphere needs the orientation of marker 0: friction, rolling or drilling
+    bool UsesSphereOrientation() const { return parameters.dynamicFriction != 0. || HasRollingOrDrilling(); }
+    //! the first data coordinate of the bristle: its displacement (3, global) and the slip flag (#3547)
+    Index DataIndexBristle() const { return nDataVariables; }
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
@@ -137,7 +158,7 @@ public: // AUTO:
     //! AUTO:  data (history) variable simplifies contact switching for implicit time integration and Newton method
     virtual Index GetDataVariablesSize() const override
     {
-        return nDataVariables;
+        return nDataVariables + (parameters.frictionStiffness != 0. ? 4 : 0);
     }
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration
@@ -192,7 +213,7 @@ public: // AUTO:
     template<typename TReal> TReal ComputeContactForces(TReal gap, const SlimVectorBase<TReal, 3>& n0, TReal deltaVnormal, const SlimVectorBase<TReal, 3>& deltaVji, TReal dryFriction, bool frictionRegularizedRegion, SlimVectorBase<TReal, 3>& fVec, SlimVectorBase<TReal, 3>& fFriction, bool forceFrictionMode = true) const;
 
     //! AUTO:  main function to compute contact kinematics and forces
-    void ComputeConnectorProperties(const MarkerDataStructure& markerData, const LinkedDataVector& data, Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV, Vector3D& pCircle1, Vector3D& contactPoint, Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData = true) const;
+    void ComputeConnectorProperties(const MarkerDataStructure& markerData, const LinkedDataVector& data, Real& frictionCoeff, Real& gap, Vector3D& deltaP, Vector3D& deltaV, Vector3D& pCircle1, Vector3D& contactPoint, Vector3D& fVec, Vector3D& fFriction, Vector3D& n0, bool contactFromData = true, Vector3D* torque = nullptr) const;
 
     //! AUTO:  provide requested markerType for connector
     virtual Marker::Type GetRequestedMarkerType() const override

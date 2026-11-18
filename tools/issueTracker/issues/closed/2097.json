@@ -1,0 +1,15 @@
+{
+  "number": 2097,
+  "title": "ContactSphereTriangle",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "add frictionStiffness similar to bristle model in ANCF contact",
+  "dateRaised": "2025-06-15",
+  "deadline": "2025-12-12",
+  "dateResolved": "2026-11-18 19:07",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The bristle model of the sliding friction (frictionStiffness, frictionDamping) in ObjectContactSphereTriangle, SphereTorus, CylinderTriangle, CylinderCylinder and ConvexConvex: stick on an elastic bristle up to the Coulomb limit, so that a body under a load below the limit rests instead of creeping; described in the general section of the contacts.",
+  "resolvedInVersion": "1.13.770"
+}

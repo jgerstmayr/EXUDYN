@@ -6520,6 +6520,29 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-9"></a>
+### RG4.38.9, RG4.38.7, RG4.38.18 — ContactSphereTorus with rolling, drilling and bristle; one general section on friction, rolling and drilling (2026-11-18, #3547, #2131, #2097, #3594, #3595)
+
+- RG4.38.9 (#3547, done by a subagent, reviewed): ObjectContactSphereTorus takes rollingFriction,
+  rollingViscousFriction, drillingFriction, drillingRadius, drillingViscousFriction, frictionStiffness and
+  frictionDamping, the law of ContactSphereTriangle: normal from the center of the groove circle to the sphere center,
+  contact point $p_0 + (r_S + g/2)\,n_0$, $r_\rho = r_S$ (the curvature of the groove does not enter), the torque by
+  ContactPrimitiveTorque; the bristle by the shared ContactPoints::BristleForce in the data coordinates 4..7 (8 in
+  all). Refused: drilling without drillingRadius, frictionStiffness without dynamicFriction, a data node of the wrong
+  size. No Create function exists for the torus. contactSphereTorusRollingTest.py: dry and viscous rolling, drilling,
+  stick at 0.4 of the limit (displacement 1.81974e-4, expected 1.81984e-4), creep without the bristle, slip at 1.5
+  times the limit (0.3 percent), data sizes and refusals.
+- Found with it: PostNewtonStep passed the arguments of ComputeConnectorProperties out of order, so the friction
+  switch error came from the position of the groove circle (#3594, fixed: ballBearingTest 0.03785241400815142 ->
+  0.037928434966353994, contactSphereTorusMomentumTest 2e-10); EGeometry::ProjectInPlane subtracts the distance to the
+  plane from every component instead of along the normal, its only user is the torus (#3595, raised, RG4.38.18; the
+  new test keeps the spheres in the plane of the torus).
+- RG4.38.7 (#2131, #2097): the general section of the contacts, Sliding friction, bristle, rolling and drilling
+  resistance (sec-contact-friction), with the table of the five contacts, the law of the bristle and of the rolling
+  and drilling torque; the descriptions of ContactSphereTriangle, SphereTorus, CylinderTriangle, CylinderCylinder and
+  ConvexConvex keep what is their own - the rolling part, the rolling radius, the points of the bristle - and link the
+  general section. With RG4.38.9 the features of #2131 (rolling resistance) and #2097 (the bristle) are complete.
+
 <a id="rg4-38-14"></a>
 ### RG4.38.14 — EPA with the face normals as candidates (2026-11-18, #3578)
 

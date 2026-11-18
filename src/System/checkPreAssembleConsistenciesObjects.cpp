@@ -821,20 +821,32 @@ bool MainObjectContactSphereTorus::CheckPreAssembleConsistency(const MainSystem&
 
 
 	Index requestedMarkerType = (Index)(Marker::Position);
-	if (cObject->GetParameters().dynamicFriction != 0.) { requestedMarkerType += (Index)Marker::Orientation; }
+	if (cObject->UsesSphereOrientation()) { requestedMarkerType += (Index)Marker::Orientation; } //friction, rolling, drilling (#3547)
 
 	const ArrayIndex& nMarkers = cObject->GetMarkerNumbers();
 	CHECKandTHROW(nMarkers.NumberOfItems() >= 2, "CObjectContactSphereTorus: number of markers must be 2", ExudynModelError);
 
 	if (!EXUstd::IsOfTypeAndNotNone((Index)mainSystem.GetCSystem().GetSystemData().GetCMarker(nMarkers[0]).GetType(), requestedMarkerType))
 	{
-		errorString = STDstring("CObjectContactSphereTorus: Marker 0 must generally be of type = 'Rigid' (Position + Orientation) or of type Position, if friction is zero");
+		errorString = STDstring("CObjectContactSphereTorus: Marker 0 must generally be of type = 'Rigid' (Position + Orientation) or of type Position, if friction, rolling and drilling resistance are zero");
 		return false;
 	}
 
 	if (!EXUstd::IsOfTypeAndNotNone((Index)mainSystem.GetCSystem().GetSystemData().GetCMarker(nMarkers[1]).GetType(), requestedMarkerType))
 	{
-		errorString = STDstring("CObjectContactSphereTorus: Marker 1 must generally be of type = 'Rigid' (Position + Orientation) or of type Position, if friction is zero");
+		errorString = STDstring("CObjectContactSphereTorus: Marker 1 must generally be of type = 'Rigid' (Position + Orientation) or of type Position, if friction, rolling and drilling resistance are zero");
+		return false;
+	}
+	//rolling, drilling and the bristle (#3547)
+	const auto& parameters = cObject->GetParameters();
+	if ((parameters.drillingFriction != 0. || parameters.drillingViscousFriction != 0.) && parameters.drillingRadius == 0.)
+	{
+		errorString = "CObjectContactSphereTorus: drillingFriction and drillingViscousFriction need a drillingRadius > 0";
+		return false;
+	}
+	if (parameters.frictionStiffness != 0. && parameters.dynamicFriction == 0.)
+	{
+		errorString = "CObjectContactSphereTorus: frictionStiffness needs dynamicFriction, the Coulomb limit of the bristle";
 		return false;
 	}
 

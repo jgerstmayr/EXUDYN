@@ -135,34 +135,17 @@ Newton iterations (active set).
 
 ### Rolling and drilling resistance
 
-With the angular velocities $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ of the markers, the relative angular
-velocity $\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$ is split into the drilling part about the
-normal, $\omega_d = \nv\tp\tomega_r$, and the rolling part $\tomega_\rho = \tomega_r - \omega_d\,\nv$. With the
-normal force $f_n \ge 0$ and the rolling radius $r_\rho = r_S$, the torque on marker 0 is
-
-$$
-\ttau = \left( \frac{\mu_\rho\, r_\rho}{\max(|\tomega_\rho|,\ \omega_{\varepsilon\rho})} + \mu_{\rho v}\, r_\rho^2 \right) f_n\, \tomega_\rho
-+ \left( \frac{\mu_{dr}\, a}{\max(|\omega_d|,\ \omega_{\varepsilon d})} + \mu_{dv}\, a^2 \right) f_n\, \omega_d\, \nv ,
-$$
-and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$,
-`drillingFriction` $\mu_{dr}$, `drillingViscousFriction` $\mu_{dv}$ and the radius $a$ of the contact patch,
-`drillingRadius`. The dry parts are regularized as the sliding friction, linear below
-$\omega_{\varepsilon\rho} = v_{reg}/r_\rho$ and $\omega_{\varepsilon d} = v_{reg}/a$ with `frictionProportionalZone`
-$v_{reg}$. The lever arm $\mu_\rho r_\rho$ is the coefficient of rolling resistance (a length) of the literature: a
-sphere rolling on a plane decelerates by $\frac{5}{7}\mu_\rho g$. The torques are continuous in the angular
-velocities and need no data coordinates. Marker 0 must give the orientation.
+The rolling and drilling torque follows [](#sec-contact-friction): the rolling part of the relative angular
+velocity is the part normal to the contact normal, $\tomega_\rho = \tomega_r - (\nv\tp\tomega_r)\,\nv$, the
+rolling radius $r_\rho = r_S$, and the drilling part is about the normal; `rollingFriction`,
+`rollingViscousFriction`, `drillingFriction`, `drillingViscousFriction` and `drillingRadius`. Marker 0 must give
+the orientation.
 
 ### Bristle stiffness
 
-With `frictionStiffness` $k_t \neq 0$ the sliding friction is an elastic bristle with Coulomb's limit instead of
-the regularized friction: the tangential displacement $\uv_b$ of the contact point is integrated from the start
-of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane and
-$\vv_t$ the tangential relative velocity; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-`frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and
-$\uv_b$ is shortened to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load
-below the limit therefore rests at the displacement of the bristle and does not creep. The bristle is reset when
-the contact opens; its state is written in the post Newton step, so that it needs an implicit solver (or the
-static solver, in which the velocities are zero). `frictionStiffness` needs `dynamicFriction`.
+With `frictionStiffness` $k_t \neq 0$ the sliding friction is the elastic bristle with Coulomb's limit of
+[](#sec-contact-friction), with `frictionDamping` $d_t$, instead of the regularized friction; it needs
+`dynamicFriction` and the data coordinates 4..7 of the table below.
 
 ### Data coordinates
 
