@@ -80,6 +80,28 @@ namespace ContactConvex {
 		}
 	};
 
+	//! the separation of the shapes along the outward normals of the faces of shape a: the face whose points of shape b
+	//! are least below it; separation, the normal from shape 0 to shape 1 and the closest point of shape b
+	inline Real FaceSeparation(const Shape& a, const Shape& b, bool aIsShape0, Vector3D& normal, Vector3D& point)
+	{
+		Real best = -EXUstd::MAXREAL;
+		for (Index t = 0; t < a.triangles.NumberOfRows(); t++)
+		{
+			Vector3D n = a.TriangleNormal(t);
+			Vector3D facePoint = a.Point(a.triangles(t, 0));
+			Real separation = EXUstd::MAXREAL;
+			Vector3D deepest;
+			for (Index i = 0; i < b.points.NumberOfRows(); i++)
+			{
+				Vector3D x = b.Point(i);
+				Real d = n * (x - facePoint);
+				if (d < separation) { separation = d; deepest = x; }
+			}
+			if (separation > best) { best = separation; normal = aIsShape0 ? n : -1. * n; point = deepest; }
+		}
+		return best;
+	}
+
 	//! the contact points of two convex shapes
 	inline void ComputePoints(const CObjectContactConvexConvex& item, const MarkerDataStructure& markerData, Points& points)
 	{
@@ -89,8 +111,38 @@ namespace ContactConvex {
 		points.count = 0;
 		EGeometry::ConvexDistance(shape0.Convex(), HomogeneousTransformation(shape0.rotation, shape0.position),
 			shape1.Convex(), HomogeneousTransformation(shape1.rotation, shape1.position), points.closest);
-		const Vector3D& normal = points.closest.normal;
 		Real size = shape0.Convex().BoundingRadius() + shape1.Convex().BoundingRadius();
+		if (points.closest.distance < 0.1 * size) //near or in contact: along the best normal of a face, unless GJK or EPA finds more (#3573)
+		{
+			//the separation along the face normals is a lower bound of the signed distance; where GJK or EPA give no
+			//more, the distance is along that face normal, exactly: two faces almost parallel and touching are a
+			//degenerate case of GJK and EPA, which then returned a normal off the face by more than faceTolerance, so
+			//that the points over the face were lost, or now and then the normal of a side face with a penetration of
+			//the size of the shape; and GJK reports two such faces as touching, distance about 1e-13, while they
+			//penetrate by 1e-6 (a box resting on a face): there the separation of the faces, if it is small
+			Vector3D normal0, normal1, point0, point1;
+			Real separation0 = FaceSeparation(shape0, shape1, true, normal0, point1);
+			Real separation1 = FaceSeparation(shape1, shape0, false, normal1, point0);
+			Real separation = EXUstd::Maximum(separation0, separation1);
+			if (points.closest.distance <= separation + 1e-8 * size ||
+				(points.closest.distance <= 1e-10 * size && separation > -1e-4 * size))
+			{
+				points.closest.distance = separation;
+				if (separation0 >= separation1)
+				{
+					points.closest.normal = normal0;
+					points.closest.point1 = point1;
+					points.closest.point0 = point1 - separation * normal0;
+				}
+				else
+				{
+					points.closest.normal = normal1;
+					points.closest.point0 = point0;
+					points.closest.point1 = point0 + separation * normal1;
+				}
+			}
+		}
+		const Vector3D& normal = points.closest.normal;
 
 		Candidates candidates;
 		Vector3D faceNormal, facePoint;

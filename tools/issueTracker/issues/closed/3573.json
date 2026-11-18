@@ -1,0 +1,17 @@
+{
+  "number": 3573,
+  "title": "ObjectContactConvexConvex: a cube resting on a box without load fails when the data node starts apart",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "A cube of edge 0.2 and mass 1 placed on a fixed box at its static penetration, contactStiffness 1e6, contactDamping 2e3, dynamicFriction 0.5, generalized-alpha with h = 1e-3, no horizontal load, the data node as CreateConvexConvexContact creates it (all points apart): Newton fails within about 10 ms, the step size goes down to 1e-8 with the discontinuous iteration switching contact states; also without frictionStiffness. With a horizontal load, or with the data starting in contact, it runs. Found with RG4.38.11.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 09:33",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactConvexConvex.cpp",
+  "releaseNotes": "ObjectContactConvexConvex: near contact, the separation along the best face normal of either shape replaces the result of GJK and EPA where they give no more, or where GJK reports touching while the faces penetrate slightly; a box resting on a face, with the data node starting apart, came to rest only sometimes, as GJK reported it as touching and EPA returned normals off the face",
+  "resolvedInVersion": "1.13.748"
+}

@@ -11,8 +11,9 @@
 #           pushed along its axis by a force below the limit, settles at F/(n k_t) with its n contact points in contact
 #           and stays; above the limit it slides with the Coulomb force. (5) ConvexConvex: a cube on a fixed
 #           box, pushed below the limit, settles at F/(4 k_t) on its four corners, creeps without the bristle; above
-#           the limit it slides. (6) The sizes of the data nodes, and a wrong size refused. The result is the number of
-#           failed checks plus the angular velocity of (1).
+#           the limit it slides; without a load and with the data node starting apart it comes to rest (#3573). (6) The
+#           sizes of the data nodes, and a wrong size refused. The result is the number of failed checks plus the angular
+#           velocity of (1).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-18
@@ -122,7 +123,9 @@ Check(abs(omega1 - expected) < 1e-3*omega0, 'dry rolling resistance, hollow: ' +
 kT, dT = 1e4, 50.
 def Pushed(force, **contactParameters):
     SC, mbs, body, contact = Cylinder(force=[0, force, 0], **contactParameters)
-    mbs.SolveDynamic(Settings(1.))
+    settings = Settings(1.)
+    settings.timeIntegration.newton.useModifiedNewton = False #the middle point of the line contact grazes at gap 0
+    mbs.SolveDynamic(settings)
     nData = mbs.GetObject(contact)['nodeNumber']
     gaps = mbs.GetNodeOutput(nData, exu.OutputVariableType.Coordinates)[0::7]
     return mbs.GetObjectOutputBody(body, exu.OutputVariableType.Displacement, [0, 0, 0])[1], \
@@ -147,7 +150,7 @@ def Box(size):
     return points, triangles
 
 a = 0.2 #the edge of the cube
-def CubePushed(force, **contactParameters):
+def CubePushed(force, startApart=False, **contactParameters):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     body = mbs.CreateRigidBody(inertia=InertiaCuboid(density=m/a**3, sideLengths=[a]*3), referencePosition=[0, 0, 0.5*a - m*g/(4*k)],
@@ -158,9 +161,10 @@ def CubePushed(force, **contactParameters):
     contact = mbs.CreateConvexConvexContact(itemNumbers=[body, oGround], points0=p0, triangles0=t0, points1=p1, triangles1=t1,
                                             localPosition1=[0, 0, -0.1], contactStiffness=k, contactDamping=d,
                                             dynamicFriction=mu, frictionProportionalZone=vZone, **contactParameters)
-    nData = mbs.GetObject(contact)['nodeNumber'] #the four lower corners in contact from the start, the first blocks
-    blockSize = mbs.GetNode(nData)['numberOfDataCoordinates']//8
-    mbs.SetNodeParameter(nData, 'initialCoordinates', ([-1e-6] + [0]*(blockSize - 1))*4 + ([1] + [0]*(blockSize - 1))*4)
+    if not startApart: #the four lower corners in contact from the start, the first blocks; else all apart, as created
+        nData = mbs.GetObject(contact)['nodeNumber']
+        blockSize = mbs.GetNode(nData)['numberOfDataCoordinates']//8
+        mbs.SetNodeParameter(nData, 'initialCoordinates', ([-1e-6] + [0]*(blockSize - 1))*4 + ([1] + [0]*(blockSize - 1))*4)
     mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, -0.5*a])), loadVector=[force, 0, 0]))
     mbs.Assemble()
     mbs.SolveDynamic(Settings(1.))
@@ -204,7 +208,11 @@ for (parameters, size) in [({}, 12), ({'rollingFriction': 0.1}, 12), ({'contactP
     except Exception as e:
         message = str(e)
     Check('must have ' + str(size) + ' coordinates' in message, 'a wrong data size refused for ' + str(parameters) + ': ' + message)
-SC, mbs, contact, u, v = CubePushed(0., frictionStiffness=kT, frictionDamping=dT)
+#the cube at rest without a load, the data node apart at the start as created: it settles and stays (#3573)
+for parameters in [{}, {'frictionStiffness': kT, 'frictionDamping': dT}]:
+    SC, mbs, contact, u, v = CubePushed(0., startApart=True, **parameters)
+    exu.Print('    cube at rest, data apart at the start', parameters, ': displacement', u, ', velocity', v)
+    Check(abs(u) < 1e-10 and abs(v) < 1e-8, 'the cube at rest, data apart at the start, ' + str(parameters) + ': ' + str((u, v)))
 Check(mbs.GetNode(mbs.GetObject(contact)['nodeNumber'])['numberOfDataCoordinates'] == 56, 'CreateConvexConvexContact sizes the data node')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

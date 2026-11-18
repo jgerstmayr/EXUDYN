@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 680 | 1.13.747 |
+| 1.13 | Newborn | 681 | 1.13.748 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.748** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactConvexConvex: a cube resting on a box without load fails when the data node starts apart (#3573)
+  - description: A cube of edge 0.2 and mass 1 placed on a fixed box at its static penetration, contactStiffness 1e6, contactDamping 2e3, dynamicFriction 0.5, generalized-alpha with h = 1e-3, no horizontal load, the data node as CreateConvexConvexContact creates it (all points apart): Newton fails within about 10 ms, the step size goes down to 1e-8 with the discontinuous iteration switching contact states; also without frictionStiffness. With a horizontal load, or with the data starting in contact, it runs. Found with RG4.38.11.
+  - **notes:** ObjectContactConvexConvex: near contact, the separation along the best face normal of either shape replaces the result of GJK and EPA where they give no more, or where GJK reports touching while the faces penetrate slightly; a box resting on a face, with the data node starting apart, came to rest only sometimes, as GJK reported it as touching and EPA returned normals off the face
+  - date resolved: **2026-11-18 09:33**, date raised: 2026-11-18
 - **1.13.747** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The bristle friction exceeds the Coulomb limit by its damping in stick (#3572)
   - description: ObjectContactSphereTriangle and the primitive contacts with frictionStiffness: the stick regime is decided by the spring force k\|u\| alone, while the force in stick is k u + d v; a point that slides with the velocity v stays in stick as long as k\|u\| is below the limit and adds d v beyond it - a cylinder pushed above the limit chatters between stick and slip with a friction force up to 60 percent above the limit (found with RG4.38.10). Effective decision: the limit holds for k u + d v; in slip the force is the limit along it and the bristle is shortened to that force divided by k.
   - **notes:** The bristle of ObjectContactSphereTriangle and of the primitive contacts: the Coulomb limit holds for the force of the bristle with its damping; before, the damping could exceed the limit in stick

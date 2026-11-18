@@ -100,7 +100,10 @@ Shape $i$ is the convex hull of its points `points`$i$, given in the frame of ma
 surface, used for the contact points and for drawing. The signed distance $g$ of the two shapes - the output
 Distance -, the closest points - the deepest points of a penetration - and the unit normal $\LU{0}{\nv}$ from shape
 0 to shape 1 are computed by GJK and, for a penetration, EPA, the functions of `exudyn.cUtilities.Distance` with
-shapes of the type Points.
+shapes of the type Points. Near contact, the separation along the best outward normal of a face of either shape
+replaces the result of GJK and EPA where they give no more, or where GJK reports touching and the faces penetrate
+slightly: for two faces almost parallel, GJK reported a box resting on a face as touching and EPA returned normals
+off the face (#3573).
 
 An edge or a face of contact is carried by up to 8 contact points $k$:
 
@@ -141,8 +144,8 @@ $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the curr
 friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
 $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
 $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
-block of data coordinates; it is reset when the point loses contact. With the bristle the points are given to
-the blocks by the number of their point in the shapes, not deepest first, so that a point keeps its bristle. The
+block of data coordinates; it is reset when the point loses contact. With the bristle the points take the blocks
+by the numbers of their points in the shapes, not deepest first, so that a point keeps its bristle. The
 state is written in the post Newton step, so that it needs an implicit solver (or the static solver).
 `frictionStiffness` needs `dynamicFriction`.
 

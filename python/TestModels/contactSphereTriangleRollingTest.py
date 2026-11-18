@@ -54,7 +54,8 @@ def DataSize(**contactParameters):
     return size
 
 def AddContact(mbs, mBody, localPosition, **contactParameters):
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0, 0, 0]))
+    oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(size=2)])
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
     mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mBody, localPosition=localPosition))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=DataSize(**contactParameters),
                                         initialCoordinates=[-1e-6] + [0]*(DataSize(**contactParameters) - 1)))
@@ -169,6 +170,11 @@ if not testIsActive: #run alone: the sphere rolling to rest
     settings = Settings(3.)
     settings.solution.file.write = True
     settings.solution.file.writePeriod = 0.01
+    SC.visualizationSettings.nodes.showBasis = True
+    SC.visualizationSettings.nodes.basisSize = 1.25*r
+    SC.visualizationSettings.contact.show.triangles = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.2
+
     mbs.SolveDynamic(settings)
     mbs.SolutionViewer()
 

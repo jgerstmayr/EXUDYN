@@ -6520,6 +6520,31 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-11-1"></a>
+### RG4.38.11.1 — ContactConvexConvex: a cube resting on a box without load, the data node starting apart (2026-11-18, #3573)
+
+- Maintainer 2026-11-18: raise the issue and do it; contactSphereTriangleRollingTest.py with the graphics of the
+  maintainer in this commit.
+- Cause: GJK and EPA in the degenerate case of two faces almost parallel and touching. At the touchdown of the cube
+  (the data node apart at the start, the cube falls for one step), GJK reported the shapes as touching, distance
+  about 1e-13 with a horizontal normal, while the faces penetrated by 4.9e-6: no face along the normal, so the
+  closest point alone, one contact point instead of the four corners, and the contact states of the data node
+  switched from step to step until the step size collapsed. At rest, about 1 in 100 perturbations of 1e-9 m made EPA
+  return the normal of a side face with a penetration of 0.12 m.
+- Fix in ComputePoints: near contact (distance below 0.1 of the size) the separation along the outward face normals
+  of either shape - a lower bound of the signed distance - replaces the result of GJK and EPA where they give no
+  more, or where GJK reports touching and the face separation is a penetration below 1e-4 of the size. The cube at
+  rest from apart runs with the modified and the full Newton method, with and without the bristle, in both modules
+  (1.0 to 1.05 Newton steps per step); the perturbations of EPA: 0 of 3000 fail. The results of the other contact
+  tests unchanged (convexConvexContactTest.py, contactPrimitivesTableTest.py to the last digit).
+- Tried and dropped on the way: the blocks by the point ids instead of deepest first (it hid the cause in one module
+  and moved contactPrimitivesTableTest.py), no recommended step size for a grazing point, a Jacobian update of the
+  modified Newton method from the flag UpdateJacobian of PostNewtonStep - which the objects set but no solver reads,
+  a finding for the maintainer.
+- contactCylinderCylinderRollingTest.py: the cube at rest with the data apart, with and without the bristle; the
+  pushed cylinder with the full Newton method, as the middle point of its line contact grazes at gap 0 and the fast
+  module failed there with the modified one now and then.
+
 <a id="rg4-38-10"></a>
 ### RG4.38.10, RG4.38.11 — ContactCylinderCylinder: rolling resistance and the bristle; ContactConvexConvex: the bristle (2026-11-18, #3548, #3549, #3571, #3572)
 
