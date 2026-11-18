@@ -2,10 +2,14 @@
   "number": 3556,
   "title": "Reaction forces of PrismaticJoint2D, JointSliding2D, JointSliding and JointALEMoving2D: meaning, sign and frame",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "MEDIUM",
   "description": "Evaluate the output variables of the reaction forces of ObjectJointPrismatic2D, ObjectJointSliding2D, ObjectJointSliding and ObjectJointALEMoving2D: normal and tangential components, the frame (sliding direction, the cable), the sign; models with a known reaction. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.",
   "dateRaised": "2026-11-17",
-  "deadline": "2027-05-16"
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 07:36",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The reaction forces of PrismaticJoint2D, JointSliding2D, JointSliding and JointALEMoving2D evaluated: the force on marker 0",
+  "resolvedInVersion": "1.13.742"
 }

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.740.dev1
+- Exudyn version = 1.13.743.dev1
 - last change = 2026-11-18
 - Number of issues = 3571
-- Number of resolved issues = 3517 (740 in current version)
+- Number of resolved issues = 3520 (743 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9047,15 +9047,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-17
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The reaction forces of the constraints and joints in the item descriptions and a general section on the constraints (#3558)
   - description: Move the results of docs/dev/design/constraintForces.md into the detailed descriptions of the constraint and joint objects (what the outputs Force and Torque give, their frame and sign) and a general section on the Lagrange multipliers and the reaction forces; the design file keeps only what is internal.
-  - date raised: 2026-11-17
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Reaction forces of JointRollingDisc: meaning, sign and frame of the contact force (#3557)
-  - description: Evaluate the output variables of ObjectJointRollingDisc (the contact force, its components in the global frame or the frame of the contact point, the sign of the normal force, the constrained directions); a rolling disc with a known contact force. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
-  - date raised: 2026-11-17
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Reaction forces of PrismaticJoint2D, JointSliding2D, JointSliding and JointALEMoving2D: meaning, sign and frame (#3556)
-  - description: Evaluate the output variables of the reaction forces of ObjectJointPrismatic2D, ObjectJointSliding2D, ObjectJointSliding and ObjectJointALEMoving2D: normal and tangential components, the frame (sliding direction, the cable), the sign; models with a known reaction. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
-  - date raised: 2026-11-17
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Reaction forces and torques of GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ and JointUser: meaning, sign and frame (#3555)
-  - description: Evaluate the output variables Force, Torque, ForceLocal, TorqueLocal of ObjectJointGeneric, ObjectJointRevoluteZ, ObjectJointPrismaticX, ObjectJointHelicalZ and ObjectJointUser: in which frame (global, joint frame of marker 0 or of marker 1) the forces and the torques are given, whether components of different frames are mixed, the sign, the effect of offsetUserFunction and of the constrained axes; models with known reactions in rotated configurations. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
   - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactConvexConvex: the bristle stiffness of the sliding friction (#3549)
   - description: Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (\#2097). Design: docs/dev/design/advancedItemContact.md.

@@ -6520,6 +6520,26 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-41-3"></a>
+### RG4.41.3 to RG4.41.5 — The reaction forces of the 3D joints, the sliding joints and JointRollingDisc (2026-11-18, #3555, #3556, #3557)
+
+- Maintainer 2026-11-18: the interpretation positive on marker 0 confirmed for all multipliers.
+- #3555 (constraintForces.md 3.3): a rigid body held to the ground by the joint, J0 rotated, loaded at the joint point
+  by a force and a torque in the constrained directions. ForceLocal is the force on marker 0 in J0 for GenericJoint
+  (all translations: global equations, $\Rot_{J0}\tp\tlambda$; a free translation: J0 equations, $\tlambda$ itself),
+  RevoluteJointZ, PrismaticJointX, HelicalJointZ. TorqueLocal copies $\lambda_{3..5}$ of the scalar products of the axes:
+  the torque on marker 0 is $(\lambda_3, -\lambda_4, -\lambda_5)$ in J0 for three constrained rotations (GenericJoint,
+  PrismaticJointX; the y component of HelicalJointZ), and $(-\tau_y, \tau_x)$ is stored for the revolute joints
+  (GenericJoint with a free rotation, RevoluteJointZ). alternativeConstraints: the equations $\yv_0\tp\yv_1 - 1$ etc. are
+  quadratic at the solution, the Jacobian singular there, the multipliers meaningless. JointUser: $-\Cm_{mi}\tp\tlambda$,
+  the general form of the rule.
+- #3556 (3.4): PrismaticJoint2D ForceLocal and JointSliding2D Force are the force on marker 0, checked; JointSliding and
+  JointALEMoving2D the same form by the code.
+- #3557 (3.5): JointRollingDisc ForceLocal is $-\tlambda$, the force on marker 1, the disc, in (lateral, forward,
+  normal) - the one exception, checked with a disc rolling under a forward pull.
+- For the maintainer (RG4.41.6): TorqueLocal from the rows, the torque on marker 0 in J0 for all 3D joints;
+  JointRollingDisc to marker 0 or a documented exception; alternativeConstraints.
+
 <a id="rg4-38-8"></a>
 ### RG4.38.8 — ContactCylinderTriangle: rolling resistance about the axis and the bristle stiffness (2026-11-18, #3546)
 

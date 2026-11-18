@@ -59,7 +59,8 @@ The title of each says what it does; the sentence after it, why it comes now.
    ContactCylinderTriangle exist, on shared code; next ContactCylinderCylinder (RG4.38.10), the bristle of
    ContactConvexConvex (RG4.38.11) and ContactSphereTorus (RG4.38.9).
 4. **The reaction forces of the constraints and joints** (RG4.41) - the static solver, the coordinate constraints and
-   the point joints are done; next the frames of GenericJoint and the 3D joints (RG4.41.3), then RG4.41.4, RG4.41.5.
+   all joints are evaluated (constraintForces.md 3.0-3.5); next the decisions of the maintainer on TorqueLocal of the
+   3D joints and on JointRollingDisc, then the descriptions and the fixes (RG4.41.6).
 5. **The ANCF thin plate benchmark tests** (RG4.42) - the six models are in the suite; next the gravity load of
    curved elements (RG4.42.5), the convergence studies (RG4.42.4) and the description (RG4.42.6).
 6. **The larger open work**, after the release: the plugin interface (RG8).
@@ -70,7 +71,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG4** Implementation problems and bugs
   - RG4.31 Find why contactPrimitivesTableTest differs on macOS ARM
   - RG4.38 Rolling and drilling resistance and the bristle stiffness of the contact objects (5 open sub-steps)
-  - RG4.41 Evaluate the reaction forces of the constraints and joints: meaning, sign and frame (4 open sub-steps)
+  - RG4.41 Evaluate the reaction forces of the constraints and joints: meaning, sign and frame (1 open sub-step)
   - RG4.42 Integrate the ANCF thin plate benchmark tests (3 open sub-steps)
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
@@ -115,7 +116,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG1 | CLOSED | 0 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
-| RG4 | OPEN | 16 | Implementation problems and bugs |
+| RG4 | OPEN | 13 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
@@ -680,6 +681,8 @@ Maintainer 2026-11-17: check the constraint forces of the basic constraints and 
 
 Maintainer 2026-11-17: the evaluation of RG4.41.1 looks good; the Lagrange multipliers should possibly all have the same interpretation, positive on the same marker (m0), although unexpected for a coordinate constraint on the ground, as it is more consistent; errors and strange behavior are reported in the chat; after the check of the whole evaluation by the maintainer, the results go into the descriptions and the implementation issues are fixed.
 
+Maintainer 2026-11-18: positive on marker 0 confirmed for all multipliers.
+
 #### **CLOSED_RG4.41.1** CoordinateConstraint and CoordinateVectorConstraint
 
 #3553.
@@ -692,17 +695,23 @@ CLOSED 2026-11-17 (#3553): Force is lambda, the generalized force on marker 0, -
 
 CLOSED 2026-11-18 (#3554): DistanceConstraint Force = lambda, positive in tension, independent of the marker order; SphericalJoint and RevoluteJoint2D the force on marker 0, global; the same in the static and the implicit solvers; constraintForces.md 3.2, jointForceBasicTest.py. [log](exudynRevisionLog2026c.md#rg4-40-1)
 
-#### **OPEN_RG4.41.3** GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ and JointUser: the frames of forces and torques
+#### **CLOSED_RG4.41.3** GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ and JointUser: the frames of forces and torques
 
 #3555.
 
-#### **OPEN_RG4.41.4** PrismaticJoint2D, JointSliding2D, JointSliding and JointALEMoving2D
+CLOSED 2026-11-18 (#3555): ForceLocal the force on marker 0 in J0 for all; TorqueLocal copies the multipliers of the scalar products of the axes: (tau_x, -tau_y, -tau_z) stored for three rotations, (-tau_y, tau_x) for the revolute joints; alternativeConstraints singular at the solution; JointUser -C_mi^T lambda; constraintForces.md 3.3. For the maintainer: TorqueLocal from the rows (RG4.41.6). [log](exudynRevisionLog2026c.md#rg4-41-3)
+
+#### **CLOSED_RG4.41.4** PrismaticJoint2D, JointSliding2D, JointSliding and JointALEMoving2D
 
 #3556.
 
-#### **OPEN_RG4.41.5** JointRollingDisc
+CLOSED 2026-11-18 (#3556): PrismaticJoint2D ForceLocal and JointSliding2D Force the force on marker 0, checked; JointSliding, JointALEMoving2D the same by the code; constraintForces.md 3.4. [log](exudynRevisionLog2026c.md#rg4-41-3)
+
+#### **CLOSED_RG4.41.5** JointRollingDisc
 
 #3557.
+
+CLOSED 2026-11-18 (#3557): ForceLocal is the force on marker 1, the disc, in (lateral, forward, normal) - the one exception; constraintForces.md 3.5. For the maintainer: marker 0 or a documented exception (RG4.41.6). [log](exudynRevisionLog2026c.md#rg4-41-3)
 
 #### **OPEN_RG4.41.6** The results in the item descriptions and a general section on the constraints
 

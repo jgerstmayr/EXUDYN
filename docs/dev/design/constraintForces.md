@@ -109,11 +109,77 @@ under gravity 10 in $-y$, at rest in the equilibrium, held by the constraint.
 
 ### 3.3 GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ, JointUser (RG4.41.3, #3555)
 
-Open.
+Checked with a rigid body held by the joint to the ground, the joint frame J0 rotated by $\Rot$ = RotXYZ(0.3, -0.5,
+0.7), loaded at the joint point by a force and a torque with the J0 components $\fv = (1, 2, 3)$, $\ttau = (0.4, -0.5,
+0.6)$ - only in the constrained directions; static solver, and generalized-alpha where a free axis makes the static
+problem singular. In equilibrium the joint acts on the ground (marker 0) with $+\fv$, $+\ttau$. The rule of 3.2 asks
+for `ForceLocal` = $\fv$ and `TorqueLocal` = $\ttau$, in J0; with the markers swapped $-\fv$, $-\ttau$.
+
+| joint | ForceLocal | TorqueLocal | expected (on marker 0, in J0) |
+|---|---|---|---|
+| GenericJoint, all 6 axes | (1, 2, 3) | (0.4, **0.5, -0.6**) | (1, 2, 3), (0.4, -0.5, 0.6) |
+| GenericJoint, x, y and the rotations | (1, 2, 0) | (0.4, **0.5, -0.6**) | (1, 2, 0), (0.4, -0.5, 0.6) |
+| GenericJoint, revolute about z | (1, 2, 3) | (**0.5, 0.4**, 0) | (1, 2, 3), (0.4, -0.5, 0) |
+| RevoluteJointZ | (1, 2, 3) | (**0.5, 0.4**, 0) | (1, 2, 3), (0.4, -0.5, 0) |
+| PrismaticJointX | (0, 2, 3) | (0.4, **0.5, -0.6**) | (0, 2, 3), (0.4, -0.5, 0.6) |
+| HelicalJointZ (pitch 0.1, $\tau_z = -0.1 f_z$) | (1, 2, 3) | (0.4, **0.5**, -0.3) | (1, 2, 3), (0.4, -0.5, -0.3) |
+| GenericJoint, alternativeConstraints | (1, 2, 3) | (-4, -44, -36) | - |
+
+- **ForceLocal is right for all**: the force on marker 0 in J0. With all three translations constrained the
+  equations are global, $\cv = \pv_{m1} - \pv_{m0}$, and the output is $\Rot_{J0}\tp\tlambda$; with a free translation
+  they are $c_i = \av_i\tp(\pv_{m1} - \pv_{m0})$ with the axes $\av_i$ of J0, and $\lambda_i$ is the J0 component
+  already. Both are the same quantity; the frame of $\tlambda$ itself differs, which only matters for the residual.
+  Swapped markers: the negative. Static and dynamic agree; a rotated body changes nothing.
+- **TorqueLocal is not one rule.** It is $\lambda_{3..5}$ unchanged, while the rotation equations are scalar products
+  of the axes (JointRelativeFrame.h): $c_3 = \zv_0\tp\yv_1$, $c_4 = \zv_0\tp\xv_1$, $c_5 = \xv_0\tp\yv_1$ with the
+  rows $(\zv_0\times\yv_1)$, $(\zv_0\times\xv_1)$, $(\xv_0\times\yv_1)$ = $-\xv$, $\yv$, $\zv$ at the aligned frames. The
+  torque on marker 0 is $-\sum_k (\partial c_k/\partial\ttheta_0)\lambda_k$ = $(\lambda_3, -\lambda_4, -\lambda_5)$:
+  **the components about y and z have the wrong sign** (GenericJoint, PrismaticJointX, the rotations of HelicalJointZ).
+  For a revolute joint about z the equations are $c_3 = \zv_0\tp\xv_1$ (the rotation about y) and $c_4 =
+  \zv_0\tp\yv_1$ (about x): **TorqueLocal holds $(-\tau_y, \tau_x, 0)$** - exchanged, and one sign wrong
+  (GenericJoint with a free rotation, RevoluteJointZ). This is the mix the maintainer suspected (2026-11-17), though not
+  of two body frames: of the order and the sign of the equations.
+- HelicalJointZ: the third component $-p\lambda_2$ is the torque about z on marker 0, right.
+- **alternativeConstraints** (experimental, three rotations): $c_3 = \xv_0\tp(\yv_1\times\zv_0) - 1 = \yv_0\tp\yv_1 - 1$,
+  and likewise for the others - quadratic at the aligned frames, their rows vanish there. The Jacobian of the
+  rotations is singular at the solution, the multipliers meaningless (TorqueLocal (-4, -44, -36), with the markers
+  swapped even ForceLocal wrong). Not a matter of the output; the equations themselves.
+- **JointUser**: `Force` is $\tlambda$ of the user's equations; the generalized forces on the markers are
+  $-\Cm_{m0}\tp\tlambda$ and $-\Cm_{m1}\tp\tlambda$ with the columns of `jacobianUserFunction` - the same rule, for
+  $\cv$ of marker 1 minus marker 0 the force on marker 0.
+- **Proposal for RG4.41.6** (for the maintainer): TorqueLocal the torque on marker 0 in J0 for all 3D joints,
+  computed from the rows instead of copied, $\LU{J0}{\ttau} = -\Rot_{J0}\tp \sum_{k} (\partial c_k/\partial\ttheta_0)\lambda_k$
+  over the rotation equations - exact at any state, the same code for the three, two and one constrained
+  rotations; it changes the sign of two components (and the order for the revolute joints) of an output that users
+  read, so a line in revisions.md. alternativeConstraints: raise an issue (remove, or other equations).
 
 ### 3.4 PrismaticJoint2D, JointSliding2D, JointSliding, JointALEMoving2D (RG4.41.4, #3556)
 
-Open.
+- **PrismaticJoint2D**: $c_0 = (\pv_{m1} - \pv_{m0})\tp\nv_1$ with the normal $\nv_1$ of marker 1, $c_1 = \tv_0\tp\nv_1$ for
+  the rotation. `ForceLocal` = $\Rot_{m0}\tp(\lambda_0\nv_1)$, the force on marker 0 in the frame of marker 0 - checked:
+  a rigid body 2D of mass 2 under gravity 10 held by the joint, $(0, +20, 0)$ with the body as marker 0, $(0, -20, 0)$
+  with the ground as marker 0. Follows the rule. There is no torque output; $\lambda_1$ is the negative of the torque on
+  marker 0 ($c_1 = \sin(\varphi_0 - \varphi_1)$), only visible in the AE coordinates.
+- **JointSliding2D**: with the classical formulation $\cv = \pv_\mathrm{cable}(s) - \pv_{m0}$, marker 1 the cable;
+  `Force` = $(\lambda_0, \lambda_1, 0)$, global, the force on marker 0 - checked: a mass point of 2 hanging on a clamped
+  cable, the mean Force over 0.2 s $(0, +19.5, 0)$ (the cable vibrates; the static problem is singular in the sliding
+  coordinate). Follows the rule. `axialForce` $f_\mathrm{ax}$ enters as $\sv\tp\tlambda = |\sv|\, f_\mathrm{ax}$, the force on
+  marker 0 along the slope $\sv$ of the cable.
+- **JointSliding**, **JointALEMoving2D**: the same form, $\cv = \pv_\mathrm{beam}(s) - \pv_{m0}$, `Force` the
+  global $\tlambda$ - the force on marker 0, by the code (not run); JointALEMoving2D with `usePenaltyFormulation` the
+  same with the penalty term.
+
+### 3.5 JointRollingDisc (RG4.41.5, #3557)
+
+- The equations are at velocity level, $\cv = \vv_{C,m1} - \vv_{C,m0}$ of the contact point, in the local frame
+  (lateral, forward, normal) of the joint; by the rule $\tlambda$ is the force on marker 0, the ground.
+- **`ForceLocal` = $-\tlambda$, the force on marker 1, the disc** - deliberately (code comment "lambda should be force
+  acting on disc"), in (lateral, forward, normal). Checked: a disc of mass 2 rolling under gravity 10 with a forward
+  pull of 3 N: ForceLocal $(0, 1.0, 20)$ - the normal force $+mg$ on the disc, the friction $-F J/(J + m r^2) = -1$
+  along $-\yv$ = +1 along the forward direction $\wv_1\times\nv_0 = -\yv$.
+- **The exception to the rule.** For the maintainer: either ForceLocal the force on marker 0 like all others (the
+  normal force then negative for a disc on the ground), or keep the force on the disc as the documented exception -
+  for a rolling disc the force on the disc is what a user reads (wheel loads), and the ground is always marker 0 here.
 
 ### 3.5 JointRollingDisc (RG4.41.5, #3557)
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 673 | 1.13.740 |
+| 1.13 | Newborn | 676 | 1.13.743 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.743** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reaction forces of JointRollingDisc: meaning, sign and frame of the contact force (#3557)
+  - description: Evaluate the output variables of ObjectJointRollingDisc (the contact force, its components in the global frame or the frame of the contact point, the sign of the normal force, the constrained directions); a rolling disc with a known contact force. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
+  - **notes:** The reaction force of JointRollingDisc evaluated: ForceLocal is the force on marker 1, the disc, in the lateral, forward and normal direction
+  - date resolved: **2026-11-18 07:36**, date raised: 2026-11-17
+- **1.13.742** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reaction forces of PrismaticJoint2D, JointSliding2D, JointSliding and JointALEMoving2D: meaning, sign and frame (#3556)
+  - description: Evaluate the output variables of the reaction forces of ObjectJointPrismatic2D, ObjectJointSliding2D, ObjectJointSliding and ObjectJointALEMoving2D: normal and tangential components, the frame (sliding direction, the cable), the sign; models with a known reaction. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
+  - **notes:** The reaction forces of PrismaticJoint2D, JointSliding2D, JointSliding and JointALEMoving2D evaluated: the force on marker 0
+  - date resolved: **2026-11-18 07:36**, date raised: 2026-11-17
+- **1.13.741** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reaction forces and torques of GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ and JointUser: meaning, sign and frame (#3555)
+  - description: Evaluate the output variables Force, Torque, ForceLocal, TorqueLocal of ObjectJointGeneric, ObjectJointRevoluteZ, ObjectJointPrismaticX, ObjectJointHelicalZ and ObjectJointUser: in which frame (global, joint frame of marker 0 or of marker 1) the forces and the torques are given, whether components of different frames are mixed, the sign, the effect of offsetUserFunction and of the constrained axes; models with known reactions in rotated configurations. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
+  - **notes:** The reaction forces of GenericJoint, RevoluteJointZ, PrismaticJointX, HelicalJointZ and JointUser evaluated: ForceLocal is the force on marker 0 in the joint frame J0; TorqueLocal holds the multipliers of the rotation equations, whose signs and order differ from the torque on marker 0 (developer notes constraintForces.md)
+  - date resolved: **2026-11-18 07:36**, date raised: 2026-11-17
 - **1.13.740** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCylinderTriangle: rolling resistance about the cylinder axis and the bristle stiffness (#3546)
   - description: The rolling resistance (rollingFriction, rollingViscousFriction) of a cylinder rolling on a triangle about its axis, and the bristle stiffness of the sliding friction (frictionStiffness, frictionDamping) with its data coordinates; after the implementation of ContactSphereTriangle (\#2131, \#2097) is checked. Design: docs/dev/design/advancedItemContact.md.
   - **notes:** ObjectContactCylinderTriangle: rollingFriction and rollingViscousFriction about the cylinder axis (zero for a cylinder on its cap), frictionStiffness and frictionDamping, an elastic bristle of the sliding friction of each contact point with 4 more data coordinates per point; CreateCylinderTriangleContact takes the parameters and sizes the data node
