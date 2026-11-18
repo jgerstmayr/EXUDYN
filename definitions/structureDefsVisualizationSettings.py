@@ -288,6 +288,10 @@ definitions.append(StructureDefinition(
             pythonName='colorBarTiling',
             defaultValue=12,
             description=r'number of tiles (segements) shown in the colorbar for the contour plot'),
+        StructureParameter(type=Tfloat(minimum=0),
+            pythonName='minimumRelativeRange',
+            defaultValue=1e-4,
+            description=r'with automaticRange, a range (max-min) smaller than minimumRelativeRange times the larger of |min| and |max| is widened symmetrically to that size, which avoids color artifacts of a nearly constant field; not applied if that magnitude is below minimumRelativeRange squared; 0 switches it off'),
         ],
     ))
 

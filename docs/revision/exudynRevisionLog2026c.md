@@ -6520,6 +6520,25 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg6-33"></a>
+### RG6.33, RG22.1.21, RG6.34 planned — the minimum relative contour range, the output Temperature, the icon bar planned (2026-11-18, #3586, #3591-#3593)
+
+- Maintainer 2026-11-18: the renderer fixes of #3584 confirmed on screen (plasticity, thermal and the other examples).
+- RG6.33 (#3591, maintainer): with automaticRange, a range below contour.advanced.minimumRelativeRange (default 1e-4)
+  times $\max(|min|,|max|)$ is widened symmetrically about its middle; not below the magnitude minimumRelativeRange$^2$;
+  0 switches it off. The larger of $|min|$ and $|max|$ instead of $|min|$ of the request, so that a field with
+  $min = 0$ is treated as well. Applied after the stored range of reduceRange = False, so the widened range is the stored
+  one. Checked by the image of the released cube of solidPlasticityJ2Test.py: StrainPlasticLocal uniform in the green
+  of the middle of the color bar; python/testing/test_contourRange.py with the graphics data.
+- RG22.1.21 (#3586, maintainer: the absolute temperature): output type Temperature, bit 41; ObjectSolidTetrahedron
+  interpolates the nodal temperatures at the local position, ObjectSolidFEM gives the temperature of the mesh node;
+  without temperature the reference temperature of the material (0 without thermalExpansion). A scalar: component 0
+  as contour; component -1 gives its absolute value. solidThermalExpansionTest.py checks the mesh node and a quadratic
+  field in a single TET10; the image of the bent bar with the Temperature contour shows 288.15 to 298.15 linear over
+  the height.
+- RG6.34 planned with #3592 (the second layer of icons, one View and one Display icon) and #3593 (the contour variable
+  and component icons); the proposals and questions in the chat of 2026-11-18.
+
 <a id="rg22-1-19"></a>
 ### RG22.1.19, RG22.1.20, RG4.41.7, RG4.41.8, RG4.38.6, RG4.38.17 — the renderer after a solve, the contour of the single tetrahedron, the reaction forces in the documentation, rolling without stick (2026-11-18, #3584-#3590)
 

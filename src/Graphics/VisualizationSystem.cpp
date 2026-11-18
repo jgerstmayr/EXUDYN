@@ -473,6 +473,16 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 						if (minVal > storedMinVal) { minVal = storedMinVal; }
 						if (maxVal < storedMaxVal) { maxVal = storedMaxVal; }
 					}
+
+					//a nearly constant field: widen the range symmetrically, as its colors only show round-off (#3591)
+					float relRange = visualizationSystemContainer.settings.contour.advanced.minimumRelativeRange;
+					float refValue = EXUstd::Maximum(fabs(minVal), fabs(maxVal));
+					if (relRange > 0.f && refValue > relRange * relRange && maxVal - minVal < relRange * refValue)
+					{
+						float mid = 0.5f * (minVal + maxVal);
+						minVal = mid - 0.5f * relRange * refValue;
+						maxVal = mid + 0.5f * relRange * refValue;
+					}
 				}
 
 				//transfer computed or set values to renderer (color bar, etc.)

@@ -83,6 +83,7 @@ VSettingsContourAdvanced has the following items:
 | `contourColor4` | Float4 | [0.9,0.1,0.1,1.] | RGBA color for relative value 1 used for contour plot; alpha is ignored |
 | `contourColorMax` | Float4 | [0.9,0.9,0.9,1.] | RGBA color if relative value in contour plot is larger than 1 (if automaticRange=False); alpha is ignored |
 | `contourColorMin` | Float4 | [0.1,0.1,0.1,1.] | RGBA color if relative value in contour plot is smaller than 0 (if automaticRange=False); alpha is ignored |
+| `minimumRelativeRange` | UFloat | 0.0001 | with automaticRange, a range (max-min) smaller than minimumRelativeRange times the larger of \|min\| and \|max\| is widened symmetrically to that size, which avoids color artifacts of a nearly constant field; not applied if that magnitude is below minimumRelativeRange squared; 0 switches it off |
 | `showColorBar` | bool | True | show the colour bar with minimum and maximum values for the contour plot |
 
 

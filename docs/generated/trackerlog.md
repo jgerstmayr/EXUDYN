@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.766.dev1
+- Exudyn version = 1.13.768.dev1
 - last change = 2026-11-18
-- Number of issues = 3591
-- Number of resolved issues = 3543 (766 in current version)
+- Number of issues = 3594
+- Number of resolved issues = 3545 (768 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,8 +9039,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` ObjectSolidTetrahedron and ObjectSolidFEM give the temperature as output variable (#3586)
-  - description: With the prescribed nodal temperatures of the thermal expansion (\#3533), the temperature field interpolated at the local position (ObjectSolidTetrahedron) and at the mesh nodes (ObjectSolidFEM), for sensors and the contour colors; the output type Temperature, the absolute temperature as given; whether a temperature relative to the reference temperature of the material is needed is to be decided.
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Icon bar: icons for the contour variable and its component (#3593)
+  - description: Two icons of the icon bar, each with a second layer: the output variable of the contour plot (None and the variables the bodies of the shown system provide) and its component (-1 for the norm or equivalent value, then 0, 1, ... labelled by the kind of the variable, e.g. 0 X for a vector and 0 XX for a tensor in Voigt order).
+  - date raised: 2026-11-18
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Icon bar: a second layer of icons that opens beside an icon of the bar (#3592)
+  - description: A main icon of the icon bar opens a row or column of sub-icons to its left, without animation, also in the images with the icon bar: one View icon for the views XY, YX, YZ, ZY, XZ, ZX and the isometric view (SHIFT: from behind), and one Display icon for lines, face edges, faces, transparent faces and shadow; the bar gets shorter by ten icons. \[2026-11-18, Claude-JG\]: Correction: the nine view and display icons become two, so the bar gets shorter by seven icons (by five with the two contour icons of \#3593).
   - date raised: 2026-11-18
 - `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module (#3579)
   - description: In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after \#3574.

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 699 | 1.13.766 |
+| 1.13 | Newborn | 701 | 1.13.768 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.768** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contour plot: the automatic range of a nearly constant field is widened to a minimum relative range (#3591)
+  - description: With contour.automaticRange, a range max-min below contour.advanced.minimumRelativeRange (default 1e-4) times the larger of \|min\| and \|max\| is widened symmetrically to that size, so that a nearly constant field is drawn in one color instead of the colors of its round-off; not applied below the magnitude minimumRelativeRange squared; 0 switches it off.
+  - **notes:** visualizationSettings.contour.advanced.minimumRelativeRange (default 1e-4): with automaticRange, a range below this value times the larger of \|min\| and \|max\| is widened symmetrically, so that a nearly constant field is drawn in one color; 0 switches it off.
+  - date resolved: **2026-11-18 17:53**, date raised: 2026-11-18
+- **1.13.767** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidTetrahedron and ObjectSolidFEM give the temperature as output variable (#3586)
+  - description: With the prescribed nodal temperatures of the thermal expansion (\#3533), the temperature field interpolated at the local position (ObjectSolidTetrahedron) and at the mesh nodes (ObjectSolidFEM), for sensors and the contour colors; the output type Temperature, the absolute temperature as given; whether a temperature relative to the reference temperature of the material is needed is to be decided. \[2026-11-18, Claude-JG\]: Decided: the absolute temperature as given; a temperature relative to the reference temperature is left to the user (a sensor user function or the post-processing).
+  - **notes:** The output variable Temperature: ObjectSolidTetrahedron interpolates the prescribed nodal temperatures at the local position, ObjectSolidFEM gives the temperature of a mesh node; without temperature the reference temperature of the material; usable in sensors and as contour.
+  - date resolved: **2026-11-18 17:53**, date raised: 2026-11-18
 - **1.13.766** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Rolling and drilling resistance of the contact objects: no stick state, its effects documented (#3590)
   - description: The rolling and drilling resistance are regularized, without a stick state: a body under a torque below the limit creeps slowly, a rolling wheel does not stop completely by rolling resistance alone, a sphere on a slope below the limit angle creeps. Decided not to add a stick state (no rotational bristle); the descriptions of the contact objects with rolling and drilling say so.
   - **notes:** The documentation of the contacts says that rolling and drilling resistance have no stick state: below the limit a body creeps slowly, and a wheel is not stopped completely by rolling resistance alone.

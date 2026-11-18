@@ -7,8 +7,9 @@
 #           elastic part F/theta, in closed form for MaterialSolidBasic and MaterialSolidNeoHooke and for the linear
 #           limit -; a bar of TET10 with linearKinematics and a temperature linear over its height bends without stress
 #           to the exact deflection; the analytic Jacobian against central differences with a varying
-#           temperature, for the mesh and the single element; a temperature changed by SetObjectParameter. The result
-#           is the number of failed checks.
+#           temperature, for the mesh and the single element; a temperature changed by SetObjectParameter; the output
+#           Temperature at a mesh node and, interpolated, in a single TET10 (#3586). The result is the number of failed
+#           checks.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-16
@@ -146,6 +147,37 @@ mbs.SetObjectParameter(oBar, 'temperature', [T0 - gradient*(p[2] - h/2) for p in
 SolveStatic(mbs)
 end = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([L, 0, h/2])], exu.OutputVariableType.Displacement)
 Check(abs(end[2] - deflection) < 1e-12, 'the temperature changed by SetObjectParameter')
+
+#the output Temperature (#3586): at the mesh nodes the prescribed temperature
+iTop = fem.GetNodeAtPoint([L, 0, h])
+temperatureTop = mbs.GetObjectOutputSuperElement(oBar, exu.OutputVariableType.Temperature, iTop)
+Check(abs(temperatureTop - (T0 - gradient*h/2)) < 1e-12, 'the output Temperature at a mesh node')
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the output Temperature of a single TET10 at a local position: the quadratic temperature field interpolated exactly;
+#without temperature, the reference temperature of the material
+def TemperatureField(p):
+    return T0 + 80*p[0] - 40*p[1]*p[2]
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+fem = FEMinterface()
+fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=2)
+material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
+                                              thermalExpansion=expansion))
+positions = fem.GetNodePositionsAsArray()
+nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p))) for p in positions]
+element = fem.GetSolidElements()[0]
+oHeated = mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=[nodes[k] for k in element], materialNumber=material,
+                                               temperature=[TemperatureField(positions[k]) for k in element]))
+oPlain = mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=[nodes[k] for k in element], materialNumber=material))
+mbs.Assemble()
+localPosition = [0.2, 0.3, 0.1]
+point = mbs.GetObjectOutputBody(oHeated, exu.OutputVariableType.Position, localPosition, exu.ConfigurationType.Reference)
+temperature = mbs.GetObjectOutputBody(oHeated, exu.OutputVariableType.Temperature, localPosition)
+exu.Print('Temperature at a local position:', temperature, ', expected', TemperatureField(point))
+Check(abs(temperature - TemperatureField(point)) < 1e-10, 'the output Temperature at a local position')
+Check(mbs.GetObjectOutputBody(oPlain, exu.OutputVariableType.Temperature, localPosition) == T0,
+      'the output Temperature without temperature')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the analytic Jacobian against central differences, at a deformed, moving state with a varying temperature

@@ -37,6 +37,7 @@
 		.value("StrainLocal", OutputVariableType::StrainLocal, "measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain")
 		.value("StressLocal", OutputVariableType::StressLocal, "measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress")
 		.value("StrainPlasticLocal", OutputVariableType::StrainPlasticLocal, "measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain")
+		.value("Temperature", OutputVariableType::Temperature, "measure the temperature, e.g., the prescribed temperature of a solid finite element at a local position or a mesh node")
 		.value("CurvatureLocal", OutputVariableType::CurvatureLocal, "measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame")
 		.value("ConstraintEquation", OutputVariableType::ConstraintEquation, "evaluates constraint equation (=current deviation or drift of constraint equation)")
 		.value("KineticEnergy", OutputVariableType::KineticEnergy, "measure kinetic energy of a body, position independent")

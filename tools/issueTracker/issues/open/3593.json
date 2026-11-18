@@ -1,0 +1,11 @@
+{
+  "number": 3593,
+  "title": "Icon bar: icons for the contour variable and its component",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Two icons of the icon bar, each with a second layer: the output variable of the contour plot (None and the variables the bodies of the shown system provide) and its component (-1 for the norm or equivalent value, then 0, 1, ... labelled by the kind of the variable, e.g. 0 X for a vector and 0 XX for a tensor in Voigt order).",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17"
+}

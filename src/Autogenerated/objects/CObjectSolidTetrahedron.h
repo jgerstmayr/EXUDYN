@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-18  13:47:08 (last modified)
+* @date         2026-11-18  17:26:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -249,6 +249,7 @@ public: // AUTO:
             (Index64)OutputVariableType::Acceleration +
             (Index64)OutputVariableType::StrainLocal +
             (Index64)OutputVariableType::StrainPlasticLocal +
+            (Index64)OutputVariableType::Temperature +
             (Index64)OutputVariableType::StressLocal +
             (Index64)OutputVariableType::Strain +
             (Index64)OutputVariableType::Stress +

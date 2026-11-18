@@ -380,6 +380,20 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 			NodalTemperatures(), plastic ? plasticStrain : nullptr));
 		break;
 	}
+	case OutputVariableType::Temperature: //the interpolated temperature, or the reference temperature (#3586)
+	{
+		Real temperature = GetMaterial().referenceTemperature;
+		if (const Real* T = NodalTemperatures())
+		{
+			const Index nNodes = parameters.nodeNumbers.NumberOfItems();
+			Real N[10], dN[10][3];
+			SolidTetrahedron::ShapeFunctions(nNodes, localPosition, N, dN);
+			temperature = 0.;
+			for (Index i = 0; i < nNodes; i++) { temperature += N[i] * T[i]; }
+		}
+		value.SetVector({ temperature });
+		break;
+	}
 	case OutputVariableType::KineticEnergy:
 		CheckEnergyLocalPosition(localPosition, "ObjectSolidTetrahedron");
 		value.SetVector({ ComputeKineticEnergyFromMassMatrix(configuration, "ObjectSolidTetrahedron") });

@@ -2375,6 +2375,14 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsContourAdvanced& data) 
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.minimumRelativeRange;
+    d["type"] = "UFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "with automaticRange, a range (max-min) smaller than minimumRelativeRange times the larger of |min| and |max| is widened symmetrically to that size, which avoids color artifacts of a nearly constant field; not applied if that magnitude is below minimumRelativeRange squared; 0 switches it off";
+    structureDict["minimumRelativeRange"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.showColorBar;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
@@ -2396,6 +2404,7 @@ inline py::dict GetDictionary(const VSettingsContourAdvanced& data) {
     structureDict["contourColor4"] = EPyUtils::ToPythonMember(data.contourColor4);
     structureDict["contourColorMax"] = EPyUtils::ToPythonMember(data.contourColorMax);
     structureDict["contourColorMin"] = EPyUtils::ToPythonMember(data.contourColorMin);
+    structureDict["minimumRelativeRange"] = data.minimumRelativeRange;
     structureDict["showColorBar"] = data.showColorBar;
     return structureDict;
 }
@@ -2411,6 +2420,7 @@ inline void SetDictionary(VSettingsContourAdvanced& data, const py::dict& d) {
     EPyUtils::FromPython(d["contourColor4"], data.contourColor4, "VSettingsContourAdvanced.contourColor4");
     EPyUtils::FromPython(d["contourColorMax"], data.contourColorMax, "VSettingsContourAdvanced.contourColorMax");
     EPyUtils::FromPython(d["contourColorMin"], data.contourColorMin, "VSettingsContourAdvanced.contourColorMin");
+    EPyUtils::FromPython(d["minimumRelativeRange"], data.minimumRelativeRange, EPyUtils::RangeCheck::nonNegative, "VSettingsContourAdvanced.minimumRelativeRange");
     EPyUtils::FromPython(d["showColorBar"], data.showColorBar, "VSettingsContourAdvanced.showColorBar");
 }
 

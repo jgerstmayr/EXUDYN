@@ -1,0 +1,15 @@
+{
+  "number": 3586,
+  "title": "ObjectSolidTetrahedron and ObjectSolidFEM give the temperature as output variable",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "With the prescribed nodal temperatures of the thermal expansion (#3533), the temperature field interpolated at the local position (ObjectSolidTetrahedron) and at the mesh nodes (ObjectSolidFEM), for sensors and the contour colors; the output type Temperature, the absolute temperature as given; whether a temperature relative to the reference temperature of the material is needed is to be decided. [2026-11-18, Claude-JG]: Decided: the absolute temperature as given; a temperature relative to the reference temperature is left to the user (a sensor user function or the post-processing).",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 17:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The output variable Temperature: ObjectSolidTetrahedron interpolates the prescribed nodal temperatures at the local position, ObjectSolidFEM gives the temperature of a mesh node; without temperature the reference temperature of the material; usable in sensors and as contour.",
+  "resolvedInVersion": "1.13.767"
+}

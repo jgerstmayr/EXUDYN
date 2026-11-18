@@ -179,7 +179,9 @@ force on marker 0, except the force on the disc of `ObjectJointRollingDisc` (#35
 
 **Thermal expansion**: a material has the group `thermalExpansion`, `LawThermalExpansion` with the coefficient and the
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
-`temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).
+`temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533). The output
+`Temperature` gives the temperature, interpolated in `ObjectSolidTetrahedron` and at the mesh nodes of `ObjectSolidFEM`,
+also as contour (#3586).
 
 **The plastic strain as output and the strain as contour**: `ObjectSolidTetrahedron` and, at the mesh nodes,
 `ObjectSolidFEM` give `StrainPlasticLocal`, the plastic part of the Green-Lagrange strain of `LawPlasticityJ2`. As
@@ -187,6 +189,10 @@ contour with component -1, `StrainLocal`, `Strain` and `StrainPlasticLocal` of s
 strain; before, they showed no colors (#3575). `ObjectSolidTetrahedron` draws the contour colors at its corners; before, its faces had one color (#3585).
 
 **The renderer started after a solve** shows the current state: `SC.renderer.Start()` copies it to the visualization state; before, a renderer started after `SolveStatic` showed the state of the last update, often the initial one. If a SystemContainer created later took the renderer, `SC.renderer.Start()` and `mbs.SolutionViewer()` attach it to `SC` again, as long as it is not running (#3584).
+
+**The automatic contour range of a nearly constant field** is at least `contour.advanced.minimumRelativeRange` (default
+1e-4) times the larger of the absolute minimum and maximum, widened symmetrically: such a field is drawn in the color
+of the middle of the color bar; before, it showed the colors of its round-off. 0 switches it off (#3591).
 
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set

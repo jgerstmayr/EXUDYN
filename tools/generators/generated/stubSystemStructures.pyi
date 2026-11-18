@@ -556,6 +556,8 @@ class VSettingsContourAdvanced:
     """RGBA color if relative value in contour plot is larger than 1 (if automaticRange=False); alpha is ignored."""
     contourColorMin: Tuple[float,float,float,float]
     """RGBA color if relative value in contour plot is smaller than 0 (if automaticRange=False); alpha is ignored."""
+    minimumRelativeRange: float
+    """with automaticRange, a range (max-min) smaller than minimumRelativeRange times the larger of |min| and |max| is widened symmetrically to that size, which avoids color artifacts of a nearly constant field; not applied if that magnitude is below minimumRelativeRange squared; 0 switches it off."""
     showColorBar: bool
     """show the colour bar with minimum and maximum values for the contour plot."""
     def GetDictionary(self) -> dict: ...

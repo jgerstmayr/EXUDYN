@@ -113,7 +113,8 @@ energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElem
 contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`
 and `Stress` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and averaged over these
 elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
-$\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$ (#3575).
+$\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$ (#3575). `Temperature` is the
+prescribed temperature of the mesh node, without `temperature` the reference temperature of the material (#3586).
 
 (miniexample-objectsolidfem)=
 ## Mini example

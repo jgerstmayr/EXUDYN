@@ -466,12 +466,17 @@ OutputVariableType CObjectSolidFEM::GetOutputVariableTypesSuperElement(Index mes
 	CHECKandTHROW(meshNodeNumber < GetNumberOfMeshNodes(), "CObjectSolidFEM::GetOutputVariableTypesSuperElement: meshNodeNumber out of range ", ExudynIndexError);
 	return (OutputVariableType)((Index64)GetCNode(meshNodeNumber)->GetOutputVariableTypes() + (Index64)OutputVariableType::StrainLocal +
 		(Index64)OutputVariableType::StressLocal + (Index64)OutputVariableType::Strain + (Index64)OutputVariableType::Stress +
-		(Index64)OutputVariableType::StrainPlasticLocal);
+		(Index64)OutputVariableType::StrainPlasticLocal + (Index64)OutputVariableType::Temperature);
 }
 
 void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableType, Index meshNodeNumber, ConfigurationType configuration, Vector& value) const
 {
 	CHECKandTHROW(meshNodeNumber < GetNumberOfMeshNodes(), "CObjectSolidFEM::GetOutputVariableSuperElement: meshNodeNumber out of range ", ExudynIndexError);
+	if (variableType == OutputVariableType::Temperature) //the prescribed temperature, or the reference temperature (#3586)
+	{
+		value.SetVector({ parameters.temperature.NumberOfItems() != 0 ? parameters.temperature[meshNodeNumber] : GetMaterial().referenceTemperature });
+		return;
+	}
 	if (variableType == OutputVariableType::StrainLocal || variableType == OutputVariableType::StressLocal ||
 		variableType == OutputVariableType::Strain || variableType == OutputVariableType::Stress ||
 		variableType == OutputVariableType::StrainPlasticLocal)
