@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.748.dev1
+- Exudyn version = 1.13.751.dev1
 - last change = 2026-11-18
-- Number of issues = 3574
-- Number of resolved issues = 3525 (748 in current version)
+- Number of issues = 3578
+- Number of resolved issues = 3528 (751 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,10 +9039,16 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `DOCU` `LOW EFF` `raised by: Claude-JG` ObjectANCFThinPlate is no longer under construction (#3568)
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Solid elements: the equivalent strain as contour (component -1 of StrainLocal and Strain) and the output StrainPlasticLocal (#3575)
+  - description: The contour colors with component -1 (the norm) exclude StrainLocal and Strain, so the solid elements show no strain contour by the norm; for 6 components the equivalent (von Mises) strain is to be used. ObjectSolidTetrahedron draws no contour colors at all. With LawPlasticityJ2 the plastic part of the Green-Lagrange strain is stored per integration point but not available as an output: a new output type StrainPlasticLocal, the plastic Green-Lagrange strain in the representation of StrainLocal, for ObjectSolidTetrahedron (at the local position) and ObjectSolidFEM (averaged at the mesh nodes, as StrainLocal), with the contour and the sensors.
+  - date raised: 2026-11-18
+- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` PostNewtonFlags::UpdateJacobian is set by the connectors and contact objects but read by no solver (#3574)
+  - description: CObjectConnectorCoordinateSpringDamperExt, CObjectConnectorUser, the contact objects (ContactCoordinate, ContactCurveCircles, ContactSphereCylinder, ContactSphereSphere, ContactSphereTorus, ContactSphereTriangle and those of ContactPrimitivePoints.h) set the flag in PostNewtonStep after a switch of their contact or friction state; no solver reads it, so the modified Newton method keeps the Jacobian of the previous state after the switch. Found with \#3573: a Jacobian update from the flag did not help there and would change every contact model. To check: whether the solvers should update the Jacobian on the flag (with measurements on the contact test models and examples), or the flag is removed.
+  - date raised: 2026-11-18
+- `DOCU` `LOW EFF` `raised by: M. Pieber` ObjectANCFThinPlate is no longer under construction (#3568)
   - description: The overall and detailed description and the output variables say under construction; with the benchmark tests in the suite this is removed and the description names the benchmarks the element is verified on.
   - date raised: 2026-11-17
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Convergence studies and graphics in the ANCF thin plate tests (#3566)
+- `TESTING` `MEDIUM EFF` `raised by: M. Pieber` Convergence studies and graphics in the ANCF thin plate tests (#3566)
   - description: The Schwab plate, the hemispherical shell and the cantilever as a function of the mesh: run directly a table and a plot of the error over the meshes, in the test suite one coarser mesh checked for a larger error; the Schwab plate shows an eigenmode, the static models end with the SolutionViewer.
   - date raised: 2026-11-17
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The reaction forces of the constraints and joints in the item descriptions and a general section on the constraints (#3558)
@@ -9216,6 +9222,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The mass-proportional load of ObjectANCFThinPlate is wrong for curved elements (#3567)
-  - description: GetMassWeightedPositionJacobian integrates with 2 x 2 Gauss points and the constant GetElementJacobian(), the mass matrix with 5 x 5 points, the local area element and thickness: the weight of a quarter hemisphere of 8 x 8 elements is 6.3 percent too small. The mass-weighted position Jacobian is the mass matrix times the rigid translations (partition of unity), so the load becomes M g.
-  - date raised: 2026-11-17

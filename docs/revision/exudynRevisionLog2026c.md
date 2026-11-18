@@ -6520,6 +6520,50 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-13"></a>
+### RG4.38.13 — The contact test models show a ground plate and shadows (2026-11-18, #3576)
+
+- Maintainer 2026-11-18: always a ground plate like the checkerboard, and shadows on, to make the contact visible.
+- 32 test models: graphics.CheckerBoard in the graphics of the existing ground, never a new item (item numbers and
+  results); below the ground surface by a few mm against z-fighting; for the 2D models (ANCF contact, belt drive,
+  journal bearing, CurveCircles) the x-y plane behind the model. light0.shadow 0.3 only in the viewer block; the
+  existing shadow of the generalContact tests kept. Already with a plate, only the shadow: ConvexContactTest.py,
+  createSphereQuadContact(2).py, createSphereTriangleContact.py, rollingDiscRollingFrictionTest.py,
+  symbolicUserContactFrictionTest.py. createContactSphereSphere.py has no ground: added after the test result, before
+  the viewer, run alone only.
+- Without: contactSphereTorusMomentumTest.py, generalContactTriangleMomentumTest.py - two free bodies without gravity
+  and ground, the viewer inside the model before the sensors are read.
+- Checked against HEAD in test mode and run alone (the viewer blocks run with the windows suppressed): all results
+  identical. Found: ANCFbeltDrive.py and generalContactFrictionTests.py fail run alone at HEAD already, in
+  LoadSolutionFile('solution/coordinatesSolution.txt') after the simulation - the relative path does not follow
+  EXUDYN_OUTPUTDIRECTORY; not changed here.
+
+<a id="rg4-42-5"></a>
+### RG4.42.5 — The mass-proportional load of ObjectANCFThinPlate from its mass matrix; RG22.1.18, the clip example in one system (2026-11-18, #3567, #3577)
+
+- Maintainer 2026-11-18: the suggested fix with the mass matrix, now; the issues and fixes attributed to Michael
+  Pieber, the co-development in the description of the item.
+- GetMassWeightedPositionJacobian integrated with 2 x 2 Gauss points and the constant GetElementJacobian(); now it is
+  the mass matrix times the rigid translations: the four position shape functions sum to 1, so
+  int(rho N_i dV) = sum over the nodes k of M(3 i, 9 k) - the integration of the mass matrix (Gauss 5 x 5, the local
+  area element and thickness), and the load is exactly M times the translation of the load vector.
+- Results: ANCFThinPlateFallingTaperedPlateTest.py -0.49291946550832466 -> -0.49296103517556966 (8e-5 relative, the
+  variable thickness); the other seven plate tests and the mini example unchanged (flat, constant thickness: the
+  2 x 2 rule was exact there).
+- #3563 to #3568: author and resolver M. Pieber (exudev issue modify --force for the closed ones). The description of
+  ObjectANCFThinPlate: the mass-proportional load, and a section Development naming the co-development.
+- RG22.1.18 (#3577), maintainer: the example built two SystemContainers, the second took the renderer from the first,
+  whose SolutionViewer then failed; the maintainer had exchanged the two calls. Now both clips in one system, side by
+  side (AddClip(plastic, offset)), one static solve; the gaps unchanged (plastic 45.79 mm loaded, 41.56 mm released;
+  elastic 24.45 mm, 20.00 mm).
+- Raised with the same feedback: #3574 (RG4.38.12, the flag UpdateJacobian read by no solver), #3575 (RG22.1.17, the
+  equivalent strain as contour - component -1 excludes StrainLocal and Strain in ComputeContourColor - and
+  StrainPlasticLocal), #3576 (RG4.38.13, ground plate and shadows in the contact test models).
+- constraintForces.md revised to the state after RG4.41.1-RG4.41.5 (RG4.41.6, maintainer: what users get in the
+  outputs matters most): section 1 the table of what each output gives, the evidence shortened, section 5 the open
+  questions Q2-Q7 with options, consequences and recommendations; formulas in plain LaTeX (maintainer: the macros of
+  the documentation do not render in the Markdown preview of VS Code).
+
 <a id="rg4-38-11-1"></a>
 ### RG4.38.11.1 — ContactConvexConvex: a cube resting on a box without load, the data node starting apart (2026-11-18, #3573)
 

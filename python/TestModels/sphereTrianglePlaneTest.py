@@ -23,7 +23,7 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.003], size=2, nTiles=10)]) #the plane z = 0
 
 r = 0.1
 k, d = 1e5, 1e3
@@ -94,6 +94,7 @@ checks += [xPlane > 0.1, abs(zPlane - zRest) < 1e-6, zTriangle < -0.5]
 
 if not testIsActive:
     SC.visualizationSettings.contact.show.triangles = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + zPlane + zTriangle

@@ -38,7 +38,7 @@ tEnd = 0.3
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.AddObject(ObjectGround())
+oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[graphics.CheckerBoard(point=[0, 0, -0.015], size=4, size2=2, nTiles=16, nTiles2=8)]))) #the x-y plane behind the model
 gapStatic = mass*g/(k*lSegment)
 node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0, radius - gapStatic, 0], initialVelocities=[v0, 0, 0]))
 oBody = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=mass, inertia=0.01,
@@ -62,6 +62,7 @@ simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 velocity = mbs.GetNodeOutput(node, exu.OutputVariableType.Velocity)

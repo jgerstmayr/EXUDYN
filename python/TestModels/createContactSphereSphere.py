@@ -79,4 +79,8 @@ exu.Print('uTotal=',uTotal)
 
 exu.sys['testResult'] = uTotal
 
+if not testIsActive: #a ground plate below the spheres, added after the simulation
+    mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,-radius-0.0015,0], normal=[0,1,0], size=1.5, nTiles=12)])
+    mbs.Assemble()
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
 mbs.SolutionViewer()

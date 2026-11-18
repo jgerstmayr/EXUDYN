@@ -144,6 +144,10 @@ also in ObjectContactSphereTriangle (#3572). Two cylinders lying side by side wi
 not in contact by their caps (#3571). `ObjectContactConvexConvex` takes the separation along a face normal where GJK reported a box resting on a face
 as touching (#3573).
 
+**The weight of a curved ANCF thin plate**: a mass-proportional load on `ObjectANCFThinPlate` is its mass matrix times
+the translation of the load vector, so that the weight of curved elements and of a variable thickness is exact; before,
+it came from a coarser integration of the flat element, 6 % too small for a quarter hemisphere (#3567).
+
 **The static solver and the reaction forces**: `SolveStatic` gives the Lagrange multipliers, and so the output `Force`
 of the constraints and joints, with the sign of the dynamic solvers; before, they had the opposite sign after a static
 solve. A script that reads a reaction force after `SolveStatic` sees the opposite sign now. The Jacobian of the static

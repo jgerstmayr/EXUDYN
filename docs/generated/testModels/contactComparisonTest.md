@@ -74,7 +74,7 @@ def Drop(kind, law, z0=z0, vx=0, mu=0, frictionProportionalZone=1e-3, sensorType
     nImpact = 1 if law.get('impactModel', 0) != 0 else 0
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    oGround = mbs.AddObject(ObjectGround())
+    oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[graphics.CheckerBoard(point=[0.5, 0.5, -0.003], size=3, nTiles=12)]))) #the plane z = 0
     if kind == 'coordinate':
         #the coordinate is the height; gap = q - offset
         node = mbs.AddNode(Node1D(referenceCoordinates=[0], initialCoordinates=[z0]))
@@ -136,6 +136,7 @@ def Drop(kind, law, z0=z0, vx=0, mu=0, frictionProportionalZone=1e-3, sensorType
     simulationSettings.solution.file.write = not testIsActive and show #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and show:
+        SC.visualizationSettings.openGL.light0.shadow = 0.3
         mbs.SolutionViewer()
     data = mbs.GetSensorStoredData(sensor)
     #on one time grid: the adaptive step control puts the sensor times of the release step at different places

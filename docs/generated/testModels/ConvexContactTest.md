@@ -93,6 +93,7 @@ sims.solution.file.name = 'solution/coordinatesSolution.txt'
 if not testIsActive: 
     sims.timeIntegration.verboseMode = 1
     sims.timeIntegration.stepInformation = 3+128+256
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
 mbs.SolveDynamic(sims)

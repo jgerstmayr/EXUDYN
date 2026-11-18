@@ -131,6 +131,10 @@ $\beta_\kappa \Dm_\kappa \dot\tkappa$ to the moments, evaluated in the current c
 rigid-body motion. The Jacobian is computed by automatic differentiation with respect to the coordinates and, for
 the damping, the velocities.
 
+A mass-proportional load (`LoadMassProportional` on `MarkerBodyMass`) is the mass matrix times the rigid translation
+of the load vector, as the shape functions of the position sum to 1: the weight of the element exactly, also curved
+and with a variable thickness (#3567).
+
 ### Outputs through the thickness
 
 At $\zeta \in [-1,1]$: `StrainLocal` $= \teps - \zeta\,\frac{h}{2}\,\tkappa$ and `StressLocal`
@@ -145,6 +149,12 @@ signs of `ObjectANCFCable2D`, $\kappa = w''$ and $\varepsilon = \varepsilon_m - 
 Under construction; for output variables, the local position is given in $[-1,1]^3$. The gradients of the 12
 thickness values are per unit length along the slopes of the nodes; the thickness function of `ShellMesh` gives
 them so.
+
+### Development
+
+The element is developed by Johannes Gerstmayr together with Michael Pieber, who contributed the variable thickness,
+the benchmark test models (cantilever, slit annular plate, hemispherical shell, pinched cylinder, the plate of Schwab
+et al., falling tapered plate) and the mass-proportional load from the mass matrix.
 
 (miniexample-objectancfthinplate)=
 ## Mini example

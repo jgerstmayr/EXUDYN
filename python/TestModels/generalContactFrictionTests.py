@@ -335,6 +335,7 @@ evalNodes += [nMassCube0]
 #%%++++++++++++++++++++++++++++++++++++++++++++
 
 #add as last because of transparency
+gDataList += [graphics.CheckerBoard(point=[0,0,-t-0.003], size=2*L, nTiles=20)] #a plate below the floor
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=gDataList)))
 
 #%%+++++++++++++++++++++++++++++++++

@@ -38,11 +38,11 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 4.75, -0.153], size=3, size2=11, nTiles=6, nTiles2=22)]) #below the fixed boxes
 
 k, d = 1e5, 1e3     #contact stiffness and damping
 g = 9.81
-a = 0.2             #edge of the cubes
+a = 0.2            #edge of the cubes
 checks = []
 
 def Box(size):
@@ -184,6 +184,7 @@ checks += [abs(h - e) < 1e-6 for h, e in zip(heights, expected)]
 checks += [abs(xSlide - v0**2/(2*mu*g)) < 2e-3, errorUF < 1e-5]
 
 if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + sum(heights) + xSlide

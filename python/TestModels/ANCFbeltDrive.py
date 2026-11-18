@@ -27,8 +27,9 @@ mbs = SC.AddSystem()
 #background
 rect = [-1,-1.5,3,1.5] #xmin,ymin,xmax,ymax
 background0 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[rect[0],rect[1],0, rect[2],rect[1],0, rect[2],rect[3],0, rect[0],rect[3],0, rect[0],rect[1],0]} #background
-oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0], 
-                                   visualization=VObjectGround(graphicsData= [background0])))
+plate = graphics.CheckerBoard(point=[1,0,-0.01], size=4, size2=3, nTiles=16, nTiles2=12) #the x-y plane behind the model
+oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0],
+                                   visualization=VObjectGround(graphicsData= [background0, plate])))
 nGround = mbs.AddNode(NodePointGround())
 mCoordinateGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
 
@@ -314,7 +315,8 @@ if False:
     SC.visualizationSettings.contact.showSearchTreeCells =True
     SC.visualizationSettings.contact.showBoundingBoxes = True
 
-if not testIsActive: 
+if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
 

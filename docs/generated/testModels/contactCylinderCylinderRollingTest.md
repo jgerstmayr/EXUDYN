@@ -70,7 +70,8 @@ def Cylinder(hollow=False, spinning=False, angularVelocity=0., force=None, **con
                                gravity=[0, 0, -g], graphicsDataList=[graphics.Cylinder(pAxis=[0, -0.5*L, 0], vAxis=[0, L, 0], radius=r,
                                                                      color=graphics.color.orange, nTiles=32, addEdges=True)])
     oGround = mbs.CreateGround(graphicsDataList=[graphics.Cylinder(pAxis=[0, -2, R] if hollow else [0, -2, -R], vAxis=[0, 4, 0],
-                                                                   radius=R, color=[0.6, 0.6, 0.6, 0.3 if hollow else 1.], nTiles=64)])
+                                                                   radius=R, color=[0.6, 0.6, 0.6, 0.3 if hollow else 1.], nTiles=64),
+                                                 graphics.CheckerBoard(point=[0, 0, (0 if hollow else -2*R) - 0.004], size=4, nTiles=16)]) #below the fixed cylinder
     contact = mbs.CreateCylinderCylinderContact(itemNumbers=[body, oGround], localAxis0=[0, 1, 0],
                                                 localPosition1=[0, 0, R] if hollow else [0, 0, -R], localAxis1=[0, 1, 0],
                                                 cylindersRadii=[r, R], cylindersLengths=[L, 10.], isHollowCylinder1=hollow,

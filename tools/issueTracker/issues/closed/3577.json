@@ -1,0 +1,16 @@
+{
+  "number": 3577,
+  "title": "solidFEMPlasticClip.py: the plastic and the elastic clip side by side in one system",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "The example built a SystemContainer per simulation, and the second one took the renderer from the first, so that the SolutionViewer of the first failed. Both clips are now in one system, side by side, solved in one static solve; the gaps unchanged.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 12:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/solidFEMPlasticClip.py",
+  "releaseNotes": "solidFEMPlasticClip.py: the plastic and the elastic clip side by side in one system and one static solve; the SolutionViewer works.",
+  "resolvedInVersion": "1.13.751"
+}

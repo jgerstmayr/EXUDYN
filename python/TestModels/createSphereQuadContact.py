@@ -179,6 +179,7 @@ for methodNum, method in enumerate(methodList):
     
     
     if not testIsActive:
+        SC.visualizationSettings.openGL.light0.shadow = 0.3
         SC.renderer.Start()              #start graphics visualization
         if methodNum == 0:
             SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue

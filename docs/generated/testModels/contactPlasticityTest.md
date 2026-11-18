@@ -34,7 +34,7 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0.75, -0.103], size=2, size2=3, nTiles=8, nTiles2=12)]) #below the two plates
 
 k, d, g, a = 1e5, 200., 9.81, 0.2
 lambdaP, f0 = 0.5, 1.
@@ -89,6 +89,7 @@ checks += [abs(deltaElastic - m*g/(4*k)) < 1e-9, abs(deltaPlastic - expected) < 
            deltaPlastic > 2*deltaElastic]
 
 if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + 1e3*(deltaElastic + deltaPlastic)

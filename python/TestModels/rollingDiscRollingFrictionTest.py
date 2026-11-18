@@ -130,6 +130,7 @@ Check(speeds[1] < 0.95*speeds[0], 'the rolling friction slows the coin down: ' +
 
 if not testIsActive:
     SC.visualizationSettings.connectors.show = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = numberOfChecks - 10*testError + speeds[1]

@@ -31,13 +31,14 @@ You can view and download this file on Github: [journalBearingTest.py](https://g
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn import cMath
+import exudyn.graphics as graphics
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0.25, -0.006], size=0.2, size2=0.65, nTiles=8, nTiles2=26)]) #the x-y plane behind the bearings
 
 m, g = 10., 9.81
 R, c, L, mu = 0.02, 1e-4, 0.01, 0.04 #journal radius, clearance, bearing length, viscosity
@@ -139,6 +140,7 @@ checks += [errorReverse < 1e-4*c] #the same equilibrium; the squeeze term of F_t
 
 if not testIsActive:
     SC.visualizationSettings.contact.show.cylinders = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + eps + epsL

@@ -32,7 +32,8 @@ checks = []
 def Model(position, velocity=[0, 0, 0], cylinderHT=np.eye(4), friction=0., active=True, gravity=True):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    oGround = mbs.CreateGround()
+    zPlate = -(0.5*L if cylinderHT[2, 2] > 0.5 else rC) - 0.003 #below the cylinder, along z or lying
+    oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, zPlate], size=1.5, nTiles=12)])
     inertia = InertiaSphere(mass=1, radius=r)
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=list(position) + eulerParameters0,
                                        initialVelocities=list(velocity) + [0]*4))
@@ -76,7 +77,9 @@ zEnd = []
 for (cylinderHT, zRest) in [(np.eye(4), 0.5*L + r - g/k), (HTrotateY(0.5*np.pi), rC + r - g/k)]:
     mbs, node, contact = Model([0.05, 0, zRest + 0.05], cylinderHT=cylinderHT)
     mbs.SolveDynamic(simulationSettings)
-    if not testIsActive: mbs.SolutionViewer()
+    if not testIsActive:
+        mbs.GetSystemContainer().visualizationSettings.openGL.light0.shadow = 0.3
+        mbs.SolutionViewer()
     z = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[2]
     exu.Print('at rest: z =', z, ', expected', zRest)
     checks += [abs(z - zRest) < 1e-8]
@@ -94,7 +97,9 @@ mbs.SolveDynamic(simulationSettings)
 torqueSliding = mbs.GetSensorStoredData(sTorque)[2] #t = 0.02
 exu.Print('friction torque while sliding:', torqueSliding[1:4], ', mu m g r =', 0.5*g*r)
 checks += [abs(torqueSliding[2] - 0.5*g*r) < 1e-3*0.5*g*r, abs(torqueSliding[1]) + abs(torqueSliding[3]) < 1e-10]
-if not testIsActive: mbs.SolutionViewer()
+if not testIsActive:
+    mbs.GetSystemContainer().visualizationSettings.openGL.light0.shadow = 0.3
+    mbs.SolutionViewer()
 vx = mbs.GetNodeOutput(node, exu.OutputVariableType.Velocity)[0]
 omega = mbs.GetNodeOutput(node, exu.OutputVariableType.AngularVelocity)[1]
 exu.Print('rolling: vx =', vx, ', 5/7 v0 =', 5/7*v0, ', omega r =', omega*r)

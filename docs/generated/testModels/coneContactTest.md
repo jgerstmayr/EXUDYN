@@ -30,13 +30,14 @@ import exudyn as exu
 from exudyn.utilities import *
 from exudyn.cUtilities import ConvexShape, Distance
 from exudyn import cMath
+import exudyn.graphics as graphics
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 1.2, -0.003], size=2, size2=4, nTiles=8, nTiles2=16)]) #the plane z = 0
 
 k, d = 1e5, 1e3     #contact stiffness and damping
 g = 9.81
@@ -128,6 +129,7 @@ if not testIsActive:
     SC.visualizationSettings.contact.show.cones = True
     SC.visualizationSettings.contact.show.triangles = True
     SC.visualizationSettings.contact.color.triangles = [0.6, 0.6, 0.6, 0.5]
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + sum(heights)

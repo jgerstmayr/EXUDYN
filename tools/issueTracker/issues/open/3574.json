@@ -1,0 +1,13 @@
+{
+  "number": 3574,
+  "title": "PostNewtonFlags::UpdateJacobian is set by the connectors and contact objects but read by no solver",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "CObjectConnectorCoordinateSpringDamperExt, CObjectConnectorUser, the contact objects (ContactCoordinate, ContactCurveCircles, ContactSphereCylinder, ContactSphereSphere, ContactSphereTorus, ContactSphereTriangle and those of ContactPrimitivePoints.h) set the flag in PostNewtonStep after a switch of their contact or friction state; no solver reads it, so the modified Newton method keeps the Jacobian of the previous state after the switch. Found with #3573: a Jacobian update from the flag did not help there and would change every contact model. To check: whether the solvers should update the Jacobian on the flag (with measurements on the contact test models and examples), or the flag is removed.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "file": "src/System/CObjectConnector.h",
+  "line": "33"
+}

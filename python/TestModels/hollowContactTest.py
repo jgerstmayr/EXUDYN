@@ -27,7 +27,7 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0.5, -0.103], size=1, size2=1.6, nTiles=10, nTiles2=16)]) #below the bore, the ring and the seat
 
 k, d = 1e5, 1e3     #contact stiffness and damping
 g = 9.81
@@ -100,6 +100,7 @@ checks += [abs(h - e) < 1e-6 for h, e in zip(heights, expected)]
 if not testIsActive:
     SC.visualizationSettings.contact.show.cylinders = True
     SC.visualizationSettings.contact.show.cones = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + sum(heights)

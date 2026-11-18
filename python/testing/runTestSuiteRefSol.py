@@ -355,7 +355,7 @@ def TestExamplesReferenceSolution():
         'ANCFThinPlateCantileverTest.py':3.9748842151838932, #new 2026-11-17: large deflection of a cantilever, ANCF thin plate strip vs. ANCFCable2D, full and reduced integration (Sze et al. 2004); the strip under an end moment (#3564, #3565)
         'ANCFThinPlateSlitAnnularPlateTest.py':2.6788075040376365, #new 2026-11-17: slit annular plate under a lifting line force, polar surface map (Sze et al. 2004) (#3564)
         'ANCFThinPlateHemisphericalShellTest.py':0.5277247633332154, #new 2026-11-17: quarter of the hemispherical shell with a hole under radial forces (Sze et al. 2004); the linear case of MacNeal and Harder (#3564, #3565)
-        'ANCFThinPlateFallingTaperedPlateTest.py':-0.49291946550832466, #new 2026-11-17: plate with linearly varying thickness falling under gravity, pinned at a corner (#3564)
+        'ANCFThinPlateFallingTaperedPlateTest.py':-0.49296103517556966, #2026-11-18: the mass-proportional load from the mass matrix, exact for the variable thickness (#3567); before -0.49291946550832466; #new 2026-11-17: plate with linearly varying thickness falling under gravity, pinned at a corner (#3564)
         'ANCFThinPlatePinchedCylinderTest.py':0.11501650740872393, #new 2026-11-17: pinched cylinder with rigid diaphragms, octant, displacement control (Sze et al. 2004) (#3564)
         'ANCFThinPlateSchwabPlateTest.py':2.310471688007392, #new 2026-11-17: square plate of Schwab et al. 2007, static cantilever and eigenfrequencies (#3564)
         'contactSphereTriangleRollingTest.py':0.649634086275136, #new 2026-11-17: rolling resistance of ContactSphereTriangle, the velocity after 1 s (#3560)

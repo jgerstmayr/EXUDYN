@@ -1,7 +1,7 @@
 {
   "number": 3563,
   "title": "shells.py and beltDriveALE.py pass the removed show and color of NodeGenericODE2, ObjectConnectorCoordinateVector and MarkerNodeCoordinate",
-  "author": "Claude-JG",
+  "author": "M. Pieber",
   "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
@@ -9,7 +9,7 @@
   "dateRaised": "2026-11-17",
   "deadline": "2027-05-16",
   "dateResolved": "2026-11-18 00:12",
-  "resolvedAuthor": "Claude-JG",
+  "resolvedAuthor": "M. Pieber",
   "file": "python/exudyn/shells.py",
   "line": "1013",
   "releaseNotes": "exudyn.shells (AddSlopeConformityConstraints, AddDistributedClampToEdge, the slope constraints) and the example beltDriveALE.py work again: they no longer pass the removed visualization parameters show and color.",

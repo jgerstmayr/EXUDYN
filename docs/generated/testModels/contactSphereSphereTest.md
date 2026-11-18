@@ -46,7 +46,8 @@ g = 50*0
 exu.Print('impact vel=', np.sqrt(2*yInit*g))
 
 mbs.CreateGround(referencePosition=[0,-2*radius,0],
-                graphicsDataList=[graphics.Sphere(radius=radius, color=graphics.color.green, nTiles=32)])
+                graphicsDataList=[graphics.Sphere(radius=radius, color=graphics.color.green, nTiles=32),
+                                  graphics.CheckerBoard(point=[0,-radius-0.003,0], normal=[0,1,0], size=1, nTiles=10)]) #below the lower sphere
 #ground node
 nGround1=mbs.AddNode(NodePointGround(referenceCoordinates = [0,-2*radius,0]))
 nGround2=mbs.AddNode(NodePointGround(referenceCoordinates = [0,1+2*radius,0]))
@@ -117,6 +118,7 @@ SC.visualizationSettings.view0.window.renderWindowSize=[1600,2000]
 SC.visualizationSettings.openGL.multiSampling=4
 
 if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     SC.renderer.Start()              #start graphics visualization
     SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue
 

@@ -1,7 +1,7 @@
 {
   "number": 3565,
   "title": "ANCFThinPlateBenchmarkTest merged into the cantilever and hemispherical shell tests",
-  "author": "Claude-JG",
+  "author": "M. Pieber",
   "status": "RESOLVED",
   "type": "TESTING",
   "effort": "LOW",
@@ -9,7 +9,7 @@
   "dateRaised": "2026-11-17",
   "deadline": "2027-05-16",
   "dateResolved": "2026-11-18 00:12",
-  "resolvedAuthor": "Claude-JG",
+  "resolvedAuthor": "M. Pieber",
   "releaseNotes": "ANCFThinPlateBenchmarkTest.py is merged into the cantilever and the hemispherical shell test models.",
   "resolvedInVersion": "1.13.737"
 }

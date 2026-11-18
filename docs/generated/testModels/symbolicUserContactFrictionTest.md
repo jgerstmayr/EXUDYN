@@ -80,6 +80,7 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
         mbs.SolveDynamic(simulationSettings)
         results.append(State(mbs, ball))
         if not testIsActive and solverType == exu.DynamicSolverType.GeneralizedAlpha and record:
+            SC.visualizationSettings.openGL.light0.shadow = 0.3
             mbs.SolutionViewer()
     difference = max(np.max(np.abs(results[1] - results[0])), np.max(np.abs(results[2] - results[0])))
     (SC, mbs, ball) = Build(True, True)

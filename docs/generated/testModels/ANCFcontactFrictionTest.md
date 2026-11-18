@@ -35,7 +35,8 @@ mbs = SC.AddSystem()
 rect = [-0.5,-1,2.5,1] #xmin,ymin,xmax,ymax
 background0 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[rect[0],rect[1],0, rect[2],rect[1],0, rect[2],rect[3],0, rect[0],rect[3],0, rect[0],rect[1],0]} #background
 background1 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[0,-1,0, 2,-1,0]} #background
-oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0], visualization=VObjectGround(graphicsData= [background0, background1])))
+plate = graphics.CheckerBoard(point=[1,0,-0.01], size=3, size2=2, nTiles=12, nTiles2=8) #the x-y plane behind the model
+oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0], visualization=VObjectGround(graphicsData= [background0, background1, plate])))
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #cable:
@@ -185,7 +186,8 @@ SC.visualizationSettings.connectors.showContact = 1
 simulationSettings.solution.file.information = "ANCF cable with rigid contact"
 
 # testIsActive = True
-if not testIsActive: 
+if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
 

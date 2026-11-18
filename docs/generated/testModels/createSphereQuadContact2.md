@@ -179,6 +179,7 @@ SC.visualizationSettings.nodes.basisSize = 1.5*radius
 #SC.visualizationSettings.openGL.advanced.depthSorting = True
 
 if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     SC.renderer.Start()              #start graphics visualization
     SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue
 

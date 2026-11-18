@@ -1,0 +1,15 @@
+{
+  "number": 3576,
+  "title": "The contact test models show a ground plate and shadows",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "The visualization of the contact test models, shown when a model is run alone, has a ground plate (graphics.CheckerBoard in the graphics of the existing ground) and shadows (openGL.light0.shadow), so that the contact is visible; the results of the tests unchanged.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 12:39",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The contact test models show a ground plate (CheckerBoard) and shadows when run alone; their results are unchanged.",
+  "resolvedInVersion": "1.13.750"
+}

@@ -26,6 +26,7 @@ You can view and download this file on Github: [contactFrictionCircleCable2DnoFr
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
+import exudyn.graphics as graphics
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
@@ -34,7 +35,8 @@ testIsActive = exu.sys.get('testIsActive', False)
 def Run(frictionCoefficient):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    oGround = mbs.AddObject(ObjectGround())
+    oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[graphics.CheckerBoard(point=[0.5, -0.2, -0.01], size=1.6, size2=1.2,
+                                                                                                         nTiles=16, nTiles2=12)]))) #the x-y plane behind the model
     length, nElements = 1., 4
     (b, h, E, rho) = (0.01, 0.01, 2e9, 1000)
     nodes = [mbs.AddNode(Point2DS1(referenceCoordinates=[length/nElements*i,0,1,0])) for i in range(nElements+1)]
@@ -75,6 +77,7 @@ def Run(frictionCoefficient):
     simulationSettings.solution.file.write = not testIsActive and frictionCoefficient != 0 #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and frictionCoefficient != 0:
+        SC.visualizationSettings.openGL.light0.shadow = 0.3
         mbs.SolutionViewer()
     return (mbs.systemData.GetODE2Coordinates(), mbs.variables['tangential'])
 

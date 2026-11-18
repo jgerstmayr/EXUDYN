@@ -24,7 +24,7 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0.5, 0, -0.202], size=3, nTiles=12)]) #below the floor sphere
 
 r = 0.1
 z0 = 1.
@@ -101,6 +101,7 @@ if not testIsActive: #the shapes of the contacts: the ball and the large sphere,
     SC.visualizationSettings.contact.show.triangles = True
     SC.visualizationSettings.contact.show.tori = True
     SC.visualizationSettings.general.sphereTiling = 32
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 exu.Print('checks:', checks)

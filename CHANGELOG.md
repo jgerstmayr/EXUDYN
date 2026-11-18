@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 681 | 1.13.748 |
+| 1.13 | Newborn | 684 | 1.13.751 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.751** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` solidFEMPlasticClip.py: the plastic and the elastic clip side by side in one system (#3577)
+  - description: The example built a SystemContainer per simulation, and the second one took the renderer from the first, so that the SolutionViewer of the first failed. Both clips are now in one system, side by side, solved in one static solve; the gaps unchanged.
+  - **notes:** solidFEMPlasticClip.py: the plastic and the elastic clip side by side in one system and one static solve; the SolutionViewer works.
+  - date resolved: **2026-11-18 12:39**, date raised: 2026-11-18
+- **1.13.750** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The contact test models show a ground plate and shadows (#3576)
+  - description: The visualization of the contact test models, shown when a model is run alone, has a ground plate (graphics.CheckerBoard in the graphics of the existing ground) and shadows (openGL.light0.shadow), so that the contact is visible; the results of the tests unchanged.
+  - **notes:** The contact test models show a ground plate (CheckerBoard) and shadows when run alone; their results are unchanged.
+  - date resolved: **2026-11-18 12:39**, date raised: 2026-11-18
+- **1.13.749** <span class="textred">`BUG`</span> `LOW EFF` `raised by: M. Pieber` `resolved by: M. Pieber` The mass-proportional load of ObjectANCFThinPlate is wrong for curved elements (#3567)
+  - description: GetMassWeightedPositionJacobian integrates with 2 x 2 Gauss points and the constant GetElementJacobian(), the mass matrix with 5 x 5 points, the local area element and thickness: the weight of a quarter hemisphere of 8 x 8 elements is 6.3 percent too small. The mass-weighted position Jacobian is the mass matrix times the rigid translations (partition of unity), so the load becomes M g.
+  - **notes:** A mass-proportional load on ObjectANCFThinPlate is the mass matrix times the translation of the load vector: the weight of curved elements and of a variable thickness is exact (it was 6 percent too small for a quarter hemisphere).
+  - date resolved: **2026-11-18 12:39**, date raised: 2026-11-17
 - **1.13.748** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactConvexConvex: a cube resting on a box without load fails when the data node starts apart (#3573)
   - description: A cube of edge 0.2 and mass 1 placed on a fixed box at its static penetration, contactStiffness 1e6, contactDamping 2e3, dynamicFriction 0.5, generalized-alpha with h = 1e-3, no horizontal load, the data node as CreateConvexConvexContact creates it (all points apart): Newton fails within about 10 ms, the step size goes down to 1e-8 with the discontinuous iteration switching contact states; also without frictionStiffness. With a horizontal load, or with the data starting in contact, it runs. Found with RG4.38.11.
   - **notes:** ObjectContactConvexConvex: near contact, the separation along the best face normal of either shape replaces the result of GJK and EPA where they give no more, or where GJK reports touching while the faces penetrate slightly; a box resting on a face, with the data node starting apart, came to rest only sometimes, as GJK reported it as touching and EPA returned normals off the face
@@ -74,15 +86,15 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - description: solidFEMPlasticClip.py: a C-shaped steel clip of TET10 opened beyond its yield stress by a force that rises and falls in static load steps, springing back to a permanently opened shape, the stress as contour colors. solidPlasticityJ2Test, solidMeanDilatationTest and coordinateConstraintForceTest show their solution when run directly.
   - **notes:** Example solidFEMPlasticClip.py: a C-shaped steel clip of TET10 with J2 plasticity, opened beyond its yield stress and released, springs back to a permanently opened shape; the solid test models show their solution when run directly.
   - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
-- **1.13.737** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ANCFThinPlateBenchmarkTest merged into the cantilever and hemispherical shell tests (#3565)
+- **1.13.737** `TESTING` `LOW EFF` `raised by: M. Pieber` `resolved by: M. Pieber` ANCFThinPlateBenchmarkTest merged into the cantilever and hemispherical shell tests (#3565)
   - description: The strip under an end moment goes into ANCFThinPlateCantileverTest, the linear pinched hemisphere into ANCFThinPlateHemisphericalShellTest, as checks against their former values; a failed check adds 1000 to the result, so the reference values stay.
   - **notes:** ANCFThinPlateBenchmarkTest.py is merged into the cantilever and the hemispherical shell test models.
   - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
-- **1.13.736** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The ANCF thin plate benchmark tests in python/TestModels (#3564)
+- **1.13.736** `TESTING` `MEDIUM EFF` `raised by: M. Pieber` `resolved by: M. Pieber` The ANCF thin plate benchmark tests in python/TestModels (#3564)
   - description: Six test models of ObjectANCFThinPlate (cantilever strip, slit annular plate, hemispherical shell, pinched cylinder of Sze et al. 2004, the square plate of Schwab et al. 2007, a falling tapered plate) with their reference values; ANCFThinPlateTests.py (2021) is replaced by the Schwab plate test.
   - **notes:** Six benchmark test models of ObjectANCFThinPlate (cantilever strip, slit annular plate, hemispherical shell and pinched cylinder of Sze et al. 2004, the square plate of Schwab et al. 2007, a falling tapered plate), fast in the test suite and with the meshes of the literature and graphics when run directly.
   - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17
-- **1.13.735** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` shells.py and beltDriveALE.py pass the removed show and color of NodeGenericODE2, ObjectConnectorCoordinateVector and MarkerNodeCoordinate (#3563)
+- **1.13.735** <span class="textred">`BUG`</span> `LOW EFF` `raised by: M. Pieber` `resolved by: M. Pieber` shells.py and beltDriveALE.py pass the removed show and color of NodeGenericODE2, ObjectConnectorCoordinateVector and MarkerNodeCoordinate (#3563)
   - description: \_CreateMPCZeroMarker and \_AddSlopeDeviationConstraint pass visualization={'show': ...}, which raises a ValueError since the ineffective visualization parameters were removed: AddSlopeConformityConstraints, AddDistributedClampToEdge and the slope constraints fail; the example beltDriveALE.py passes show to the visualization of MarkerNodeCoordinate and fails the same way.
   - **notes:** exudyn.shells (AddSlopeConformityConstraints, AddDistributedClampToEdge, the slope constraints) and the example beltDriveALE.py work again: they no longer pass the removed visualization parameters show and color.
   - date resolved: **2026-11-18 00:12**, date raised: 2026-11-17

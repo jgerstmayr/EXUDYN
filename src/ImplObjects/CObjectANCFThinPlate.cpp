@@ -1345,44 +1345,19 @@ void CObjectANCFThinPlate::GetPositionJacobian(const Vector3D& localPosition, Ma
     }
 }
 
-//! the mass-weighted position Jacobian int(rho J_pos dV), 3 x n (#2744)
+//! the mass-weighted position Jacobian int(rho J_pos dV), 3 x n (#2744): the mass matrix times the rigid translations,
+//! as the position shape functions sum to 1 - the same integration as the mass matrix, so that a mass-proportional
+//! load is exactly M times the translation of the load vector, also for curved elements and variable thickness (#3567)
 void CObjectANCFThinPlate::GetMassWeightedPositionJacobian(Matrix& value) const
 {
-    const Index dim = 3;		//3D finite element
-    const Index ns = 12;		//number of shape functions
-    Real jacDet = GetElementJacobian();
-
-
-    value.SetNumberOfRowsAndColumns(dim, dim * ns); //3D velocity, 12 coordinates qt
+    PreComputeMassTerms();
+    value.SetNumberOfRowsAndColumns(3, nODE2coordinates);
     value.SetAll(0.);
-
-    Vector12D SVloc;
-    Vector12D SV(0.);
-
-    Real rho = parameters.density;
-    // CHANGED: thickness evaluated per Gauss point for variable thickness support (MP/JG, 2026)
-    // OLD: Real rhoThickness = rho * parameters.thickness;
-
-    Index cntEta = 0;
-    for (Real eta : EXUmath::gaussRuleOrder3Points)
+    for (Index i = 0; i < nSF; i++) //the column of shape function i, coordinate 3 i + k, holds int(rho N_i dV)
     {
-        Index cntXi = 0;
-        for (Real xi : EXUmath::gaussRuleOrder3Points)
-        {
-            // ADDED: compute thickness at current Gauss point (MP/JG, 2026)
-            Real h = ComputeThicknessAtPoint(xi, eta);
-            ComputeShapeFunctions(xi, eta, SVloc);
-            SVloc *= rho * h * jacDet * EXUmath::gaussRuleOrder3Weights[cntXi] * EXUmath::gaussRuleOrder3Weights[cntEta];
-            SV += SVloc;
-            cntXi++;
-        }
-    }
-
-    for (Index i = 0; i < 12; i++)
-    {
-        value(0, i * 3) = SV[i];
-        value(1, i * 3 + 1) = SV[i];
-        value(2, i * 3 + 2) = SV[i];
+        Real sum = 0.;
+        for (Index node = 0; node < nNodes; node++) { sum += precomputedMassMatrix(3 * i, nnc * node); }
+        for (Index k = 0; k < 3; k++) { value(k, 3 * i + k) = sum; }
     }
 }
 

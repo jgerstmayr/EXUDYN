@@ -46,7 +46,8 @@ def Build(userItems, record=False, impactModel=0):
     mbs = SC.AddSystem()
     creator = UserItemCreator(mbs) if userItems else mbs
     ground = creator.CreateGround(graphicsDataList=[graphics.Sphere(point=[0, 0, 0], radius=0.2, color=graphics.color.grey),
-                                                    graphics.Sphere(point=[0.6, -0.4, 0], radius=0.15, color=graphics.color.grey)])
+                                                    graphics.Sphere(point=[0.6, -0.4, 0], radius=0.15, color=graphics.color.grey),
+                                                    graphics.CheckerBoard(point=[0.3, -0.553, 0], normal=[0, 1, 0], size=1.5)]) #below the lower sphere
     ball = creator.CreateMassPoint(referencePosition=[0.05, 0.4, 0], mass=0.5, gravity=[0, -9.81, 0], drawSize=2*radius,
                                    graphicsDataList=[graphics.Sphere(radius=radius, color=graphics.color.orange)])
     model = dict(contactDamping=20.) if impactModel == 0 else dict(impactModel=impactModel, restitutionCoefficient=0.7)
@@ -80,6 +81,7 @@ for impactModel in [0, 2]:
             mbs.SolveDynamic(simulationSettings)
             results.append(Position(mbs, ball))
             if not testIsActive and impactModel == 2 and solverType == exu.DynamicSolverType.GeneralizedAlpha and record:
+                SC.visualizationSettings.openGL.light0.shadow = 0.3
                 mbs.SolutionViewer()
         difference = max(np.max(np.abs(results[1] - results[0])), np.max(np.abs(results[2] - results[0])))
         (SC, mbs, ball) = Build(True, True, impactModel)

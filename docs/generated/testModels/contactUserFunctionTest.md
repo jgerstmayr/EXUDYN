@@ -34,7 +34,7 @@ esym = exu.symbolic
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 1.5, -0.103], size=1.5, size2=4, nTiles=6, nTiles2=16)]) #below the cylinders
 
 r = 0.1
 k, d, mu, vReg = 1e5, 1e3, 0.3, 1e-3
@@ -108,6 +108,7 @@ checks = [errorPython < 1e-6, errorSymbolic < 1e-10, states[0][3] < 0.8 and stat
 if not testIsActive:
     SC.visualizationSettings.contact.show.cylinders = True
     SC.visualizationSettings.contact.show.triangles = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + states[0][0] + states[3][0]

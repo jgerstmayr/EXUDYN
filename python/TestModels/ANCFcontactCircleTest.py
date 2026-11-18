@@ -12,6 +12,7 @@
 
 import exudyn as exu
 from exudyn.itemInterface import *
+import exudyn.graphics as graphics
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -22,7 +23,8 @@ mbs = SC.AddSystem()
 rect = [-2,-2,4,2] #xmin,ymin,xmax,ymax
 background0 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[rect[0],rect[1],0, rect[2],rect[1],0, rect[2],rect[3],0, rect[0],rect[3],0, rect[0],rect[1],0]} #background
 background1 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[0,-1,0, 2,-1,0]} #background
-oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0], visualization=VObjectGround(graphicsData= [background0, background1])))
+plate = graphics.CheckerBoard(point=[1,0,-0.01], size=6, size2=4, nTiles=12, nTiles2=8) #the x-y plane behind the model
+oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0], visualization=VObjectGround(graphicsData= [background0, background1, plate])))
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #cable:
@@ -173,7 +175,8 @@ if not testIsActive:
     simulationSettings.staticSolver.verboseMode = 1 #otherwise, load steps are shown ...
     simulationSettings.staticSolver.verboseModeFile = 0 #otherwise, load steps are shown ...
     simulationSettings.show.statistics = True
-    
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
+
     SC.renderer.Start()
 
 #SC.renderer.DoIdleTasks()

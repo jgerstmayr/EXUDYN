@@ -28,7 +28,7 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-oGround = mbs.CreateGround()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[1.25, 3, -0.003], size=5, size2=7, nTiles=10, nTiles2=14)]) #the floor z = 0
 
 k, d, g = 1e5, 500., 9.81
 law = dict(contactStiffness=k, contactDamping=d, show=True)
@@ -128,6 +128,7 @@ if not testIsActive:
     SC.visualizationSettings.contact.show.spheres = True
     SC.visualizationSettings.contact.show.cylinders = True
     SC.visualizationSettings.contact.show.cones = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 u = sum(checks) + sum(heights)

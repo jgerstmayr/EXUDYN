@@ -1,13 +1,17 @@
 {
   "number": 3567,
   "title": "The mass-proportional load of ObjectANCFThinPlate is wrong for curved elements",
-  "author": "Claude-JG",
-  "status": "RAISED",
+  "author": "M. Pieber",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "GetMassWeightedPositionJacobian integrates with 2 x 2 Gauss points and the constant GetElementJacobian(), the mass matrix with 5 x 5 points, the local area element and thickness: the weight of a quarter hemisphere of 8 x 8 elements is 6.3 percent too small. The mass-weighted position Jacobian is the mass matrix times the rigid translations (partition of unity), so the load becomes M g.",
   "dateRaised": "2026-11-17",
   "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 12:39",
+  "resolvedAuthor": "M. Pieber",
   "file": "src/ImplObjects/CObjectANCFThinPlate.cpp",
-  "line": "1349"
+  "line": "1349",
+  "releaseNotes": "A mass-proportional load on ObjectANCFThinPlate is the mass matrix times the translation of the load vector: the weight of curved elements and of a variable thickness is exact (it was 6 percent too small for a quarter hemisphere).",
+  "resolvedInVersion": "1.13.749"
 }
