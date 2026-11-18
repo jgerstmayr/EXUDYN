@@ -61,7 +61,8 @@ namespace ContactConvex {
 			point[slot] = ContactPoints::Point({ point0, point1, normal, gap });
 			id[slot] = pointId;
 		}
-		void CopyTo(Points& points) const
+		//! byId: by the ids alone, so that the block of a point, which holds its bristle, stays with it (#3549)
+		void CopyTo(Points& points, bool byId = false) const
 		{
 			bool used[maxPoints] = { false };
 			for (Index k = 0; k < count; k++) //by increasing gap, then id
@@ -69,7 +70,9 @@ namespace ContactConvex {
 				Index next = -1;
 				for (Index i = 0; i < count; i++)
 				{
-					if (!used[i] && (next < 0 || point[i].gap < point[next].gap || (point[i].gap == point[next].gap && id[i] < id[next]))) { next = i; }
+					if (used[i]) { continue; }
+					if (byId) { if (next < 0 || id[i] < id[next]) { next = i; } }
+					else if (next < 0 || point[i].gap < point[next].gap || (point[i].gap == point[next].gap && id[i] < id[next])) { next = i; }
 				}
 				used[next] = true;
 				points.Add(point[next].point0, point[next].point1, point[next].normal, point[next].gap);
@@ -111,7 +114,7 @@ namespace ContactConvex {
 				candidates.Add(shape0.points.NumberOfRows() + i, w - gap * faceNormal, w, faceNormal, gap, size);
 			}
 		}
-		candidates.CopyTo(points);
+		candidates.CopyTo(points, parameters.frictionStiffness != 0.);
 		if (points.count == 0) { points.AddClosest(); }
 	}
 }

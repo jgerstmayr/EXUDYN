@@ -158,8 +158,8 @@ With `frictionStiffness` $k_t \neq 0$ the sliding friction is an elastic bristle
 the regularized friction: the tangential displacement $\uv_b$ of the contact point is integrated from the start
 of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane and
 $\vv_t$ the tangential relative velocity; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-`frictionDamping` $d_t$, as long as $k_t|\uv_b| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along
-$\uv_b$, which is shortened to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load
+`frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and
+$\uv_b$ is shortened to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load
 below the limit therefore rests at the displacement of the bristle and does not creep. The bristle is reset when
 the contact opens; its state is written in the post Newton step, so that it needs an implicit solver (or the
 static solver, in which the velocities are zero). `frictionStiffness` needs `dynamicFriction`.

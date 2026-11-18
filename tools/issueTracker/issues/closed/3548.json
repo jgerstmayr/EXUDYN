@@ -1,0 +1,15 @@
+{
+  "number": 3548,
+  "title": "ObjectContactCylinderCylinder: rolling resistance about the axes and the bristle stiffness",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The rolling resistance about the cylinder axes and the bristle stiffness of the sliding friction of the cylinder-cylinder contact (#2131, #2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.",
+  "dateRaised": "2026-11-17",
+  "deadline": "2027-05-16",
+  "dateResolved": "2026-11-18 08:26",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactCylinderCylinder: rollingFriction and rollingViscousFriction about the axes of the cylinders with their effective radius, frictionStiffness and frictionDamping, an elastic bristle of the sliding friction of each contact point with 4 more data coordinates per point; CreateCylinderCylinderContact takes the parameters and sizes the data node",
+  "resolvedInVersion": "1.13.744"
+}

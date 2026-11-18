@@ -47,18 +47,26 @@ void CObjectContactSphereTriangle::BristleForce(const LinkedDataVector& data, co
 	const Vector3D uTrial = u0 + dt * vTangent;
 	const Real k = parameters.frictionStiffness;
 	const Real limit = parameters.dynamicFriction * normalForce;
-	uTrialNorm = uTrial.GetL2Norm();
-	slip = regimeFromData ? (data[i + 3] != 0.) : (k * uTrialNorm > limit);
+	//the limit holds for the force of the bristle with its damping, so that the damping cannot exceed it (#3572);
+	//uTrialNorm is that force divided by k
+	const Vector3D fTrial = k * uTrial + parameters.frictionDamping * vTangent;
+	const Real fTrialNorm = fTrial.GetL2Norm();
+	uTrialNorm = fTrialNorm / k;
+	slip = regimeFromData ? (data[i + 3] != 0.) : (fTrialNorm > limit);
 	if (!slip)
 	{
 		uNew = uTrial;
-		fFriction = k * uTrial + parameters.frictionDamping * vTangent;
+		fFriction = fTrial;
 	}
-	else
+	else if (fTrialNorm > limit) //the limit along the force, the bristle shortened to it
 	{
-		uNew.SetAll(0.);
-		if (uTrialNorm != 0.) { uNew = (limit / (k * uTrialNorm)) * uTrial; }
-		fFriction = k * uNew;
+		fFriction = (limit / fTrialNorm) * fTrial;
+		uNew = (1. / k) * fFriction;
+	}
+	else //slip by the data, but below the limit: the force of the bristle, continuous at the limit, no direction of a vanishing force
+	{
+		uNew = uTrial;
+		fFriction = fTrial;
 	}
 }
 

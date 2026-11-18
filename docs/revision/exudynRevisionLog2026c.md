@@ -6520,6 +6520,31 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-10"></a>
+### RG4.38.10, RG4.38.11 — ContactCylinderCylinder: rolling resistance and the bristle; ContactConvexConvex: the bristle (2026-11-18, #3548, #3549, #3571, #3572)
+
+- #3548: ObjectContactCylinderCylinder rollingFriction, rollingViscousFriction, frictionStiffness, frictionDamping on the
+  shared code of RG4.38.8; the rolling part about the axes ((e0 w) e0 + (e1 w) e1)/(1 + cos^2) of the axis parts
+  normal to the contact normal, the effective radius r0 r1/(r0 + r1), r0 r1/(r1 - r0) inside the hollow cylinder.
+- #3549: ObjectContactConvexConvex frictionStiffness, frictionDamping; with the bristle the candidates go to the blocks
+  by their ids, not deepest first, so that a point keeps its bristle.
+- #3571 (found): nearly parallel cylinder sides fell back to the cap points (the closest point of almost parallel
+  axis lines goes far off by a tilt of 1e-6 rad, the size of the numerical Jacobian): Newton cycled for a cylinder
+  lying on another; below a sine of 1e-3 the sides are now treated as parallel.
+- #3572 (found): the stick of the bristle was decided by k|u| alone, the force k u + d v exceeded the limit by the
+  damping; a cylinder pushed above the limit chattered with up to 60 % more friction. The limit holds for k u + d v,
+  in ObjectContactSphereTriangle as well; with slip from the data but the force below the limit, the force of the
+  bristle (continuous, no direction of a vanishing force). The results of the sphere and cylinder-triangle tests
+  unchanged.
+- contactCylinderCylinderRollingTest.py: a cylinder (r = 0.1) spinning in place on a fixed one (R = 0.3, GenericJoint
+  free in z and about the axis, no sliding friction): 6.32130 rad/s after 0.5 s against 6.32125 (dry), 0.633513 against
+  0.633511 (viscous), inside the hollow cylinder 2.64260 against 2.64250; stick at F/(2 k_t) and slip of the cylinder,
+  pushed at the height of the contact (pushed at its center the friction tips it, as it should); a cube on a box:
+  stick at F/(4 k_t), creep without the bristle, slip; the sizes of the data nodes.
+- Not solved, for the maintainer: ConvexConvex, a cube resting on a box without a load and with the data node starting
+  apart (the default of CreateConvexConvexContact) - Newton fails within 10 ms, also without the bristle; the test
+  starts the data in contact.
+
 <a id="rg4-41-3"></a>
 ### RG4.41.3 to RG4.41.5 — The reaction forces of the 3D joints, the sliding joints and JointRollingDisc (2026-11-18, #3555, #3556, #3557)
 

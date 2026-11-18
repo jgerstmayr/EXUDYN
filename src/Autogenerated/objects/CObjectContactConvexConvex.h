@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-18  08:24:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -31,13 +31,15 @@ class CObjectContactConvexConvexParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of markers: the frames of shape 0 and shape 1, in which their points are given
-    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points \f$i\f$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points \f$i\f$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates
     Matrix points0;                               //!< AUTO: the points of shape 0 in the frame of marker 0, rows of 3 coordinates; shape 0 is their convex hull
     MatrixI triangles0;                           //!< AUTO: the triangles of the surface of shape 0, rows of 3 indices into points0, ordered so that the normal points out of the shape; checked at Assemble
     Matrix points1;                               //!< AUTO: the points of shape 1 in the frame of marker 1, rows of 3 coordinates; shape 1 is their convex hull
     MatrixI triangles1;                           //!< AUTO: the triangles of the surface of shape 1, rows of 3 indices into points1, ordered so that the normal points out of the shape; checked at Assemble
     Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)
+    Real frictionStiffness;                       //!< AUTO: must be >= 0; the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3549)
+    Real frictionDamping;                         //!< AUTO: must be >= 0; the damping of the bristle in stick [SI:N s/m]
     Real contactStiffness;                        //!< AUTO: must be >= 0; normal contact stiffness [SI:N/m] (units in case that \f$n_\mathrm{exp}=1\f$)
     Real contactDamping;                          //!< AUTO: must be >= 0; linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact
     Real contactStiffnessExponent;                //!< AUTO: must be > 0; exponent in normal contact model [SI:1]
@@ -61,6 +63,8 @@ public: // AUTO:
         triangles1 = MatrixI();
         dynamicFriction = 0.;
         frictionProportionalZone = 0.001;
+        frictionStiffness = 0.;
+        frictionDamping = 0.;
         contactStiffness = 0.;
         contactDamping = 0.;
         contactStiffnessExponent = 1.;
@@ -161,7 +165,7 @@ public: // AUTO:
     //! AUTO:  data (history) variable simplifies contact switching for implicit time integration and Newton method
     virtual Index GetDataVariablesSize() const override
     {
-        return 8 * (parameters.contactPlasticityRatio != 0. ? 4 : 3);
+        return 8 * ((parameters.contactPlasticityRatio != 0. ? 4 : 3) + (parameters.frictionStiffness != 0. ? 4 : 0));
     }
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration

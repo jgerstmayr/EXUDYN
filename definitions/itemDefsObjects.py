@@ -14501,8 +14501,8 @@ definitions.append(ItemDefinition(
     the regularized friction: the tangential displacement $\uv_b$ of the contact point is integrated from the start
     of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane and
     $\vv_t$ the tangential relative velocity; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-    `frictionDamping` $d_t$, as long as $k_t|\uv_b| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along
-    $\uv_b$, which is shortened to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load
+    `frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and
+    $\uv_b$ is shortened to $|\uv_b| = \mu_d f_n/k_t$. A body held by friction under a load
     below the limit therefore rests at the displacement of the bristle and does not creep. The bristle is reset when
     the contact opens; its state is written in the post Newton step, so that it needs an implicit solver (or the
     static solver, in which the velocities are zero). `frictionStiffness` needs `dynamicFriction`.
@@ -15021,6 +15021,13 @@ definitions.append(ItemDefinition(
     drawing=r'Both cylinders with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
     drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
+    //! the effective radius of the rolling resistance: r0 r1/(r0 + r1), inside the hollow cylinder 1 r0 r1/(r1 - r0) (#3548)
+    Real RollingRadius() const
+    {
+        const Real r0 = parameters.cylindersRadii[0], r1 = parameters.cylindersRadii[1];
+        if (parameters.isHollowCylinder1) { return (r1 > r0) ? r0 * r1 / (r1 - r0) : r0; }
+        return r0 * r1 / (r0 + r1);
+    }
 """,
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
@@ -15052,7 +15059,7 @@ definitions.append(ItemDefinition(
     | marker m0, m1 positions | $\LU{0}{\pv}_{m0}$, $\LU{0}{\pv}_{m1}$ | the centers of the cylinders |
     | marker m0, m1 orientations | $\LU{0,m0}{\Rot}$, $\LU{0,m1}{\Rot}$ | the rotations of the cylinders, each axis the local z axis of its marker |
     | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$, $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ | global velocities and angular velocities |
-    | data coordinates | $\xv=[x_0,\,\ldots,\,x_{11}]\tp$ | for contact point $i$: the gap ($3i$), the norm of the tangential velocity ($3i+1$), the impact velocity ($3i+2$) |
+    | data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | a block per contact point: the gap, the norm of the tangential velocity, the impact velocity, see the table of the data coordinates below |
 
     #### Geometric relations
 
@@ -15109,6 +15116,50 @@ definitions.append(ItemDefinition(
     $-\LU{0}{\fv}_k$ on marker 1; the outputs Force and Torque are their sums on marker 0. The data coordinates of
     each point hold its gap, tangential velocity and impact velocity of the last post Newton step, which decide on
     contact and on the friction regime during the Newton iterations (active set).
+
+    #### Rolling resistance
+
+    Two cylinders rolling on each other are resisted about their axes. With the relative angular velocity
+    $\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$, the parts of the axes normal to the contact normal
+    $\ev_i = \LU{0}{\av}_i - (\LU{0}{\av}_i\tp\nv)\,\nv$ give the rolling part
+    $\tomega_\rho = \left((\ev_0\tp\tomega_r)\,\ev_0 + (\ev_1\tp\tomega_r)\,\ev_1\right) / (1 + c)$ with
+    $c = (\ev_0\tp\ev_1)^2/(|\ev_0|^2|\ev_1|^2)$: for parallel cylinders the rolling about the common axis, for crossed ones
+    the whole rolling part, zero for two cylinders on their caps. With the sum $f_n \ge 0$ of the normal forces of the
+    contact points and their mean normal $\nv$, the torque on marker 0 is
+    $$
+      \ttau = \left( \frac{\mu_\rho\, r^*}{\max(|\tomega_\rho|,\ v_{reg}/r^*)} + \mu_{\rho v}\, {r^*}^2 \right) f_n\, \tomega_\rho ,
+    $$
+    and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$ and the effective
+    radius $r^* = r_0 r_1/(r_0 + r_1)$, $r^* = r_0 r_1/(r_1 - r_0)$ inside the hollow cylinder 1, as for
+    ObjectContactCylinderTriangle, which has $r^* = r$. There is no drilling resistance.
+
+    #### Bristle stiffness
+
+    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
+    Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
+    displacement $\uv_b$ of the point is integrated from the start of the step,
+    $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane; in stick the
+    friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
+    $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
+    $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
+    block of data coordinates; it is reset when the point loses contact. A change of the points - a line contact
+    going over into a point contact - starts the bristles anew. The state is written in the post Newton step, so
+    that it needs an implicit solver (or the static solver). `frictionStiffness` needs `dynamicFriction`.
+
+    #### Data coordinates
+
+    The `NodeGenericData` of `nodeNumber` holds a block for each of the 4 (8 with `isHollowCylinder1`) contact
+    points, of the size that the parameters need; block $i$ starts at $i$ times the block size:
+
+    | data coordinates of a block | used | content |
+    |---|---|---|
+    | 0..2 | always | the gap, the norm of the tangential velocity, the impact velocity |
+    | 3 | `contactPlasticityRatio` not 0 | the plastic overlap |
+    | the next 4 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+    So 12 data coordinates in the basic case, 16 with the plastic overlap, 28 with the bristle and 32 with both,
+    twice as many with `isHollowCylinder1`; rolling resistance needs none. `CreateCylinderCylinderContact` creates
+    the node of the right size, and Assemble refuses a node of another size.
     """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeContact,
@@ -15120,7 +15171,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacementLocal, '1D Vector, containing only gap'),
         ItemOutputVariable(OVDirector1, 'the contact normal, the unit vector from cylinder 0 towards cylinder 1'),
         ItemOutputVariable(OVForce, 'global contact force on marker 0, the sum of the contact points; marker 1 gets its negative'),
-        ItemOutputVariable(OVTorque, 'global torque of the contact forces on marker 0, about its position'),
+        ItemOutputVariable(OVTorque, 'global torque of the contact forces on marker 0, about its position, plus the rolling torque'),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
     members=[
@@ -15135,7 +15186,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap'),
+            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates'),
         ItemParameter(type=TVectorND(2), destination=DestComp+DestParam,
             pythonName='cylindersRadii',
             defaultValue='Vector2D({0.,0.})',
@@ -15164,6 +15215,22 @@ definitions.append(ItemDefinition(
             pythonName='frictionProportionalZone',
             defaultValue=0.001,
             description=r"""$v_{reg}$limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='rollingFriction',
+            defaultValue=0.,
+            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is $\mu_\rho r^*$ with the effective radius $r^*$ (#3548)'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='rollingViscousFriction',
+            defaultValue=0.,
+            description=r'$\mu_{\rho v}$viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} {r^*}^2 f_n \tomega_\rho$'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionStiffness',
+            defaultValue=0.,
+            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3548)'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionDamping',
+            defaultValue=0.,
+            description=r'$d_t$the damping of the bristle in stick [SI:N s/m]'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactStiffness',
             defaultValue=0.,
@@ -15247,7 +15314,7 @@ mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[mDisc, mGround], node
         ItemFunctionDef('GetNumberOfNodes',
             implementation='return 1;'),
         ItemFunctionDef('GetDataVariablesSize',
-            implementation='return (parameters.isHollowCylinder1 ? 8 : 4) * (parameters.contactPlasticityRatio != 0. ? 4 : 3);'),
+            implementation='return (parameters.isHollowCylinder1 ? 8 : 4) * ((parameters.contactPlasticityRatio != 0. ? 4 : 3) + (parameters.frictionStiffness != 0. ? 4 : 0));'),
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
@@ -15933,7 +16000,7 @@ definitions.append(ItemDefinition(
     | marker m0, m1 positions | $\LU{0}{\pv}_{m0}$, $\LU{0}{\pv}_{m1}$ | the origins of the frames of the two shapes |
     | marker m0, m1 orientations | $\LU{0,m0}{\Rot}$, $\LU{0,m1}{\Rot}$ | the rotations of the frames of the two shapes |
     | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$, $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ | global velocities and angular velocities |
-    | data coordinates | $\xv=[x_0,\,\ldots,\,x_{23}]\tp$ | for contact point $i$: the gap ($3i$), the norm of the tangential velocity ($3i+1$), the impact velocity ($3i+2$) |
+    | data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | a block per contact point: the gap, the norm of the tangential velocity, the impact velocity, see the table of the data coordinates below |
 
     #### Geometric relations
 
@@ -15973,6 +16040,34 @@ definitions.append(ItemDefinition(
     Torque are their sums on marker 0. The data coordinates of each point hold its gap, tangential velocity and impact
     velocity of the last post Newton step, which decide on contact and on the friction regime during the Newton
     iterations (active set).
+
+    #### Bristle stiffness
+
+    With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
+    Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
+    displacement $\uv_b$ of the point is integrated from the start of the step,
+    $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane; in stick the
+    friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
+    $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
+    $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
+    block of data coordinates; it is reset when the point loses contact. With the bristle the points are given to
+    the blocks by the number of their point in the shapes, not deepest first, so that a point keeps its bristle. The
+    state is written in the post Newton step, so that it needs an implicit solver (or the static solver).
+    `frictionStiffness` needs `dynamicFriction`.
+
+    #### Data coordinates
+
+    The `NodeGenericData` of `nodeNumber` holds a block for each of the 8 contact points, of the size that the
+    parameters need; block $i$ starts at $i$ times the block size:
+
+    | data coordinates of a block | used | content |
+    |---|---|---|
+    | 0..2 | always | the gap, the norm of the tangential velocity, the impact velocity |
+    | 3 | `contactPlasticityRatio` not 0 | the plastic overlap |
+    | the next 4 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+    So 24 data coordinates in the basic case, 32 with the plastic overlap, 56 with the bristle and 64 with both.
+    `CreateConvexConvexContact` creates the node of the right size, and Assemble refuses a node of another size.
     """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeContact,
@@ -15999,7 +16094,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap'),
+            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates'),
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='points0',
             defaultValue='Matrix()',
@@ -16024,6 +16119,14 @@ definitions.append(ItemDefinition(
             pythonName='frictionProportionalZone',
             defaultValue=0.001,
             description=r"""$v_{reg}$limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionStiffness',
+            defaultValue=0.,
+            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3549)'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionDamping',
+            defaultValue=0.,
+            description=r'$d_t$the damping of the bristle in stick [SI:N s/m]'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactStiffness',
             defaultValue=0.,
@@ -16107,7 +16210,7 @@ mbs.AddObject(ObjectContactConvexConvex(markerNumbers=[mCube, mGround], nodeNumb
         ItemFunctionDef('GetNumberOfNodes',
             implementation='return 1;'),
         ItemFunctionDef('GetDataVariablesSize',
-            implementation='return 8 * (parameters.contactPlasticityRatio != 0. ? 4 : 3);'),
+            implementation='return 8 * ((parameters.contactPlasticityRatio != 0. ? 4 : 3) + (parameters.frictionStiffness != 0. ? 4 : 0));'),
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
@@ -16572,8 +16675,8 @@ definitions.append(ItemDefinition(
     Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
     displacement $\uv_b$ of the point is integrated from the start of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$,
     with $\uv_{b,0}$ projected onto the current tangent plane; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-    `frictionDamping` $d_t$, as long as $k_t|\uv_b| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along $\uv_b$, which is
-    shortened to $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point, so a cylinder lying on its side is held
+    `frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$
+    is shortened to $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point, so a cylinder lying on its side is held
     by $2 k_t$. The bristle of a point belongs to its number in the order of the contact points; it is reset when the
     point loses contact, and a change of the points - a cylinder tipping from its side onto its cap - starts the
     bristles anew. The state is written in the post Newton step, so that it needs an implicit solver (or the static

@@ -478,7 +478,8 @@ namespace ContactCylinder {
 		}
 		else if (fabs(tau) > c1.halfLength) { sHi = sLo - 1.; } //empty
 		Real radii = c0.radius + c1.radius;
-		if (sine2 > 1e-12)
+		bool parallel = sine2 <= 1e-12;
+		if (!parallel)
 		{
 			Real wa0 = w * c0.axis;
 			Real s = (c * tau - wa0) / sine2; //the closest points of the two lines
@@ -492,8 +493,11 @@ namespace ContactCylinder {
 				SidePoints(c0, c1, s, distanceAxes, lo, hi, points);
 				return;
 			}
+			//the closest point of the lines outside: nearly parallel sides are treated as parallel ones, not by their caps,
+			//as the closest point of almost parallel lines goes far off by the slightest tilt (#3571)
+			parallel = sine2 < parallelTolerance * parallelTolerance;
 		}
-		else if (sHi > sLo && fabs(normal * c0.axis) < parallelTolerance && fabs(normal * c1.axis) < parallelTolerance)
+		if (parallel && sHi > sLo && fabs(normal * c0.axis) < parallelTolerance && fabs(normal * c1.axis) < parallelTolerance)
 		{
 			//parallel sides: their distance is the same along the overlap
 			Real s = 0.5 * (sLo + sHi);
@@ -783,7 +787,7 @@ void CObjectContactCylinderCylinder::ComputeConnectorForceRigid(FlatArray<const 
 	MarkerDataFromKinematics(markers, t, markerData);
 	ContactCylinder::Points points;
 	ContactCylinder::ComputePoints(*this, markerData, points);
-	ContactCylinder::ForcesRigid(*this, markerData, points, "ObjectContactCylinderCylinder", forces, torques);
+	ContactCylinder::ForcesRigid(*this, markerData, points, "ObjectContactCylinderCylinder", forces, torques, RollingRadius(), true); //with the rolling resistance (#3548)
 }
 
 //! provide according output variable in "value"
@@ -791,7 +795,7 @@ void CObjectContactCylinderCylinder::GetOutputVariableConnector(OutputVariableTy
 {
 	ContactCylinder::Points points;
 	ContactCylinder::ComputePoints(*this, markerData, points);
-	ContactCylinder::OutputVariable(*this, variableType, markerData, points, "ObjectContactCylinderCylinder", value);
+	ContactCylinder::OutputVariable(*this, variableType, markerData, points, "ObjectContactCylinderCylinder", value, RollingRadius(), true);
 }
 
 //! function called after Newton method; returns a residual error (force)

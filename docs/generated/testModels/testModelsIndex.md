@@ -55,6 +55,7 @@ contactComparisonTest
 contactCoordinateTest
 contactCurveCirclesFrictionTest
 contactCurveExample
+contactCylinderCylinderRollingTest
 contactCylinderTriangleRollingTest
 contactDistanceOutputTest
 contactFrictionCircleCable2DnoFrictionTest

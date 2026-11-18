@@ -2973,6 +2973,7 @@ def MainSystemCreateCylinderCylinderContact(mbs, name='', itemNumbers=[None, Non
                                            contactStiffnessExponent=1, restitutionCoefficient=1, minimumImpactVelocity=0,
                                            impactModel=exu.ContactImpactModel.Linear, contactPlasticityRatio=0., adhesionCoefficient=0.,
                                            adhesionExponent=1., constantPullOffForce=0., contactForceUserFunction=0,
+                                           rollingFriction=0., rollingViscousFriction=0., frictionStiffness=0., frictionDamping=0.,
                                            activeConnector=True, show=False, color=exudyn.graphics.color.default) -> exudyn.ObjectIndex:
     """Create the penalty contact of two finite cylinders, or of a cylinder inside a hollow one,
     ObjectContactCylinderCylinder, with its markers and its data node of 4 contact points, 8 with isHollowCylinder1 (#3342)
@@ -3003,6 +3004,10 @@ def MainSystemCreateCylinderCylinderContact(mbs, name='', itemNumbers=[None, Non
         adhesionExponent: exponent of the adhesion of the adhesive elasto-plastic model
         constantPullOffForce: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
         contactForceUserFunction: a Python or symbolic user function replacing the contact law, see ObjectContactCylinderCylinder
+        rollingFriction: dry rolling resistance coefficient about the axes of the cylinders [SI:1], the lever arm rollingFriction times the effective radius (#3548)
+        rollingViscousFriction: viscous rolling resistance about the axes of the cylinders [SI:s/m]
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point (#3548)
+        frictionDamping: the damping of the bristle in stick [SI:N s/m]
         activeConnector: flag to activate or deactivate the contact
         show: if True, the contact item is drawn with the settings visualizationSettings.contact
         color: color of the drawn shapes, unless the default
@@ -3030,7 +3035,8 @@ def MainSystemCreateCylinderCylinderContact(mbs, name='', itemNumbers=[None, Non
                frictionProportionalZone=frictionProportionalZone, contactStiffnessExponent=contactStiffnessExponent,
                restitutionCoefficient=restitutionCoefficient, minimumImpactVelocity=minimumImpactVelocity, impactModel=impactModel,
                contactPlasticityRatio=contactPlasticityRatio, adhesionCoefficient=adhesionCoefficient, adhesionExponent=adhesionExponent,
-               constantPullOffForce=constantPullOffForce, contactForceUserFunction=contactForceUserFunction, activeConnector=activeConnector)
+               constantPullOffForce=constantPullOffForce, contactForceUserFunction=contactForceUserFunction, activeConnector=activeConnector,
+               rollingFriction=rollingFriction, rollingViscousFriction=rollingViscousFriction, frictionStiffness=frictionStiffness, frictionDamping=frictionDamping)
     if not exudyn.__useExudynFast and not (IsVector(cylindersRadii, 2) and IsVector(cylindersLengths, 2)):
         RaiseTypeError(where=where, argumentName='cylindersRadii, cylindersLengths', received = [cylindersRadii, cylindersLengths], expectedType = ExpectedType.Vector, dim=2)
     for (argumentName, value) in [('isHollowCylinder1', isHollowCylinder1), ('isCapsule0', isCapsule0), ('isCapsule1', isCapsule1)]:
@@ -3292,6 +3298,7 @@ def MainSystemCreateConvexConvexContact(mbs, name='', itemNumbers=[None, None],
                                        contactStiffnessExponent=1, restitutionCoefficient=1, minimumImpactVelocity=0,
                                        impactModel=exu.ContactImpactModel.Linear, contactPlasticityRatio=0., adhesionCoefficient=0.,
                                        adhesionExponent=1., constantPullOffForce=0., contactForceUserFunction=0,
+                                       frictionStiffness=0., frictionDamping=0.,
                                        activeConnector=True, show=False, color=exudyn.graphics.color.default) -> exudyn.ObjectIndex:
     """Create the penalty contact of two convex polytopes, ObjectContactConvexConvex, with its markers and its data node of 8
     contact points (#3342); the points and triangles may come from graphics.ToPointsAndTrigs of the graphics of a body
@@ -3319,6 +3326,8 @@ def MainSystemCreateConvexConvexContact(mbs, name='', itemNumbers=[None, None],
         adhesionExponent: exponent of the adhesion of the adhesive elasto-plastic model
         constantPullOffForce: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
         contactForceUserFunction: a Python or symbolic user function replacing the contact law, see ObjectContactConvexConvex
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point (#3549)
+        frictionDamping: the damping of the bristle in stick [SI:N s/m]
         activeConnector: flag to activate or deactivate the contact
         show: if True, the contact item is drawn with the settings visualizationSettings.contact
         color: color of the drawn shapes, unless the default
@@ -3349,7 +3358,8 @@ def MainSystemCreateConvexConvexContact(mbs, name='', itemNumbers=[None, None],
                frictionProportionalZone=frictionProportionalZone, contactStiffnessExponent=contactStiffnessExponent,
                restitutionCoefficient=restitutionCoefficient, minimumImpactVelocity=minimumImpactVelocity, impactModel=impactModel,
                contactPlasticityRatio=contactPlasticityRatio, adhesionCoefficient=adhesionCoefficient, adhesionExponent=adhesionExponent,
-               constantPullOffForce=constantPullOffForce, contactForceUserFunction=contactForceUserFunction, activeConnector=activeConnector)
+               constantPullOffForce=constantPullOffForce, contactForceUserFunction=contactForceUserFunction, activeConnector=activeConnector,
+               frictionStiffness=frictionStiffness, frictionDamping=frictionDamping)
     shape = {}
     for (key, value, columns) in [('points0', points0, 'real'), ('triangles0', triangles0, 'int'), ('points1', points1, 'real'), ('triangles1', triangles1, 'int')]:
         array = np.array(value) if value is not None else np.zeros((0, 3))

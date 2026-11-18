@@ -1,0 +1,17 @@
+{
+  "number": 3572,
+  "title": "The bristle friction exceeds the Coulomb limit by its damping in stick",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "ObjectContactSphereTriangle and the primitive contacts with frictionStiffness: the stick regime is decided by the spring force k|u| alone, while the force in stick is k u + d v; a point that slides with the velocity v stays in stick as long as k|u| is below the limit and adds d v beyond it - a cylinder pushed above the limit chatters between stick and slip with a friction force up to 60 percent above the limit (found with RG4.38.10). Effective decision: the limit holds for k u + d v; in slip the force is the limit along it and the bristle is shortened to that force divided by k.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 08:26",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/ContactPrimitivePoints.h",
+  "releaseNotes": "The bristle of ObjectContactSphereTriangle and of the primitive contacts: the Coulomb limit holds for the force of the bristle with its damping; before, the damping could exceed the limit in stick",
+  "resolvedInVersion": "1.13.747"
+}

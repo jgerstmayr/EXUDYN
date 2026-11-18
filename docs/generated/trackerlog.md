@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.743.dev1
+- Exudyn version = 1.13.747.dev1
 - last change = 2026-11-18
-- Number of issues = 3571
-- Number of resolved issues = 3520 (743 in current version)
+- Number of issues = 3573
+- Number of resolved issues = 3524 (747 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9047,12 +9047,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-17
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The reaction forces of the constraints and joints in the item descriptions and a general section on the constraints (#3558)
   - description: Move the results of docs/dev/design/constraintForces.md into the detailed descriptions of the constraint and joint objects (what the outputs Force and Torque give, their frame and sign) and a general section on the Lagrange multipliers and the reaction forces; the design file keeps only what is internal.
-  - date raised: 2026-11-17
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactConvexConvex: the bristle stiffness of the sliding friction (#3549)
-  - description: Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (\#2097). Design: docs/dev/design/advancedItemContact.md.
-  - date raised: 2026-11-17
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCylinderCylinder: rolling resistance about the axes and the bristle stiffness (#3548)
-  - description: The rolling resistance about the cylinder axes and the bristle stiffness of the sliding friction of the cylinder-cylinder contact (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
   - date raised: 2026-11-17
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereTorus: rolling and drilling resistance and the bristle stiffness (#3547)
   - description: The rolling and drilling resistance and the bristle stiffness of the sliding friction of the sphere-torus contact, the same law as ContactSphereTriangle (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.

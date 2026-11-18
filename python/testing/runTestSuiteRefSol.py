@@ -360,6 +360,7 @@ def TestExamplesReferenceSolution():
         'ANCFThinPlateSchwabPlateTest.py':2.310471688007392, #new 2026-11-17: square plate of Schwab et al. 2007, static cantilever and eigenfrequencies (#3564)
         'contactSphereTriangleRollingTest.py':0.649634086275136, #new 2026-11-17: rolling resistance of ContactSphereTriangle, the velocity after 1 s (#3560)
         'contactCylinderTriangleRollingTest.py':0.6730120458864391, #new 2026-11-18: rolling resistance of ContactCylinderTriangle, the velocity after 1 s (#3546)
+        'contactCylinderCylinderRollingTest.py':6.321297014927048, #new 2026-11-18: rolling resistance of ContactCylinderCylinder, the angular velocity after 0.5 s (#3548)
         'raytracerNOGLFWtest.py':0.28115557230831,                  #2026-11-12: soft shadows sampled on a rotated spiral, adaptive, depth-aware filtering, transparent occluders, relative shadow-ray offset (#3470-#3477); before 0.28013531271596; 2026-10-10: the edges of the bricks in front of the focal plane are drawn (#2951); before 0.28161678591179; 2026-10-01: the node of the rigid body is raytraced as a sphere (#2709); new 2026-01-03
         'reevingSystemSpringsTest.py':2.2156643963423805, #2026-11-11: the common tangent of two sheaves normalizes nB by its own length (#3412), before 2.2155575717433043; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 2.215557571743304;new 2023-07-17 (old solution contained compression forces: 2.213190117855691),
         'helicalJointTest.py':62.3247754312461, #new 2026-11-11 (#3421, #3422)
@@ -923,6 +924,7 @@ def AVX2ReferenceSolutionUpdate():
         'generalContactSpheresTest.py':            -1.1138547720263723,       #drift 6.3e-13
         'revoluteJointPrismaticJointTest.py':      1.25388067963708,         #drift 5.7e-13
         'contactCylinderTriangleRollingTest.py':   0.6730120458872842,        #drift 8.5e-13 (#3546)
+        'contactCylinderCylinderRollingTest.py':   6.3212970149266,           #drift 4.5e-13 (#3548)
         'sphereCylinderContactTest.py':            8.613788897624186,         #drift 4.4e-13
         'userMarkerTest.py':                       -0.35693486535296615,      #drift 4.4e-13
         'contactUserFunctionTest.py':              2.785239240768809,        #drift 3.5e-13

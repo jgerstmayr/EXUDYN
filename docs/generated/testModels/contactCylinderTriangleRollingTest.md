@@ -167,8 +167,8 @@ if not testIsActive: #run alone: the cylinder rolling to rest
     settings.solution.file.write = True
     settings.solution.file.writePeriod = 0.01
     mbs.SolveDynamic(settings)
-    SC.visualizationSettings.general.drawWorldBasis = True
-    SC.visualizationSettings.openGL.shadow = 0.3
+    SC.visualizationSettings.view0.scene.drawWorldBasis = True
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
 exu.Print('contactCylinderTriangleRollingTest: failed checks =', failed)

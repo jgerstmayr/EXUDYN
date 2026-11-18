@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-18  08:24:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -31,7 +31,7 @@ class CObjectContactCylinderCylinderParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of markers: the centers of cylinder 0 and cylinder 1, the local z axis of each marker the axis of its cylinder
-    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points \f$i\f$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points \f$i\f$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates
     Vector2D cylindersRadii;                      //!< AUTO: the radii of cylinder 0 and cylinder 1, both > 0 [SI:m]
     Vector2D cylindersLengths;                    //!< AUTO: the lengths of cylinder 0 and cylinder 1 along the local z axes of their markers, from \f$-L_i/2\f$ to \f$L_i/2\f$, both > 0 [SI:m]
     bool isHollowCylinder1;                       //!< AUTO: if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1 (#3334); then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1
@@ -39,6 +39,10 @@ public: // AUTO:
     bool isCapsule1;                              //!< AUTO: if True, shape 1 is a capsule, as isCapsule0; not together with isHollowCylinder1
     Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)
+    Real rollingFriction;                         //!< AUTO: must be >= 0; dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is \f$\mu_\rho r^*\f$ with the effective radius \f$r^*\f$ (#3548)
+    Real rollingViscousFriction;                  //!< AUTO: must be >= 0; viscous rolling resistance [SI:s/m], the torque \f$\mu_{\rho v} {r^*}^2 f_n \tomega_\rho\f$
+    Real frictionStiffness;                       //!< AUTO: must be >= 0; the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3548)
+    Real frictionDamping;                         //!< AUTO: must be >= 0; the damping of the bristle in stick [SI:N s/m]
     Real contactStiffness;                        //!< AUTO: must be >= 0; normal contact stiffness [SI:N/m] (units in case that \f$n_\mathrm{exp}=1\f$)
     Real contactDamping;                          //!< AUTO: must be >= 0; linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact
     Real contactStiffnessExponent;                //!< AUTO: must be > 0; exponent in normal contact model [SI:1]
@@ -63,6 +67,10 @@ public: // AUTO:
         isCapsule1 = false;
         dynamicFriction = 0.;
         frictionProportionalZone = 0.001;
+        rollingFriction = 0.;
+        rollingViscousFriction = 0.;
+        frictionStiffness = 0.;
+        frictionDamping = 0.;
         contactStiffness = 0.;
         contactDamping = 0.;
         contactStiffnessExponent = 1.;
@@ -107,6 +115,13 @@ protected: // AUTO:
 
 public: // AUTO:
     static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
+    //! the effective radius of the rolling resistance: r0 r1/(r0 + r1), inside the hollow cylinder 1 r0 r1/(r1 - r0) (#3548)
+    Real RollingRadius() const
+    {
+        const Real r0 = parameters.cylindersRadii[0], r1 = parameters.cylindersRadii[1];
+        if (parameters.isHollowCylinder1) { return (r1 > r0) ? r0 * r1 / (r1 - r0) : r0; }
+        return r0 * r1 / (r0 + r1);
+    }
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
@@ -163,7 +178,7 @@ public: // AUTO:
     //! AUTO:  data (history) variable simplifies contact switching for implicit time integration and Newton method
     virtual Index GetDataVariablesSize() const override
     {
-        return (parameters.isHollowCylinder1 ? 8 : 4) * (parameters.contactPlasticityRatio != 0. ? 4 : 3);
+        return (parameters.isHollowCylinder1 ? 8 : 4) * ((parameters.contactPlasticityRatio != 0. ? 4 : 3) + (parameters.frictionStiffness != 0. ? 4 : 0));
     }
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration

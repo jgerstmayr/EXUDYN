@@ -165,8 +165,8 @@ With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point
 Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
 displacement $\uv_b$ of the point is integrated from the start of the step, $\uv_b = \uv_{b,0} + \Delta t\, \vv_t$,
 with $\uv_{b,0}$ projected onto the current tangent plane; in stick the friction force is $k_t\uv_b + d_t\vv_t$ with
-`frictionDamping` $d_t$, as long as $k_t|\uv_b| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along $\uv_b$, which is
-shortened to $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point, so a cylinder lying on its side is held
+`frictionDamping` $d_t$, as long as $|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$
+is shortened to $|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point, so a cylinder lying on its side is held
 by $2 k_t$. The bristle of a point belongs to its number in the order of the contact points; it is reset when the
 point loses contact, and a change of the points - a cylinder tipping from its side onto its cap - starts the
 bristles anew. The state is written in the post Newton step, so that it needs an implicit solver (or the static

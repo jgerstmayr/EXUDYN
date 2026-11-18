@@ -215,6 +215,26 @@ deprecated alias there and stays so.
   node. ContactCylinderCylinder (RG4.38.10) and ContactConvexConvex (RG4.38.11, bristle only) get the parameters on
   the same code.
 
+### 4.3 Implemented for ContactCylinderCylinder and ContactConvexConvex (2026-11-18, #3548, #3549)
+
+- CylinderCylinder: rolling about the axes, $\tomega_\rho = ((\ev_0\tp\tomega_r)\ev_0 + (\ev_1\tp\tomega_r)\ev_1)/(1 + c)$
+  with the parts $\ev_i$ of the axes normal to the contact normal and $c = \cos^2(\ev_0, \ev_1)$: the common axis of
+  parallel cylinders, the whole rolling part of crossed ones; the effective radius $r_0 r_1/(r_0 + r_1)$, inside the
+  hollow cylinder $r_0 r_1/(r_1 - r_0)$. The bristle per contact point, as for CylinderTriangle.
+- ConvexConvex: the bristle only; with it the candidates go to the blocks by their point ids instead of deepest
+  first, so that a point keeps its bristle (#3349 ordered by depth so that the points in contact take the first
+  blocks when there are more than 8 candidates).
+- Found on the way: nearly parallel cylinder sides (a tilt of 1e-6 to 1e-3 rad, as in every numerical Jacobian) fell
+  back to the cap points, so Newton cycled for a cylinder lying on another (#3571); and the bristle in stick added
+  its damping beyond the Coulomb limit, a cylinder pushed above the limit chattered between stick and slip with up to
+  60 % more friction (#3572) - the limit now holds for $k_t\uv_b + d_t\vv_t$, also in ContactSphereTriangle.
+- Not solved: ConvexConvex, a cube at rest on a box without a load, data node starting apart - Newton fails in the
+  first 10 ms with step sizes down to 1e-8, also without the bristle; with a horizontal load, or the data starting
+  in contact, it runs.
+- Test contactCylinderCylinderRollingTest.py: a cylinder spinning in place on a fixed cylinder (GenericJoint, no
+  sliding friction) loses its angular velocity by $\mu_\rho r^* m g/J$ (dry) or exponentially (viscous), also inside
+  the hollow cylinder; stick and slip of the cylinder and of a cube on a box.
+
 ## 5. Tests
 
 Analytic, as test models in `python/TestModels`:

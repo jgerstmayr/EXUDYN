@@ -1,0 +1,17 @@
+{
+  "number": 3571,
+  "title": "ObjectContactCylinderCylinder: nearly parallel sides fall back to the cap points",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "Two cylinders lying side by side with axes tilted by more than 1e-6 rad but less than about 1e-3 rad: the closest point of the two axis lines lies far outside the cylinders, and CylinderCylinderPoints then takes the points of the caps instead of the line contact of the sides. A tilt of that size arises in every Newton iteration of the numerical Jacobian, so that Newton cycles for a cylinder resting on another one (found with RG4.38.10). Effective decision: nearly parallel sides (sine of the angle below the parallel tolerance) are treated as parallel ones.",
+  "dateRaised": "2026-11-18",
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 08:26",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactCylinderCylinder.cpp",
+  "releaseNotes": "ObjectContactCylinderCylinder: two cylinder sides tilted by less than about 1e-3 rad are in line contact like parallel ones, instead of falling back to the points of their caps, which made Newton cycle for a cylinder lying on another",
+  "resolvedInVersion": "1.13.746"
+}

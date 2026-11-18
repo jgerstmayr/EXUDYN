@@ -25,13 +25,15 @@ The parameters of the item; in a dictionary, its type is 'ContactConvexConvex':
 |---|---|---|---|---|
 | **name** | String |  | '' | connector's unique name |
 | **markerNumbers** | ArrayMarkerIndex | 2 | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) list of markers: the frames of shape 0 and shape 1, in which their points are given |
-| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap |
+| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates |
 | **points0** | NumpyMatrix |  | [] | (symbol: $\LU{m0}{\pv}_{0,i}$) the points of shape 0 in the frame of marker 0, rows of 3 coordinates; shape 0 is their convex hull |
 | **triangles0** | NumpyMatrixI |  | [] | the triangles of the surface of shape 0, rows of 3 indices into points0, ordered so that the normal points out of the shape; checked at Assemble |
 | **points1** | NumpyMatrix |  | [] | (symbol: $\LU{m1}{\pv}_{1,i}$) the points of shape 1 in the frame of marker 1, rows of 3 coordinates; shape 1 is their convex hull |
 | **triangles1** | NumpyMatrixI |  | [] | the triangles of the surface of shape 1, rows of 3 indices into points1, ordered so that the normal points out of the shape; checked at Assemble |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
+| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3549) |
+| **frictionDamping** | UReal |  | 0. | (symbol: $d_t$) the damping of the bristle in stick [SI:N s/m] |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
@@ -89,7 +91,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | marker m0, m1 positions | $\LU{0}{\pv}_{m0}$, $\LU{0}{\pv}_{m1}$ | the origins of the frames of the two shapes |
 | marker m0, m1 orientations | $\LU{0,m0}{\Rot}$, $\LU{0,m1}{\Rot}$ | the rotations of the frames of the two shapes |
 | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$, $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ | global velocities and angular velocities |
-| data coordinates | $\xv=[x_0,\,\ldots,\,x_{23}]\tp$ | for contact point $i$: the gap ($3i$), the norm of the tangential velocity ($3i+1$), the impact velocity ($3i+2$) |
+| data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | a block per contact point: the gap, the norm of the tangential velocity, the impact velocity, see the table of the data coordinates below |
 
 ### Geometric relations
 
@@ -129,6 +131,34 @@ $(\LU{0}{\pv}_{c,k} - \LU{0}{\pv}_{m0}) \times \LU{0}{\fv}_k$, and $-\LU{0}{\fv}
 Torque are their sums on marker 0. The data coordinates of each point hold its gap, tangential velocity and impact
 velocity of the last post Newton step, which decide on contact and on the friction regime during the Newton
 iterations (active set).
+
+### Bristle stiffness
+
+With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
+Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
+displacement $\uv_b$ of the point is integrated from the start of the step,
+$\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane; in stick the
+friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
+$|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
+$|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
+block of data coordinates; it is reset when the point loses contact. With the bristle the points are given to
+the blocks by the number of their point in the shapes, not deepest first, so that a point keeps its bristle. The
+state is written in the post Newton step, so that it needs an implicit solver (or the static solver).
+`frictionStiffness` needs `dynamicFriction`.
+
+### Data coordinates
+
+The `NodeGenericData` of `nodeNumber` holds a block for each of the 8 contact points, of the size that the
+parameters need; block $i$ starts at $i$ times the block size:
+
+| data coordinates of a block | used | content |
+|---|---|---|
+| 0..2 | always | the gap, the norm of the tangential velocity, the impact velocity |
+| 3 | `contactPlasticityRatio` not 0 | the plastic overlap |
+| the next 4 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+So 24 data coordinates in the basic case, 32 with the plastic overlap, 56 with the bristle and 64 with both.
+`CreateConvexConvexContact` creates the node of the right size, and Assemble refuses a node of another size.
 
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the

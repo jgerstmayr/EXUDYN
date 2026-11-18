@@ -25,7 +25,7 @@ The parameters of the item; in a dictionary, its type is 'ContactCylinderCylinde
 |---|---|---|---|---|
 | **name** | String |  | '' | connector's unique name |
 | **markerNumbers** | ArrayMarkerIndex | 2 | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) list of markers: the centers of cylinder 0 and cylinder 1, the local z axis of each marker the axis of its cylinder |
-| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap |
+| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates |
 | **cylindersRadii** | Vector2D | 2 | [0.,0.] | (symbol: $[r_0,r_1]\tp$) the radii of cylinder 0 and cylinder 1, both > 0 [SI:m] |
 | **cylindersLengths** | Vector2D | 2 | [0.,0.] | (symbol: $[L_0,L_1]\tp$) the lengths of cylinder 0 and cylinder 1 along the local z axes of their markers, from $-L_i/2$ to $L_i/2$, both > 0 [SI:m] |
 | **isHollowCylinder1** | Bool |  | False | if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1 (#3334); then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1 |
@@ -33,6 +33,10 @@ The parameters of the item; in a dictionary, its type is 'ContactCylinderCylinde
 | **isCapsule1** | Bool |  | False | if True, shape 1 is a capsule, as isCapsule0; not together with isHollowCylinder1 |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
+| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is $\mu_\rho r^*$ with the effective radius $r^*$ (#3548) |
+| **rollingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{\rho v}$) viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} {r^*}^2 f_n \tomega_\rho$ |
+| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3548) |
+| **frictionDamping** | UReal |  | 0. | (symbol: $d_t$) the damping of the bristle in stick [SI:N s/m] |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
@@ -78,7 +82,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | DisplacementLocal |  | 1D Vector, containing only gap |
 | Director1 |  | the contact normal, the unit vector from cylinder 0 towards cylinder 1 |
 | Force |  | global contact force on marker 0, the sum of the contact points; marker 1 gets its negative |
-| Torque |  | global torque of the contact forces on marker 0, about its position |
+| Torque |  | global torque of the contact forces on marker 0, about its position, plus the rolling torque |
 
 (description-objectcontactcylindercylinder)=
 ## Detailed description
@@ -90,7 +94,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | marker m0, m1 positions | $\LU{0}{\pv}_{m0}$, $\LU{0}{\pv}_{m1}$ | the centers of the cylinders |
 | marker m0, m1 orientations | $\LU{0,m0}{\Rot}$, $\LU{0,m1}{\Rot}$ | the rotations of the cylinders, each axis the local z axis of its marker |
 | marker velocities | $\LU{0}{\vv}_{m0}$, $\LU{0}{\vv}_{m1}$, $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ | global velocities and angular velocities |
-| data coordinates | $\xv=[x_0,\,\ldots,\,x_{11}]\tp$ | for contact point $i$: the gap ($3i$), the norm of the tangential velocity ($3i+1$), the impact velocity ($3i+2$) |
+| data coordinates | $\xv=[x_0,\,x_1,\,\ldots]\tp$ | a block per contact point: the gap, the norm of the tangential velocity, the impact velocity, see the table of the data coordinates below |
 
 ### Geometric relations
 
@@ -147,6 +151,51 @@ at the contact point, with the torque $(\LU{0}{\pv}_{c,k} - \LU{0}{\pv}_{m0}) \t
 $-\LU{0}{\fv}_k$ on marker 1; the outputs Force and Torque are their sums on marker 0. The data coordinates of
 each point hold its gap, tangential velocity and impact velocity of the last post Newton step, which decide on
 contact and on the friction regime during the Newton iterations (active set).
+
+### Rolling resistance
+
+Two cylinders rolling on each other are resisted about their axes. With the relative angular velocity
+$\tomega_r = \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0}$, the parts of the axes normal to the contact normal
+$\ev_i = \LU{0}{\av}_i - (\LU{0}{\av}_i\tp\nv)\,\nv$ give the rolling part
+$\tomega_\rho = \left((\ev_0\tp\tomega_r)\,\ev_0 + (\ev_1\tp\tomega_r)\,\ev_1\right) / (1 + c)$ with
+$c = (\ev_0\tp\ev_1)^2/(|\ev_0|^2|\ev_1|^2)$: for parallel cylinders the rolling about the common axis, for crossed ones
+the whole rolling part, zero for two cylinders on their caps. With the sum $f_n \ge 0$ of the normal forces of the
+contact points and their mean normal $\nv$, the torque on marker 0 is
+
+$$
+\ttau = \left( \frac{\mu_\rho\, r^*}{\max(|\tomega_\rho|,\ v_{reg}/r^*)} + \mu_{\rho v}\, {r^*}^2 \right) f_n\, \tomega_\rho ,
+$$
+and $-\ttau$ on marker 1, with `rollingFriction` $\mu_\rho$, `rollingViscousFriction` $\mu_{\rho v}$ and the effective
+radius $r^* = r_0 r_1/(r_0 + r_1)$, $r^* = r_0 r_1/(r_1 - r_0)$ inside the hollow cylinder 1, as for
+ObjectContactCylinderTriangle, which has $r^* = r$. There is no drilling resistance.
+
+### Bristle stiffness
+
+With `frictionStiffness` $k_t \neq 0$ the sliding friction of each contact point is an elastic bristle with
+Coulomb's limit instead of the regularized friction, as for ObjectContactSphereTriangle: the tangential
+displacement $\uv_b$ of the point is integrated from the start of the step,
+$\uv_b = \uv_{b,0} + \Delta t\, \vv_t$, with $\uv_{b,0}$ projected onto the current tangent plane; in stick the
+friction force is $k_t\uv_b + d_t\vv_t$ with `frictionDamping` $d_t$, as long as
+$|k_t\uv_b + d_t\vv_t| \le \mu_d f_n$; in slip it is $\mu_d f_n$ along that force, and $\uv_b$ is shortened to
+$|\uv_b| = \mu_d f_n/k_t$. The stiffness is that of each point in contact. The bristle of a point belongs to its
+block of data coordinates; it is reset when the point loses contact. A change of the points - a line contact
+going over into a point contact - starts the bristles anew. The state is written in the post Newton step, so
+that it needs an implicit solver (or the static solver). `frictionStiffness` needs `dynamicFriction`.
+
+### Data coordinates
+
+The `NodeGenericData` of `nodeNumber` holds a block for each of the 4 (8 with `isHollowCylinder1`) contact
+points, of the size that the parameters need; block $i$ starts at $i$ times the block size:
+
+| data coordinates of a block | used | content |
+|---|---|---|
+| 0..2 | always | the gap, the norm of the tangential velocity, the impact velocity |
+| 3 | `contactPlasticityRatio` not 0 | the plastic overlap |
+| the next 4 | `frictionStiffness` not 0 | the bristle $\uv_b$ (3, global) and 1 in slip, 0 in stick |
+
+So 12 data coordinates in the basic case, 16 with the plastic overlap, 28 with the bristle and 32 with both,
+twice as many with `isHollowCylinder1`; rolling resistance needs none. `CreateCylinderCylinderContact` creates
+the node of the right size, and Assemble refuses a node of another size.
 
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
@@ -214,4 +263,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hollowContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactCylinderCylinderRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderCylinderRollingTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hollowContactTest.py) (TM)

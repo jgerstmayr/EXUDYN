@@ -5,7 +5,8 @@
 *				- a contact has up to N points, each with a block of 3 data coordinates: the gap, the norm of the
 *				  tangential velocity and the impact velocity of the last post Newton step; 4 with the plastic overlap,
 *				  and 4 more with the bristle of an item with frictionStiffness (#3546)
-*				- the rolling resistance about the axis of the cylinder of marker 0, for an item with rollingFriction
+*				- the rolling resistance about the axis of the cylinder of marker 0, or about the axes of both cylinders,
+*				  for an item with rollingFriction (#3546, #3548)
 *				- used by ObjectContactCylinderCylinder, CylinderTriangle, ConvexConvex and PrimitiveConvex
 *
 * @author		Gerstmayr Johannes
@@ -189,27 +190,39 @@ namespace ContactPoints {
 			const Vector3D uTrial = u0 + dt * vTangent;
 			const Real k = parameters.frictionStiffness;
 			const Real limit = parameters.dynamicFriction * normalForce;
-			uTrialNorm = uTrial.GetL2Norm();
-			slip = regimeFromData ? (data[index + 3] != 0.) : (k * uTrialNorm > limit);
+			//the limit holds for the force of the bristle with its damping, so that the damping cannot exceed it (#3572);
+			//uTrialNorm is that force divided by k
+			const Vector3D fTrial = k * uTrial + parameters.frictionDamping * vTangent;
+			const Real fTrialNorm = fTrial.GetL2Norm();
+			uTrialNorm = fTrialNorm / k;
+			slip = regimeFromData ? (data[index + 3] != 0.) : (fTrialNorm > limit);
 			if (!slip)
 			{
 				uNew = uTrial;
-				fFriction = k * uTrial + parameters.frictionDamping * vTangent;
+				fFriction = fTrial;
 			}
-			else
+			else if (fTrialNorm > limit) //the limit along the force, the bristle shortened to it
 			{
-				uNew.SetAll(0.);
-				if (uTrialNorm != 0.) { uNew = (limit / (k * uTrialNorm)) * uTrial; }
-				fFriction = k * uNew;
+				fFriction = (limit / fTrialNorm) * fTrial;
+				uNew = (1. / k) * fFriction;
+			}
+			else //slip by the data, but below the limit: the force of the bristle, continuous at the limit, no direction of a vanishing force
+			{
+				uNew = uTrial;
+				fFriction = fTrial;
 			}
 		}
 	}
 
 	//! the rolling resistance of a cylinder of marker 0 about its axis, the local z axis (#2131): the torque on marker 0
 	//! from the relative angular velocity about the axis, its part normal to the contact normal, the sum of the normal
-	//! forces and the radius; zero for the items without rollingFriction
+	//! forces and the radius; with bothAxes about the axes of the cylinders of both markers (#3548), the parts e_i of the
+	//! axes normal to the contact normal: [(w e0) e0 + (w e1) e1] / (1 + cos^2(e0, e1)), which is the rolling about the
+	//! common axis of parallel cylinders and the whole rolling part of crossed ones; zero for the items without
+	//! rollingFriction
 	template<class TItem>
-	Vector3D RollingTorque(const TItem& item, const MarkerDataStructure& markerData, const Vector3D& normalForceVector, Real radius)
+	Vector3D RollingTorque(const TItem& item, const MarkerDataStructure& markerData, const Vector3D& normalForceVector, Real radius,
+		bool bothAxes = false)
 	{
 		Vector3D torque({ 0., 0., 0. });
 		if constexpr (HasRolling<std::decay_t<decltype(item.GetParameters())>>::value)
@@ -222,7 +235,16 @@ namespace ContactPoints {
 			const MarkerData& marker1 = markerData.GetMarkerData(1);
 			const Vector3D axis({ marker0.orientation(0, 2), marker0.orientation(1, 2), marker0.orientation(2, 2) });
 			const Vector3D omegaRel = marker1.orientation * marker1.angularVelocityLocal - marker0.orientation * marker0.angularVelocityLocal;
-			const Vector3D omegaRolling = (axis * omegaRel) * (axis - (axis * normal) * normal); //vanishes for a cylinder on its cap
+			Vector3D omegaRolling = (axis * omegaRel) * (axis - (axis * normal) * normal); //vanishes for a cylinder on its cap
+			if (bothAxes)
+			{
+				const Vector3D axis1({ marker1.orientation(0, 2), marker1.orientation(1, 2), marker1.orientation(2, 2) });
+				const Vector3D e0 = axis - (axis * normal) * normal;
+				const Vector3D e1 = axis1 - (axis1 * normal) * normal;
+				const Real e0e0 = e0 * e0, e1e1 = e1 * e1, e0e1 = e0 * e1;
+				const Real c = (e0e0 > 0. && e1e1 > 0.) ? e0e1 * e0e1 / (e0e0 * e1e1) : 0.;
+				omegaRolling = (1. / (1. + c)) * ((e0 * omegaRel) * e0 + (e1 * omegaRel) * e1);
+			}
 			torque = (ContactResistanceFactor(parameters.rollingFriction, parameters.rollingViscousFriction, radius,
 				omegaRolling.GetL2Norm(), parameters.frictionProportionalZone) * normalForce) * omegaRolling;
 		}
@@ -285,7 +307,7 @@ namespace ContactPoints {
 	//! with rollingRadius > 0, the rolling torque of RollingTorque on marker 0 and its negative on marker 1
 	template<class TItem, class TPoints>
 	void ForcesRigid(const TItem& item, const MarkerDataStructure& markerData, const TPoints& points, const char* itemName,
-		FlatArray<Vector3D> forces, FlatArray<Vector3D> torques, Real rollingRadius = 0.)
+		FlatArray<Vector3D> forces, FlatArray<Vector3D> torques, Real rollingRadius = 0., bool bothAxes = false)
 	{
 		LinkedDataVector data = item.GetCNode(0)->GetCurrentCoordinateVector();
 		Vector3D normalForces({ 0., 0., 0. });
@@ -301,7 +323,7 @@ namespace ContactPoints {
 		}
 		if (rollingRadius > 0.)
 		{
-			const Vector3D torque = RollingTorque(item, markerData, normalForces, rollingRadius);
+			const Vector3D torque = RollingTorque(item, markerData, normalForces, rollingRadius, bothAxes);
 			torques[0] -= torque;
 			torques[1] += torque;
 		}
@@ -312,7 +334,7 @@ namespace ContactPoints {
 	//! with rollingRadius > 0, the Torque includes the rolling torque on marker 0
 	template<class TItem, class TPoints>
 	void OutputVariable(const TItem& item, OutputVariableType variableType, const MarkerDataStructure& markerData,
-		const TPoints& points, const char* itemName, Vector& value, Real rollingRadius = 0.)
+		const TPoints& points, const char* itemName, Vector& value, Real rollingRadius = 0., bool bothAxes = false)
 	{
 		LinkedDataVector data = item.GetCNode(0)->GetCurrentCoordinateVector();
 		Vector3D force({ 0., 0., 0. }), torque({ 0., 0., 0. }), center({ 0., 0., 0. }), normalForceVector({ 0., 0., 0. });
@@ -328,7 +350,7 @@ namespace ContactPoints {
 			normalForces += normalForce;
 			normalForceVector += EXUstd::Maximum(0., -(fVec * points.point[i].normal)) * points.point[i].normal;
 		}
-		if (rollingRadius > 0.) { torque += RollingTorque(item, markerData, normalForceVector, rollingRadius); }
+		if (rollingRadius > 0.) { torque += RollingTorque(item, markerData, normalForceVector, rollingRadius, bothAxes); }
 		Vector3D position = 0.5 * (points.closest.point0 + points.closest.point1);
 		if (normalForces > 0.) { position = (1. / normalForces) * center; }
 		Vector3D velocity[2];

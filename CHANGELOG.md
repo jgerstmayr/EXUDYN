@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 676 | 1.13.743 |
+| 1.13 | Newborn | 680 | 1.13.747 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.747** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The bristle friction exceeds the Coulomb limit by its damping in stick (#3572)
+  - description: ObjectContactSphereTriangle and the primitive contacts with frictionStiffness: the stick regime is decided by the spring force k\|u\| alone, while the force in stick is k u + d v; a point that slides with the velocity v stays in stick as long as k\|u\| is below the limit and adds d v beyond it - a cylinder pushed above the limit chatters between stick and slip with a friction force up to 60 percent above the limit (found with RG4.38.10). Effective decision: the limit holds for k u + d v; in slip the force is the limit along it and the bristle is shortened to that force divided by k.
+  - **notes:** The bristle of ObjectContactSphereTriangle and of the primitive contacts: the Coulomb limit holds for the force of the bristle with its damping; before, the damping could exceed the limit in stick
+  - date resolved: **2026-11-18 08:26**, date raised: 2026-11-18
+- **1.13.746** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCylinderCylinder: nearly parallel sides fall back to the cap points (#3571)
+  - description: Two cylinders lying side by side with axes tilted by more than 1e-6 rad but less than about 1e-3 rad: the closest point of the two axis lines lies far outside the cylinders, and CylinderCylinderPoints then takes the points of the caps instead of the line contact of the sides. A tilt of that size arises in every Newton iteration of the numerical Jacobian, so that Newton cycles for a cylinder resting on another one (found with RG4.38.10). Effective decision: nearly parallel sides (sine of the angle below the parallel tolerance) are treated as parallel ones.
+  - **notes:** ObjectContactCylinderCylinder: two cylinder sides tilted by less than about 1e-3 rad are in line contact like parallel ones, instead of falling back to the points of their caps, which made Newton cycle for a cylinder lying on another
+  - date resolved: **2026-11-18 08:26**, date raised: 2026-11-18
+- **1.13.745** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactConvexConvex: the bristle stiffness of the sliding friction (#3549)
+  - description: Only the bristle stiffness (frictionStiffness, frictionDamping), so that a convex body resting under a tangential load does not slide by the regularization of the friction; no rolling or drilling resistance, the several contact points already resist rolling by their lever arms (\#2097). Design: docs/dev/design/advancedItemContact.md.
+  - **notes:** ObjectContactConvexConvex: frictionStiffness and frictionDamping, an elastic bristle of the sliding friction of each contact point with 4 more data coordinates per point; CreateConvexConvexContact takes the parameters and sizes the data node
+  - date resolved: **2026-11-18 08:26**, date raised: 2026-11-17
+- **1.13.744** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCylinderCylinder: rolling resistance about the axes and the bristle stiffness (#3548)
+  - description: The rolling resistance about the cylinder axes and the bristle stiffness of the sliding friction of the cylinder-cylinder contact (\#2131, \#2097); later, after ContactCylinderTriangle. Design: docs/dev/design/advancedItemContact.md.
+  - **notes:** ObjectContactCylinderCylinder: rollingFriction and rollingViscousFriction about the axes of the cylinders with their effective radius, frictionStiffness and frictionDamping, an elastic bristle of the sliding friction of each contact point with 4 more data coordinates per point; CreateCylinderCylinderContact takes the parameters and sizes the data node
+  - date resolved: **2026-11-18 08:26**, date raised: 2026-11-17
 - **1.13.743** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reaction forces of JointRollingDisc: meaning, sign and frame of the contact force (#3557)
   - description: Evaluate the output variables of ObjectJointRollingDisc (the contact force, its components in the global frame or the frame of the contact point, the sign of the normal force, the constrained directions); a rolling disc with a known contact force. The results go into docs/dev/design/constraintForces.md and later into the item descriptions.
   - **notes:** The reaction force of JointRollingDisc evaluated: ForceLocal is the force on marker 1, the disc, in the lateral, forward and normal direction

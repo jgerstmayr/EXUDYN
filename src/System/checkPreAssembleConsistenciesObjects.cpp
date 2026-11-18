@@ -1065,6 +1065,17 @@ bool MainObjectContactCylinderCylinder::CheckPreAssembleConsistency(const MainSy
 			EXUstd::ToString(parameters.cylindersRadii) + ")";
 		return false;
 	}
+	//the bristle and the rolling resistance (#3548)
+	if (cObject->GetParameters().frictionStiffness != 0. && cObject->GetParameters().dynamicFriction == 0.)
+	{
+		errorString = "ObjectContactCylinderCylinder: frictionStiffness needs dynamicFriction, the Coulomb limit of the bristle";
+		return false;
+	}
+	if (cObject->GetParameters().contactForceUserFunction && (cObject->GetParameters().frictionStiffness != 0. || cObject->GetParameters().rollingFriction != 0. || cObject->GetParameters().rollingViscousFriction != 0.))
+	{
+		errorString = "ObjectContactCylinderCylinder: contactForceUserFunction cannot be combined with rolling resistance or frictionStiffness";
+		return false;
+	}
 	return CheckPreAssembleContactCylinder(mainSystem, cObject, "ObjectContactCylinderCylinder", errorString);
 }
 
@@ -1161,6 +1172,17 @@ bool MainObjectContactConvexConvex::CheckPreAssembleConsistency(const MainSystem
 	const auto& parameters = cObject->GetParameters();
 	if (!CheckConvexShape(parameters.points0, parameters.triangles0, "0", errorString)) { return false; }
 	if (!CheckConvexShape(parameters.points1, parameters.triangles1, "1", errorString)) { return false; }
+	//the bristle (#3549)
+	if (cObject->GetParameters().frictionStiffness != 0. && cObject->GetParameters().dynamicFriction == 0.)
+	{
+		errorString = "ObjectContactConvexConvex: frictionStiffness needs dynamicFriction, the Coulomb limit of the bristle";
+		return false;
+	}
+	if (cObject->GetParameters().contactForceUserFunction && (cObject->GetParameters().frictionStiffness != 0.))
+	{
+		errorString = "ObjectContactConvexConvex: contactForceUserFunction cannot be combined with frictionStiffness";
+		return false;
+	}
 	return CheckPreAssembleContactCylinder(mainSystem, cObject, "ObjectContactConvexConvex", errorString);
 }
 

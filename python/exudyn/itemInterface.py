@@ -8201,7 +8201,7 @@ class ObjectContactCylinderCylinder:
 
         markerNumbers: list of markers: the centers of cylinder 0 and cylinder 1, the local z axis of each marker the axis of its cylinder; type: ArrayMarkerIndex
 
-        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points :math:`i` holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; type: NodeIndex
+        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points :math:`i` holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates; type: NodeIndex
 
         cylindersRadii: the radii of cylinder 0 and cylinder 1, both > 0 [SI:m]; type: [float,float]
 
@@ -8216,6 +8216,14 @@ class ObjectContactCylinderCylinder:
         dynamicFriction: dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
+
+        rollingFriction: dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is :math:`\mu_\rho r^*` with the effective radius :math:`r^*` (#3548); type: float
+
+        rollingViscousFriction: viscous rolling resistance [SI:s/m], the torque :math:`\mu_{\rho v} {r^*}^2 f_n \tomega_\rho`; type: float
+
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3548); type: float
+
+        frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
         contactStiffness: normal contact stiffness [SI:N/m] (units in case that :math:`n_\mathrm{exp}=1`); type: float
 
@@ -8251,7 +8259,7 @@ class ObjectContactCylinderCylinder:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), cylindersRadii = [0.,0.], cylindersLengths = [0.,0.], isHollowCylinder1 = False, isCapsule0 = False, isCapsule1 = False, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCylinderCylinderContactForceUserFunction, int] = 0, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), cylindersRadii = [0.,0.], cylindersLengths = [0.,0.], isHollowCylinder1 = False, isCapsule0 = False, isCapsule1 = False, dynamicFriction = 0., frictionProportionalZone = 0.001, rollingFriction = 0., rollingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCylinderCylinderContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -8262,6 +8270,10 @@ class ObjectContactCylinderCylinder:
         self.isCapsule1 = isCapsule1
         self.dynamicFriction = dynamicFriction
         self.frictionProportionalZone = frictionProportionalZone
+        self.rollingFriction = rollingFriction
+        self.rollingViscousFriction = rollingViscousFriction
+        self.frictionStiffness = frictionStiffness
+        self.frictionDamping = frictionDamping
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
         self.contactStiffnessExponent = contactStiffnessExponent
@@ -8288,6 +8300,10 @@ class ObjectContactCylinderCylinder:
         yield 'isCapsule1', self.isCapsule1
         yield 'dynamicFriction', self.dynamicFriction
         yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'rollingFriction', self.rollingFriction
+        yield 'rollingViscousFriction', self.rollingViscousFriction
+        yield 'frictionStiffness', self.frictionStiffness
+        yield 'frictionDamping', self.frictionDamping
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping
         yield 'contactStiffnessExponent', self.contactStiffnessExponent
@@ -8598,7 +8614,7 @@ class ObjectContactConvexConvex:
 
         markerNumbers: list of markers: the frames of shape 0 and shape 1, in which their points are given; type: ArrayMarkerIndex
 
-        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points :math:`i` holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; type: NodeIndex
+        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 24, needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 8 contact points :math:`i` holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates; type: NodeIndex
 
         points0: the points of shape 0 in the frame of marker 0, rows of 3 coordinates; shape 0 is their convex hull; type: array_like
 
@@ -8611,6 +8627,10 @@ class ObjectContactConvexConvex:
         dynamicFriction: dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
+
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3549); type: float
+
+        frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
         contactStiffness: normal contact stiffness [SI:N/m] (units in case that :math:`n_\mathrm{exp}=1`); type: float
 
@@ -8646,7 +8666,7 @@ class ObjectContactConvexConvex:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), points0 = [], triangles0 = [], points1 = [], triangles1 = [], dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactConvexConvexContactForceUserFunction, int] = 0, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), points0 = [], triangles0 = [], points1 = [], triangles1 = [], dynamicFriction = 0., frictionProportionalZone = 0.001, frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactConvexConvexContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -8656,6 +8676,8 @@ class ObjectContactConvexConvex:
         self.triangles1 = np.array(triangles1)
         self.dynamicFriction = dynamicFriction
         self.frictionProportionalZone = frictionProportionalZone
+        self.frictionStiffness = frictionStiffness
+        self.frictionDamping = frictionDamping
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
         self.contactStiffnessExponent = contactStiffnessExponent
@@ -8681,6 +8703,8 @@ class ObjectContactConvexConvex:
         yield 'triangles1', self.triangles1
         yield 'dynamicFriction', self.dynamicFriction
         yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'frictionStiffness', self.frictionStiffness
+        yield 'frictionDamping', self.frictionDamping
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping
         yield 'contactStiffnessExponent', self.contactStiffnessExponent
