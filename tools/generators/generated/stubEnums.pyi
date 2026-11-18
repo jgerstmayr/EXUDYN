@@ -75,6 +75,8 @@ class OutputVariableType(Enum):
     """measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain"""
     StressLocal = int
     """measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress"""
+    StrainPlasticLocal = int
+    """measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain"""
     CurvatureLocal = int
     """measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame"""
     ConstraintEquation = int

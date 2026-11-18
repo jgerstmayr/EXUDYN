@@ -47,8 +47,16 @@ namespace EXUvis {
 	{
 		if (outputVariableComponent == VisualizationSystem::GetContourPlotNormFlag())
 		{
-			if (!(outputVariableType == OutputVariableType::RotationMatrix || outputVariableType == OutputVariableType::StrainLocal
-				|| outputVariableType == OutputVariableType::Strain)) //the Mises norm of a stress (#3453)
+			const bool strain = outputVariableType == OutputVariableType::StrainLocal || outputVariableType == OutputVariableType::Strain ||
+				outputVariableType == OutputVariableType::StrainPlasticLocal;
+			if (strain && value.NumberOfItems() == 6) //the equivalent strain sqrt(2/3 e':e') of a Voigt vector with engineering shear (#3575)
+			{
+				Real d01 = value[0] - value[1], d12 = value[1] - value[2], d20 = value[2] - value[0];
+				Real contourValue = sqrt(fabs((2. / 9.) * (d01 * d01 + d12 * d12 + d20 * d20) +
+					(1. / 3.) * (value[3] * value[3] + value[4] * value[4] + value[5] * value[5])));
+				contourColor = Float4({ (float)contourValue, 0.,0., VisualizationSystem::GetContourPlotFlag() });
+			}
+			else if (!(outputVariableType == OutputVariableType::RotationMatrix || strain)) //the Mises norm of a stress (#3453)
 			{
 				Real contourValue = 0;
 				if ((outputVariableType == OutputVariableType::StressLocal || outputVariableType == OutputVariableType::Stress) && value.NumberOfItems() == 6)

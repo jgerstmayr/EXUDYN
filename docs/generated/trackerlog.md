@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.756.dev1
+- Exudyn version = 1.13.757.dev1
 - last change = 2026-11-18
 - Number of issues = 3584
-- Number of resolved issues = 3533 (756 in current version)
+- Number of resolved issues = 3534 (757 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9041,9 +9041,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module (#3579)
   - description: In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after \#3574.
-  - date raised: 2026-11-18
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Solid elements: the equivalent strain as contour (component -1 of StrainLocal and Strain) and the output StrainPlasticLocal (#3575)
-  - description: The contour colors with component -1 (the norm) exclude StrainLocal and Strain, so the solid elements show no strain contour by the norm; for 6 components the equivalent (von Mises) strain is to be used. ObjectSolidTetrahedron draws no contour colors at all. With LawPlasticityJ2 the plastic part of the Green-Lagrange strain is stored per integration point but not available as an output: a new output type StrainPlasticLocal, the plastic Green-Lagrange strain in the representation of StrainLocal, for ObjectSolidTetrahedron (at the local position) and ObjectSolidFEM (averaged at the mesh nodes, as StrainLocal), with the contour and the sensors.
   - date raised: 2026-11-18
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` PostNewtonFlags::UpdateJacobian is set by the connectors and contact objects but read by no solver (#3574)
   - description: CObjectConnectorCoordinateSpringDamperExt, CObjectConnectorUser, the contact objects (ContactCoordinate, ContactCurveCircles, ContactSphereCylinder, ContactSphereSphere, ContactSphereTorus, ContactSphereTriangle and those of ContactPrimitivePoints.h) set the flag in PostNewtonStep after a switch of their contact or friction state; no solver reads it, so the modified Newton method keeps the Jacobian of the previous state after the switch. Found with \#3573: a Jacobian update from the flag did not help there and would change every contact model. To check: whether the solvers should update the Jacobian on the flag (with measurements on the contact test models and examples), or the flag is removed.

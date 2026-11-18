@@ -170,6 +170,11 @@ force on marker 0, except the force on the disc of `ObjectJointRollingDisc` (#35
 reference temperature (#3522), and `ObjectSolidTetrahedron` and `ObjectSolidFEM` take prescribed nodal temperatures,
 `temperature`: the elastic part of the deformation, without the thermal stretch, gives the stress (#3533).
 
+**The plastic strain as output and the strain as contour**: `ObjectSolidTetrahedron` and, at the mesh nodes,
+`ObjectSolidFEM` give `StrainPlasticLocal`, the plastic part of the Green-Lagrange strain of `LawPlasticityJ2`. As
+contour with component -1, `StrainLocal`, `Strain` and `StrainPlasticLocal` of six components show the equivalent
+strain; before, they showed no colors (#3575).
+
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
 during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).

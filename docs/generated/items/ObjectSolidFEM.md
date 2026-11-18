@@ -110,8 +110,10 @@ an element is reached by an inactive `ObjectSolidTetrahedron` on the nodes of th
 
 As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
 energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
-contour colors) the output variables of the node, and `StrainLocal`, `StressLocal`, `Strain` and `Stress` of
-`ObjectSolidTetrahedron`, evaluated at the node in each element of the node and averaged over these elements.
+contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`
+and `Stress` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and averaged over these
+elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
+$\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$ (#3575).
 
 (miniexample-objectsolidfem)=
 ## Mini example

@@ -2,12 +2,16 @@
   "number": 3575,
   "title": "Solid elements: the equivalent strain as contour (component -1 of StrainLocal and Strain) and the output StrainPlasticLocal",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "The contour colors with component -1 (the norm) exclude StrainLocal and Strain, so the solid elements show no strain contour by the norm; for 6 components the equivalent (von Mises) strain is to be used. ObjectSolidTetrahedron draws no contour colors at all. With LawPlasticityJ2 the plastic part of the Green-Lagrange strain is stored per integration point but not available as an output: a new output type StrainPlasticLocal, the plastic Green-Lagrange strain in the representation of StrainLocal, for ObjectSolidTetrahedron (at the local position) and ObjectSolidFEM (averaged at the mesh nodes, as StrainLocal), with the contour and the sensors.",
   "dateRaised": "2026-11-18",
   "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 14:03",
+  "resolvedAuthor": "Claude-JG",
   "file": "src/Graphics/VisualizationPrimitives.h",
-  "line": "50"
+  "line": "50",
+  "releaseNotes": "ObjectSolidTetrahedron and ObjectSolidFEM give StrainPlasticLocal, the plastic part of the Green-Lagrange strain of LawPlasticityJ2; as contour with component -1, the strains of six components show the equivalent strain.",
+  "resolvedInVersion": "1.13.757"
 }

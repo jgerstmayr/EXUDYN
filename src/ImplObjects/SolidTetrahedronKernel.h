@@ -772,7 +772,7 @@ namespace SolidTetrahedron
 
 	//! StrainLocal, StressLocal (Green-Lagrange, second Piola-Kirchhoff), Strain or Stress (Euler-Almansi, Cauchy) at
 	//! natural coordinates p, of the reference positions X and the nodal displacements u, as Voigt vector with engineering
-	//! shear strains, of the elastic law without damping; the strains are the total ones, the stresses those of the elastic
+	//! shear strains, of the elastic law without damping; StrainPlasticLocal the plasticStrain given (#3575); the strains are the total ones, the stresses those of the elastic
 	//! part with the nodal temperatures (nullptr: none); with plasticStrain (Voigt, engineering shear; nullptr: none) the
 	//! stress of MaterialSolidBasic of the strain minus the plastic strain (#3550)
 	inline Vector6D StrainOrStress(OutputVariableType variableType, const CMaterial& material, Index nNodes, bool linear,
@@ -817,7 +817,11 @@ namespace SolidTetrahedron
 			S = FromVoigt(SVoigt);
 		}
 		Vector6D result;
-		if (variableType == OutputVariableType::StrainLocal) { result = StrainToVoigt(E); }
+		if (variableType == OutputVariableType::StrainPlasticLocal) //zero without plasticity (#3575)
+		{
+			for (Index I = 0; I < 6; I++) { result[I] = plasticStrain ? plasticStrain[I] : 0.; }
+		}
+		else if (variableType == OutputVariableType::StrainLocal) { result = StrainToVoigt(E); }
 		else if (variableType == OutputVariableType::StressLocal) { MaterialSolid::ToVoigt(S, result); }
 		else if (variableType == OutputVariableType::Strain) //Euler-Almansi
 		{

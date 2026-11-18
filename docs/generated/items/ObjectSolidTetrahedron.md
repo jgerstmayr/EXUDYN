@@ -61,7 +61,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Displacement | $\LU{0}{\uv\cConfig(\xi,\eta,\zeta)} = \LU{0}{\pv\cConfig} - \LU{0}{\pv\cRef}$ | global displacement vector of the local position |
 | Velocity | $\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$ | global velocity vector of the local position |
 | Acceleration | $\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$ | global acceleration vector of the local position |
-| StrainLocal | $\Em$ | Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain |
+| StrainLocal | $\Em$ | Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain |
+| StrainPlasticLocal | $\Em_p$ | the plastic part of the Green-Lagrange strain with LawPlasticityJ2, averaged over the integration points, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575) |
 | StressLocal | $\Sm$ | second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress |
 | Strain | $\mathbf{e}$ | Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal |
 | Stress | $\tsigma$ | Cauchy stress in global coordinates at the local position, $J^{-1}\Fm\Sm\Fm\tp$, as StressLocal; component -1 the Mises stress |

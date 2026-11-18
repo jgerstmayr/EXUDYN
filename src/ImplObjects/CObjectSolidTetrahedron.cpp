@@ -359,6 +359,7 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 	case OutputVariableType::Velocity: value.CopyFrom(GetVelocity(localPosition, configuration)); break;
 	case OutputVariableType::Acceleration: value.CopyFrom(GetAcceleration(localPosition, configuration)); break;
 	case OutputVariableType::StrainLocal:
+	case OutputVariableType::StrainPlasticLocal:
 	case OutputVariableType::StressLocal:
 	case OutputVariableType::Strain:
 	case OutputVariableType::Stress:

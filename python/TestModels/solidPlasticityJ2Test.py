@@ -9,8 +9,9 @@
 #           E H / (E + H), unloading with E. (3) The same with the geometrically nonlinear element, close to it at the
 #           small strain. (4) The analytic Jacobian at a plastic state against numericalJacobian=True. (5) Without
 #           data node, the element is refused. (6) The cube stretched into the plastic range and released in one
-#           static step: one Newton step, the permanent strain of the analytic curve (#3570). The result is the number
-#           of failed checks plus the final stress.
+#           static step: one Newton step, the permanent strain of the analytic curve (#3570). (7) StrainPlasticLocal
+#           after the release, the isochoric plastic strain of uniaxial stress (#3575). The result is the number of
+#           failed checks plus the final stress.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-17
@@ -204,6 +205,13 @@ releasedStrain = mbs.GetNodeOutput(nodes[(1., 1., 1.)], exu.OutputVariableType.D
 plasticStrain = Analytic([0.03])[0]/E - 0.03 #minus the plastic strain of the analytic curve
 Check(solver.it.newtonStepsCount == 1, 'the release in one Newton step: ' + str(solver.it.newtonStepsCount))
 Check(abs(releasedStrain + plasticStrain) < 1e-10, 'the permanent strain after the release: ' + str(releasedStrain))
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(7) StrainPlasticLocal after the release (#3575): the plastic strain of uniaxial stress, isochoric, in every element
+expected = -plasticStrain*np.array([1, -0.5, -0.5, 0, 0, 0])
+for e in elements:
+    strainPlastic = np.array(mbs.GetObjectOutputBody(e, exu.OutputVariableType.StrainPlasticLocal, [0.25, 0.25, 0.25]))
+    Check(np.max(np.abs(strainPlastic - expected)) < 1e-10, 'StrainPlasticLocal: ' + str(strainPlastic))
 
 exu.Print('solidPlasticityJ2Test: failed checks:', failed)
 result = failed + round(finalStress, 8)

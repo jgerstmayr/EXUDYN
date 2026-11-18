@@ -18,8 +18,8 @@ You can view and download this file on Github: [solidFEMPlasticClip.py](https://
 #           other end, tangential to the ring and away from the gap, rises to its maximum and falls back to zero in
 #           static load steps (a load user function of the load factor), so that the plastic clip opens, yields at the
 #           far side and springs back to a permanently opened shape, while the elastic one closes again. The
-#           SolutionViewer shows the load steps with the Mises stress as contour colors; the console prints the gaps
-#           at the maximum force and after the release.
+#           SolutionViewer shows the load steps with the equivalent plastic strain as contour colors (StrainPlasticLocal,
+#           #3575); the console prints the gaps at the maximum force and after the release.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-17
@@ -109,8 +109,10 @@ def Gaps(sensors):
 exu.Print(f'the gap of the clip: {1000*gap0:.2f} mm unloaded, {1000*gapLoaded:.2f} mm at the maximum force ({1000*gapElastic:.2f} mm '
           f'if elastic), {1000*gapReleased:.2f} mm after the release ({1000*gapElasticReleased:.2f} mm if elastic)')
 
-SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
-SC.visualizationSettings.contour.outputVariableComponent = -1 #the Mises stress
+#the equivalent plastic strain, which stays after the release in the plastic clip and is zero in the elastic one;
+#StressLocal shows the Mises stress
+SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StrainPlasticLocal
+SC.visualizationSettings.contour.outputVariableComponent = -1 #the equivalent strain
 SC.visualizationSettings.nodes.show = False
 SC.visualizationSettings.connectors.show = False
 SC.visualizationSettings.loads.show = False

@@ -6520,6 +6520,26 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-17"></a>
+### RG22.1.17 — The equivalent strain as contour and the output StrainPlasticLocal (2026-11-18, #3575)
+
+- Maintainer 2026-11-18: a strain contour, and the plastic part of the Green-Lagrange strain as output (name
+  suggested: StrainPlasticLocal); then do it.
+- Found: ComputeContourColor excluded StrainLocal and Strain from component -1 (the norm), so the mesh showed no strain
+  contour by the norm; single components worked. Now, for 6 components, the equivalent strain
+  sqrt(2/3 e':e') = sqrt(2/9 ((e0-e1)^2 + (e1-e2)^2 + (e2-e0)^2) + 1/3 (g3^2 + g4^2 + g5^2)) with the engineering shear
+  strains g - for uniaxial plastic flow the plastic strain itself; other sizes (beams of 1-3 components) as before
+  without colors.
+- StrainPlasticLocal, bit 40 of OutputVariableType: StrainOrStress returns the plastic strain given (the average over
+  the integration points, as for the stress), zero without plasticity; ObjectSolidTetrahedron at the local position,
+  ObjectSolidFEM averaged at the mesh nodes. Found on the way: GetOutputVariableTypesSuperElement of ObjectSolidFEM
+  summed the types in Index (32 bits), which dropped bit 40 - now Index64.
+- solidPlasticityJ2Test.py case 7: after the release, every element gives the isochoric plastic strain of uniaxial
+  stress, (1, -1/2, -1/2, 0, 0, 0) times the permanent strain, to 1e-10. solidFEMPlasticClip.py shows the equivalent
+  plastic strain (zero in the elastic clip, the hinge of the plastic one); a mesh check gave the mesh-node values.
+- Not done: ObjectSolidTetrahedron alone draws no contour colors (its faces have one color); meshes are drawn by
+  ObjectSolidFEM.
+
 <a id="rg4-41-6"></a>
 ### RG4.41.6 — The reaction forces in the descriptions, TorqueLocal of the 3D joints, alternativeConstraints, the Torque of PrismaticJoint2D; RG4.38.16 (2026-11-18, #3558, #3580-#3583)
 

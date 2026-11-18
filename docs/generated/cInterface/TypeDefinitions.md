@@ -63,6 +63,7 @@ The class **OutputVariableType** has the following **functions and structures**:
 - **`Stress`**: measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress
 - **`StrainLocal`**: measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain
 - **`StressLocal`**: measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress
+- **`StrainPlasticLocal`**: measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain
 - **`CurvatureLocal`**: measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame
 - **`ConstraintEquation`**: evaluates constraint equation (=current deviation or drift of constraint equation)
 - **`KineticEnergy`**: measure kinetic energy of a body, position independent

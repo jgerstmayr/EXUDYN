@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 689 | 1.13.756 |
+| 1.13 | Newborn | 690 | 1.13.757 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.757** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solid elements: the equivalent strain as contour (component -1 of StrainLocal and Strain) and the output StrainPlasticLocal (#3575)
+  - description: The contour colors with component -1 (the norm) exclude StrainLocal and Strain, so the solid elements show no strain contour by the norm; for 6 components the equivalent (von Mises) strain is to be used. ObjectSolidTetrahedron draws no contour colors at all. With LawPlasticityJ2 the plastic part of the Green-Lagrange strain is stored per integration point but not available as an output: a new output type StrainPlasticLocal, the plastic Green-Lagrange strain in the representation of StrainLocal, for ObjectSolidTetrahedron (at the local position) and ObjectSolidFEM (averaged at the mesh nodes, as StrainLocal), with the contour and the sensors.
+  - **notes:** ObjectSolidTetrahedron and ObjectSolidFEM give StrainPlasticLocal, the plastic part of the Green-Lagrange strain of LawPlasticityJ2; as contour with component -1, the strains of six components show the equivalent strain.
+  - date resolved: **2026-11-18 14:03**, date raised: 2026-11-18
 - **1.13.756** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PrismaticJoint2D gives the output Torque (#3583)
   - description: The torque about z of the joint on marker 0, from the multiplier of the rotation equation (constraintForces.md 3.4, Q5); before only readable from the coordinates of the multipliers.
   - **notes:** ObjectJointPrismatic2D gives the output Torque, the torque of the joint on marker 0.

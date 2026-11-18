@@ -464,15 +464,17 @@ void CObjectSolidFEM::GetAccessFunctionSuperElement(AccessFunctionType accessTyp
 OutputVariableType CObjectSolidFEM::GetOutputVariableTypesSuperElement(Index meshNodeNumber) const
 {
 	CHECKandTHROW(meshNodeNumber < GetNumberOfMeshNodes(), "CObjectSolidFEM::GetOutputVariableTypesSuperElement: meshNodeNumber out of range ", ExudynIndexError);
-	return (OutputVariableType)((Index)GetCNode(meshNodeNumber)->GetOutputVariableTypes() + (Index)OutputVariableType::StrainLocal +
-		(Index)OutputVariableType::StressLocal + (Index)OutputVariableType::Strain + (Index)OutputVariableType::Stress);
+	return (OutputVariableType)((Index64)GetCNode(meshNodeNumber)->GetOutputVariableTypes() + (Index64)OutputVariableType::StrainLocal +
+		(Index64)OutputVariableType::StressLocal + (Index64)OutputVariableType::Strain + (Index64)OutputVariableType::Stress +
+		(Index64)OutputVariableType::StrainPlasticLocal);
 }
 
 void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableType, Index meshNodeNumber, ConfigurationType configuration, Vector& value) const
 {
 	CHECKandTHROW(meshNodeNumber < GetNumberOfMeshNodes(), "CObjectSolidFEM::GetOutputVariableSuperElement: meshNodeNumber out of range ", ExudynIndexError);
 	if (variableType == OutputVariableType::StrainLocal || variableType == OutputVariableType::StressLocal ||
-		variableType == OutputVariableType::Strain || variableType == OutputVariableType::Stress)
+		variableType == OutputVariableType::Strain || variableType == OutputVariableType::Stress ||
+		variableType == OutputVariableType::StrainPlasticLocal)
 	{
 		//the value of each element at the node, averaged over the elements of the node
 		PreCompute();

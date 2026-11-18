@@ -50,6 +50,7 @@ enum class OutputVariableType : Index64 {
     Stress                         = 1ull << 27, //!< measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress
     StrainLocal                    = 1ull << 28, //!< measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain
     StressLocal                    = 1ull << 29, //!< measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress
+    StrainPlasticLocal             = 1ull << 40, //!< measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain
     CurvatureLocal                 = 1ull << 30, //!< measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame
     ConstraintEquation             = 1ull << 31, //!< evaluates constraint equation (=current deviation or drift of constraint equation)
     KineticEnergy                  = 1ull << 32, //!< measure kinetic energy of a body, position independent
@@ -121,6 +122,7 @@ inline const char* GetOutputVariableTypeString(OutputVariableType var)
     case OutputVariableType::Stress: return "Stress";
     case OutputVariableType::StrainLocal: return "StrainLocal";
     case OutputVariableType::StressLocal: return "StressLocal";
+    case OutputVariableType::StrainPlasticLocal: return "StrainPlasticLocal";
     case OutputVariableType::CurvatureLocal: return "CurvatureLocal";
     case OutputVariableType::ConstraintEquation: return "ConstraintEquation";
     case OutputVariableType::KineticEnergy: return "KineticEnergy";

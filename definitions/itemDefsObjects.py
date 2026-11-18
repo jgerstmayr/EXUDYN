@@ -7420,7 +7420,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacement, r"""$\LU{0}{\uv\cConfig(\xi,\eta,\zeta)} = \LU{0}{\pv\cConfig} - \LU{0}{\pv\cRef}$global displacement vector of the local position"""),
         ItemOutputVariable(OVVelocity, r"""$\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$global velocity vector of the local position"""),
         ItemOutputVariable(OVAcceleration, r"""$\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$global acceleration vector of the local position"""),
-        ItemOutputVariable(OVStrainLocal, r"""$\Em$Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain"""),
+        ItemOutputVariable(OVStrainLocal, r"""$\Em$Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain"""),
+        ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2, averaged over the integration points, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575)"""),
         ItemOutputVariable(OVStressLocal, r"""$\Sm$second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress"""),
         ItemOutputVariable(OVStrain, r"""$\mathbf{e}$Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal"""),
         ItemOutputVariable(OVStress, r"""$\tsigma$Cauchy stress in global coordinates at the local position, $J^{-1}\Fm\Sm\Fm\tp$, as StressLocal; component -1 the Mises stress"""),
@@ -7646,8 +7647,10 @@ definitions.append(ItemDefinition(
 
     As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
-    contour colors) the output variables of the node, and `StrainLocal`, `StressLocal`, `Strain` and `Stress` of
-    `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and averaged over these elements.
+    contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`
+    and `Stress` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and averaged over these
+    elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
+    $\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$ (#3575).
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #a cube of six TET4 of a soft material, the face z = 0 clamped, under gravity
