@@ -203,6 +203,11 @@ touching faces, EPA gave now and then the normal of a side face with a depth of 
 1e-4) times the larger of the absolute minimum and maximum, widened symmetrically: such a field is drawn in the color
 of the middle of the color bar; before, it showed the colors of its round-off. 0 switches it off (#3591).
 
+**A second layer of the icon bar**: the icons of the four views and of lines, edges, faces, transparency and shadow are
+two icons, View and Display, each opening a row of its choices to its left when the mouse stays on it; two new icons
+choose the output variable of the contour plot and its component, from the common ones, with their symbols (#3592,
+#3593). See {ref}`sec-gui-sec-iconbar`.
+
 **Inactive bodies**: `activeBody=False` of `ObjectMassPoint` and `ObjectRigidBody` takes a body out of the equations -
 no mass, no forces -, while its node, markers, outputs and drawing work as before and `SystemEnergy` skips it; set
 during a simulation by `SetObjectParameter`, as `activeConnector` of the connectors (#3527).

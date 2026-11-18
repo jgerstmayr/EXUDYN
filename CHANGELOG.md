@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 707 | 1.13.774 |
+| 1.13 | Newborn | 709 | 1.13.776 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.776** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Icon bar: icons for the contour variable and its component (#3593)
+  - description: Two icons of the icon bar, each with a second layer: the output variable of the contour plot (None and the variables the bodies of the shown system provide) and its component (-1 for the norm or equivalent value, then 0, 1, ... labelled by the kind of the variable, e.g. 0 X for a vector and 0 XX for a tensor in Voigt order).
+  - **notes:** Icon bar: two icons for the contour plot, each with a second layer - the output variable (none and the common ones, with their symbols) and its component (-1 for the norm, Mises or equivalent value, then x, y, z or xx ... xy by the kind of the variable); a click switches the plot off and on again, or takes the next component.
+  - date resolved: **2026-11-18 21:21**, date raised: 2026-11-18
+- **1.13.775** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Icon bar: a second layer of icons that opens beside an icon of the bar (#3592)
+  - description: A main icon of the icon bar opens a row or column of sub-icons to its left, without animation, also in the images with the icon bar: one View icon for the views XY, YX, YZ, ZY, XZ, ZX and the isometric view (SHIFT: from behind), and one Display icon for lines, face edges, faces, transparent faces and shadow; the bar gets shorter by ten icons. \[2026-11-18, Claude-JG\]: Correction: the nine view and display icons become two, so the bar gets shorter by seven icons (by five with the two contour icons of \#3593).
+  - **notes:** Icon bar: the icons View and Display open a second layer to their left when the mouse stays on them - the views XY, YX, YZ, ZY, XZ, ZX and 3D (SHIFT: from behind), and lines, face edges, faces, transparent faces and shadow; a click on the icon repeats the last choice. The bar has 22 icons instead of 27.
+  - date resolved: **2026-11-18 21:21**, date raised: 2026-11-18
 - **1.13.774** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` EGeometry::ProjectInPlane subtracts the distance to the plane from every component instead of along the normal (#3595)
   - description: p - ((p - pPlane) n) instead of p - ((p - pPlane) n) n; its only user is ObjectContactSphereTorus, whose groove circle and normal are wrong for a sphere outside the plane of the torus (a sphere at the bottom of a horizontal groove gets about (0, -0.7, -0.7)); the fix changes the results of the torus tests.
   - **notes:** ObjectContactSphereTorus: a sphere outside the plane of the torus gets its contact by the projection of its center into that plane along the axis of the torus; before, the projection shifted every coordinate by the distance to the plane, so the groove circle and the normal were wrong out of the plane.

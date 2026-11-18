@@ -2,10 +2,14 @@
   "number": 3592,
   "title": "Icon bar: a second layer of icons that opens beside an icon of the bar",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "A main icon of the icon bar opens a row or column of sub-icons to its left, without animation, also in the images with the icon bar: one View icon for the views XY, YX, YZ, ZY, XZ, ZX and the isometric view (SHIFT: from behind), and one Display icon for lines, face edges, faces, transparent faces and shadow; the bar gets shorter by ten icons. [2026-11-18, Claude-JG]: Correction: the nine view and display icons become two, so the bar gets shorter by seven icons (by five with the two contour icons of #3593).",
   "dateRaised": "2026-11-18",
-  "deadline": "2027-05-17"
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 21:21",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Icon bar: the icons View and Display open a second layer to their left when the mouse stays on them - the views XY, YX, YZ, ZY, XZ, ZX and 3D (SHIFT: from behind), and lines, face edges, faces, transparent faces and shadow; a click on the icon repeats the last choice. The bar has 22 icons instead of 27.",
+  "resolvedInVersion": "1.13.775"
 }

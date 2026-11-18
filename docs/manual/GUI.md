@@ -92,17 +92,34 @@ same table as the help dialog, which opens with the key **H**:
 When the mouse comes near the right border of the render window without a button pressed, an icon bar folds in;
 it folds out shortly after the mouse leaves it. With the raytracer, whose frames are slow, it appears and disappears
 at once. Each icon does what its key does, and the mouse over an icon shows what it
-does and the key. From the top:
+does and the key.
+
+Four icons have a **second layer**: when the mouse stays 0.3 seconds on one of them, a row of icons of the same size
+opens to its left, at its height. The row stays while the mouse is on it, and closes when the mouse goes to another
+icon of the bar or 0.3 seconds after it went elsewhere; it is shown only where the window is wide enough for it. A
+click on the icon itself does what its tooltip says. From the top:
 
 - **quit**: closes the renderer, as ESCAPE;
 - **zoom all** (A) and **zoom to a region**: after the icon, two clicks into the window are the corners of the
   region, which then fills the window (a right click cancels); dragging a rectangle with the left mouse button and
   SHIFT held does the same without the icon; CTRL+A zooms to the item selected with the mouse;
-- **views** in the X-Y, Y-Z and X-Z planes and a 3D view (CTRL+1, CTRL+3, CTRL+2, CTRL+7); with CTRL held, the axes
-  swap (Y-X, Z-Y, Z-X, as CTRL+4, CTRL+6, CTRL+5) and the icons show them; with SHIFT, the view from behind;
+- **views**: the second layer has the views in the planes XY, YX, YZ, ZY, XZ and ZX and the 3D view (CTRL+1,
+  CTRL+4, CTRL+3, CTRL+6, CTRL+2, CTRL+5, CTRL+7); with SHIFT, the view in a plane from behind; a click on the icon
+  takes the last view again;
 - **ruler** (F5) and **mouse coordinates** (F3);
-- **lines**, **edges** and **faces** of the scene, and **transparent faces**;
-- **shadow**: 0.25 for `openGL.light0`, or no shadow of any light;
+- **display**: the second layer switches the **lines**, **edges** and **faces** of the scene, **transparent faces**
+  and the **shadow** - 0.25 for `openGL.light0`, or no shadow of any light; a click on the icon switches the last one
+  again;
+- **contour plot**: the second layer sets `contour.outputVariable` to none or to Position $p$, Displacement $u$,
+  DisplacementLocal ${}^b u$, Velocity $v$, Acceleration $a$, CurvatureLocal ${}^b\kappa$, ForceLocal ${}^b f$,
+  TorqueLocal ${}^b\tau$, StressLocal ${}^b\sigma$ or StrainLocal ${}^b\varepsilon$, where $b$ marks the body frame;
+  the icon shows the symbol of the current one; a click on the icon switches the contour plot off, and on again with
+  the last variable; a component the new variable does not have becomes -1;
+- **contour component**: the second layer sets `contour.outputVariableComponent`: -1 for the norm (Mises for a
+  stress, eq for the equivalent strain), then x, y, z of a vector, xx, yy, zz, yz, xz, xy of a stress or strain in
+  the Voigt order, 0, 1, ... of coordinates, and 0 / x, 1 / y, ... where the kind of the variable is not clear; the
+  icon shows the current component, a click takes the next one. A new variable or component starts the range of
+  the contour plot anew;
 - **graphics update interval**: each click takes the next of 0.02, 0.1, 0.5, 2 and 100 seconds (keys 1 to 5) and,
   sorted in, the interval the model set when the bar was first drawn; the icon shows the number of the current one
   in this list and the tooltip the list;

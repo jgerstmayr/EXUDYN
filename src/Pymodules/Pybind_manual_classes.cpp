@@ -791,7 +791,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 	m.def("_IconBarImages", []() {
 		py::list result;
 		std::vector<unsigned char> rgba;
-		for (Index icon = 0; icon < IconBar::NumberOfIcons(); icon++)
+		for (Index icon = 0; icon < IconBar::NumberOfImages(); icon++) //the icons of the bar, then those of the second layer (#3592)
 		{
 			IconBar::DrawIcon(icon, rgba);
 			const py::ssize_t n = IconBar::iconPixels;

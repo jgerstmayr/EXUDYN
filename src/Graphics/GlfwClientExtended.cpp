@@ -672,11 +672,7 @@ bool GlfwRenderer::IconBarIconIsOn(Index viewID, Index icon)
 	{
 	case IconBar::Icon::Ruler: return view.window.showRuler;
 	case IconBar::Icon::MouseCoordinates: return view.window.showMouseCoordinates;
-	case IconBar::Icon::Lines: return view.scene.showLines;
-	case IconBar::Icon::Edges: return view.scene.showFaceEdges;
-	case IconBar::Icon::Faces: return view.scene.showFaces;
-	case IconBar::Icon::Transparency: return view.scene.facesTransparent;
-	case IconBar::Icon::Shadow: return IconBarShadowIsOn();
+	case IconBar::Icon::Contour: return visSettings->contour.outputVariable != OutputVariableType::_None;
 	case IconBar::Icon::Nodes: return visSettings->nodes.show;
 	case IconBar::Icon::Bodies: return visSettings->bodies.show;
 	case IconBar::Icon::Connectors: return visSettings->connectors.show;
@@ -734,14 +730,12 @@ STDstring GlfwRenderer::IconBarTooltip(Index icon)
 	return text;
 }
 
-//! the text written over an icon: the axes of a view, the number of the update interval, # for shown item numbers
+//! the text written over an icon: the number of the update interval, # for shown item numbers; the contour icons
+//! write their choice in DrawIconBar
 STDstring GlfwRenderer::IconBarIconText(Index viewID, Index icon, bool control)
 {
 	switch ((IconBar::Icon)icon)
 	{
-	case IconBar::Icon::ViewXY: return control ? "YX" : "XY";
-	case IconBar::Icon::ViewYZ: return control ? "ZY" : "YZ";
-	case IconBar::Icon::ViewXZ: return control ? "ZX" : "XZ";
 	case IconBar::Icon::UpdateSpeed: return IconBarUpdateInterval() >= 0 ? EXUstd::ToString(IconBarUpdateInterval() + 1) : "";
 	case IconBar::Icon::Nodes: return visSettings->nodes.showNumbers ? "#" : "";
 	case IconBar::Icon::Bodies: return visSettings->bodies.showNumbers ? "#" : "";
@@ -762,7 +756,6 @@ void GlfwRenderer::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, 
 	bool shift = (mods & GLFW_MOD_SHIFT) != 0;
 	bool control = (mods & GLFW_MOD_CONTROL) != 0;
 	auto Key = [&](int key, int keyMods) { key_callback(window, key, 0, GLFW_PRESS, keyMods); };
-	int viewMods = GLFW_MOD_CONTROL + (shift ? GLFW_MOD_SHIFT : 0);
 	switch ((IconBar::Icon)icon)
 	{
 	case IconBar::Icon::Quit: Key(GLFW_KEY_ESCAPE, 0); break;
@@ -772,33 +765,31 @@ void GlfwRenderer::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, 
 		iconBarStates[viewID].regionStep = (iconBarStates[viewID].regionStep == 0) ? 1 : 0;
 		ShowMessage(iconBarStates[viewID].regionStep ? "zoom to a region: click two of its corners (right mouse button: cancel; or SHIFT+drag)" : "", 5);
 		break;
-	case IconBar::Icon::ViewXY: Key(control ? GLFW_KEY_4 : GLFW_KEY_1, viewMods); break;
-	case IconBar::Icon::ViewYZ: Key(control ? GLFW_KEY_6 : GLFW_KEY_3, viewMods); break;
-	case IconBar::Icon::ViewXZ: Key(control ? GLFW_KEY_5 : GLFW_KEY_2, viewMods); break;
-	case IconBar::Icon::ViewIsometric: Key(GLFW_KEY_7, GLFW_MOD_CONTROL); break;
-	case IconBar::Icon::Ruler: Key(GLFW_KEY_F5, 0); break;
-	case IconBar::Icon::MouseCoordinates: Key(GLFW_KEY_F3, 0); break;
-	case IconBar::Icon::Lines: view.scene.showLines = !view.scene.showLines; UpdateGraphicsDataNow(); break;
-	case IconBar::Icon::Edges:
-		view.scene.showFaceEdges = !view.scene.showFaceEdges;
-		view.scene.showMeshEdges = view.scene.showFaceEdges;
-		UpdateGraphicsDataNow();
+	case IconBar::Icon::View: //the last view again (#3592)
+		IconBarExecuteChoice(window, viewID, icon, IconBarChoices(icon)[(size_t)iconBarStates[viewID].lastView], mods);
 		break;
-	case IconBar::Icon::Faces:
-		view.scene.showFaces = !view.scene.showFaces;
-		view.scene.showMeshFaces = view.scene.showFaces;
-		UpdateGraphicsDataNow();
+	case IconBar::Icon::Display: //the last switch again
+		IconBarExecuteChoice(window, viewID, icon, IconBarChoices(icon)[(size_t)iconBarStates[viewID].lastDisplay], mods);
 		break;
-	case IconBar::Icon::Transparency: view.scene.facesTransparent = !view.scene.facesTransparent; UpdateGraphicsDataNow(); break;
-	case IconBar::Icon::Shadow: //light0 casts 0.25, or no light casts one (#3044)
+	case IconBar::Icon::Contour: //off, or on with the last output variable, Displacement before any (#3593)
 	{
-		bool on = !IconBarShadowIsOn();
-		visSettings->openGL.light0.shadow = on ? 0.25f : 0.f;
-		if (!on) { visSettings->openGL.light1.shadow = visSettings->openGL.light2.shadow = visSettings->openGL.light3.shadow = 0.f; }
-		if (on) { visSettings->openGL.light0.enable = true; }
-		UpdateGraphicsDataNow();
+		std::vector<IconBarChoice> choices = IconBarChoices(icon);
+		Index last = iconBarStates[viewID].lastContour;
+		bool on = visSettings->contour.outputVariable != OutputVariableType::_None;
+		IconBarExecuteChoice(window, viewID, icon, choices[on ? 0 : (last > 0 ? (size_t)last : 2)], mods);
 		break;
 	}
+	case IconBar::Icon::ContourComponent: //the next component
+	{
+		std::vector<IconBarChoice> choices = IconBarChoices(icon);
+		if (choices.size() == 0) { ShowMessage("contour plot: choose an output variable first", 3); break; }
+		size_t next = 0;
+		for (size_t k = 0; k < choices.size(); k++) { if (choices[k].value == visSettings->contour.outputVariableComponent) { next = (k + 1) % choices.size(); } }
+		IconBarExecuteChoice(window, viewID, icon, choices[next], mods);
+		break;
+	}
+	case IconBar::Icon::Ruler: Key(GLFW_KEY_F5, 0); break;
+	case IconBar::Icon::MouseCoordinates: Key(GLFW_KEY_F3, 0); break;
 	case IconBar::Icon::UpdateSpeed: { //the next interval; the keys 1 to 5 do not reach the interval of the model
 		std::vector<float> intervals = IconBarUpdateIntervals();
 		float interval = intervals[(size_t)((IconBarUpdateInterval() + 1) % (Index)intervals.size())];
@@ -829,6 +820,221 @@ void GlfwRenderer::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, 
 	SetCallBackRefreshSignal();
 }
 
+namespace
+{
+	struct IconBarContourVariable { OutputVariableType type; const char* text; const char* superscript; };
+	//! the output variables the icon Contour offers, with their symbols; b: in the body frame (#3593)
+	const IconBarContourVariable iconBarContourVariables[] = {
+		{ OutputVariableType::_None, "none", "" }, { OutputVariableType::Position, "p", "" },
+		{ OutputVariableType::Displacement, "u", "" }, { OutputVariableType::DisplacementLocal, "u", "b" },
+		{ OutputVariableType::Velocity, "v", "" }, { OutputVariableType::Acceleration, "a", "" },
+		{ OutputVariableType::CurvatureLocal, "\xCE\xBA", "b" },	//kappa
+		{ OutputVariableType::ForceLocal, "f", "b" }, { OutputVariableType::TorqueLocal, "\xCF\x84", "b" },	//tau
+		{ OutputVariableType::StressLocal, "\xCF\x83", "b" }, { OutputVariableType::StrainLocal, "\xCE\xB5", "b" } };	//sigma, epsilon
+	const Index iconBarNumberOfContourVariables = (Index)(sizeof(iconBarContourVariables)/sizeof(iconBarContourVariables[0]));
+
+	//! the components of a contour plot of an output variable: -1 for the norm, the Mises stress or the equivalent strain
+	//! (ComputeContourColor), then 0, 1, ... named by the kind of the variable; none for _None
+	void IconBarContourComponents(OutputVariableType type, std::vector<std::pair<Index, STDstring>>& components, STDstring& normName)
+	{
+		using O = OutputVariableType;
+		components.clear();
+		if (type == O::_None) { return; }
+		std::vector<STDstring> names;
+		bool stress = type == O::Stress || type == O::StressLocal;
+		bool strain = type == O::Strain || type == O::StrainLocal || type == O::StrainPlasticLocal;
+		bool vector3D = type == O::Position || type == O::Displacement || type == O::DisplacementLocal || type == O::Velocity ||
+			type == O::VelocityLocal || type == O::Acceleration || type == O::AccelerationLocal || type == O::Rotation ||
+			type == O::AngularVelocity || type == O::AngularVelocityLocal || type == O::AngularAcceleration ||
+			type == O::AngularAccelerationLocal || type == O::Force || type == O::ForceLocal || type == O::Torque ||
+			type == O::TorqueLocal || type == O::CurvatureLocal || type == O::Director1 || type == O::Director2 || type == O::Director3;
+		bool coordinates = type == O::Coordinates || type == O::Coordinates_t || type == O::Coordinates_tt || type == O::CoordinatesTotal;
+		if (stress || strain) { names = { "xx", "yy", "zz", "yz", "xz", "xy" }; } //the Voigt order
+		else if (vector3D) { names = { "x", "y", "z" }; }
+		else if (coordinates) { names = { "0", "1", "2", "3", "4", "5" }; }
+		else { names = { "0 / x", "1 / y", "2 / z", "3", "4", "5" }; } //the kind is not clear
+		normName = stress ? "Mises" : (strain ? "eq" : "norm");
+		components.push_back({ -1, normName });
+		for (Index k = 0; k < (Index)names.size(); k++) { components.push_back({ k, names[k] }); }
+	}
+}
+
+//! the choices of the second layer of an icon; none for an icon without one
+std::vector<GlfwRenderer::IconBarChoice> GlfwRenderer::IconBarChoices(Index icon)
+{
+	using IconBar::Icon;
+	std::vector<IconBarChoice> choices;
+	switch ((Icon)icon)
+	{
+	case Icon::View: //the keys CTRL+1 to CTRL+7
+	{
+		const char* planes[6] = { "XY", "YX", "YZ", "ZY", "XZ", "ZX" };
+		const char* keys[6] = { "1", "4", "3", "6", "2", "5" };
+		for (Index k = 0; k < 6; k++)
+		{
+			choices.push_back({ (Index)Icon::ViewPlane, k, planes[k], "", STDstring("view in the plane ") + planes[k] + " (CTRL+" + keys[k] + "; SHIFT: from behind)" });
+		}
+		choices.push_back({ (Index)Icon::ViewIsometric, 6, "", "", "3D view (CTRL+7)" });
+		break;
+	}
+	case Icon::Display:
+		choices.push_back({ (Index)Icon::Lines, 0, "", "", "show lines" });
+		choices.push_back({ (Index)Icon::Edges, 1, "", "", "show edges of faces and meshes" });
+		choices.push_back({ (Index)Icon::Faces, 2, "", "", "show faces" });
+		choices.push_back({ (Index)Icon::Transparency, 3, "", "", "transparent faces" });
+		choices.push_back({ (Index)Icon::Shadow, 4, "", "", "shadow: 0.25 for light0, or none for all lights" });
+		break;
+	case Icon::Contour:
+		for (Index k = 0; k < iconBarNumberOfContourVariables; k++)
+		{
+			const IconBarContourVariable& variable = iconBarContourVariables[k];
+			choices.push_back({ (Index)Icon::Label, k, variable.text, variable.superscript, k == 0 ? STDstring("no contour plot") :
+				STDstring("contour plot of ") + GetOutputVariableTypeString(variable.type) });
+		}
+		break;
+	case Icon::ContourComponent:
+	{
+		std::vector<std::pair<Index, STDstring>> components;
+		STDstring normName;
+		IconBarContourComponents(visSettings->contour.outputVariable, components, normName);
+		for (const auto& component : components)
+		{
+			STDstring tooltip = "component " + EXUstd::ToString(component.first) + ": " + (component.first >= 0 ? component.second :
+				(normName == "Mises" ? STDstring("the Mises stress") : (normName == "eq" ? STDstring("the equivalent strain") : STDstring("the norm"))));
+			choices.push_back({ (Index)Icon::Label, component.first, component.second, "", tooltip });
+		}
+		break;
+	}
+	default: break;
+	}
+	return choices;
+}
+
+//! true, if a choice is set: a switch of Display that is on, the output variable or the component of the contour plot
+bool GlfwRenderer::IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoice& choice)
+{
+	const VSettingsView& view = GetSettingsView(viewID, *visSettings);
+	switch ((IconBar::Icon)icon)
+	{
+	case IconBar::Icon::Display:
+		switch (choice.value)
+		{
+		case 0: return view.scene.showLines;
+		case 1: return view.scene.showFaceEdges;
+		case 2: return view.scene.showFaces;
+		case 3: return view.scene.facesTransparent;
+		case 4: return IconBarShadowIsOn();
+		default: return false;
+		}
+	case IconBar::Icon::Contour: return choice.value > 0 && iconBarContourVariables[choice.value].type == visSettings->contour.outputVariable;
+	case IconBar::Icon::ContourComponent: return choice.value == visSettings->contour.outputVariableComponent;
+	default: return false;
+	}
+}
+
+//! the action of a choice of the second layer of an icon; SHIFT for a view from behind
+void GlfwRenderer::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods)
+{
+	VSettingsView& view = GetSettingsView(viewID, *visSettings);
+	IconBarState& bar = iconBarStates[viewID];
+	bool shift = (mods & GLFW_MOD_SHIFT) != 0;
+	auto Key = [&](int key, int keyMods) { key_callback(window, key, 0, GLFW_PRESS, keyMods); };
+	//a new output variable or component: the range of the contour plot starts anew, also without contour.reduceRange
+	auto ResetContourRange = [&]()
+	{
+		if (graphicsDataList == nullptr) { return; }
+		for (GraphicsData* data : *graphicsDataList)
+		{
+			data->GetContourCurrentMinValue() = EXUstd::_MAXFLOAT;
+			data->GetContourCurrentMaxValue() = EXUstd::_MINFLOAT;
+		}
+	};
+	switch ((IconBar::Icon)icon)
+	{
+	case IconBar::Icon::View:
+	{
+		const int keys[7] = { GLFW_KEY_1, GLFW_KEY_4, GLFW_KEY_3, GLFW_KEY_6, GLFW_KEY_2, GLFW_KEY_5, GLFW_KEY_7 };
+		bar.lastView = choice.value;
+		Key(keys[choice.value], GLFW_MOD_CONTROL + (shift && choice.value < 6 ? GLFW_MOD_SHIFT : 0));
+		break;
+	}
+	case IconBar::Icon::Display:
+		bar.lastDisplay = choice.value;
+		switch (choice.value)
+		{
+		case 0: view.scene.showLines = !view.scene.showLines; break;
+		case 1:
+			view.scene.showFaceEdges = !view.scene.showFaceEdges;
+			view.scene.showMeshEdges = view.scene.showFaceEdges;
+			break;
+		case 2:
+			view.scene.showFaces = !view.scene.showFaces;
+			view.scene.showMeshFaces = view.scene.showFaces;
+			break;
+		case 3: view.scene.facesTransparent = !view.scene.facesTransparent; break;
+		case 4: //light0 casts 0.25, or no light casts one (#3044)
+		{
+			bool on = !IconBarShadowIsOn();
+			visSettings->openGL.light0.shadow = on ? 0.25f : 0.f;
+			if (!on) { visSettings->openGL.light1.shadow = visSettings->openGL.light2.shadow = visSettings->openGL.light3.shadow = 0.f; }
+			if (on) { visSettings->openGL.light0.enable = true; }
+			break;
+		}
+		default: break;
+		}
+		UpdateGraphicsDataNow();
+		break;
+	case IconBar::Icon::Contour:
+	{
+		OutputVariableType type = iconBarContourVariables[choice.value].type;
+		if (choice.value > 0) { bar.lastContour = choice.value; }
+		visSettings->contour.outputVariable = type;
+		std::vector<std::pair<Index, STDstring>> components;
+		STDstring normName;
+		IconBarContourComponents(type, components, normName);
+		bool available = false; //a component the variable does not have becomes -1
+		for (const auto& component : components) { if (component.first == visSettings->contour.outputVariableComponent) { available = true; } }
+		if (!available && components.size()) { visSettings->contour.outputVariableComponent = -1; }
+		ResetContourRange();
+		UpdateGraphicsDataNow();
+		break;
+	}
+	case IconBar::Icon::ContourComponent:
+		visSettings->contour.outputVariableComponent = choice.value;
+		ResetContourRange();
+		UpdateGraphicsDataNow();
+		break;
+	default: break;
+	}
+	SetCallBackRefreshSignal();
+}
+
+//! the second layer of an icon: a row left of the bar at the height of the icon, in pixels of the frame buffer from
+//! the top left; false if it has no choices or the window is too narrow for it
+bool GlfwRenderer::IconBarRow(Index viewID, int width, int height, Index icon, Index numberOfChoices, float& x0, float& y0, float& x1, float& y1)
+{
+	float iconSize, gap, barWidth;
+	IconBarGeometry(viewID, height, iconSize, gap, barWidth);
+	x1 = (float)width - barWidth*iconBarStates[viewID].visible;
+	x0 = x1 - (float)numberOfChoices*(iconSize + gap) - gap;
+	y0 = (float)icon*(iconSize + gap) + 0.5f*gap;
+	y1 = y0 + iconSize + gap;
+	return numberOfChoices > 0 && x0 >= 0.f;
+}
+
+//! the choice of the open second layer at a mouse position in pixels of the frame buffer from the top left, or -1
+Index GlfwRenderer::IconBarChoiceAt(Index viewID, int width, int height, double x, double y)
+{
+	const IconBarState& bar = iconBarStates[viewID];
+	if (bar.openGroup < 0 || bar.visible < 1.f) { return -1; }
+	Index n = (Index)IconBarChoices(bar.openGroup).size();
+	float x0, y0, x1, y1, iconSize, gap, barWidth;
+	if (!IconBarRow(viewID, width, height, bar.openGroup, n, x0, y0, x1, y1)) { return -1; }
+	if (x < x0 || x >= x1 || y < y0 || y >= y1) { return -1; }
+	IconBarGeometry(viewID, height, iconSize, gap, barWidth);
+	return EXUstd::Minimum(n - 1, EXUstd::Maximum((Index)0, (Index)std::floor((x - x0 - 0.5f*gap)/(iconSize + gap))));
+}
+
 //! a click on the bar: the action of the icon on press; the press and its release do not reach the selection and the
 //! rotation of the model; the corners of the region of the icon zoomRegion, or SHIFT+drag with the left button for
 //! the same zoom, also with the bar off; true if the bar took the event
@@ -854,6 +1060,13 @@ bool GlfwRenderer::IconBarMouseButton(GLFWwindow* window, Index viewID, int butt
 	IconBarGeometry(viewID, height, iconSize, gap, barWidth);
 	bool showBar = GetSettingsView(viewID, *visSettings).window.showIconBar;
 	bool onBar = showBar && bar.visible >= 0.5f && x >= (double)width - barWidth*bar.visible;
+	Index choice = showBar ? IconBarChoiceAt(viewID, width, height, x, y) : -1; //on the open second layer (#3592)
+	if (choice >= 0)
+	{
+		bar.pressed = true;
+		if (button == GLFW_MOUSE_BUTTON_LEFT) { IconBarExecuteChoice(window, viewID, bar.openGroup, IconBarChoices(bar.openGroup)[(size_t)choice], mods); }
+		return true;
+	}
 	if (bar.regionStep == 0 && !onBar && button == GLFW_MOUSE_BUTTON_LEFT && mods == GLFW_MOD_SHIFT) //SHIFT+drag
 	{
 		bar.pressed = true;
@@ -910,11 +1123,11 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 	IconBarState& bar = iconBarStates[viewID];
 	if (iconBarStandardUpdateInterval < 0.f) { iconBarStandardUpdateInterval = visSettings->general.graphicsUpdateInterval; }
 	bool showBar = GetSettingsView(viewID, *visSettings).window.showIconBar;
-	if (!showBar) { bar.visible = 0.f; }
+	if (!showBar) { bar.visible = 0.f; bar.openGroup = -1; }
 	if ((!showBar && bar.regionStep < 2) || height <= 0) { return; }
-	if (bar.textureIDs.size() == 0) //the icons are in the TextureStore (CreateFontTextures)
+	if (bar.textureIDs.size() == 0) //the images of the icons are in the TextureStore (CreateFontTextures)
 	{
-		for (Index icon = 0; icon < IconBar::NumberOfIcons(); icon++) { bar.textureIDs.push_back(textureStore.GetID(STDstring("exudyn.icon.") + IconBar::Name(icon))); }
+		for (Index icon = 0; icon < IconBar::NumberOfImages(); icon++) { bar.textureIDs.push_back(textureStore.GetID(STDstring("exudyn.icon.") + IconBar::Name(icon))); }
 	}
 
 	float iconSize, gap, barWidth;
@@ -924,7 +1137,8 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 	bool hovered = glfwGetWindowAttrib(window, GLFW_HOVERED) != 0;
 	bool buttonPressed = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS || glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
 	float foldDistance = visSettings->general.iconBarFoldDistance*(renderViews.State(viewID)->displayScaling > 0.f ? renderViews.State(viewID)->displayScaling : 1.f);
-	bool show = showBar && hovered && bar.regionStep != 3 && ((!buttonPressed && x >= (double)width - foldDistance) ||
+	Index choiceAt = hovered ? IconBarChoiceAt(viewID, width, height, x, y) : -1; //the mouse on the open second layer keeps the bar
+	bool show = showBar && hovered && bar.regionStep != 3 && (choiceAt >= 0 || (!buttonPressed && x >= (double)width - foldDistance) ||
 		(bar.visible > 0.f && x >= (double)width - barWidth - 2.f*gap));
 
 	//slide in or out; after the mouse left, the bar stays general.iconBarTimeout
@@ -951,6 +1165,39 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 		bar.visible = show ? EXUstd::Minimum(1.f, bar.visible + step) : EXUstd::Maximum(0.f, bar.visible - step);
 		SetCallBackRefreshSignal(); //the next frame continues the animation
 	}
+
+	//the second layer (#3592): it opens when the mouse stays iconBarOpenDelay on its icon, closes at once when the mouse
+	//goes to another icon of the bar, and iconBarCloseDelay after it left the icon and the layer elsewhere
+	Index hover = (bar.visible >= 1.f && hovered) ? IconBarIconAt(viewID, width, height, x, y) : -1;
+	auto HasChoices = [](Index icon) { return icon == (Index)IconBar::Icon::View || icon == (Index)IconBar::Icon::Display ||
+		icon == (Index)IconBar::Icon::Contour || icon == (Index)IconBar::Icon::ContourComponent; };
+	if (bar.visible < 1.f || bar.regionStep != 0) { bar.openGroup = -1; bar.hoverIcon = -1; }
+	else if (hover >= 0)
+	{
+		if (hover != bar.hoverIcon) { bar.hoverIcon = hover; bar.hoverStart = now; }
+		if (hover != bar.openGroup)
+		{
+			bar.openGroup = -1;
+			if (HasChoices(hover))
+			{
+				if (now - bar.hoverStart >= iconBarOpenDelay) { bar.openGroup = hover; }
+				else { SetCallBackRefreshSignal(); } //the next frame checks the delay again
+			}
+		}
+		bar.groupLastInside = now;
+	}
+	else
+	{
+		bar.hoverIcon = -1;
+		if (bar.openGroup >= 0)
+		{
+			if (choiceAt >= 0) { bar.groupLastInside = now; }
+			else if (now - bar.groupLastInside > iconBarCloseDelay) { bar.openGroup = -1; }
+			else { SetCallBackRefreshSignal(); }
+		}
+	}
+	choiceAt = hovered ? IconBarChoiceAt(viewID, width, height, x, y) : -1;
+
 	bool drawRegion = (bar.regionStep >= 2);
 	if (bar.visible <= 0.f && !drawRegion) { return; }
 
@@ -974,6 +1221,84 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 		glVertex2f(x0, y0); glVertex2f(x1, y0); glVertex2f(x1, y1); glVertex2f(x0, y1);
 		glEnd();
 	};
+	//the width of a text of the bitmap font in pixels, by its characters, not its UTF-8 bytes
+	auto TextWidth = [&](const STDstring& text, float pixels)
+	{
+		Index n = 0;
+		for (unsigned char c : text) { if ((c & 0xC0) != 0x80) { n++; } }
+		return pixels/(float)bitmapFont.fontSize*(float)bitmapFont.characterWidth*(float)n;
+	};
+	//a text from its left end at its baseline; the font draws upward from its point, so the y axis is turned for it
+	auto Text = [&](const STDstring& text, float textX, float textY, float pixels, const Float4& color)
+	{
+		glPushMatrix();
+		glTranslatef(textX, textY, 0.f);
+		glScalef(1.f, -1.f, 1.f);
+		DrawStringWithTextures(text.c_str(), pixels/(float)bitmapFont.fontSize, Float3({ 0.f, 0.f, 0.f }), color, bitmapFont,
+			charBuffer, bitmapFontListBase, true);
+		glPopMatrix();
+	};
+	//a symbol with a superscript at its top left, e.g. b for a local quantity, centered at (cx, cy) and made smaller to fit maxWidth
+	auto Label = [&](const STDstring& superscript, const STDstring& text, float cx, float cy, float pixels, float maxWidth, const Float4& color)
+	{
+		float superPixels = 0.6f*pixels;
+		float textWidth = TextWidth(text, pixels) + TextWidth(superscript, superPixels);
+		if (textWidth > maxWidth && textWidth > 0.f)
+		{
+			pixels *= maxWidth/textWidth;
+			superPixels *= maxWidth/textWidth;
+			textWidth = maxWidth;
+		}
+		float textX = cx - 0.5f*textWidth;
+		float baseline = cy + 0.45f*pixels;
+		if (superscript.size())
+		{
+			Text(superscript, textX, baseline - 0.5f*pixels, superPixels, color);
+			textX += TextWidth(superscript, superPixels);
+		}
+		Text(text, textX, baseline, pixels, color);
+	};
+	//an image of the TextureStore in a square of iconSize at (ix, iy)
+	auto Image = [&](Index image, float ix, float iy)
+	{
+		Index id = (image >= 0 && image < (Index)bar.textureIDs.size()) ? bar.textureIDs[image] : -1;
+		if (id < 0 || id >= (Index)sceneTextures.size() || sceneTextures[id].name == 0) { return; }
+		glEnable(GL_TEXTURE_2D);
+		glBindTexture(GL_TEXTURE_2D, sceneTextures[id].name);
+		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+		glBegin(GL_QUADS); //the image has its bottom row first: v=0 at the bottom of the icon, y grows down
+		glTexCoord2f(0.f, 1.f); glVertex2f(ix, iy);
+		glTexCoord2f(1.f, 1.f); glVertex2f(ix + iconSize, iy);
+		glTexCoord2f(1.f, 0.f); glVertex2f(ix + iconSize, iy + iconSize);
+		glTexCoord2f(0.f, 0.f); glVertex2f(ix, iy + iconSize);
+		glEnd();
+		glBindTexture(GL_TEXTURE_2D, 0);
+		glDisable(GL_TEXTURE_2D);
+	};
+	//the background of an icon that is on, or under the mouse
+	auto Highlight = [&](bool on, bool mouse, float ix, float iy)
+	{
+		if (!on && !mouse) { return; }
+		if (on) { glColor4f(0.68f, 0.8f, 0.97f, 1.f); }
+		else { glColor4f(0.84f, 0.86f, 0.9f, 1.f); }
+		Quad(ix - 0.5f*gap, iy - 0.5f*gap, ix + iconSize + 0.5f*gap, iy + iconSize + 0.5f*gap);
+	};
+	//a tooltip in the font size of the version string, at the display scaling, ending at tx1 and centered at ty
+	auto Tooltip = [&](const STDstring& text, float tx1, float ty)
+	{
+		float tipFont = GetSettingsView(viewID, *visSettings).window.globalFontSize*fontSmallFactor*GetFontScaling(viewID);
+		float textWidth = TextWidth(text, tipFont);
+		float margin = 0.4f*tipFont;
+		float tx0 = EXUstd::Maximum(0.f, tx1 - textWidth - 2.f*margin);
+		tx1 = tx0 + textWidth + 2.f*margin;
+		glColor4f(1.f, 1.f, 0.88f, 0.95f);
+		Quad(tx0, ty - 1.12f*tipFont, tx1, ty + 0.64f*tipFont);
+		Text(text, tx0 + margin, ty + 0.45f*tipFont, tipFont, Float4({ 0.1f, 0.1f, 0.1f, 1.f }));
+	};
+	const Float4 textColor({ 0.7f, 0.1f, 0.1f, 1.f });
+	const Float4 labelColor({ 0.1f, 0.15f, 0.3f, 1.f });
+
 	if (drawRegion) //the region to zoom to, from its first corner to the mouse (#3026)
 	{
 		float rx0 = (float)bar.regionX, ry0 = (float)bar.regionY, rx1 = (float)x, ry1 = (float)y;
@@ -992,70 +1317,93 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 		glLineWidth(1.f);
 		glBegin(GL_LINES); glVertex2f(x0 + 0.5f, 0.f); glVertex2f(x0 + 0.5f, (float)height); glEnd();
 
-		Index hover = (bar.visible >= 1.f && hovered) ? IconBarIconAt(viewID, width, height, x, y) : -1;
 		bool control = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
 		float fontPixels = 0.3f*iconSize;
-		float fontScale = fontPixels/(float)bitmapFont.fontSize;
 		for (Index icon = 0; icon < IconBar::NumberOfIcons(); icon++)
 		{
 			float ix = x0 + gap;
 			float iy = gap + icon*(iconSize + gap);
-			if (IconBarIconIsOn(viewID, icon) || icon == hover)
+			Highlight(IconBarIconIsOn(viewID, icon), icon == hover || icon == bar.openGroup, ix, iy);
+			Image(icon, ix, iy);
+			if (icon == (Index)IconBar::Icon::Contour) //the symbol of the output variable at the top right
 			{
-				if (IconBarIconIsOn(viewID, icon)) { glColor4f(0.68f, 0.8f, 0.97f, 1.f); }
-				else { glColor4f(0.84f, 0.86f, 0.9f, 1.f); }
-				Quad(ix - 0.5f*gap, iy - 0.5f*gap, ix + iconSize + 0.5f*gap, iy + iconSize + 0.5f*gap);
+				for (const IconBarChoice& choice : IconBarChoices(icon))
+				{
+					if (IconBarChoiceIsOn(viewID, icon, choice))
+					{
+						float w = TextWidth(choice.text, fontPixels) + TextWidth(choice.superscript, 0.6f*fontPixels);
+						Label(choice.superscript, choice.text, ix + iconSize - 0.5f*w - 0.5f*gap, iy + 0.6f*fontPixels, fontPixels, iconSize, textColor);
+					}
+				}
 			}
-			Index id = bar.textureIDs[icon];
-			if (id >= 0 && id < (Index)sceneTextures.size() && sceneTextures[id].name != 0)
+			else if (icon == (Index)IconBar::Icon::ContourComponent) //the component right of the color bar
 			{
-				glEnable(GL_TEXTURE_2D);
-				glBindTexture(GL_TEXTURE_2D, sceneTextures[id].name);
-				glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-				glColor4f(1.f, 1.f, 1.f, 1.f);
-				glBegin(GL_QUADS); //the image has its bottom row first: v=0 at the bottom of the icon, y grows down
-				glTexCoord2f(0.f, 1.f); glVertex2f(ix, iy);
-				glTexCoord2f(1.f, 1.f); glVertex2f(ix + iconSize, iy);
-				glTexCoord2f(1.f, 0.f); glVertex2f(ix + iconSize, iy + iconSize);
-				glTexCoord2f(0.f, 0.f); glVertex2f(ix, iy + iconSize);
-				glEnd();
-				glBindTexture(GL_TEXTURE_2D, 0);
-				glDisable(GL_TEXTURE_2D);
+				for (const IconBarChoice& choice : IconBarChoices(icon))
+				{
+					if (IconBarChoiceIsOn(viewID, icon, choice)) { Label("", choice.text, ix + 0.68f*iconSize, iy + 0.5f*iconSize, 0.4f*iconSize, 0.58f*iconSize, textColor); }
+				}
 			}
 			STDstring text = IconBarIconText(viewID, icon, control);
 			if (text.size())
 			{
-				//the text at the top right of the icon; the font draws upward from its point, so the y axis is turned for it
-				glPushMatrix();
-				float textWidth = fontScale*(float)bitmapFont.characterWidth*(float)text.size();
-				float textX = (icon >= (Index)IconBar::Icon::Config0) ? ix + 0.5f*(iconSize - textWidth) : ix + iconSize - textWidth - 0.5f*gap; //CFG0 ... centered on the button
-				float textY = (icon >= (Index)IconBar::Icon::Config0) ? iy + 0.42f*iconSize : iy + 1.1f*fontPixels; //CFG0 ... inside the button
-				glTranslatef(textX, textY, 0.f);
-				glScalef(1.f, -1.f, 1.f);
-				DrawStringWithTextures(text.c_str(), fontScale, Float3({ 0.f, 0.f, 0.f }), (icon >= (Index)IconBar::Icon::Config0 ? Float4({ 0.1f, 0.15f, 0.3f, 1.f }) : Float4({ 0.7f, 0.1f, 0.1f, 1.f })), bitmapFont,
-					charBuffer, bitmapFontListBase, true);
-				glPopMatrix();
+				bool config = icon >= (Index)IconBar::Icon::Config0;
+				float textWidth = TextWidth(text, fontPixels);
+				float textX = config ? ix + 0.5f*(iconSize - textWidth) : ix + iconSize - textWidth - 0.5f*gap; //CFG0 ... centered on the button
+				float textY = config ? iy + 0.42f*iconSize : iy + 1.1f*fontPixels; //CFG0 ... inside the button
+				Text(text, textX, textY, fontPixels, config ? Float4({ 0.1f, 0.15f, 0.3f, 1.f }) : textColor);
 			}
 		}
 
-		if (hover >= 0) //the tooltip left of the bar, in the font size of the version string, at the display scaling
+		//the open second layer: a row left of the bar at the height of its icon
+		std::vector<IconBarChoice> choices;
+		float rx0 = 0.f, ry0 = 0.f, rx1 = 0.f, ry1 = 0.f;
+		bool rowShown = false;
+		if (bar.openGroup >= 0)
+		{
+			choices = IconBarChoices(bar.openGroup);
+			rowShown = IconBarRow(viewID, width, height, bar.openGroup, (Index)choices.size(), rx0, ry0, rx1, ry1);
+		}
+		if (rowShown)
+		{
+			glColor4f(0.93f, 0.94f, 0.96f, 0.95f);
+			Quad(rx0, ry0, rx1, ry1);
+			glColor4f(0.6f, 0.62f, 0.66f, 1.f);
+			glLineWidth(1.f);
+			glBegin(GL_LINE_STRIP); glVertex2f(rx1, ry0 + 0.5f); glVertex2f(rx0 + 0.5f, ry0 + 0.5f); glVertex2f(rx0 + 0.5f, ry1 - 0.5f); glVertex2f(rx1, ry1 - 0.5f); glEnd();
+			for (Index k = 0; k < (Index)choices.size(); k++)
+			{
+				const IconBarChoice& choice = choices[k];
+				float ix = rx0 + gap + k*(iconSize + gap);
+				float iy = ry0 + 0.5f*gap;
+				Highlight(IconBarChoiceIsOn(viewID, bar.openGroup, choice), k == choiceAt, ix, iy);
+				Image(choice.image, ix, iy);
+				if (choice.image == (Index)IconBar::Icon::Label) //the symbol or component, as large as it fits
+				{
+					Label(choice.superscript, choice.text, ix + 0.5f*iconSize, iy + 0.5f*iconSize, 0.5f*iconSize, 0.84f*iconSize, labelColor);
+				}
+				else if (choice.text.size()) //the axes of a view at the top right
+				{
+					Text(choice.text, ix + iconSize - TextWidth(choice.text, fontPixels) - 0.5f*gap, iy + 1.1f*fontPixels, fontPixels, textColor);
+				}
+			}
+		}
+
+		//the tooltip: below the choice under the mouse, or left of the icon of the bar
+		if (rowShown && choiceAt >= 0 && choiceAt < (Index)choices.size())
+		{
+			float tipFont = GetSettingsView(viewID, *visSettings).window.globalFontSize*fontSmallFactor*GetFontScaling(viewID);
+			float ty = ry1 + 0.5f*gap + 1.12f*tipFont;
+			if (ty + 0.64f*tipFont > (float)height) { ty = ry0 - 0.5f*gap - 0.64f*tipFont; } //above the row at the bottom of the window
+			Tooltip(choices[(size_t)choiceAt].tooltip, rx0 + gap + (float)(choiceAt + 1)*(iconSize + gap) - gap, ty);
+		}
+		else if (hover >= 0 && !(rowShown && hover == bar.openGroup))
 		{
 			STDstring text = IconBarTooltip(hover);
-			float tipFont = GetSettingsView(viewID, *visSettings).window.globalFontSize*fontSmallFactor*GetFontScaling(viewID);
-			float tipScale = tipFont/(float)bitmapFont.fontSize;
-			float textWidth = tipScale*(float)bitmapFont.characterWidth*(float)text.size();
-			float margin = 0.4f*tipFont;
-			float ty = gap + hover*(iconSize + gap) + 0.5f*iconSize;
-			float tx1 = x0 - gap;
-			float tx0 = EXUstd::Maximum(0.f, tx1 - textWidth - 2.f*margin);
-			glColor4f(1.f, 1.f, 0.88f, 0.95f);
-			Quad(tx0, ty - 1.12f*tipFont, tx1, ty + 0.64f*tipFont);
-			glPushMatrix();
-			glTranslatef(tx0 + margin, ty + 0.45f*tipFont, 0.f);
-			glScalef(1.f, -1.f, 1.f);
-			DrawStringWithTextures(text.c_str(), tipScale, Float3({ 0.f, 0.f, 0.f }), Float4({ 0.1f, 0.1f, 0.1f, 1.f }),
-				bitmapFont, charBuffer, bitmapFontListBase, true);
-			glPopMatrix();
+			if (hover == bar.openGroup) //the layer is not shown
+			{
+				text += choices.size() ? " - the window is too narrow for the choices" : " - choose an output variable first";
+			}
+			Tooltip(text, x0 - gap, gap + hover*(iconSize + gap) + 0.5f*iconSize);
 		}
 	}
 

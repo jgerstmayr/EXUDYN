@@ -59,8 +59,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 3. **Rolling and drilling resistance of the contact objects** (RG4.38) - ContactSphereTriangle, SphereTorus, CylinderTriangle,
    CylinderCylinder and the bristle of ConvexConvex exist, on shared code, and the modified Newton method updates its
    Jacobian after a switch, and a general section documents them; next the pushed cylinder (RG4.38.15, low priority).
-4. **The icon bar** (RG6.34) - a second layer of icons and the contour icons, after the maintainer's answers.
-5. **The larger open work**, after the release: the plugin interface (RG8).
+4. **The larger open work**, after the release: the plugin interface (RG8).
 
 # Revision plan open steps
 
@@ -72,8 +71,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-- **RG6** Graphics and rendering
-  - RG6.34 Icon bar: a second layer of icons, and icons for the contour variable and component (2 open sub-steps)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -115,7 +112,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 3 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 3 | Graphics and rendering |
+| RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 1 | Structural core improvements |
@@ -1445,7 +1442,7 @@ CLOSED 2026-11-14 (#3503): ported and run on the idle Ryzen 9 9950X (threads 1-3
 
 CLOSED 2026-11-14 (#3505): the scripts as examples in python/Examples/publications/MSD2024Gerstmayr with measuredResults.json and plotPerformance.py; the manual section sec-overview-basics-performancepaper with the table, the changes since the paper and two figures. [log](exudynRevisionLog2026c.md#rg5-16)
 
-## **OPEN_RG6** Graphics and rendering
+## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
@@ -1965,17 +1962,23 @@ CLOSED 2026-11-17 (#3543): depthMask starts true, and the depth mask is switched
 
 CLOSED 2026-11-18 (#3591): contour.advanced.minimumRelativeRange, the reference the larger of |min| and |max|. [log](exudynRevisionLog2026c.md#rg6-33)
 
-### **OPEN_RG6.34** Icon bar: a second layer of icons, and icons for the contour variable and component
+### **CLOSED_RG6.34** Icon bar: a second layer of icons, and icons for the contour variable and component
 
 Maintainer 2026-11-18: one View icon instead of the four view icons, one Display icon for lines, face edges, faces, transparency and shadow, each opening a second layer of icons to its left (no animation, as in the images); two new icons, the contour variable and its component, each with a second layer. Open questions in the chat of 2026-11-18: hover or click, the layer as a row or a column, the labels of the components, the list of variables.
 
-#### **OPEN_RG6.34.1** The second layer of icons; one View and one Display icon
+Maintainer 2026-11-18, the answers: open on hover with a delay, a click on the icon repeats the last choice; a row to the left, shown only if the window is wide enough; the contour variables only the common ones - none, Position, Displacement, DisplacementLocal, Velocity, Acceleration, CurvatureLocal, ForceLocal, TorqueLocal, StressLocal, StrainLocal - with their symbols; the components by the kind of the variable, x/y/z for a vector, xx ... for a tensor, 0 for coordinates, 0 / x where it is not clear. CLOSED 2026-11-18 (#3592, #3593): 22 icons instead of 27; for the contour icons a click switches the plot off and on again with the last variable, and takes the next component.
+
+#### **CLOSED_RG6.34.1** The second layer of icons; one View and one Display icon
 
 #3592.
 
-#### **OPEN_RG6.34.2** Icons for the contour variable and its component
+CLOSED 2026-11-18 (#3592).
+
+#### **CLOSED_RG6.34.2** Icons for the contour variable and its component
 
 #3593.
+
+CLOSED 2026-11-18 (#3593).
 
 ## **CLOSED_RG7** Python user items
 

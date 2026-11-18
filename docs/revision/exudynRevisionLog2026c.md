@@ -6520,6 +6520,33 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg6-34"></a>
+### RG6.34 — The icon bar: a second layer, and icons for the contour variable and component (2026-11-18, #3592, #3593)
+
+- Maintainer 2026-11-18, the answers to the questions of the chat: hover with a delay, a click on the icon repeats the
+  last choice; a row to the left, shown only where the window is wide enough; only the common output variables (none,
+  Position, Displacement, DisplacementLocal, Velocity, Acceleration, CurvatureLocal, ForceLocal, TorqueLocal,
+  StressLocal, StrainLocal) with their symbols; the components by the kind of the variable: x, y, z for a vector, xx
+  for a strain or stress, 0 for coordinates, "0 / x" where the kind is not clear.
+- IconBar.h/.cpp: the enum lists the 22 icons of the bar, then the 8 images of the second layer (viewPlane,
+  viewIsometric, lines, edges, faces, transparency, shadow, label); new images: View (three axes and a plane),
+  Display (an eye), Contour (a cube tiled in the colors of the color bar), ContourComponent (the color bar; the bar
+  writes the component beside it), Label (a button for the texts). The textures are made for all images.
+- GlfwClientExtended.cpp: IconBarChoices gives the choices of an icon (image, value, text, superscript, tooltip);
+  IconBarRow places them in a row left of the bar at the height of the icon, false where it does not fit;
+  IconBarChoiceAt, IconBarChoiceIsOn, IconBarExecuteChoice. In DrawIconBar the layer opens 0.3 s after the mouse came
+  onto its icon, closes at once on another icon of the bar and 0.3 s after the mouse went elsewhere; the mouse on the
+  layer keeps the bar shown. Tooltips of the choices below the row (above it at the bottom of the window); the tooltip
+  of an icon whose row does not fit says so. The contour symbols are UTF-8 Greek letters of the bitmap font with a
+  small b at the top left for the body frame; the widths count characters, not bytes.
+- Clicks on the icon: View the last view (3D before any), Display the last switch (faces before any); Contour switches
+  the plot off, and on again with the last variable (Displacement before any) - repeating the last choice would do
+  nothing there -; ContourComponent takes the next component. A variable that lacks the component sets -1; a new
+  variable or component resets the stored contour range of the graphics data, which contour.reduceRange=False would
+  keep.
+- test_iconBar.py: the new order and the images; GUI.md, the section of the icon bar; revisions.md. The behaviour on
+  the screen - the delay, the row, the clicks - is not testable without a window and is for the maintainer to check.
+
 <a id="rg4-38-18"></a>
 ### RG4.38.18 — ContactSphereTorus: the projection into the plane of the torus along its normal (2026-11-18, #3595)
 

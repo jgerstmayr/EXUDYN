@@ -2,10 +2,14 @@
   "number": 3593,
   "title": "Icon bar: icons for the contour variable and its component",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Two icons of the icon bar, each with a second layer: the output variable of the contour plot (None and the variables the bodies of the shown system provide) and its component (-1 for the norm or equivalent value, then 0, 1, ... labelled by the kind of the variable, e.g. 0 X for a vector and 0 XX for a tensor in Voigt order).",
   "dateRaised": "2026-11-18",
-  "deadline": "2027-05-17"
+  "deadline": "2027-05-17",
+  "dateResolved": "2026-11-18 21:21",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Icon bar: two icons for the contour plot, each with a second layer - the output variable (none and the common ones, with their symbols) and its component (-1 for the norm, Mises or equivalent value, then x, y, z or xx ... xy by the kind of the variable); a click switches the plot off and on again, or takes the next component.",
+  "resolvedInVersion": "1.13.776"
 }

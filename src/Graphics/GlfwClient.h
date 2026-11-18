@@ -275,8 +275,26 @@ private:
 		double startShownUntil = -1.;	//!< the bar is shown until this time after the window opened; -1: not yet drawn (#3396)
 		Index regionStep = 0;			//!< zoom to a region: 0 off, 1 waiting for the first corner, 2 for the second, 3 SHIFT+drag
 		double regionX = 0., regionY = 0.;	//!< the first corner, in pixels of the frame buffer
-		std::vector<Index> textureIDs;	//!< the numbers of the icons in the TextureStore
+		std::vector<Index> textureIDs;	//!< the numbers of the images of the icons in the TextureStore
+		Index openGroup = -1;			//!< the icon whose second layer is open; -1: none (#3592)
+		Index hoverIcon = -1;			//!< the icon of the bar under the mouse, since hoverStart
+		double hoverStart = 0.;			//!< the time the mouse came onto hoverIcon: a second layer opens iconBarOpenDelay later
+		double groupLastInside = 0.;	//!< the last time the mouse was on the open group: it stays iconBarCloseDelay longer
+		Index lastView = 6;				//!< the last choice of the icon View, repeated by a click on it: the 3D view
+		Index lastDisplay = 2;			//!< the last choice of the icon Display: faces
+		Index lastContour = -1;			//!< the last output variable of the icon Contour, as Index of OutputVariableType; -1: none yet
 	};
+	//! a choice of the second layer of an icon (#3592, #3593)
+	struct IconBarChoice
+	{
+		Index image;					//!< the image, IconBar::Icon
+		Index value;					//!< what it sets: the view, the switch of Display, the OutputVariableType or the component
+		STDstring text;					//!< written over the image
+		STDstring superscript;			//!< written small at the top left of text, b for a local quantity
+		STDstring tooltip;
+	};
+	static constexpr double iconBarOpenDelay = 0.3;		//!< seconds the mouse stays on an icon before its second layer opens
+	static constexpr double iconBarCloseDelay = 0.3;	//!< seconds a second layer stays after the mouse left it, not onto the bar
 	static IconBarState iconBarStates[MAX_VIEWS_GLFW];
 	static constexpr double iconBarFoldTime = 0.15; //!< seconds to fold in or out
 	static float iconBarStandardUpdateInterval;	//!< general.graphicsUpdateInterval when the bar was first drawn; -1 before
@@ -742,6 +760,11 @@ public:
 	static STDstring IconBarTooltip(Index icon);
 	static STDstring IconBarIconText(Index viewID, Index icon, bool control);
 	static void IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods);
+	static std::vector<IconBarChoice> IconBarChoices(Index icon);
+	static bool IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoice& choice);
+	static void IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods);
+	static bool IconBarRow(Index viewID, int width, int height, Index icon, Index numberOfChoices, float& x0, float& y0, float& x1, float& y1);
+	static Index IconBarChoiceAt(Index viewID, int width, int height, double x, double y);
 	static bool IconBarMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
 	static void IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1);
 	static void DrawIconBar(GLFWwindow* window, Index viewID, int width, int height);

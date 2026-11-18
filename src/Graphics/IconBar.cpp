@@ -163,10 +163,12 @@ namespace IconBar
 
 	const char* Name(Index icon)
 	{
-		static const char* names[] = { "quit", "zoomAll", "zoomRegion", "viewXY", "viewYZ", "viewXZ", "viewIsometric",
-			"ruler", "mouseCoordinates", "lines", "edges", "faces", "transparency", "shadow", "updateSpeed",
-			"nodes", "bodies", "connectors", "markers", "loads", "sensors", "scope", "settings", "config0", "config1", "config2", "config3" };
-		return (icon >= 0 && icon < NumberOfIcons()) ? names[icon] : "";
+		static const char* names[] = { "quit", "zoomAll", "zoomRegion", "view", "ruler", "mouseCoordinates", "display",
+			"contour", "contourComponent", "updateSpeed", "nodes", "bodies", "connectors", "markers", "loads", "sensors",
+			"scope", "settings", "config0", "config1", "config2", "config3",
+			"viewPlane", "viewIsometric", "lines", "edges", "faces", "transparency", "shadow", "label" };
+		static_assert(sizeof(names)/sizeof(names[0]) == (size_t)Icon::NumberOfImages, "IconBar::Name: one name per image");
+		return (icon >= 0 && icon < NumberOfImages()) ? names[icon] : "";
 	}
 
 	const char* Tooltip(Index icon)
@@ -175,17 +177,12 @@ namespace IconBar
 			"close the renderer (ESCAPE)",
 			"zoom all (A)",
 			"zoom to a region: click two of its corners (or SHIFT+drag; CTRL+A zooms to the selected item)",
-			"view in the X-Y plane (CTRL: Y-X; SHIFT: from behind)",
-			"view in the Y-Z plane (CTRL: Z-Y; SHIFT: from behind)",
-			"view in the X-Z plane (CTRL: Z-X; SHIFT: from behind)",
-			"3D view (CTRL+7)",
+			"views in the planes XY, YX, YZ, ZY, XZ, ZX and the 3D view (CTRL+1 to CTRL+7; SHIFT: from behind); click: the last one again",
 			"ruler (F5)",
 			"mouse coordinates (F3)",
-			"show lines",
-			"show edges of faces and meshes",
-			"show faces",
-			"transparent faces",
-			"shadow: 0.25 for light0, or none for all lights",
+			"display: lines, edges, faces, transparent faces, shadow; click: switch the last one again",
+			"contour plot: the output variable; click: off, and on again with the last one",
+			"contour plot: the component of the output variable; click: the next one",
 			"graphics update interval (keys 1 to 5)",
 			"show nodes (N; SHIFT: numbers, CTRL+N)",
 			"show bodies (B; SHIFT: numbers, CTRL+B)",
@@ -199,7 +196,38 @@ namespace IconBar
 			"switch to the stored configuration CFG1 (CTRL: store settings and view as CFG1)",
 			"switch to the stored configuration CFG2 (CTRL: store settings and view as CFG2)",
 			"switch to the stored configuration CFG3 (CTRL: store settings and view as CFG3)" };
+		static_assert(sizeof(tooltips)/sizeof(tooltips[0]) == (size_t)Icon::NumberOfIcons, "IconBar::Tooltip: one tooltip per icon of the bar");
 		return (icon >= 0 && icon < NumberOfIcons()) ? tooltips[icon] : "";
+	}
+
+	//! the colors of a contour plot, blue - cyan - green - yellow - red for v from 0 to 1, as the color bar
+	Float4 ContourColor(float v)
+	{
+		const Float4 colors[5] = { Float4({ 0.1f, 0.1f, 0.9f, 1.f }), Float4({ 0.1f, 0.9f, 0.9f, 1.f }), Float4({ 0.1f, 0.9f, 0.1f, 1.f }),
+			Float4({ 0.9f, 0.9f, 0.1f, 1.f }), Float4({ 0.9f, 0.1f, 0.1f, 1.f }) };
+		v = 4.f*std::max(0.f, std::min(1.f, v));
+		Index k = std::min((Index)3, (Index)v);
+		float t = v - (float)k;
+		Float4 c;
+		for (Index i = 0; i < 4; i++) { c[i] = (1.f - t)*colors[k][i] + t*colors[k + 1][i]; }
+		return c;
+	}
+
+	//! a button with rounded corners filling the canvas, without border
+	void DrawButton(Canvas& c, const Float4& color)
+	{
+		std::vector<P> button;
+		const float x0 = 1, y0 = 1, x1 = 63, y1 = 63, r = 9;
+		const P corners[4] = { {x1 - r, y0 + r}, {x1 - r, y1 - r}, {x0 + r, y1 - r}, {x0 + r, y0 + r} };
+		for (Index corner = 0; corner < 4; corner++)
+		{
+			for (Index k = 0; k <= 4; k++)
+			{
+				float a = 0.5f*pi*((float)corner - 1.f + (float)k/4.f);
+				button.push_back({ corners[corner].x + r*std::cos(a), corners[corner].y + r*std::sin(a) });
+			}
+		}
+		c.Polygon(button, color);
 	}
 
 	//! two axes of a view; the names of the axes are written over the icon by the bar, as they change with CTRL
@@ -260,10 +288,71 @@ namespace IconBar
 			c.Line({ 40, 24 }, { 56, 8 }, 7, ink);
 			c.Arc({ 29, 35 }, 14, 5, ink);
 			break;
-		case Icon::ViewXY:
-		case Icon::ViewYZ:
-		case Icon::ViewXZ:
+		case Icon::View: //the three axes and the plane of two of them
+			c.Polygon({ {24, 24}, {46, 24}, {46, 46}, {24, 46} }, lightAccent);
+			c.Arrow({ 24, 24 }, { 59, 24 }, 4, 11, ink);
+			c.Arrow({ 24, 24 }, { 24, 59 }, 4, 11, ink);
+			c.Arrow({ 24, 24 }, { 6, 6 }, 4, 10, ink);
+			c.Disc({ 24, 24 }, 4, ink);
+			break;
+		case Icon::ViewPlane: //the views in a plane: the bar writes the names of the axes over it
 			DrawAxes(c);
+			break;
+		case Icon::Display: //an eye
+		{
+			std::vector<P> eye;
+			for (Index k = 0; k <= 16; k++) { float x = 5.f + 54.f*(float)k/16.f; eye.push_back({ x, 32.f + 17.f*std::sin(pi*(float)k/16.f) }); }
+			for (Index k = 15; k >= 1; k--) { float x = 5.f + 54.f*(float)k/16.f; eye.push_back({ x, 32.f - 17.f*std::sin(pi*(float)k/16.f) }); }
+			c.Polygon(eye, Float4({ 0.97f, 0.98f, 1.f, 1.f }));
+			c.Disc({ 32, 32 }, 12, accent);
+			c.Disc({ 32, 32 }, 5, ink);
+			c.Disc({ 36, 36 }, 2.5f, Float4({ 0.97f, 0.98f, 1.f, 1.f }));
+			c.PolyLine(eye, 3.5f, ink, true);
+			break;
+		}
+		case Icon::Contour: //a cube whose faces are tiles of the colors of a contour plot
+		{
+			const P a{ 32, 32 }, top{ 32, 55 }, topRight{ 52, 44 }, topLeft{ 12, 44 }, bottom{ 32, 9 }, left{ 12, 21 }, right{ 52, 21 };
+			const P faces[3][4] = { { topLeft, a, topRight, top }, { left, bottom, a, topLeft }, { bottom, right, topRight, a } };
+			const float shade[3] = { 1.f, 0.9f, 0.8f }; //the light on the top, left and right face
+			const Index n = 3;
+			for (Index f = 0; f < 3; f++)
+			{
+				const P* q = faces[f];
+				auto At = [&](float u, float v) //bilinear in the face from q[0] (u = v = 0) over q[1] (u = 1) and q[3] (v = 1)
+				{
+					return P{ q[0].x + u*(q[1].x - q[0].x) + v*(q[3].x - q[0].x), q[0].y + u*(q[1].y - q[0].y) + v*(q[3].y - q[0].y) };
+				};
+				for (Index i = 0; i < n; i++) for (Index j = 0; j < n; j++)
+				{
+					float u0 = (float)i/n, u1 = (float)(i + 1)/n, v0 = (float)j/n, v1 = (float)(j + 1)/n;
+					P mid = At(0.5f*(u0 + u1), 0.5f*(v0 + v1));
+					Float4 color = ContourColor((mid.y - 9.f)/46.f + 0.15f*(mid.x - 32.f)/20.f);
+					for (Index k = 0; k < 3; k++) { color[k] *= shade[f]; }
+					c.Polygon({ At(u0, v0), At(u1, v0), At(u1, v1), At(u0, v1) }, color);
+				}
+				for (Index k = 1; k < n; k++) //the borders of the tiles
+				{
+					c.Line(At((float)k/n, 0), At((float)k/n, 1), 1.5f, ink);
+					c.Line(At(0, (float)k/n), At(1, (float)k/n), 1.5f, ink);
+				}
+			}
+			c.PolyLine({ top, topRight, right, bottom, left, topLeft }, 3.5f, ink, true);
+			c.PolyLine({ topLeft, a, topRight }, 2.5f, ink);
+			c.Line(a, bottom, 2.5f, ink);
+			break;
+		}
+		case Icon::ContourComponent: //the color bar of a contour plot; the bar writes the component right of it
+			for (Index k = 0; k < 8; k++)
+			{
+				float y0 = 6.f + 52.f*(float)k/8.f, y1 = 6.f + 52.f*(float)(k + 1)/8.f;
+				c.Rectangle(5, y0, 19, y1, ContourColor(((float)k + 0.5f)/8.f));
+			}
+			c.PolyLine({ {5, 6}, {19, 6}, {19, 58}, {5, 58} }, 2.5f, ink, true);
+			for (Index k = 0; k <= 4; k++) { float y = 6.f + 13.f*(float)k; c.Line({ 19, y }, { 25, y }, 2.f, ink); }
+			break;
+		case Icon::Label: //a button, for the text of the choices of a contour plot
+			DrawButton(c, Float4({ 0.86f, 0.89f, 0.95f, 1.f }));
 			break;
 		case Icon::ViewIsometric: //a cube in a 3D view
 		{
@@ -397,18 +486,7 @@ namespace IconBar
 		case Icon::Config2:
 		case Icon::Config3:
 		{
-			std::vector<P> button; //a rectangle with rounded corners, without border
-			const float x0 = 1, y0 = 1, x1 = 63, y1 = 63, r = 9;
-			const P corners[4] = { {x1 - r, y0 + r}, {x1 - r, y1 - r}, {x0 + r, y1 - r}, {x0 + r, y0 + r} };
-			for (Index corner = 0; corner < 4; corner++)
-			{
-				for (Index k = 0; k <= 4; k++)
-				{
-					float a = 0.5f*pi*((float)corner - 1.f + (float)k/4.f);
-					button.push_back({ corners[corner].x + r*std::cos(a), corners[corner].y + r*std::sin(a) });
-				}
-			}
-			c.Polygon(button, Float4({ 0.8f, 0.85f, 0.94f, 1.f }));
+			DrawButton(c, Float4({ 0.8f, 0.85f, 0.94f, 1.f }));
 			for (Index k = 0; k < 3; k++)
 			{
 				float y = 13.f + 10.f*(float)k;
@@ -428,7 +506,7 @@ namespace IconBar
 	void AddIconTextures()
 	{
 		std::vector<unsigned char> rgba;
-		for (Index icon = 0; icon < NumberOfIcons(); icon++)
+		for (Index icon = 0; icon < NumberOfImages(); icon++)
 		{
 			STDstring name = STDstring("exudyn.icon.") + Name(icon);
 			if (textureStore.GetID(name) != -1) { continue; }
