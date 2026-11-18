@@ -81,22 +81,31 @@ generalized-alpha index 3 and 2, TrapezoidalIndex2.
 
 A rigid body held by the joint to the ground, J0 rotated by RotXYZ(0.3, -0.5, 0.7), loaded at the joint point with the
 J0 components $\mathbf{f} = (1, 2, 3)$, $\boldsymbol{\tau} = (0.4, -0.5, 0.6)$ in the constrained directions; in equilibrium the
-joint acts on the ground with $+\mathbf{f}$, $+\boldsymbol{\tau}$.
+joint acts on the ground with $+\mathbf{f}$, $+\boldsymbol{\tau}$, both in J0 - which is what ForceLocal and TorqueLocal
+must give. TorqueLocal measured before #3581 (RG4.41.3) and now (RG4.41.6, jointForce3DTest.py); **bold** the
+components that were wrong:
 
-| joint | ForceLocal | TorqueLocal | expected |
-|---|---|---|---|
-| GenericJoint, all 6 axes | (1, 2, 3) | (0.4, **0.5, -0.6**) | (1, 2, 3), (0.4, -0.5, 0.6) |
-| GenericJoint, x, y and the rotations | (1, 2, 0) | (0.4, **0.5, -0.6**) | (1, 2, 0), (0.4, -0.5, 0.6) |
-| GenericJoint, revolute about z | (1, 2, 3) | (**0.5, 0.4**, 0) | (1, 2, 3), (0.4, -0.5, 0) |
-| RevoluteJointZ | (1, 2, 3) | (**0.5, 0.4**, 0) | (1, 2, 3), (0.4, -0.5, 0) |
-| PrismaticJointX | (0, 2, 3) | (0.4, **0.5, -0.6**) | (0, 2, 3), (0.4, -0.5, 0.6) |
-| HelicalJointZ (pitch 0.1, $\tau_z = -0.1 f_z$) | (1, 2, 3) | (0.4, **0.5**, -0.3) | (1, 2, 3), (0.4, -0.5, -0.3) |
-| GenericJoint, alternativeConstraints | (1, 2, 3) | (-4, -44, -36) | - |
+| joint | ForceLocal (J0) | TorqueLocal (J0) before | TorqueLocal (J0) now | expected (on marker 0, in J0) |
+|---|---|---|---|---|
+| GenericJoint, all 6 axes | (1, 2, 3) | (0.4, **0.5, -0.6**) | (0.4, -0.5, 0.6) | (1, 2, 3), (0.4, -0.5, 0.6) |
+| GenericJoint, x, y and the rotations | (1, 2, 0) | (0.4, **0.5, -0.6**) | (0.4, -0.5, 0.6) | (1, 2, 0), (0.4, -0.5, 0.6) |
+| GenericJoint, revolute about z | (1, 2, 3) | (**0.5, 0.4**, 0) | (0.4, -0.5, 0) | (1, 2, 3), (0.4, -0.5, 0) |
+| RevoluteJointZ | (1, 2, 3) | (**0.5, 0.4**, 0) | (0.4, -0.5, 0) | (1, 2, 3), (0.4, -0.5, 0) |
+| PrismaticJointX | (0, 2, 3) | (0.4, **0.5, -0.6**) | (0.4, -0.5, 0.6) | (0, 2, 3), (0.4, -0.5, 0.6) |
+| HelicalJointZ (pitch 0.1, $\tau_z = -0.1 f_z$) | (1, 2, 3) | (0.4, **0.5**, -0.3) | (0.4, -0.5, -0.3) | (1, 2, 3), (0.4, -0.5, -0.3) |
+| GenericJoint, alternativeConstraints | (1, 2, 3) | (-4, -44, -36) | refused (#3582) | - |
+
+With the markers swapped, ForceLocal and TorqueLocal are now $-\mathbf{f}$ and $-\boldsymbol{\tau}$ for all; a rotated body
+and the static or dynamic solver change nothing. ForceLocal was right before and is unchanged.
 
 - ForceLocal: with all translations constrained the equations are global and the output is
   $\mathbf{A}_{J0}^\mathrm{T}\boldsymbol{\lambda}$; with a free translation they are $c_i = \mathbf{a}_i^\mathrm{T}(\mathbf{p}_{m1} - \mathbf{p}_{m0})$
   with the axes of J0. Both give the force on marker 0 in J0.
-- TorqueLocal copies $\lambda_{3..5}$, while the rotation equations are scalar products of the axes
+- TorqueLocal now (#3581): $\boldsymbol{\tau}_{J0} = -\mathbf{A}_{J0}^\mathrm{T}\sum_k \mathbf{D}_{k,\theta_0}\lambda_k$ over all
+  rows $\mathbf{D}_k$ of the equations, $\mathbf{D}_{k,\theta_0}$ their columns of the rotation of marker 0
+  (JointTorqueOnMarker0 in JointRelativeFrame.h) - the torque on marker 0 about its point, exact at any state, for
+  HelicalJointZ including the thread torque of the coupling row.
+- TorqueLocal before copied $\lambda_{3..5}$, while the rotation equations are scalar products of the axes
   (JointRelativeFrame.h): $c_3 = \mathbf{z}_0^\mathrm{T}\mathbf{y}_1$, $c_4 = \mathbf{z}_0^\mathrm{T}\mathbf{x}_1$,
   $c_5 = \mathbf{x}_0^\mathrm{T}\mathbf{y}_1$, whose rows are $-\mathbf{x}$, $\mathbf{y}$, $\mathbf{z}$ at aligned frames; the
   torque on marker 0 is $(\lambda_3, -\lambda_4, -\lambda_5)$. For a revolute joint about z the equations are
