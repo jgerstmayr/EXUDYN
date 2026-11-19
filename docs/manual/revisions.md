@@ -7,12 +7,11 @@ written against the previous one. Every single resolved issue is in the
 {ref}`issue tracker <sec-issuetracker>`; this chapter is the short version, and a new section is
 added on top of it at each release.
 
-This chapter is deliberately short. The revision behind it is recorded **step by step** in a
-plan and a log, which are working documents of the project rather than user documentation:
-there are two of them, *revision2026* - finished, and what version 1.12 is - and
-*revision2026b*, which carries what it did not finish. Both are linked from the
-[developer documentation](../dev/README.md), together with the standing information document
-that holds the measured facts and the decisions.
+This chapter is deliberately short. The development behind it is recorded **step by step** in
+plans and logs, which are working documents of the project rather than user documentation:
+*revision2026* (what version 1.12 is) and *revision2026b* are closed, *revision2026c* is open.
+They are linked from the [developer documentation](../dev/README.md), together with the
+[decisions](../dev/DECISIONS.md) that set the course of the project.
 
 (sec-revisions-after-1-13)=
 ## After version 1.13

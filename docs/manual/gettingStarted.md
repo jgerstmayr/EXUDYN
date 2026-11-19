@@ -15,6 +15,12 @@ rather than a second copy of it.
 - [https://jgerstmayr.github.io/EXUDYN](https://jgerstmayr.github.io/EXUDYN)
 - [https://exudyn.readthedocs.io](https://exudyn.readthedocs.io)
 
+**With an AI coding assistant** such as Claude Code, users and developers start the session in the root of
+a clone of the repository: the file `CLAUDE.md` there has a part for using Exudyn - where the manual, the
+reference pages of the items and the `Create...` functions, and the examples are, and how to find an example - and
+a part for developing it. A user of the installed package clones the repository for this, or lets the assistant read
+the file from GitHub.
+
 For any comments, requests, issues, bug reports, send an email to:
 
 - email: `reply.exudyn@gmail.com`

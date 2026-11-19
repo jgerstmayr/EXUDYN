@@ -5,7 +5,7 @@ on 2026-09-22; what it had not done moved to [`exudynRevisionPlan2026b.md`](exud
 (see *What moved to revision2026b* at the end), and new work is planned there.
 
 The steps of the 2026 revision, by phase. General information, facts, decisions and the
-numbering rules are in [`exudynRevisionInfo2026.md`](exudynRevisionInfo2026.md); what was done and
+numbering rules are in the [appendix of the log](exudynRevisionLog2026.md#information-document) (decisions: `docs/dev/DECISIONS.md`); what was done and
 found, in the same order as here, is in [`exudynRevisionLog2026.md`](exudynRevisionLog2026.md).
 
 Numbers are permanent: `R<phase>.<step>`, sub-steps `R4.10.3`, further splits `R4.10.3a`; each

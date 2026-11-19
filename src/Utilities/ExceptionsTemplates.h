@@ -122,7 +122,7 @@ void SolverExceptionHandling(Tfunction&& f, const char* functionName)
 	//ALREADY REPORTED, and with a type that says what it is: a user function that raised, a
 	//parameter error, a solver failure. Reporting it again as "EXUDYN raised internal error" labels
 	//a user's mistake an Exudyn bug - which is exactly what happened to every user function error
-	//until #2524. These must come before catch(EXUexception): both derive from it (info fact 29)
+	//until #2524. These must come before catch(EXUexception): both derive from it (revision2026 fact 29)
 	//
 	//StopRendererOnError() is what the SysError below used to do on the way past (#2531).
 	//Passing the exception through skipped it, so every site given an exception type

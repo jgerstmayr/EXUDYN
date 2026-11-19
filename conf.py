@@ -98,9 +98,10 @@ exclude_patterns = ['rotorAnsys.rst',
                     #Markdown that is NOT documentation. Sphinx reads .md
                     #since myst_parser was added, and everything it can read must either be in a
                     #toctree or excluded - a page in neither fails the strict build (step R7.1.2).
-                    'docs/revision/*',   #the revision plan, log and info: a working record
+                    'docs/revision/*',   #the revision plans and logs: a working record
                     'docs/dev/design/*', #the design notes: planning, not the state of the implementation (#3082)
-                    'CLAUDE.md',         #the working contract for Claude Code sessions
+                    'CLAUDE.md',         #the instructions for Claude Code sessions
+                    'CLAUDE.local.md',   #a developer's own additions to it, untracked (#3604)
                     '.github/*',         #issue and pull request templates: GitHub reads them,
                                          #Sphinx must not
                     #the mouse and keyboard tables, generated from
@@ -233,7 +234,7 @@ mathjax3_config = {
 #(\qv was written into the .rst as \mathbf{q}), so MathJax never saw them and conf.py
 #carried only the ones that survived expansion. The Markdown keeps the macro, so every
 #macro a chapter uses has to be declared here - and here is now the ONLY place they live,
-#because docincludes.sty and theDoc.tex die with the LaTeX build (info document D8).
+#because docincludes.sty and theDoc.tex die with the LaTeX build (decision D8, docs/dev/DECISIONS.md).
             'ANCFdk': r'{\LU{0}{\dv_k}}',
             'ANCFdkO': r'{\LU{0}{\dv_{0,k}}}',
             'ANCFdkOtp': r'{\LU{0}{\dv_{0,k}\tp}}',

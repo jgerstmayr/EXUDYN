@@ -1,165 +1,154 @@
-# CLAUDE.md — working contract for Exudyn
+# CLAUDE.md — Exudyn for Claude Code sessions
 
-Instructions for Claude Code sessions on this repository. Humans: see
-[docs/dev/README.md](docs/dev/README.md).
+Exudyn is a flexible multibody dynamics simulation code: a C++ computational core, used from Python through
+pybind11. A session here is one of two kinds - decide which, and read that part:
 
-## Read first
+- **A. Using Exudyn** - building, running and evaluating a model in Python. Part B does not apply.
+- **B. Developing Exudyn** - the C++, the Python library, the definitions, the tests, the documentation.
 
-| file | what it is |
+Humans: [README.rst](README.rst) for users, [docs/dev/README.md](docs/dev/README.md) for developers.
+
+---
+
+## A. Using Exudyn
+
+| what | where |
 |---|---|
-| [docs/revision/exudynRevisionInfo2026.md](docs/revision/exudynRevisionInfo2026.md) | **Standing context, shared by both plans.** The 2026 revision (1.11.0 → 1.12) and what follows: rules and step numbering, measured facts, decisions taken, material for the user documentation. Correct a fact in place if it turns out wrong. |
-| [docs/revision/exudynRevisionPlan2026c.md](docs/revision/exudynRevisionPlan2026c.md) | **The steps that are open**, by group RG1-RG11, as headings `### **OPEN_RG4.21** title`. This is where new work is planned; its rules are its first section. **After every edit run `python docs/revision/planManager.py update`** - it checks the plan and writes the generated parts. Cite as "revision2026c step RG8.1"; in code, commits and docs cite the issue. |
-| [docs/revision/exudynRevisionPlan2026b.md](docs/revision/exudynRevisionPlan2026b.md) | **The second plan, closed 2026-10-10**: one line per step, the texts in its log. Cite as "revision2026b step RG12.29". |
-| [docs/revision/exudynRevisionPlan2026.md](docs/revision/exudynRevisionPlan2026.md) | **The finished plan**, phases R0-R11, numbered `R<phase>.<step>`. A record: the revision completed as 1.12 on 2026-09-22. Cite as "revision2026 step R4.10.3" — always with the prefix, because both plans have an `R3.4`. |
-| [docs/revision/exudynRevisionLog2026c.md](docs/revision/exudynRevisionLog2026c.md) / [exudynRevisionLog2026b.md](docs/revision/exudynRevisionLog2026b.md) / [exudynRevisionLog2026.md](docs/revision/exudynRevisionLog2026.md) | **What was already done** — the first is where a step of revision2026c is written up, the other two are closed. Consult them before re-deriving something; **never edit a closed entry**: if it turns out wrong, correct the facts in the info document and append a dated note. |
-| [docs/dev/CODING_STYLE.md](docs/dev/CODING_STYLE.md) | Naming, abbreviations, headers, reporting errors from C++ (§10), what is deprecated |
-| [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md) | Issue tracker, versioning, commit gates |
+| install | `pip install exudyn`; [INSTALL.txt](INSTALL.txt), [gettingStartedInstall.md](docs/manual/gettingStartedInstall.md) |
+| first model, the basic ideas | [gettingStartedExample.md](docs/manual/gettingStartedExample.md), [tutorial.md](docs/manual/tutorial.md), [introductionBasics.md](docs/manual/introductionBasics.md), [introductionAdvanced.md](docs/manual/introductionAdvanced.md) |
+| how items, solvers and settings work | [docs/manual/](docs/manual/): `theory*.md`, `solver.md`, `symbolic*.md`, `userItems.md`, `userSettings.md`, `performanceErrors.md`, `GUI.md`, `robotics.md` |
+| one page per item: parameters, output variables, equations, examples | [docs/generated/items/](docs/generated/items/) - start at `itemsIndex.md` |
+| the `mbs.Create...` functions (`CreateRigidBody`, `CreateRevoluteJoint`, ...) | [misc.mainSystemExtensions.md](docs/generated/pythonUtilities/misc.mainSystemExtensions.md) |
+| the Python library (graphics, FEM, robotics, beams, plot, ...) | [docs/generated/pythonUtilities/](docs/generated/pythonUtilities/) |
+| `MainSystem`, `SystemContainer`, renderer; simulation and visualization settings | [docs/generated/cInterface/](docs/generated/cInterface/), [docs/generated/structures/](docs/generated/structures/) |
+| what changed since an earlier version | [docs/manual/revisions.md](docs/manual/revisions.md) |
 
-## What this project is
+**Finding an example.** [python/Examples/](python/Examples/) are applications (and `notebooks/`),
+[python/MiniExamples/](python/MiniExamples/) are one short model per item, [python/TestModels/](python/TestModels/) test
+every user feature, each with a checked result. Most models build their items with the `mbs.Create...` functions, which
+add the nodes, objects and markers inside - so search for the **Create function** (`CreateRevoluteJoint`) as well as for
+the **item** (`ObjectJointRevoluteZ`): a search for the item alone misses most of the models that use it. Which markers,
+nodes and loads fit an item: `exudyn.types` (`types.MarkersForObject('ObjectRigidBody')`) and its reference page;
+what an item computes: `mbs.Inspect`, `mbs.ComputeItem`.
 
-Exudyn is a flexible multibody dynamics simulation code: a C++ computational core exposed to
-Python through pybind11. The C++/Python boundary is hard and deliberate — items are created from
-validated Python dicts dispatched on a type string, not from per-class bindings. **VS Code**
-is where the everyday work happens - Python, the definition files, the documentation - and
-**Visual Studio 2022** is the debugger for stepping from a Python script into the C++; the
-wheel is built by `setup.py` in about a minute. Both are features, not debt.
+**Working on a model.**
+- Write models in the user's own folder, never into `python/exudyn` (the installed package) or the test folders.
+- Use the installed package; check `exudyn.__version__` when a documented feature seems to be missing.
+- Errors are typed (`exudyn.ModelError`, `exudyn.SolverError`, ..., all `exudyn.ExudynError`) and name the line of the script; read the
+  first message, not the last.
+- A run started by the session should not open windows the user did not ask for: set
+  `EXUDYN_SUPPRESS_UI_WINDOW_OPEN=1` (no renderer, solution viewer, plot or dialog), and
+  `EXUDYN_OUTPUTDIRECTORY=<folder>` to keep the output files out of the user's folders.
 
-## Orientation
+---
+
+## B. Developing Exudyn
+
+**Personal and machine-specific instructions** - the author name for the tracker, local paths, standing approvals -
+go into an untracked **`CLAUDE.local.md`** in the repository root, which Claude Code reads together with this file.
+Every developer keeps their own; it is never committed.
+
+### Where things stand, and what to read
+
+| read | when |
+|---|---|
+| [exudynRevisionPlan2026c.md](docs/revision/exudynRevisionPlan2026c.md) | **at the start**: its rules (*how to*) and *Next steps* - the plan of the open work, by group RG1-RG22. The plan is long: show one step with `python docs/revision/planManager.py show RG4.21`, list them with `... list` |
+| [docs/dev/CODING_STYLE.md](docs/dev/CODING_STYLE.md) | **before a change**: the working principles, naming, headers, errors from C++ (§10) |
+| [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md) | **before a change**: the issue tracker, versions, tests, the four gates, committing |
+| [docs/dev/ARCHITECTURE.md](docs/dev/ARCHITECTURE.md), [docs/dev/internals/](docs/dev/internals/) | before working on the C++ or on a mechanism - how it works inside |
+| [docs/dev/design/](docs/dev/design/) | the design notes of open steps; read the one of the step at hand |
+| [docs/dev/DECISIONS.md](docs/dev/DECISIONS.md) | the decisions D1, D2, ... that set the course; before proposing to change one |
+| the logs [2026c](docs/revision/exudynRevisionLog2026c.md), [2026b](docs/revision/exudynRevisionLog2026b.md), [2026](docs/revision/exudynRevisionLog2026.md) | **when needed** - what a closed step did and found, before re-deriving it; search, do not read through. The step of 2026c is written up in the first |
+| the closed plans [2026b](docs/revision/exudynRevisionPlan2026b.md), [2026](docs/revision/exudynRevisionPlan2026.md) | **when needed** - a step cited by its number |
+
+Steps are cited as "revision2026c step RG4.21" (or "revision2026b step RG12.29", "revision2026 step R4.10.3") in issues
+and commits; code, comments and documentation cite the **issue** (`#2884`).
+
+### What the project is
+
+The C++/Python boundary is hard and deliberate: items are created from validated Python dicts dispatched on a type
+string, not from per-class bindings. **VS Code** is where the everyday work happens - Python, the definition files, the
+documentation - and **Visual Studio 2022** is the debugger for stepping from a Python script into the C++; the wheel is
+built by `setup.py` in about a minute. **Preserve**: the mixed Python/native debugging (the capability, not the IDE),
+the fast setuptools build, no heavy C++ dependencies with vendored headers, the dict-based validated interface.
+
+### Orientation
 
 ```
-setup.py                                  the real build
-exudynTemplate.sln                        VS2022 solution TEMPLATE; copy to exudyn.sln (untracked)
-msvc/cppsrc.vcxproj                       live VS project, 133 ClCompile entries = the source list
-sources.json                              the compile list setup.py reads; generated from the vcxproj
-src/                                      hand-written C++ (~107k LOC)
-src/Autogenerated/                        GENERATED C++ — never edit by hand
-definitions/                              the item, structure and pybind definitions - the generators' input
-tools/generators/                         the code generators: driver generate.py, emitters, validator, helpers,
-                                          and exudynVersion.py, which setup.py and conf.py read
-index.md, README.rst                      hand-written: the table of contents and the landing page
-docs/manual/                              the hand-written user manual, Markdown
-docs/generated/                           GENERATED documentation - never edit by hand, see rule 1
-docs/figures/                             the images of the documentation
-docs/dev/, docs/howTo/, CONTRIBUTING.md   hand-written Markdown, published through MyST since R7.1.4
-python/exudyn/                            the shipped Python package
-python/testing/runTestSuite.py            the test suite (~20 s, run it in full); the runners, and the
-                                          pytest files of what is NOT a user example (tools, generators,
-                                          renderer, code-path comparisons)
-python/TestModels/                        test models only - and every test of what a USER does (items,
-                                          output variables, sensors, utilities, what they refuse), because
-                                          users search here for examples (WORKFLOW.md §5); models for the other suites are in
-                                          python/{PerformanceModels,MiniExamples,Examples}/
-python/logs/                              testmodels/ examples/ performance/ tmp/
-python/pytestTemplate.py                  template for python/pytest.py, the untracked scratch file
-tools/issueTracker/issueTracker.py        issue tracker AND version source of truth
-tools/exudev/                             the dev driver: build / test / docs; "exudev --help"
-version.txt                               version — an OUTPUT of issueTracker.py
+setup.py, sources.json                 the build; the compile list, generated from msvc/cppsrc.vcxproj
+exudynTemplate.sln, msvc/              Visual Studio: copy the template to exudyn.sln (untracked)
+src/                                   hand-written C++
+src/Autogenerated/                     GENERATED C++
+definitions/                           the item, structure and pybind definitions - input of the generators
+tools/generators/                      the generators (driver generate.py; exudynVersion.py)
+tools/exudev/                          the dev driver: build, test, docs, generate, issue - "exudev --help"
+tools/issueTracker/                    the issue tracker and the source of the version
+python/exudyn/                         the Python library (shipped)
+python/testing/                        runTestSuite.py and the runners; pytest files of what is NOT a user example
+python/TestModels/                     the tests of what a USER does - users search here for examples (WORKFLOW.md §5)
+python/{MiniExamples,Examples,PerformanceModels}/   the models of the other suites
+docs/manual/                           the user manual, hand-written
+docs/generated/                        GENERATED documentation
+docs/dev/, docs/howTo/                 developer documentation, hand-written (published); design/ is not published
+docs/revision/                         the revision plans and logs, with planManager.py
+index.md, README.rst, CHANGELOG.md     the table of contents and landing page (hand-written); the changelog (GENERATED)
 ```
 
-## Hard rules
+### Hard rules
 
-1. **Never edit a generated file: `src/Autogenerated/`, `docs/generated/` and `CHANGELOG.md`.** Change what it
-   is generated from - `definitions/` for the C++ and the reference manual, the docstrings for the
-   utility pages, the issues through the tracker API - and run `tools/regenerate.py`. Every
-   generated file says in its first line which tool wrote it; a hand edit survives until the next
-   regeneration and no longer. Everything else is hand-written, `index.md` and `README.rst`
-   included (revision2026 steps R7.1.6 and R7.1.7 ended the mixed directories, #2548).
-2. **Never hand-edit version files.** `tools/issueTracker/releases.json` (the releases and the
-   closed-issue count each began at; `exudev issue bump --minor|--major` writes it),
-   `version.txt` (repository root),
-   `tools/issueTracker/versionName.txt`, `main/src/Autogenerated/versionCpp.cpp`,
-   `docs/generated/trackerlog.md`, `tools/issueTracker/trackerlog.html` and the version line of
-   `README.rst` are all written by `issueTracker.py`. The micro version is *derived* from the
-   count of resolved issues.
-3. **Go through the tracker, not through the files.** The issues are JSON in
-   `tools/issueTracker/issues/` (`open/`, `closed/`, `archive/<year>.json`) since revision2026
-   step R8.5 and can be read by hand, but the tool checks the enum fields, moves a closed issue
-   between the directories and rewrites the version files. Use **`exudev issue <verb>`** (`raise`, `extend`,
-   `remark`, `resolve`, `close`, `show`, `list`, `triage`, `serve`; `-n` shows what a verb would do) or
-   through the API it calls, and pass **`--author Claude-JG`** / `author='Claude-JG'` to both the raising and
-   the closing call — they set two separate fields. The notes of an **open** issue are
-   `workingRemarks` and are cleared when it closes; `releaseNotes` is written by `resolve` or
-   `close` and is published. `CLOSED` covers everything except `RESOLVED` - obsolete, won't fix,
-   duplicate, superseded, not reproducible, abandoned - with the kind in its mandatory reason.
-4. **Never `git push`, to any remote.** Never commit without explicit approval — prepare the
-   commit, show the overview, wait.
-   **Never touch the network without saying so first.** GitHub requires 2FA, released by hand in a
-   browser, so any `fetch`, `pull`, `ls-remote` or `clone` against it stalls until the maintainer
-   notices — and silently times out if they are not at the screen. Announce the command and the
-   reason *before* running it, so they can be ready.
-5. **Respect the working directories and the environments.** Use **`venvExuP313`** for generators,
-   docs and tests; `venvP310`–`venvP314` for the per-version test matrix. Generators run from any
-   directory (`python tools/regenerate.py`); `issueTracker.py` runs from `tools/issueTracker/`
-   and uses Windows separators. Details in
-   `docs/dev/WORKFLOW.md` §0 and `docs/howTo/condaEnvironments.md`.
-6. **Keep the project small.** numpy is the only *mandatory* runtime dependency. Optional ones
-   (scipy, networkx, Gym, stable-baselines, NGsolve) are fine behind a clear failure at the point
-   of use; a new mandatory one is not. Dev-only tools (Jinja2,
-   griffe, ruff, pytest) are fine. No heavy C++ dependencies; headers stay vendored.
-6a. **Documentation says what IS, not what it was.** Every text a reader meets — a manual page,
-   a docstring, the `Details:` header of a model, a figure caption — describes the thing, not its
-   history, and never opens with a change. Cite the **issue** (`#2646`), not the plan step; a
-   reason for a change goes **last** and stays to one clause. What changed between releases is
-   said once, for users, in `docs/manual/revisions.md`. (Maintainer, 2026-09-24, #2646;
-   `CODING_STYLE.md` §6.)
-6b. **A description in `definitions/` is written by the rules of
-   [`definitions/README.md`](definitions/README.md) §*Writing a description*, and by no others.**
-   That text is the source of a reference manual page: it is Markdown with LaTeX mathematics, it
-   goes through one converter, and only the listed constructs survive it. Plain Markdown where a
-   macro is meant, or LaTeX beyond the list, reaches the page as itself. Read the section before
-   writing or changing one; every definition file's header says the same. (#2655, RG3.14.)
-7. **Match the local style of the file you are editing** — see `CODING_STYLE.md`. Parts of the
-   documented convention (Doxygen, the `#**` doc comments) are deprecated or mid-migration; do not
-   propagate them into files that do not already use them, and do not migrate them outside a
-   revision step for it.
-8. **Step numbers are permanent** (info document §1): cite "revision2026 step R4.10.3" in issues and
-   commits; in code comments cite the **issue number**, not the plan step. **Propose a new top-level
-   step or a new phase and wait for approval** before writing it anywhere; sub-steps may be added.
-9. **One step at a time.** Do the current plan step. Do not opportunistically fix things you notice
-   elsewhere — raise an issue instead.
-10. **Human collaboration.** Humans shall be able to read the codes and docs, and to edit code and 
-   docs. This requires to keep most things at one place (prefer linking or auto-generate vs. manual
-   copy). It also means to avoid size growth without feature growth and regular clean up.
-11. **Never let a run of yours open a window on the maintainer's screen.** Running a model or an
-   example directly — to check a change, reproduce a bug, measure something — starts the renderer and
-   shows plots, and then waits for a human who is not looking. Set **both** variables for every such
-   run: `EXUDYN_SUPPRESS_UI_WINDOW_OPEN=1` (no renderer, solution viewer, plot or dialog window) and
-   `EXUDYN_OUTPUTDIRECTORY=<scratchpad>/run` (the model's output files stay out of the working tree).
-   The runners — `runTestSuite.py`, `runTestExamples.py`, `pytest` — set the flags themselves and
-   need nothing. Details in `exudyn.special.userInterface` and revision2026 step R5.17.
-   A third variable exists but is **not** for routine use: `EXUDYN_MODULE=fast` loads
-   `exudynCPPfast` (no range checks, AVX2) instead of the default module. It belongs to release
-   testing — `runTestSuite.py --fast-module` — so set it only when the
-   question is specifically about that module, and never while chasing an ordinary bug: without
-   range checks a wrong index is undefined behaviour instead of an exception.
-   
+1. **Never edit a generated file**: `src/Autogenerated/`, `docs/generated/`, `CHANGELOG.md`. Every generated file says
+   in its first line which tool wrote it. Change what it is generated from - `definitions/`, the docstrings, the issues
+   through the tracker - and run `python tools/regenerate.py`.
+2. **Never hand-edit version files**: `version.txt`, `tools/issueTracker/releases.json`,
+   `tools/issueTracker/versionName.txt`, `src/Autogenerated/versionCpp.cpp`, `docs/generated/trackerlog.md`,
+   `tools/issueTracker/trackerlog.html` and the version line of `README.rst` are written by the tracker. The micro
+   version is derived from the count of resolved issues.
+3. **Go through the tracker, not through the files.** Use `exudev issue <verb>` (`raise`, `extend`, `remark`,
+   `resolve`, `close`, `show`, `list`, `triage`, `serve`; `-n` shows what a verb would do) and pass `--author <name>`
+   (from `CLAUDE.local.md`) to both the raising and the closing call. `workingRemarks` are the notes of an open issue
+   and are cleared when it closes; `releaseNotes` are published. `CLOSED` is everything except `RESOLVED`, with the kind
+   in its reason. Resolve several issues in ascending order.
+4. **Never `git push`. Never commit without approval** - prepare the commit, show the overview, wait. **Never touch the
+   network without saying so first**: announce the command and the reason before running it.
+5. **The environments**: `venvExuP313` for generators, docs and tests, `venvP310`-`venvP314` for the version matrix
+   (WORKFLOW.md §1, `docs/howTo/condaEnvironments.md`). The plain `python` is not on the path.
+6. **Keep the project small.** numpy is the only mandatory runtime dependency; optional ones (scipy, networkx, Gym,
+   stable-baselines, NGsolve) fail clearly at the point of use. Dev-only tools are fine. No heavy C++ dependencies.
+7. **Documentation says what IS, not what it was** - every text a reader meets describes the thing, not its history;
+   it cites the issue, not the plan step; a reason goes last, in one clause. What changed between releases is said
+   once, in `docs/manual/revisions.md` (CODING_STYLE.md §6, #2646).
+8. **A description in `definitions/`** follows [definitions/README.md](definitions/README.md) §*Writing a description*
+   and nothing else: it goes through one converter, and what is not listed there reaches the page as itself (#2655).
+9. **Match the local style of the file you edit.** Doxygen comments and the `#**` doc comments are deprecated; do not
+   spread them, and do not migrate them outside a step for it.
+10. **One step at a time.** Do the current plan step; what you notice elsewhere becomes an issue, not a side fix.
+    Every new issue of plan work becomes a step of the plan (or goes into the step it belongs to). A new group or a
+    step at the level RGx.y is proposed and waits for approval; sub-steps may be added. Step numbers are permanent.
+    **After every edit of the plan run `python docs/revision/planManager.py update`.**
+11. **Human collaboration.** People must be able to read and edit the code and the documentation: one place for each
+    thing (link or generate rather than copy), no growth in size without growth in features, regular cleanup
+    (CODING_STYLE.md, *Working principles*).
+12. **No windows from your runs.** A model or example run directly starts the renderer and plots and waits for a human.
+    Set `EXUDYN_SUPPRESS_UI_WINDOW_OPEN=1` and `EXUDYN_OUTPUTDIRECTORY=<scratch folder>/run` for every such run; the
+    runners (`runTestSuite.py`, `runTestExamples.py`, `pytest`) set them themselves. `EXUDYN_MODULE=fast` loads
+    `exudynCPPfast` (no range checks, AVX2) and is for release testing only (`runTestSuite.py --fast-module`), never
+    for chasing a bug: without range checks a wrong index is undefined behaviour.
 
-## The common way — not hard rules, there are exceptions
+### The common way - not hard rules
 
-- **Settings**: a new setting goes into `simulationSettings` or `visualizationSettings`, which keeps it with the model,
-  consistent and reproducible; `exudyn.special` only for experimental flags and for what acts outside the solver
-  routines (`CODING_STYLE.md` §1, #3446).
+- **Settings**: a new setting goes into `simulationSettings` or `visualizationSettings`; `exudyn.special` only for
+  experimental flags and for what acts outside the solver routines (CODING_STYLE.md §1, #3446).
 
-## Invariants — preserve these (plan §7)
+### The loop
 
-- Mixed Python/native debugging in VS2022, which is the capability rather than the IDE;
-  VS Code for the everyday work and Spyder for using Exudyn.
-- The setuptools fast build (~1 min to a wheel).
-- No heavy C++ dependencies; vendored headers.
-- The hard C++/Python split with dict-based validated interfaces.
+Raise or pick an issue → put it into the plan → make the change, with its documentation and test → pass the four gates
+(build, regeneration clean, the full `runTestSuite.py`, docs and plan updated) → write the log entry →
+`exudev issue resolve` → present the commit overview and wait for approval. Closing a group includes the cleanup review
+of CODING_STYLE.md, *Working principles*. Details and the commit tiers: [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md).
 
-## The loop
+### Ask before
 
-Raise or pick an issue → **add a new issue to the plan as a step** (or into the step it belongs to) → make the change → pass the four gates (build, regeneration clean, full
-`runTestSuite.py`, docs + plan updated) → `ResolveIssue(...)` → present a commit overview and wait
-for approval. Details and the commit tiers are in [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md).
-
-## Ask before
-
-- Any minor or major version bump (`exudev issue bump`). Micro bumps happen automatically on
-  `ResolveIssue`. 1.12 is internal (D16), 1.13 is released (2026-10-09, docs/dev/RELEASE.md), and 2.0 is
-  reserved for the work of revision2026b groups RG8 and RG9 (D15).
-- Deleting or moving tracked files.
-- Anything under `.github/workflows/`.
-- Anything that would end up on the public GitHub remote.
-- Work outside the current plan step.
+- a minor or major version bump (`exudev issue bump`); micro bumps come with `resolve`;
+- deleting or moving tracked files;
+- anything under `.github/workflows/`, and anything that would reach the public GitHub remote;
+- work outside the current plan step.

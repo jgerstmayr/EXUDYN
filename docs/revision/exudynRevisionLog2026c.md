@@ -7,8 +7,8 @@ already holds are not repeated.
 
 The logs of the closed plans, [`exudynRevisionLog2026b.md`](exudynRevisionLog2026b.md) and
 [`exudynRevisionLog2026.md`](exudynRevisionLog2026.md), are not appended to any more. **A closed entry is never
-edited**; a fact that turns out wrong is corrected in [`exudynRevisionInfo2026.md`](exudynRevisionInfo2026.md), with a
-dated note here.
+edited**; a fact that turns out wrong is corrected in the document that states it now (`docs/dev/`, the manual), with
+a dated note here.
 
 <a id="rg10-30"></a>
 ### RG10.30 — the plan 2026c and planManager.py (2026-10-10, #2929)
@@ -6559,6 +6559,48 @@ right away.)*
   of the equations (JointTorqueOnMarker0), the z component the thread torque -h lambda_2, plus the moments of the
   translation rows at an axial displacement; the multipliers of the rotation rows are not its components. Before, the
   page gave the copy [lambda_3, lambda_4, -h lambda_2] of the time before #3581.
+
+<a id="rg3-53"></a>
+### RG3.53 — CLAUDE.md for users and developers, CLAUDE.local.md, the working principles, exudynRevisionInfo2026.md dissolved (2026-11-19, #3604)
+
+- Maintainer 2026-11-19: CLAUDE.md is part of the repository and served developers only; it shall give the two
+  directions right away - users to the documents for building a model, developers to the status and the rules; "read
+  first" named all plans and logs (about 44000 lines of logs); exudynRevisionInfo2026.md was outdated and carried the
+  link of a private claude.ai artifact; the 1.12/1.13/2.0 paragraph and "since R7.1.4" are not needed. Decided: the
+  info document is dissolved; maintainer-specific items into an untracked CLAUDE.local.md, named in CLAUDE.md; the
+  manual says that users and developers use the CLAUDE.md of the root; "grep by item name" misleads for models built
+  with the Create functions; CODING_STYLE.md checked and given the working principles.
+- **CLAUDE.md**: part A *Using Exudyn* - a table of the manual, the item pages, the Create functions, the library, the
+  settings and revisions.md; finding an example by the Create function as well as by the item; exudyn.types,
+  mbs.Inspect, the typed errors, the two variables against windows. Part B *Developing Exudyn* - CLAUDE.local.md; a
+  table "read / when" (plan 2026c: its rules and Next steps, a step by `planManager.py show`; CODING_STYLE and WORKFLOW
+  before a change; the logs and closed plans when needed, searched); the invariants in one paragraph; the developer
+  layout without counts; the hard rules renumbered 1-12 (6a, 6b become 7, 8; the plan rules joined into 10), without
+  plan steps and history; the loop with the log entry and the cleanup review. 165 to about 150 lines.
+- **CLAUDE.local.md** (ignored by git): the tracker author, the 2FA reason for announcing network access, the windows
+  on the maintainer's screen, the interpreter paths.
+- **CODING_STYLE.md**: a section *Working principles* before section 1 (a global view before a new core feature, one
+  implementation of a functionality, proposals for improvements found while reading, the documentation with the
+  feature, a clean repository with a cleanup review when a group closes; the latter also in the rules of the plan).
+  No longer true and changed: the header (a transcription of the LaTeX introduction); section 5 duplicated the
+  abbreviation dictionary of examplesDocsEmitter.py and now links the generated list; section 8 named
+  introduction.tex, the removal of doxygen as history, and the lest unit tests as "enabled only for Python 3.7" -
+  they are compiled with `PERFORM_UNIT_TESTS` (setup.py, the VS Debug configuration) and run by
+  `exudyn.special.RunCppUnitTests()`; section 10: the history sentences (the ofstream argument, "before R6.8"), two
+  bullets of 10.6 that had slipped behind 10.7, two sections numbered 10.7 (the second is 10.8). Section 6 cites the
+  rules of plan 2026c instead of the info document.
+- **The info document**: the decisions D1-D18 into docs/dev/DECISIONS.md (published; the two open questions are
+  answered by the build: exudynCPPfast is in the release wheels of x86-64 Windows and Linux, macOS has none); the
+  rest - repository, places, facts 1-30, the frozen generated set, failure modes, glossary, resolved facts, the API
+  changes of 1.12, the transition table - unchanged as the appendix of the closed log 2026 (anchor
+  `information-document`), so "revision2026 fact 28" stays findable. Not carried over: section 1 (in the rules of
+  plan 2026c), 5, 7 (in CLAUDE.md and docs/dev/README.md), 9, 11, 12 (in CLAUDE.md and WORKFLOW.md) and the artifact
+  link. References changed: CLAUDE.md, docs/dev/README.md (and its toctree), CODING_STYLE.md, WORKFLOW.md (gate 4;
+  the tiers are the lists of regenerate.py), revisions.md (three plans), the headers of the three logs and plans 2026
+  and 2026c, documentationImpact2026.md, conf.py, mainSystemExtensions.py, ExceptionsTemplates.h. Kept: the closed
+  entries and closed plan steps that cite "info document Dx" - DECISIONS.md has the same numbers.
+- The manual (gettingStarted.md) and README.rst: users and developers with an AI coding assistant start in the root,
+  with CLAUDE.md.
 
 <a id="rg22-4"></a>
 ### RG22.4 — LoadDistributed, a load of a field of the position (2026-11-19, #3600)

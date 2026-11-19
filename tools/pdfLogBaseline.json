@@ -4,6 +4,11 @@
  "findings": [
   {
    "kind": "box too high",
+   "key": "\\PYG{c+c1}{\\PYGZsh{}Assemble and solve}",
+   "count": 1
+  },
+  {
+   "kind": "box too high",
    "key": "\\PYG{n+nb}{print}\\PYG{p}{(}\\PYG{l+s+s1}{\\PYGZsq{}}\\PYG{l+s+s1}{static displacement (m) =}\\PYG{l+s+s1",
    "count": 1
   },
@@ -14,12 +19,12 @@
   },
   {
    "kind": "box too high",
-   "key": "\\PYG{n}{SC}\\PYG{o}{.}\\PYG{n+nf}{visualizationSettings}\\PYG{o}{.}\\PYG{n}{contour}\\PYG{o}{.}\\PYG{n}{ou",
+   "key": "\\PYG{n}{esym}\\PYG{o}{.}\\PYG{n+nf}{SetRecording}\\PYG{p}{(}\\PYG{k+kc}{True}\\PYG{p}{)}",
    "count": 1
   },
   {
    "kind": "box too high",
-   "key": "\\PYG{n}{esym}\\PYG{o}{.}\\PYG{n+nf}{SetRecording}\\PYG{p}{(}\\PYG{k+kc}{True}\\PYG{p}{)}",
+   "key": "\\PYG{n}{exudyn}\\PYG{o}{.}\\PYG{n}{misc}\\PYG{o}{.}\\PYG{n}{GUI}\\PYG{o}{.}\\PYG{n}{textHeightFactor} \\PYG",
    "count": 1
   },
   {
@@ -34,7 +39,7 @@
   },
   {
    "kind": "box too high",
-   "key": "\\PYG{n}{variableType}\\PYG{o}{=}\\PYG{n}{exu}\\PYG{o}{.}\\PYG{n+nc}{OutputVariableType}\\PYG{o}{.}\\PYG{n}",
+   "key": "\\PYG{n}{mbs}\\PYG{o}{.}\\PYG{n+nf}{SolveDynamic}\\PYG{p}{(}\\PYG{n}{simulationSettings}\\PYG{p}{)}",
    "count": 1
   },
   {
@@ -43,18 +48,18 @@
    "count": 1
   },
   {
-   "kind": "box too high",
-   "key": "object 0 Data LTG=[]",
-   "count": 1
-  },
-  {
-   "kind": "box too high",
-   "key": "pi= 3.141592653589793",
-   "count": 1
+   "kind": "line too wide",
+   "key": "",
+   "count": 2
   },
   {
    "kind": "line too wide",
    "key": "+ \\frac{1}{L_k} \\diffANCFdk = \\frac{1}{L_k} \\left(\\Im - \\ANCFdkO \\otimes \\ANCFdkO \\right) \\diffANCFd",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "+ \\frac{2 \\varepsilon \\dot\\varepsilon}{(2+\\varepsilon^2)(1-\\varepsilon^2)} \\right) .",
    "count": 1
   },
   {
@@ -94,6 +99,26 @@
   },
   {
    "kind": "line too wide",
+   "key": "ContactImpactModel.Linear",
+   "count": 11
+  },
+  {
+   "kind": "line too wide",
+   "key": "ContactPrimitiveType",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "ContactPrimitiveType.Sphere",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "DistributedLoadType.Acceleration",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "DynamicSolverType::GeneralizedAlpha",
    "count": 1
   },
@@ -116,6 +141,11 @@
    "kind": "line too wide",
    "key": "ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction",
    "count": 2
+  },
+  {
+   "kind": "line too wide",
+   "key": "ObjectContactConeConeContactForceUserFunction",
+   "count": 1
   },
   {
    "kind": "line too wide",
@@ -144,6 +174,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "ObjectJournalBearing (\\#3335)",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "ObjectRigidBody2DGraphicsDataUserFunction",
    "count": 1
   },
@@ -151,6 +186,16 @@
    "kind": "line too wide",
    "key": "OutputVariableType::\\_None",
    "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "Robot.CreateKinematicTree(userItemCreator=…)",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "Robot.InverseKinematicsNumerical",
+   "count": 2
   },
   {
    "kind": "line too wide",
@@ -171,6 +216,11 @@
    "kind": "line too wide",
    "key": "\\([A_{00},\\,A_{01},\\,A_{02},\\,A_{10},\\,\\ldots,\\,A_{21},\\,A_{22}]\\cConfig\\tp\\)",
    "count": 6
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\([\\lambda_0, \\lambda_1, \\lambda_2]\\), \\([\\lambda_0, \\lambda_1, 0]\\); a free axis has \\(\\lambda_i = ",
+   "count": 1
   },
   {
    "kind": "line too wide",
@@ -234,6 +284,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\(r_0 r_1/(r_0 + r_1)\\); hollow \\(r_0 r_1/(r_1 - r_0)\\)",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\LU{0}{\\Jm_{pos,m0}}",
    "count": 1
   },
@@ -269,12 +324,32 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\PYG{n}{ffmpeg} \\PYG{n}{\\PYGZhy{}i} \\PYG{n}{input}\\PYG{p}{.}\\PYG{n}{avi} \\PYG{n}{\\PYGZhy{}vf} \\PYG{l",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\PYG{n}{ffmpeg} \\PYG{n}{\\PYGZhy{}y} \\PYG{n}{\\PYGZhy{}i} \\PYG{n}{v1b}\\PYG{p}{.}\\PYG{n}{avi} \\PYG{n}{\\",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\PYG{n}{ffmpeg} \\PYG{n}{\\PYGZhy{}y} \\PYG{n}{\\PYGZhy{}i} \\PYG{n}{v1}\\PYG{p}{.}\\PYG{n}{avi} \\PYG{n}{\\P",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\PYG{n}{ground} \\PYG{o}{=} \\PYG{n}{mbs}\\PYG{o}{.}\\PYG{n+nf}{AddObject}\\PYG{p}{(}\\PYG{n+nc}{ObjectGro",
    "count": 1
   },
   {
    "kind": "line too wide",
    "key": "\\PYG{n}{python} \\PYG{n}{\\PYGZhy{}c} \\PYG{l+s+s2}{\\PYGZdq{}}\\PYG{l+s+s2}{import sys; sys.path[:0]=[\\P",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\PYG{p}{\\PYGZam{}} \\PYG{l+s+s1}{\\PYGZsq{}C:\\PYGZbs{}Program Files\\PYGZbs{}Microsoft Visual Studio\\PY",
    "count": 1
   },
   {
@@ -319,6 +394,21 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{CObjectContactSphereTorus.cpp}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{CObjectContactSphereTriangle.cpp}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{CObjectJointSliding}}, \\sphinxcode{\\sphinxupquote{CObjectJointSliding2D}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{ComputeAlgebraicEquations(...)}}",
    "count": 2
   },
@@ -331,6 +421,36 @@
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{ComputeJacobianODE2RHS(...)}}",
    "count": 2
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeMatrix.h}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeMatrixBase<T, dataSize>}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeVector.h}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeVectorBase<T, dataSize>}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ContactPrimitivePoints.h}}",
+   "count": 3
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{CopyOrAddTriplets}} in global indices, in the format given",
+   "count": 1
   },
   {
    "kind": "line too wide",
@@ -509,7 +629,32 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{Matrix.h}}, \\sphinxcode{\\sphinxupquote{ResizableMatrix.h}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{MatrixBase<T>}} = \\sphinxcode{\\sphinxupquote{Matrix}}, \\sphinxcode{\\sphin",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forAE}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forODE2Connectors}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forODE2connectors}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forODE2}}",
    "count": 1
   },
   {
@@ -601,6 +746,31 @@
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{PreInitializeSolverSpecific(...)}}",
    "count": 3
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ResizableVector.h}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ResizableVectorBase<T>}} = \\sphinxcode{\\sphinxupquote{ResizableVector}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ResizableVectorParallel.h}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{ResizableVectorParallel}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{SearchTreeBase<RTfloat>}}: the uniform grid, its cell counts (\\sphinxcode",
+   "count": 1
   },
   {
    "kind": "line too wide",
@@ -934,12 +1104,27 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{coordinateConstraintForceTest.py}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{definitionValidator.py}}",
    "count": 1
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{definitions/structureDefsVisualizationSettings.py}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{examplesDocsEmitter.py}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{forceUserFunction(mbs, t, itemNumber, HT0, twist0, HT1, twist1, dataCoord",
    "count": 1
   },
   {
@@ -955,6 +1140,11 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{mainSystemExtensionDocsEmitter.py}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{miniExampleEmitter.py}}",
    "count": 1
   },
   {
@@ -975,6 +1165,36 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{rigidBodyUtilities.AddRigidBody}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{robotics.roboticsCore.CreateRedundantCoordinateMBS.createJointTorqueLoads",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{robotics.roboticsCore.CreateRedundantCoordinateMBS.jointLoadUserFunctionL",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{robotics.roboticsCore.\\_\\_init\\_\\_}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{robotics.utilities.GetRoboticsToolboxInternalModel}}",
+   "count": 2
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{robotics.utilities.GetURDFrobotData}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{robotics.utilities.LoadURDFrobot}}",
    "count": 1
   },
   {
@@ -1004,6 +1224,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{src/System/checkPreAssembleConsistenciesObjects.cpp}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{structureDocsEmitter.py}}",
    "count": 1
   },
@@ -1020,7 +1245,12 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{tools/regenerate.py}}",
-   "count": 3
+   "count": 4
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{tools/regenerate.py}}, before \\sphinxcode{\\sphinxupquote{pybindEmitter.py",
+   "count": 1
   },
   {
    "kind": "line too wide",
@@ -1035,6 +1265,11 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{tools/vscodeCppPropertiesTemplate.json}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{utilityDocsEmitter.py}}",
    "count": 1
   },
   {
@@ -1069,6 +1304,16 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxstylestrong{contactForceUserFunction}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxstylestrong{distributedLoadType}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxstylestrong{forceUserFunction}",
    "count": 1
   },
@@ -1076,6 +1321,11 @@
    "kind": "line too wide",
    "key": "\\sphinxstylestrong{graphicsDataUserFunction}",
    "count": 2
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxstylestrong{impactModel}",
+   "count": 11
   },
   {
    "kind": "line too wide",
@@ -1091,6 +1341,16 @@
    "kind": "line too wide",
    "key": "\\sphinxstylestrong{outputVariableTypeModeBasis}",
    "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxstylestrong{providedMarkerType}",
+   "count": 2
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxstylestrong{requestedMarkerType}",
+   "count": 2
   },
   {
    "kind": "line too wide",
@@ -1115,6 +1375,16 @@
   {
    "kind": "line too wide",
    "key": "\\termC{ \\diffmIt{\\fv_f} } &\\approx& \\termC{ -\\delta_f f_{c,k} \\frac{\\mu_s}{v_{\\mu,reg}} \\left(-\\left",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "a connector of two markers by their states, or of any markers with access to them",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "about the axis of cylinder 0",
    "count": 1
   },
   {
@@ -1181,6 +1451,11 @@
    "kind": "line too wide",
    "key": "definitions (NewtonSettings)",
    "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "definitions (NumericalDifferentiationSettings)",
+   "count": 3
   },
   {
    "kind": "line too wide",
@@ -1489,6 +1764,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "python/exudyn/robotics/roboticsCore.py",
+   "count": 5
+  },
+  {
+   "kind": "line too wide",
    "key": "raytracer.advanced.backgroundColorReflections",
    "count": 1
   },
@@ -1505,6 +1785,21 @@
   {
    "kind": "line too wide",
    "key": "raytracer.advanced.shadowSmoothingSteps",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "robotics.urdfImport.GetRoboticsToolboxInternalModel",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "robotics.urdfImport.GetURDFrobotData",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "robotics.urdfImport.LoadURDFrobot",
    "count": 1
   },
   {
@@ -1549,6 +1844,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "the arguments of \\sphinxcode{\\sphinxupquote{\\_TreeParameters}} kept per tree (\\sphinxcode{\\sphinxupq",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "the checks before assembly, if the definition declares \\sphinxcode{\\sphinxupquote{CheckPreAssembleCo",
    "count": 1
   },
@@ -1560,6 +1860,16 @@
   {
    "kind": "line too wide",
    "key": "the item emitters, \\sphinxcode{\\sphinxupquote{definitionLoader.py}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "the part of \\(\\boldsymbol{\\omega}_r\\) normal to \\(\\mathbf{n}\\)",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "the stiffness and damping matrices in their format, or the jacobianUserFunction (\\sphinxcode{\\sphinx",
    "count": 1
   },
   {
@@ -1659,12 +1969,12 @@
   },
   {
    "kind": "line too wide",
-   "key": "write to console and/or file in case of level",
+   "key": "write the sensors to their files and their internal storage, if a sensor write period is passed at t",
    "count": 3
   },
   {
    "kind": "line too wide",
-   "key": "write unique coordinates solution file",
+   "key": "write to console and/or file in case of level",
    "count": 3
   },
   {

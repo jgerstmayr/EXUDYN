@@ -715,7 +715,7 @@ still has to be kept in sync with the C++ `#ifdef`s by hand.
 
 Regenerate with `python tools/regenerate.py` (add `--check` to fail on Tier 1 drift). It validates
 `definitions/`, runs every generator and emitter in the required order from any directory, and
-reports Tier 1 (plan §4.2) and Tier 2 (plan §4.3) differences. The order lives in one place, its
+reports Tier 1 and Tier 2 differences (its lists `tier1Paths`, `tier2Paths`). The order lives in one place, its
 `generatorScripts` list — do not run the scripts by hand: the order in that list is
 the one that works.
 `makeAllBinariesScripts.py` is not part of it; it writes only a volatile build date.
@@ -841,8 +841,8 @@ with `exudev examples` for releases and large steps only.
   `definitions/` and the docstrings.
 - `exudev docs` builds without a warning; for a change to `docs/`, `definitions/` or `conf.py`,
   `exudev docs --check` - the PDF as well, its log against the baseline (§1, #2856).
-- The step status in `docs/revision/exudynRevisionPlan2026.md`. If a fact in info document §3 turned out to
-  be wrong, correct it there rather than working around it.
+- The step status in `docs/revision/exudynRevisionPlan2026c.md` (`planManager.py update`), the entry in its log. A
+  fact of a document that turned out wrong is corrected in that document rather than worked around.
 - **A design note lives while its step is open.** `docs/dev/design/` holds the analyses, options and decisions of the
   steps being planned; it is not published. When the step closes, what it built goes where it is read: what a user
   does into the manual, how it works inside into `docs/dev/internals/` - the state as implemented, with the decisions

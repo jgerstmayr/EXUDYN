@@ -7,9 +7,9 @@ measurements, the surprises, and what was decided against.
 
 The log of the first plan, [`exudynRevisionLog2026.md`](exudynRevisionLog2026.md), is closed:
 it records a revision that completed as 1.12 and is never appended to again. **A closed entry
-is never edited** in either log; a fact that turns out wrong is corrected in
-[`exudynRevisionInfo2026.md`](exudynRevisionInfo2026.md), which both plans share, with a dated
-note here.
+is never edited** in either log; a fact that turns out wrong is corrected in the document that
+states it now (`docs/dev/`, the manual), with a dated note here. The facts of the revision are in
+the [appendix of the first log](exudynRevisionLog2026.md#information-document).
 
 <a id="rg3-1"></a>
 ### RG3.1 — the manual gets its structure back (2026-09-22, #2584)

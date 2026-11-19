@@ -18,12 +18,12 @@ Developer-facing notes. Users start at [`README.rst`](https://github.com/jgerstm
 | [../../CONTRIBUTING.md](../../CONTRIBUTING.md) | how to contribute from outside |
 | [internals/README.md](internals/README.md) | how parts of Exudyn work inside: exudyn.symbolic, the symbolic system, the user functions and user items, the system utilities, the symmetric basis, the system Jacobians, the scopes of the render window |
 | `docs/dev/design/` | the design notes of the steps that are open - analyses, options, decisions, measurements, written while planning a step; not published. When the step closes, what it built goes into the manual and into internals/, and the note leaves the repository (WORKFLOW.md §8.4) |
-| [exudynRevisionInfo2026.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionInfo2026.md) | general information on the v1.11.0 → v2.0 restructuring: rules, facts, decisions |
+| [DECISIONS.md](DECISIONS.md) | the decisions of the maintainer that set the course of the project, D1, D2, ..., with their reasons |
 | [exudynRevisionPlan2026c.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026c.md) | **the plan that is open**, by group; checked and partly written by `docs/revision/planManager.py` |
 | [exudynRevisionPlan2026b.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026b.md) | the second plan, closed 2026-10-10 - one line per step |
 | [exudynRevisionPlan2026.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026.md) | the finished plan of the 2026 revision, phases R0 ... R11 — a record; the revision completed as 1.12 |
 | [exudynRevisionLog2026c.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionLog2026c.md) / [exudynRevisionLog2026b.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionLog2026b.md) / [exudynRevisionLog2026.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionLog2026.md) | what each closed step actually turned out to be — the first is where the work of revision2026c is written up, the other two are closed with their plans |
-| [CLAUDE.md](https://github.com/jgerstmayr/EXUDYN/blob/master/CLAUDE.md) | the working contract for Claude Code sessions |
+| [CLAUDE.md](https://github.com/jgerstmayr/EXUDYN/blob/master/CLAUDE.md) | the instructions for Claude Code sessions: part A for using Exudyn, part B for developing it; personal additions go into an untracked `CLAUDE.local.md` |
 
 The how-to notes - the conda environments, building the documentation, and under *Misc* the build quirks, what MSVC
 accepts and GCC does not, Visual Studio 2022, ffmpeg and matplotlib - follow this part of the documentation.
@@ -38,6 +38,7 @@ accepts and GCC does not, Visual Studio 2022, ffmpeg and matplotlib - follow thi
 /docs/dev/CODING_STYLE
 /docs/dev/NEW_ITEM
 /docs/dev/DEVELOPMENT
+/docs/dev/DECISIONS
 /docs/generated/deprecations
 /definitions/README
 /tools/generators/README

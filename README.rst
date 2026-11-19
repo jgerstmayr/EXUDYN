@@ -42,13 +42,15 @@ Exudyn
 **Developers**, after cloning: start with `docs/dev/GETTING_STARTED.md <docs/dev/GETTING_STARTED.md>`_ - from a clone to a build and a passing test run.
 
 **Since version 1.11.0, Exudyn is heavily developed with Anthropic's Claude Code**: code,
-workflows, documentation, tests and examples.
+workflows, documentation, tests and examples. **Users and developers working with an AI coding
+assistant** start it in the root of the repository: ``CLAUDE.md`` there leads a user to the manual,
+the reference pages and the examples, and a developer to the plan and the rules.
 
 
 .. the line below is written by tools/issueTracker/issueTracker.py; everything else in this
 .. file is hand-written (decision D11)
 
-+  Exudyn version = 1.13.785.dev1 (Newborn)
++  Exudyn version = 1.13.786.dev1 (Newborn)
 +  **University of Innsbruck**, Department of Mechatronics, Innsbruck, Austria
 
 .. |pic7| image:: docs/figures/ExudynLOGO1.9.jpg

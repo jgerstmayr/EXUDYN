@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 718 | 1.13.785 |
+| 1.13 | Newborn | 719 | 1.13.786 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.786** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CLAUDE.md for users and developers; exudynRevisionInfo2026.md dissolved (#3604)
+  - description: CLAUDE.md opens with two directions: using Exudyn (building models: the manual, the reference, the examples and test models, the Create functions) and developing Exudyn (status in plan 2026c, the rules, the coding style; the logs and closed plans consulted when needed). Maintainer-specific instructions go into an untracked CLAUDE.local.md, which CLAUDE.md names. CODING\_STYLE.md is checked for what is no longer true and gets the working principles: a global view before a new core feature, no duplicated functionality, proposals for improvements found while reading code, the documentation updated with every feature, the repository kept clean (a cleanup review when a group closes). exudynRevisionInfo2026.md is dissolved: the decisions into docs/dev/DECISIONS.md, the measured facts and the transition table as an appendix of the closed log 2026, current rules into the dev documents, the references updated. The manual says that users and developers use the CLAUDE.md of the repository root.
+  - **notes:** CLAUDE.md has a part for using Exudyn (the manual, the item pages, the Create functions, how to find an example) and one for developing it (the plan, the rules, the documents to consult when needed); personal instructions go into an untracked CLAUDE.local.md. CODING\_STYLE.md has the working principles: a global view before a new core feature, one implementation of a functionality, proposals for improvements, the documentation with the feature, a clean repository with a cleanup review when a group closes. The decisions are in docs/dev/DECISIONS.md. The manual and README.rst say that users and developers start an AI coding assistant in the root of the repository.
+  - date resolved: **2026-11-19 22:59**, date raised: 2026-11-19
 - **1.13.785** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` JointSliding2D: the sliding coordinate taken as a multiplier in the reaction forces; Force of the new formulation (#3603)
   - description: ObjectJointSliding2D has the algebraic coordinates \[lambda\_0, lambda\_1, s\], s the increment of the sliding coordinate in the step. The system projects C\_q^T times all algebraic coordinates, so that the row of the equation for s times s acts as a force: a mass point sliding freely on a straight clamped cable with useClassicalFormulation=False gains 0.5 percent of its velocity in 1 s with a step of 0.01, 0.05 percent with 0.001 (found 2026-11-19 while migrating the design notes, \#3601). With useClassicalFormulation the row of s acts on the cable coordinates with the axial force. Decided: the joint computes its reaction forces from the rows of the multipliers only (ComputeReactionForcesConnector). The output Force of useClassicalFormulation=False is lambda\_1 times the unnormalized normal \[-r'\_y, r'\_x\] of the slope, the global force on marker 0; it gave \[0, lambda\_1, 0\].
   - **notes:** ObjectJointSliding2D: the sliding coordinate, an algebraic coordinate of the joint, no longer acts as a multiplier on the bodies (a force proportional to the step size, wrong initial accelerations); Force of useClassicalFormulation=False is the global force on marker 0.

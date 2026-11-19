@@ -164,4 +164,7 @@ Experimental/
 # committed by accident - which used to rely on remembering to restore the default file first.
 /exudyn.sln
 /python/pytest.py
+
+# the personal instructions of a developer for Claude Code (CLAUDE.md, part B; #3604)
+/CLAUDE.local.md
 python/coordinatesSolution.txt

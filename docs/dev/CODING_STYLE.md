@@ -1,10 +1,33 @@
 # Exudyn coding style and conventions
 
-> **Source of truth.** This file. It began as a transcription of the *Code style and conventions*
-> sections of the LaTeX introduction, which was converted to
-> [docs/manual/introduction.md](../manual/introduction.md) and no
-> longer carries them; the abbreviation table is generated into
-> `docs/generated/abbreviations.md`. There is one place for a rule again.
+How a change to Exudyn is approached, and how its code looks: the C++ core, the Python library, the definitions and
+the tests. This file is the one place for these rules; [WORKFLOW.md](WORKFLOW.md) says how a change is tested and
+committed.
+
+## Working principles
+
+These hold for every change, and they are what keeps a growing code readable for the people who maintain it.
+
+- **A global view first.** Before a new feature in the core - an item, a solver function, a utility, a setting - find
+  what exists: the items and the `Create...` functions, the modules of `python/exudyn`, the solvers, the pages of
+  [internals](internals/README.md) and the design notes. A new feature is usually the generalization of something
+  present, or belongs beside it; say where it goes and why before writing it.
+- **One implementation of a functionality.** Extend or generalize the function that exists instead of adding a second
+  one that does nearly the same; a helper needed twice goes where both users reach it. The same holds for texts and
+  tables: one place, linked or generated elsewhere. Duplication found on the way is raised as an issue and removed
+  in its own step.
+- **Propose the improvements found while reading.** Code read for a change often shows what could be simpler, faster
+  or more correct: say so in the report of the work and raise it as an issue, rather than keeping silent or fixing it
+  inside an unrelated change.
+- **The documentation goes with the feature.** A feature that is added or changed updates, in the same commit, its
+  description in `definitions/` or its docstring, the manual page where users read about it,
+  [revisions](../manual/revisions.md), and a test model a user can read as an example ([WORKFLOW.md](WORKFLOW.md)
+  §5); how it works inside goes to [internals](internals/README.md).
+- **Keep the repository clean** - the C++, the Python library, the tests, the examples and the documentation: no code
+  that nothing calls, no commented-out blocks, no scratch files, no text that describes an earlier state. Removing is
+  part of the work. **When a group of a revision plan closes**, a cleanup review goes with it: the code, the texts
+  and the tests of its steps are read once more for dead or duplicated code, stale texts, design notes that have
+  served, names and tests that no longer fit; what is found is fixed or raised as an issue.
 
 ## 1. General rules
 
@@ -110,37 +133,8 @@ Historical note: `ODE2` corresponds to `SOS2` / `EvalF2` in HOTINT, `ODE1` to `E
 
 ## 5. Abbreviations used in the documentation and code
 
-| abbrev | meaning |
-|---|---|
-| 2D | two dimensions or planar |
-| 3D | three dimensions or spatial |
-| abs | absolute (e.g. absolute error), absolute value |
-| AE | algebraic equations |
-| CMS | component mode synthesis |
-| coeffs | coefficients |
-| COM | center of mass |
-| DOF | degree of freedom |
-| EOM | equations of motion |
-| EP | Euler parameters |
-| FFRF | floating frame of reference formulation |
-| HT | homogeneous transformation |
-| LHS | Left-Hand-Side (of equation) |
-| LTG | local-to-global |
-| mbs | multibody system |
-| min | minimum |
-| max | maximum |
-| ODE | ordinary differential equation |
-| ODE1 | first order ordinary differential equations |
-| ODE2 | second order ordinary differential equations |
-| pos | position |
-| quad | quadrangle, polygon with 4 vertices |
-| rel | relative (e.g. relative error) |
-| RHS | Right-Hand-Side (of equation) |
-| Rot | rotation |
-| Rxyz | rotation parameterization: consecutive rotations around x, y and z axis (Tait-Bryan) |
-| STL | STereoLithography |
-| T66 | Pluecker transformation |
-| trig | triangle |
+The list is {ref}`sec-listofabbreviations`, generated from the dictionary `abbreviations` in
+`tools/generators/examplesDocsEmitter.py`; an abbreviation is added there.
 
 ## 6. Item and dimensionality conventions
 
@@ -160,8 +154,8 @@ Historical note: `ODE2` corresponds to `SOS2` / `EvalF2` in HOTINT, `ODE1` to `E
 
 A comment that explains why code is the way it is cites the **issue** (`#2411`), not a step of the
 revision plan: comments stay for years, issue numbers are stable and the issue names its plan step.
-Plan steps are cited in issues and commit messages as "revision2026 step R4.10.3" (see
-[`exudynRevisionInfo2026.md`](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionInfo2026.md) §1).
+Plan steps are cited in issues and commit messages as "revision2026c step RG4.21" (the rules of
+[`exudynRevisionPlan2026c.md`](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026c.md)).
 
 ### Documentation says what IS, not what it was
 
@@ -222,14 +216,14 @@ model or an example, a figure caption — and it is the rule the maintainer gave
 
 ## 8. Deprecated and in transition
 
-These rules are documented in `introduction.tex` but are **not** consistently followed in the tree.
+These rules of the original convention are **not** consistently followed in the tree.
 Do not enforce them retroactively, and do not introduce them into files that lack them.
 
 | rule | status |
 |---|---|
-| Doxygen comment style (`//!`, `@todo`, `@test`, `@bug`) | **deprecated, and the toolchain is gone.** `docs/doxygen/` was removed 2026-09-10 — it broke on project size, the PDF path never worked, and graph generation had already been switched off. So nothing consumes these comments any more. New code need not adopt the style; existing blocks stay until a dedicated cleanup step. For the architectural overview doxygen was once expected to give, see [ARCHITECTURE.md](ARCHITECTURE.md). |
-| "Add a complete unit test to every function" (LEST) | not obeyed. The LEST tests are gated on `PERFORM_UNIT_TESTS`, enabled only for Python 3.7, so they run nowhere. |
-| The `#**` doc-comment convention in `python/exudyn/` | **replaced 2026-09-15** by Google-style docstrings: summary, then `Args:`, `Returns:`, `Note:`, `Example:`, each section's text indented by four spaces. `author`, `date`, `status` and `public=False` go into `@docmeta(...)` (`exudyn/docmeta.py`), a MainSystem method is marked `@extends(exudyn.MainSystem)`. Every module in `python/exudyn` has an `__all__` listing its public names (top-level functions, classes and assigned names not starting with `_`, except `@docmeta(public=False)`); `python tools/checkAll.py --write` updates it after adding a function, and CI fails if it is incomplete. The text is Markdown: `code` in backquotes, `$...$` math, `[Key]` for a citation, `[text](#label)` for a reference (`[Section](#sec:...)`, an abbreviation as `[HT](#HT)`), `**bold**`, `*italics*`, UTF-8 characters instead of LaTeX accents; no LaTeX macros outside math. |
+| Doxygen comment style (`//!`, `@todo`, `@test`, `@bug`) | **deprecated**: no tool reads these comments, doxygen is not part of the build. New code need not adopt the style; existing blocks stay until a dedicated cleanup step. For the architectural overview doxygen was once expected to give, see [ARCHITECTURE.md](ARCHITECTURE.md). |
+| "Add a complete unit test to every function" (lest) | not obeyed: a few classes have unit tests in `src/Tests/`. They are compiled only with `PERFORM_UNIT_TESTS` (`--unittests` or `EXUDYN_PERFORM_UNIT_TESTS=1`, see `setup.py`; always in the Debug configuration of Visual Studio) and run by `exudyn.special.RunCppUnitTests()`, which `runTestSuite.py` calls when the module has them. The test models are what tests a function. |
+| The `#**` doc-comment convention in `python/exudyn/` | **replaced** by Google-style docstrings: summary, then `Args:`, `Returns:`, `Note:`, `Example:`, each section's text indented by four spaces. `author`, `date`, `status` and `public=False` go into `@docmeta(...)` (`exudyn/docmeta.py`), a MainSystem method is marked `@extends(exudyn.MainSystem)`. Every module in `python/exudyn` has an `__all__` listing its public names (top-level functions, classes and assigned names not starting with `_`, except `@docmeta(public=False)`); `python tools/checkAll.py --write` updates it after adding a function, and CI fails if it is incomplete. The text is Markdown: `code` in backquotes, `$...$` math, `[Key]` for a citation, `[text](#label)` for a reference (`[Section](#sec:...)`, an abbreviation as `[HT](#HT)`), `**bold**`, `*italics*`, UTF-8 characters instead of LaTeX accents; no LaTeX macros outside math. |
 
 **The operative rule when editing an existing file: follow that file's local style.** A consistent
 file beats a globally consistent repository during a migration.
@@ -240,10 +234,8 @@ file beats a globally consistent repository during a migration.
 
 ## 10. Reporting an error from C++
 
-> Not a transcription of `introduction.tex`: this section is written here and nowhere else
->. The C++ side of it lives in the comments of
-> `src/Utilities/ReleaseAssert.h` and `src/Main/Stdoutput.h`, which say the same thing to
-> someone reading the code; this is the version for someone about to write a check.
+> The C++ side of this section is in the comments of `src/Utilities/ReleaseAssert.h` and
+> `src/Main/Stdoutput.h`, for someone reading the code; this is the version for someone about to write a check.
 
 An Exudyn error carries a **type**, not only a message. The type is what lets a user write
 `except exudyn.NotImplementedFeatureError` instead of matching on message text, and it is what
@@ -371,6 +363,8 @@ removed then - and for one said in a text but not declared; the list of all of t
   parameter variation that handles its own errors. So `str(exception)` has to be worth reading.
 - The location in both is the outermost frame outside the `exudyn` package, so a solver-time
   error names the user's own line and not `solver.py`.
+- Name the function: `MainSystem::GetObject: access to invalid object number 7`.
+- Do not write `ERROR:` or `Python ERROR:` — the helper adds the heading.
 
 ### 10.7 Which channel gets what
 
@@ -389,20 +383,17 @@ and the same location, and a *caught* exception would otherwise flood the termin
 parameter variation that handles its own errors (§10.6).
 
 **An error always reaches every open log file, and you do not write it.** `PyError` and
-`SysError` used to take an `std::ofstream&`; they no longer do. The solver file is written by
+`SysError` take no file. The solver file is written by
 `CSolverBase::SolveSystem`, which catches what ends a run where the file is known — so a
-`CHECKandTHROW`, which can pass no file at all and is 1100+ call sites, reaches the file exactly
-like a `PyError`. Before R6.8 that depended on which helper a check happened to be written with.
+`CHECKandTHROW`, which can pass no file at all, reaches the file exactly like a `PyError`.
 
 `PyWarning` keeps its `std::ofstream&` overload: a warning throws nothing, so that catch can
 never see it, and passing the file is the only way a warning reaches the solver log.
 
 `exudyn.config.suppressWarnings` suppresses a warning on **both** channels, deliberately: a
 warning the user switched off should not fill the log file either.
-- Name the function: `MainSystem::GetObject: access to invalid object number 7`.
-- Do not write `ERROR:` or `Python ERROR:` — the helper adds the heading.
 
-### 10.7 Checking what is where
+### 10.8 Checking what is where
 
 ```
 python tools/errorTriage.py                 every call site, by area, helper and kind

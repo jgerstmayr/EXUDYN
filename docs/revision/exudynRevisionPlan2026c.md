@@ -1,8 +1,8 @@
 **Exudyn revision plan 2026c** - the open work after the 1.13 release, by group. It continues
 [`exudynRevisionPlan2026b.md`](exudynRevisionPlan2026b.md) (closed 2026-10-10, a record now) and
 [`exudynRevisionPlan2026.md`](exudynRevisionPlan2026.md) (closed as 1.12). What was done is written up in
-[`exudynRevisionLog2026c.md`](exudynRevisionLog2026c.md); facts and decisions are in
-[`exudynRevisionInfo2026.md`](exudynRevisionInfo2026.md).
+[`exudynRevisionLog2026c.md`](exudynRevisionLog2026c.md); the decisions are in
+[`docs/dev/DECISIONS.md`](../dev/DECISIONS.md), the working rules in `CLAUDE.md` and `docs/dev/`.
 
 # Revision plan how to
 
@@ -25,6 +25,9 @@ step below it. A closed step keeps its title and one or two lines - date, issues
 
 **Closing a group or a significant step** includes the test suite and the performance tests with the fast module,
 the performance tests with the regular module (#3299), and the AVX2 references recorded again if they moved (docs/dev/WORKFLOW.md section 8, #3296).
+Closing a group also includes the **cleanup review** of docs/dev/CODING_STYLE.md, *Working principles* (#3604): its code,
+texts and tests read once more for dead or duplicated code, stale texts and design notes that have served; what is found
+is fixed or raised as an issue.
 
 **Numbers are permanent.** `RGx.y.z`, given when the step is written down and never reused - also not a number that
 revision2026b gave, which `planManager.py add` knows. The content of a step may change when the plan changes or a
@@ -324,6 +327,12 @@ CLOSED 2026-11-15 (#3521): linearAlgebra.md, sparseSolvers.md, parallelRegions.m
 #3602 (maintainer 2026-11-19: add steps and issues for what was found while migrating the design notes, RG3.51, and do it right away). Section 6 of the internals page gives TorqueLocal as the copy of the multipliers from before #3581.
 
 CLOSED 2026-11-19 (#3602): section 6 of helicalJoint.md gives TorqueLocal as the torque on marker 0 from the rows (JointTorqueOnMarker0), its z component the thread torque, with a link to constraintForces.md. [log](exudynRevisionLog2026c.md#rg3-52)
+
+### **CLOSED_RG3.53** CLAUDE.md in a part for users and one for developers, CLAUDE.local.md, the working principles in CODING_STYLE.md, exudynRevisionInfo2026.md dissolved into the dev documents
+
+#3604. Maintainer 2026-11-19: CLAUDE.md separates the sessions of users and developers right away; the logs and closed plans consulted when needed; maintainer-specific instructions in an untracked CLAUDE.local.md; CODING_STYLE.md checked and given the working principles; exudynRevisionInfo2026.md dissolved.
+
+CLOSED 2026-11-19 (#3604): CLAUDE.md part A (using) and B (developing), CLAUDE.local.md ignored by git; CODING_STYLE.md: Working principles, five outdated passages, the abbreviation table linked; docs/dev/DECISIONS.md; the rest of the info document as the appendix of log 2026; the cleanup review in the rules of the plan. [log](exudynRevisionLog2026c.md#rg3-53)
 
 ## **OPEN_RG4** Implementation problems and bugs
 
@@ -2440,7 +2449,7 @@ member functions a C++ item must provide (#1139, checked when it compiles by RG9
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
-inverse-dynamics solvers). This is where **2.0** comes from (info document D15). Put off: the energy of contact and
+inverse-dynamics solvers). This is where **2.0** comes from (decision D15). Put off: the energy of contact and
 special objects (#2202).
 
 ### **CLOSED_RG9.6** Check at compile time that an item provides the member functions its declarations require
@@ -3623,7 +3632,7 @@ takes about 5 microseconds. Proposal: a node used more than once keeps its value
 a counter raised when the arguments are set; then measure userRigidBodyTest.py with 10000 steps again.
 
 CLOSED 2026-10-19 (#3047, won't fix; maintainer: against the proposal and against any hashing of values - a design
-decision, info document D18): values are recomputed; the symbolic rigid body is a demo and test case and stays as it is.
+decision D18): values are recomputed; the symbolic rigid body is a demo and test case and stays as it is.
 [log](exudynRevisionLog2026c.md#rg12-2-4)
 
 #### **CLOSED_RG12.2.5** Evaluate the options for intermediate values in symbolic expressions

@@ -74,7 +74,7 @@ __all__ = [
 #last bits become the localPosition of a marker - solver INPUT - and a sensitive model amplifies
 #them: sliderCrank3Dbenchmark.py moved by a relative 2.7e-10 against a suite tolerance of 5e-14,
 #with a byte-identical C++ binary. A committed reference value was therefore only reproducible
-#with the numpy version that produced it (information document, fact 28).
+#with the numpy version that produced it (revision2026 fact 28).
 #
 #The products below are written out, so the order is fixed by the source and not by which kernel
 #numpy picks. Each term is one IEEE multiply and one IEEE add, which makes the result identical on
