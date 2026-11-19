@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 711 | 1.13.778 |
+| 1.13 | Newborn | 714 | 1.13.781 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.781** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: surface pressure on faces of its elements (#3599)
+  - description: ObjectSolidFEM gets pressureFaces (one row \[element, local face\] per face, the faces of Abaqus C3D4/C3D10 as for ObjectSolidTetrahedron), pressures and followerPressure; the faces are computed with their element in the parallel tasks of the mesh, with the analytic follower stiffness, scaled by the load factor of the static solver. FEMinterface.GetSolidElementFaces gives the faces whose corners lie in a list of nodes. Today a pressure on a mesh needs inactive single tetrahedra on its surface.
+  - **notes:** ObjectSolidFEM has a surface pressure: pressureFaces with one row \[element, face\] per face, pressures and followerPressure as for ObjectSolidTetrahedron, computed with the elements in the parallel tasks of the mesh, with the analytic follower stiffness; FEMinterface.GetSolidElementFaces gives the faces whose corners are in a list of nodes.
+  - date resolved: **2026-11-19 01:02**, date raised: 2026-11-19
+- **1.13.780** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM, ObjectSolidTetrahedron: the stresses at the nodes of plastic elements exceed the yield stress (#3598)
+  - description: With J2 plasticity, the stresses at a node are computed from the strain of the displacements at the node minus the plastic strain fitted to the integration points. At higher loads the two are large and their difference is not the elastic strain of the material, so the nodal stress shows artifacts above the yield stress: solidFEMPlasticClip.py with 72 x 2 x 4 cells and 1.5 times the force gives a Mises stress of 399 MPa at nodes against 343 MPa at the integration points (yield 300 MPa). The strains and the plastic strains are correct. Fix: with plastic history, the stresses at a node or local position are the linear field of the stresses of the integration points, as the plastic strain (\#3596).
+  - **notes:** The stresses of plastic solid tetrahedra at a node or local position are the linear field of the stresses of the integration points, as the plastic strain (\#3596); before, the stress of the strain at the node minus the plastic strain there exceeded the yield stress at higher loads and showed spots in the contour plot.
+  - date resolved: **2026-11-19 01:02**, date raised: 2026-11-19
+- **1.13.779** `CHECK` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ContactCylinderCylinder: the pushed cylinder needs the full Newton method in the fast module (#3579)
+  - description: In contactCylinderCylinderRollingTest.py the pushed cylinder runs with the full Newton method, as the fast module failed now and then with the modified one; the middle point of the line contact grazes at gap 0, which is suspected, not shown. To check: the cause, and whether the modified Newton method works after \#3574.
+  - **notes:** Not reproducible after \#3574: the pushed cylinder with the modified Newton method converges in 48 runs (three step sizes, eight forces, both modules) and agrees with the full Newton method; contactCylinderCylinderRollingTest.py uses the modified Newton method again, its result unchanged.
+  - date resolved: **2026-11-19 01:02**, date raised: 2026-11-18
 - **1.13.778** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solid tetrahedra: an initial stress at the integration points (#3597)
   - description: ObjectSolidFEM and ObjectSolidTetrahedron take an initial second Piola-Kirchhoff stress S0 per integration point (parameter initialStress, empty by default), added to the stress of the material law in the forces, the geometric stiffness, the energy and the outputs, and in the trial stress of LawPlasticityJ2. The stress at the integration points of a model is accessible from Python, and a helper of exudyn.FEM evaluates a function of the reference position at the points, so that a residual or prestress given as a field, or the result of another model, becomes S0.
   - **notes:** Solid tetrahedra: initialStress of ObjectSolidFEM and ObjectSolidTetrahedron, an initial second Piola-Kirchhoff stress at the integration points added to the stress of the law, in the forces, the geometric stiffness, the strain energy, the trial stress of LawPlasticityJ2 and the outputs; mbs.GetObjectOutputIntegrationPoints gives positions, strains and stresses at the integration points; exudyn.FEM.InitialStressFromFunction evaluates a stress field of the reference position at the points.

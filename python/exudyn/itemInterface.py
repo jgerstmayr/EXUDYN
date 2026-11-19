@@ -5642,6 +5642,12 @@ class ObjectSolidFEM:
 
         initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597); type: array_like
 
+        pressureFaces: the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure (#3599); type: array_like
+
+        pressures: [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver; type: array_like
+
+        followerPressure: True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces; type: bool
+
         elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
 
         dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551); type: ArrayNodeIndex
@@ -5652,7 +5658,7 @@ class ObjectSolidFEM:
         Object has/provides the following types: ``Body``, ``MultiNoded``, ``SuperElement``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], elementsPerTask = 64, dataNodeNumbers = [], visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], pressureFaces = [], pressures = [], followerPressure = True, elementsPerTask = 64, dataNodeNumbers = [], visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.elementNodes = np.array(elementNodes)
@@ -5664,6 +5670,9 @@ class ObjectSolidFEM:
         self.numericalJacobian = numericalJacobian
         self.temperature = CheckForValidNumpyArray(temperature)
         self.initialStress = CheckForValidNumpyArray(initialStress)
+        self.pressureFaces = np.array(pressureFaces)
+        self.pressures = CheckForValidNumpyArray(pressures)
+        self.followerPressure = followerPressure
         self.elementsPerTask = elementsPerTask
         self.dataNodeNumbers = copy.copy(dataNodeNumbers)
         self.visualization = _ItemVisualization(visualization, VObjectSolidFEM)
@@ -5681,6 +5690,9 @@ class ObjectSolidFEM:
         yield 'numericalJacobian', self.numericalJacobian
         yield 'temperature', self.temperature
         yield 'initialStress', self.initialStress
+        yield 'pressureFaces', self.pressureFaces
+        yield 'pressures', self.pressures
+        yield 'followerPressure', self.followerPressure
         yield 'elementsPerTask', self.elementsPerTask
         yield 'dataNodeNumbers', self.dataNodeNumbers
         yield 'Vshow', dict(self.visualization)["show"]

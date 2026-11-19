@@ -1,0 +1,12 @@
+{
+  "number": 3600,
+  "title": "LoadDistributed: a load of a field of the position, evaluated by the body at its points",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "HIGH",
+  "description": "A load LoadDistributed on MarkerBodyMass with a type of the field (DistributedLoadType: Acceleration, Centrifugal, UserFunction), a vector parameters passed to the user function, the force per reference volume (with densityWeighted an acceleration), the velocity as an argument; the body integrates the field at points it chooses, with the Jacobian from the built-in derivative, the derivative of a symbolic user function or differences. First the solids ObjectSolidFEM and ObjectSolidTetrahedron; on MarkerNodePosition the field acts at the node only, which covers the position-based nodes. Design: nonlinearTetrahedra.md section 6.7.",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18"
+}

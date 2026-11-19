@@ -1,0 +1,17 @@
+{
+  "number": 3598,
+  "title": "ObjectSolidFEM, ObjectSolidTetrahedron: the stresses at the nodes of plastic elements exceed the yield stress",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "With J2 plasticity, the stresses at a node are computed from the strain of the displacements at the node minus the plastic strain fitted to the integration points. At higher loads the two are large and their difference is not the elastic strain of the material, so the nodal stress shows artifacts above the yield stress: solidFEMPlasticClip.py with 72 x 2 x 4 cells and 1.5 times the force gives a Mises stress of 399 MPa at nodes against 343 MPa at the integration points (yield 300 MPa). The strains and the plastic strains are correct. Fix: with plastic history, the stresses at a node or local position are the linear field of the stresses of the integration points, as the plastic strain (#3596).",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18",
+  "dateResolved": "2026-11-19 01:02",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/SolidTetrahedronKernel.h",
+  "releaseNotes": "The stresses of plastic solid tetrahedra at a node or local position are the linear field of the stresses of the integration points, as the plastic strain (#3596); before, the stress of the strain at the node minus the plastic strain there exceeded the yield stress at higher loads and showed spots in the contour plot.",
+  "resolvedInVersion": "1.13.780"
+}

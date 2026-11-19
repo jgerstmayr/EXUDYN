@@ -6520,6 +6520,95 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-38-15"></a>
+### RG4.38.15 — ContactCylinderCylinder: the pushed cylinder with the modified Newton method (2026-11-19, #3579)
+
+- Maintainer 2026-11-18: do RG4.38.15.
+- The pushed cylinder of contactCylinderCylinderRollingTest.py (4) with the bristle, swept: step sizes 5e-4, 1e-3,
+  2e-3, forces 0.1, 0.3, 0.4, 0.6, 0.9, 1.1, 1.5, 2.5 of the limit, the modified against the full Newton method, in the
+  default and the fast module: all 48 runs converge; displacement and velocity agree to 1e-6, except one stick position
+  (fast module, h = 1e-3, 0.6 of the limit) 1.6e-4 apart - a path-dependent stick state, both converged. The same with
+  discontinuous.updateJacobianAfterSwitch = False (#3574), so that switch update is not what makes it work now.
+- The failure "now and then" in the fast module was seen during the work on #3573, before its fix of ComputePoints and
+  before #3574; it is not reproducible, its cause is not known. The middle point of the line contact stays at gap 0
+  (2 of 4 points in contact), without effect on the convergence.
+- contactCylinderCylinderRollingTest.py: the pushed cylinder with the modified Newton method as the other cases; the
+  result unchanged in both modules (6.321297014927048, 6.3212970149266).
+- RG4.38 closed with it.
+
+<a id="rg22-4-design"></a>
+### RG22.1.23, RG22.4 — LoadDistributed decided (2026-11-19, #3600)
+
+- Maintainer 2026-11-19 on the questions of nonlinearTetrahedra.md section 6.7: everything as recommended, as an RG22
+  step with a DistributedLoadType; except: the rigid body with points given by the user (the body has no extension);
+  the Euler and Coriolis forces of a rotating frame decided later, not in the plan; the solids first; MarkerNodePosition
+  as well, the field acting at the node only, for all position-based nodes.
+- docs/dev/design/loadDistributed.md: the item, the interface, the points, the parameters, the decisions and the
+  sub-steps; one point open with a recommendation: the density of a node, nodeMass of the load. RG22.1.23 closed,
+  RG22.4 planned with #3600.
+
+<a id="rg22-2-study"></a>
+### RG22.2 — MarkerSuperElementRigid on large rotations: the study (2026-11-19, #3451)
+
+- Maintainer 2026-11-19: do the RG22.2 study, check whether the approach of ABAQUS makes sense.
+- tools/benchmarks/markerSuperElementRigidStudy.py: a cantilever of TET10 (ObjectSolidFEM, 40 x 2 x 2 cells, nu = 0)
+  with an end moment on MarkerSuperElementRigid, against the elastica phi = M L/(E I). Alternative approach: the end
+  face 1.015, 0.921, 0.760, 0.612, 0.458 of phi at 0.1, 0.5, 1, pi/2, 2.5 rad; the marker rotation lags behind the face
+  (0.862 against 0.962 at pi/2). Standard approach: about half of phi from 0.1 rad on - the polar moment of the node set
+  instead of its moment about the bending axis. rotationsExponentialMap 0 and 2 the same.
+- The cause is the reference geometry of the rotation and of its Jacobian, not the tangent operator of #3451.
+- ABAQUS (distributing coupling, Theory Guide): the rotation of the coupling nodes incrementally, from the spin of the
+  mid-increment positions and inertia tensor, Hughes-Winget; exact for rigid rotations, path-dependent. Proposed
+  instead: the best-fit rotation of the polar decomposition of H, path-independent, with the exact rate
+  omega = (tr(S) I - R S R^T)^-1 sum w (R X_c) x v_c, checked against differences to 6e-11 at 2.2 rad with a deformation;
+  for R = I it is the alternative approach.
+- docs/dev/design/markerSuperElementRigid.md with the measurements, ABAQUS, the proposal, four questions and the
+  sub-steps, taking over section 9.1 of nonlinearTetrahedra.md. Waits for the maintainer.
+- Network: one web search and two fetches for the ABAQUS Theory Guide (announced).
+
+<a id="rg22-1-24"></a>
+### RG22.1.24 — The stresses of plastic elements at the nodes (2026-11-19, #3598)
+
+- Maintainer 2026-11-19: solidFEMPlasticClip with a 2x finer mesh and 1.5x the force shows artifacts in StressLocal at
+  higher loads; the strains and the plastic strains are fine.
+- Measured (72 x 2 x 4 cells, 67.5 N, the load held at its maximum): Mises 399 MPa at nodes, 343 MPa at the integration
+  points, yield 300 MPa; 73 of 6525 nodes above 1.1 times the largest value of the points. The nodal stress was
+  $\mathbf{D}_0(\mathbf{E}_{node} - \mathbf{E}^p_{node})$ with the strain of the displacements at the node and the
+  plastic strain fitted to the points (#3596): both are large at higher loads, and their difference is not the elastic
+  strain the return mapping produced at any point.
+- SolidTetrahedron::StrainOrStressAt (SolidTetrahedronKernel.h): with plastic history the stresses (StressLocal,
+  Stress) at natural coordinates are the linear field of the stresses of the points (PointFieldAt), each point with
+  its own history and initial stress; the strains and the elastic case unchanged. Used by the nodal outputs of
+  ObjectSolidFEM and at the local position of ObjectSolidTetrahedron; the helper PlasticStrain of CObjectSolidFEM.cpp
+  removed.
+- After: 363 MPa at nodes (the linear field of the points extrapolated to the corners, with the hardening), 0 nodes
+  above 1.1 times the points.
+- solidPlasticStrainNodesTest.py: (4) the nodal StressLocal equals the field of the stresses of
+  GetObjectOutputIntegrationPoints, 1.8e-14; (5) the view gives the stress of a point at the point, 5e-15; the result
+  unchanged.
+
+<a id="rg22-1-25"></a>
+### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
+
+- Maintainer 2026-11-18: do the ObjectSolidFEM surface pressure.
+- Parameters pressureFaces (MatrixI, rows [element, face] - the faces of ObjectSolidTetrahedron, Abaqus S1..S4 as 0..3,
+  the form of the element surfaces of an Abaqus input file), pressures, followerPressure; checked at Assemble (2
+  columns, element and face in range, 1 or one pressure per face).
+- PreCompute sorts the faces by element (elementFacesStart, elementFaces); ComputeElementForces adds the faces of its
+  element (AddElementPressures), so that they run in the tasks of the mesh, forces and analytic follower stiffness in
+  the triplets of the element; with numericalJacobian the face derivative by central differences.
+- Kernel SolidTetrahedron::AddFacePressure: one face of an element, the forces and the stiffness (analytic or
+  numerical) into the element vector and matrix; ObjectSolidTetrahedron::AddPressureTerms uses it,
+  AddPressureForcesOfPositions removed; solidPressureTest.py unchanged.
+- FEMinterface.GetSolidElementFaces(nodeNumbers, elementSet): the faces whose three corners are in a node list.
+- solidFEMPressureTest.py: (1) the cube of TET4/TET10 under a pressure on z = 1, displacement and stress exact
+  (1.4e-13, 2.8e-12); (2) free Neo-Hooke cube under the follower pressure on 48 faces, the Cauchy stress -p at the
+  nodes to 8e-15; (3) the Jacobian of a deformed mesh against the numerical one, 7.5e-10; (4) a quarter of a
+  thick-walled cylinder ($a = 1$, $b = 2$, 8 x 1 x 4 cells of TET10, plane strain): the radial displacement of the
+  inner surface 0.0038124 against 0.0038133 of Lamé (0.2 percent, scatter included); (5) five wrong inputs refused.
+  The first run used the follower pressure with linearKinematics: the face grows with the transverse strain and the
+  displacement was 0.12 percent too large - the linear checks take followerPressure=False.
+
 <a id="rg22-1-9-2"></a>
 ### RG22.1.9.2 — The initial stress of the solid tetrahedra (2026-11-18, #3597)
 

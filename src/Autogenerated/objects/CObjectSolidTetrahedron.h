@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-18  22:10:37 (last modified)
+* @date         2026-11-19  00:42:30 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -127,8 +127,6 @@ public: // AUTO:
     //! subtracts the nodal forces of the pressures of pressureFaces, times the load factor, from the left-hand side
     //! forces; with jacobian != nullptr adds factor times the derivative of these terms by the positions (#3559)
     void AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const;
-    //! subtracts the forces of the surface pressures, of the nodal positions x, from lhs (#3559)
-    void AddPressureForcesOfPositions(const ConstSizeVector<maxCoordinates>& x, ConstSizeVector<maxCoordinates>& lhs) const;
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters

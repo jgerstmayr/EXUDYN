@@ -94,6 +94,16 @@ void CObjectSolidFEM::PreCompute() const
 		for (Index i = 0; i < nNodes; i++) { nodeElements[next[parameters.elementNodes(e, i)]++] = e * maxNodes + i; }
 	}
 
+	//the pressure faces of each element, so that the tasks of the elements compute them (#3599)
+	const MatrixI& faces = parameters.pressureFaces;
+	const Index nFaces = faces.NumberOfRows() * faces.NumberOfColumns() != 0 ? faces.NumberOfRows() : 0;
+	elementFacesStart.assign(nElements + 1, 0);
+	for (Index k = 0; k < nFaces; k++) { elementFacesStart[parameters.pressureFaces(k, 0) + 1]++; }
+	for (Index e = 0; e < nElements; e++) { elementFacesStart[e + 1] += elementFacesStart[e]; }
+	elementFaces.assign(nFaces, 0);
+	std::vector<Index> nextFace(elementFacesStart.begin(), elementFacesStart.end() - 1);
+	for (Index k = 0; k < nFaces; k++) { elementFaces[nextFace[parameters.pressureFaces(k, 0)]++] = k; }
+
 	precomputedMaterial = parameters.materialNumber;
 	precomputedCounter = material.changeCounter;
 	precomputed = true;
@@ -131,15 +141,6 @@ static const Real* ElementInitialStress(const CObjectSolidFEM& object, Index ele
 	return S0.GetDataPointer() + element * nPoints * 6;
 }
 
-//! the plastic strain of an element at natural coordinates p from its integration points, for the stress outputs
-//! (#3550, #3596); nullptr without plasticity
-static const Real* PlasticStrain(const CMaterial& material, const Real* history, Index nPoints, const Vector3D& p, Real* plasticStrain)
-{
-	if (history == nullptr || !MaterialIsGroupActive(material, MaterialGroup::Plasticity)) { return nullptr; }
-	SolidTetrahedron::PlasticStrainAt(history, nPoints, p, plasticStrain);
-	return plasticStrain;
-}
-
 //! the forces of an element in a configuration and, with computeJacobian, their derivatives by the positions and the
 //! velocities; analytic, or with numericalJacobian by central differences; the history of the start of the step (#3550)
 void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX,
@@ -160,9 +161,33 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 	{
 		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, false, jacobianX, jacobianV, history, nullptr, timeStep, S0);
 		ElementJacobianNumerical(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, X, u, v, T, jacobianX, jacobianV, history, timeStep, S0);
-		return;
 	}
-	ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, computeJacobian, jacobianX, jacobianV, history, nullptr, timeStep, S0);
+	else
+	{
+		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, computeJacobian, jacobianX, jacobianV, history, nullptr, timeStep, S0);
+	}
+	AddElementPressures(element, X, u, forces, computeJacobian ? &jacobianX : nullptr);
+}
+
+//! subtracts the forces of the pressure faces of an element, times the load factor, from its forces; with jacobianX,
+//! adds the follower stiffness (#3599)
+void CObjectSolidFEM::AddElementPressures(Index element, const ElementVector& X, const ElementVector& u, ElementVector& forces,
+	ElementMatrix* jacobianX) const
+{
+	const Index first = elementFacesStart[element], end = elementFacesStart[element + 1];
+	if (first == end) { return; }
+	const Index nNodes = NodesPerElement();
+	const bool follower = parameters.followerPressure;
+	const Real loadFactor = GetCSystemData()->GetLoadFactor();
+	Real x[3 * maxNodes];
+	for (Index c = 0; c < 3 * nNodes; c++) { x[c] = X[c] + (follower ? u[c] : 0.); }
+	for (Index k = first; k < end; k++)
+	{
+		const Index row = elementFaces[k];
+		const Real p = loadFactor * parameters.pressures[parameters.pressures.NumberOfItems() == 1 ? 0 : row];
+		SolidTetrahedron::AddFacePressure(nNodes, parameters.pressureFaces(row, 1), p, x, forces.GetDataPointer(),
+			follower ? jacobianX : nullptr, 1., parameters.numericalJacobian); //constant forces have no stiffness
+	}
 }
 
 //! the history of the converged step into the data nodes: the return mapping of each element once more with the
@@ -519,14 +544,12 @@ void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableT
 			const Index element = nodeElements[k] / maxNodes;
 			const Index localNode = nodeElements[k] % maxNodes;
 			GetElementCoordinates(element, X, u, nullptr, configuration);
-			Real temperatureValues[maxNodes], plasticStrain[6];
-			const Vector3D p = NodeLocalPosition(nNodes, localNode);
-			const Real* S0 = ElementInitialStress(*this, element, numberOfPoints);
-			Real S0node[6]; //the initial stress at the node, from the field of the points (#3597)
-			if (S0) { PointFieldAt(S0, 6, numberOfPoints, p, S0node); }
-			sum += StrainOrStress(variableType, material, nNodes, parameters.linearKinematics, X, u, p,
-				ElementTemperatures(element, temperatureValues),
-				PlasticStrain(material, ElementHistory(*this, element, configuration), numberOfPoints, p, plasticStrain), S0 ? S0node : nullptr);
+			Real temperatureValues[maxNodes];
+			const Real* history = ElementHistory(*this, element, configuration);
+			sum += StrainOrStressAt(variableType, material, nNodes, numberOfPoints, parameters.linearKinematics, X, u,
+				NodeLocalPosition(nNodes, localNode), ElementTemperatures(element, temperatureValues),
+				MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? history : nullptr,
+				ElementInitialStress(*this, element, numberOfPoints)); //the fields of the points at the node (#3596, #3597, #3598)
 		}
 		if (end > start) { sum *= 1. / (Real)(end - start); }
 		value.CopyFrom(sum);

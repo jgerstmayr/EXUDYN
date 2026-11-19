@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-18  22:10:37 (last modified)
+* @date         2026-11-19  00:42:30 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -124,6 +124,9 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "numericalJacobian")) { EPyUtils::FromPython(d["numericalJacobian"], cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); }
         if (EPyUtils::DictItemExists(d, "temperature")) { EPyUtils::FromPython(d["temperature"], cObjectSolidFEM->GetParameters().temperature); }
         if (EPyUtils::DictItemExists(d, "initialStress")) { EPyUtils::FromPython(d["initialStress"], cObjectSolidFEM->GetParameters().initialStress); }
+        if (EPyUtils::DictItemExists(d, "pressureFaces")) { EPyUtils::FromPython(d["pressureFaces"], cObjectSolidFEM->GetParameters().pressureFaces); }
+        if (EPyUtils::DictItemExists(d, "pressures")) { EPyUtils::FromPython(d["pressures"], cObjectSolidFEM->GetParameters().pressures); }
+        if (EPyUtils::DictItemExists(d, "followerPressure")) { EPyUtils::FromPython(d["followerPressure"], cObjectSolidFEM->GetParameters().followerPressure, "ObjectSolidFEM.followerPressure"); }
         if (EPyUtils::DictItemExists(d, "elementsPerTask")) { EPyUtils::FromPython(d["elementsPerTask"], cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); }
         if (EPyUtils::DictItemExists(d, "dataNodeNumbers")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["dataNodeNumbers"], cObjectSolidFEM->GetParameters().dataNodeNumbers); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
@@ -149,6 +152,9 @@ public: // AUTO:
         d["numericalJacobian"] = (bool)cObjectSolidFEM->GetParameters().numericalJacobian;
         d["temperature"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature);
         d["initialStress"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().initialStress);
+        d["pressureFaces"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressureFaces);
+        d["pressures"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressures);
+        d["followerPressure"] = (bool)cObjectSolidFEM->GetParameters().followerPressure;
         d["elementsPerTask"] = (Index)cObjectSolidFEM->GetParameters().elementsPerTask;
         d["dataNodeNumbers"] = EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers);
         d["name"] = (std::string)name;
@@ -173,6 +179,9 @@ public: // AUTO:
         else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().numericalJacobian); } //! AUTO: get parameter
         else if (parameterName.compare("temperature") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature); } //! AUTO: get parameter
         else if (parameterName.compare("initialStress") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().initialStress); } //! AUTO: get parameter
+        else if (parameterName.compare("pressureFaces") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressureFaces); } //! AUTO: get parameter
+        else if (parameterName.compare("pressures") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressures); } //! AUTO: get parameter
+        else if (parameterName.compare("followerPressure") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().followerPressure); } //! AUTO: get parameter
         else if (parameterName.compare("elementsPerTask") == 0) { return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); } //! AUTO: get parameter
         else if (parameterName.compare("dataNodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectSolidFEM->GetShow()); } //! AUTO: get parameter
@@ -198,6 +207,9 @@ public: // AUTO:
         else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); } //! AUTO: set parameter
         else if (parameterName.compare("temperature") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().temperature); } //! AUTO: set parameter
         else if (parameterName.compare("initialStress") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().initialStress); } //! AUTO: set parameter
+        else if (parameterName.compare("pressureFaces") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().pressureFaces); } //! AUTO: set parameter
+        else if (parameterName.compare("pressures") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().pressures); } //! AUTO: set parameter
+        else if (parameterName.compare("followerPressure") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().followerPressure, "ObjectSolidFEM.followerPressure"); } //! AUTO: set parameter
         else if (parameterName.compare("elementsPerTask") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); } //! AUTO: set parameter
         else if (parameterName.compare("dataNodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); } //! AUTO: set parameter

@@ -7304,8 +7304,6 @@ definitions.append(ItemDefinition(
     //! subtracts the nodal forces of the pressures of pressureFaces, times the load factor, from the left-hand side
     //! forces; with jacobian != nullptr adds factor times the derivative of these terms by the positions (#3559)
     void AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const;
-    //! subtracts the forces of the surface pressures, of the nodal positions x, from lhs (#3559)
-    void AddPressureForcesOfPositions(const ConstSizeVector<maxCoordinates>& x, ConstSizeVector<maxCoordinates>& lhs) const;
 """,
     cParentClass=ParentClassCObjectBody,
     overallDescription=r'A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.',
@@ -7419,8 +7417,7 @@ definitions.append(ItemDefinition(
 
     With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces -, while
     its outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453). Its
-    surface pressure still acts: single tetrahedra with `activeElement = False` on the surface of an ObjectSolidFEM
-    carry a pressure on the mesh, which computes the elements (#3559).
+    surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #one TET4 of steel, the face z = 0 clamped, pulled at its top corner
@@ -7603,6 +7600,8 @@ definitions.append(ItemDefinition(
     mutable std::vector<Real> massIntegrals; //!< per mesh node int rho N_i dV over the mesh
     mutable std::vector<Index> nodeElementsStart; //!< the elements of mesh node k are nodeElements[nodeElementsStart[k]] ... nodeElements[nodeElementsStart[k+1]-1]
     mutable std::vector<Index> nodeElements; //!< per mesh node its elements, as element * maxNodes + local node
+    mutable std::vector<Index> elementFacesStart; //!< the pressure faces of element e are the rows elementFaces[elementFacesStart[e]] ... of pressureFaces (#3599)
+    mutable std::vector<Index> elementFaces; //!< the rows of pressureFaces, ordered by element
     mutable Real volume = 0.; //!< the reference volume of the mesh
 """,
     addPublicC=r"""    //! the number of elements, the rows of elementNodes
@@ -7615,6 +7614,8 @@ definitions.append(ItemDefinition(
     void GetElementCoordinates(Index element, ElementVector& X, ElementVector& u, ElementVector* v, ConfigurationType configuration) const;
     //! the forces of an element and, with computeJacobian, their derivatives by the positions and the velocities
     void ComputeElementForces(Index element, ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV) const;
+    //! subtracts the forces of the pressure faces of an element from its forces; with jacobianX, adds the follower stiffness (#3599)
+    void AddElementPressures(Index element, const ElementVector& X, const ElementVector& u, ElementVector& forces, ElementMatrix* jacobianX) const;
     //! M_e q_tt of an element added to its forces
     void AddElementMassTimesAcceleration(Index element, const Vector& systemAccelerations, const ArrayIndex& ltg, ElementVector& forces) const;
     //! the Jacobian of an element as triplets in global indices
@@ -7673,6 +7674,16 @@ definitions.append(ItemDefinition(
     points (`Position` in the reference configuration) and their stresses (`StressLocal`), which are the initial stress
     for another model on the same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference
     position at the points, for a stress given as a field (#3597).
+
+    #### Surface pressure
+
+    Each row of `pressureFaces` is a face with a pressure, `[element, face]`: the row of `elementNodes` and the local
+    face 0..3 in the numbering of Abaqus C3D4 and C3D10, as `pressureFaces` of `ObjectSolidTetrahedron` - the element
+    faces of a surface of an Abaqus input file. `FEMinterface.GetSolidElementFaces` gives the faces whose corners are
+    in a list of nodes, for example of `GetNodesInPlane`. `pressures` gives one pressure per face or one for all faces,
+    positive pushing into the body; the forces, the follower stiffness with `followerPressure` and the scaling by the
+    load factor of the static solver are those of `ObjectSolidTetrahedron`. The faces are computed with their element,
+    in the parallel tasks of the mesh (#3599).
 
     #### Parallel computation
 
@@ -7770,6 +7781,18 @@ definitions.append(ItemDefinition(
             pythonName='initialStress',
             defaultValue='Matrix()',
             description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597)'),
+        ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
+            pythonName='pressureFaces',
+            defaultValue='MatrixI()',
+            description=r'the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure (#3599)'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='pressures',
+            defaultValue='Vector()',
+            description=r'[SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='followerPressure',
+            defaultValue=True,
+            description=r'True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces'),
         ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
             pythonName='elementsPerTask',
             defaultValue=64,

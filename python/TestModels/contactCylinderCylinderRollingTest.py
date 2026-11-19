@@ -124,9 +124,7 @@ Check(abs(omega1 - expected) < 1e-3*omega0, 'dry rolling resistance, hollow: ' +
 kT, dT = 1e4, 50.
 def Pushed(force, **contactParameters):
     SC, mbs, body, contact = Cylinder(force=[0, force, 0], **contactParameters)
-    settings = Settings(1.)
-    settings.timeIntegration.newton.useModifiedNewton = False #the middle point of the line contact grazes at gap 0
-    mbs.SolveDynamic(settings)
+    mbs.SolveDynamic(Settings(1.))
     nData = mbs.GetObject(contact)['nodeNumber']
     gaps = mbs.GetNodeOutput(nData, exu.OutputVariableType.Coordinates)[0::7]
     return mbs.GetObjectOutputBody(body, exu.OutputVariableType.Displacement, [0, 0, 0])[1], \

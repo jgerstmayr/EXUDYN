@@ -3614,6 +3614,29 @@ class FEMinterface:
             elementSet = self.elementSets.index(sets[0])
         return elements[np.array(self.elementSets[elementSet]['ElementNumbers'], dtype=int)]
 
+    def GetSolidElementFaces(self, nodeNumbers, elementSet=None):
+        """the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for
+        pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the
+        numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3,
+        face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface (#3599)
+
+        Args:
+            nodeNumbers: the mesh node numbers of the surface
+            elementSet: as in GetSolidElements, the same as for CreateSolidFEM
+
+        Returns:
+            a numpy array of int with 2 columns, one row [element, face] per face; empty (0 x 2) if no face is found
+        """
+        elements = self.GetSolidElements(elementSet)
+        inSet = np.zeros(len(self.nodes['Position']), dtype=bool)
+        inSet[np.array(nodeNumbers, dtype=int)] = True
+        faces = []
+        for (face, corners) in enumerate([[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]]):
+            for e in np.nonzero(np.all(inSet[elements[:, corners]], axis=1))[0]:
+                faces.append([int(e), face])
+        faces.sort()
+        return np.array(faces, dtype=int).reshape(-1, 2)
+
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def CreateSolidFEM(self, mbs, materialNumber, elementSet=None, nodeNumbers=None, color=[0.9,0.4,0.4,1.], **parameters):
         """add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on

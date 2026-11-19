@@ -913,6 +913,36 @@ namespace SolidTetrahedron
 		return result;
 	}
 
+	//! the strain or stress output of StrainOrStress at natural coordinates p of an element with the history of its nPoints
+	//! integration points (nullptr: none, or no plasticity) and the initial stress of the points (nullptr: none); the
+	//! plastic strain and the initial stress at p from the field of the points; with plastic history, the stresses are the
+	//! field of the stresses of the points: at a node, the strain from the displacements minus the fitted plastic strain is
+	//! no elastic strain of the material, and its stress exceeds the yield stress there (#3598)
+	inline Vector6D StrainOrStressAt(OutputVariableType variableType, const CMaterial& material, Index nNodes, Index nPoints,
+		bool linear, const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures,
+		const Real* history, const Real* initialStress)
+	{
+		Vector6D result;
+		if (history && (variableType == OutputVariableType::StressLocal || variableType == OutputVariableType::Stress))
+		{
+			const Rule rule = IntegrationRule(nPoints);
+			Real values[maxPoints * 6];
+			for (Index g = 0; g < nPoints; g++)
+			{
+				const Vector6D v = StrainOrStress(variableType, material, nNodes, linear, X, u, rule.points[g], temperatures,
+					&history[g * historyJ2], initialStress ? &initialStress[g * 6] : nullptr);
+				for (Index I = 0; I < 6; I++) { values[g * 6 + I] = v[I]; }
+			}
+			PointFieldAt(values, 6, nPoints, p, result.GetDataPointer());
+			return result;
+		}
+		Real plasticStrain[6], S0[6];
+		if (history) { PlasticStrainAt(history, nPoints, p, plasticStrain); }
+		if (initialStress) { PointFieldAt(initialStress, 6, nPoints, p, S0); }
+		return StrainOrStress(variableType, material, nNodes, linear, X, u, p, temperatures, history ? plasticStrain : nullptr,
+			initialStress ? S0 : nullptr);
+	}
+
 	//! the output variable of an element at its integration points into the rows firstRow, firstRow + 1, ... of value:
 	//! Position and Displacement 3 columns, the strains and stresses 6 (Voigt), from the history and the initial stress of
 	//! the points themselves (#3597)
@@ -1044,6 +1074,49 @@ namespace SolidTetrahedron
 						{
 							stiffness[(3 * i + a) * n + 3 * j + b] += cEta * skewXi(a, b) + cXi * skewEta(a, b);
 						}
+					}
+				}
+			}
+		}
+	}
+
+	//! subtracts the forces of a pressure p on the local face of an element of nNodes nodes, at the nodal positions x
+	//! (3 per node), from lhs (3 per node); with jacobian != nullptr, adds factor times the derivative of -f by x, the
+	//! follower stiffness, analytic or, with numerical, by central differences of the face forces (#3559, #3599)
+	template<class TMatrix>
+	inline void AddFacePressure(Index nNodes, Index face, Real p, const Real* x, Real* lhs, TMatrix* jacobian, Real factor,
+		bool numerical = false)
+	{
+		Index faceNodes[maxFaceNodes];
+		Real xFace[maxFaceCoordinates], fFace[maxFaceCoordinates], kFace[maxFaceCoordinates * maxFaceCoordinates];
+		const Index nf = FaceNodes(nNodes, face, faceNodes);
+		const Index nfc = 3 * nf;
+		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { xFace[3 * i + a] = x[3 * faceNodes[i] + a]; } }
+		FacePressureForces(nf, xFace, p, fFace, (jacobian && !numerical) ? kFace : nullptr);
+		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { lhs[3 * faceNodes[i] + a] -= fFace[3 * i + a]; } }
+		if (!jacobian) { return; }
+		if (numerical) //the derivative of the face forces by the coordinates of the face nodes, a check of the analytic one
+		{
+			Real fPlus[maxFaceCoordinates], fMinus[maxFaceCoordinates];
+			for (Index c = 0; c < nfc; c++)
+			{
+				const Real xc = xFace[c];
+				const Real h = 1e-6 * EXUstd::Maximum(1., fabs(xc));
+				xFace[c] = xc + h; FacePressureForces(nf, xFace, p, fPlus, nullptr);
+				xFace[c] = xc - h; FacePressureForces(nf, xFace, p, fMinus, nullptr);
+				xFace[c] = xc;
+				for (Index r = 0; r < nfc; r++) { kFace[r * nfc + c] = (fPlus[r] - fMinus[r]) / (2. * h); }
+			}
+		}
+		for (Index i = 0; i < nf; i++)
+		{
+			for (Index j = 0; j < nf; j++)
+			{
+				for (Index a = 0; a < 3; a++)
+				{
+					for (Index b = 0; b < 3; b++)
+					{
+						(*jacobian)(3 * faceNodes[i] + a, 3 * faceNodes[j] + b) -= factor * kFace[(3 * i + a) * nfc + 3 * j + b];
 					}
 				}
 			}

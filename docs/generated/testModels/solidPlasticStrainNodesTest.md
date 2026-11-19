@@ -17,8 +17,11 @@ You can view and download this file on Github: [solidPlasticStrainNodesTest.py](
 #           of each element at the node, averaged over the elements of the node. (1) The nodal output equals that field
 #           computed here from the data nodes. (2) A single element on the mesh (CreateSolidTetrahedraFromFEM, a view)
 #           gives at an integration point the value of the point. (3) At the surface the nodes see the field of the
-#           points: the largest equivalent plastic strain of the nodes is not below that of the points. The result is
-#           the number of failed checks plus the largest equivalent plastic strain of the nodes.
+#           points: the largest equivalent plastic strain of the nodes is not below that of the points. (4) The stresses
+#           at a node (StressLocal) are the linear field of the stresses of the integration points
+#           (GetObjectOutputIntegrationPoints) in the same way, not the stress of the strain at the node minus the plastic
+#           strain there, which exceeds the yield stress (#3598); (5) the view gives the stress of a point at the point.
+#           The result is the number of failed checks plus the largest equivalent plastic strain of the nodes.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-18
@@ -109,6 +112,26 @@ maxNodes = max(Equivalent(e) for e in output)
 maxPoints = max(Equivalent(h[g, :6]) for h in history for g in range(4))
 exu.Print('largest equivalent plastic strain: nodes', maxNodes, ', integration points', maxPoints)
 Check(maxNodes >= maxPoints, 'the nodes reach the plastic strain of the points: ' + str([maxNodes, maxPoints]))
+
+#(4) the stresses at the nodes are the field of the stresses of the points (#3598)
+pointStress = np.array(mbs.GetObjectOutputIntegrationPoints(oMesh, exu.OutputVariableType.StressLocal)).reshape(len(elements), 4, 6)
+nodalSum[:] = 0
+for (element, S) in zip(elements, pointStress):
+    coefficients = np.linalg.solve(basis, S)
+    for (local, node) in enumerate(element):
+        nodalSum[node] += np.concatenate([[1], nodeLocal[local]]) @ coefficients
+expectedStress = nodalSum/count[:, None]
+outputStress = np.array([mbs.GetObjectOutputSuperElement(oMesh, exu.OutputVariableType.StressLocal, k) for k in range(len(expected))])
+errorStress = np.abs(outputStress - expectedStress).max()
+exu.Print('the nodal stress against the field of the stresses of the points: error', errorStress, ', largest', np.abs(expectedStress).max())
+Check(errorStress < 1e-12*np.abs(expectedStress).max(), 'the nodal stress is the field of the points: ' + str(errorStress))
+
+#(5) the view gives the stress of an integration point at the point
+viewStress = np.array(mbs.GetObjectOutputIntegrationPoints(oView, exu.OutputVariableType.StressLocal))
+errorViewStress = max(np.abs(np.array(mbs.GetObjectOutputBody(oView, exu.OutputVariableType.StressLocal, list(points[g]))) - viewStress[g]).max()
+                      for g in range(4))
+exu.Print('the view: the stress at its integration points, error', errorViewStress)
+Check(errorViewStress < 1e-12*np.abs(viewStress).max(), 'the view: the stress at an integration point: ' + str(errorViewStress))
 
 if not testIsActive: #the bent cantilever with the equivalent plastic strain as contour
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StrainPlasticLocal

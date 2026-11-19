@@ -735,7 +735,7 @@ outcome: !InternalError !InternalError !InternalError !InternalError !RuntimeErr
   ObjectFFRF: VtriangleMesh(class)
   ObjectFFRFreducedOrder: VtriangleMesh(class)
   ObjectGenericODE2: VtriangleMesh(class)
-  ObjectSolidFEM: VtriangleMesh(class) elementNodes(class)
+  ObjectSolidFEM: VtriangleMesh(class) elementNodes(class) pressureFaces(class)
 
 outcome: !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError
   ObjectKinematicTree: jointTypes(class,dict,set)
@@ -1094,7 +1094,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   ObjectRigidBody: Vshow(class,dict,set) activeBody(class,dict,set)
   ObjectRigidBody2D: Vshow(class,dict,set)
   ObjectRotationalMass1D: Vshow(class,dict,set)
-  ObjectSolidFEM: Vshow(class,dict,set) VshowNodes(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
+  ObjectSolidFEM: Vshow(class,dict,set) VshowNodes(class,dict,set) followerPressure(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
   ObjectSolidTetrahedron: Vshow(class,dict,set) activeElement(class,dict,set) followerPressure(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
   ObjectUserBody: Vshow(class,dict,set) constantMassMatrix(class,dict,set)
   SensorBody: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
@@ -1349,7 +1349,7 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError 
   ObjectGenericODE1: rhsVector(class,dict)
   ObjectGenericODE2: forceVector(class,dict)
   ObjectJointUser: parameters(class,dict)
-  ObjectSolidFEM: temperature(class,dict)
+  ObjectSolidFEM: pressures(class,dict) temperature(class,dict)
   ObjectSolidTetrahedron: initialStress(class,dict) pressures(class,dict) temperature(class,dict)
   ObjectUserBody: parameters(class,dict)
 
@@ -1371,7 +1371,7 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !ValueError nu
   ObjectGenericODE1: rhsVector(set)
   ObjectGenericODE2: forceVector(set)
   ObjectJointUser: parameters(set)
-  ObjectSolidFEM: temperature(set)
+  ObjectSolidFEM: pressures(set) temperature(set)
   ObjectSolidTetrahedron: initialStress(set) pressures(set) temperature(set)
   ObjectUserBody: parameters(set)
 
@@ -1402,7 +1402,7 @@ outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !Runtime
   ObjectFFRF: VtriangleMesh(dict)
   ObjectFFRFreducedOrder: VtriangleMesh(dict)
   ObjectGenericODE2: VtriangleMesh(dict)
-  ObjectSolidFEM: VtriangleMesh(dict) elementNodes(dict)
+  ObjectSolidFEM: VtriangleMesh(dict) elementNodes(dict) pressureFaces(dict)
 
 outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !ValueError numpy1x1i=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2i=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !TypeError
   ObjectContactConvexConvex: triangles0(set) triangles1(set)
@@ -1410,7 +1410,7 @@ outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !ValueEr
   ObjectFFRF: VtriangleMesh(set)
   ObjectFFRFreducedOrder: VtriangleMesh(set)
   ObjectGenericODE2: VtriangleMesh(set)
-  ObjectSolidFEM: VtriangleMesh(set) elementNodes(set)
+  ObjectSolidFEM: VtriangleMesh(set) elementNodes(set) pressureFaces(set)
 
 outcome: str=bool=0.0
   ObjectConnectorRigidBodySpringDamper: intrinsicFormulation(omit)
@@ -1520,7 +1520,7 @@ outcome: str=default
   ObjectRigidBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) activeBody(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit) physicsInertia(omit)
   ObjectRigidBody2D: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit)
   ObjectRotationalMass1D: VgraphicsData(omit) Vshow(omit) inertia(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
-  ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) dataNodeNumbers(omit) elementNodes(omit) elementsPerTask(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
+  ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) dataNodeNumbers(omit) elementNodes(omit) elementsPerTask(omit) followerPressure(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) pressureFaces(omit) pressures(omit) temperature(omit)
   ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) dataNodeNumber(omit) followerPressure(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) pressureFaces(omit) pressures(omit) temperature(omit)
   ObjectUserBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) constantMassMatrix(omit) forceUserFunction(omit) massIntegralUserFunction(omit) massMatrixUserFunction(omit) nodeNumbers(omit) outputVariableUserFunction(omit) parameters(omit) positionJacobianUserFunction(omit) positionUserFunction(omit) rotationJacobianUserFunction(omit) rotationMatrixUserFunction(omit)
   SensorBody: Vshow(omit) bodyNumber(omit) fileName(omit) localPosition(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)

@@ -205,6 +205,8 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	{
 		ComputeElementForces(u, v, forces, true, jacobianX, jacobianV);
 	}
+	forces.SetNumberOfItems(n); //not used here, only the stiffness of the pressure
+	forces.SetAll(0.);
 	AddPressureTerms(forces, &jacobianX, 1.);
 	jacobianODE2.SetUseDenseMatrix(true);
 	ResizableMatrix& jac = jacobianODE2.GetInternalDenseMatrix();
@@ -222,69 +224,15 @@ void CObjectSolidTetrahedron::AddPressureTerms(ConstSizeVector<maxCoordinates>& 
 {
 	const Index nFaces = parameters.pressureFaces.NumberOfItems();
 	if (nFaces == 0) { return; }
-	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
 	const Real loadFactor = GetCSystemData()->GetLoadFactor();
 	const bool follower = parameters.followerPressure;
-	if (jacobian && !follower) { return; } //constant forces
 	ConstSizeVector<maxCoordinates> x;
 	GetNodalPositions(x, follower ? ConfigurationType::Current : ConfigurationType::Reference);
-	if (jacobian && parameters.numericalJacobian) //central differences of the pressure forces, a check of the analytic stiffness
-	{
-		const Index n = x.NumberOfItems();
-		ConstSizeVector<maxCoordinates> fPlus, fMinus;
-		for (Index c = 0; c < n; c++)
-		{
-			const Real h = 1e-6 * EXUstd::Maximum(1., fabs(x[c]));
-			const Real xc = x[c];
-			fPlus.SetNumberOfItems(n); fPlus.SetAll(0.);
-			fMinus.SetNumberOfItems(n); fMinus.SetAll(0.);
-			x[c] = xc + h; AddPressureForcesOfPositions(x, fPlus);
-			x[c] = xc - h; AddPressureForcesOfPositions(x, fMinus);
-			x[c] = xc;
-			for (Index r = 0; r < n; r++) { (*jacobian)(r, c) += factor * (fPlus[r] - fMinus[r]) / (2. * h); }
-		}
-		return;
-	}
-	if (!jacobian) { AddPressureForcesOfPositions(x, lhs); return; }
-	Index faceNodes[maxFaceNodes];
-	Real xFace[maxFaceCoordinates], fFace[maxFaceCoordinates], kFace[maxFaceCoordinates * maxFaceCoordinates];
 	for (Index k = 0; k < nFaces; k++)
 	{
 		const Real p = loadFactor * parameters.pressures[parameters.pressures.NumberOfItems() == 1 ? 0 : k];
-		const Index nf = FaceNodes(nNodes, parameters.pressureFaces[k], faceNodes);
-		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { xFace[3 * i + a] = x[3 * faceNodes[i] + a]; } }
-		FacePressureForces(nf, xFace, p, fFace, kFace);
-		const Index nfc = 3 * nf;
-		for (Index i = 0; i < nf; i++)
-		{
-			for (Index j = 0; j < nf; j++)
-			{
-				for (Index a = 0; a < 3; a++)
-				{
-					for (Index b = 0; b < 3; b++)
-					{
-						(*jacobian)(3 * faceNodes[i] + a, 3 * faceNodes[j] + b) -= factor * kFace[(3 * i + a) * nfc + 3 * j + b];
-					}
-				}
-			}
-		}
-	}
-}
-
-//! subtracts the forces of the surface pressures times the load factor, of the nodal positions x, from lhs (#3559)
-void CObjectSolidTetrahedron::AddPressureForcesOfPositions(const ConstSizeVector<maxCoordinates>& x, ConstSizeVector<maxCoordinates>& lhs) const
-{
-	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
-	const Real loadFactor = GetCSystemData()->GetLoadFactor();
-	Index faceNodes[maxFaceNodes];
-	Real xFace[maxFaceCoordinates], fFace[maxFaceCoordinates];
-	for (Index k = 0; k < parameters.pressureFaces.NumberOfItems(); k++)
-	{
-		const Real p = loadFactor * parameters.pressures[parameters.pressures.NumberOfItems() == 1 ? 0 : k];
-		const Index nf = FaceNodes(nNodes, parameters.pressureFaces[k], faceNodes);
-		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { xFace[3 * i + a] = x[3 * faceNodes[i] + a]; } }
-		FacePressureForces(nf, xFace, p, fFace, nullptr);
-		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { lhs[3 * faceNodes[i] + a] -= fFace[3 * i + a]; } }
+		SolidTetrahedron::AddFacePressure(parameters.nodeNumbers.NumberOfItems(), parameters.pressureFaces[k], p, x.GetDataPointer(),
+			lhs.GetDataPointer(), follower ? jacobian : nullptr, factor, parameters.numericalJacobian); //constant forces have no stiffness
 	}
 }
 
@@ -391,14 +339,10 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		GetNodalDisplacements(u, configuration);
 		PreCompute(); //numberOfPoints
 		const Real* history = DataNodeHistory(*this, configuration);
-		Real plasticStrain[6]; //the field of the integration points at the local position (#3550, #3596)
 		const bool plastic = history && MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity);
-		if (plastic) { SolidTetrahedron::PlasticStrainAt(history, numberOfPoints, localPosition, plasticStrain); }
-		const Real* S0 = InitialStress(*this);
-		Real S0point[6]; //the initial stress at the local position, from the field of the points (#3597)
-		if (S0) { SolidTetrahedron::PointFieldAt(S0, 6, numberOfPoints, localPosition, S0point); }
-		value.CopyFrom(StrainOrStress(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), parameters.linearKinematics, X, u, localPosition,
-			NodalTemperatures(), plastic ? plasticStrain : nullptr, S0 ? S0point : nullptr));
+		value.CopyFrom(SolidTetrahedron::StrainOrStressAt(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints,
+			parameters.linearKinematics, X, u, localPosition, NodalTemperatures(), plastic ? history : nullptr,
+			InitialStress(*this))); //the fields of the points at the local position (#3550, #3596, #3597, #3598)
 		break;
 	}
 	case OutputVariableType::Temperature: //the interpolated temperature, or the reference temperature (#3586)

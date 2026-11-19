@@ -214,6 +214,16 @@ node take it as well. Before, the mean of the points of an element was used, whi
 spots in the contour plot of a fine mesh. `CreateSolidTetrahedraFromFEM` gives each element the data node of its
 history and the temperatures of its nodes (#3596).
 
+**The stresses of plastic solid tetrahedra at a node** are the linear field of the stresses of the integration points
+of each element at the node, averaged over the elements of the node, as the plastic strain. Before, they were the
+stresses of the strain at the node minus the plastic strain there, which exceeded the yield stress at higher loads and
+showed spots in the contour plot (#3598).
+
+**A surface pressure on ObjectSolidFEM**: `pressureFaces` (one row `[element, face]` per face), `pressures` and
+`followerPressure`, as for `ObjectSolidTetrahedron`, computed with the elements in the parallel tasks of the mesh;
+`FEMinterface.GetSolidElementFaces` gives the faces whose corners are in a list of nodes, for example of a plane.
+Before, a pressure on a mesh needed inactive single tetrahedra on its surface (#3599).
+
 **An initial stress of the solid tetrahedra**: `initialStress` of `ObjectSolidFEM` (one row of 6 values per integration
 point of the elements) and of `ObjectSolidTetrahedron` (6 values per point) is an initial second Piola-Kirchhoff stress
 $\mathbf{S}_0$ added to the stress of the law - in the forces, the geometric stiffness (the stress stiffening of a

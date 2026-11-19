@@ -363,6 +363,7 @@ def TestExamplesReferenceSolution():
         'contactCylinderTriangleRollingTest.py':0.6730120458883952, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.6730120458864391;new 2026-11-18: rolling resistance of ContactCylinderTriangle, the velocity after 1 s (#3546)
         'contactCylinderCylinderRollingTest.py':6.321297014927048, #new 2026-11-18: rolling resistance of ContactCylinderCylinder, the angular velocity after 0.5 s (#3548)
         'solidInitialStressTest.py':1.11190556, #new 2026-11-18: the initial stress of the solid tetrahedra, the frequency ratio of the prestressed bar (#3597)
+        'solidFEMPressureTest.py':0.0038124301514771354, #new 2026-11-19: the surface pressure of ObjectSolidFEM, the cylinder against Lame (#3599)
         'solidPlasticStrainNodesTest.py':0.01318538, #new 2026-11-18: the plastic strain at the nodes from the field of the integration points (#3596)
         'contactSphereTorusRollingTest.py':7.500477418240217, #new 2026-11-18: rolling resistance of ContactSphereTorus, the angular velocity after 0.5 s (#3547)
         'raytracerNOGLFWtest.py':0.28115557230831,                  #2026-11-12: soft shadows sampled on a rotated spiral, adaptive, depth-aware filtering, transparent occluders, relative shadow-ray offset (#3470-#3477); before 0.28013531271596; 2026-10-10: the edges of the bricks in front of the focal plane are drawn (#2951); before 0.28161678591179; 2026-10-01: the node of the rigid body is raytraced as a sphere (#2709); new 2026-01-03

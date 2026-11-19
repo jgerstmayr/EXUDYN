@@ -1,0 +1,12 @@
+{
+  "number": 3601,
+  "title": "Design notes of finished steps into the internals: nonlinearTetrahedra.md and the survey of docs/dev/design",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "The notes of docs/dev/design checked against the plan (WORKFLOW.md section 8.4): nonlinearTetrahedra.md closes with RG22.1.1 - what is built into docs/dev/internals, the open parts (distributed loads, heat conduction, the tangent operator of RG22.2) to the notes of their steps; the other notes closed where their steps are finished.",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18"
+}

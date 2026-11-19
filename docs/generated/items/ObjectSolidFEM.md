@@ -30,6 +30,9 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **initialStress** | NumpyMatrix |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597) |
+| **pressureFaces** | NumpyMatrixI |  | [] | the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure (#3599) |
+| **pressures** | NumpyVector |  | [] | [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver |
+| **followerPressure** | Bool |  | True | True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces |
 | **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530) |
 | **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551) |
 | **visualization** | VObjectSolidFEM |  |  | parameters for visualization of item |
@@ -105,6 +108,16 @@ points (`Position` in the reference configuration) and their stresses (`StressLo
 for another model on the same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference
 position at the points, for a stress given as a field (#3597).
 
+### Surface pressure
+
+Each row of `pressureFaces` is a face with a pressure, `[element, face]`: the row of `elementNodes` and the local
+face 0..3 in the numbering of Abaqus C3D4 and C3D10, as `pressureFaces` of `ObjectSolidTetrahedron` - the element
+faces of a surface of an Abaqus input file. `FEMinterface.GetSolidElementFaces` gives the faces whose corners are
+in a list of nodes, for example of `GetNodesInPlane`. `pressures` gives one pressure per face or one for all faces,
+positive pushing into the body; the forces, the follower stiffness with `followerPressure` and the scaling by the
+load factor of the static solver are those of `ObjectSolidTetrahedron`. The faces are computed with their element,
+in the parallel tasks of the mesh (#3599).
+
 ### Parallel computation
 
 The object gives the parallel loops of the residual, the Jacobian and the mass matrix one task per `elementsPerTask`
@@ -151,3 +164,6 @@ mbs.SolveStatic(settings)
 #the vertical displacement of the top corner
 exu.sys['testResult'] = mbs.GetNodeOutput(nodes[7], exu.OutputVariableType.Displacement)[2]
 ```
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMPressureTest.py) (TM)

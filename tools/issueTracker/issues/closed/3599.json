@@ -1,0 +1,17 @@
+{
+  "number": 3599,
+  "title": "ObjectSolidFEM: surface pressure on faces of its elements",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "ObjectSolidFEM gets pressureFaces (one row [element, local face] per face, the faces of Abaqus C3D4/C3D10 as for ObjectSolidTetrahedron), pressures and followerPressure; the faces are computed with their element in the parallel tasks of the mesh, with the analytic follower stiffness, scaled by the load factor of the static solver. FEMinterface.GetSolidElementFaces gives the faces whose corners lie in a list of nodes. Today a pressure on a mesh needs inactive single tetrahedra on its surface.",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18",
+  "dateResolved": "2026-11-19 01:02",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectSolidFEM.cpp",
+  "releaseNotes": "ObjectSolidFEM has a surface pressure: pressureFaces with one row [element, face] per face, pressures and followerPressure as for ObjectSolidTetrahedron, computed with the elements in the parallel tasks of the mesh, with the analytic follower stiffness; FEMinterface.GetSolidElementFaces gives the faces whose corners are in a list of nodes.",
+  "resolvedInVersion": "1.13.781"
+}

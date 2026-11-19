@@ -185,8 +185,7 @@ it scales the loads, so that a static solve ramps them; in time they are changed
 
 With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces -, while
 its outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453). Its
-surface pressure still acts: single tetrahedra with `activeElement = False` on the surface of an ObjectSolidFEM
-carry a pressure on the mesh, which computes the elements (#3559).
+surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
 
 (miniexample-objectsolidtetrahedron)=
 ## Mini example
