@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.784.dev1
+- Exudyn version = 1.13.785.dev1
 - last change = 2026-11-19
 - Number of issues = 3604
-- Number of resolved issues = 3561 (784 in current version)
+- Number of resolved issues = 3562 (785 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9196,6 +9196,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` JointSliding2D: the sliding coordinate taken as a multiplier in the reaction forces; Force of the new formulation (#3603)
-  - description: ObjectJointSliding2D has the algebraic coordinates \[lambda\_0, lambda\_1, s\], s the increment of the sliding coordinate in the step. The system projects C\_q^T times all algebraic coordinates, so that the row of the equation for s times s acts as a force: a mass point sliding freely on a straight clamped cable with useClassicalFormulation=False gains 0.5 percent of its velocity in 1 s with a step of 0.01, 0.05 percent with 0.001 (found 2026-11-19 while migrating the design notes, \#3601). With useClassicalFormulation the row of s acts on the cable coordinates with the axial force. Decided: the joint computes its reaction forces from the rows of the multipliers only (ComputeReactionForcesConnector). The output Force of useClassicalFormulation=False is lambda\_1 times the unnormalized normal \[-r'\_y, r'\_x\] of the slope, the global force on marker 0; it gave \[0, lambda\_1, 0\].
-  - date raised: 2026-11-19

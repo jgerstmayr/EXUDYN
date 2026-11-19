@@ -19545,8 +19545,13 @@ definitions.append(ItemDefinition(
 
 
     $$
-                        \Jm_{ODE2} = \mp{-J_{pos,m0}}{\Sm(s_{el})} {\Null\tp}{\left[\lambda_0,\,\lambda_1\right]\cdot\Sm^\prime(s_{el}) }
+                        \Jm_{ODE2} = \mp{-J_{pos,m0}}{\Sm(s_{el})} {\Null\tp}{\Null\tp}
                         $$
+
+    The row of the equation of $s$ is zero in $\Jm_{ODE2}$: $s$ is no multiplier, and the system projects
+    $\Jm_{ODE2}\tp$ times all algebraic coordinates onto the bodies; the derivative of that equation by the cable
+    coordinates is left out of the Newton matrix (#3603). The same holds for `useClassicalFormulation = False`, whose
+    output `Force` is $\lambda_1 [-r^\prime_1,\, r^\prime_0,\, 0]\tp$, the global force on marker 0.
 
     if `activeConnector = False`, the algebraic equations are changed to:
 
@@ -19651,7 +19656,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVPosition, 'position vector of joint given by marker0'),
         ItemOutputVariable(OVVelocity, 'velocity vector of joint given by marker0'),
         ItemOutputVariable(OVSlidingCoordinate, 'global sliding coordinate along all elements; the maximum sliding coordinate is equivalent to the reference lengths of all sliding elements'),
-        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = \tlambda$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556)'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv}$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556); $[\lambda_0,\,\lambda_1,\,0]\tp$ with useClassicalFormulation, otherwise $\lambda_1 [-r^\prime_y,\, r^\prime_x,\, 0]\tp$ with the slope $\mathbf{r}^\prime$ of the cable, the multiplier of the normal equation times its normal (#3603)'),
         ItemOutputVariable(OVDisplacementLocal, r'$[\Delta\pv\tp\tv,\;\Delta\pv\tp\nv,\;0]\tp$position of the sliding point on the cable relative to marker m0, $\Delta\pv$, along the unit tangent $\tv$ and the unit normal $\nv$ of the cable there: the drift of the joint'),
         ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
         ],

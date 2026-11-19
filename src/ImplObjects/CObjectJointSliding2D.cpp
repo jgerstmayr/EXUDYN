@@ -282,6 +282,10 @@ void CObjectJointSliding2D::ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, Re
 			}
 
 		}
+		//the algebraic coordinate 2 is the sliding coordinate s, no multiplier: the system projects C_q^T times all algebraic
+		//coordinates, and the row of s times s acted as a force proportional to the step size; the equation of s keeps only
+		//its derivative by s (#3603)
+		for (Index j = 0; j < jacobian_ODE2.NumberOfColumns(); j++) { jacobian_ODE2(2, j) = 0.; }
 	}
 	else
 	{
@@ -316,15 +320,27 @@ void CObjectJointSliding2D::GetOutputVariableConnector(OutputVariableType variab
 		value.SetVector({ vPos * tangent, vPos[1] * tangent[0] - vPos[0] * tangent[1], 0. });
 		break;
 	}
-	case OutputVariableType::Force: 
+	case OutputVariableType::Force:
 	{
 		const Index forceXindex = 0;
 		const Index forceYindex = 1;
 		Real forceX = GetCurrentAEcoordinate(forceXindex);
 		Real forceY = GetCurrentAEcoordinate(forceYindex);
+		if (!parameters.useClassicalFormulation) //lambda_1 is the multiplier of (r(s) - p0)^T n, n the normal of the slope r' (#3603)
+		{
+			const Index ns = 4;
+			LinkedDataVector qNode0(markerData.GetMarkerData(1).vectorValue, 0, ns);
+			LinkedDataVector qNode1(markerData.GetMarkerData(1).vectorValue, ns, ns);
+			Real L = markerData.GetMarkerData(1).GetHelper();
+			Index slidingMarkerIndex = (Index)GetCNode(0)->GetCurrentCoordinate(0);
+			Real slidingCoordinate = GetCNode(0)->GetCurrentCoordinate(1) - parameters.slidingMarkerOffsets[slidingMarkerIndex];
+			Vector2D slope = CObjectANCFCable2D::MapCoordinates(CObjectANCFCable2D::ComputeShapeFunctions_x(slidingCoordinate, L), qNode0, qNode1);
+			forceX = -slope[1] * forceY;
+			forceY = slope[0] * forceY;
+		}
 
 		value.SetVector({forceX, forceY, 0.}); //as all output quantities, they are provided as 3D vectors for 2D objects
-		break; 
+		break;
 	}
 	case OutputVariableType::SlidingCoordinate: 
 	{

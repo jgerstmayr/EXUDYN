@@ -167,7 +167,7 @@ error = 0
 if nRigid != -1:
     u = mbs.GetNodeOutput(nRigid, exu.OutputVariableType.Position) #tip node
     if True: 
-        error = u[1] - (-0.14920183348514676 ) #2021-09-27: new JacobianODE2RHS
+        error = u[1] - (-0.14920182283535172) #2026-11-19: the sliding coordinate is no multiplier in the reaction forces (#3603); 2021-09-27: -0.14920183348514676, new JacobianODE2RHS
         #error = u[1] -(-0.14920182499994944 ) #2021-02-06: -0.14920182499994944 (1e-9 different from old solver) 
     elif True:
         error = u[1] - (-0.14920182666080586) #2021-02-04: -0.14920182666080586

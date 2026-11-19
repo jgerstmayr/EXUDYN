@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 717 | 1.13.784 |
+| 1.13 | Newborn | 718 | 1.13.785 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.785** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` JointSliding2D: the sliding coordinate taken as a multiplier in the reaction forces; Force of the new formulation (#3603)
+  - description: ObjectJointSliding2D has the algebraic coordinates \[lambda\_0, lambda\_1, s\], s the increment of the sliding coordinate in the step. The system projects C\_q^T times all algebraic coordinates, so that the row of the equation for s times s acts as a force: a mass point sliding freely on a straight clamped cable with useClassicalFormulation=False gains 0.5 percent of its velocity in 1 s with a step of 0.01, 0.05 percent with 0.001 (found 2026-11-19 while migrating the design notes, \#3601). With useClassicalFormulation the row of s acts on the cable coordinates with the axial force. Decided: the joint computes its reaction forces from the rows of the multipliers only (ComputeReactionForcesConnector). The output Force of useClassicalFormulation=False is lambda\_1 times the unnormalized normal \[-r'\_y, r'\_x\] of the slope, the global force on marker 0; it gave \[0, lambda\_1, 0\].
+  - **notes:** ObjectJointSliding2D: the sliding coordinate, an algebraic coordinate of the joint, no longer acts as a multiplier on the bodies (a force proportional to the step size, wrong initial accelerations); Force of useClassicalFormulation=False is the global force on marker 0.
+  - date resolved: **2026-11-19 09:23**, date raised: 2026-11-19
 - **1.13.784** `DOCU` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` helicalJoint.md: TorqueLocal as it is computed since \#3581 (#3602)
   - description: The internals page of the helical joint, section 6, gives TorqueLocal as the copy \[lambda\_3, lambda\_4, -h lambda\_2\] of the multipliers, as before \#3581. Since \#3581 it is the torque on marker 0 about its point in J0, computed from the rows of the equations (JointTorqueOnMarker0); its z component is the thread torque -h lambda\_2, with the moments of the translation rows at an axial displacement.
   - **notes:** The internals page of the helical joint describes TorqueLocal as it is computed: the torque on marker 0 from the rows of the equations, its z component the thread torque.

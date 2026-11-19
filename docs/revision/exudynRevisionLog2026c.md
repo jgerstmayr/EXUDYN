@@ -6520,6 +6520,36 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg4-43"></a>
+### RG4.43 — JointSliding2D: reaction forces from the multipliers only, the global Force (2026-11-19, #3603)
+
+- Maintainer 2026-11-19: add steps and issues for what was found while migrating the design notes (RG3.51) and do it
+  right away.
+- **Found**: the algebraic coordinates of ObjectJointSliding2D are $[\lambda_0, \lambda_1, s]$, $s$ the increment of the
+  sliding coordinate in the step. `CSystem::ComputeODE2ProjectedReactionForces` projects $\mathbf{C}_\mathbf{q}^\mathrm{T}$
+  times all of them, so that the row of the equation of $s$ times $s$ acted on the bodies. Probe: a mass point of 2 sliding
+  freely with 1 m/s on a straight clamped cable, `useClassicalFormulation=False`: 1.00499 m/s after 1 s with a step of
+  0.01, 1.00050 with 0.001; the classical formulation was exact there, as its row of $s$ acts only on the cable
+  coordinates (with the multipliers), which were clamped.
+- **First attempt**: an override `ComputeReactionForcesConnector` with the rows 0, 1 (and 3) only. The free point was
+  exact, but a point sliding up and down a cable inclined by 30 degrees ended 0.5 percent off at a step of 0.01 (an
+  error proportional to the step): the Newton matrix still had the transposed row of $s$ in the ODE2 rows, and the
+  initial accelerations, which solve that matrix, were wrong (with `computeInitialAccelerations=False` the error was the
+  same in the other direction).
+- **Fix**: the row of the equation of $s$ is set to zero in `ComputeJacobianAE` (both formulations): the projection has
+  no term of $s$ and the Newton matrix agrees with the residual in the ODE2 rows; the equation of $s$ keeps its
+  derivatives by $s$ and the multipliers, without those by the cable coordinates. The override was then not needed and
+  is removed. The tests of the joint converge as before.
+- **Force** of `useClassicalFormulation=False` is $\lambda_1\mathbf{n}$, $\mathbf{n} = [-r'_y, r'_x]$ the unnormalized
+  normal of the slope at the sliding position: the global force on marker 0. Before $[0, \lambda_1, 0]$.
+- **Test** `slidingJoint2DReactionTest.py`: the free point in both formulations and two step sizes exact (1e-12); a point
+  sliding on a cable inclined by 30 degrees with slope vectors of length 2 (the slope 0.5 at the point): the velocity
+  exact to 1e-8 and Force $m g \cos 30^\circ$ along the unit normal to the Newton tolerance, in both formulations.
+  `SlidingJoint2DTest.py`: -0.14920183348514676 to -0.14920182283535172; `ANCFslidingAndALEjointTest.py`:
+  -4.426408423264769 to -4.426408498340362.
+- Docs: the description of ObjectJointSliding2D ($\mathbf{J}_{ODE2}$, Force), internals/constraintForces.md section 3,
+  revisions.md.
+
 <a id="rg3-52"></a>
 ### RG3.52 — helicalJoint.md: TorqueLocal as computed since #3581 (2026-11-19, #3602)
 

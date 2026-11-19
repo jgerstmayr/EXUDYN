@@ -51,9 +51,12 @@ for models without constraints.
 
 `ObjectJointSliding2D` with `useClassicalFormulation=False` has the equations $\lambda_0 = 0$,
 $\Delta\mathbf{p}^\mathrm{T}\mathbf{n} = 0$ with the unnormalized normal $\mathbf{n}$ of the slope, and
-$\Delta\mathbf{p}^\mathrm{T}\mathbf{r}' = 0$ for $s$; its `Force` is $[\lambda_0, \lambda_1, 0] = [0, \lambda_1, 0]$,
-the multiplier of the normal equation and not a global force. The sliding joints of #3556 were checked by the code and by
-one run: a mass point of 2 on a clamped cable under gravity 10 gives the mean `Force` $(0, 19.5, 0)$ over 0.2 s, the
+$\Delta\mathbf{p}^\mathrm{T}\mathbf{r}' = 0$ for $s$; its `Force` is $\lambda_1\mathbf{n}$, the global force on marker
+0, as $-\partial g_1/\partial\mathbf{p}_0 = \mathbf{n}$ (#3603). In both formulations the algebraic coordinate 2 is the
+increment of the sliding coordinate $s$ in the step and no multiplier: the row of its equation in $\mathbf{C}_\mathbf{q}$
+is zero, so that $\mathbf{C}_\mathbf{q}^\mathrm{T}$ times the algebraic coordinates has no term of $s$, which acted as a
+force proportional to the step size; the equation of $s$ keeps only its derivative by $s$ and the multipliers
+(`slidingJoint2DReactionTest.py`). The sliding joints of #3556 were checked by the code and by one run: a mass point of 2 on a clamped cable under gravity 10 gives the mean `Force` $(0, 19.5, 0)$ over 0.2 s, the
 cable vibrating.
 
 **The 3D joints with a joint frame** - `CObjectJointGeneric`, `CObjectJointRevoluteZ`, `CObjectJointPrismaticX`,

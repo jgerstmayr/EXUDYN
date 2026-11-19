@@ -231,6 +231,12 @@ parameters)`. On `MarkerBodyMass`, `ObjectSolidTetrahedron` and `ObjectSolidFEM`
 their mass rule, with its derivatives in the Jacobian of the loads (the spin softening of a rotor); on a marker with a
 position it acts at the point with the weight `pointWeight`, usually the mass there (#3600).
 
+**`ObjectJointSliding2D` without a force of the sliding coordinate**: the increment of the sliding coordinate in the
+step, an algebraic coordinate of the joint, acted as a multiplier on the bodies - a force proportional to the step size,
+which accelerated a point sliding freely by 0.5 percent in 1 s with a step of 0.01 and gave wrong initial accelerations.
+Results of models with the joint change slightly. `Force` of `useClassicalFormulation=False` is the global force on
+marker 0, the multiplier of the normal equation times the normal of the cable; before, it was $[0, \lambda_1, 0]$ (#3603).
+
 **An initial stress of the solid tetrahedra**: `initialStress` of `ObjectSolidFEM` (one row of 6 values per integration
 point of the elements) and of `ObjectSolidTetrahedron` (6 values per point) is an initial second Piola-Kirchhoff stress
 $\mathbf{S}_0$ added to the stress of the law - in the forces, the geometric stiffness (the stress stiffening of a
