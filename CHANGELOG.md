@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 716 | 1.13.783 |
+| 1.13 | Newborn | 717 | 1.13.784 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.784** `DOCU` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` helicalJoint.md: TorqueLocal as it is computed since \#3581 (#3602)
+  - description: The internals page of the helical joint, section 6, gives TorqueLocal as the copy \[lambda\_3, lambda\_4, -h lambda\_2\] of the multipliers, as before \#3581. Since \#3581 it is the torque on marker 0 about its point in J0, computed from the rows of the equations (JointTorqueOnMarker0); its z component is the thread torque -h lambda\_2, with the moments of the translation rows at an axial displacement.
+  - **notes:** The internals page of the helical joint describes TorqueLocal as it is computed: the torque on marker 0 from the rows of the equations, its z component the thread torque.
+  - date resolved: **2026-11-19 08:54**, date raised: 2026-11-19
 - **1.13.783** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadDistributed: a load of a field of the position, evaluated by the body at its points (#3600)
   - description: A load LoadDistributed on MarkerBodyMass with a type of the field (DistributedLoadType: Acceleration, Centrifugal, UserFunction), a vector parameters passed to the user function, the force per reference volume (with densityWeighted an acceleration), the velocity as an argument; the body integrates the field at points it chooses, with the Jacobian from the built-in derivative, the derivative of a symbolic user function or differences. First the solids ObjectSolidFEM and ObjectSolidTetrahedron; on MarkerNodePosition the field acts at the node only, which covers the position-based nodes. Design: nonlinearTetrahedra.md section 6.7.
   - **notes:** LoadDistributed: a load of a field of force density of the position and the velocity - an acceleration, the centrifugal field of a rotation or a Python or symbolic user function -, integrated by ObjectSolidTetrahedron and ObjectSolidFEM on MarkerBodyMass with its Jacobian, or applied at the point of a marker with a position with the weight pointWeight.

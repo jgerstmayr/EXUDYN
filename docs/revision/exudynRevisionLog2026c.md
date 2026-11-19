@@ -6520,6 +6520,16 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg3-52"></a>
+### RG3.52 — helicalJoint.md: TorqueLocal as computed since #3581 (2026-11-19, #3602)
+
+- Maintainer 2026-11-19: add steps and issues for what was found while migrating the design notes (RG3.51) and do it
+  right away.
+- docs/dev/internals/helicalJoint.md section 6: TorqueLocal is the torque on marker 0 about its point in J0 from the rows
+  of the equations (JointTorqueOnMarker0), the z component the thread torque -h lambda_2, plus the moments of the
+  translation rows at an axial displacement; the multipliers of the rotation rows are not its components. Before, the
+  page gave the copy [lambda_3, lambda_4, -h lambda_2] of the time before #3581.
+
 <a id="rg22-4"></a>
 ### RG22.4 — LoadDistributed, a load of a field of the position (2026-11-19, #3600)
 

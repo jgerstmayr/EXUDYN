@@ -1,0 +1,13 @@
+{
+  "number": 3603,
+  "title": "JointSliding2D: the sliding coordinate taken as a multiplier in the reaction forces; Force of the new formulation",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "ObjectJointSliding2D has the algebraic coordinates [lambda_0, lambda_1, s], s the increment of the sliding coordinate in the step. The system projects C_q^T times all algebraic coordinates, so that the row of the equation for s times s acts as a force: a mass point sliding freely on a straight clamped cable with useClassicalFormulation=False gains 0.5 percent of its velocity in 1 s with a step of 0.01, 0.05 percent with 0.001 (found 2026-11-19 while migrating the design notes, #3601). With useClassicalFormulation the row of s acts on the cable coordinates with the axial force. Decided: the joint computes its reaction forces from the rows of the multipliers only (ComputeReactionForcesConnector). The output Force of useClassicalFormulation=False is lambda_1 times the unnormalized normal [-r'_y, r'_x] of the slope, the global force on marker 0; it gave [0, lambda_1, 0].",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18",
+  "file": "src/ImplObjects/CObjectJointSliding2D.cpp"
+}

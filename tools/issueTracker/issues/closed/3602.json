@@ -1,0 +1,17 @@
+{
+  "number": 3602,
+  "title": "helicalJoint.md: TorqueLocal as it is computed since #3581",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The internals page of the helical joint, section 6, gives TorqueLocal as the copy [lambda_3, lambda_4, -h lambda_2] of the multipliers, as before #3581. Since #3581 it is the torque on marker 0 about its point in J0, computed from the rows of the equations (JointTorqueOnMarker0); its z component is the thread torque -h lambda_2, with the moments of the translation rows at an axial displacement.",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18",
+  "dateResolved": "2026-11-19 08:54",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/dev/internals/helicalJoint.md",
+  "releaseNotes": "The internals page of the helical joint describes TorqueLocal as it is computed: the torque on marker 0 from the rows of the equations, its z component the thread torque.",
+  "resolvedInVersion": "1.13.784"
+}

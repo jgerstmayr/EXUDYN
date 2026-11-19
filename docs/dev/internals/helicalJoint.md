@@ -94,8 +94,11 @@ only move marker 1; the circle with the frame following ($h = 0$) is the revolut
 
 - `Rotation`: the Tait-Bryan angles of $\mathbf{A}_0^T\mathbf{A}_1$ for $x$ and $y$, the drift; $z$ is $\tilde\varphi$,
   continuous through the turns for $h \neq 0$, in $(-\pi, \pi]$ for $h = 0$.
-- `ForceLocal` $[\lambda_0, \lambda_1, \lambda_2]$ in J0, `TorqueLocal` $[\lambda_3, \lambda_4, -h\lambda_2]$. With the
-  convention of the multipliers, $\mathbf{M}\ddot{\mathbf{q}} + \mathbf{C}_q^T\boldsymbol{\lambda} = \mathbf{f}$, a body on the
+- `ForceLocal` $[\lambda_0, \lambda_1, \lambda_2]$ in J0, the force on marker 0. `TorqueLocal` is the torque on
+  marker 0 about its point in J0, computed from the rows of the equations by `JointTorqueOnMarker0` (#3581,
+  {doc}`constraintForces`): its $z$ component is the thread torque $-h\lambda_2$, and an axial displacement adds the
+  moments of the translation rows; the multipliers $\lambda_3, \lambda_4$ of the rotation rows are not its
+  components. With the convention of the multipliers, $\mathbf{M}\ddot{\mathbf{q}} + \mathbf{C}_q^T\boldsymbol{\lambda} = \mathbf{f}$, a body on the
   screw under the axial force $F$ has $\lambda_2 = F - m h\ddot\varphi$.
 - `DisplacementLocal` $\mathbf{d}$, `VelocityLocal`, `AngularVelocityLocal`, the frames, `ConstraintEquation`.
 - The drawing: the axis as two cylinders as ObjectJointRevoluteZ, and for $h \neq 0$ the thread as a helix
