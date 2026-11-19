@@ -5,7 +5,7 @@ primitives, convex bodies, meshes and flexible bodies, on the CPU in parallel an
 GeneralContact and not compatible with it; GeneralContact stays as it is, without further extensions, and its open
 ideas are collected here (section 9 lists the issues). The contact laws of the single contact objects and their
 extensions (rolling and drilling resistance, the bristle stiffness) are in
-[advancedItemContact.md](advancedItemContact.md); the new module uses the same laws.
+[internals/contactFriction.md](../internals/contactFriction.md); the new module uses the same laws.
 
 ## 1. What exists: GeneralContact
 
@@ -106,7 +106,7 @@ carries a material index and a collision group and mask (which groups may touch)
 ## 6. Contact laws
 
 The laws are those of the contact objects, in one shared code (`ContactPrimitiveForce`, and the torque law of
-[advancedItemContact.md](advancedItemContact.md)), chosen per pair of materials in a table (as `frictionPairings`,
+[internals/contactFriction.md](../internals/contactFriction.md)), chosen per pair of materials in a table (as `frictionPairings`,
 but with all parameters):
 
 - normal: linear penalty, Hertz ($f = k\,\delta^{3/2}$, the stiffness from Young's moduli and the radii, #834),
@@ -165,7 +165,7 @@ closed as well. #608, #737 and #1415 concern the contact objects and the spring-
 
 | issue | idea | where here |
 |---|---|---|
-| #833 | rolling and pivoting friction of spheres and triangles | 6, [advancedItemContact.md](advancedItemContact.md) |
+| #833 | rolling and pivoting friction of spheres and triangles | 6, [internals/contactFriction.md](../internals/contactFriction.md) |
 | #834 | Hertzian contact laws | 6 |
 | #835 | dissipative laws, coefficient of restitution | 6 |
 | #836 | cones and cylinders for 3D cables | 3 |
@@ -212,7 +212,7 @@ mbs.AddSensor(SensorContact(contactModule=0, outputVariableType=exu.OutputVariab
 ## 11. Tests and benchmarks
 
 - The contact pairs against the contact objects (the same law and geometry give the same force, to round-off).
-- The analytic tests of [advancedItemContact.md](advancedItemContact.md) with the module.
+- The analytic tests of [internals/contactFriction.md](../internals/contactFriction.md) with the module.
 - Granular benchmarks: the model of `generalContactSpheresPerf.py` (spheres in a box) with 1, 4, 8 threads and on the
   GPU, compared with GeneralContact for time and result statistics (not trajectories, which are chaotic); a
   mesh-heavy one (spheres in a drum of triangles); a stack of boxes at rest (sleeping, the bristle stiffness).
@@ -227,7 +227,7 @@ mbs.AddSensor(SensorContact(contactModule=0, outputVariableType=exu.OutputVariab
 3. Narrow phase and laws for spheres and triangles, explicit integration; determinism.
 4. Implicit integration: post-Newton state, Jacobians, state of a step, step size recommendation.
 5. More shapes: the primitives and convex bodies of RG9.12/RG9.13, then beam surfaces and flexible meshes.
-6. The laws of [advancedItemContact.md](advancedItemContact.md): Hertz, restitution, bristles, rolling and drilling.
+6. The laws of [internals/contactFriction.md](../internals/contactFriction.md): Hertz, restitution, bristles, rolling and drilling.
 7. Serialization, sensors, visualization.
 8. GPU kernels of the stages, with the explicit solver of RG14 on the GPU.
 9. Sleeping and the other optimizations, measured.

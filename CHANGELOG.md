@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 714 | 1.13.781 |
+| 1.13 | Newborn | 715 | 1.13.782 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.782** `DOCU` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Design notes of finished steps into the internals: nonlinearTetrahedra.md and the survey of docs/dev/design (#3601)
+  - description: The notes of docs/dev/design checked against the plan (WORKFLOW.md section 8.4): nonlinearTetrahedra.md closes with RG22.1.1 - what is built into docs/dev/internals, the open parts (distributed loads, heat conduction, the tangent operator of RG22.2) to the notes of their steps; the other notes closed where their steps are finished.
+  - **notes:** The design notes of three closed steps are internals pages: solidTetrahedra.md, contactFriction.md and constraintForces.md, checked against the sources; nonlinearTetrahedra.md, advancedItemContact.md and constraintForces.md removed; the open parts of the tetrahedra note are in the notes of their steps (distributed loads, the superelement marker, the heat equation).
+  - date resolved: **2026-11-19 01:21**, date raised: 2026-11-19
 - **1.13.781** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: surface pressure on faces of its elements (#3599)
   - description: ObjectSolidFEM gets pressureFaces (one row \[element, local face\] per face, the faces of Abaqus C3D4/C3D10 as for ObjectSolidTetrahedron), pressures and followerPressure; the faces are computed with their element in the parallel tasks of the mesh, with the analytic follower stiffness, scaled by the load factor of the static solver. FEMinterface.GetSolidElementFaces gives the faces whose corners lie in a list of nodes. Today a pressure on a mesh needs inactive single tetrahedra on its surface.
   - **notes:** ObjectSolidFEM has a surface pressure: pressureFaces with one row \[element, face\] per face, pressures and followerPressure as for ObjectSolidTetrahedron, computed with the elements in the parallel tasks of the mesh, with the analytic follower stiffness; FEMinterface.GetSolidElementFaces gives the faces whose corners are in a list of nodes.

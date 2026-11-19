@@ -1,7 +1,7 @@
 # Materials as items
 
 A design note of revision2026c step RG22.3: the material as the sixth item category, next to nodes, objects,
-markers, loads and sensors. The nonlinear solid elements ([nonlinearTetrahedra.md](nonlinearTetrahedra.md)) are its
+markers, loads and sensors. The nonlinear solid elements ([internals/solidTetrahedra.md](../internals/solidTetrahedra.md)) are its
 first users. The material is generic: it holds the density and, by physics, the laws and parameters of solids,
 beams and plates, damping and inelasticity, and, as a plan, thermal, electrical, magnetic and fluid properties.
 Section 9 lists the decisions (maintainer 2026-11-15), Section 8 the sub-steps.
@@ -299,8 +299,22 @@ RG22.3.5-RG22.3.7 are independent of the tetrahedra; RG22.3.7 needs RG22.3.1.
 (`coefficient` $\alpha_T$, `referenceTemperature` $T_0$), active if the coefficient is not zero; in `CMaterial` the law
 (`MaterialThermalExpansionLaw::Isotropic`), the coefficient and the reference temperature, converted by hand in
 `MainMaterial` as the damping. The solid elements take nodal temperatures (`temperature`) and split
-$\Fm = \vartheta\Fm_e$, $\vartheta = 1 + \alpha_T(T - T_0)$ (nonlinearTetrahedra.md section 6.2). `thermalConduction`
+$\Fm = \vartheta\Fm_e$, $\vartheta = 1 + \alpha_T(T - T_0)$ (internals/solidTetrahedra.md section 3). `thermalConduction`
 and `thermalCapacity` come with the heat equation of the solid, RG22.3.8.
+
+**The heat equation of the solid (RG22.3.8)**, from the design of the tetrahedra (2026-11-14):
+
+- temperature as unknowns: a NodeGenericODE1 with one coordinate per mesh node (the corner nodes for TET10, or all
+  nodes), the heat equation $\rho c\,\dot T = \nabla\cdot(k\nabla T) + Q$ in the reference configuration as ODE1 rows
+  of the object, with the capacity and conduction matrices of the same shape functions and integration points; the
+  coupling Jacobians ODE2-ODE1 (`ComputeJacobianODE2_ODE1`) and ODE1-ODE2; the thermoelastic heating
+  $-T\,\beta_T\,\mathrm{tr}\,\dot\Em$ and the plastic dissipation as sources. It makes the solid the first body with
+  ODE2 and ODE1 coordinates.
+- the thermal and the mechanical time scales differ by orders of magnitude; the coupled systems of RG5.10 (one
+  subsystem thermal with a large step) are the alternative to one monolithic system;
+- convection and radiation on surface faces, as the surface pressure is (`pressureFaces`);
+- the same route serves a piezoelectric solid (the electric potential as nodal unknowns, the coupling from the
+  material); a field in space around moving bodies is a formulation of its own (decision D2 of the tetrahedra).
 
 ## 9. Decisions (maintainer 2026-11-15)
 

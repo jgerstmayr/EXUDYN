@@ -1,0 +1,157 @@
+# The solid tetrahedra inside
+
+How `ObjectSolidFEM` (a mesh of tetrahedra) and `ObjectSolidTetrahedron` (one element) compute: the shared element
+kernel, the integration, the materials and their history, the outputs, the surface pressure, the parallel tasks, the
+decisions and the measurements. For whoever changes these objects; what a user does with them is in their reference
+pages, the materials are items of their own (`definitions/itemDefsMaterials.py`).
+
+## 1. Files and objects
+
+| file | contents |
+|---|---|
+| `src/ImplObjects/SolidTetrahedronKernel.h` | namespace `SolidTetrahedron`: shape functions, integration rules, reference data, the element forces and their analytic Jacobian, the numerical Jacobian, the strain energy, J2 plasticity and Maxwell branches, the outputs, the face pressure |
+| `src/System/CMaterialSolid.h` | the solid laws as free functions on `CMaterial`: St. Venant-Kirchhoff (`MaterialSolidBasic`) in closed form, Neo-Hooke and Mooney-Rivlin through the derivatives of $\psi(I_1, I_2, I_3)$, one routine for $\Sm$ and $\mathbb{D}$ |
+| `src/ImplObjects/CObjectSolidFEM.cpp` | the mesh: a `CObjectSuperElement` on NodePoint nodes, the element matrix `elementNodes`, tasks, triplets |
+| `src/ImplObjects/CObjectSolidTetrahedron.cpp` | one element: a body (FiniteElement) on 4 or 10 NodePoint, a dense block |
+| `python/exudyn/FEM.py` | `FEMinterface.CreateSolidFEM`, `CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces`; `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` |
+
+Both objects call the same kernel functions with the same parameters, so that a mesh and the same mesh of single
+elements agree to round-off (`solidFEMTest.py`). TET4 and TET10 are one object each; the number of nodes decides
+(Abaqus C3D4/C3D10 order, the mid nodes on the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3).
+
+**The single element as a view.** With `activeElement = False` an `ObjectSolidTetrahedron` adds nothing to the
+equations, while its outputs, markers, sensors and drawing work on the coordinates of its nodes - the nodes and the
+data node of an element of a mesh. A view gives a point inside the mesh (`MarkerBodyPosition`, `SensorBody`); it does
+not refer to the mesh, the two objects stay independent (a view with other parameters shows another stress).
+`CreateSolidTetrahedraFromFEM` copies the parameters of the mesh once: nodes, data node, temperatures, initial stress
+of the element. The system skips an inactive body everywhere it contributes - residual, Jacobian, mass matrix, M q_tt
+per body, the mass inverse of the explicit solvers -, while loads on it act (#3527).
+
+## 2. Kinematics, forces, Jacobian
+
+Total Lagrangian on the reference positions $\Xv_i$ (NodePoint reference coordinates) and the displacements $\uv_i$
+(the NodePoint coordinates): $\Fm = \Im + \sum_i \uv_i \otimes \nabla_X N_i$, $\Em = \frac{1}{2}(\Fm\tp\Fm - \Im)$,
+$\Sm$ and $\mathbb{D} = \partial\Sm/\partial\Em$ from the law, the forces $\fv_i = \int_{V_0}\Fm\Sm\nabla_X N_i\,dV$
+on the left-hand side and the tangent
+$\Km_{ij} = \int_{V_0}(\nabla_X N_i\tp\Sm\nabla_X N_j\,\Im + \Bm_i\tp\mathbb{D}\Bm_j)\,dV$ (Voigt order xx, yy, zz,
+yz, xz, xy, engineering shear strains). The elements compute with the displacements, not with differences of
+positions: the positions left a round-off residual of 5e-8 of the weight of a steel block, above the Newton tolerance.
+With `linearKinematics` the strain is $\mathrm{sym}(\nabla_X\uv)$ and the law the linear elasticity of its small-strain
+limit.
+
+- **Rules** (`IntegrationRule`): forces with 1 point (TET4 default), 4 points of degree 2 (TET10 default, exact for the
+  linear stiffness, as Abaqus C3D10), 5 points of degree 3; the mass with 4 points (TET4) or 14 points of degree 5
+  (TET10, exact for straight edges).
+- **Reference data** (`ReferenceData`, once, again after a change of the parameters or the material counter): per point
+  the gradients $\nabla_X N_i$ and the weight times $\det\Jm_0$, per element the nodal mass matrix and $\int\rho N_i\,dV$.
+- **Lumped mass**: the diagonal of the consistent matrix scaled to the element mass (HRZ); row sums would give zero
+  corner masses for TET10.
+- **Damping** (Rayleigh group of the material): $\alpha\Mm\dot\qv$ and the viscous stress $\beta\,\mathbb{D}_0\dot\Em$
+  of the linear elasticity tensor, zero for a rigid motion; its velocity part in the Jacobian by `factorODE2_t`.
+- **Jacobian**: analytic for every law; `numericalJacobian` differentiates each element by central differences inside
+  the object (60 element residuals for TET10), as a check - not the system, which would cost a residual of the whole mesh
+  per coordinate.
+
+## 3. Materials and history
+
+The object takes one material item (`materialNumber`) with a solid law, refused at `Assemble` otherwise; a mesh of
+several materials is several objects on shared nodes (`elementSet` of `CreateSolidFEM`).
+
+- **Thermal expansion**: nodal `temperature`, interpolated at the points; $\Fm = \vartheta\Fm_e$ with
+  $\vartheta = 1 + \alpha_T(T - T_0)$, $\Sm = \vartheta\,\Sm(\Fm_e)$, $\mathbb{D} = \mathbb{D}(\Fm_e)/\vartheta$, the energy
+  $\vartheta^3\psi(\Fm_e)$; with `linearKinematics` the strain minus $(\vartheta - 1)\Im$. The outputs give total
+  strains. A changed temperature recomputes the reference data (#3533).
+- **Mean dilatation** (`meanDilatation`, #3544): the volumetric energy $U = \frac{K}{2}(\theta - 1)^2$ with the element
+  volume ratio $\theta = v/V$, the isochoric part at the points; needs `MaterialSolidMooneyRivlin`, whose parts are apart.
+- **History** (D6, D18): one `NodeGenericData` per element (`dataNodeNumber`, `dataNodeNumbers` aligned with the rows
+  of `elementNodes`), nPoints x nHistory data coordinates, the size from the material and checked at `Assemble`. The
+  residual reads the history of the start of the step and performs the local update, so that it stays a function of
+  the coordinates, safe in the threads; `PostNewtonStepBody` repeats the update with the converged coordinates and
+  writes the current data coordinates, returning 0 (the nonlinearity is in the residual). A rejected step restores the
+  data coordinates with the state.
+- **J2 plasticity** (`LawPlasticityJ2`, #3545): additive in the Green-Lagrange strain, $\Em = \Em_e + \Em_p$, linear
+  isotropic hardening, radial return with the consistent tangent; 7 values per point ($\Em_p$, the equivalent plastic
+  strain); only with `MaterialSolidBasic`, without temperature and mean dilatation. A point within 1e-10 of the yield
+  surface counts as elastic (round-off of the stress, #3570). Valid for small strains with large rotations.
+- **Generalized Maxwell** (`LawViscoelasticMaxwell`, #3551): up to 8 deviatoric branches $2G_k(\mathrm{dev}\,\Em -
+  \Em_{v,k})$, backward Euler of $\tau_k\dot\Em_{v,k} = \mathrm{dev}\,\Em - \Em_{v,k}$, 6 values per branch and point;
+  not with plasticity, temperature or mean dilatation.
+- **Initial stress** (`initialStress`, #3597): $\Sm = \Sm_{law} + \Sm_0$ per point, $\mathbb{D}$ unchanged, so that the
+  geometric stiffness carries the stress stiffening; in J2 the trial stress includes $\Sm_0$; the energy adds
+  $\Sm_0:\Em$ so that `PotentialEnergy` stays the potential of the forces; a rigid rotation turns $\Sm_0$ with the body.
+  Stored per integration point (48 bytes per point), the form all codes read (Abaqus `SIGINI`); other forms are Python
+  helpers that write it. Not through a load: the term depends on $\Fm$ and would lose the geometric stiffness. A
+  stress out of equilibrium is brought there by `SolveStatic` first, as Abaqus `*GEOSTATIC`.
+
+## 4. Outputs
+
+- At a local position of the element (`GetObjectOutputBody`): evaluated at the position, from the displacements.
+- At a mesh node (`GetObjectOutputSuperElement`, contour colors): each element of the node evaluated at the node,
+  averaged over these elements (`nodeElementsStart`, `nodeElements`).
+- Values that exist only at the integration points are taken at a position as the linear field fitted to the points
+  by least squares (`PointFieldAt`: through the 4 points of TET10, the one value of TET4): the plastic strain (#3596),
+  the initial stress, and with plastic history the stresses (`StrainOrStressAt`, #3598). The mean of the points gave
+  too low values at a surface; the stress of the strain at a node minus the fitted plastic strain is no elastic strain
+  of the material and exceeded the yield stress at higher loads (a refined clip: 399 MPa at nodes against 343 MPa at
+  the points; with the field of the point stresses 363 MPa, the extrapolation to the corners).
+- At the integration points (`mbs.GetObjectOutputIntegrationPoints`, `GetOutputVariableIntegrationPoints` of
+  `CObjectBody`): positions, displacements, strains and stresses of the points themselves, also the initial stress of
+  another model on the same mesh.
+
+## 5. Surface pressure
+
+A parameter of the objects, not a load item (#3559, #3599): `pressureFaces` (the single element: local faces 0..3,
+the mesh: rows `[element, face]`), `pressures`, `followerPressure`. The faces are those of Abaqus C3D4/C3D10 (S1..S4 as
+0..3), oriented outward by `FaceNodes`. `FacePressureForces` integrates $\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})
+\,d\xi\,d\eta$ with 1 point (3-node face) or 6 points (6-node face, degree 4), exact, and the follower stiffness from
+$d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\mathbf{a}}\,d\mathbf{b}$; `AddFacePressure`
+adds one face into the element vector and matrix. The mesh sorts its faces by element at `PreCompute`, so that the
+faces run in the task of their element. The static solver's load factor scales the pressures.
+
+Why not a load item (`MarkerBodySurface` and `LoadSurfacePressure`, decision D8 of the design): the system
+differentiates every load numerically by the coordinates of its marker (`CSystem::JacobianODE2Loads`), one evaluation of
+the whole face list per coordinate, and evaluates loads in a serial loop; as parameters the faces are parallel and
+analytic without a new system interface. Plates and beams carry a surface or line load already as follower forces at
+their integration points (`LoadForceVector(bodyFixed=True)` on `MarkerBodyRigid`), checked against constant forces in
+the final directions to 1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate.
+
+## 6. The mesh in the parallel loops
+
+One mesh of $10^5$ elements is one item; it gives the system several tasks instead (D15, #3530):
+`CObject::NumberOfTasks`, `ComputeODE2LHSTask`, `ComputeJacobianODE2Task`, `CObjectBody::ComputeMassMatrixTask`, one
+task per `elementsPerTask` elements (default 64), put into the task lists of {doc}`parallelRegions` like items. The
+Jacobian and the mass matrix are appended as element triplets (900 per TET10), not summed into a fixed pattern: the
+factorization costs 60-80 percent of a step and the Jacobian 2-7 percent, so a pattern did not pay. Single elements
+are items of the loops as they are.
+
+`perfSolidFEM.py`, 10 steps of the generalized-alpha method, EigenSparse, Ryzen 9 9950X:
+
+| | 1 thread | 8 threads |
+|---|---:|---:|
+| TET4, 24 000 elements, 14 883 coordinates: step / residuals / Jacobian | 2.58 s / 0.59 s / 0.125 s | 1.84 s / 0.10 s / 0.032 s |
+| TET10, 3000 elements, 14 883 coordinates: step / residuals / Jacobian | 1.78 s / 0.29 s / 0.122 s | 1.06 s / 0.059 s / 0.035 s |
+
+A residual of TET4 costs 0.8 µs per element. A load on a superelement marker of the mesh is differentiated by all
+coordinates of the object (#3532).
+
+## 7. Markers, loads and the body
+
+As a body the mesh has the position and velocity of its center of mass; `MarkerBodyMass` and `LoadMassProportional`
+act with the mass integrals of the mesh nodes; `MarkerBodyPosition` and `MarkerBodyRigid` are refused (a view gives a
+point inside an element); `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes through the
+base-class sums of {doc}`superElements`.
+
+## 8. Verification
+
+| test model | what |
+|---|---|
+| `solidTetrahedronTest.py` | the patch test (uniaxial tension, the exact homogeneous solution) for the laws, TET4 and TET10, Cauchy stress and Almansi strain, the analytic against the numerical Jacobian, the free block in rigid motion |
+| `solidFEMTest.py` | mesh equal to single elements (residual, Jacobian, mass, dynamic run: 0.0); the tangent at the reference configuration equal to the Abaqus stiffness of blockC3D4/C3D10 to 1e-15, the mass to 5e-16 and 3e-15; eigenfrequencies to 1e-12; 4 threads equal to 1; the cantilever of TET10 within 0.55 percent of ObjectBeamGeometricallyExact |
+| `solidThermalExpansionTest.py` | free expansion to 3e-16, the clamped stress in closed form, a bar bent by a linear temperature |
+| `solidMeanDilatationTest.py` | the Jacobian, the forces as the derivative of the energy, a nearly incompressible cantilever against beam theory |
+| `solidPlasticityJ2Test.py`, `solidFEMPlasticityTest.py` | uniaxial loading and unloading against the analytic curve, the Jacobian at a plastic state, rejected steps leave no history, the release in one Newton step |
+| `solidViscoelasticMaxwellTest.py` | relaxation against the backward Euler solution of the branches, the Jacobian with a history |
+| `solidPlasticStrainNodesTest.py` | the nodal plastic strain and stress as the field of the points |
+| `solidInitialStressTest.py` | relaxation of a free cube, the stress stiffening of a clamped bar against the Rayleigh quotient, the hoop stress of a ring, yield with $\Sm_0$ |
+| `solidPressureTest.py`, `solidFEMPressureTest.py` | uniaxial stress exactly, the load-factor ramp, follower against reference faces, the follower stiffness, a closed surface in equilibrium, a thick-walled cylinder 0.2 percent from Lamé |
+| `NGsolveTetrahedraImportTest.py` | the NGsolve import of TET10 in the C3D10 order, one element set per material |

@@ -6520,6 +6520,47 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-1-1"></a>
+### RG22.1.1, RG3.51 — the design notes of closed steps into the internals (2026-11-19, #3601)
+
+- Maintainer 2026-11-19: close the design note of the tetrahedra (RG22.1.1); check whether other design files can be
+  closed and migrated into the internals, with the usual procedure (WORKFLOW.md section 8.4).
+- **Survey** of the 16 notes of docs/dev/design: closed steps - nonlinearTetrahedra (RG22.1.1), advancedItemContact
+  (RG4.38, closed with RG4.38.15), constraintForces (RG4.40, RG4.41; its user part already in the general section of
+  the constraints and in solver.md, #3558, #3587); open, kept - advancedSolvers, coupledSystems,
+  systemContainerParallel, cudaRoadmap, futureContactModule, materials, robotics, symbolicSystem, systemExport,
+  uniformEvaluation, userItems2, and the new loadDistributed and markerSuperElementRigid.
+- **New internals pages**, checked against the sources: solidTetrahedra.md (the kernel, rules, materials and history,
+  initial stress, outputs, surface pressure, tasks, measurements, tests), contactFriction.md, constraintForces.md; in the
+  table and the toctree of internals/README.md. The three notes removed; links in futureContactModule.md, materials.md,
+  SolidTetrahedronKernel.h and the plan updated.
+- The open parts of nonlinearTetrahedra.md: 6.7 to loadDistributed.md, 9.1 to markerSuperElementRigid.md, 6.2 (the
+  heat equation) to materials.md section 8 for RG22.3.8.
+- **Where the notes differed from the code** (the pages follow the code): the outputs of the tetrahedra are evaluated
+  at the position, not extrapolated; the Jacobian as element triplets, no fixed pattern; the efficient mode of D19
+  (`requireContiguous`, the batched path) not built. Contact: ContactPrimitiveTorque on Real only; no active set for
+  rolling and drilling (#3560); the bristle needs an implicit or the static solver (no post-step update in the
+  explicit solver); only forces drawn; the bristle integrated from the velocity in every item; ConnectorRollingDiscPenalty
+  has only rollingViscousFriction; ContactSphereTorus 4 data coordinates (8 with the bristle); ContactSphereTriangle has
+  its own copy of BristleForce; the failed active-set torque was 1000 times too large (49 against 0.049 N m), not ten.
+  Constraints: PrismaticJoint2D Torque is $-\lambda_1(\mathbf{t}_0\times\mathbf{n}_1)$; the explicit solvers refuse any
+  constraint but an ObjectConnectorCoordinate to the ground.
+- **Found, for the maintainer** (not raised): internals/helicalJoint.md section 6 still gives TorqueLocal as the copy
+  of the multipliers from before #3581; the Force of JointSliding2D with useClassicalFormulation=False is
+  $[0, \lambda_1, 0]$ of an unnormalized normal, not a global force, while its output text says global; in that
+  formulation the AE coordinate 2 is s, possibly used as a multiplier in the reaction projection (not checked).
+- **Open items of the removed notes, without an issue** (for the maintainer to choose): tetrahedra - the efficient
+  batched mode and `requireContiguous` (D19); deformable triangles in GeneralContact; a system matrix keeping its
+  pattern; force rules of 11 and 14 points; a cheaper path for a temperature changed at every step; $\mathbf{F}_0$
+  eigenstrains. Contact - dry rolling and drilling of ConnectorRollingDiscPenalty and its torque form; the torque drawn
+  as an arrow; the bristle from material points; the bristle with explicit solvers; a Hertz-Mindlin stiffness helper;
+  tests of a sphere rolling on a sphere and of the dry rolling disc; a Create function for ObjectContactSphereTorus.
+  Constraints - test models of the signs of JointRollingDisc ForceLocal, JointSliding(2D)/JointALEMoving2D Force,
+  PrismaticJoint2D ForceLocal, and of Force 0 of an eliminated CoordinateConstraint; the removal of
+  alternativeConstraints after its deprecation; the reaction of an eliminated coordinate in explicit runs; whether
+  pistonEngine.py and ROSMobileManipulator.py, which read TorqueLocal, were checked after #3581.
+- Written with two subagents for the contact and the constraint pages; the tetrahedra page by hand.
+
 <a id="rg4-38-15"></a>
 ### RG4.38.15 — ContactCylinderCylinder: the pushed cylinder with the modified Newton method (2026-11-19, #3579)
 

@@ -2,7 +2,7 @@
 * @brief        The element formulas of the solid tetrahedra TET4 and TET10, total Lagrangian, shared by
 *               ObjectSolidTetrahedron (one element) and ObjectSolidFEM (a mesh): shape functions, integration rules,
 *               the reference data, the forces with their analytic Jacobian, the strain energy and the strains and
-*               stresses at a point (#3453, #3529); docs/dev/design/nonlinearTetrahedra.md section 3
+*               stresses at a point (#3453, #3529); docs/dev/internals/solidTetrahedra.md
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-16 (created)

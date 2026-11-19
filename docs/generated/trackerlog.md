@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.781.dev1
+- Exudyn version = 1.13.782.dev1
 - last change = 2026-11-19
 - Number of issues = 3602
-- Number of resolved issues = 3558 (781 in current version)
+- Number of resolved issues = 3559 (782 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `DOCU` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Design notes of finished steps into the internals: nonlinearTetrahedra.md and the survey of docs/dev/design (#3601)
-  - description: The notes of docs/dev/design checked against the plan (WORKFLOW.md section 8.4): nonlinearTetrahedra.md closes with RG22.1.1 - what is built into docs/dev/internals, the open parts (distributed loads, heat conduction, the tangent operator of RG22.2) to the notes of their steps; the other notes closed where their steps are finished.
-  - date raised: 2026-11-19
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` LoadDistributed: a load of a field of the position, evaluated by the body at its points (#3600)
   - description: A load LoadDistributed on MarkerBodyMass with a type of the field (DistributedLoadType: Acceleration, Centrifugal, UserFunction), a vector parameters passed to the user function, the force per reference volume (with densityWeighted an acceleration), the velocity as an argument; the body integrates the field at points it chooses, with the Jacobian from the built-in derivative, the derivative of a symbolic user function or differences. First the solids ObjectSolidFEM and ObjectSolidTetrahedron; on MarkerNodePosition the field acts at the node only, which covers the position-based nodes. Design: nonlinearTetrahedra.md section 6.7.
   - date raised: 2026-11-19

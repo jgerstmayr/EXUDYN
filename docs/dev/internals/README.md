@@ -19,6 +19,9 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [sparseSolvers.md](sparseSolvers.md) | the sparse linear solvers: SparseLU with the substitution by rows, MKL PARDISO loaded at run time, the parallel substitution by nested dissection, the threads during a factorization, the decisions |
 | [parallelRegions.md](parallelRegions.md) | the parallel regions of the solvers: the task manager, the cost of a region, the residual in one region, M q_tt per body, the placement and waiting of the threads, the serial threshold, the trace |
 | [superElements.md](superElements.md) | the superelements: their matrices as sparse triplets, the mass matrix and analytic Jacobian of ObjectFFRF, the interface of the superelement markers with the precomputed modes |
+| [solidTetrahedra.md](solidTetrahedra.md) | the solid tetrahedra ObjectSolidFEM and ObjectSolidTetrahedron: the kernel, the rules, the materials and their history, the initial stress, the outputs at nodes and points, the surface pressure, the tasks, the measurements, the tests |
+| [contactFriction.md](contactFriction.md) | rolling and drilling resistance and the bristle stiffness of the contact objects: which objects, the laws, the data coordinates, the decisions, the tests |
+| [constraintForces.md](constraintForces.md) | the reaction forces of the constraints and joints: from the Lagrange multipliers, the marker, the frame, the sign, static and dynamic solvers |
 | [raytracer.md](raytracer.md) | the raytracer: one image, the grid and its traversal, one ray, shadows (samples, adaptive probes, transmission, the shadow map), threads, the settings it reads, measurements, decisions |
 | [scope.md](scope.md) | the scopes of the render window: the settings, one list of primitives for OpenGL and the raytracer, the static graphics, the locks |
 
@@ -42,5 +45,8 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/sparseSolvers
 /docs/dev/internals/parallelRegions
 /docs/dev/internals/superElements
+/docs/dev/internals/solidTetrahedra
+/docs/dev/internals/contactFriction
+/docs/dev/internals/constraintForces
 /docs/dev/internals/raytracer
 ```
