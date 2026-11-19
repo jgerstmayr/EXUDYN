@@ -224,6 +224,13 @@ showed spots in the contour plot (#3598).
 `FEMinterface.GetSolidElementFaces` gives the faces whose corners are in a list of nodes, for example of a plane.
 Before, a pressure on a mesh needed inactive single tetrahedra on its surface (#3599).
 
+**`LoadDistributed`, a load of a field of the position and the velocity**: `distributedLoadType` chooses an
+acceleration, the centrifugal field of a rotation (`parameters` the point on the axis and the angular velocity vector)
+or a Python or symbolic `loadUserFunction(mbs, t, loadNumber, position, referencePosition, velocity, density,
+parameters)`. On `MarkerBodyMass`, `ObjectSolidTetrahedron` and `ObjectSolidFEM` integrate the field at the points of
+their mass rule, with its derivatives in the Jacobian of the loads (the spin softening of a rotor); on a marker with a
+position it acts at the point with the weight `pointWeight`, usually the mass there (#3600).
+
 **An initial stress of the solid tetrahedra**: `initialStress` of `ObjectSolidFEM` (one row of 6 values per integration
 point of the elements) and of `ObjectSolidTetrahedron` (6 values per point) is an initial second Piola-Kirchhoff stress
 $\mathbf{S}_0$ added to the stress of the law - in the forces, the geometric stiffness (the stress stiffening of a

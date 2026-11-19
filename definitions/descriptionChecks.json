@@ -6,6 +6,11 @@
    "by": "Claude-JG",
    "fingerprint": "3b04451439f2"
   },
+  "LoadDistributed": {
+   "checked": "2026-11-19",
+   "by": "Claude-JG",
+   "fingerprint": "c943ef7b0456"
+  },
   "LoadForceVector": {
    "checked": "2026-10-25",
    "by": "Claude-JG",
@@ -484,12 +489,12 @@
   "ObjectSolidFEM": {
    "checked": "2026-11-19",
    "by": "Claude-JG",
-   "fingerprint": "96c351df4711"
+   "fingerprint": "66ece490fd60"
   },
   "ObjectSolidTetrahedron": {
    "checked": "2026-11-19",
    "by": "Claude-JG",
-   "fingerprint": "81caf56744d1"
+   "fingerprint": "bc1a4c4f0320"
   },
   "ObjectUserBody": {
    "checked": "2026-11-13",

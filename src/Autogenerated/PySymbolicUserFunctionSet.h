@@ -43,6 +43,7 @@ public:
     std::function<Real(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> markerNodeUserCoordinateUserFunction;
     std::function<StdVector3D(const MainSystem&,Real,StdVector3D)> loadForceVectorLoadVectorUserFunction;
     std::function<Real(const MainSystem&,Real,Real)> loadCoordinateLoadUserFunction;
+    std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,Real,const StdVector&)> loadDistributedLoadUserFunction;
     std::function<StdVector(const MainSystem&,Real,StdArrayIndex,const StdVector&,ConfigurationType)> sensorUserFunctionSensorUserFunction;
 
 	//! set up general user function from dictionary:
@@ -545,6 +546,13 @@ public:
                     return this->EvaluateReal(mainSystem, arg0, arg1);
                 };
         }
+        else if (itemTypeName == "LoadDistributed" && userFunctionName == "loadUserFunction")
+        {            //define the user function as lambda function of this
+            loadDistributedLoadUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, StdVector3D arg2, StdVector3D arg3, StdVector3D arg4, Real arg5, const StdVector& arg6)
+                {
+                    return this->EvaluateStdVector3D(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+                };
+        }
 		else
 		{
 			PyError(STDstring("Symbolic::SetUserFunctionFromDict<") + itemTypeName + "," + userFunctionName +
@@ -714,6 +722,10 @@ public:
         else if constexpr (std::is_same_v<UFT, std::function<Real(const MainSystem&,Real,Real)>>)
 		{
 			return loadCoordinateLoadUserFunction;
+		}
+        else if constexpr (std::is_same_v<UFT, std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,Real,const StdVector&)>>)
+		{
+			return loadDistributedLoadUserFunction;
 		}
         else if constexpr (std::is_same_v<UFT, std::function<StdVector(const MainSystem&,Real,StdArrayIndex,const StdVector&,ConfigurationType)>>)
 		{

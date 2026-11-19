@@ -7413,11 +7413,18 @@ definitions.append(ItemDefinition(
     it scales the loads, so that a static solve ramps them; in time they are changed by a `preStepUserFunction` with
     `mbs.SetObjectParameter`.
 
+    #### Distributed load
+
+    A `LoadDistributed` on the `MarkerBodyMass` of the element is integrated at the points of the mass rule (4 for TET4,
+    14 for TET10), $\Qm = \sum_g w_g\, \mathbf{N}\tp(\xi_g)\, \bv(\LU{0}{\pv}_g, \LU{0}{\pv}_{0,g}, \LU{0}{\vv}_g, \rho)$
+    with the weights $w_g$ of the reference volume, so that a field linear in the position, as the centrifugal field, is
+    integrated exactly; its derivatives by the coordinates and the velocities are added at the same points (#3600).
+
     #### Inactive element
 
-    With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces -, while
-    its outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453). Its
-    surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
+    With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces, no
+    distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an element
+    of a mesh (#3453). Its surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #one TET4 of steel, the face z = 0 clamped, pulled at its top corner
@@ -7524,6 +7531,9 @@ definitions.append(ItemDefinition(
         ItemAccessFunctionTypes(),
         ItemFunctionDef('GetPositionJacobian'),
         ItemFunctionDef('GetMassWeightedPositionJacobian'),
+        ItemFunctionDef('HasDistributedLoad', implementation='return true;'),
+        ItemFunctionDef('ComputeDistributedLoad'),
+        ItemFunctionDef('ComputeDistributedLoadJacobian'),
         ItemFunctionDef('GetOutputVariableBody'),
         ItemFunctionDef('GetPosition'),
         ItemFunctionDef('GetDisplacement'),
@@ -7694,7 +7704,8 @@ definitions.append(ItemDefinition(
 
     `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes; `MarkerNodePosition` on a single
     node; `MarkerBodyMass`, and so `LoadMassProportional`, on the whole mesh with the mass integrals
-    $\int_{V_0} \rho N_k\, dV$ of the mesh nodes. `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
+    $\int_{V_0} \rho N_k\, dV$ of the mesh nodes; a `LoadDistributed` on `MarkerBodyMass` is integrated element by
+    element as in `ObjectSolidTetrahedron` (#3600). `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
     an element is reached by an inactive `ObjectSolidTetrahedron` on the nodes of that element, see
     `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
 
@@ -7832,6 +7843,9 @@ definitions.append(ItemDefinition(
         #markers at a local position are refused at Assemble() (#2734)
         ItemAccessFunctionTypes(ownMarkers='SuperElement', ownMarkerTypes=['TranslationalVelocity_qt', 'AngularVelocity_qt']),
         ItemFunctionDef('GetMassWeightedPositionJacobian'),
+        ItemFunctionDef('HasDistributedLoad', implementation='return true;'),
+        ItemFunctionDef('ComputeDistributedLoad'),
+        ItemFunctionDef('ComputeDistributedLoadJacobian'),
         ItemFunctionDef('GetOutputVariableBody'),
         ItemFunctionDef('GetPosition'),
         ItemFunctionDef('GetDisplacement'),

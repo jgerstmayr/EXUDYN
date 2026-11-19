@@ -499,4 +499,11 @@ enum class ContactPrimitiveType {
     Cone = 3      //!< a truncated cone with the length, the radius at -length/2 and radius1 at +length/2
 };
 
+//! the field of LoadDistributed (#3600)
+enum class DistributedLoadType {
+    Acceleration = 0, //!< a constant acceleration, the force density rho a; parameters = [ax, ay, az]
+    Centrifugal = 1,  //!< the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega
+    UserFunction = 2  //!< the field of loadUserFunction
+};
+
 #endif //ENUMTYPES__H

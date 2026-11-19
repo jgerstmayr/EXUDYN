@@ -2321,6 +2321,24 @@ items = {
     'visualization': {
     },
   },
+  'LoadDistributed': {
+    'kind': 'Load',
+    'types': ['Distributed'],
+    'requestedMarkerTypes': [],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "load's unique name"},
+      'markerNumber': {'type': 'MarkerIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': "marker's number to which load is applied: a MarkerBodyMass of a body that integrates the field, or a marker with a position"},
+      'distributedLoadType': {'type': 'DistributedLoadType', 'size': '', 'range': '', 'default': 'exudyn.DistributedLoadType.Acceleration', 'mustBeGiven': False, 'description': 'the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well'},
+      'parameters': {'type': 'NumpyVector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction'},
+      'pointWeight': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '1.', 'mustBeGiven': False, 'description': '[SI:kg] the weight :math:`\\rho` of the point of a position marker, usually the mass lumped there; not used on MarkerBodyMass, where the density of the material is used'},
+      'densityWeighted': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: loadUserFunction returns an acceleration, which is multiplied by the density (or pointWeight); False: it returns the force per reference volume (or the force at the point)'},
+      'loadUserFunction': {'type': 'LoadDistributedLoadUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python function which defines the field for distributedLoadType = UserFunction; see description below'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+    },
+  },
   'SensorNode': {
     'kind': 'Sensor',
     'types': ['Node'],

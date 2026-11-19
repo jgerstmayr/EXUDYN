@@ -127,7 +127,8 @@ elements, so that one mesh is computed on all threads, together with the other i
 
 `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes; `MarkerNodePosition` on a single
 node; `MarkerBodyMass`, and so `LoadMassProportional`, on the whole mesh with the mass integrals
-$\int_{V_0} \rho N_k\, dV$ of the mesh nodes. `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
+$\int_{V_0} \rho N_k\, dV$ of the mesh nodes; a `LoadDistributed` on `MarkerBodyMass` is integrated element by
+element as in `ObjectSolidTetrahedron` (#3600). `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
 an element is reached by an inactive `ObjectSolidTetrahedron` on the nodes of that element, see
 `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
 

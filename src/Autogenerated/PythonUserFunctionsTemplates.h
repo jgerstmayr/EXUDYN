@@ -43,6 +43,7 @@ template class PythonUserFunctionBase<std::function<StdVector6D(const MainSystem
 template class PythonUserFunctionBase<std::function<Real(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&)>>;
 template class PythonUserFunctionBase<std::function<StdVector3D(const MainSystem&,Real,StdVector3D)>>;
 template class PythonUserFunctionBase<std::function<Real(const MainSystem&,Real,Real)>>;
+template class PythonUserFunctionBase<std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,Real,const StdVector&)>>;
 template class PythonUserFunctionBase<std::function<StdVector(const MainSystem&,Real,StdArrayIndex,const StdVector&,ConfigurationType)>>;
 template class PythonUserFunctionBase<std::function<void(const MainSystem&, Real, Index, Index)>>;
 template class PythonUserFunctionBase<std::function<PyMatrixContainer(const MainSystem&, Real, Real, Real, Real)>>;

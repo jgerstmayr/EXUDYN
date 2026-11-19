@@ -59,6 +59,7 @@ inline void EnergyNotAvailable(const char* itemName, const char* reason)
 //
 
 class CNode;
+class DistributedLoadField; //System/CLoad.h, the field of a LoadDistributed (#3600)
 
 //! raised by an access function a body does not provide (#2744)
 inline void AccessFunctionNotProvided(const char* accessName)
@@ -118,6 +119,13 @@ public:
 	//! the mass-weighted position Jacobian int(rho J_pos dV), 3 x n: the generalized force of a load per unit mass
 	//! (LoadMassProportional) is its transpose times the load vector
 	virtual void GetMassWeightedPositionJacobian(Matrix& value) const { AccessFunctionNotProvided("mass-weighted position Jacobian"); }
+	//! true if the body integrates the field of a LoadDistributed on its MarkerBodyMass (#3600)
+	virtual bool HasDistributedLoad() const { return false; }
+	//! the generalized forces Q = int(N^T b dV) of the field b of a LoadDistributed, one per ODE2 coordinate, ADDED (#3600)
+	virtual void ComputeDistributedLoad(const DistributedLoadField& field, Vector& generalizedLoad) const { AccessFunctionNotProvided("distributed load"); }
+	//! factorODE2 dQ/dq + factorODE2_t dQ/dq_t of ComputeDistributedLoad, appended to triplets with the global indices ltg (#3600)
+	virtual void ComputeDistributedLoadJacobian(const DistributedLoadField& field, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg,
+		SparseTripletVector& triplets) const { AccessFunctionNotProvided("distributed load"); }
 	//! the derivative d(J_pos^T force + J_rot^T torque)/dq at localPosition, n x n, with forceTorque = [force; torque] global;
 	//! returns false if it is zero, and value is then not set
 	virtual bool GetJacobianTransposedTimesVectorDerivative(const Vector3D& localPosition, const Vector6D& forceTorque, Matrix& value) const

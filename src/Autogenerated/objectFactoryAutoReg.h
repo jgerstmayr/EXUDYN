@@ -1188,6 +1188,16 @@ bool MainLoadCoordinateIsRegistered = ClassFactoryItem<MainLoad>::Get().Register
 		return item;
 	});
 
+bool MainLoadDistributedIsRegistered = ClassFactoryItem<MainLoad>::Get().RegisterClass("Distributed", []
+	{ //AUTO: 
+		CLoadDistributed* cItem = new CLoadDistributed();							//new point Load
+		MainLoad* item = new MainLoadDistributed(); //new main item
+		item->SetCLoad(cItem);
+		VisualizationLoadDistributed* vItem = new VisualizationLoadDistributed();
+		item->SetVisualizationLoad(vItem);
+		return item;
+	});
+
 bool MainSensorObjectIsRegistered = ClassFactoryItem<MainSensor>::Get().RegisterClass("Object", []
 	{ //AUTO: 
 		CSensorObject* cItem = new CSensorObject();							//new point Sensor

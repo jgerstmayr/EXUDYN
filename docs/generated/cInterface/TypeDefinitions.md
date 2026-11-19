@@ -422,3 +422,16 @@ The class **ContactPrimitiveType** has the following **functions and structures*
 - **`Capsule`**: a capsule: the radius and the length between the centers of its half spheres
 - **`Cylinder`**: a finite cylinder of the radius and the length
 - **`Cone`**: a truncated cone with the length, the radius at -length/2 and radius1 at +length/2
+
+
+(sec-distributedloadtype)=
+## DistributedLoadType
+
+The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well (#3600).
+
+
+The class **DistributedLoadType** has the following **functions and structures**:
+
+- **`Acceleration`**: a constant acceleration, the force density rho a; parameters = [ax, ay, az]
+- **`Centrifugal`**: the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega
+- **`UserFunction`**: the field of loadUserFunction

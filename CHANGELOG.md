@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 715 | 1.13.782 |
+| 1.13 | Newborn | 716 | 1.13.783 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.783** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadDistributed: a load of a field of the position, evaluated by the body at its points (#3600)
+  - description: A load LoadDistributed on MarkerBodyMass with a type of the field (DistributedLoadType: Acceleration, Centrifugal, UserFunction), a vector parameters passed to the user function, the force per reference volume (with densityWeighted an acceleration), the velocity as an argument; the body integrates the field at points it chooses, with the Jacobian from the built-in derivative, the derivative of a symbolic user function or differences. First the solids ObjectSolidFEM and ObjectSolidTetrahedron; on MarkerNodePosition the field acts at the node only, which covers the position-based nodes. Design: nonlinearTetrahedra.md section 6.7.
+  - **notes:** LoadDistributed: a load of a field of force density of the position and the velocity - an acceleration, the centrifugal field of a rotation or a Python or symbolic user function -, integrated by ObjectSolidTetrahedron and ObjectSolidFEM on MarkerBodyMass with its Jacobian, or applied at the point of a marker with a position with the weight pointWeight.
+  - date resolved: **2026-11-19 08:51**, date raised: 2026-11-19
 - **1.13.782** `DOCU` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Design notes of finished steps into the internals: nonlinearTetrahedra.md and the survey of docs/dev/design (#3601)
   - description: The notes of docs/dev/design checked against the plan (WORKFLOW.md section 8.4): nonlinearTetrahedra.md closes with RG22.1.1 - what is built into docs/dev/internals, the open parts (distributed loads, heat conduction, the tangent operator of RG22.2) to the notes of their steps; the other notes closed where their steps are finished.
   - **notes:** The design notes of three closed steps are internals pages: solidTetrahedra.md, contactFriction.md and constraintForces.md, checked against the sources; nonlinearTetrahedra.md, advancedItemContact.md and constraintForces.md removed; the open parts of the tetrahedra note are in the notes of their steps (distributed loads, the superelement marker, the heat equation).

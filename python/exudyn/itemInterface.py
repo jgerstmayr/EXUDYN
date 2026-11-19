@@ -63,25 +63,26 @@ __all__ = [
     'MarkerBodyUserRotationJacobianUserFunction', 'MarkerNodeUserCoordinateUserFunction',
     'MarkerNodeUserCoordinateJacobianUserFunction', 'LoadForceVectorLoadVectorUserFunction',
     'LoadTorqueVectorLoadVectorUserFunction', 'LoadMassProportionalLoadVectorUserFunction',
-    'LoadCoordinateLoadUserFunction', 'SensorUserFunctionSensorUserFunction', 'VNodePoint',
-    'NodePoint', 'Point', 'VPoint', 'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D',
-    'VNodeRigidBodyEP', 'NodeRigidBodyEP', 'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz',
-    'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz', 'VNodeRigidBodyRotVecLG',
-    'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG', 'VNodeRigidBody2D',
-    'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D', 'VNodePoint2DSlope1',
-    'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1', 'NodePointSlope1',
-    'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23', 'NodePointSlope23',
-    'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1', 'NodeGenericODE1', 'VNodeGenericAE',
-    'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData', 'VNodePointGround', 'NodePointGround',
-    'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser', 'VObjectGround', 'ObjectGround',
-    'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint', 'VMassPoint', 'VObjectMassPoint2D',
-    'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D', 'VObjectMass1D', 'ObjectMass1D', 'Mass1D',
-    'VMass1D', 'VObjectRotationalMass1D', 'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D',
-    'VObjectRigidBody', 'ObjectRigidBody', 'RigidBody', 'VRigidBody', 'VObjectRigidBody2D',
-    'ObjectRigidBody2D', 'RigidBody2D', 'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2',
-    'VObjectGenericODE1', 'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE',
-    'VObjectUserBody', 'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree',
-    'KinematicTree', 'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
+    'LoadCoordinateLoadUserFunction', 'LoadDistributedLoadUserFunction',
+    'SensorUserFunctionSensorUserFunction', 'VNodePoint', 'NodePoint', 'Point', 'VPoint',
+    'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D', 'VNodeRigidBodyEP', 'NodeRigidBodyEP',
+    'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz', 'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz',
+    'VNodeRigidBodyRotVecLG', 'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG',
+    'VNodeRigidBody2D', 'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D',
+    'VNodePoint2DSlope1', 'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1',
+    'NodePointSlope1', 'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23',
+    'NodePointSlope23', 'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1',
+    'NodeGenericODE1', 'VNodeGenericAE', 'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData',
+    'VNodePointGround', 'NodePointGround', 'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser',
+    'VObjectGround', 'ObjectGround', 'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint',
+    'VMassPoint', 'VObjectMassPoint2D', 'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D',
+    'VObjectMass1D', 'ObjectMass1D', 'Mass1D', 'VMass1D', 'VObjectRotationalMass1D',
+    'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D', 'VObjectRigidBody', 'ObjectRigidBody',
+    'RigidBody', 'VRigidBody', 'VObjectRigidBody2D', 'ObjectRigidBody2D', 'RigidBody2D',
+    'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2', 'VObjectGenericODE1',
+    'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE', 'VObjectUserBody',
+    'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree', 'KinematicTree',
+    'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
     'ObjectFFRFreducedOrder', 'CMSobject', 'VCMSobject', 'VObjectANCFCable', 'ObjectANCFCable',
     'Cable', 'VCable', 'VObjectANCFCable2D', 'ObjectANCFCable2D', 'Cable2D', 'VCable2D',
     'VObjectALEANCFCable2D', 'ObjectALEANCFCable2D', 'ALECable2D', 'VALECable2D', 'VObjectANCFBeam',
@@ -149,12 +150,13 @@ __all__ = [
     'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser',
     'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
     'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
-    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VSensorNode', 'SensorNode',
-    'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement',
-    'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker',
-    'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
-    'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell',
-    'MaterialSolidBasic', 'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin',
+    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed',
+    'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody',
+    'SensorBody', 'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree',
+    'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
+    'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
+    'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'MaterialSolidMooneyRivlin',
     ]
 
 
@@ -302,6 +304,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'LoadTorqueVector,loadVectorUserFunction': [['MainSystem', 'Real', 'StdVector3D'], ['mbs', 't', 'loadVector'], ['StdVector3D'], ['LoadTorqueVectorLoadVectorUserFunction']],
         'LoadMassProportional,loadVectorUserFunction': [['MainSystem', 'Real', 'StdVector3D'], ['mbs', 't', 'loadVector'], ['StdVector3D'], ['LoadMassProportionalLoadVectorUserFunction']],
         'LoadCoordinate,loadUserFunction': [['MainSystem', 'Real', 'Real'], ['mbs', 't', 'load'], ['Real'], ['LoadCoordinateLoadUserFunction']],
+        'LoadDistributed,loadUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'Real', 'StdVector'], ['mbs', 't', 'loadNumber', 'position', 'referencePosition', 'velocity', 'density', 'parameters'], ['StdVector3D'], ['LoadDistributedLoadUserFunction']],
         'SensorUserFunction,sensorUserFunction': [['MainSystem', 'Real', 'StdArrayIndex', 'StdVector', 'ConfigurationType'], ['mbs', 't', 'numbers', 'factors', 'configuration'], ['StdVector'], ['SensorUserFunctionSensorUserFunction']]}
 
 
@@ -2206,6 +2209,33 @@ class LoadCoordinateLoadUserFunction(Protocol):
         float: computed load
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, load: float) -> float: ...
+
+class LoadDistributedLoadUserFunction(Protocol):
+    r"""A user function, which computes the force density of the field at one point; the body calls it at each of its integration points, a position marker once.
+    
+    The field of a user function is not scaled by the load factor of a static computation.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs to which load belongs
+
+        t (float): current time in mbs
+
+        loadNumber (int): integer number of the load in mbs
+
+        position (np.ndarray): :math:`{}^{0}{\mathbf{p}}`, the current global position of the point
+
+        referencePosition (np.ndarray): :math:`{}^{0}{\mathbf{p}}_0`, the global position of the point in the reference configuration
+
+        velocity (np.ndarray): :math:`{}^{0}{\vv}`, the global velocity of the point
+
+        density (float): :math:`\rho`, the density of the material at the point, or ``pointWeight`` for a position marker
+
+        parameters (np.ndarray): the parameters of the load
+
+    Returns:
+        np.ndarray: :math:`{}^{0}{\bv} \in \Rcal^3`, the force per reference volume - for a position marker the force -, or with densityWeighted the acceleration, which is multiplied by the density
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, loadNumber: int, position: np.ndarray, referencePosition: np.ndarray, velocity: np.ndarray, density: float, parameters: np.ndarray) -> np.ndarray: ...
 
 class SensorUserFunctionSensorUserFunction(Protocol):
     """A user function, which computes a sensor output from other sensor outputs, from items of the system, or from generic time dependent functions.
@@ -11424,6 +11454,70 @@ class LoadCoordinate:
         yield 'markerNumber', self.markerNumber
         yield 'load', self.load
         yield 'loadUserFunction', self.loadUserFunction
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VLoadDistributed:
+    """Visualization data for LoadDistributed.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+    """
+    def __init__(self, show = True):
+        self.show = show
+
+    def __iter__(self):
+        yield 'show', self.show
+
+    def __repr__(self):
+        return str(dict(self))
+
+class LoadDistributed:
+    r"""Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
+    
+    Args:
+        name: load's unique name; type: str
+
+        markerNumber: marker's number to which load is applied: a MarkerBodyMass of a body that integrates the field, or a marker with a position; type: MarkerIndex
+
+        distributedLoadType: the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well
+
+        parameters: the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction; type: array_like
+
+        pointWeight: [SI:kg] the weight :math:`\rho` of the point of a position marker, usually the mass lumped there; not used on MarkerBodyMass, where the density of the material is used; type: float
+
+        densityWeighted: True: loadUserFunction returns an acceleration, which is multiplied by the density (or pointWeight); False: it returns the force per reference volume (or the force at the point); type: bool
+
+        loadUserFunction: A Python function which defines the field for distributedLoadType = UserFunction; see description below; type: LoadDistributedLoadUserFunction
+
+        visualization: visualization data, see VLoadDistributed
+
+    Notes:
+        Requested Marker type: ``_None``
+
+    """
+    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), distributedLoadType = exudyn.DistributedLoadType.Acceleration, parameters = [], pointWeight = 1., densityWeighted = False, loadUserFunction: Union[LoadDistributedLoadUserFunction, int] = 0, visualization = None):
+        self.name = name
+        self.markerNumber = markerNumber
+        self.distributedLoadType = distributedLoadType
+        self.parameters = CheckForValidNumpyArray(parameters)
+        self.pointWeight = pointWeight
+        self.densityWeighted = densityWeighted
+        self.loadUserFunction = loadUserFunction
+        self.visualization = _ItemVisualization(visualization, VLoadDistributed)
+
+    def __iter__(self):
+        yield 'loadType', 'Distributed'
+        yield 'name', self.name
+        yield 'markerNumber', self.markerNumber
+        yield 'distributedLoadType', self.distributedLoadType
+        yield 'parameters', self.parameters
+        yield 'pointWeight', self.pointWeight
+        yield 'densityWeighted', self.densityWeighted
+        yield 'loadUserFunction', self.loadUserFunction
+        yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
         return str(dict(self))

@@ -329,4 +329,11 @@ enumTypes = [
               EnumValue('Cone', 3, 'a truncated cone with the length, the radius at -length/2 and radius1 at +length/2'),
               ],
              cppNote='the shape of ObjectContactPrimitiveConvex (#3364)'),
+    EnumType('DistributedLoadType', 'DistributedLoadType',
+             'The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well (#3600).\n\n',
+             [EnumValue('Acceleration', 0, 'a constant acceleration, the force density rho a; parameters = [ax, ay, az]'),
+              EnumValue('Centrifugal', 1, 'the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega'),
+              EnumValue('UserFunction', 2, 'the field of loadUserFunction'),
+              ],
+             cppNote='the field of LoadDistributed (#3600)'),
     ]

@@ -178,6 +178,7 @@ libraryDeprecationTest
 lieGroupOutputWithinStepTest
 linearFEMgenericODE2
 linearSolverDropThresholdTest
+loadDistributedTest
 loadUserFunctionTest
 LShapeGeomExactBeam2D
 mainSystemExtensionsTests

@@ -19,8 +19,23 @@
 
 #include "Utilities/ReleaseAssert.h"
 #include "Utilities/BasicDefinitions.h"
+#include "Linalg/BasicLinalg.h"
 
 class UserFunctionBase;
+class MainSystemBase;
+class CLoadDistributed;
+
+//! the field of a LoadDistributed at a point, which the body evaluates at its integration points (#3600): the force
+//! density b(x, x0, v, density) and, if b_x and b_v are not nullptr, its derivatives by the position and the velocity
+class DistributedLoadField
+{
+public:
+	const CLoadDistributed* load;
+	const MainSystemBase* mbs;
+	Real time;
+	Index loadNumber;
+	void Evaluate(const Vector3D& x, const Vector3D& x0, const Vector3D& v, Real density, Vector3D& b, Matrix3D* b_x, Matrix3D* b_v) const;
+};
 
 class CLoad //
 {

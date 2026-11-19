@@ -342,6 +342,23 @@ objectFunctions = [
         args='Matrix& value',
         description='the mass-weighted position Jacobian int(rho J_pos dV), 3 x n'),
 
+    ItemFunctionLib(classType='Object', pythonName='HasDistributedLoad',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        description='true if the body integrates the field of a LoadDistributed on its MarkerBodyMass (#3600)'),
+
+    ItemFunctionLib(classType='Object', pythonName='ComputeDistributedLoad',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const DistributedLoadField& field, Vector& generalizedLoad',
+        description='the generalized forces Q = int(N^T b dV) of the field b of a LoadDistributed, one per ODE2 coordinate of the body, ADDED to generalizedLoad (#3600)'),
+
+    ItemFunctionLib(classType='Object', pythonName='ComputeDistributedLoadJacobian',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const DistributedLoadField& field, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg, SparseTripletVector& triplets',
+        description='factorODE2 dQ/dq + factorODE2_t dQ/dq_t of the generalized forces of ComputeDistributedLoad, appended to triplets with the global indices ltg (#3600)'),
+
     ItemFunctionLib(classType='Object', pythonName='GetVelocity_q',
         type=TBool, destination=DestComp,
         cFlags=CFConst,

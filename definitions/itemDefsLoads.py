@@ -20,7 +20,7 @@
 #           description", before writing or changing one - what the text may
 #           contain, and how it is checked.
 #
-# Contents: LoadForceVector, LoadTorqueVector, LoadMassProportional, LoadCoordinate
+# Contents: LoadForceVector, LoadTorqueVector, LoadMassProportional, LoadCoordinate, LoadDistributed
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -492,5 +492,167 @@ mbs.AddLoad(LoadCoordinate(markerNumber = markerCoordinate,
             description=r"Get type name of load (without keyword 'Load'...!); could also be realized via a string -> type conversion?"),
         ItemFunctionDef('UpdateGraphics',
             implementation=';'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LoadDistributed   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+def LoadDistributed_loadUserFunction(mbs: MainSystem, t: Real, loadNumber: Index, position: Vector3D,
+                                     referencePosition: Vector3D, velocity: Vector3D, density: Real,
+                                     parameters: Vector) -> Vector3D:
+    r"""A user function, which computes the force density of the field at one point; the body calls it at each of its integration points, a position marker once.
+
+    The field of a user function is not scaled by the load factor of a static computation.
+
+    Args:
+        mbs: provides MainSystem mbs to which load belongs
+        t: current time in mbs
+        loadNumber: integer number of the load in mbs
+        position: $\LU{0}{\pv}$, the current global position of the point
+        referencePosition: $\LU{0}{\pv}_0$, the global position of the point in the reference configuration
+        velocity: $\LU{0}{\vv}$, the global velocity of the point
+        density: $\rho$, the density of the material at the point, or `pointWeight` for a position marker
+        parameters: $\in \Rcal^{n_p}$ the parameters of the load
+    Returns:
+        $\LU{0}{\bv} \in \Rcal^3$, the force per reference volume - for a position marker the force -, or with densityWeighted the acceleration, which is multiplied by the density
+    """
+
+definitions.append(ItemDefinition(
+    className='LoadDistributed',
+    drawing=r'An arrow of fixed size: at the marker in the direction of the acceleration for Acceleration, at the point $\LU{0}{\pv}_A$ along the axis of rotation for Centrifugal; for UserFunction nothing.',
+    addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
+""",
+    cParentClass=ParentClassCLoad,
+    overallDescription=r'Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.',
+    classType=ClassTypeLoad,
+    miniExample=r"""    #a mass point held by a spring in the centrifugal field of a rotation about the z axis
+    node = mbs.AddNode(NodePoint(referenceCoordinates=[1,0,0]))
+    mbs.AddObject(MassPoint(nodeNumber=node, mass=2))
+    mNode = mbs.AddMarker(MarkerNodePosition(nodeNumber=node))
+    mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=[1,0,0]))
+    mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround, mNode], stiffness=[100,100,100]))
+    #the field at the node, with the weight 2 of the point: the parameters are the point on the axis and omega
+    mbs.AddLoad(LoadDistributed(markerNumber=mNode, distributedLoadType=exu.DistributedLoadType.Centrifugal,
+                                parameters=[0,0,0, 0,0,3], pointWeight=2))
+
+    mbs.Assemble()
+    mbs.SolveStatic()
+
+    #k u = m omega^2 (1 + u): u = 18/82
+    exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Displacement)[0] #0.21951219512195122
+    """,
+    examples=['TestModels/loadDistributedTest.py'],
+    detailedDescription=r"""    #### Load and its frame
+
+    The load is a field of force density $\LU{0}{\bv}$ in the global frame, a function of the current position
+    $\LU{0}{\pv}$, the reference position $\LU{0}{\pv}_0$ and the velocity $\LU{0}{\vv}$ of a material point and of
+    its density $\rho$. `distributedLoadType` selects the field, `parameters` holds its constants:
+
+    | distributedLoadType | parameters | force density $\LU{0}{\bv}$ |
+    |---|---|---|
+    | `Acceleration` | $[a_x,\, a_y,\, a_z]$ | $\rho\, \LU{0}{\av}$ |
+    | `Centrifugal` | $[\LU{0}{\pv}_A,\, \LU{0}{\tomega}]$, 6 values | $-\rho\, \LU{0}{\tomega} \times \left(\LU{0}{\tomega} \times (\LU{0}{\pv} - \LU{0}{\pv}_A)\right)$ |
+    | `UserFunction` | any, passed to `loadUserFunction` | $\mathrm{UF}$, or $\rho\, \mathrm{UF}$ with `densityWeighted` |
+
+    $\LU{0}{\pv}_A$ is a point on the axis of rotation and $\LU{0}{\tomega}$ the angular velocity vector. The
+    centrifugal field acts at the current position and thus softens the structure (spin softening); the Euler
+    and the Coriolis forces of a rotating frame are not part of it.
+
+    #### Generalized forces
+
+    On a `MarkerBodyMass`, the body integrates the field over its reference volume $V_0$ with its shape
+    functions $\mathbf{N}$ and its density,
+
+    $$
+    \Qm = \int_{V_0} \mathbf{N}\tp\, \LU{0}{\bv}\left(t, \LU{0}{\pv}, \LU{0}{\pv}_0, \LU{0}{\vv}, \rho\right) dV_0 ,
+    $$
+
+    at the points of its mass rule, so that the fields linear in the position are integrated exactly. The bodies
+    that integrate a field are `ObjectSolidTetrahedron` and `ObjectSolidFEM`; on another body `Assemble` refuses
+    the load. The body computes the derivatives $\partial \Qm / \partial \qv$ and $\partial \Qm / \partial \dot \qv$,
+    analytically for the built-in fields and by central differences at each point for a user function, if the
+    solver includes the Jacobian of the loads (`computeLoadsJacobian`).
+
+    On a marker with a position - `MarkerNodePosition`, `MarkerBodyPosition`, any marker that provides a
+    position - the field acts at the point of the marker only, with $\rho$ = `pointWeight`, usually the mass
+    lumped at the point:
+
+    $$
+    \Qm = \LU{0}{\Jm_{pos}}\tp\, \LU{0}{\bv}\left(t, \LU{0}{\pv}_m, \LU{0}{\pv}_{m,0}, \LU{0}{\vv}_m, \rho\right) .
+    $$
+
+    The load factor of a static computation scales $\Qm$, unless a user function gives the field.
+    """,
+    mainParentClass=MainParentClassMainLoad,
+    visuParentClass=VisuParentClassVisualizationLoad,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"load's unique name"),
+        ItemParameter(type=TIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumber',
+            defaultValue=DVInvalidIndex,
+            description=r"marker's number to which load is applied: a MarkerBodyMass of a body that integrates the field, or a marker with a position"),
+        ItemParameter(type=TDistributedLoadType, destination=DestComp+DestParam,
+            pythonName='distributedLoadType',
+            defaultValue='DistributedLoadType::Acceleration',
+            description=r'the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='parameters',
+            defaultValue='Vector()',
+            description=r"""$\pv_{par} \in \Rcal^{n_p}$the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='pointWeight',
+            defaultValue=1.,
+            description=r'[SI:kg] the weight $\rho$ of the point of a position marker, usually the mass lumped there; not used on MarkerBodyMass, where the density of the material is used'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='densityWeighted',
+            defaultValue=False,
+            description=r'True: loadUserFunction returns an acceleration, which is multiplied by the density (or pointWeight); False: it returns the force per reference volume (or the force at the point)'),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='loadUserFunction',
+            defaultValue=0,
+            description=r"""$\mathrm{UF} \in \Rcal^3$A Python function which defines the field for distributedLoadType = UserFunction; see description below""",
+            userFunction=LoadDistributed_loadUserFunction,
+            userFunctionExample=r'''
+#the field of a point mass at the origin, an acceleration GM/r^2 towards it
+def UFfield(mbs, t, loadNumber, position, referencePosition, velocity, density, parameters):
+    r = np.linalg.norm(position)
+    return -parameters[0]/r**3*np.array(position)
+
+mbs.AddLoad(LoadDistributed(markerNumber=mBodyMass, distributedLoadType=exu.DistributedLoadType.UserFunction,
+                            parameters=[3.986e14], densityWeighted=True, loadUserFunction=UFfield))
+'''),
+        ItemFunctionDef('GetMarkerNumber',
+            implementation='return parameters.markerNumber;'),
+        ItemFunctionDef('SetMarkerNumber',
+            implementation='parameters.markerNumber = markerNumberInit;'),
+        ItemRequestedTypes('Marker', []),
+        ItemFunction(type=TLoadType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return LoadType::Distributed;',
+            description=r'return load type'),
+        ItemFunctionDef('IsVector',
+            implementation='return true;'),
+        ItemFunctionDef('HasUserFunction',
+            implementation='return parameters.loadUserFunction != 0;'),
+        ItemFunctionDef('GetLoadVector'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='EvaluateField',
+            args='const MainSystemBase& mbs, Real t, Index loadNumber, const Vector3D& x, const Vector3D& x0, const Vector3D& v, Real density, Vector3D& b, Matrix3D* b_x, Matrix3D* b_v',
+            description=r'the force density b of the field at a point and, if b_x and b_v are not nullptr, its derivatives by the position and the velocity (#3600)', isVirtual=False),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "Distributed";',
+            description=r"Get type name of load (without keyword 'Load'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemFunctionDef('UpdateGraphics'),
         ],
     ))

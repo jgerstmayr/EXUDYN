@@ -771,6 +771,16 @@ class ContactPrimitiveType(Enum):
     """a truncated cone with the length, the radius at -length/2 and radius1 at +length/2"""
 
 
+class DistributedLoadType(Enum):
+    """The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well (#3600)."""
+    Acceleration = int
+    """a constant acceleration, the force density rho a; parameters = [ax, ay, az]"""
+    Centrifugal = int
+    """the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega"""
+    UserFunction = int
+    """the field of loadUserFunction"""
+
+
 class MatrixContainer:
     """The MatrixContainer is a versatile representation for dense and sparse matrices.
 

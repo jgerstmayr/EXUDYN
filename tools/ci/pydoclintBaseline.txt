@@ -172,6 +172,7 @@ python/exudyn/itemInterface.py
     DOC108: Method `LoadTorqueVector.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `LoadMassProportional.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `LoadCoordinate.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
+    DOC108: Method `LoadDistributed.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `SensorUserFunction.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
 --------------------
 python/exudyn/kinematicTree.py
@@ -216,8 +217,6 @@ python/exudyn/misc/mainSystemExtensions.py
     DOC103: Function `MainSystemCreateGround`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [color: ].
     DOC103: Function `MainSystemCreateTorsionalSpringDamper`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [springTorqueUserFunction: ]. Arguments in the docstring but not in the function signature: [springTorqueUserFunction : ].
     DOC104: Function `MainSystemCreateRollingDiscPenalty`: Arguments are the same in the docstring and the function signature, but are in a different order.
-    DOC102: Function `MainSystemCreateKinematicTree`: Docstring contains more arguments than in function signature.
-    DOC103: Function `MainSystemCreateKinematicTree`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [showJoints: , showLinks: ].
 --------------------
 python/exudyn/misc/settingsUtilities.py
     DOC202: Function `PrintChangedSettings` has a return section in docstring, but there are no return statements or annotations
@@ -275,8 +274,6 @@ python/exudyn/rigidBodyUtilities.py
     DOC001: Function/method `T66toRotationTranslation`: Potential formatting errors in docstring. Error message: Expected a colon in 'T66 given as  6x6 numpy array'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
     DOC001: Function/method `InverseT66toRotationTranslation`: Potential formatting errors in docstring. Error message: Expected a colon in 'inverse T66 given as  6x6 numpy array'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
     DOC001: Function/method `T66toHT`: Potential formatting errors in docstring. Error message: Expected a colon in 'T66 given as 6x6 numpy array'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
-    DOC101: Method `TreeLink.__init__`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `TreeLink.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [graphicsDataList: , jointType: ]. Arguments in the docstring but not in the function signature: [graphicsData: ].
     DOC101: Method `RigidBodyInertia.__add__`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `RigidBodyInertia.__add__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [otherBodyInertia: ].
     DOC201: Method `RigidBodyInertia.__add__` does not have a return section in docstring

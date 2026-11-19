@@ -3,7 +3,9 @@
 A design note of revision2026c step RG22.4 (#3600): a load `LoadDistributed` whose field depends on the reference or
 the current position, the velocity and the density - a centrifugal field, a magnetic field, any field in space -,
 evaluated by the body at points it chooses. The concept was written for RG22.1.23 and decided by the maintainer on
-2026-11-19 (Section 7); this note is what the implementation follows.
+2026-11-19 (Section 7). Sub-steps 1 to 5 are implemented (Section 9); what is built is described in the item page of
+`LoadDistributed` and in internals/solidTetrahedra.md section 7. The note keeps the concept of the parts that are not
+built: the rigid body with points, the beams and meshes of nodes, the exact Jacobian of a symbolic field, other fields.
 
 ## 1. Why a new load
 
@@ -106,8 +108,8 @@ change (a coupled electromagnetic field) is not a load but a field formulation o
 6. The solids first; `MarkerNodePosition` as well, the field at the node only.
 7. The item's `parameters` and the named symbolic variables pass the parameters.
 
-Open, with a recommendation: the density of a node, `nodeMass` of the load (recommended: the node has no mass of its
-own, and one load per node keeps the meaning plain) or the mass of the object the node belongs to.
+8. The density of a position marker: `pointWeight` of the load, usually the mass at the point; any marker with a
+   position, `MarkerBodyPosition` as well (maintainer 2026-11-19).
 
 ## 8. Sub-steps
 
@@ -119,3 +121,27 @@ own, and one load per node keeps the meaning plain) or the mass of the object th
 5. Tests: the centrifugal field on a rotating disc against the analytic radial stress, the Acceleration type against
    `LoadMassProportional`, the Jacobian against differences, the static ramp; the description and an example (a
    rotor under spin, with the stress stiffening of #3597 and the spin softening).
+
+## 9. As built (2026-11-19, #3600)
+
+Where the implementation differs from the sections above:
+
+- `Centrifugal` takes 6 parameters, the point $\mathbf{x}_A$ on the axis and the angular velocity vector
+  $\boldsymbol{\omega}$, $\mathbf{b} = -\rho\,\boldsymbol{\omega}\times(\boldsymbol{\omega}\times(\mathbf{x}-\mathbf{x}_A))$, instead of
+  $[\mathbf{x}_A, \mathbf{e}, \omega]$: no unit axis to normalize, the same derivative
+  $\rho(\lvert\boldsymbol{\omega}\rvert^2\mathbf{I} - \boldsymbol{\omega}\boldsymbol{\omega}^{\mathrm{T}})$.
+- No new access function type: the body declares `HasDistributedLoad`, and `MainLoadDistributed::CheckPreAssembleConsistency`
+  refuses a `MarkerBodyMass` of another body, a marker without a position, a wrong number of parameters and a user
+  function missing or not used. The load requests no marker type (`ItemRequestedTypes('Marker', [])`).
+- `LoadType::Distributed`; the system computes the load in its loops of the loads, the body in one call over its
+  elements; the Jacobian of a body load is that of the body, as triplets, in `JacobianODE2Loads` (with
+  `computeLoadsJacobian`, as every load). On a position marker the field is evaluated at the marker and applied as a
+  force, differentiated numerically as other loads.
+- The derivatives of a user function, Python or symbolic, are central differences at each point (12 calls);
+  `loadJacobianUserFunction` and the exact Jacobian of a symbolic recording are not built.
+- The field of a user function is not scaled by the load factor, as for every load with a user function.
+- `GetLoadVector` (`mbs.GetLoadValues`, `SensorLoad`) gives the acceleration of the type `Acceleration` only.
+
+Not built, without a step: the rigid body with points and weights (decision 4), the beams and the meshes of nodes
+(Section 4), the Euler and Coriolis forces (decision 5), an exact symbolic Jacobian, the fields of `exudyn.physics`
+(Section 5), the parallel evaluation of a field on a mesh in its tasks.

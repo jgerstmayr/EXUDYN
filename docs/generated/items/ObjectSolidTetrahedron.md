@@ -181,11 +181,18 @@ otherwise on the reference face, as constant forces. The static solver scales th
 it scales the loads, so that a static solve ramps them; in time they are changed by a `preStepUserFunction` with
 `mbs.SetObjectParameter`.
 
+### Distributed load
+
+A `LoadDistributed` on the `MarkerBodyMass` of the element is integrated at the points of the mass rule (4 for TET4,
+14 for TET10), $\Qm = \sum_g w_g\, \mathbf{N}\tp(\xi_g)\, \bv(\LU{0}{\pv}_g, \LU{0}{\pv}_{0,g}, \LU{0}{\vv}_g, \rho)$
+with the weights $w_g$ of the reference volume, so that a field linear in the position, as the centrifugal field, is
+integrated exactly; its derivatives by the coordinates and the velocities are added at the same points (#3600).
+
 ### Inactive element
 
-With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces -, while
-its outputs, markers and drawing work on the coordinates of its nodes: a view of an element of a mesh (#3453). Its
-surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
+With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces, no
+distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an element
+of a mesh (#3453). Its surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
 
 (miniexample-objectsolidtetrahedron)=
 ## Mini example
@@ -211,4 +218,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadDistributedTest.py) (TM), [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)

@@ -141,6 +141,18 @@ act with the mass integrals of the mesh nodes; `MarkerBodyPosition` and `MarkerB
 point inside an element); `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes through the
 base-class sums of {doc}`superElements`.
 
+`LoadDistributed` on `MarkerBodyMass` (#3600): `CSystem::ComputeODE2SingleLoad` hands the body a `DistributedLoadField`
+(`src/System/CLoad.h`: the load, the system, the time, the load number) and `ComputeDistributedLoad` of the solids
+calls the kernel's `AddDistributedLoad` per element, at the points of the mass rule (4 or 14), the same points as the
+mass integrals, so that `Acceleration` equals `LoadMassProportional` to round-off. The field returns its derivatives by
+the position and the velocity - analytic for `Acceleration` and `Centrifugal`, central differences at the point for a
+Python or symbolic user function -, and `ComputeDistributedLoadJacobian` adds $\sum_g w_g N_i N_j\, \partial\bv/\partial\xv$
+as element triplets. `CSystem::JacobianODE2Loads` takes these triplets for such a load instead of differentiating it by
+all coordinates of the body; with the sign and the load factor of the numerical path. The load is computed in the serial
+or the parallel loop of the loads, not in the tasks of the mesh. Bodies without `HasDistributedLoad` are refused by
+`MainLoadDistributed::CheckPreAssembleConsistency`; on a marker with a position the field is evaluated once at the
+marker with `pointWeight` and applied as a force.
+
 ## 8. Verification
 
 | test model | what |
@@ -154,4 +166,5 @@ base-class sums of {doc}`superElements`.
 | `solidPlasticStrainNodesTest.py` | the nodal plastic strain and stress as the field of the points |
 | `solidInitialStressTest.py` | relaxation of a free cube, the stress stiffening of a clamped bar against the Rayleigh quotient, the hoop stress of a ring, yield with $\Sm_0$ |
 | `solidPressureTest.py`, `solidFEMPressureTest.py` | uniaxial stress exactly, the load-factor ramp, follower against reference faces, the follower stiffness, a closed surface in equilibrium, a thick-walled cylinder 0.2 percent from Lamé |
+| `loadDistributedTest.py` | `LoadDistributed`: a mass point in the centrifugal field at the node and the body marker, analytic; `Acceleration` against `LoadMassProportional` (1e-12), the tetrahedra against the mesh; a rotating annular disc in plane strain 0.1 percent from the analytic solution; the Jacobians of the built-in field and of user functions of the position and the velocity against differences of the right-hand side; a symbolic user function |
 | `NGsolveTetrahedraImportTest.py` | the NGsolve import of TET10 in the C3D10 order, one element set per material |

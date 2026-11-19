@@ -6520,6 +6520,39 @@ right away.)*
   shadow image now (0.115 -> 0.088 s). Test suite (regular and fast) and pytest unchanged. Table in
   raytracerImprovements.md section 6; revisions.md.
 
+<a id="rg22-4"></a>
+### RG22.4 — LoadDistributed, a load of a field of the position (2026-11-19, #3600)
+
+- Maintainer 2026-11-19: do RG22.4 as suggested; the position marker gets a `pointWeight`, usually the mass, and works
+  with MarkerBodyPosition as well.
+- **The item** `LoadDistributed` (`definitions/itemDefsLoads.py`), the enumeration `DistributedLoadType` (Acceleration,
+  Centrifugal, UserFunction), `parameters`, `pointWeight` (default 1), `densityWeighted`, `loadUserFunction(mbs, t,
+  loadNumber, position, referencePosition, velocity, density, parameters)`; `LoadType::Distributed`.
+  `CLoadDistributed::EvaluateField` gives $\mathbf{b}$ and its derivatives: analytic for the built-in fields, central
+  differences at the point for a user function. The symbolic user function came with the generated set, unchanged.
+- **Centrifugal** with $[\mathbf{x}_A, \boldsymbol{\omega}]$ (6 values) instead of the axis and the speed of the design:
+  $\mathbf{b} = \rho(\lvert\boldsymbol{\omega}\rvert^2\mathbf{r} - \boldsymbol{\omega}(\boldsymbol{\omega}\cdot\mathbf{r}))$, no
+  normalization.
+- **The system**: `ComputeODE2SingleLoad` passes a `DistributedLoadField` (`CLoad.h`) to the body for `MarkerBodyMass`, or
+  evaluates the field at a marker with a position and applies it as a force (`AddGeneralizedForce`), which covers
+  MarkerNodePosition, MarkerBodyPosition and the superelement markers. `JacobianODE2Loads` takes the triplets of the body
+  for a body load. The first version had the sign of the triplets reversed; the test of the Jacobian against the
+  differences of the right-hand side showed it (error 2.0), the numerical path of the loads gives the sign.
+- **The bodies**: `HasDistributedLoad`, `ComputeDistributedLoad`, `ComputeDistributedLoadJacobian` (library functions of
+  the objects, virtual in `CObjectBody`); the kernel `AddDistributedLoad` integrates at the points of the mass rule, 4 or
+  14, the points of the mass integrals. No new access function type: `MainLoadDistributed::CheckPreAssembleConsistency`
+  checks the marker, the body and the parameters.
+- **Test** `loadDistributedTest.py`: the mass point at the node and at the body marker exact; the pendulum equal to
+  LoadForceVector (0.0); Acceleration against LoadMassProportional 8e-14 (TET4) and 9e-13 (TET10); the tetrahedra equal to
+  the mesh; the rotating annular disc in plane strain 9.4e-4 from the analytic solution; the Jacobians of the built-in
+  field, of a Python user function and of one of the velocity against central differences 2.7e-10, 1.9e-10; the symbolic
+  user function against the built-in field 2e-12; four refusals. Mini example: the mass point, $u = 18/82$.
+- **Docs**: the item page, the sections *Distributed load* of ObjectSolidTetrahedron and the markers of ObjectSolidFEM,
+  internals/solidTetrahedra.md section 7 and the table of tests, revisions.md; loadDistributed.md section 9 lists what is
+  built differently and what is not built (rigid body with points, beams, meshes of nodes, Euler and Coriolis forces, an
+  exact symbolic Jacobian, `loadJacobianUserFunction`, the fields of `exudyn.physics`, the evaluation in the tasks of a
+  mesh).
+
 <a id="rg22-1-1"></a>
 ### RG22.1.1, RG3.51 — the design notes of closed steps into the internals (2026-11-19, #3601)
 

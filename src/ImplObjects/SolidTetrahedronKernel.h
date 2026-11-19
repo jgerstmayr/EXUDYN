@@ -1080,6 +1080,58 @@ namespace SolidTetrahedron
 		}
 	}
 
+	//! the generalized forces of a distributed load (#3600), ADDED to Q (3 per node): Q_i = sum_g w_g N_i b(x_g, X_g, v_g,
+	//! density) at the points of the mass rule, exact for a field linear in the position; field(x, X, v, density, b, b_x,
+	//! b_v) evaluates b and, if b_x and b_v are not nullptr, its derivatives; with jacobianX and jacobianV (sized and set
+	//! to zero by the caller), ADDS dQ/dq = sum_g w_g N_i N_j b_x and dQ/dq_t alike
+	template<class TField>
+	inline void AddDistributedLoad(Index nNodes, const ElementVector& X, const ElementVector& u, const ElementVector& v, Real density,
+		const TField& field, Real* Q, ElementMatrix* jacobianX, ElementMatrix* jacobianV)
+	{
+		static const Rule rule4 = IntegrationRule(4), rule14 = IntegrationRule(14); //thread-safe initialization
+		const Rule& rule = nNodes == 4 ? rule4 : rule14;
+		const bool jacobian = jacobianX != nullptr;
+		for (size_t g = 0; g < rule.points.size(); g++)
+		{
+			Real N[10];
+			Real grad[10][3];
+			const Real w = rule.weights[g] * ReferenceGradients(nNodes, rule.points[g], X, N, grad);
+			Vector3D Xg(0.), xg(0.), vg(0.);
+			for (Index i = 0; i < nNodes; i++)
+			{
+				for (Index a = 0; a < 3; a++)
+				{
+					Xg[a] += N[i] * X[3 * i + a];
+					xg[a] += N[i] * (X[3 * i + a] + u[3 * i + a]);
+					vg[a] += N[i] * v[3 * i + a];
+				}
+			}
+			Vector3D b;
+			Matrix3D b_x, b_v;
+			field(xg, Xg, vg, density, b, jacobian ? &b_x : nullptr, jacobian ? &b_v : nullptr);
+			for (Index i = 0; i < nNodes; i++)
+			{
+				for (Index a = 0; a < 3; a++) { Q[3 * i + a] += w * N[i] * b[a]; }
+			}
+			if (!jacobian) { continue; }
+			for (Index i = 0; i < nNodes; i++)
+			{
+				for (Index j = 0; j < nNodes; j++)
+				{
+					const Real wNN = w * N[i] * N[j];
+					for (Index a = 0; a < 3; a++)
+					{
+						for (Index c = 0; c < 3; c++)
+						{
+							(*jacobianX)(3 * i + a, 3 * j + c) += wNN * b_x(a, c);
+							if (jacobianV) { (*jacobianV)(3 * i + a, 3 * j + c) += wNN * b_v(a, c); }
+						}
+					}
+				}
+			}
+		}
+	}
+
 	//! subtracts the forces of a pressure p on the local face of an element of nNodes nodes, at the nodal positions x
 	//! (3 per node), from lhs (3 per node); with jacobian != nullptr, adds factor times the derivative of -f by x, the
 	//! follower stiffness, analytic or, with numerical, by central differences of the face forces (#3559, #3599)

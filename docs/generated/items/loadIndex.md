@@ -11,4 +11,5 @@ LoadForceVector
 LoadTorqueVector
 LoadMassProportional
 LoadCoordinate
+LoadDistributed
 ```

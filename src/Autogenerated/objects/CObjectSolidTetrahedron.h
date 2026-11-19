@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-19  00:42:30 (last modified)
+* @date         2026-11-19  08:12:24 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -166,6 +166,18 @@ public: // AUTO:
 
     //! AUTO:  the mass-weighted position Jacobian int(rho J_pos dV), 3 x n
     virtual void GetMassWeightedPositionJacobian(Matrix& value) const override;
+
+    //! AUTO:  true if the body integrates the field of a LoadDistributed on its MarkerBodyMass (#3600)
+    virtual bool HasDistributedLoad() const override
+    {
+        return true;
+    }
+
+    //! AUTO:  the generalized forces Q = int(N^T b dV) of the field b of a LoadDistributed, one per ODE2 coordinate of the body, ADDED to generalizedLoad (#3600)
+    virtual void ComputeDistributedLoad(const DistributedLoadField& field, Vector& generalizedLoad) const override;
+
+    //! AUTO:  factorODE2 dQ/dq + factorODE2_t dQ/dq_t of the generalized forces of ComputeDistributedLoad, appended to triplets with the global indices ltg (#3600)
+    virtual void ComputeDistributedLoadJacobian(const DistributedLoadField& field, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg, SparseTripletVector& triplets) const override;
 
     //! AUTO:  provide according output variable in 'value'
     virtual void GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition, ConfigurationType configuration, Vector& value) const override;
