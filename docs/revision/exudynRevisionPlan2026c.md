@@ -62,6 +62,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 3. **MarkerSuperElementRigid on large rotations** (RG22.2) - the study is done, the best-fit rotation waits for the
    maintainer's decision (markerSuperElementRigid.md, Section 6).
 4. **The larger open work**, after the release: the plugin interface (RG8).
+5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+   closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 # Revision plan open steps
 
@@ -333,6 +335,12 @@ CLOSED 2026-11-19 (#3602): section 6 of helicalJoint.md gives TorqueLocal as the
 #3604. Maintainer 2026-11-19: CLAUDE.md separates the sessions of users and developers right away; the logs and closed plans consulted when needed; maintainer-specific instructions in an untracked CLAUDE.local.md; CODING_STYLE.md checked and given the working principles; exudynRevisionInfo2026.md dissolved.
 
 CLOSED 2026-11-19 (#3604): CLAUDE.md part A (using) and B (developing), CLAUDE.local.md ignored by git; CODING_STYLE.md: Working principles, five outdated passages, the abbreviation table linked; docs/dev/DECISIONS.md; the rest of the info document as the appendix of log 2026; the cleanup review in the rules of the plan. [log](exudynRevisionLog2026c.md#rg3-53)
+
+### **CLOSED_RG3.54** CODING_STYLE.md: the mark of a change by another author, the Python names of the errors; the appendix of log 2026 reduced to the facts still cited
+
+#3605. Maintainer 2026-11-19 (second iteration of #3604): the marking of changed code revised; the Python names of the errors; the appendix of log 2026 only with the facts still cited; the cleanup review in the next steps.
+
+CLOSED 2026-11-19 (#3605): CODING_STYLE.md sections 1 and 10.2; log 2026 appendix: facts 18, 19, 19a, 26-29 and the transition table; WORKFLOW.md without the caveats of facts 11 and 13; next step 5. [log](exudynRevisionLog2026c.md#rg3-54)
 
 ## **OPEN_RG4** Implementation problems and bugs
 

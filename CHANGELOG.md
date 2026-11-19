@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 719 | 1.13.786 |
+| 1.13 | Newborn | 720 | 1.13.787 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.787** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CODING\_STYLE.md: marking a change by another author, the Python names of the error classes; the appendix of log 2026 reduced to the facts still cited (#3605)
+  - description: Second iteration of \#3604. The rule 'mark changed code with your name and the date' says when and how: a significant change by someone who is not an author of the file adds the name to the header with the contribution, and a comment at the change gives the issue (the why). Section 10.2 names the Python classes of the errors in one line. The appendix of the closed log 2026 keeps only the facts still cited from code, configuration and current documents (18, 19, 19a, 26-29) and the transition table. Next steps of plan 2026c name the cleanup review when a group closes. WORKFLOW.md gate 2: the two caveats of 2026-09-09 (facts 11 and 13) are no longer true and are removed.
+  - **notes:** CODING\_STYLE.md: a significant change by someone who is not an author of a file adds the name with the contribution to the header and the issue at the change; the Python names of the error classes. The appendix of the revision log 2026 keeps the facts still cited. Also: a LaTeX macro on the internals page of the solid tetrahedra that broke the PDF.
+  - date resolved: **2026-11-19 23:24**, date raised: 2026-11-19
 - **1.13.786** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CLAUDE.md for users and developers; exudynRevisionInfo2026.md dissolved (#3604)
   - description: CLAUDE.md opens with two directions: using Exudyn (building models: the manual, the reference, the examples and test models, the Create functions) and developing Exudyn (status in plan 2026c, the rules, the coding style; the logs and closed plans consulted when needed). Maintainer-specific instructions go into an untracked CLAUDE.local.md, which CLAUDE.md names. CODING\_STYLE.md is checked for what is no longer true and gets the working principles: a global view before a new core feature, no duplicated functionality, proposals for improvements found while reading code, the documentation updated with every feature, the repository kept clean (a cleanup review when a group closes). exudynRevisionInfo2026.md is dissolved: the decisions into docs/dev/DECISIONS.md, the measured facts and the transition table as an appendix of the closed log 2026, current rules into the dev documents, the references updated. The manual says that users and developers use the CLAUDE.md of the repository root.
   - **notes:** CLAUDE.md has a part for using Exudyn (the manual, the item pages, the Create functions, how to find an example) and one for developing it (the plan, the rules, the documents to consult when needed); personal instructions go into an untracked CLAUDE.local.md. CODING\_STYLE.md has the working principles: a global view before a new core feature, one implementation of a functionality, proposals for improvements, the documentation with the feature, a clean repository with a cleanup review when a group closes. The decisions are in docs/dev/DECISIONS.md. The manual and README.rst say that users and developers start an AI coding assistant in the root of the repository.

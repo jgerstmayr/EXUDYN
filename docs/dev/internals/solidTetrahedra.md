@@ -29,7 +29,7 @@ per body, the mass inverse of the explicit solvers -, while loads on it act (#35
 
 ## 2. Kinematics, forces, Jacobian
 
-Total Lagrangian on the reference positions $\Xv_i$ (NodePoint reference coordinates) and the displacements $\uv_i$
+Total Lagrangian on the reference positions $\mathbf{X}_i$ (NodePoint reference coordinates) and the displacements $\uv_i$
 (the NodePoint coordinates): $\Fm = \Im + \sum_i \uv_i \otimes \nabla_X N_i$, $\Em = \frac{1}{2}(\Fm\tp\Fm - \Im)$,
 $\Sm$ and $\mathbb{D} = \partial\Sm/\partial\Em$ from the law, the forces $\fv_i = \int_{V_0}\Fm\Sm\nabla_X N_i\,dV$
 on the left-hand side and the tangent

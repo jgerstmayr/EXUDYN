@@ -6602,6 +6602,27 @@ right away.)*
 - The manual (gettingStarted.md) and README.rst: users and developers with an AI coding assistant start in the root,
   with CLAUDE.md.
 
+<a id="rg3-54"></a>
+### RG3.54 — CODING_STYLE.md: the mark of a change by another author, the Python names of the errors; the appendix of log 2026 reduced (2026-11-19, #3605)
+
+- Maintainer 2026-11-19, on the questions of RG3.53: "mark changed code" is kept and revised - if somebody else than
+  the authors of a file changes it significantly, it helps to see who did it and why; the Python names of the errors
+  yes, short; the appendix of log 2026 only with the facts still cited; a line on the cleanup review in the next steps.
+- CODING_STYLE.md section 1: a significant change by someone who is not an author of the file adds the name to the
+  header with the contribution (the form FEM.py uses), and a comment at the change gives the issue, which holds the
+  reason; a small fix needs no mark. Section 10.2: the Python classes in one sentence (`exudyn.ModelError`,
+  `SolverError`, `NotImplementedFeatureError`, `InternalError` differ from the C++ names).
+- Log 2026, appendix: facts 18, 19, 19a, 26, 27, 28, 29 - cited by `.gitattributes`, `.gitlab-ci.yml`,
+  `pyproject.toml`, `tools/exudev`, `test_issueTracker.py`, WORKFLOW.md, `BasicDefinitions.h`,
+  `mainSystemExtensions.py`, `ExceptionsTemplates.h` - and the transition table (commit messages before 2026-09-15);
+  about 700 to 150 lines. Facts cited only by closed plans and logs are in the git history of the information
+  document.
+- Found on the way and removed: WORKFLOW.md gate 2 still had the two caveats of 2026-09-09 (facts 11 and 13), both
+  fixed long since; "(plan §7)" in docs/dev/README.md and "(plan §12)" in WORKFLOW.md pointed into the information
+  document.
+- Plan 2026c, next steps: item 5, the cleanup review when a group closes.
+- Gate 4: `exudev docs --check` had failed since RG22.1.1 on an undefined macro of internals/solidTetrahedra.md (the reference positions written with a vector macro that does not exist), unseen in the last commit because the error counts as new whatever the baseline; written as a bold X now, and the PDF check passes (0 new).
+
 <a id="rg22-4"></a>
 ### RG22.4 — LoadDistributed, a load of a field of the position (2026-11-19, #3600)
 

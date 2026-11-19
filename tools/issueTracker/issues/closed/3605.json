@@ -1,0 +1,15 @@
+{
+  "number": 3605,
+  "title": "CODING_STYLE.md: marking a change by another author, the Python names of the error classes; the appendix of log 2026 reduced to the facts still cited",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "Second iteration of #3604. The rule 'mark changed code with your name and the date' says when and how: a significant change by someone who is not an author of the file adds the name to the header with the contribution, and a comment at the change gives the issue (the why). Section 10.2 names the Python classes of the errors in one line. The appendix of the closed log 2026 keeps only the facts still cited from code, configuration and current documents (18, 19, 19a, 26-29) and the transition table. Next steps of plan 2026c name the cleanup review when a group closes. WORKFLOW.md gate 2: the two caveats of 2026-09-09 (facts 11 and 13) are no longer true and are removed.",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18",
+  "dateResolved": "2026-11-19 23:24",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "CODING_STYLE.md: a significant change by someone who is not an author of a file adds the name with the contribution to the header and the issue at the change; the Python names of the error classes. The appendix of the revision log 2026 keeps the facts still cited. Also: a LaTeX macro on the internals page of the solid tetrahedra that broke the PDF.",
+  "resolvedInVersion": "1.13.787"
+}

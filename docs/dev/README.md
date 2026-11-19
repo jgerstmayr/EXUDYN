@@ -49,8 +49,7 @@ accepts and GCC does not, Visual Studio 2022, ffmpeg and matplotlib - follow thi
 
 ## Invariants
 
-These are differentiators, not technical debt. Every restructuring step preserves them
-(plan §7):
+These are differentiators, not technical debt; every change preserves them:
 
 - Mixed Python/native debugging in VS2022 - the capability, not which editor is primary;
   the everyday work happens in VS Code.
