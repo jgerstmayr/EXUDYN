@@ -29,6 +29,8 @@ materialIndex
 
 The item parameters that were renamed or are deprecated; each still works and gives a `DeprecationWarning`, and the page of the item lists it below its parameters:
 
+- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `rotationsExponentialMap` is deprecated (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613)
+- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `useAlternativeApproach` → `rotationMode` (changed in version 1.13.796, removed in 2031)
 - [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAddALEvariation` → `addALEvariation` (changed in version 1.12.258, removed in 2031)
 - [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialDamping` → `axialDamping` (changed in version 1.12.258, removed in 2031)
 - [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialStiffness` → `axialStiffness` (changed in version 1.12.258, removed in 2031)

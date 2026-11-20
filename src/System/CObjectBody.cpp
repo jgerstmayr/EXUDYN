@@ -458,7 +458,7 @@ void CObjectSuperElement::BestFitRotationOfMatrix(const Matrix3D& H, Matrix3D& r
 	Matrix3D V;
 	SymmetricEigenvalues3D(H.GetTransposed() * H, eigenvalues, V);
 	CHECKandTHROW(eigenvalues[1] > 1e-24 * eigenvalues[0] && eigenvalues[0] > 0.,
-		"MarkerSuperElementRigid: the best-fit rotation (useAlternativeApproach = 2) needs mesh nodes that are not on one line", ExudynModelError);
+		"MarkerSuperElementRigid: the best-fit rotation (rotationMode = BestFit) needs mesh nodes that are not on one line", ExudynModelError);
 	Vector3D v0({ V(0, 0), V(1, 0), V(2, 0) });
 	Vector3D v1({ V(0, 1), V(1, 1), V(2, 1) });
 	Vector3D v2({ V(0, 2), V(1, 2), V(2, 2) });
@@ -576,7 +576,7 @@ void CObjectSuperElement::GetAccessFunctionSuperElement(AccessFunctionType acces
 			GetMarkerLocalBestFitRotation(markerInterface, meshNodeNumbers, weightingFactors, ConfigurationType::Current, bestFitRotation, weighting);
 		}
 		else if (markerInterface.alternativeApproach) { weighting = rotTangentCorrection * markerInterface.rotationMatrixInverse; }
-		else { weighting *= 1. / markerInterface.rotationFactor; }
+		else { weighting = (1. / markerInterface.rotationFactor) * rotTangentCorrection; } //the tangent operator as well (#3451)
 
 		for (Index i = 0; i < meshNodeNumbers.NumberOfItems(); i++)
 		{

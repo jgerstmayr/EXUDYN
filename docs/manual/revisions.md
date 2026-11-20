@@ -236,14 +236,17 @@ which accelerated a point sliding freely by 0.5 percent in 1 s with a step of 0.
 Results of models with the joint change slightly. `Force` of `useClassicalFormulation=False` is the global force on
 marker 0, the multiplier of the normal equation times the normal of the cable; before, it was $[0, \lambda_1, 0]$ (#3603).
 
-**`MarkerSuperElementRigid` with the best-fit rotation** (experimental): `useAlternativeApproach = 2` gives the marker
-the rotation of the polar decomposition of the weighted positions of its mesh nodes, with its exact angular velocity
-and Jacobian, for large rotations of the interface - on superelements without a reference frame such as
-`ObjectSolidFEM`, and on `ObjectFFRFreducedOrder`, where with `precomputeMarkerModes` it is computed from modal
-3 x 3 matrices at the cost of the alternative approach (#3612). `useAlternativeApproach` is an index now: 0 and 1,
-also given as `False` and `True`, are the standard and the alternative approach as before (#3606). With
-`rotationsExponentialMap` 3 to 6 the rotation Jacobian takes the tangent map of the angular velocity; 3, the transposed
-tangent map, is the rate of the rotation of the alternative approach (#3611).
+**`MarkerSuperElementRigid`: `rotationMode` and the best-fit rotation**: the parameter `rotationMode`
+(`exu.MarkerRotationMode`, or 0 to 2) chooses how the marker computes the rotation of its mesh nodes: `Alternative`
+(the default) for bodies with a reference frame such as `ObjectFFRFreducedOrder`; `BestFit`, the rotation of the polar
+decomposition of the weighted node positions with its exact angular velocity and Jacobian, for large rotations of the
+interface on superelements without a reference frame such as `ObjectSolidFEM` (#3606) - on `ObjectFFRFreducedOrder`
+with `precomputeMarkerModes` computed from modal 3 x 3 matrices (#3612); `Standard` is deprecated. The angular velocity
+and the rotation Jacobian are the rate of the rotation now, with the transposed tangent operator: the alternative
+approach is stable at large deformation of an interface, where it could gain energy and fail before; results of models
+with the marker in a joint change in second order of the marker rotation (#3451, #3611). `useAlternativeApproach`
+(forwarding to `rotationMode`) and `rotationsExponentialMap` are deprecated (#3613). Which mode fits which body:
+theoryModal.md, *The rotation of an interface in joints*.
 
 **An initial stress of the solid tetrahedra**: `initialStress` of `ObjectSolidFEM` (one row of 6 values per integration
 point of the elements) and of `ObjectSolidTetrahedron` (6 values per point) is an initial second Piola-Kirchhoff stress

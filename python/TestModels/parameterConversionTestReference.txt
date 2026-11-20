@@ -705,7 +705,6 @@ outcome: !ExudynValueError int=0.0 int=2.0 !ExudynTypeError !ExudynTypeError int
   MarkerNodeCoordinate: coordinate(class,dict,set)
   MarkerNodeODE1Coordinate: coordinate(class,dict,set)
   MarkerNodeRotationCoordinate: rotationCoordinate(class,dict,set)
-  MarkerSuperElementRigid: useAlternativeApproach(class,dict,set)
   NodeGenericData: numberOfDataCoordinates(class,dict,set)
   ObjectContactCurveCircles: contactModel(class,dict,set)
   ObjectContactSphereTriangle: includeEdges(class,dict,set)
@@ -858,6 +857,12 @@ outcome: MarkerIndex MarkerIndex MarkerIndex !ExudynTypeError !ExudynTypeError M
   LoadMassProportional: markerNumber(class,dict,set)
   LoadTorqueVector: markerNumber(class,dict,set)
   SensorMarker: markerNumber(class,dict,set)
+
+outcome: MarkerRotationMode MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError MarkerRotationMode !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError
+  MarkerSuperElementRigid: rotationMode(class,dict,set) useAlternativeApproach(set)
+
+outcome: MarkerRotationMode MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError MarkerRotationMode !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError MarkerRotationMode MarkerRotationMode !RuntimeError MarkerRotationMode
+  MarkerSuperElementRigid: useAlternativeApproach(class,dict)
 
 outcome: MarkerType MarkerType MarkerType !RuntimeError !RuntimeError MarkerType !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError MarkerType MarkerType !RuntimeError !RuntimeError
   MarkerBodyUser: providedMarkerType(class,dict,set)
@@ -1451,7 +1456,7 @@ outcome: str=default
   MarkerNodeUser: Vshow(omit) coordinateJacobianUserFunction(omit) coordinateUserFunction(omit) nodeNumbers(omit) parameters(omit)
   MarkerObjectODE2Coordinates: objectNumber(omit)
   MarkerSuperElementPosition: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) meshNodeNumbers(omit) weightingFactors(omit)
-  MarkerSuperElementRigid: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) localHT(omit) meshNodeNumbers(omit) offset(omit) rotationsExponentialMap(omit) useAlternativeApproach(omit) weightingFactors(omit)
+  MarkerSuperElementRigid: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) localHT(omit) meshNodeNumbers(omit) offset(omit) rotationMode(omit) rotationsExponentialMap(omit) useAlternativeApproach(omit) weightingFactors(omit)
   Node1D: initialCoordinates(omit) initialVelocities(omit) referenceCoordinates(omit)
   NodeGenericAE: initialCoordinates(omit) referenceCoordinates(omit)
   NodeGenericData: initialCoordinates(omit) numberOfDataCoordinates(omit)

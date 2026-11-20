@@ -14,7 +14,7 @@ You can view and download this file on Github: [objectFFRFreducedOrderMarkerMode
 #           mesh of testData/rotorDiscTest) reduced with Hurty-Craig-Bampton modes - the static modes of a rigid
 #           body interface (RBE2 or RBE3) at both shaft ends and 0 to 11 eigenmodes -, clamped at the left end through
 #           a MarkerSuperElementRigid, loaded at the right end by a force on a MarkerSuperElementPosition and a torque
-#           on a MarkerSuperElementRigid (once with useAlternativeApproach = False). With precomputeMarkerModes = True
+#           on a MarkerSuperElementRigid (rotationMode Alternative, Standard and BestFit, #3613). With precomputeMarkerModes = True
 #           (default) the markers compute their sums from the weighted modes, with False from the mesh nodes; both
 #           give the same motion. weightingFactors changed after Assemble are taken into account without a new
 #           Assemble. The result is the sum of the displacements of the right marker over the cases.
@@ -49,7 +49,7 @@ weightsLeft = np.ones(len(nodesLeft))/len(nodesLeft)
 weightsRight = np.ones(len(nodesRight))/len(nodesRight)
 weightsRightChanged = np.linspace(1, 2, len(nodesRight))/np.linspace(1, 2, len(nodesRight)).sum() #changed after Assemble
 
-def Model(precomputeMarkerModes, alternativeApproach, weightsRight=weightsRight):
+def Model(precomputeMarkerModes, rotationMode, weightsRight=weightsRight):
     """the reduced rotor of the modes in fem, clamped left, loaded right; returns SC, mbs, the sensor of the right marker and the two right markers"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -65,7 +65,7 @@ def Model(precomputeMarkerModes, alternativeApproach, weightsRight=weightsRight)
     mbs.AddObject(GenericJoint(markerNumbers=[mLeft, mGround], constrainedAxes=[1,1,1,1,1,1]))
 
     mRight = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oFFRF, meshNodeNumbers=nodesRight, weightingFactors=weightsRight,
-                                                   useAlternativeApproach=alternativeApproach))
+                                                   rotationMode=rotationMode))
     mRightPosition = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oFFRF, meshNodeNumbers=nodesRight, weightingFactors=weightsRight))
     mbs.AddLoad(LoadForceVector(markerNumber=mRightPosition, loadVector=[200,100,0]))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mRight, loadVector=[0,0,50]))
@@ -84,26 +84,27 @@ def Settings(numberOfSteps=40):
     simulationSettings.solution.sensors.writePeriod = h
     return simulationSettings
 
-#the cases: the kind of the static modes, the number of eigenmodes and useAlternativeApproach; the rotor has pairs of
+#the cases: the kind of the static modes, the number of eigenmodes and rotationMode; the rotor has pairs of
 #equal eigenvalues, and a number of eigenmodes that takes one of a pair would make the result depend on the eigensolver
-cases = [(HCBstaticModeSelection.RBE2, 0, True), (HCBstaticModeSelection.RBE2, 5, True), (HCBstaticModeSelection.RBE2, 11, True),
-         (HCBstaticModeSelection.RBE3, 7, True), (HCBstaticModeSelection.RBE2, 8, False)]
+RM = exu.MarkerRotationMode
+cases = [(HCBstaticModeSelection.RBE2, 0, RM.Alternative), (HCBstaticModeSelection.RBE2, 5, RM.Alternative), (HCBstaticModeSelection.RBE2, 11, RM.Alternative),
+         (HCBstaticModeSelection.RBE3, 7, RM.Alternative), (HCBstaticModeSelection.RBE2, 8, RM.Standard), (HCBstaticModeSelection.RBE3, 7, RM.BestFit)]
 result = 0.
 errors = 0
-for (computationMode, nEigenModes, alternativeApproach) in cases:
+for (computationMode, nEigenModes, rotationMode) in cases:
     fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeft, nodesRight], nEigenModes=nEigenModes,
                                       useSparseSolver=True, computationMode=computationMode)
     displacements = {}
     for precomputeMarkerModes in [True, False]:
-        (SC, mbs, sRight, markersRight) = Model(precomputeMarkerModes, alternativeApproach)
+        (SC, mbs, sRight, markersRight) = Model(precomputeMarkerModes, rotationMode)
         mbs.SolveDynamic(Settings())
         displacements[precomputeMarkerModes] = mbs.GetSensorStoredData(sRight)[:, 1:] - pRight
 
     #weights changed after Assemble: computed from the mesh nodes, without a new Assemble; against a model with them
-    (SC, mbs, sRight, markersRight) = Model(True, alternativeApproach, weightsRightChanged)
+    (SC, mbs, sRight, markersRight) = Model(True, rotationMode, weightsRightChanged)
     mbs.SolveDynamic(Settings())
     displacementsChangedReference = mbs.GetSensorStoredData(sRight)[:, 1:] - pRight
-    (SC, mbs, sRight, markersRight) = Model(True, alternativeApproach)
+    (SC, mbs, sRight, markersRight) = Model(True, rotationMode)
     for marker in markersRight:
         mbs.SetMarkerParameter(marker, 'weightingFactors', weightsRightChanged)
     mbs.SolveDynamic(Settings())
@@ -112,7 +113,7 @@ for (computationMode, nEigenModes, alternativeApproach) in cases:
     scale = np.abs(displacements[False]).max()
     difference = np.abs(displacements[True] - displacements[False]).max()/scale
     differenceChanged = np.abs(displacementsChanged - displacementsChangedReference).max()/scale
-    exu.Print(str(computationMode), nEigenModes, 'eigenmodes, alternativeApproach', alternativeApproach,
+    exu.Print(str(computationMode), nEigenModes, 'eigenmodes,', rotationMode,
               ': relative differences', difference, differenceChanged)
     errors += int(difference > 1e-10) + int(differenceChanged > 1e-10)
     result += float(np.abs(displacements[True]).sum())

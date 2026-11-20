@@ -32,14 +32,14 @@ extern PyExperimental pyExperimental; //!this class can be accessed from outside
 void CMarkerSuperElementRigid::PostAssemble(const CSystemData& cSystemData)
 {
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber()));
-	cObject.InitializeMarkerInterface(parameters.meshNodeNumbers, parameters.weightingFactors, true, parameters.useAlternativeApproach, markerInterface);
+	cObject.InitializeMarkerInterface(parameters.meshNodeNumbers, parameters.weightingFactors, true, (Index)parameters.rotationMode, markerInterface);
 }
 
 //! the interface of PostAssemble; after a change of a parameter of the marker, the part of the mesh nodes computed into temp
 const SuperElementMarkerInterface& CMarkerSuperElementRigid::ValidMarkerInterface(const CObjectSuperElement& cObject, SuperElementMarkerInterface& temp) const
 {
 	if (markerInterface.isInitialized) { return markerInterface; }
-	cObject.CObjectSuperElement::InitializeMarkerInterface(parameters.meshNodeNumbers, parameters.weightingFactors, true, parameters.useAlternativeApproach, temp);
+	cObject.CObjectSuperElement::InitializeMarkerInterface(parameters.meshNodeNumbers, parameters.weightingFactors, true, (Index)parameters.rotationMode, temp);
 	return temp;
 }
 
@@ -72,8 +72,9 @@ static Matrix3D BestFitRotation(const CMarkerSuperElementRigid& marker, const CS
 	return rotation;
 }
 
-//! the weighted angular velocity of the mesh nodes in the frame of the superelement, with the tangent operator of
-//! rotationsExponentialMap = 2...6
+//! the angular velocity of the marker relative to the frame of the superelement, in that frame: for the default
+//! rotationsExponentialMap = 2 (and 3) the rate of exp(theta), TexpSO3(theta)^T thetaDot (#3451, #3613); the
+//! deprecated values 0, 1 without, 4...6 with other variants of the tangent operator
 void CMarkerSuperElementRigid::GetWeightedAngularVelocity(const CSystemData& cSystemData, Vector3D& weightedAngularVelocity,
 	ConfigurationType configuration) const
 {
@@ -92,7 +93,7 @@ void CMarkerSuperElementRigid::GetWeightedAngularVelocity(const CSystemData& cSy
 		Vector3D weightedRotations = cObject.GetMarkerLocalRotation(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
 		switch (parameters.rotationsExponentialMap)
 		{
-		case 2: weightedAngularVelocity = EXUlie::TExpSO3(weightedRotations) * weightedAngularVelocity; break;
+		case 2: //TExpSO3 is the operator of the body-fixed rate; in the frame it is its transpose (#3613)
 		case 3: weightedAngularVelocity = weightedAngularVelocity * EXUlie::TExpSO3(weightedRotations); break;
 		case 4: weightedAngularVelocity = EXUlie::TExpSO3Inv(weightedRotations) * weightedAngularVelocity; break;
 		case 5: weightedAngularVelocity = weightedAngularVelocity * EXUlie::TExpSO3Inv(weightedRotations); break;
@@ -140,7 +141,7 @@ void CMarkerSuperElementRigid::GetRotationMatrix(const CSystemData& cSystemData,
 	Matrix3D frameRotationMatrix;
 	cObject.GetReferenceFrame(framePosition, frameRotationMatrix, frameVelocity, frameAngularVelocityLocal, configuration);
 
-	if (parameters.useAlternativeApproach == 2) //the best-fit rotation (#3606)
+	if (parameters.rotationMode == MarkerRotationMode::BestFit) //the best-fit rotation (#3606)
 	{
 		rotationMatrix = frameRotationMatrix * BestFitRotation(*this, cSystemData, configuration);
 	}
@@ -153,9 +154,25 @@ void CMarkerSuperElementRigid::GetRotationMatrix(const CSystemData& cSystemData,
 	ApplyMarkerLocalRotation(parameters.localHT, rotationMatrix);
 }
 
+//! the rotation of the marker relative to the frame of the superelement, which turns its angular velocity into the
+//! frame of the marker: the best fit, or exp(theta) for rotationsExponentialMap 2 and 3 (#3613); else the identity,
+//! as before for the deprecated values
+static Matrix3D RelativeRotation(const CMarkerSuperElementRigid& marker, const CSystemData& cSystemData, ConfigurationType configuration)
+{
+	const CMarkerSuperElementRigidParameters& parameters = marker.GetParameters();
+	if (parameters.rotationMode == MarkerRotationMode::BestFit) { return BestFitRotation(marker, cSystemData, configuration); }
+	if (parameters.rotationsExponentialMap == 2 || parameters.rotationsExponentialMap == 3)
+	{
+		Vector3D weightedRotations;
+		marker.GetWeightedRotations(cSystemData, weightedRotations, configuration);
+		return EXUlie::ExpSO3(weightedRotations);
+	}
+	return EXUmath::unitMatrix3D;
+}
+
 void CMarkerSuperElementRigid::ComputeRotationMatrix(const Matrix3D& frameRotationMatrix, const Vector3D& weightedRotations, Matrix3D& rotationMatrix) const
 {
-	if (parameters.rotationsExponentialMap > 0 || parameters.useAlternativeApproach == 2)
+	if (parameters.rotationsExponentialMap > 0 || parameters.rotationMode == MarkerRotationMode::BestFit)
 	{
 		rotationMatrix = frameRotationMatrix * EXUlie::ExpSO3(weightedRotations); //a consistent rotation matrix
 	}
@@ -187,10 +204,8 @@ void CMarkerSuperElementRigid::GetAngularVelocityLocal(const CSystemData& cSyste
 	Vector3D weightedAngularVelocity;
 	GetWeightedAngularVelocity(cSystemData, weightedAngularVelocity, configuration);
 	angularVelocity = frameAngularVelocityLocal + weightedAngularVelocity;
-	if (parameters.useAlternativeApproach == 2) //in the frame of the marker, turned by the best-fit rotation (#3606)
-	{
-		angularVelocity = BestFitRotation(*this, cSystemData, configuration).GetTransposed() * angularVelocity;
-	}
+	//in the frame of the marker, turned by its rotation relative to the frame (#3606, #3613)
+	angularVelocity = RelativeRotation(*this, cSystemData, configuration).GetTransposed() * angularVelocity;
 	ApplyMarkerLocalRotationToAngularVelocity(parameters.localHT, angularVelocity);
 }
 
@@ -214,6 +229,7 @@ static void ComputeJacobians(const CMarkerSuperElementRigid& marker, const CSyst
 			parameters.weightingFactors, ConfigurationType::Current);
 		switch (parameters.rotationsExponentialMap)
 		{
+		case 2: //the operator of the angular velocity in the frame (#3613)
 		case 3: rotationCorrection = EXUlie::TExpSO3(rotation).GetTransposed(); break;
 		case 4: rotationCorrection = EXUlie::TExpSO3Inv(rotation); break;
 		case 5: rotationCorrection = EXUlie::TExpSO3Inv(rotation).GetTransposed(); break;

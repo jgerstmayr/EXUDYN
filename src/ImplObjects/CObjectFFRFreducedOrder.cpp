@@ -1163,8 +1163,7 @@ void CObjectFFRFreducedOrder::GetAccessFunctionSuperElement(AccessFunctionType a
 		}
 		else if (markerInterface.HasModes())
 		{
-			if (markerInterface.alternativeApproach) { SetModalJacobian(A * rotTangentCorrection, markerInterface.rotationModes); }
-			else { SetModalJacobian(A, markerInterface.rotationModes); }
+			SetModalJacobian(A * rotTangentCorrection, markerInterface.rotationModes); //both approaches (#3451)
 		}
 		else
 		{
@@ -1177,7 +1176,7 @@ void CObjectFFRFreducedOrder::GetAccessFunctionSuperElement(AccessFunctionType a
 				weighting = A * weightingInverse;
 			}
 			else if (markerInterface.alternativeApproach) { weighting = A * (rotTangentCorrection * markerInterface.rotationMatrixInverse); }
-			else { weighting *= 1. / markerInterface.rotationFactor; }
+			else { weighting = (1. / markerInterface.rotationFactor) * (A * rotTangentCorrection); } //the tangent operator as well (#3451)
 			for (Index i = 0; i < meshNodeNumbers.NumberOfItems(); i++)
 			{
 				Vector3D p = GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference) - markerInterface.referencePosition;

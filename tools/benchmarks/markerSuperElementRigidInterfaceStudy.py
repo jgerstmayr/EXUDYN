@@ -1,7 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # Details:  The study of MarkerSuperElementRigid on the interfaces of ObjectFFRFreducedOrder bodies (#3611, revision2026c
 #           step RG22.2.2): the standard (0), the alternative (1) and the best-fit rotation (2, from the modal matrices
-#           of #3612; '2n' from the mesh nodes, for the cost; '1t' the alternative with rotationsExponentialMap = 3) at
+#           of #3612; '2n' from the mesh nodes, for the cost; rotationMode 0, 1, 2; the results of the design note named
+#           the alternative with the transposed tangent operator '1t', which is the alternative approach since #3613) at
 #           eight levels of deformation on six setups, against meshes of nonlinear tetrahedra (ObjectSolidFEM) cut like
 #           the reduced model, with the same joints: on best-fit markers (RBE3), or on a light rigid body that holds
 #           each node of the interface by a spherical joint (RBE2); the report is docs/dev/design/markerSuperElementRigid.md:
@@ -42,8 +43,7 @@ import time
 (E, nu, rho) = (1e7, 0.3, 1000.)
 G = E/(2*(1 + nu))
 levels = [0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0] #linear static tip rotation of the load, rad
-variants = ['0', '1', '1t', '2', '2n']               #useAlternativeApproach; 1t: 1 with the transposed tangent operator
-                                                     #(rotationsExponentialMap = 3); 2n: the best fit without precomputeMarkerModes
+variants = ['0', '1', '2', '2n']                     #rotationMode; 2n: the best fit without precomputeMarkerModes
 stepsPerPeriod = 100
 spectralRadius = 0.8
 periodsReference = 2
@@ -327,11 +327,11 @@ def RunReference(setup, level):
                         markers[(name, i)] = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=o))
             else:
                 markers[(n, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                       offset=offset, useAlternativeApproach=referenceMarkerMode))
+                                                                       offset=offset, rotationMode=referenceMarkerMode))
                 if n == 'tip' and Couple(setup) is not None:
                     for (name, o) in zip(['tipA', 'tipB'], Couple(setup)[:2]):
                         markers[(name, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                                  offset=o, useAlternativeApproach=referenceMarkerMode))
+                                                                                  offset=o, rotationMode=referenceMarkerMode))
     def MarkerOf(name, index=None):
         return [m for ((n, i), m) in markers.items() if n == name and (index is None or i == index)][0]
     sensors = Build(setup, level, setup['reference'], MarkerOf, setup['referenceJoints'])
@@ -342,7 +342,6 @@ def RunReduced(setup, level, variant, tEnd):
     mbs = SC.AddSystem()
     setup['mbs'] = mbs
     mode = int(variant[0])
-    rem = 3 if variant == '1t' else 2 #rotationsExponentialMap
     markers = {}
     for (i, part) in enumerate(setup['parts']):
         oBody = part['cms'].AddObjectFFRFreducedOrder(mbs, positionRef=[0, 0, 0])['oFFRFreducedOrder']
@@ -350,12 +349,11 @@ def RunReduced(setup, level, variant, tEnd):
             mbs.SetObjectParameter(oBody, 'precomputeMarkerModes', False)
         for (n, (meshNodes, weights)) in part['interfaces'].items():
             markers[(n, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                   offset=setup['offsets'].get(n, [0, 0, 0]), useAlternativeApproach=mode,
-                                                                   rotationsExponentialMap=rem))
+                                                                   offset=setup['offsets'].get(n, [0, 0, 0]), rotationMode=mode))
             if n == 'tip' and Couple(setup) is not None:
                 for (name, o) in zip(['tipA', 'tipB'], Couple(setup)[:2]):
                     markers[(name, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                              offset=o, useAlternativeApproach=mode, rotationsExponentialMap=rem))
+                                                                              offset=o, rotationMode=mode))
     def MarkerOf(name, index=None):
         return [m for ((n, i), m) in markers.items() if n == name and (index is None or i == index)][0]
     sensors = Build(setup, level, setup['parts'], MarkerOf, setup['joints'])

@@ -186,6 +186,7 @@ mainSystemUserFunctionsTest
 manualExplicitIntegrator
 markerNodeCoordinateReferenceTest
 markerSuperElementRigidBeamTest
+markerSuperElementRigidSolidTest
 materialItemsTest
 MathematicalPendulumTest
 matrixContainerTest

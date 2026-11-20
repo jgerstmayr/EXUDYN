@@ -6879,13 +6879,13 @@ right away.)*
 - **Changed**: ComputeJacobians of CMarkerSuperElementRigid.cpp takes the operator of the angular velocity for
   rotationsExponentialMap 3 to 6 (before TexpSO3 for all), the default 2 unchanged; the description of
   rotationsExponentialMap names 3 and its use.
-- **Results** (design note Section 9, 39 cases): up to level 0.03 the alternative approach and the best fit agree;
+- **Results** (design note Section 9, 40 cases): up to level 0.03 the alternative approach and the best fit agree;
   from 0.1 on the alternative approach is the closest in every setup, the best fit 2 to 4 times its error (a linear
-  modal body read as the rotation of a stretched node set); 1t and 2 run 100 periods in all 39 cases, 1 fails in 13,
+  modal body read as the rotation of a stretched node set); 1t and 2 run 100 periods in all 40 cases, 1 fails in 13,
   0 is wrong; 1t costs what 1 costs, the modal best fit up to 60 percent more, the best fit from the nodes 8 to 60
   times the modal one (25 to 300 nodes). The TET10 reference fails at tip rotations above about 1.2 rad (beam 0.7 and
   1, tube 1); the RBE3 reference of the hinge costs about 70 s per Jacobian of the joint between the eye markers of
-  300 nodes (1 s with RBE2), level 1 not finished.
+  300 nodes (1 s with RBE2), 17300 s at level 1.
 - **Proposed** (Section 9.4, the decision waits): the transposed tangent operator as the default (#3451; reference
   values of test models change), the alternative approach the default on bodies with a frame, the best fit for
   superelements without one, the standard approach deprecated; two issues (the Jacobian cost of joints on many-node
@@ -6908,6 +6908,46 @@ right away.)*
   approach 0.113 s); in the study 8 to 60 times faster than the node sums (25 to 300 interface nodes).
 - markerSuperElementRigidBeamTest.py: the node-sum best fit for one period against the modal one, +1 in the result
   (difference 7e-16); the reference value 9.194921464945054.
+
+<a id="rg22-2-4"></a>
+### RG22.2.4 — rotationMode of MarkerSuperElementRigid, the consistent tangent operator, the test models (2026-11-20, #3451, #3613)
+
+- Maintainer 2026-11-20 on design note Section 9.4: option B, Alternative the default for all bodies and BestFit
+  recommended for the tetrahedra; the transposed tangent operator as the default; useAlternativeApproach and
+  rotationsExponentialMap deprecated with a period; the standard approach deprecated; the test models revised to show
+  which mode fits which case, run directly with the renderer and the full setups, in the suite coarse, short and
+  without NGsolve; the essentials of the study in the documentation (theory of modal reduction, RBE2/RBE3).
+- **The enumeration MarkerRotationMode** (Standard, Alternative, BestFit; definitions/enumTypes.py, the integers 0 to 2
+  accepted as for the other enumerations of item parameters, itemHeaderEmitter.py); `rotationMode` of
+  MarkerSuperElementRigid, default Alternative; `useAlternativeApproach` a deprecated rename forwarding to it;
+  `rotationsExponentialMap` deprecated with advice; the range of rotationMode checked before Assemble.
+- **The tangent operator** (#3451): for rotationsExponentialMap 2 (the default) and 3 the angular velocity in the frame
+  is $\mathbf{T}_{\exp}^{\mathrm{T}}\dot{\boldsymbol{\theta}}$, the rotation Jacobian the same, and the local angular
+  velocity is turned into the frame of the marker by $\exp(\boldsymbol{\theta})^{\mathrm{T}}$ as the best fit is by
+  $\mathbf{R}^{\mathrm{T}}$; the standard approach takes the tangent operator in its Jacobian as well (the scalar
+  weighting, both paths of precomputeMarkerModes and the node sums). The angular velocity of all three modes against the
+  central difference of the rotation matrix: 1e-11 to 1e-10 up to 1.4 rad; the local one against the global turned by
+  the rotation: 1e-16.
+- **The test suite**: of 393 test models only the marker tests changed; ACFtest.py and superElementRigidJointTest.py
+  (both on the alternative approach) unchanged within the tolerance; objectFFRFreducedOrderMarkerModesTest.py: the old
+  cases change by 7.8e-5 relative (0.05100457514782404 to 0.05100853970927795), with the added BestFit case
+  0.06127724952195418; itemParameterRenamesTest.py handles markers and enumeration values (67 renames);
+  parameterConversionTestReference.txt re-recorded (rotationMode as the other enumerations).
+- **The test models**: markerSuperElementRigidBeamTest.py rewritten - setups straight (RBE3), straightRBE2 and L, the
+  references cut like the reduced model (RBE2 by spherical joints to a light rigid body), the torque as a couple of
+  forces, a verdict per setup; run directly (about 1.5 min): straight 0.13 / 0.46 / 0.86 (Alternative / BestFit /
+  Standard), straightRBE2 0.08 / 0.40 / 0.88, L 0.10 / 0.21 / 0.82 of the amplitude, all stable over 100 periods,
+  the default shown in the SolutionViewer; the L load is the tip rotation 0.3 of the study (0.3 of 2EI/L2^2 made the
+  reference fail). markerSuperElementRigidSolidTest.py (new): the cantilever of design note Section 3, BestFit 1.02 to
+  1.03 of the elastica up to 2.5 rad, Alternative 0.92 / 0.76 / 0.61 / 0.46, Standard about 0.45; the suite runs 10 x 1 x
+  1 cells at 1 rad.
+- Examples (NGsolveCMStutorial, NGsolveLinearFEM, ObjectFFRFconvergenceTestHinge, pendulumVerify), ACFtest.py,
+  superElementRigidJointTest.py and the two benchmark scripts on rotationMode; NGsolveLinearFEM.py and ACFtest.py used
+  the standard approach and take the alternative one now.
+- **Documentation**: the item description (the angular velocity as the rate, which mode fits); theoryModal.md, *The
+  rotation of an interface in joints* (the modes, the measured table, the cantilever, what a reference of the interface
+  coupling needs); revisions.md; the design note Section 9.4 as decided. Raised: #3614 (the Jacobian of joints on
+  many-node markers of ObjectSolidFEM, RG22.2.5), #3615 (the TET10 reference at large rotations, RG22.2.6).
 
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)

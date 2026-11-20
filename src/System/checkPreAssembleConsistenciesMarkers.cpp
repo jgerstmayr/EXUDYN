@@ -380,6 +380,13 @@ bool MainMarkerSuperElementRigid::CheckPreAssembleConsistency(const MainSystem& 
 		}
 	}
 
+	const Index rotationMode = (Index)cMarker->GetParameters().rotationMode;
+	if (rotationMode < 0 || rotationMode > 2)
+	{
+		errorString = "MarkerSuperElementRigid: rotationMode must be Standard (0), Alternative (1) or BestFit (2), but it is " + EXUstd::ToString(rotationMode);
+		return false;
+	}
+
 	if (true) //additional check for regularity of nodes providing rigid body motion
 	{
 		const ArrayIndex& nodeNumbers = cMarker->GetParameters().meshNodeNumbers;
@@ -401,7 +408,7 @@ bool MainMarkerSuperElementRigid::CheckPreAssembleConsistency(const MainSystem& 
 			pRef = cObjectSuperElement.GetMeshNodeLocalPosition(nodeNumbers[i], ConfigurationType::Reference);
 			pRef -= pRef0;
 
-			if (cMarker->GetParameters().useAlternativeApproach) //check if nodes provide a regular rotation matrix
+			if (cMarker->GetParameters().rotationMode != MarkerRotationMode::Standard) //check if nodes provide a regular rotation matrix
 			{
 				factorMatrix -= cMarker->GetParameters().weightingFactors[i] * RigidBodyMath::Vector2SkewMatrix(pRef) * RigidBodyMath::Vector2SkewMatrix(pRef);
 			}
@@ -411,7 +418,7 @@ bool MainMarkerSuperElementRigid::CheckPreAssembleConsistency(const MainSystem& 
 			}
 		}
 
-		if (cMarker->GetParameters().useAlternativeApproach) //check if nodes provide a regular rotation matrix
+		if (cMarker->GetParameters().rotationMode != MarkerRotationMode::Standard) //check if nodes provide a regular rotation matrix
 		{
 			bool rv = true;
 			//factorMatrix.GetInverse();

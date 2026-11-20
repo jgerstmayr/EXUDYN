@@ -87,10 +87,12 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (76)
+## Item parameters (78)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
+| `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613) | definitions (MarkerSuperElementRigid) |
+| `MarkerSuperElementRigid.useAlternativeApproach` | 1.13.796 | 2031 | rotationMode | definitions (MarkerSuperElementRigid) |
 | `ObjectALEANCFCable2D.physicsAddALEvariation` | 1.12.258 | 2031 | addALEvariation | definitions (ObjectALEANCFCable2D) |
 | `ObjectALEANCFCable2D.physicsAxialDamping` | 1.12.258 | 2031 | axialDamping | definitions (ObjectALEANCFCable2D) |
 | `ObjectALEANCFCable2D.physicsAxialStiffness` | 1.12.258 | 2031 | axialStiffness | definitions (ObjectALEANCFCable2D) |

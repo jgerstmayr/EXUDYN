@@ -49,11 +49,6 @@
   },
   {
    "kind": "line too wide",
-   "key": "",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
    "key": "+ \\frac{1}{L_k} \\diffANCFdk = \\frac{1}{L_k} \\left(\\Im - \\ANCFdkO \\otimes \\ANCFdkO \\right) \\diffANCFd",
    "count": 1
   },
@@ -129,6 +124,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "MarkerRotationMode.Alternative",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "ObjectANCFCable2DAxialForceUserFunction",
    "count": 1
   },
@@ -174,22 +174,12 @@
   },
   {
    "kind": "line too wide",
-   "key": "ObjectJournalBearing (\\#3335)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "ObjectRigidBody2DGraphicsDataUserFunction",
    "count": 1
   },
   {
    "kind": "line too wide",
    "key": "OutputVariableType::\\_None",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "Robot.CreateKinematicTree(userItemCreator=…)",
    "count": 1
   },
   {
@@ -216,11 +206,6 @@
    "kind": "line too wide",
    "key": "\\([A_{00},\\,A_{01},\\,A_{02},\\,A_{10},\\,\\ldots,\\,A_{21},\\,A_{22}]\\cConfig\\tp\\)",
    "count": 6
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\([\\lambda_0, \\lambda_1, \\lambda_2]\\), \\([\\lambda_0, \\lambda_1, 0]\\); a free axis has \\(\\lambda_i = ",
-   "count": 1
   },
   {
    "kind": "line too wide",
@@ -284,11 +269,6 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\(r_0 r_1/(r_0 + r_1)\\); hollow \\(r_0 r_1/(r_1 - r_0)\\)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\LU{0}{\\Jm_{pos,m0}}",
    "count": 1
   },
@@ -324,32 +304,12 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\PYG{n}{ffmpeg} \\PYG{n}{\\PYGZhy{}i} \\PYG{n}{input}\\PYG{p}{.}\\PYG{n}{avi} \\PYG{n}{\\PYGZhy{}vf} \\PYG{l",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\PYG{n}{ffmpeg} \\PYG{n}{\\PYGZhy{}y} \\PYG{n}{\\PYGZhy{}i} \\PYG{n}{v1b}\\PYG{p}{.}\\PYG{n}{avi} \\PYG{n}{\\",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\PYG{n}{ffmpeg} \\PYG{n}{\\PYGZhy{}y} \\PYG{n}{\\PYGZhy{}i} \\PYG{n}{v1}\\PYG{p}{.}\\PYG{n}{avi} \\PYG{n}{\\P",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\PYG{n}{ground} \\PYG{o}{=} \\PYG{n}{mbs}\\PYG{o}{.}\\PYG{n+nf}{AddObject}\\PYG{p}{(}\\PYG{n+nc}{ObjectGro",
    "count": 1
   },
   {
    "kind": "line too wide",
    "key": "\\PYG{n}{python} \\PYG{n}{\\PYGZhy{}c} \\PYG{l+s+s2}{\\PYGZdq{}}\\PYG{l+s+s2}{import sys; sys.path[:0]=[\\P",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\PYG{p}{\\PYGZam{}} \\PYG{l+s+s1}{\\PYGZsq{}C:\\PYGZbs{}Program Files\\PYGZbs{}Microsoft Visual Studio\\PY",
    "count": 1
   },
   {
@@ -394,21 +354,6 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{CObjectContactSphereTorus.cpp}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{CObjectContactSphereTriangle.cpp}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{CObjectJointSliding}}, \\sphinxcode{\\sphinxupquote{CObjectJointSliding2D}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{ComputeAlgebraicEquations(...)}}",
    "count": 2
   },
@@ -424,63 +369,8 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeMatrix.h}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeMatrixBase<T, dataSize>}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeVector.h}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ConstSizeVectorBase<T, dataSize>}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ContactPrimitivePoints.h}}",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{CopyOrAddTriplets}} in global indices, in the format given",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{DiscontinuousIteration(...)}}",
    "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ExplicitIntegrationSettingsDeprecated.computeEndOfStepAccelerations}}",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ExplicitIntegrationSettingsDeprecated.computeMassMatrixInversePerBody}}",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ExplicitIntegrationSettingsDeprecated.dynamicSolverType}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ExplicitIntegrationSettingsDeprecated.eliminateConstraints}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ExplicitIntegrationSettingsDeprecated.useLieGroupIntegration}}",
-   "count": 2
   },
   {
    "kind": "line too wide",
@@ -511,26 +401,6 @@
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{InitializeSolverPreChecks(...)}}",
    "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{LinearSolverSettingsDeprecated.ignoreSingularJacobian}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{LinearSolverSettingsDeprecated.pivotThreshold}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{LinearSolverSettingsDeprecated.reuseAnalyzedPattern}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{LinearSolverSettingsDeprecated.showCausingItems}}",
-   "count": 1
   },
   {
    "kind": "line too wide",
@@ -629,116 +499,6 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{Matrix.h}}, \\sphinxcode{\\sphinxupquote{ResizableMatrix.h}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{MatrixBase<T>}} = \\sphinxcode{\\sphinxupquote{Matrix}}, \\sphinxcode{\\sphin",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forAE}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forODE2Connectors}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forODE2connectors}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{NumericalDifferentiationSettings.forODE2}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorCoordinateSpringDamperExt.fDynamicFriction}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorCoordinateSpringDamperExt.fStaticFrictionOffset}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorCoordinateSpringDamperExt.fViscousFriction}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorRigidBodySpringDamper.intrinsicFormulation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorRigidBodySpringDamper.rotationMarker0}}",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorRigidBodySpringDamper.rotationMarker1}}",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorRollingDiscPenalty.rollingFrictionViscous}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorTorsionalSpringDamper.rotationMarker0}}",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectConnectorTorsionalSpringDamper.rotationMarker1}}",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectJointGeneric.rotationMarker0}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectJointGeneric.rotationMarker1}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectJointPrismaticX.rotationMarker0}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectJointPrismaticX.rotationMarker1}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectJointRevoluteZ.rotationMarker0}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ObjectJointRevoluteZ.rotationMarker1}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{Parallel.multithreadedLLimitMassMatrices}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{PostInitializeSolverSpecific(...)}}",
    "count": 3
   },
@@ -746,31 +506,6 @@
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{PreInitializeSolverSpecific(...)}}",
    "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ResizableVector.h}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ResizableVectorBase<T>}} = \\sphinxcode{\\sphinxupquote{ResizableVector}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ResizableVectorParallel.h}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{ResizableVectorParallel}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{SearchTreeBase<RTfloat>}}: the uniform grid, its cell counts (\\sphinxcode",
-   "count": 1
   },
   {
    "kind": "line too wide",
@@ -814,271 +549,6 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{SolutionSettingsDeprecated.exportAlgebraicCoordinates}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{SolutionSettingsDeprecated.exportDataCoordinates}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{SolutionSettingsDeprecated.exportODE1Velocities}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{SolutionSettingsDeprecated.flushFilesDOF}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{SolutionSettingsDeprecated.solverInformationFileName}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{TimeIntegrationSettings.realtimeWaitMicroseconds}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsContour.colorBarPrecision}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsGeneral.drawCoordinateSystem}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsGeneral.showComputationInfo}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.highlightOtherColor}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.joystickScaleRotation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.joystickScaleTranslation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.keypressRotationStep}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.keypressTranslationStep}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.mouseMoveRotationFactor}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.pauseWithSpacebar}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.selectionHighlights}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.selectionLeftMouseItemTypes}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.selectionLeftMouse}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.selectionRightMouseGraphicsData}}",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.selectionRightMouse}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.trackMarkerMbsNumber}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.trackMarkerOrientation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsInteractive.trackMarkerPosition}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.clippingPlaneColor}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.clippingPlaneDistance}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.clippingPlaneNormal}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.depthSorting}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.enableLighting}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.initialCenterPoint}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.initialMaxSceneSize}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.initialModelRotation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.light0constantAttenuation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.light0linearAttenuation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.light0quadraticAttenuation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.light1constantAttenuation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.light1linearAttenuation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.light1quadraticAttenuation}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.lightModelLocalViewer}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.lightModelTwoSide}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.lightPositionsInCameraFrame}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.polygonOffset}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.shadeModelSmooth}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.shadowPolygonOffset}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.textLineSmooth}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsOpenGL.textLineWidth}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsRaytracer.backgroundColorReflections}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsRaytracer.searchTreeFactor}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsRaytracer.shadowScalingFactor}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsRaytracer.shadowSmoothingSteps}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsWindowDeprecated.renderWindowSize}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsWindowDeprecated.showMouseCoordinates}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{VSettingsWindowDeprecated.showRenderStateInfo}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{WriteCoordinatesToFile(...)}}",
    "count": 3
   },
@@ -1104,63 +574,13 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{coordinateConstraintForceTest.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{definitionValidator.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{definitions/structureDefsVisualizationSettings.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{examplesDocsEmitter.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{forceUserFunction(mbs, t, itemNumber, HT0, twist0, HT1, twist1, dataCoord",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{highlightColor}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{itemInterfaceEmitter.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{mainSystemExtensionDocsEmitter.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{miniExampleEmitter.py}}",
    "count": 1
   },
   {
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{name}}",
    "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{outputVariableDescriptions.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{outputVariableEmitter.py}}",
-   "count": 1
   },
   {
    "kind": "line too wide",
@@ -1224,67 +644,7 @@
   },
   {
    "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{src/System/checkPreAssembleConsistenciesObjects.cpp}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{structureDocsEmitter.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{structureHeaderEmitter.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{structureStubEmitter.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{tools/regenerate.py}}",
-   "count": 4
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{tools/regenerate.py}}, before \\sphinxcode{\\sphinxupquote{pybindEmitter.py",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{tools/regenerate.py}}, before the generators run (exit code 3)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{tools/regenerate.py}}, or directly",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{tools/vscodeCppPropertiesTemplate.json}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxcode{\\sphinxupquote{utilityDocsEmitter.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxstylestrong{0.1.56} \\sphinxcode{\\sphinxupquote{EXTENSION}} Test (\\#61)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxstylestrong{1.11.184} \\sphinxcode{\\sphinxupquote{FIX}} \\sphinxcode{\\sphinxupquote{NORMAL}} \\s",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "\\sphinxstylestrong{1.12.40} \\sphinxcode{\\sphinxupquote{IMPROVEMENT}} \\sphinxcode{\\sphinxupquote{NORM",
    "count": 1
   },
   {
@@ -1359,6 +719,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxstylestrong{rotationMode}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxstylestrong{springForceUserFunction}",
    "count": 2
   },
@@ -1370,21 +735,11 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxtableatstartofbodyhook",
-   "count": 2
+   "count": 1
   },
   {
    "kind": "line too wide",
    "key": "\\termC{ \\diffmIt{\\fv_f} } &\\approx& \\termC{ -\\delta_f f_{c,k} \\frac{\\mu_s}{v_{\\mu,reg}} \\left(-\\left",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "a connector of two markers by their states, or of any markers with access to them",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "about the axis of cylinder 0",
    "count": 1
   },
   {
@@ -1419,11 +774,6 @@
   },
   {
    "kind": "line too wide",
-   "key": "contour.advanced.colorBarPrecision",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "coordinate vector of node, having 3 displacement coordinates and 4 Euler parameters",
    "count": 1
   },
@@ -1435,66 +785,6 @@
   {
    "kind": "line too wide",
    "key": "data coordinates for segment \\(i\\)",
-   "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (ExplicitIntegrationSettingsDeprecated)",
-   "count": 6
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (LinearSolverSettingsDeprecated)",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (NewtonSettings)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (NumericalDifferentiationSettings)",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (ObjectConnectorCoordinate)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (ObjectConnectorCoordinateSpringDamperExt)",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (ObjectConnectorRigidBodySpringDamper)",
-   "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (ObjectConnectorRollingDiscPenalty)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (ObjectConnectorTorsionalSpringDamper)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (Parallel)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (VSettingsInteractive)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "definitions (VisualizationSettings)",
    "count": 2
   },
   {
@@ -1511,16 +801,6 @@
    "kind": "line too wide",
    "key": "get locally stored / last computed system residual",
    "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rota",
-   "count": 10
-  },
-  {
-   "kind": "line too wide",
-   "key": "give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rota",
-   "count": 10
   },
   {
    "kind": "line too wide",
@@ -1541,66 +821,6 @@
    "kind": "line too wide",
    "key": "initialize output files; called from InitializeSolver()",
    "count": 3
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.highlightOtherColor",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.joystickScaleRotation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.joystickScaleTranslation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.keypressRotationStep",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.keypressTranslationStep",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.mouseMoveRotationFactor",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.pauseWithSpacebar",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.selectionHighlights",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.selectionLeftMouse",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.selectionLeftMouseItemTypes",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.selectionRightMouse",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "interactive.advanced.selectionRightMouseGraphicsData",
-   "count": 1
   },
   {
    "kind": "line too wide",
@@ -1630,106 +850,6 @@
   {
    "kind": "line too wide",
    "key": "mbs.CreateRevoluteJoint",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.clippingPlaneColor",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.depthSorting",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.enableLighting",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.initialCenterPoint",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.initialMaxSceneSize",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.initialModelRotation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.lightModelLocalViewer",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.lightModelTwoSide",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.polygonOffset",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.shadeModelSmooth",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.shadowPolygonOffset",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.textLineSmooth",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.advanced.textLineWidth",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.light0.constantAttenuation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.light0.linearAttenuation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.light0.quadraticAttenuation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.light0.useCameraFrame",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.light1.constantAttenuation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.light1.linearAttenuation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "openGL.light1.quadraticAttenuation",
    "count": 1
   },
   {
@@ -1769,26 +889,6 @@
   },
   {
    "kind": "line too wide",
-   "key": "raytracer.advanced.backgroundColorReflections",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "raytracer.advanced.searchTreeFactor",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "raytracer.advanced.shadowScalingFactor",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "raytracer.advanced.shadowSmoothingSteps",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "robotics.urdfImport.GetRoboticsToolboxInternalModel",
    "count": 1
   },
@@ -1819,92 +919,7 @@
   },
   {
    "kind": "line too wide",
-   "key": "solution.file.export.ODE1Velocities",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "solution.file.export.algebraicCoordinates",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "solution.file.export.dataCoordinates",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "solution.file.flushAboveCoordinates",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "solution.solverInformationFileName",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "the arguments of \\sphinxcode{\\sphinxupquote{\\_TreeParameters}} kept per tree (\\sphinxcode{\\sphinxupq",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
    "key": "the checks before assembly, if the definition declares \\sphinxcode{\\sphinxupquote{CheckPreAssembleCo",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "the enum registrator for the other enums shared by C++ and Python (\\sphinxcode{\\sphinxupquote{Config",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "the item emitters, \\sphinxcode{\\sphinxupquote{definitionLoader.py}}",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "the part of \\(\\boldsymbol{\\omega}_r\\) normal to \\(\\mathbf{n}\\)",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "the stiffness and damping matrices in their format, or the jacobianUserFunction (\\sphinxcode{\\sphinx",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "the structure emitters",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "the utility emitters",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "timeIntegration.explicit.computeEndOfStepAccelerations",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "timeIntegration.explicit.computeMassMatrixInversePerBody",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "timeIntegration.explicit.eliminateConstraints",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "timeIntegration.explicit.useLieGroupIntegration",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "timeIntegration.realtime.waitMicroseconds",
    "count": 1
   },
   {
@@ -1916,56 +931,6 @@
    "kind": "line too wide",
    "key": "velocity coordinates vector of node",
    "count": 2
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.camera.clippingPlaneDistance",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.camera.clippingPlaneNormal",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.camera.trackMarkerMbsNumber",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.camera.trackMarkerOrientation",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.camera.trackMarkerPosition",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.scene.drawCoordinateSystem",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.window.renderWindowSize",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.window.showComputationInfo",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.window.showMouseCoordinates",
-   "count": 1
-  },
-  {
-   "kind": "line too wide",
-   "key": "view0.window.showRenderStateInfo",
-   "count": 1
   },
   {
    "kind": "line too wide",

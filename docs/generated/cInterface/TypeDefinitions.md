@@ -435,3 +435,16 @@ The class **DistributedLoadType** has the following **functions and structures**
 - **`Acceleration`**: a constant acceleration, the force density rho a; parameters = [ax, ay, az]
 - **`Centrifugal`**: the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega
 - **`UserFunction`**: the field of loadUserFunction
+
+
+(sec-markerrotationmode)=
+## MarkerRotationMode
+
+The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well (#3613).
+
+
+The class **MarkerRotationMode** has the following **functions and structures**:
+
+- **`Standard`**: deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face
+- **`Alternative`**: the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame
+- **`BestFit`**: the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM

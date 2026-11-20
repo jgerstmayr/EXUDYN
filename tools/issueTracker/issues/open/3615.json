@@ -1,0 +1,11 @@
+{
+  "number": 3615,
+  "title": "ObjectSolidFEM: the dynamic solution of a TET10 cantilever fails at tip rotations above about 1.2 rad",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "In the study of #3611, the nonlinear tetrahedra (ObjectSolidFEM, TET10, block meshes of 2 x 2 cells across, generalized-alpha with 100 steps per period, a tip force and a couple on best-fit markers rising within a tenth of a period) fail in Newton at tip rotations above about 1.2 rad (straight beam at linear tip rotations 0.7 and 1, after 0.6 and 0.4 periods; tube at 1, after 0.4 periods), with 20 to 40 Newton iterations per step before; the same plates with RBE2 interfaces by spherical joints run through. To be checked: the step size, the mesh, the best-fit markers at large rotation, and the conditioning.",
+  "dateRaised": "2026-11-20",
+  "deadline": "2027-05-19"
+}

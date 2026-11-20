@@ -29,7 +29,7 @@ def BestFitRotation(X, x, w):
 #%%(1) the cantilever with an end moment
 (L, h, E) = (1., 0.05, 1e7)
 I = h**4/12
-def Cantilever(phi, useAlternativeApproach, rotationsExponentialMap=2):
+def Cantilever(phi, rotationMode):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=0.))
@@ -43,8 +43,7 @@ def Cantilever(phi, useAlternativeApproach, rotationsExponentialMap=2):
     end = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
     w = np.array(fem.GetNodeWeightsFromSurfaceAreas(end))
     marker = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=end, weightingFactors=list(w),
-                                                   useAlternativeApproach=useAlternativeApproach,
-                                                   rotationsExponentialMap=rotationsExponentialMap))
+                                                   rotationMode=rotationMode))
     mbs.AddLoad(LoadTorqueVector(markerNumber=marker, loadVector=[0, -phi*E*I/L, 0]))
     sRotation = mbs.AddSensor(SensorMarker(markerNumber=marker, outputVariableType=exu.OutputVariableType.Rotation, storeInternal=True))
     mbs.Assemble()
@@ -63,9 +62,9 @@ def Cantilever(phi, useAlternativeApproach, rotationsExponentialMap=2):
 
 print('(1) the end moment M = phi E I/L; the rotation of the end face (best fit) and of the marker, the Newton steps of 20 load steps')
 for phi in [0.1, 0.5, 1., 0.5*np.pi, 2.5]:
-    for useAlternativeApproach in [True, False]:
-        (phiFace, phiMarker, newtonSteps) = Cantilever(phi, useAlternativeApproach)
-        print(f'  phi = {phi:.4f}, alternative {useAlternativeApproach!s:5}: end face {phiFace:.5f} ({phiFace/phi:.4f} of phi), '
+    for rotationMode in [exu.MarkerRotationMode.Alternative, exu.MarkerRotationMode.Standard]:
+        (phiFace, phiMarker, newtonSteps) = Cantilever(phi, rotationMode)
+        print(f'  phi = {phi:.4f}, {str(rotationMode).split('.')[-1]:11}: end face {phiFace:.5f} ({phiFace/phi:.4f} of phi), '
               f'marker {phiMarker:.5f}, Newton steps {newtonSteps}')
 
 #%%(2) the rate of the best-fit rotation

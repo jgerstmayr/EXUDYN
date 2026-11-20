@@ -294,6 +294,7 @@ period at which Newton failed; times on 8 to 14 parallel runs (to compare within
 | 0.01 | 0.025 | 0.747 / 0.029 / 0.029 / 0.029 | 0.459 / 0.029 / 0.029 / 0.029 | 0.991 / 1.000 / 1.000 / 0.996 | 1116.8 / 2.2 / 2.7 / 2.4 / 3.6 / 21.4 | 4.70 / 4.66 / 5.23 / 5.16 / 4.96 |
 | 0.1 | 0.249 | 0.745 / 0.021 / 0.021 / 0.080 | 0.454 / 0.016 / 0.016 / 0.043 | 0.965 / 0.988 / 0.992 / 1.005 | 3877.4 / 3.4 / 4.1 / 4.5 / 5.9 / 48.1 | 6.74 / 6.70 / 7.15 / 7.16 / 6.88 |
 | 0.3 | 0.700 | 0.674 / 0.085 / 0.089 / 0.369 | 0.405 / 0.045 / 0.045 / 0.189 | 0.969 / 0.982 / 0.996 / 0.985 | 8444.6 / 4.3 / 6.0 / 6.2 / 8.5 / 76.9 | 7.50 / 7.51 / 8.30 / 8.29 / 7.96 |
+| 1 | 1.638 | 0.378 / 0.349 / 0.344 / 0.582 | 0.347 / 0.209 / 0.197 / 0.364 | 1.020 / 0.997 / 0.999 / 1.026 | 17322.3 / 5.0 / 8.0 / 8.2 / 8.5 / 81.4 | 8.47 / 8.57 / 9.70 / 8.55 / 8.49 |
 
 **hingeRBE2**: period 2.006 s, reference nodes 1855 + 2001, modes 14 + 14, interface nodes clamp 35, eyeA 296, eyeB 300, tip 35
 
@@ -319,7 +320,7 @@ period at which Newton failed; times on 8 to 14 parallel runs (to compare within
 
 The tetrahedra reference fails at levels 0.7 and 1 of the beam (after 0.6 and 0.4 periods) and at level 1 of the tube
 (0.4 periods), with 20 to 40 Newton iterations per step; there the errors compare up to that time only. The reference
-of the hinge with RBE3 costs 1100 to 8400 s (level 1 had not finished after several hours): about 70 s per Jacobian of the
+of the hinge with RBE3 costs 1100 to 17300 s: about 70 s per Jacobian of the
 joint between the eye markers of 300 nodes, against about 1 s with RBE2 (spherical joints) and for the tube (87 nodes);
 the marker mode of the reference (1 or 2) makes no difference.
 
@@ -331,8 +332,8 @@ the marker mode of the reference (1 or 2) makes no difference.
   0.17; hinge 0.3: 0.37 against 0.09); RBE2 the same. The interpretation of Section 8 fits: a linear modal body bends a
   face by linear displacements, which the alternative approach reads as the rotation $\exp(\boldsymbol{\theta})$ - as
   the reduced body was built - and the best fit as the rotation of a stretched node set.
-- **Stability**: 1t and 2 run all 100 periods in all 39 cases, with 4 to 10 Newton iterations per step. The default 1
-  fails in 13 of 39 (from level 0.1 on in the L shape), 0 never fails but is wrong.
+- **Stability**: 1t and 2 run all 100 periods in all 40 cases, with 4 to 10 Newton iterations per step. The default 1
+  fails in 13 of 40 (from level 0.1 on in the L shape), 0 never fails but is wrong.
 - **Cost**: 1t costs what 1 costs where 1 converges, and less where 1 struggles; the modal best fit 0 to 60 percent
   more than 1t; the best fit from the nodes (2n) 8 times the modal one for 25 nodes, 25 times for 87 (tube), 60 times
   for 300 (hinge).
@@ -341,15 +342,17 @@ the marker mode of the reference (1 or 2) makes no difference.
   where the marker carries the whole rotation and the alternative approach loses the moment (Sections 3, 8); on
   `ObjectFFRFreducedOrder` it is a stable but less accurate choice, cheap with #3612.
 
-**Decisions for the maintainer** (recommendations first):
+**Decided** (maintainer 2026-11-20, #3613):
 
-1. The tangent operator of the default (`rotationsExponentialMap = 2`) becomes the transposed one - a bug fix (#3451):
-   the results of every model with a `MarkerSuperElementRigid` in a joint change in second order of the marker
-   rotation, and the reference values of the affected test models with them. Recommended. Or a new value, default 2
-   unchanged?
-2. The default of the marker by its body: the alternative approach (fixed) on bodies with a frame, the best fit on
-   superelements without one - or one default for all (the alternative approach), the best fit chosen by the user
-   (recommended, simpler)?
-3. The standard approach: deprecated (recommended; wrong as soon as the rotation of a flat face is transmitted).
-4. Two issues: the cost of the Jacobian of a joint on a `MarkerSuperElementRigid` of many nodes on `ObjectSolidFEM`
-   (Section 9.3), and the failure of the TET10 reference at tip rotations of more than about 1.2 rad in dynamics.
+1. The angular velocity and the rotation Jacobian of the standard and the alternative approach are the rate of their
+   rotation $\exp(\boldsymbol{\theta})$, with the transposed tangent operator in the frame (#3451); the variant 1t of the
+   tables is the alternative approach now. Of the test suite, only the test models of the marker changed.
+2. The new parameter `rotationMode` (`MarkerRotationMode`: `Standard`, `Alternative`, `BestFit`), default `Alternative`
+   for all bodies; `BestFit` recommended for superelements without a frame. `useAlternativeApproach` forwards to it,
+   `rotationsExponentialMap` is deprecated (its default 2 is the consistent operator), both with a period until 2031.
+3. The standard approach is deprecated.
+4. The test models show which mode fits which case: markerSuperElementRigidBeamTest.py (bodies of
+   ObjectFFRFreducedOrder, references cut like the reduced model, RBE2 by spherical joints) and
+   markerSuperElementRigidSolidTest.py (the cantilever of Section 3 on ObjectSolidFEM); the essentials are in the manual,
+   theoryModal.md, *The rotation of an interface in joints*. The cost of the Jacobian of a joint on a many-node marker of
+   ObjectSolidFEM and the failing TET10 reference at large rotations are issues of their own.

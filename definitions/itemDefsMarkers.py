@@ -1335,10 +1335,21 @@ definitions.append(ItemDefinition(
     | marker local angular velocity | $\LU{r}{\tomega}_{m}$ | local angular velocity due to mesh node velocity only; for the computation, see below for the standard and alternative approach |
     | marker global angular velocity | $\LU{0}{\tomega}_{m} = \LU{0}{\tomega_{r}} + \LU{0r}{\Rot} \LU{r}{\tomega}_{m}$ | current global angular velocity |
 
-    The rotation matrix and the angular velocity depend on `rotationsExponentialMap`: with 0,
-    $\LU{0r}{\Rot}_{m} = \LU{0r}{\Rot} (\Im + \LU{r}{\tilde \ttheta}_{m})$, linearized; with 1 and 2 the
-    exponential map of the table; with 2 (the default) the local angular velocity is also transformed by the
-    tangent operator of the exponential map, $\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m}) \LU{r}{\tomega}_{m}$.
+    The rotation of the marker relative to the frame is the exponential map $\mathbf{exp}(\LU{r}{\ttheta}_{m})$ of the
+    rotation vector of the standard or the alternative approach, and its angular velocity is the rate of it,
+    $\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m})\tp \LU{r}{\dot \ttheta}_{m}$ in the frame $r$ and
+    $\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m}) \LU{r}{\dot \ttheta}_{m}$ in the frame of the marker, with the tangent
+    operator $\mathbf{T}_{\exp}$ of the exponential map; the rotation Jacobian is the one of this angular velocity
+    (#3451, #3613). In the formulas below, $\LU{r}{\tomega}_{m}$ is the rate $\LU{r}{\dot \ttheta}_{m}$ of the
+    rotation vector, which $\mathbf{T}_{\exp}\tp$ turns into the angular velocity. The best fit (`rotationMode =
+    BestFit`) gives the rotation matrix directly.
+
+    Which mode fits (#3611, #3613): on bodies with a reference frame (`ObjectFFRFreducedOrder`, `ObjectFFRF`), where the
+    interface turns little relative to the frame, the alternative approach (the default) is the most accurate and
+    stable one; on superelements without a reference frame (`ObjectSolidFEM`, `ObjectGenericODE2`), where the marker
+    carries the whole rotation of the interface, the best fit, since the rotation vector of the alternative approach is
+    a linearization about the reference geometry and loses the effect of a moment at large rotations. The standard
+    approach gives half the bending rotation of a flat face.
 
     
 
@@ -1394,7 +1405,7 @@ definitions.append(ItemDefinition(
     In `ObjectFFRFreducedOrder`, the jacobian usually affects all reduced coordinates.
     
 
-    #### Standard approach for computation of rotation (`useAlternativeApproach = False`)
+    #### Standard approach for computation of rotation (`rotationMode = Standard`, deprecated)
 
     As compared to `MarkerSuperElementPosition`, `MarkerSuperElementRigid` also links the marker to the orientation of 
     the set of nodes provided. For this reason, the check performed in `mbs.assemble()` will take care that the nodes are capable
@@ -1446,11 +1457,9 @@ definitions.append(ItemDefinition(
 
 
 
-    #### Alternative computation of rotation (`useAlternativeApproach = True`)
+    #### Alternative computation of rotation (`rotationMode = Alternative`, the default)
 
-    Note that this approach is **still under development** and needs further validation. 
-    However, tests show that this model is superior to the standard approach, as it improves the averaging of motion w.r.t. rotations
-    at the marker nodes.
+    The alternative approach improves the averaging of the motion of the marker nodes with respect to rotations.
 
     In the alternative approach, the weighting matrix $\Wm$ 
     has the interpretation of an inertia tensor built from nodes using weights equal to node masses.
@@ -1516,7 +1525,7 @@ definitions.append(ItemDefinition(
 
     see also the descriptions given after {eq}`eq-markersuperelementrigid-jacrotstandard` in the 'standard' approach.
 
-    #### Best-fit rotation (`useAlternativeApproach = 2`, experimental)
+    #### Best-fit rotation (`rotationMode = BestFit`)
 
     The rotation of the marker relative to the reference frame is the rotation $\Rm$ of the polar decomposition
     $\Hm = \Rm \Sm$ of
@@ -1582,14 +1591,20 @@ definitions.append(ItemDefinition(
             pythonName='weightingFactors',
             defaultValue='Vector()',
             description=r"""$[w_{0},\,\ldots,\,w_{n_m-1}]\tp$a list of $n_m$ weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces"""),
-        ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
+        ItemParameter(type=TMarkerRotationMode, destination=DestComp+DestParam,
+            pythonName='rotationMode',
+            defaultValue='MarkerRotationMode::Alternative',
+            description=r'how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well (#3613)'),
+        ItemParameter(type=TMarkerRotationMode, destination=DestComp+DestParam,
             pythonName='useAlternativeApproach',
-            defaultValue=1,
-            description=r'switches between the versions for the computation of the rotation and angular velocity of the marker: 0 (or False) the standard approach; 1 (or True) the alternative approach, which uses the skew symmetric matrix of the reference positions and follows the inertia concept; 2 (experimental) the best-fit rotation of the mesh nodes, the rotation of the polar decomposition of their weighted positions, with its exact angular velocity, for large rotations of the interface (#3606)'),
+            deprecated=Deprecated('1.13.796', 2031),
+            defaultValue=NoDefaultValue,
+            description=r'rotationMode'),
         ItemParameter(type=TIndex, destination=DestComp+DestParam,
             pythonName='rotationsExponentialMap',
             defaultValue=2,
-            description=r'Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities; 3 the transposed tangent map, which makes the angular velocity and the rotation Jacobian the rate of the rotation in the frame of the superelement, stable for the alternative approach at large deformation of the interface (#3611); 4 to 6 are other variants of the tangent map, for testing'),
+            deprecated=Deprecated('1.13.796', 2031, advice='leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613)'),
+            description=r'deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613)'),
         ItemParameter(type=TSuperElementMarkerInterface, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='markerInterface',
             defaultValue='SuperElementMarkerInterface()',
@@ -1640,7 +1655,7 @@ definitions.append(ItemDefinition(
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GetWeightedAngularVelocity',
             args='const CSystemData& cSystemData, Vector3D& weightedAngularVelocity, ConfigurationType configuration = ConfigurationType::Current',
-            description=r'the weighted angular velocity of the mesh nodes in the frame of the superelement, with the tangent operator of rotationsExponentialMap'),
+            description=r'the angular velocity of the marker relative to the frame of the superelement, in that frame: the rate of the rotation (#3613)'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeRotationMatrix',
             args='const Matrix3D& frameRotationMatrix, const Vector3D& weightedRotations, Matrix3D& rotationMatrix',

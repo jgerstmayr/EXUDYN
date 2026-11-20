@@ -25,8 +25,8 @@ class SuperElementMarkerInterface
 public:
 	bool isInitialized = false;       //!< false: not computed, or a parameter of the marker changed since; then the marker computes it on every evaluation
 	bool hasRotation = false;         //!< the rotation part is computed (MarkerSuperElementRigid)
-	bool alternativeApproach = false; //!< useAlternativeApproach of MarkerSuperElementRigid: W is a matrix, not a scalar
-	bool bestFit = false;             //!< useAlternativeApproach = 2: the best-fit rotation of the mesh nodes, with W of the alternative approach in the reference configuration (#3606)
+	bool alternativeApproach = false; //!< rotationMode Alternative or BestFit of MarkerSuperElementRigid: W is a matrix, not a scalar
+	bool bestFit = false;             //!< rotationMode = BestFit: the best-fit rotation of the mesh nodes, with W of the alternative approach in the reference configuration (#3606)
 	Vector3D referencePosition;       //!< p_0, in the body frame
 	Real rotationFactor = 0.;         //!< W = sum_i w_i |p_i^ref - p_0|^2, if not alternativeApproach
 	Matrix3D rotationMatrixInverse;   //!< W^{-1} = (-sum_i w_i tilde(p_i^ref - p_0)^2)^{-1}, if alternativeApproach

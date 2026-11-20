@@ -422,6 +422,53 @@ $$
 using the total area $A_B$ of the boundary.
 This weighting leads to nearly constant strain distribution along the cross section of a fixed bar with equally distributed axial forces.
 
+(sec-theory-cms-interfacerotation)=
+## The rotation of an interface in joints
+
+A joint or a torque acts on an interface through a `MarkerSuperElementRigid`, whose `rotationMode` decides how the
+rotation of the interface follows from the displacements of its nodes (#3611, #3613):
+
+- `Alternative` (the default): the rotation vector $\ttheta = \Wm^{-1} \sum_i w_i \tilde \pv_i \uv_i$ of the node
+  displacements, weighted by the inertia $\Wm = -\sum_i w_i \tilde \pv_i \tilde \pv_i$ of the node set, and the rotation
+  $\exp(\ttheta)$ relative to the frame of the body, with its exact rate as angular velocity. A linear modal body bends
+  a face by linear displacements; the alternative approach reads them as the rotation the reduced body was built for.
+- `BestFit`: the rotation of the polar decomposition of the weighted node positions, for rotations of any size. With
+  `precomputeMarkerModes` it is computed from $3 \times 3$ matrices of the modes, at about the cost of the alternative
+  approach.
+- `Standard` (deprecated): weights the displacements by the squared distances of the nodes, which gives half the
+  bending rotation of a flat face.
+
+The modes were compared on beams, a tube, an L shape and a hinge of two plates (lapped, with a revolute joint on the
+cylindrical surfaces of the eyes) of `ObjectFFRFreducedOrder` bodies with RBE2 and RBE3 Hurty-Craig-Bampton modes, cut
+into two parts, at linear tip rotations of 0.01 to 1 rad, against the same parts as meshes of nonlinear tetrahedra
+(`ObjectSolidFEM`) with the same joints:
+
+| | Alternative | BestFit | Standard |
+|---|---|---|---|
+| tip rotations up to 0.03 rad | within 0.2 to 7 percent of the amplitude, as BestFit | the same | 75 to 95 percent off, the parts too stiff |
+| from 0.1 rad | the closest to the reference (e.g. 10 percent at 0.6 rad) | 2 to 4 times the error of Alternative | |
+| 100 oscillations | stable in all 40 cases, 4 to 10 Newton iterations per step | stable in all cases | |
+
+So the alternative approach is the mode for bodies with a reference frame (`ObjectFFRFreducedOrder`, `ObjectFFRF`),
+where an interface turns little relative to the frame of its body. On superelements without a reference frame
+(`ObjectSolidFEM`, `ObjectGenericODE2`) the marker carries the whole rotation of the interface: there the rotation vector
+of the alternative approach, a linearization about the reference geometry, loses the effect of a moment - a cantilever
+bent by an end moment reaches 0.92, 0.76 and 0.61 of the elastica at 0.5, 1 and $\pi/2$ rad - while the best fit
+follows it within 3 percent up to 2.5 rad. The test models `markerSuperElementRigidBeamTest.py` and
+`markerSuperElementRigidSolidTest.py` show both cases.
+
+Some observations of the comparison that matter for such models:
+
+- A reduced model of two parts with rigidly joined RBE3 interfaces differs from one continuous mesh by about 13 percent
+  of the amplitude even for small deformation, since the interfaces let the cut section warp; a reference for the
+  interface coupling has to be cut in the same way.
+- An RBE2 interface of a mesh of tetrahedra is reproduced by a light rigid body that holds each node of the interface by
+  a spherical joint.
+- A `LoadTorqueVector` of constant direction does work on a body that turns about two axes; for a check of the long-term
+  stability, a couple of two forces of constant direction is the conservative alternative.
+- The cost of a joint on a `MarkerSuperElementRigid` of many nodes is small on `ObjectFFRFreducedOrder` with
+  `precomputeMarkerModes`, but its Jacobian on `ObjectSolidFEM` grows strongly with the number of nodes of the interface.
+
 (sec-theory-cms-referenceconditions)=
 ## Reference conditions
 

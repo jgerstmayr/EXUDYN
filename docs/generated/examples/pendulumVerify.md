@@ -205,11 +205,10 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
         pOff *= 1/len(nodesLeft)
             
         #create marker:
-        altApproach = True
         mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(nodesLeft), #these are the meshNodeNumbers
                                                       offset=-pOff,
-                                                      useAlternativeApproach=altApproach,
+                                                      rotationMode=exu.MarkerRotationMode.Alternative,
                                                       weightingFactors=nodesLeftWeights))
 
         lockedAxes=[1,1,1,1,1,1]
@@ -264,7 +263,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
     else:
         mRight = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(nodesRight), #these are the meshNodeNumbers
-                                                      useAlternativeApproach=altApproach,
+                                                      rotationMode=exu.MarkerRotationMode.Alternative,
                                                       weightingFactors=nodesRightWeights))
         mbs.AddLoad(LoadForceVector(markerNumber=mRight, loadVector=[0,-F,0]))
     

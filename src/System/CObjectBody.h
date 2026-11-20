@@ -294,7 +294,7 @@ public:
 	//(weightingFactors); the sums and the weighted rotation are those of SuperElementMarkerInterface (#3450)
 
 	//! compute the part of the marker interface that depends only on the reference configuration; computeRotation for
-	//! MarkerSuperElementRigid, with its useAlternativeApproach as rotationApproach (0: standard, 1: alternative,
+	//! MarkerSuperElementRigid, with its rotationMode as rotationApproach (0: standard, 1: alternative,
 	//! 2: best fit, #3606); ObjectFFRFreducedOrder adds the modal matrices (#2184)
 	virtual void InitializeMarkerInterface(const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation,
 		Index rotationApproach, SuperElementMarkerInterface& markerInterface) const;

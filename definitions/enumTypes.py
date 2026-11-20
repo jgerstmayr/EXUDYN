@@ -336,4 +336,11 @@ enumTypes = [
               EnumValue('UserFunction', 2, 'the field of loadUserFunction'),
               ],
              cppNote='the field of LoadDistributed (#3600)'),
+    EnumType('MarkerRotationMode', 'MarkerRotationMode',
+             'The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well (#3613).\n\n',
+             [EnumValue('Standard', 0, 'deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face'),
+              EnumValue('Alternative', 1, 'the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame'),
+              EnumValue('BestFit', 2, 'the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM'),
+              ],
+             cppNote='the rotation of MarkerSuperElementRigid (#3613)'),
     ]

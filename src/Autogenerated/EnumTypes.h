@@ -506,4 +506,11 @@ enum class DistributedLoadType {
     UserFunction = 2  //!< the field of loadUserFunction
 };
 
+//! the rotation of MarkerSuperElementRigid (#3613)
+enum class MarkerRotationMode {
+    Standard = 0,    //!< deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face
+    Alternative = 1, //!< the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame
+    BestFit = 2      //!< the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM
+};
+
 #endif //ENUMTYPES__H

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.794.dev1
+- Exudyn version = 1.13.796.dev1
 - last change = 2026-11-20
-- Number of issues = 3613
-- Number of resolved issues = 3571 (794 in current version)
+- Number of issues = 3616
+- Number of resolved issues = 3573 (796 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: the dynamic solution of a TET10 cantilever fails at tip rotations above about 1.2 rad (#3615)
+  - description: In the study of \#3611, the nonlinear tetrahedra (ObjectSolidFEM, TET10, block meshes of 2 x 2 cells across, generalized-alpha with 100 steps per period, a tip force and a couple on best-fit markers rising within a tenth of a period) fail in Newton at tip rotations above about 1.2 rad (straight beam at linear tip rotations 0.7 and 1, after 0.6 and 0.4 periods; tube at 1, after 0.4 periods), with 20 to 40 Newton iterations per step before; the same plates with RBE2 interfaces by spherical joints run through. To be checked: the step size, the mesh, the best-fit markers at large rotation, and the conditioning.
+  - date raised: 2026-11-20
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` MarkerSuperElementRigid on ObjectSolidFEM: the Jacobian of a joint grows strongly with the number of interface nodes (#3614)
+  - description: A GenericJoint between two MarkerSuperElementRigid on ObjectSolidFEM with about 300 interface nodes each (the eyes of a hinge, TET10) takes about 70 s per Jacobian, against about 1 s for the same plates coupled by spherical joints to rigid bodies and about 1 s for a joint between markers of 87 nodes; the rotation mode of the marker (Alternative or BestFit) makes no difference. Likely the numerical differentiation of the constraint reaction over all marker coordinates, each evaluation of the order of the number of nodes; to be measured and replaced by an analytic or a local derivative (found in \#3611).
+  - date raised: 2026-11-20
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15
@@ -9050,9 +9056,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-13
 - `EXTENSION` `HUGE EFF` `raised by: Claude-JG` Nonlinear finite elements: 4- and 10-node tetrahedra (#3453)
   - description: Geometrically nonlinear solid finite elements in Exudyn, linear (4 nodes) and quadratic (10 nodes) tetrahedra on NodePoint coordinates, with a mass matrix, the internal forces and an analytic Jacobian, for meshes imported through FEMinterface (NGsolve, Abaqus); they give fully nonlinear reference solutions for the reduced-order and FFRF bodies (\#3451) and the very large sparse systems for which PARDISO is expected to pay.
-  - date raised: 2026-11-12
-- `CHECK` `LOW EFF` `raised by: Claude-JG` MarkerSuperElementRigid: the rotation Jacobian without useAlternativeApproach leaves out the tangent operator TexpSO3 (#3451)
-  - description: With rotationsExponentialMap \> 0 and experimental.markerSuperElementRigidTexpSO3 (default), the rotation Jacobian of MarkerSuperElementRigid is multiplied by the tangent operator TexpSO3 of the weighted rotation only with useAlternativeApproach = True; with False the Jacobian of the weighted rotation is used without it, while the angular velocity applies it (rotationsExponentialMap = 2). The Jacobian then differs from the derivative of the angular velocity by TexpSO3 - I, which is small for small deformations; to be checked whether the Jacobian should include it in both approaches (found in \#3450).
   - date raised: 2026-11-12
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` Solve the systems of one SystemContainer in parallel (#3433)
   - description: A model of independent parts can be split by the user into several MainSystems of one SystemContainer; they are solved one after the other today. Solving them in parallel, each on its own thread with its own solver, needs the shared resources of the SystemContainer (renderer, visualization data, Python user functions and the GIL, output files, the TaskManager) to be sorted out first; a study of what is shared, then a design.

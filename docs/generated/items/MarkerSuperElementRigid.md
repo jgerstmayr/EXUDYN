@@ -26,9 +26,14 @@ The parameters of the item; in a dictionary, its type is 'SuperElementRigid':
 | **localHT** | HomogeneousTransformation |  | None (identity) | (symbol: $\LU{r}{\Hm}_{m}$) the frame of the marker against the frame the marker computes from the mesh nodes, as homogeneous transformation: its translation is offset, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with offset, both must agree |
 | **meshNodeNumbers** | ArrayIndex |  | [] | (symbol: $[k_0,\,\ldots,\,k_{n_m-1}]\tp$) a list of $n_m$ mesh node numbers of superelement (=interface nodes) which are used to compute the body-fixed marker position and orientation; the related nodes must provide 3D position information, such as NodePoint, NodePoint2D, NodeRigidBody[..]; in order to retrieve the global node number, the generic body needs to convert local into global node numbers |
 | **weightingFactors** | Vector |  | [] | (symbol: $[w_{0},\,\ldots,\,w_{n_m-1}]\tp$) a list of $n_m$ weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces |
-| **useAlternativeApproach** | UInt |  | 1 | switches between the versions for the computation of the rotation and angular velocity of the marker: 0 (or False) the standard approach; 1 (or True) the alternative approach, which uses the skew symmetric matrix of the reference positions and follows the inertia concept; 2 (experimental) the best-fit rotation of the mesh nodes, the rotation of the polar decomposition of their weighted positions, with its exact angular velocity, for large rotations of the interface (#3606) |
-| **rotationsExponentialMap** | Index |  | 2 | Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities; 3 the transposed tangent map, which makes the angular velocity and the rotation Jacobian the rate of the rotation in the frame of the superelement, stable for the alternative approach at large deformation of the interface (#3611); 4 to 6 are other variants of the tangent map, for testing |
+| **rotationMode** | MarkerRotationMode |  | MarkerRotationMode.Alternative | how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well (#3613) |
+| **rotationsExponentialMap** | Index |  | 2 | deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613) |
 | **visualization** | VMarkerSuperElementRigid |  |  | parameters for visualization of item |
+
+
+Renamed parameters, still taken with a `DeprecationWarning`: `useAlternativeApproach` (deprecated since 1.13.796, removed in 2031): use `rotationMode`.
+
+Deprecated parameters, which still work and give a `DeprecationWarning` when set other than their default: `rotationsExponentialMap` (deprecated since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613).
 
 ## Visualization parameters
 
@@ -69,10 +74,21 @@ Settings beyond those of all markers: [`bodies.deformationScaleFactor`](#sec-vse
 | marker local angular velocity | $\LU{r}{\tomega}_{m}$ | local angular velocity due to mesh node velocity only; for the computation, see below for the standard and alternative approach |
 | marker global angular velocity | $\LU{0}{\tomega}_{m} = \LU{0}{\tomega_{r}} + \LU{0r}{\Rot} \LU{r}{\tomega}_{m}$ | current global angular velocity |
 
-The rotation matrix and the angular velocity depend on `rotationsExponentialMap`: with 0,
-$\LU{0r}{\Rot}_{m} = \LU{0r}{\Rot} (\Im + \LU{r}{\tilde \ttheta}_{m})$, linearized; with 1 and 2 the
-exponential map of the table; with 2 (the default) the local angular velocity is also transformed by the
-tangent operator of the exponential map, $\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m}) \LU{r}{\tomega}_{m}$.
+The rotation of the marker relative to the frame is the exponential map $\mathbf{exp}(\LU{r}{\ttheta}_{m})$ of the
+rotation vector of the standard or the alternative approach, and its angular velocity is the rate of it,
+$\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m})\tp \LU{r}{\dot \ttheta}_{m}$ in the frame $r$ and
+$\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m}) \LU{r}{\dot \ttheta}_{m}$ in the frame of the marker, with the tangent
+operator $\mathbf{T}_{\exp}$ of the exponential map; the rotation Jacobian is the one of this angular velocity
+(#3451, #3613). In the formulas below, $\LU{r}{\tomega}_{m}$ is the rate $\LU{r}{\dot \ttheta}_{m}$ of the
+rotation vector, which $\mathbf{T}_{\exp}\tp$ turns into the angular velocity. The best fit (`rotationMode =
+BestFit`) gives the rotation matrix directly.
+
+Which mode fits (#3611, #3613): on bodies with a reference frame (`ObjectFFRFreducedOrder`, `ObjectFFRF`), where the
+interface turns little relative to the frame, the alternative approach (the default) is the most accurate and
+stable one; on superelements without a reference frame (`ObjectSolidFEM`, `ObjectGenericODE2`), where the marker
+carries the whole rotation of the interface, the best fit, since the rotation vector of the alternative approach is
+a linearization about the reference geometry and loses the effect of a moment at large rotations. The standard
+approach gives half the bending rotation of a flat face.
 
 ### Marker background
 
@@ -120,7 +136,7 @@ $$
 
 In `ObjectFFRFreducedOrder`, the jacobian usually affects all reduced coordinates.
 
-### Standard approach for computation of rotation (`useAlternativeApproach = False`)
+### Standard approach for computation of rotation (`rotationMode = Standard`, deprecated)
 
 As compared to `MarkerSuperElementPosition`, `MarkerSuperElementRigid` also links the marker to the orientation of
 the set of nodes provided. For this reason, the check performed in `mbs.assemble()` will take care that the nodes are capable
@@ -165,11 +181,9 @@ in which you should know that
 
 For further quantities also consult the according description in `ObjectFFRFreducedOrder`.
 
-### Alternative computation of rotation (`useAlternativeApproach = True`)
+### Alternative computation of rotation (`rotationMode = Alternative`, the default)
 
-Note that this approach is **still under development** and needs further validation.
-However, tests show that this model is superior to the standard approach, as it improves the averaging of motion w.r.t. rotations
-at the marker nodes.
+The alternative approach improves the averaging of the motion of the marker nodes with respect to rotations.
 
 In the alternative approach, the weighting matrix $\Wm$
 has the interpretation of an inertia tensor built from nodes using weights equal to node masses.
@@ -228,7 +242,7 @@ $$
 
 see also the descriptions given after {eq}`eq-markersuperelementrigid-jacrotstandard` in the 'standard' approach.
 
-### Best-fit rotation (`useAlternativeApproach = 2`, experimental)
+### Best-fit rotation (`rotationMode = BestFit`)
 
 The rotation of the marker relative to the reference frame is the rotation $\Rm$ of the polar decomposition
 $\Hm = \Rm \Sm$ of

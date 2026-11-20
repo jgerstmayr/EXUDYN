@@ -10833,9 +10833,11 @@ class MarkerSuperElementRigid:
 
         weightingFactors: a list of :math:`n_m` weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces; type: array_like
 
-        useAlternativeApproach: switches between the versions for the computation of the rotation and angular velocity of the marker: 0 (or False) the standard approach; 1 (or True) the alternative approach, which uses the skew symmetric matrix of the reference positions and follows the inertia concept; 2 (experimental) the best-fit rotation of the mesh nodes, the rotation of the polar decomposition of their weighted positions, with its exact angular velocity, for large rotations of the interface (#3606)
+        rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well (#3613)
 
-        rotationsExponentialMap: Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities; 3 the transposed tangent map, which makes the angular velocity and the rotation Jacobian the rate of the rotation in the frame of the superelement, stable for the alternative approach at large deformation of the interface (#3611); 4 to 6 are other variants of the tangent map, for testing
+        rotationsExponentialMap: deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613); type: int; deprecated since 1.13.796, removed in 2031: leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613)
+
+        useAlternativeApproach: deprecated since 1.13.796, removed in 2031: use rotationMode
 
         visualization: visualization data, see VMarkerSuperElementRigid
 
@@ -10843,15 +10845,16 @@ class MarkerSuperElementRigid:
         Marker has/provides the following types: ``Object``, ``Body``, ``Position``, ``Orientation``
 
     """
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), offset = None, localHT = None, meshNodeNumbers = [], weightingFactors = [], useAlternativeApproach = 1, rotationsExponentialMap = 2, visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), offset = None, localHT = None, meshNodeNumbers = [], weightingFactors = [], rotationMode = exudyn.MarkerRotationMode.Alternative, rotationsExponentialMap = 2, useAlternativeApproach = None, visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.offset = None if offset is None else np.array(offset)
         self.localHT = localHT
         self.meshNodeNumbers = copy.copy(meshNodeNumbers)
         self.weightingFactors = np.array(weightingFactors)
-        self.useAlternativeApproach = useAlternativeApproach
+        self.rotationMode = rotationMode
         self.rotationsExponentialMap = rotationsExponentialMap
+        self.useAlternativeApproach = useAlternativeApproach
         self.visualization = _ItemVisualization(visualization, VMarkerSuperElementRigid)
 
     def __iter__(self):
@@ -10862,10 +10865,12 @@ class MarkerSuperElementRigid:
         yield 'localHT', self.localHT
         yield 'meshNodeNumbers', self.meshNodeNumbers
         yield 'weightingFactors', self.weightingFactors
-        yield 'useAlternativeApproach', self.useAlternativeApproach
+        yield 'rotationMode', self.rotationMode
         yield 'rotationsExponentialMap', self.rotationsExponentialMap
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VshowMarkerNodes', dict(self.visualization)["showMarkerNodes"]
+        if self.useAlternativeApproach is not None:
+            yield 'useAlternativeApproach', self.useAlternativeApproach
 
     def __repr__(self):
         return str(dict(self))

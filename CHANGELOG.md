@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 727 | 1.13.794 |
+| 1.13 | Newborn | 729 | 1.13.796 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.796** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: rotationMode (Standard, Alternative, BestFit), the consistent tangent operator, useAlternativeApproach and rotationsExponentialMap deprecated (#3613)
+  - description: MarkerSuperElementRigid gets the parameter rotationMode with the enumeration MarkerRotationMode: Alternative (the default) - the alternative approach whose angular velocity and rotation Jacobian are the rate of its rotation exp(theta), with the transposed tangent operator; BestFit - the best-fit rotation, for superelements without a reference frame such as ObjectSolidFEM and large rotations of the interface; Standard - deprecated, as it gives half the bending rotation of a flat face. useAlternativeApproach is deprecated and forwards to rotationMode; rotationsExponentialMap is deprecated, its default 2 is the consistent operator. The test models of the marker show which mode fits which case: run directly with the renderer and the full setups, in the test suite short, coarse and without NGsolve.
+  - **notes:** MarkerSuperElementRigid: the parameter rotationMode (exu.MarkerRotationMode Standard, Alternative, BestFit, or 0 to 2), default Alternative for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard deprecated. useAlternativeApproach (forwarding to rotationMode) and rotationsExponentialMap are deprecated. The test models markerSuperElementRigidBeamTest.py and markerSuperElementRigidSolidTest.py show which mode fits which body; the manual, theoryModal.md, describes the modes with the measured comparison.
+  - date resolved: **2026-11-20 23:27**, date raised: 2026-11-20
+- **1.13.795** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: the rotation Jacobian without useAlternativeApproach leaves out the tangent operator TexpSO3 (#3451)
+  - description: With rotationsExponentialMap \> 0 and experimental.markerSuperElementRigidTexpSO3 (default), the rotation Jacobian of MarkerSuperElementRigid is multiplied by the tangent operator TexpSO3 of the weighted rotation only with useAlternativeApproach = True; with False the Jacobian of the weighted rotation is used without it, while the angular velocity applies it (rotationsExponentialMap = 2). The Jacobian then differs from the derivative of the angular velocity by TexpSO3 - I, which is small for small deformations; to be checked whether the Jacobian should include it in both approaches (found in \#3450).
+  - **notes:** MarkerSuperElementRigid: the angular velocity and the rotation Jacobian of the standard and the alternative approach are the rate of their rotation exp(theta), with the transposed tangent operator in the frame of the superelement and the rotation into the frame of the marker for the local angular velocity; the alternative approach stays stable at large deformation of an interface, where it could gain energy and fail before. Results of models with the marker in a joint change in second order of the marker rotation.
+  - date resolved: **2026-11-20 23:27**, date raised: 2026-11-12
 - **1.13.794** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: the best-fit rotation on ObjectFFRFreducedOrder from precomputed modal matrices (#3612)
   - description: The best fit sums over the mesh nodes of the marker in every evaluation and is 4 to 7 times slower than the alternative approach. H = sum\_i w\_i (x\_i - x\_avg) X\_i^T is linear in the modal coordinates, H = H\_0 + sum\_m q\_m H\_m, with 3 x 3 matrices H\_m computed once at Assemble with precomputeMarkerModes; the angular velocity and the rotation Jacobian follow from R H\_m^T, so the cost grows with the number of modes only, as for the alternative approach.
   - **notes:** MarkerSuperElementRigid with the best fit (useAlternativeApproach = 2) on ObjectFFRFreducedOrder with precomputeMarkerModes: the rotation, angular velocity and Jacobian from precomputed modal 3 x 3 matrices, 8 to 60 times faster than the sums over the mesh nodes.

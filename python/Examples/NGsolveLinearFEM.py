@@ -102,7 +102,7 @@ else: #use superelement marker
                                                 localPosition=pMid))
     mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oGenericODE2,
                                                   meshNodeNumbers=nodeLists[0],
-                                                  useAlternativeApproach=False,
+                                                  rotationMode=exu.MarkerRotationMode.Alternative,
                                                   weightingFactors=[1/nNodes[0]]*nNodes[0],
                                                   offset = [0,0,0]))
     #mbs.AddObject(ObjectJointSpherical(markerNumbers = [mLeft, mGroundI],

@@ -138,17 +138,17 @@ if addSupports:
     
     mLeftRigid = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                   #referencePosition=pLeft, #deprecated
-                                                  useAlternativeApproach=True,
+                                                  rotationMode=exu.MarkerRotationMode.Alternative,
                                                   meshNodeNumbers=np.array(nodeListLeft), #these are the meshNodeNumbers
                                                   weightingFactors=weightsLeft))
     mRightRigid = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                   #referencePosition=pRight, #deprecated
-                                                  useAlternativeApproach=True,
+                                                  rotationMode=exu.MarkerRotationMode.Alternative,
                                                   meshNodeNumbers=np.array(nodeListRight), #these are the meshNodeNumbers
                                                   weightingFactors=weightsRight))
     mLeftRigid2 = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF2['oFFRFreducedOrder'], 
                                                   #referencePosition=pLeft, #deprecated
-                                                  useAlternativeApproach=True,
+                                                  rotationMode=exu.MarkerRotationMode.Alternative,
                                                   meshNodeNumbers=np.array(nodeListLeft), #these are the meshNodeNumbers
                                                   weightingFactors=weightsLeft))
     if useGenericJoint:

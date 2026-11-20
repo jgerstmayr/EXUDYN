@@ -5,7 +5,8 @@
 #           friction forces of CoordinateSpringDamperExt, factor1, rollingViscousFriction, useIntrinsicFormulation,
 #           useClassicalFormulation: every old name, as exudyn.types lists them, still works with a DeprecationWarning -
 #           given in the dictionary of AddObject, read and written with GetObjectParameter/SetObjectParameter - and
-#           reaches the new parameter; a parameter that must be given is given under its old name as well.
+#           reaches the new parameter; a parameter that must be given is given under its old name as well. Markers and
+#           enumeration values as well (MarkerSuperElementRigid.useAlternativeApproach, #3613).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-04
@@ -28,6 +29,9 @@ mbs = SC.AddSystem()
 
 def Other(value):
     """a value different from the given one, of the same kind"""
+    if hasattr(type(value), '__members__'):          #an enumeration value: the next one (MarkerRotationMode, #3613)
+        members = list(type(value).__members__.values())
+        return members[(members.index(value) + 1) % len(members)]
     if isinstance(value, bool):
         return not value
     if isinstance(value, int):
@@ -41,7 +45,25 @@ def Other(value):
     return np.array(value, dtype=float) + 0.25
 
 def Equal(a, b):
+    if hasattr(type(a), '__members__') or hasattr(type(b), '__members__'):
+        return int(a) == int(b)
     return np.allclose(np.array(a, dtype=float), np.array(b, dtype=float))
+
+def Kind(name):
+    """the kind of the item, for the Add, Get and Set functions of MainSystem"""
+    for kind in ['Node', 'Marker', 'Load', 'Sensor']:
+        if name.startswith(kind):
+            return kind
+    return 'Object'
+
+def Add(name, data):
+    return getattr(mbs, 'Add' + Kind(name))(data)
+
+def Get(name, item, parameter):
+    return getattr(mbs, 'Get' + Kind(name) + 'Parameter')(item, parameter)
+
+def Set(name, item, parameter, value):
+    getattr(mbs, 'Set' + Kind(name) + 'Parameter')(item, parameter, value)
 
 errors = 0
 nRenames = 0
@@ -56,22 +78,22 @@ with warnings.catch_warnings():
             data[old] = value                        #only the old name
             for attempt in range(5):                 #the other parameters that must be given, given
                 try:
-                    item = mbs.AddObject(data)
+                    item = Add(name, data)
                     break
                 except Exception as exception:
                     missing = re.search(r'parameter \w+\.(\w+) must be given', str(exception))
                     if missing is None:
                         raise
                     data[missing.group(1)] = 1.
-            if not Equal(mbs.GetObjectParameter(item, new), value):
+            if not Equal(Get(name, item, new), value):
                 errors += 1
                 exu.Print('itemParameterRenamesTest:', name + '.' + old, 'given in the dictionary does not reach', new)
-            if not Equal(mbs.GetObjectParameter(item, old), value):
+            if not Equal(Get(name, item, old), value):
                 errors += 1
                 exu.Print('itemParameterRenamesTest:', name + '.' + old, 'is not read from', new)
             value = Other(value)
-            mbs.SetObjectParameter(item, old, value)
-            if not Equal(mbs.GetObjectParameter(item, new), value):
+            Set(name, item, old, value)
+            if not Equal(Get(name, item, new), value):
                 errors += 1
                 exu.Print('itemParameterRenamesTest:', name + '.' + old, 'is not written to', new)
 

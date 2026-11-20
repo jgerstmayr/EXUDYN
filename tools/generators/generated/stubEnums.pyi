@@ -541,6 +541,15 @@ class DistributedLoadType(Enum):
     UserFunction = int
     """the field of loadUserFunction"""
 
+class MarkerRotationMode(Enum):
+    """The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well (#3613)."""
+    Standard = int
+    """deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face"""
+    Alternative = int
+    """the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame"""
+    BestFit = int
+    """the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM"""
+
 #stub information for class MatrixContainer functions
 class MatrixContainer:
     """The MatrixContainer is a versatile representation for dense and sparse matrices.

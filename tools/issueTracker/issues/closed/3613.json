@@ -1,0 +1,15 @@
+{
+  "number": 3613,
+  "title": "MarkerSuperElementRigid: rotationMode (Standard, Alternative, BestFit), the consistent tangent operator, useAlternativeApproach and rotationsExponentialMap deprecated",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "HIGH",
+  "description": "MarkerSuperElementRigid gets the parameter rotationMode with the enumeration MarkerRotationMode: Alternative (the default) - the alternative approach whose angular velocity and rotation Jacobian are the rate of its rotation exp(theta), with the transposed tangent operator; BestFit - the best-fit rotation, for superelements without a reference frame such as ObjectSolidFEM and large rotations of the interface; Standard - deprecated, as it gives half the bending rotation of a flat face. useAlternativeApproach is deprecated and forwards to rotationMode; rotationsExponentialMap is deprecated, its default 2 is the consistent operator. The test models of the marker show which mode fits which case: run directly with the renderer and the full setups, in the test suite short, coarse and without NGsolve.",
+  "dateRaised": "2026-11-20",
+  "deadline": "2027-05-19",
+  "dateResolved": "2026-11-20 23:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementRigid: the parameter rotationMode (exu.MarkerRotationMode Standard, Alternative, BestFit, or 0 to 2), default Alternative for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard deprecated. useAlternativeApproach (forwarding to rotationMode) and rotationsExponentialMap are deprecated. The test models markerSuperElementRigidBeamTest.py and markerSuperElementRigidSolidTest.py show which mode fits which body; the manual, theoryModal.md, describes the modes with the measured comparison.",
+  "resolvedInVersion": "1.13.796"
+}

@@ -222,11 +222,10 @@ if True: #now import mesh as mechanical model to EXUDYN
         
         oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 
-        altApproach = True
         mBolt = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(nodesOnBolt), #these are the meshNodeNumbers
                                                       #referencePosition=boltMidPoint,
-                                                      useAlternativeApproach=altApproach,
+                                                      rotationMode=exu.MarkerRotationMode.Alternative,
                                                       weightingFactors=nodesOnBoltWeights))
         bushingMidPoint = 0.5*(np.array(bushingP1)+bushingP2)
 
@@ -234,7 +233,7 @@ if True: #now import mesh as mechanical model to EXUDYN
         mBushing = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(nodesOnBushing), #these are the meshNodeNumbers
                                                       #referencePosition=bushingMidPoint,
-                                                      useAlternativeApproach=altApproach,
+                                                      rotationMode=exu.MarkerRotationMode.Alternative,
                                                       weightingFactors=nodesOnBushingWeights))
 
         lockedAxes=[1,1,1,1,1*0,1]
