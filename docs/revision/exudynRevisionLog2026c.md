@@ -6653,6 +6653,26 @@ right away.)*
   for RG22.4 in solidTetrahedra.md section 7); its removal is a deletion of a tracked file and waits for the
   maintainer.
 
+<a id="rg21-7-1"></a>
+### RG21.7.1-3, RG21.7 — the follow-ups of the cleanup review of RG21; the design note of RG22.4 removed (2026-11-20, #3608, #3609, #3610)
+
+- Maintainer 2026-11-20: resolve the new issues of RG21; remove docs/dev/design/loadDistributed.md.
+- **#3608**: settled from the code, not from the logs of the CI (no network). The arithmetic of the planners in Python
+  uses cMath, numpy element by element and `default_rng(seed)`, all the same on every platform; `_Tree.Nearest` sums
+  the squares along a row, in a fixed order. The collision check, though, is C++ compiled per platform (and with AVX2 in
+  the fast module); a configuration at the margin of a check may be judged differently, and the random path continues
+  differently from there. internals/robotPlanning.md said a path is the same on every platform - corrected, with what
+  the tests check instead; the header of robotPathPlanningTest.py names the cause.
+- **#3609**: each notebook stores its date in its metadata (`"exudyn": {"date": ...}`, beside the `codeHash` of
+  runNotebooks.py, which keeps the key), the date the notebook was added to git; notebookEmitter.py writes it into the
+  header of the script and refuses a notebook without it. tutorialPathPlanning.py, tutorialRobotics.py and
+  tutorialSymbolicSystem.py get their own dates.
+- **#3610**: the checks of FitCapsuleToPoints (a skew capsule, a sphere) and ConvexHullOfMesh (a cube, a dented cube)
+  moved from test_robotModelsAgainstURDF.py into robotCollisionShapesTest.py (19.9 to 29.9); in pytest they were
+  skipped with the whole file when CommonData_git is missing.
+- **loadDistributed.md**: Section 9 (as built) was in internals/solidTetrahedra.md Section 7 except the list of what
+  is not built, the load factor of a user function and what GetLoadVector gives - added there; the note removed.
+
 <a id="rg22-4"></a>
 ### RG22.4 — LoadDistributed, a load of a field of the position (2026-11-19, #3600)
 

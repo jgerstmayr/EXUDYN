@@ -19,8 +19,11 @@ controllers of mobile robots (#3380, #3382, #3383, #3384, #3397). What a user do
 
 The planners are Python; the only geometry they call is the C++ check (section 3). `navigation.py` is named for
 maps and planning in the plane and in configuration space, which leaves room for localization and mapping; the shapes
-belong to the links and stay in roboticsCore.py. Its arithmetic uses `exudyn.cMath`, so a path is the same on every
-platform for the same `seed` (#2962).
+belong to the links and stay in roboticsCore.py. Its own arithmetic uses `exudyn.cMath` (#2962) and the random numbers
+come from `numpy.random.default_rng(seed)`, both the same on every platform; the collision check is C++ compiled for
+each platform (and with AVX2 in the fast module), so where a configuration lies at the margin of a check, a platform may
+judge it differently and the path continues differently. The tests therefore check properties of a path - free,
+within the limits, from start to goal, shorter after the shortcuts - not its waypoints (#3608).
 
 The algorithms are grid A\* for mobile robots and RRT-Connect for serial robots, each with a smoothing. Not taken: a
 probabilistic roadmap (PRM), which pays off only for many queries in one scene; RRT\*, whose optimality converges

@@ -2,10 +2,14 @@
   "number": 3609,
   "title": "notebookEmitter.py writes a fixed date into the header of every generated notebook script",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "LOW",
   "description": "tools/generators/notebookEmitter.py:147 writes Date: 2026-10-04 into the header of every script generated from a notebook, so tutorialPathPlanning.py, created 2026-11-09, shows that date. The date should come from the notebook (its metadata, or the first commit) or be left out; found in the cleanup review of RG21.",
   "dateRaised": "2026-11-20",
-  "deadline": "2027-05-19"
+  "deadline": "2027-05-19",
+  "dateResolved": "2026-11-20 07:26",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "notebookEmitter.py: the date in the header of a script generated from a notebook comes from the metadata of the notebook (\"exudyn\": {\"date\": \"YYYY-MM-DD\"}); a notebook without it is refused",
+  "resolvedInVersion": "1.13.791"
 }

@@ -142,6 +142,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`reduceURDFr
 - **output**: dict with type 'capsule' and pAxis, vAxis, radius as for graphics.Capsule: pAxis and pAxis+vAxis are the centers of its two spheres; the principal axis of the points giving the smallest volume is taken; vAxis is zero for a sphere
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py) (TM)
+
+
 (sec-urdfimport-fitcapsulestomesh)=
 ## Function: FitCapsulesToMesh
 
@@ -188,6 +191,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
   - `verbose`: if larger than 0, a warning is printed where the volume of the mesh is less than 0.98 of its hull
 - **output**: [hullPoints, hullTriangles, ratio], the triangles oriented outward and ratio the volume of the mesh divided by that of the hull
 - **notes**: requires scipy
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py) (TM)
 
 
 (sec-urdfimport-robotfromurdfdata)=

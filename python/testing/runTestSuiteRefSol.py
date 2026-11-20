@@ -287,7 +287,7 @@ def TestExamplesReferenceSolution():
         'robotDeprecatedJointLoadsTest.py':9, #new 2026-11-09: the deprecated joint loads of CreateRedundantCoordinateMBS (#3386)
         'lieGroupOutputWithinStepTest.py':4, #new 2026-11-09: the output within the step of Lie group nodes (#3389)
         'urdfCompleteInertiasTest.py':22.43333333333333, #new 2026-11-09: estimates of inertias of imported robots (#3357)
-        'robotCollisionShapesTest.py':19.9, #new 2026-11-09: the collision shapes of a robot (#3382)
+        'robotCollisionShapesTest.py':29.9, #new 2026-11-09: the collision shapes of a robot (#3382); 2026-11-20: with FitCapsuleToPoints and ConvexHullOfMesh (#3610)
         'robotCollisionModelTest.py':14.05, #new 2026-11-09: the collision check of a robot (#3380)
         'contactPrimitivesTableTest.py':10.52156600189437, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 10.52155087018863;new 2026-11-07: all primitive contacts on a shaken table, the first 0.4 s, its own tolerance 1e-7 (#3343)
         'cylinderContactTest.py':9.846609913220105, #2026-11-07: the gap offset of the side points made continuous (#3332), before 9.846609913280105; new 2026-11-07: ObjectContactCylinderCylinder and ObjectContactCylinderTriangle, Distance, the contact points of line and face contacts, the user function (#3329)

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.789.dev1
+- Exudyn version = 1.13.792.dev1
 - last change = 2026-11-20
 - Number of issues = 3611
-- Number of resolved issues = 3566 (789 in current version)
+- Number of resolved issues = 3569 (792 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,15 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `TESTING` `LOW EFF` `raised by: Claude-JG` FitCapsule and ConvexHullOfMesh are tested by pytest, not in a test model (#3610)
-  - description: python/testing/test\_robotModelsAgainstURDF.py test\_fitCapsule and test\_convexHullOfMesh test user-facing functions of exudyn.robotics; by the rule of WORKFLOW.md section 5 they belong to a test model (robotCollisionShapesTest.py), where users find them as examples. The comparisons with the URDF files stay pytest. Found in the cleanup review of RG21.
-  - date raised: 2026-11-20
-- `FIX` `LOW EFF` `raised by: Claude-JG` notebookEmitter.py writes a fixed date into the header of every generated notebook script (#3609)
-  - description: tools/generators/notebookEmitter.py:147 writes Date: 2026-10-04 into the header of every script generated from a notebook, so tutorialPathPlanning.py, created 2026-11-09, shows that date. The date should come from the notebook (its metadata, or the first commit) or be left out; found in the cleanup review of RG21.
-  - date raised: 2026-11-20
-- `CHECK` `LOW EFF` `raised by: Claude-JG` robotPathPlanningTest.py and internals/robotPlanning.md disagree whether a planned path is the same on every platform (#3608)
-  - description: The header of robotPathPlanningTest.py says the result is a sum of checks because the length of a random path depends on the rounding of the platform; internals/robotPlanning.md says navigation.py uses exudyn.cMath, so a path is the same on every platform for the same seed (\#2962). \_Tree.Nearest uses numpy sum and argmin, whose order of summation may differ. To be settled by a comparison of the platforms (the logs of the CI), and the other text corrected; found in the cleanup review of RG21.
-  - date raised: 2026-11-20
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15

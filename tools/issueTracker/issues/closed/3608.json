@@ -2,10 +2,14 @@
   "number": 3608,
   "title": "robotPathPlanningTest.py and internals/robotPlanning.md disagree whether a planned path is the same on every platform",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "LOW",
   "description": "The header of robotPathPlanningTest.py says the result is a sum of checks because the length of a random path depends on the rounding of the platform; internals/robotPlanning.md says navigation.py uses exudyn.cMath, so a path is the same on every platform for the same seed (#2962). _Tree.Nearest uses numpy sum and argmin, whose order of summation may differ. To be settled by a comparison of the platforms (the logs of the CI), and the other text corrected; found in the cleanup review of RG21.",
   "dateRaised": "2026-11-20",
-  "deadline": "2027-05-19"
+  "deadline": "2027-05-19",
+  "dateResolved": "2026-11-20 07:26",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "internals/robotPlanning.md: the Python arithmetic of the planners is the same on every platform, but the collision check is C++ compiled per platform, so a random path may differ where a configuration lies at the margin of a check; the tests check properties of a path; the header of robotPathPlanningTest.py says the same",
+  "resolvedInVersion": "1.13.790"
 }

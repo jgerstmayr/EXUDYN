@@ -153,6 +153,12 @@ or the parallel loop of the loads, not in the tasks of the mesh. Bodies without 
 `MainLoadDistributed::CheckPreAssembleConsistency`; on a marker with a position the field is evaluated once at the
 marker with `pointWeight` and applied as a force.
 
+The field of a user function is not scaled by the load factor, as for every load with a user function, and
+`GetLoadVector` (`mbs.GetLoadValues`, `SensorLoad`) gives the acceleration of the type `Acceleration` only. Not built:
+the rigid body with points and weights, the beams and the meshes of nodes, the Euler and Coriolis forces of a rotating
+frame, an exact Jacobian of a symbolic field (`loadJacobianUserFunction`), the fields of `exudyn.physics`, the
+evaluation of a field in the parallel tasks of the mesh.
+
 ## 8. Verification
 
 | test model | what |

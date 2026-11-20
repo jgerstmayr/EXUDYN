@@ -3,7 +3,7 @@
 #
 # Details:  Path planning of a serial robot (#3383): the UR5 of robotics.models goes around a wall between its start and its goal by RRT-Connect in joint space, the
 #           path is shortened by ShortcutPath and becomes a Trajectory through the waypoints, which is checked for collisions at small steps; a goal given as a pose
-#           of the tool, the errors of the planner. The result is the sum of the checks, as the length of a random path depends on the rounding of the platform.
+#           of the tool, the errors of the planner. The result is the sum of the checks, as a random path may differ between platforms where a collision check lies at its margin (#3608).
 #           Run directly, three robots side by side follow the path of RRT-Connect, the shortened path and the path to the pose of the tool, each with its wall
 #           and table and the planned path of its tool drawn on the ground.
 #

@@ -19,7 +19,6 @@ import pytest
 import exudyn as exu
 from exudyn.robotics.models import (ManipulatorUR5, ManipulatorFrankaEmikaPanda, ManipulatorStaubliTX2_90L, ManipulatorUR10,
                                     ManipulatorKukaLBRiiwa14, QuadrupedANYmalB, LinkDict2Robot)
-from exudyn.robotics.urdfImport import FitCapsuleToPoints, ConvexHullOfMesh
 
 urdfPath = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'CommonData_git', 'data', 'Exudyn', 'robotics', 'URDF')
 models = [ManipulatorUR5, ManipulatorFrankaEmikaPanda, ManipulatorStaubliTX2_90L, ManipulatorUR10, ManipulatorKukaLBRiiwa14, QuadrupedANYmalB]
@@ -137,12 +136,6 @@ def BinarySTLpoints(file):
     records = np.frombuffer(data, dtype=np.dtype([('n', '<3f4'), ('p', '<9f4'), ('a', '<u2')]), offset=84)
     return records['p'].reshape(-1, 3).astype(float)
 
-def InCapsule(points, capsule):
-    (p, v) = (np.array(capsule['pAxis']), np.array(capsule['vAxis']))
-    vv = v @ v
-    s = np.clip(((points - p) @ v)/vv, 0, 1) if vv > 0 else np.zeros(len(points))
-    return np.sqrt(np.max(np.sum((points - p - np.outer(s, v))**2, axis=1))) <= capsule['radius'] + 1e-6
-
 def InCapsules(points, capsules):
     """True if every point is in one of the capsules"""
     def Distances(capsule):
@@ -167,35 +160,6 @@ def test_collisionShapesContainTheMeshes(Model):
             assert InCapsules(points, link['collisionShapes']), name
             checked += 1
     assert 'baseCollisionShapes' in model
-
-def test_fitCapsule():
-    #the points of a capsule of radius 0.1, its axis of length 0.5 along a skew direction
-    rng = np.random.default_rng(2)
-    direction = np.array([1., 2., -1.])/np.sqrt(6)
-    sphere = rng.normal(size=(2000, 3))
-    sphere = 0.1*sphere/np.linalg.norm(sphere, axis=1)[:, None]
-    points = np.array([0.3, 0, 0]) + np.vstack([sphere + direction*0.5*(sphere @ direction > 0)[:, None]])
-    capsule = FitCapsuleToPoints(points)
-    assert InCapsule(points, capsule)
-    assert capsule['radius'] < 0.102 and abs(np.linalg.norm(capsule['vAxis']) - 0.5) < 0.01
-    #points of a sphere give a sphere
-    capsule = FitCapsuleToPoints(sphere)
-    assert InCapsule(sphere, capsule) and capsule['radius'] < 0.102
-
-def test_convexHullOfMesh():
-    pytest.importorskip('scipy')
-    #a cube of side 1, and the same with one face dented to the center
-    points = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], dtype=float)
-    faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
-    triangles = [[f[0], f[1], f[2]] for f in faces] + [[f[0], f[2], f[3]] for f in faces]
-    (hullPoints, hullTriangles, ratio) = ConvexHullOfMesh(points, triangles, verbose=0)
-    assert abs(ratio - 1) < 1e-12 and len(hullPoints) == 8 and len(hullTriangles) == 12
-    for t in hullTriangles: #outward
-        (a, b, c) = hullPoints[t]
-        assert np.cross(b - a, c - a) @ ((a + b + c)/3 - [0.5, 0.5, 0.5]) > 0
-    dented = np.vstack([points, [[0.5, 0.5, 0.5]]])
-    triangles = [[f[0], f[1], f[2]] for f in faces[1:]] + [[f[0], f[2], f[3]] for f in faces[1:]] + [[0, 3, 8], [3, 2, 8], [2, 1, 8], [1, 0, 8]]
-    assert abs(ConvexHullOfMesh(dented, triangles, verbose=0)[2] - 5/6) < 1e-12
 
 def test_pandaGripperAndDH():
     model = ManipulatorFrankaEmikaPanda(gripper='hand')

@@ -11,7 +11,8 @@ You can view and download this file on Github: [robotCollisionShapesTest.py](htt
 # This is an EXUDYN example
 #
 # Details:  The collision shapes of a robot (#3382): an L-shaped mesh in two capsules by FitCapsulesToMesh, which are closer to it than one capsule and contain
-#           it; a link with a sphere, a box, a cylinder or convex points against a sphere as obstacle, with distances known from the geometry; the shapes on the base.
+#           it; a capsule fitted to points by FitCapsuleToPoints; the convex hull of a mesh by ConvexHullOfMesh, of a cube and of a cube with a dented face;
+#           a link with a sphere, a box, a cylinder or convex points against a sphere as obstacle, with distances known from the geometry; the shapes on the base.
 #           The result is the sum of the checks and the distances.
 #
 # Author:   Johannes Gerstmayr
@@ -26,8 +27,9 @@ from exudyn.utilities import *
 import exudyn.graphics as graphics
 from exudyn.cUtilities import ConvexShape
 from exudyn.robotics import Robot, RobotLink, RobotBase
-from exudyn.robotics.urdfImport import FitCapsulesToMesh, CollisionShapesFromGeometry
+from exudyn.robotics.urdfImport import FitCapsulesToMesh, FitCapsuleToPoints, ConvexHullOfMesh, CollisionShapesFromGeometry
 import numpy as np
+import exudyn.cMath as cMath
 
 testIsActive = exu.sys.get('testIsActive', False)
 checks = []
@@ -54,6 +56,27 @@ checks += [bool(np.all(Inside(samples, capsules[0]) | Inside(samples, capsules[1
 maxRadius = max(c['radius'] for c in capsules)
 exu.Print('radius of the two capsules', maxRadius, 'of one capsule', single[0]['radius'])
 checks += [maxRadius < 0.15, single[0]['radius'] > 0.3]
+
+#a capsule fitted to the points of a capsule of radius 0.1 with an axis of length 0.5 in a skew direction, and to the points of a sphere
+direction = np.array([1., 2., -1.])/np.sqrt(6)
+sphere = rng.normal(size=(2000, 3))
+sphere = 0.1*sphere/np.linalg.norm(sphere, axis=1)[:, None]
+capsulePoints = np.array([0.3, 0, 0]) + sphere + direction*0.5*(sphere @ direction > 0)[:, None]
+capsule = FitCapsuleToPoints(capsulePoints)
+checks += [bool(np.all(Inside(capsulePoints, capsule))), capsule['radius'] < 0.102, abs(cMath.norm(np.array(capsule['vAxis'])) - 0.5) < 0.01]
+capsule = FitCapsuleToPoints(sphere)
+checks += [bool(np.all(Inside(sphere, capsule))), capsule['radius'] < 0.102]
+
+#the convex hull of a cube of side 1, with its triangles outward, and of the cube with one face dented to the center (the volume ratio 5/6)
+cubePoints = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], dtype=float)
+faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+cubeTriangles = [[f[0], f[1], f[2]] for f in faces] + [[f[0], f[2], f[3]] for f in faces]
+(hullPoints, hullTriangles, ratio) = ConvexHullOfMesh(cubePoints, cubeTriangles, verbose=0)
+checks += [abs(ratio - 1) < 1e-12, len(hullPoints) == 8, len(hullTriangles) == 12]
+checks += [all(np.cross(b - a, c - a) @ ((a + b + c)/3 - [0.5, 0.5, 0.5]) > 0 for (a, b, c) in (hullPoints[t] for t in hullTriangles))]
+dentedPoints = np.vstack([cubePoints, [[0.5, 0.5, 0.5]]])
+dentedTriangles = [[f[0], f[1], f[2]] for f in faces[1:]] + [[f[0], f[2], f[3]] for f in faces[1:]] + [[0, 3, 8], [3, 2, 8], [2, 1, 8], [1, 0, 8]]
+checks += [abs(ConvexHullOfMesh(dentedPoints, dentedTriangles, verbose=0)[2] - 5/6) < 1e-12]
 
 #a robot with one link, with a shape at the link frame, and a sphere of radius 0.1 at x = 1
 obstacle = (ConvexShape('Sphere', radius=0.1), exu.HT(translation=[1, 0, 0]))

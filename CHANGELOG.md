@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 722 | 1.13.789 |
+| 1.13 | Newborn | 725 | 1.13.792 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.792** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FitCapsule and ConvexHullOfMesh are tested by pytest, not in a test model (#3610)
+  - description: python/testing/test\_robotModelsAgainstURDF.py test\_fitCapsule and test\_convexHullOfMesh test user-facing functions of exudyn.robotics; by the rule of WORKFLOW.md section 5 they belong to a test model (robotCollisionShapesTest.py), where users find them as examples. The comparisons with the URDF files stay pytest. Found in the cleanup review of RG21.
+  - **notes:** robotCollisionShapesTest.py also tests FitCapsuleToPoints and ConvexHullOfMesh, moved from pytest
+  - date resolved: **2026-11-20 07:26**, date raised: 2026-11-20
+- **1.13.791** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` notebookEmitter.py writes a fixed date into the header of every generated notebook script (#3609)
+  - description: tools/generators/notebookEmitter.py:147 writes Date: 2026-10-04 into the header of every script generated from a notebook, so tutorialPathPlanning.py, created 2026-11-09, shows that date. The date should come from the notebook (its metadata, or the first commit) or be left out; found in the cleanup review of RG21.
+  - **notes:** notebookEmitter.py: the date in the header of a script generated from a notebook comes from the metadata of the notebook ("exudyn": {"date": "YYYY-MM-DD"}); a notebook without it is refused
+  - date resolved: **2026-11-20 07:26**, date raised: 2026-11-20
+- **1.13.790** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` robotPathPlanningTest.py and internals/robotPlanning.md disagree whether a planned path is the same on every platform (#3608)
+  - description: The header of robotPathPlanningTest.py says the result is a sum of checks because the length of a random path depends on the rounding of the platform; internals/robotPlanning.md says navigation.py uses exudyn.cMath, so a path is the same on every platform for the same seed (\#2962). \_Tree.Nearest uses numpy sum and argmin, whose order of summation may differ. To be settled by a comparison of the platforms (the logs of the CI), and the other text corrected; found in the cleanup review of RG21.
+  - **notes:** internals/robotPlanning.md: the Python arithmetic of the planners is the same on every platform, but the collision check is C++ compiled per platform, so a random path may differ where a configuration lies at the margin of a check; the tests check properties of a path; the header of robotPathPlanningTest.py says the same
+  - date resolved: **2026-11-20 07:26**, date raised: 2026-11-20
 - **1.13.789** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Cleanup review of the closed groups RG21 (path planning) and RG13 (total coordinates) (#3607)
   - description: The first cleanup reviews by CODING\_STYLE.md, Working principles (\#3604): the code, texts and tests of RG21 read again for dead or duplicated code, stale texts, design notes that have served, names and tests that no longer fit; RG13 built nothing (moved to RG5.8). Fixed: an unused import in robotCollisionModelTest.py; the waypoint filter duplicated in ProfileJointPath and Trajectory.FromWaypoints as one helper; robotics.md on the collision capsules (one or two per link, FitCapsulesToMesh); the header of pathPlanningUR5.py (the trajectory with rounded corners, not blended); the alternatives not taken and the bound check of edges from the removed design note into internals/robotPlanning.md. Follow-ups as issues.
   - **notes:** The first cleanup reviews, of the groups on path planning and on total coordinates: the duplicated waypoint filter of exudyn.robotics.motion as one helper, the manual and the example pathPlanningUR5.py on the collision capsules and the trajectory along the path, the algorithms not taken in the internals page; three follow-ups raised.
