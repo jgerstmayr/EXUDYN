@@ -4576,7 +4576,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='precomputeMarkerModes',
             defaultValue=True,
-            description=r"""True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off"""),
+            description=r"""True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; a MarkerSuperElementRigid with the best-fit rotation (useAlternativeApproach = 2) always uses the mesh nodes (#3606)"""),
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='modeBasis',
             defaultValue='Matrix()',

@@ -294,9 +294,20 @@ public:
 	//(weightingFactors); the sums and the weighted rotation are those of SuperElementMarkerInterface (#3450)
 
 	//! compute the part of the marker interface that depends only on the reference configuration; computeRotation for
-	//! MarkerSuperElementRigid, with its useAlternativeApproach; ObjectFFRFreducedOrder adds the modal matrices (#2184)
+	//! MarkerSuperElementRigid, with its useAlternativeApproach as rotationApproach (0: standard, 1: alternative,
+	//! 2: best fit, #3606); ObjectFFRFreducedOrder adds the modal matrices (#2184)
 	virtual void InitializeMarkerInterface(const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation,
-		bool alternativeApproach, SuperElementMarkerInterface& markerInterface) const;
+		Index rotationApproach, SuperElementMarkerInterface& markerInterface) const;
+
+	//! the best-fit rotation R of the mesh nodes in the body frame, the rotation of the polar decomposition H = R S of
+	//! H = sum_i w_i (x_i - sum_j w_j x_j) (p_i^ref - p_0)^T, and Minv = (tr(S) I - R S R^T)^{-1}, with which the angular
+	//! velocity is Minv sum_i w_i (R (p_i^ref - p_0)) x (v_i - sum_j w_j v_j) (#3606)
+	void GetMarkerLocalBestFitRotation(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+		const Vector& weightingFactors, ConfigurationType configuration, Matrix3D& rotation, Matrix3D& weightingInverse) const;
+
+	//! the angular velocity of the best-fit rotation in the body frame (#3606)
+	Vector3D GetMarkerLocalBestFitAngularVelocity(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+		const Vector& weightingFactors, ConfigurationType configuration) const;
 
 	//! sum_i w_i * (local position of mesh node i), in the body frame
 	virtual Vector3D GetMarkerLocalPosition(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,

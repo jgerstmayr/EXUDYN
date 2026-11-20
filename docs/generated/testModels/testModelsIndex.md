@@ -185,6 +185,7 @@ mainSystemExtensionsTests
 mainSystemUserFunctionsTest
 manualExplicitIntegrator
 markerNodeCoordinateReferenceTest
+markerSuperElementRigidBeamTest
 materialItemsTest
 MathematicalPendulumTest
 matrixContainerTest

@@ -278,10 +278,12 @@ void CObjectSuperElement::GetReferenceFrame(Vector3D& framePosition, Matrix3D& f
 }
 
 void CObjectSuperElement::InitializeMarkerInterface(const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation,
-	bool alternativeApproach, SuperElementMarkerInterface& markerInterface) const
+	Index rotationApproach, SuperElementMarkerInterface& markerInterface) const
 {
+	const bool alternativeApproach = (rotationApproach != 0); //the best fit uses W of the alternative approach
 	markerInterface.hasRotation = computeRotation;
 	markerInterface.alternativeApproach = alternativeApproach;
+	markerInterface.bestFit = (rotationApproach == 2);
 	markerInterface.positionModes.SetNumberOfRowsAndColumns(0, 0);
 	markerInterface.rotationModes.SetNumberOfRowsAndColumns(0, 0);
 
@@ -370,6 +372,129 @@ Vector3D CObjectSuperElement::GetMarkerLocalAngularVelocity(const SuperElementMa
 	return markerInterface.ApplyRotationWeighting(angularVelocity);
 }
 
+//! the eigenvalues, descending, and the eigenvectors (the columns of eigenvectors, right-handed) of the symmetric
+//! matrix C, by cyclic Jacobi rotations (#3606)
+static void SymmetricEigenvalues3D(Matrix3D C, Vector3D& eigenvalues, Matrix3D& eigenvectors)
+{
+	Matrix3D V = EXUmath::unitMatrix3D;
+	eigenvectors.SetNumberOfRowsAndColumns(3, 3);
+	for (Index sweep = 0; sweep < 50; sweep++)
+	{
+		Real offDiagonal = C(0, 1)*C(0, 1) + C(0, 2)*C(0, 2) + C(1, 2)*C(1, 2);
+		Real diagonal = C(0, 0)*C(0, 0) + C(1, 1)*C(1, 1) + C(2, 2)*C(2, 2);
+		if (offDiagonal <= 1e-32*diagonal) { break; }
+		for (Index p = 0; p < 2; p++)
+		{
+			for (Index q = p + 1; q < 3; q++)
+			{
+				if (C(p, q) == 0.) { continue; }
+				//the rotation in the plane p, q that zeroes C(p, q): C <- J^T C J, V <- V J
+				Real theta = (C(q, q) - C(p, p)) / (2.*C(p, q));
+				Real t = (theta >= 0. ? 1. : -1.) / (std::abs(theta) + std::sqrt(theta*theta + 1.));
+				Real c = 1. / std::sqrt(t*t + 1.);
+				Real s = t * c;
+				for (Index k = 0; k < 3; k++)
+				{
+					Real ckp = C(k, p), ckq = C(k, q);
+					C(k, p) = c * ckp - s * ckq; C(k, q) = s * ckp + c * ckq;
+				}
+				for (Index k = 0; k < 3; k++)
+				{
+					Real cpk = C(p, k), cqk = C(q, k);
+					C(p, k) = c * cpk - s * cqk; C(q, k) = s * cpk + c * cqk;
+				}
+				for (Index k = 0; k < 3; k++)
+				{
+					Real vkp = V(k, p), vkq = V(k, q);
+					V(k, p) = c * vkp - s * vkq; V(k, q) = s * vkp + c * vkq;
+				}
+			}
+		}
+	}
+	//descending order; the third vector the cross product of the first two
+	Index order[3] = { 0, 1, 2 };
+	for (Index i = 0; i < 2; i++)
+	{
+		for (Index j = i + 1; j < 3; j++)
+		{
+			if (C(order[j], order[j]) > C(order[i], order[i])) { std::swap(order[i], order[j]); }
+		}
+	}
+	for (Index i = 0; i < 3; i++)
+	{
+		eigenvalues[i] = C(order[i], order[i]);
+		for (Index k = 0; k < 3; k++) { eigenvectors(k, i) = V(k, order[i]); }
+	}
+	Vector3D v0({ eigenvectors(0, 0), eigenvectors(1, 0), eigenvectors(2, 0) });
+	Vector3D v1({ eigenvectors(0, 1), eigenvectors(1, 1), eigenvectors(2, 1) });
+	Vector3D v2 = v0.CrossProduct(v1);
+	for (Index k = 0; k < 3; k++) { eigenvectors(k, 2) = v2[k]; }
+}
+
+void CObjectSuperElement::GetMarkerLocalBestFitRotation(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+	const Vector& weightingFactors, ConfigurationType configuration, Matrix3D& rotation, Matrix3D& weightingInverse) const
+{
+	const Vector3D& p0 = markerInterface.referencePosition;
+	const Vector3D center = CObjectSuperElement::GetMarkerLocalPosition(markerInterface, meshNodeNumbers, weightingFactors, configuration);
+
+	Matrix3D H(3, 3, 0.); //sum_i w_i (x_i - center) (p_i^ref - p0)^T
+	for (Index i = 0; i < meshNodeNumbers.NumberOfItems(); i++)
+	{
+		Vector3D X = GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference) - p0;
+		Vector3D d = GetMeshNodeLocalPosition(meshNodeNumbers[i], configuration) - center;
+		for (Index j = 0; j < 3; j++)
+		{
+			for (Index k = 0; k < 3; k++) { H(j, k) += weightingFactors[i] * d[j] * X[k]; }
+		}
+	}
+
+	//R = U V^T from the eigenvectors V of H^T H (the right singular vectors) and u_k = H v_k / sigma_k; with u_2 = u_0 x u_1
+	//and v_2 = v_0 x v_1, R is a rotation also for a plane node set (rank 2) and for det(H) < 0 (Kabsch)
+	Vector3D eigenvalues;
+	Matrix3D V;
+	SymmetricEigenvalues3D(H.GetTransposed() * H, eigenvalues, V);
+	CHECKandTHROW(eigenvalues[1] > 1e-24 * eigenvalues[0] && eigenvalues[0] > 0.,
+		"MarkerSuperElementRigid: the best-fit rotation (useAlternativeApproach = 2) needs mesh nodes that are not on one line", ExudynModelError);
+	Vector3D v0({ V(0, 0), V(1, 0), V(2, 0) });
+	Vector3D v1({ V(0, 1), V(1, 1), V(2, 1) });
+	Vector3D v2({ V(0, 2), V(1, 2), V(2, 2) });
+	rotation.SetNumberOfRowsAndColumns(3, 3);
+	Vector3D u0 = H * v0;
+	u0 *= 1. / u0.GetL2Norm();
+	Vector3D u1 = H * v1;
+	u1 -= (u0 * u1) * u0;
+	u1 *= 1. / u1.GetL2Norm();
+	Vector3D u2 = u0.CrossProduct(u1);
+	for (Index j = 0; j < 3; j++)
+	{
+		for (Index k = 0; k < 3; k++) { rotation(j, k) = u0[j] * v0[k] + u1[j] * v1[k] + u2[j] * v2[k]; }
+	}
+
+	Matrix3D S = rotation.GetTransposed() * H;
+	S = 0.5 * (S + S.GetTransposed());
+	Matrix3D M = rotation * S * rotation.GetTransposed();
+	M *= -1.;
+	Real traceS = S(0, 0) + S(1, 1) + S(2, 2);
+	for (Index j = 0; j < 3; j++) { M(j, j) += traceS; }
+	weightingInverse = M.GetInverse();
+}
+
+Vector3D CObjectSuperElement::GetMarkerLocalBestFitAngularVelocity(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+	const Vector& weightingFactors, ConfigurationType configuration) const
+{
+	Matrix3D R, weightingInverse;
+	GetMarkerLocalBestFitRotation(markerInterface, meshNodeNumbers, weightingFactors, configuration, R, weightingInverse);
+	const Vector3D& p0 = markerInterface.referencePosition;
+	Vector3D translation = CObjectSuperElement::GetMarkerLocalVelocity(markerInterface, meshNodeNumbers, weightingFactors, configuration);
+	Vector3D angularVelocity(0.);
+	for (Index i = 0; i < meshNodeNumbers.NumberOfItems(); i++)
+	{
+		angularVelocity += weightingFactors[i] * (R * (GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference) - p0)).CrossProduct(
+			GetMeshNodeLocalVelocity(meshNodeNumbers[i], configuration) - translation);
+	}
+	return weightingInverse * angularVelocity;
+}
+
 void CObjectSuperElement::GetAccessFunctionSuperElement(AccessFunctionType accessType, const SuperElementMarkerInterface& markerInterface,
 	const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, const Vector3D& localOffset,
 	const Matrix3D& rotTangentCorrection, Matrix& value) const
@@ -440,13 +565,19 @@ void CObjectSuperElement::GetAccessFunctionSuperElement(AccessFunctionType acces
 		CHECKandTHROW(GetODE2Size() == 3*GetNumberOfMeshNodes(), "CObjectSuperElement::GetAccessFunctionSuperElement: AccessFunctionType::AngularVelocity_qt, only possible if all mesh nodes have dimensionality 3", ExudynNotImplementedError);
 		CHECKandTHROW(markerInterface.hasRotation, "CObjectSuperElement::GetAccessFunctionSuperElement: the marker interface has no rotation");
 
-		Matrix3D weighting = EXUmath::unitMatrix3D; //rotTangentCorrection*W^{-1} or W^{-1}
-		if (markerInterface.alternativeApproach) { weighting = rotTangentCorrection * markerInterface.rotationMatrixInverse; }
+		Matrix3D weighting = EXUmath::unitMatrix3D; //rotTangentCorrection*W^{-1} or W^{-1}; the best fit: Minv
+		Matrix3D bestFitRotation = EXUmath::unitMatrix3D;
+		if (markerInterface.bestFit)
+		{
+			GetMarkerLocalBestFitRotation(markerInterface, meshNodeNumbers, weightingFactors, ConfigurationType::Current, bestFitRotation, weighting);
+		}
+		else if (markerInterface.alternativeApproach) { weighting = rotTangentCorrection * markerInterface.rotationMatrixInverse; }
 		else { weighting *= 1. / markerInterface.rotationFactor; }
 
 		for (Index i = 0; i < meshNodeNumbers.NumberOfItems(); i++)
 		{
 			Vector3D p = GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference) - markerInterface.referencePosition;
+			if (markerInterface.bestFit) { p = bestFitRotation * p; } //the turned reference positions (#3606)
 			Matrix3D jac = weightingFactors[i] * weighting * RigidBodyMath::Vector2SkewMatrix(p);
 			Index offset = meshNodeNumbers[i] * 3;
 			for (Index j = 0; j < 3; j++)

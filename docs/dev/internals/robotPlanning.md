@@ -22,6 +22,11 @@ maps and planning in the plane and in configuration space, which leaves room for
 belong to the links and stay in roboticsCore.py. Its arithmetic uses `exudyn.cMath`, so a path is the same on every
 platform for the same `seed` (#2962).
 
+The algorithms are grid A\* for mobile robots and RRT-Connect for serial robots, each with a smoothing. Not taken: a
+probabilistic roadmap (PRM), which pays off only for many queries in one scene; RRT\*, whose optimality converges
+slowly and which the shortcuts mostly replace; Hybrid A\* with Reeds-Shepp curves, not needed for a differential
+drive that turns on the spot; potential fields, which stop in local minima.
+
 ## 2. The collision shapes
 
 A shape of a link is a tuple `(ConvexShape, HT)` in the link frame, or a dict that `_ConvexShapeAndHT`
@@ -75,7 +80,9 @@ the robot changes.
   implementation.
 
 The check exists in C++ only: a planner calls it 1e4 to 1e5 times per query, which would take about a millisecond
-each in Python. Measured: one `MinimumDistance` of the UR5 with two obstacles 2.1 to 2.3 us (robotCollisionModelTest.py).
+each in Python. An edge could also be checked by a bound instead of samples - a step is free if the distance exceeds
+the largest motion of any link point, from the norms of the Jacobians -, which needs fewer checks; the samples are
+simpler and suffice with the extra margin. Measured: one `MinimumDistance` of the UR5 with two obstacles 2.1 to 2.3 us (robotCollisionModelTest.py).
 
 ## 4. Serial robots: RRT-Connect and shortcuts
 

@@ -122,3 +122,48 @@ turned by $\mathbf{R}$ and the weighting matrix of the stretched node set.
 3. Tests: the elastica of Section 3 within the discretization error for rotations up to $\pi$; a rigid rotation of a
    node set of any size reproduced exactly; the Jacobian against differences; the existing tests of the marker
    unchanged within the small-rotation difference.
+
+## 8. Measured: the experimental mode on beams of ObjectFFRFreducedOrder (#3606, RG22.2.1)
+
+The best-fit rotation is built as `useAlternativeApproach = 2` (an index now; 0 and 1 as before). It is computed from
+the sums over the mesh nodes - in `CObjectSuperElement`, and in `ObjectFFRFreducedOrder` without the precomputed marker
+modes, since the rotation is not linear in the modal coordinates. The polar decomposition takes the eigenvectors of
+$\mathbf{H}^{\mathrm{T}}\mathbf{H}$ by Jacobi rotations (only square roots, portable), so a plane node set (rank 2)
+works. The angular velocity and the rotation Jacobian are those of Section 5; the local angular velocity of the marker
+is turned by $\mathbf{R}^{\mathrm{T}}$.
+
+- The cantilever of Section 3 with the moment on the end face: the end face reaches 1.020 of the elastica at 0.5
+  rad, 1.021 at 1 rad, 1.023 at $\pi/2$, 1.028 at 2.5 rad, 1.032 at 3 rad (the alternative approach: 0.92, 0.76,
+  0.61, 0.46), 3 to 5 Newton steps per load step - the Jacobian is consistent.
+- The test model `python/TestModels/markerSuperElementRigidBeamTest.py`: boxes of $0.2 \times 0.2$ (TET10, cells of
+  0.1), $E = 10^7$, $\nu = 0.3$, $\rho = 1000$, each box an `ObjectFFRFreducedOrder` with RBE3 Hurty-Craig-Bampton modes
+  (6 static modes of its second interface, 8 eigen modes), connected by `GenericJoint` on the markers; the reference
+  one mesh of `ObjectSolidFEM` with the same clamp and load on best-fit markers; the load rises within a tenth of the
+  first period; generalized-$\alpha$ with $\rho_\infty = 0.8$, 100 steps per period. The tip difference to the
+  reference in the first period / the largest over four periods (m), and the largest tip displacement in the last
+  period over that in the first, of 100 periods:
+
+| setup | standard (0) | alternative (1) | best fit (2) |
+|---|---|---|---|
+| straight, $L = 2$, 2 boxes; tip rotation 0.4 rad bending, 0.15 rad twist (linear) | 0.61 / 1.03; 0.97 | 0.086 / 0.17; 0.97 | 0.23 / 0.85; 0.99 |
+| straight, 4 boxes | 0.85 / 1.00; 0.85 | 0.22 / 0.60; 1.00 | 0.12 / 0.13; 1.00 |
+| straight, 5 boxes (20 periods) | - | - / 0.84; 0.84 | - / 0.45; 1.00 |
+| L shape, legs 1.2, 2 boxes, out-of-plane tip force | 0.56 / 0.82; 0.88 | 0.14 / 1.43; **the solver fails at 6.4 s** | 0.16 / 0.37; 0.99 |
+| straight, 2 boxes, load factor 0.05 | 0.036 (one period) | 0.0052 | 0.0051 |
+
+The tip displacement amplitude is about 1.2 m (straight) and 0.9 m (L shape).
+
+- At small loads the alternative approach and the best fit agree (0.0052 and 0.0051 m), both about 9 percent of the
+  amplitude from the reference - the error of the reduced model itself (two linear boxes, RBE3 interfaces), not of the
+  marker. The standard approach is off already there (half the rotation of a plane face, Section 3).
+- At large deflection the comparison is not uniform: with 2 boxes the alternative approach is closer to the reference,
+  with 4 boxes the best fit, which also changes least between 4 and 2 boxes over four periods; with 5 boxes both drift in
+  phase. The best fit keeps its amplitude over 100 periods in every setup; the alternative approach loses 16 percent in
+  20 periods with 5 boxes, and in the L shape it gains amplitude and fails after 3.6 periods.
+- An interpretation, not yet checked: a linear modal body represents the rotation of a face by the linearized rotation
+  $\boldsymbol{\theta}$ of its displacements, which the alternative approach takes as $\exp(\boldsymbol{\theta})$; the
+  best fit of the same displacements is $\arctan$ of it, with a stretch. Each fits a different reading of the linear
+  body, so neither is exact for a box that bends by more than about 0.2 rad; the best fit is the rotation that does
+  work with the moment, which may be why it is the stable one.
+- Cost: the best fit sums over the nodes of the face and decomposes in every evaluation, 4 to 7 times the time of the
+  alternative approach on these models (22 s against 5 s for 100 periods of 2 boxes).

@@ -112,9 +112,9 @@
    "fingerprint": "15231d008a24"
   },
   "MarkerSuperElementRigid": {
-   "checked": "2026-11-12",
+   "checked": "2026-11-20",
    "by": "Claude-JG",
-   "fingerprint": "be6de700c2a5"
+   "fingerprint": "c5052688b1e5"
   },
   "Node1D": {
    "checked": "2026-10-06",
@@ -377,9 +377,9 @@
    "fingerprint": "4c0f1308e4b2"
   },
   "ObjectFFRFreducedOrder": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-20",
    "by": "Claude-JG",
-   "fingerprint": "d7d158d7bbbf"
+   "fingerprint": "0bb1e65fece8"
   },
   "ObjectGenericODE1": {
    "checked": "2026-10-29",

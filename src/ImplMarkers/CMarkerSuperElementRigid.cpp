@@ -43,12 +43,33 @@ const SuperElementMarkerInterface& CMarkerSuperElementRigid::ValidMarkerInterfac
 	return temp;
 }
 
-//! the weighted rotation of the mesh nodes, in the frame of the superelement
+//! the weighted rotation of the mesh nodes, in the frame of the superelement; the best fit: the rotation vector of
+//! the best-fit rotation (#3606)
 void CMarkerSuperElementRigid::GetWeightedRotations(const CSystemData& cSystemData, Vector3D& weightedRotations, ConfigurationType configuration) const
 {
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber())); //always possible
 	SuperElementMarkerInterface temp;
-	weightedRotations = cObject.GetMarkerLocalRotation(ValidMarkerInterface(cObject, temp), parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
+	const SuperElementMarkerInterface& markerInterfaceValid = ValidMarkerInterface(cObject, temp);
+	if (markerInterfaceValid.bestFit)
+	{
+		Matrix3D rotation, weightingInverse;
+		cObject.GetMarkerLocalBestFitRotation(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration, rotation, weightingInverse);
+		weightedRotations = EXUlie::LogSO3Vector(rotation);
+		return;
+	}
+	weightedRotations = cObject.GetMarkerLocalRotation(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
+}
+
+//! the best-fit rotation of the mesh nodes in the frame of the superelement (#3606)
+static Matrix3D BestFitRotation(const CMarkerSuperElementRigid& marker, const CSystemData& cSystemData, ConfigurationType configuration)
+{
+	const CMarkerSuperElementRigidParameters& parameters = marker.GetParameters();
+	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(marker.GetObjectNumber()));
+	SuperElementMarkerInterface temp;
+	Matrix3D rotation, weightingInverse;
+	cObject.GetMarkerLocalBestFitRotation(marker.ValidMarkerInterface(cObject, temp), parameters.meshNodeNumbers, parameters.weightingFactors,
+		configuration, rotation, weightingInverse);
+	return rotation;
 }
 
 //! the weighted angular velocity of the mesh nodes in the frame of the superelement, with the tangent operator of
@@ -59,6 +80,11 @@ void CMarkerSuperElementRigid::GetWeightedAngularVelocity(const CSystemData& cSy
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber())); //always possible
 	SuperElementMarkerInterface temp;
 	const SuperElementMarkerInterface& markerInterfaceValid = ValidMarkerInterface(cObject, temp);
+	if (markerInterfaceValid.bestFit) //the exact rate of the best-fit rotation, no tangent operator (#3606)
+	{
+		weightedAngularVelocity = cObject.GetMarkerLocalBestFitAngularVelocity(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
+		return;
+	}
 	weightedAngularVelocity = cObject.GetMarkerLocalAngularVelocity(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
 
 	if (parameters.rotationsExponentialMap >= 2)
@@ -114,15 +140,22 @@ void CMarkerSuperElementRigid::GetRotationMatrix(const CSystemData& cSystemData,
 	Matrix3D frameRotationMatrix;
 	cObject.GetReferenceFrame(framePosition, frameRotationMatrix, frameVelocity, frameAngularVelocityLocal, configuration);
 
-	Vector3D weightedRotations;
-	GetWeightedRotations(cSystemData, weightedRotations, configuration);
-	ComputeRotationMatrix(frameRotationMatrix, weightedRotations, rotationMatrix);
+	if (parameters.useAlternativeApproach == 2) //the best-fit rotation (#3606)
+	{
+		rotationMatrix = frameRotationMatrix * BestFitRotation(*this, cSystemData, configuration);
+	}
+	else
+	{
+		Vector3D weightedRotations;
+		GetWeightedRotations(cSystemData, weightedRotations, configuration);
+		ComputeRotationMatrix(frameRotationMatrix, weightedRotations, rotationMatrix);
+	}
 	ApplyMarkerLocalRotation(parameters.localHT, rotationMatrix);
 }
 
 void CMarkerSuperElementRigid::ComputeRotationMatrix(const Matrix3D& frameRotationMatrix, const Vector3D& weightedRotations, Matrix3D& rotationMatrix) const
 {
-	if (parameters.rotationsExponentialMap > 0)
+	if (parameters.rotationsExponentialMap > 0 || parameters.useAlternativeApproach == 2)
 	{
 		rotationMatrix = frameRotationMatrix * EXUlie::ExpSO3(weightedRotations); //a consistent rotation matrix
 	}
@@ -154,6 +187,10 @@ void CMarkerSuperElementRigid::GetAngularVelocityLocal(const CSystemData& cSyste
 	Vector3D weightedAngularVelocity;
 	GetWeightedAngularVelocity(cSystemData, weightedAngularVelocity, configuration);
 	angularVelocity = frameAngularVelocityLocal + weightedAngularVelocity;
+	if (parameters.useAlternativeApproach == 2) //in the frame of the marker, turned by the best-fit rotation (#3606)
+	{
+		angularVelocity = BestFitRotation(*this, cSystemData, configuration).GetTransposed() * angularVelocity;
+	}
 	ApplyMarkerLocalRotationToAngularVelocity(parameters.localHT, angularVelocity);
 }
 

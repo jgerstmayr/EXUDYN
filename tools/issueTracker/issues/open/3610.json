@@ -1,0 +1,11 @@
+{
+  "number": 3610,
+  "title": "FitCapsule and ConvexHullOfMesh are tested by pytest, not in a test model",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "python/testing/test_robotModelsAgainstURDF.py test_fitCapsule and test_convexHullOfMesh test user-facing functions of exudyn.robotics; by the rule of WORKFLOW.md section 5 they belong to a test model (robotCollisionShapesTest.py), where users find them as examples. The comparisons with the URDF files stay pytest. Found in the cleanup review of RG21.",
+  "dateRaised": "2026-11-20",
+  "deadline": "2027-05-19"
+}

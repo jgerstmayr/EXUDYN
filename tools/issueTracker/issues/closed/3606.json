@@ -1,0 +1,15 @@
+{
+  "number": 3606,
+  "title": "MarkerSuperElementRigid: the best-fit rotation as an experimental mode (useAlternativeApproach = 2), compared with tetrahedra on beams of ObjectFFRFreducedOrder",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The best-fit rotation of docs/dev/design/markerSuperElementRigid.md (the rotation of the polar decomposition of the weighted node positions, its exact rate and Jacobian) as a third mode of the marker, selected by useAlternativeApproach = 2, which becomes an index (0: standard, 1 or True: alternative, the default). In the base class of the superelements (sums over the mesh nodes) and in ObjectFFRFreducedOrder (without the precomputed marker modes). Tests: beams of two or more ObjectFFRFreducedOrder bodies with Hurty-Craig-Bampton modes and RBE3-like interfaces, connected by MarkerSuperElementRigid and GenericJoint, with closed cross sections, under larger bending and torsional tip loads, compared with a mesh of nonlinear tetrahedra (ObjectSolidFEM) as reference; the differences of the modes and the long-term stability over 100 oscillations; a second setup of L shape. The decision between the modes follows from the results.",
+  "dateRaised": "2026-11-19",
+  "deadline": "2027-05-18",
+  "dateResolved": "2026-11-20 01:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementRigid: useAlternativeApproach = 2 (experimental) uses the best-fit rotation of the mesh nodes - the rotation of the polar decomposition of their weighted positions - with its exact angular velocity and Jacobian, for large rotations of the interface; on superelements without a reference frame such as ObjectSolidFEM and on ObjectFFRFreducedOrder. useAlternativeApproach is an index: 0 and 1 (also False and True) as before. The test model markerSuperElementRigidBeamTest.py compares the three approaches on beams and an L shape of ObjectFFRFreducedOrder bodies with a mesh of tetrahedra.",
+  "resolvedInVersion": "1.13.788"
+}

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  08:07:01 (last modified)
+* @date         2026-11-19  23:49:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -33,7 +33,7 @@ public: // AUTO:
     HomogeneousTransformation localHT;            //!< AUTO: the frame of the marker against the frame the marker computes from the mesh nodes, as homogeneous transformation: its translation is offset, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with offset, both must agree
     ArrayIndex meshNodeNumbers;                   //!< AUTO: a list of \f$n_m\f$ mesh node numbers of superelement (=interface nodes) which are used to compute the body-fixed marker position and orientation; the related nodes must provide 3D position information, such as NodePoint, NodePoint2D, NodeRigidBody[..]; in order to retrieve the global node number, the generic body needs to convert local into global node numbers
     Vector weightingFactors;                      //!< AUTO: a list of \f$n_m\f$ weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces
-    bool useAlternativeApproach;                  //!< AUTO: this flag switches between two versions for the computation of the rotation and angular velocity of the marker; alternative approach uses skew symmetric matrix of reference position; follows the inertia concept
+    Index useAlternativeApproach;                 //!< AUTO: must be >= 0; switches between the versions for the computation of the rotation and angular velocity of the marker: 0 (or False) the standard approach; 1 (or True) the alternative approach, which uses the skew symmetric matrix of the reference positions and follows the inertia concept; 2 (experimental) the best-fit rotation of the mesh nodes, the rotation of the polar decomposition of their weighted positions, with its exact angular velocity, for large rotations of the interface (#3606)
     Index rotationsExponentialMap;                //!< AUTO: Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities
     //! AUTO: default constructor with parameter initialization
     CMarkerSuperElementRigidParameters()
@@ -42,7 +42,7 @@ public: // AUTO:
         localHT = HomogeneousTransformation();
         meshNodeNumbers = ArrayIndex();
         weightingFactors = Vector();
-        useAlternativeApproach = true;
+        useAlternativeApproach = 1;
         rotationsExponentialMap = 2;
     };
 };

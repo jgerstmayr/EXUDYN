@@ -638,6 +638,18 @@ def _TangentOperator(r):
     return np.eye(3) + (1. - cMath.cos(angle))/angle**2*rTilde + (angle - cMath.sin(angle))/angle**3*(rTilde @ rTilde)
 
 
+def _DistinctWaypoints(waypoints, caller):
+    """the waypoints as arrays, without repeated consecutive ones; raises unless at least two remain"""
+    points = []
+    for q in waypoints:
+        q = np.array(q, dtype=float)
+        if len(points) == 0 or np.any(q != points[-1]):
+            points += [q]
+    if len(points) < 2:
+        raise ValueError(caller + ': at least two different waypoints are needed')
+    return points
+
+
 class ProfileJointPath:
     """a motion along a path of waypoints in joint space which does not stop at the waypoints (#3397): straight lines
     between the waypoints, whose corners are rounded by a quadratic Bezier curve in the plane of the two edges; the
@@ -664,14 +676,7 @@ class ProfileJointPath:
     def __init__(self, waypoints, blendRadius=1., maxVelocities=[], maxAccelerations=[], numberOfPoints=100):
         if not 0. <= blendRadius <= 1.:
             raise ValueError('ProfileJointPath: blendRadius must be in [0, 1], not ' + str(blendRadius))
-        points = []
-        for q in waypoints:
-            q = np.array(q, dtype=float)
-            if len(points) == 0 or np.any(q != points[-1]):
-                points += [q]
-        if len(points) < 2:
-            raise ValueError('ProfileJointPath: at least two different waypoints are needed')
-        self.waypoints = points
+        self.waypoints = _DistinctWaypoints(waypoints, 'ProfileJointPath')
         self.blendRadius = float(blendRadius)
         self.maxVelocities = maxVelocities
         self.maxAccelerations = maxAccelerations
@@ -862,13 +867,7 @@ class Trajectory:
         Returns:
             the Trajectory
         """
-        points = []
-        for q in waypoints:
-            q = np.array(q, dtype=float)
-            if len(points) == 0 or np.any(q != points[-1]):
-                points += [q]
-        if len(points) < 2:
-            raise ValueError('Trajectory.FromWaypoints: at least two different waypoints are needed')
+        points = _DistinctWaypoints(waypoints, 'Trajectory.FromWaypoints')
         trajectory = cls(points[0], initialTime=initialTime, maxVelocities=maxVelocities, maxAccelerations=maxAccelerations)
         for q in points[1:]:
             trajectory.Add(ProfilePTP(q, syncAccTimes=True), blendTimeWithNext=blend) #a straight line in the coordinates, as the edges of a path

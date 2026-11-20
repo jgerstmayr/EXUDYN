@@ -15,7 +15,7 @@ You can view and download this file on Github: [pathPlanningUR5.py](https://gith
 #           plate, between a lamp, a cone and a pyramid, and places the part on a column behind it; the part, a sphere, is a collision shape of its last link, and
 #           this robot keeps twice the margin to the obstacles. Its obstacles use all kinds of convex shapes of the collision check:
 #           boxes, a cylinder, a capsule, a sphere, a cone and the convex hull of points. The planning steps: the collision check of the capsules of the robot in C++,
-#           RRT-Connect in joint space, shortcuts of the path, a blended trajectory through the waypoints; then the simulation of the kinematic trees with PD control
+#           RRT-Connect in joint space, shortcuts of the path, a trajectory along the path with rounded corners (ProfileJointPath); then the simulation of the kinematic trees with PD control
 #           of the joints. The planned path of each tool is drawn on the ground with a sphere at the end of each part, the simulated path as sensor trace; the
 #           smallest distance of each robot to its obstacles is measured. The meshes of the UR5 come from the repository CommonData_git beside this one; without it
 #           the collision capsules are drawn.
@@ -45,7 +45,7 @@ showCollisionShapes = False #True: the capsules used for planning are drawn tran
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-margin = 0.01               #the distance which the robots keep to the obstacles, in planning and blending
+margin = 0.01               #the distance which the robots keep to the obstacles, in planning and at the rounded corners
 maxVelocities = [1.5]*6     #the limits of the joints for the trajectories
 maxAccelerations = [4.]*6
 

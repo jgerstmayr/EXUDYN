@@ -26,7 +26,7 @@ The parameters of the item; in a dictionary, its type is 'SuperElementRigid':
 | **localHT** | HomogeneousTransformation |  | None (identity) | (symbol: $\LU{r}{\Hm}_{m}$) the frame of the marker against the frame the marker computes from the mesh nodes, as homogeneous transformation: its translation is offset, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with offset, both must agree |
 | **meshNodeNumbers** | ArrayIndex |  | [] | (symbol: $[k_0,\,\ldots,\,k_{n_m-1}]\tp$) a list of $n_m$ mesh node numbers of superelement (=interface nodes) which are used to compute the body-fixed marker position and orientation; the related nodes must provide 3D position information, such as NodePoint, NodePoint2D, NodeRigidBody[..]; in order to retrieve the global node number, the generic body needs to convert local into global node numbers |
 | **weightingFactors** | Vector |  | [] | (symbol: $[w_{0},\,\ldots,\,w_{n_m-1}]\tp$) a list of $n_m$ weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces |
-| **useAlternativeApproach** | Bool |  | True | this flag switches between two versions for the computation of the rotation and angular velocity of the marker; alternative approach uses skew symmetric matrix of reference position; follows the inertia concept |
+| **useAlternativeApproach** | UInt |  | 1 | switches between the versions for the computation of the rotation and angular velocity of the marker: 0 (or False) the standard approach; 1 (or True) the alternative approach, which uses the skew symmetric matrix of the reference positions and follows the inertia concept; 2 (experimental) the best-fit rotation of the mesh nodes, the rotation of the polar decomposition of their weighted positions, with its exact angular velocity, for large rotations of the interface (#3606) |
 | **rotationsExponentialMap** | Index |  | 2 | Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities |
 | **visualization** | VMarkerSuperElementRigid |  |  | parameters for visualization of item |
 
@@ -228,6 +228,29 @@ $$
 
 see also the descriptions given after {eq}`eq-markersuperelementrigid-jacrotstandard` in the 'standard' approach.
 
+### Best-fit rotation (`useAlternativeApproach = 2`, experimental)
+
+The rotation of the marker relative to the reference frame is the rotation $\Rm$ of the polar decomposition
+$\Hm = \Rm \Sm$ of
+
+$$
+\Hm = \sum_i w_i \left( \LU{r}{\pv^{(i)}} - \sum_j w_j \LU{r}{\pv^{(j)}} \right) \LU{r}{\pv_{ref}^{(i)}}\tp \, ,
+$$
+
+the rotation that fits the current positions $\LU{r}{\pv^{(i)}}$ of the mesh nodes best in the weighted least-squares
+sense, for rotations of any size; with $\Rm = \Im$ in the reference configuration. Its angular velocity is exactly the
+rate of $\Rm$,
+
+$$
+\LU{r}{\tomega}_{m,fit} = \left(\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp \right)^{-1} \sum_i w_i
+\left(\Rm \LU{r}{\pv_{ref}^{(i)}}\right) \times \left( \LU{r}{\vv^{(i)}} - \LU{r}{\vv^\mathrm{avg}} \right) \, ,
+$$
+
+and the Jacobian is the one of the alternative approach with $\Wm$ replaced by
+$\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp$ and $\LU{r}{\pv_{ref}^{(i)}}$ by $\Rm \LU{r}{\pv_{ref}^{(i)}}$. In the
+reference configuration it equals the alternative approach. On `ObjectFFRFreducedOrder` the sums run over the mesh
+nodes, also with `precomputeMarkerModes = True` (#3606).
+
 **EXAMPLE for marker on body 4, mesh nodes 10,11,12,13**:
 
 `MarkerSuperElementRigid(bodyNumber = 4, meshNodeNumber = [10, 11, 12, 13], weightingFactors = [0.25, 0.25, 0.25, 0.25], referencePosition=[0,0,0])`
@@ -255,4 +278,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[0], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourse.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py) (Ex), [`netgenSTLtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py) (Ex), [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`NGsolveCraigBampton.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py) (Ex), [`NGsolveFFRF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py) (Ex), [`NGsolveLinearFEM.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveLinearFEM.py) (Ex), [`NGsolveModalAnalysis.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveModalAnalysis.py) (Ex), [`ObjectFFRFconvergenceTestBeam.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestBeam.py) (Ex), [`ObjectFFRFconvergenceTestHinge.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestHinge.py) (Ex), [`pendulumVerify.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulumVerify.py) (Ex), [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py) (TM), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`linearFEMgenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearFEMgenericODE2.py) (TM), [`NGsolveCMStest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/NGsolveCMStest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourse.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py) (Ex), [`netgenSTLtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py) (Ex), [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`NGsolveCraigBampton.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py) (Ex), [`NGsolveFFRF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py) (Ex), [`NGsolveLinearFEM.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveLinearFEM.py) (Ex), [`NGsolveModalAnalysis.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveModalAnalysis.py) (Ex), [`ObjectFFRFconvergenceTestBeam.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestBeam.py) (Ex), [`ObjectFFRFconvergenceTestHinge.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestHinge.py) (Ex), [`pendulumVerify.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulumVerify.py) (Ex), [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py) (TM), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`linearFEMgenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearFEMgenericODE2.py) (TM), [`markerSuperElementRigidBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerSuperElementRigidBeamTest.py) (TM), ...

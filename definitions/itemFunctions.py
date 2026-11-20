@@ -392,7 +392,7 @@ objectFunctions = [
     ItemFunctionLib(classType='Object', pythonName='InitializeMarkerInterface',
         type=Tvoid, destination=DestComp,
         cFlags=CFConst,
-        args='const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation, bool alternativeApproach, SuperElementMarkerInterface& markerInterface',
+        args='const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation, Index rotationApproach, SuperElementMarkerInterface& markerInterface',
         description='the part of the interface of a superelement marker that depends only on the reference configuration, computed at Assemble (#3450)'),
 
     ItemFunctionLib(classType='Object', pythonName='GetMarkerLocalPosition',

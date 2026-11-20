@@ -1516,6 +1516,31 @@ definitions.append(ItemDefinition(
 
     see also the descriptions given after {eq}`eq-markersuperelementrigid-jacrotstandard` in the 'standard' approach.
 
+    #### Best-fit rotation (`useAlternativeApproach = 2`, experimental)
+
+    The rotation of the marker relative to the reference frame is the rotation $\Rm$ of the polar decomposition
+    $\Hm = \Rm \Sm$ of
+
+
+    $$
+                        \Hm = \sum_i w_i \left( \LU{r}{\pv^{(i)}} - \sum_j w_j \LU{r}{\pv^{(j)}} \right) \LU{r}{\pv_{ref}^{(i)}}\tp \, ,
+                        $$
+
+    the rotation that fits the current positions $\LU{r}{\pv^{(i)}}$ of the mesh nodes best in the weighted least-squares
+    sense, for rotations of any size; with $\Rm = \Im$ in the reference configuration. Its angular velocity is exactly the
+    rate of $\Rm$,
+
+
+    $$
+                        \LU{r}{\tomega}_{m,fit} = \left(\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp \right)^{-1} \sum_i w_i
+                        \left(\Rm \LU{r}{\pv_{ref}^{(i)}}\right) \times \left( \LU{r}{\vv^{(i)}} - \LU{r}{\vv^\mathrm{avg}} \right) \, ,
+                        $$
+
+    and the Jacobian is the one of the alternative approach with $\Wm$ replaced by
+    $\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp$ and $\LU{r}{\pv_{ref}^{(i)}}$ by $\Rm \LU{r}{\pv_{ref}^{(i)}}$. In the
+    reference configuration it equals the alternative approach. On `ObjectFFRFreducedOrder` the sums run over the mesh
+    nodes, also with `precomputeMarkerModes = True` (#3606).
+
 
 
      **EXAMPLE for marker on body 4, mesh nodes 10,11,12,13**:
@@ -1555,10 +1580,10 @@ definitions.append(ItemDefinition(
             pythonName='weightingFactors',
             defaultValue='Vector()',
             description=r"""$[w_{0},\,\ldots,\,w_{n_m-1}]\tp$a list of $n_m$ weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces"""),
-        ItemParameter(type=TBool, destination=DestComp+DestParam,
+        ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='useAlternativeApproach',
-            defaultValue=True,
-            description=r'this flag switches between two versions for the computation of the rotation and angular velocity of the marker; alternative approach uses skew symmetric matrix of reference position; follows the inertia concept'),
+            defaultValue=1,
+            description=r'switches between the versions for the computation of the rotation and angular velocity of the marker: 0 (or False) the standard approach; 1 (or True) the alternative approach, which uses the skew symmetric matrix of the reference positions and follows the inertia concept; 2 (experimental) the best-fit rotation of the mesh nodes, the rotation of the polar decomposition of their weighted positions, with its exact angular velocity, for large rotations of the interface (#3606)'),
         ItemParameter(type=TIndex, destination=DestComp+DestParam,
             pythonName='rotationsExponentialMap',
             defaultValue=2,

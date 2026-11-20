@@ -6623,6 +6623,36 @@ right away.)*
 - Plan 2026c, next steps: item 5, the cleanup review when a group closes.
 - Gate 4: `exudev docs --check` had failed since RG22.1.1 on an undefined macro of internals/solidTetrahedra.md (the reference positions written with a vector macro that does not exist), unseen in the last commit because the error counts as new whatever the baseline; written as a bold X now, and the PDF check passes (0 new).
 
+<a id="rg21-7"></a>
+### RG21.7, RG13.10 — the first cleanup reviews: RG21 and RG13 (2026-11-20, #3607)
+
+- Maintainer 2026-11-20: do the suggested cleanup reviews (CODING_STYLE.md, *Working principles*, #3604), on the
+  groups closed last: RG21 (path planning and navigation) and RG13 (total coordinates).
+- **RG13**: built nothing - its two steps moved to RG5.8.1 and RG5.8.2 on 2026-11-09 -, no code, test, text or design
+  note of it to clean.
+- **RG21**, read by a subagent (read-only) and checked here; the code of the group, its examples, tests, the manual
+  section and the internals page:
+  - **fixed**: an unused import of cMath in robotCollisionModelTest.py; the filter of repeated waypoints, written twice
+    in motion.py (ProfileJointPath and Trajectory.FromWaypoints), as one helper `_DistinctWaypoints`; robotics.md said
+    "a capsule per link, by FitCapsuleToPoints", the models have one or two per link by FitCapsulesToMesh (#3382); the
+    header of pathPlanningUR5.py said "a blended trajectory through the waypoints", the example uses
+    TrajectoryFromPath with rounded corners (#3397), and the comment of `margin` the same; the design note
+    robotPlanning.md had left the repository with #3420, but its evaluation of the algorithms not taken (PRM, RRT*,
+    Hybrid A* with Reeds-Shepp, potential fields) and the alternative check of an edge by a bound had not reached
+    the internals page - now two short paragraphs there.
+  - **raised**: #3608 robotPathPlanningTest.py says a random path depends on the rounding of the platform, the
+    internals page says it is the same on every platform (cMath, #2962) - `_Tree.Nearest` sums with numpy, which may
+    differ; #3609 notebookEmitter.py writes a fixed date (2026-10-04) into every generated notebook script; #3610 the
+    tests of FitCapsule and ConvexHullOfMesh are pytest, user features belong to a test model. Sub-steps RG21.7.1-3.
+  - **fine as is**: the C++ of the collision model (no dead code; ExcludeLinkPair takes indices that never match
+    without harm), every public name of navigation.py and the collision helpers has a caller, no commented code, no
+    debug output, no plan step in code or docs; the four test models test different things; manual and internals
+    overlap at different depths.
+- Found beside the groups: `docs/dev/design/loadDistributed.md` of the closed step RG22.4 is still in the repository
+  (WORKFLOW.md section 8: a design note leaves when its step closes, after what was built went to internals/ - done
+  for RG22.4 in solidTetrahedra.md section 7); its removal is a deletion of a tracked file and waits for the
+  maintainer.
+
 <a id="rg22-4"></a>
 ### RG22.4 — LoadDistributed, a load of a field of the position (2026-11-19, #3600)
 
@@ -6763,6 +6793,36 @@ right away.)*
 - solidPlasticStrainNodesTest.py: (4) the nodal StressLocal equals the field of the stresses of
   GetObjectOutputIntegrationPoints, 1.8e-14; (5) the view gives the stress of a point at the point, 5e-15; the result
   unchanged.
+
+<a id="rg22-2-1"></a>
+### RG22.2.1 — the best-fit rotation as the experimental mode useAlternativeApproach = 2, tested on beams of ObjectFFRFreducedOrder (2026-11-20, #3606)
+
+- Maintainer 2026-11-19 on Section 6 of markerSuperElementRigid.md: the recommendations basically accepted; first the
+  best fit as an additional mode by a workaround (a value 2 of useAlternativeApproach); at least two tests of its
+  suitability on beam-like ObjectFFRFreducedOrder bodies (HCB modes, RBE3), closed cross sections, larger bending and
+  torsion, against the tetrahedra, with the long-term stability over 100 oscillations; a second setup such as an L
+  shape; a test model the maintainer runs for the plots; then the decision.
+- **Built**: `useAlternativeApproach` an index (TIndex, minimum 0, default 1; True and False arrive as 1 and 0);
+  `SuperElementMarkerInterface.bestFit`; `CObjectSuperElement::GetMarkerLocalBestFitRotation` (H, the eigenvectors of
+  H^T H by cyclic Jacobi rotations, R = U V^T with u_2 = u_0 x u_1, S symmetrized, Minv = (tr S I - R S R^T)^-1) and
+  `GetMarkerLocalBestFitAngularVelocity`; the rotation Jacobian of both access functions with Minv and the turned
+  reference positions; ObjectFFRFreducedOrder skips the precomputed marker modes for it; the marker takes R directly,
+  the local angular velocity turned by R^T, the visualization by the logarithm of R. InitializeMarkerInterface takes
+  the index (definitions/itemFunctions.py).
+- **Checks**: the cantilever of the study: the end face 1.02 to 1.03 of the elastica up to 3 rad, 3 to 5 Newton steps
+  per load step; at a small load the alternative approach and the best fit agree on the beam of two boxes to 1e-4 m.
+- **The test model** markerSuperElementRigidBeamTest.py: a straight beam or an L shape of boxes, each an
+  ObjectFFRFreducedOrder (mass and stiffness from an ObjectSolidFEM of the box by ComputeLinearizedSystem, RBE3 HCB
+  modes), GenericJoint between the faces, against one conforming mesh of the shape (a block mesh with the cells
+  outside the boxes removed); run directly it prints the differences and plots; the suite runs it coarse and short.
+  Found while setting it up: a load applied at once on the fine mesh of tetrahedra made the Newton iteration fail in
+  the first steps with computeInitialAccelerations (the initial accelerations of the mesh at the loaded face); the load
+  rises within a tenth of the period and the initial accelerations are off for all models. The first load of the L
+  shape (0.3) deflected the tip by 1.7 m and the alternative approach failed; 0.1 is used.
+- **Results** (design note Section 8): the alternative approach is closer with 2 boxes of the straight beam (0.086
+  against 0.23 m in the first period), the best fit with 4 (0.12 against 0.22); over 100 periods the best fit keeps
+  its amplitude in every setup, the alternative approach loses 16 percent in 20 periods with 5 boxes and fails in the
+  L shape after 3.6 periods. The decision stays open (RG22.2).
 
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)

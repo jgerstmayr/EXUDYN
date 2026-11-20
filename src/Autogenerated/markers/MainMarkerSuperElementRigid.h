@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  08:07:01 (last modified)
+* @date         2026-11-19  23:49:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -113,7 +113,7 @@ public: // AUTO:
         EPyUtils::HTFromDictionary(d, "localHT", "offset", nullptr, cMarkerSuperElementRigid->GetParameters().localHT, "MarkerSuperElementRigid");
         if (EPyUtils::DictItemExists(d, "meshNodeNumbers")) { EPyUtils::FromPython(d["meshNodeNumbers"], cMarkerSuperElementRigid->GetParameters().meshNodeNumbers, "MarkerSuperElementRigid.meshNodeNumbers"); }
         if (EPyUtils::DictItemExists(d, "weightingFactors")) { EPyUtils::FromPython(d["weightingFactors"], cMarkerSuperElementRigid->GetParameters().weightingFactors, "MarkerSuperElementRigid.weightingFactors"); }
-        if (EPyUtils::DictItemExists(d, "useAlternativeApproach")) { EPyUtils::FromPython(d["useAlternativeApproach"], cMarkerSuperElementRigid->GetParameters().useAlternativeApproach, "MarkerSuperElementRigid.useAlternativeApproach"); }
+        if (EPyUtils::DictItemExists(d, "useAlternativeApproach")) { EPyUtils::FromPython(d["useAlternativeApproach"], cMarkerSuperElementRigid->GetParameters().useAlternativeApproach, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementRigid.useAlternativeApproach"); }
         if (EPyUtils::DictItemExists(d, "rotationsExponentialMap")) { EPyUtils::FromPython(d["rotationsExponentialMap"], cMarkerSuperElementRigid->GetParameters().rotationsExponentialMap, "MarkerSuperElementRigid.rotationsExponentialMap"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerSuperElementRigid->GetShow(), "MarkerSuperElementRigid.Vshow"); }
@@ -131,7 +131,7 @@ public: // AUTO:
         d["localHT"] = EPyUtils::ToPython(cMarkerSuperElementRigid->GetParameters().localHT);
         d["meshNodeNumbers"] = EPyUtils::ToPythonMember(cMarkerSuperElementRigid->GetParameters().meshNodeNumbers);
         d["weightingFactors"] = EPyUtils::ToPython(cMarkerSuperElementRigid->GetParameters().weightingFactors);
-        d["useAlternativeApproach"] = (bool)cMarkerSuperElementRigid->GetParameters().useAlternativeApproach;
+        d["useAlternativeApproach"] = (Index)cMarkerSuperElementRigid->GetParameters().useAlternativeApproach;
         d["rotationsExponentialMap"] = (Index)cMarkerSuperElementRigid->GetParameters().rotationsExponentialMap;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationMarkerSuperElementRigid->GetShow();
@@ -148,7 +148,7 @@ public: // AUTO:
         else if (parameterName.compare("localHT") == 0) { return EPyUtils::ToPython(cMarkerSuperElementRigid->GetParameters().localHT); } //! AUTO: get parameter
         else if (parameterName.compare("meshNodeNumbers") == 0) { return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementRigid->GetParameters().meshNodeNumbers)); } //! AUTO: get parameter
         else if (parameterName.compare("weightingFactors") == 0) { return EPyUtils::ToPython(cMarkerSuperElementRigid->GetParameters().weightingFactors); } //! AUTO: get parameter
-        else if (parameterName.compare("useAlternativeApproach") == 0) { return py::cast((bool)cMarkerSuperElementRigid->GetParameters().useAlternativeApproach); } //! AUTO: get parameter
+        else if (parameterName.compare("useAlternativeApproach") == 0) { return py::cast((Index)cMarkerSuperElementRigid->GetParameters().useAlternativeApproach); } //! AUTO: get parameter
         else if (parameterName.compare("rotationsExponentialMap") == 0) { return py::cast((Index)cMarkerSuperElementRigid->GetParameters().rotationsExponentialMap); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerSuperElementRigid->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VshowMarkerNodes") == 0) { return py::cast((bool)visualizationMarkerSuperElementRigid->GetShowMarkerNodes()); } //! AUTO: get parameter
@@ -166,7 +166,7 @@ public: // AUTO:
         else if (parameterName.compare("localHT") == 0) { EPyUtils::HTFromPython(value, cMarkerSuperElementRigid->GetParameters().localHT, "MarkerSuperElementRigid.localHT"); } //! AUTO: set parameter
         else if (parameterName.compare("meshNodeNumbers") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementRigid->GetParameters().meshNodeNumbers, "MarkerSuperElementRigid.meshNodeNumbers"); } //! AUTO: set parameter
         else if (parameterName.compare("weightingFactors") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementRigid->GetParameters().weightingFactors, "MarkerSuperElementRigid.weightingFactors"); } //! AUTO: set parameter
-        else if (parameterName.compare("useAlternativeApproach") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementRigid->GetParameters().useAlternativeApproach, "MarkerSuperElementRigid.useAlternativeApproach"); } //! AUTO: set parameter
+        else if (parameterName.compare("useAlternativeApproach") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementRigid->GetParameters().useAlternativeApproach, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementRigid.useAlternativeApproach"); } //! AUTO: set parameter
         else if (parameterName.compare("rotationsExponentialMap") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementRigid->GetParameters().rotationsExponentialMap, "MarkerSuperElementRigid.rotationsExponentialMap"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementRigid->GetShow(), "MarkerSuperElementRigid.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VshowMarkerNodes") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementRigid->GetShowMarkerNodes(), "MarkerSuperElementRigid.VshowMarkerNodes"); } //! AUTO: set parameter

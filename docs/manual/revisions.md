@@ -236,6 +236,12 @@ which accelerated a point sliding freely by 0.5 percent in 1 s with a step of 0.
 Results of models with the joint change slightly. `Force` of `useClassicalFormulation=False` is the global force on
 marker 0, the multiplier of the normal equation times the normal of the cable; before, it was $[0, \lambda_1, 0]$ (#3603).
 
+**`MarkerSuperElementRigid` with the best-fit rotation** (experimental): `useAlternativeApproach = 2` gives the marker
+the rotation of the polar decomposition of the weighted positions of its mesh nodes, with its exact angular velocity
+and Jacobian, for large rotations of the interface - on superelements without a reference frame such as
+`ObjectSolidFEM`, and on `ObjectFFRFreducedOrder` (without `precomputeMarkerModes`). `useAlternativeApproach` is an
+index now: 0 and 1, also given as `False` and `True`, are the standard and the alternative approach as before (#3606).
+
 **An initial stress of the solid tetrahedra**: `initialStress` of `ObjectSolidFEM` (one row of 6 values per integration
 point of the elements) and of `ObjectSolidTetrahedron` (6 values per point) is an initial second Piola-Kirchhoff stress
 $\mathbf{S}_0$ added to the stress of the law - in the forces, the geometric stiffness (the stress stiffening of a

@@ -366,6 +366,7 @@ def TestExamplesReferenceSolution():
         'solidFEMPressureTest.py':0.0038124301514771354, #new 2026-11-19: the surface pressure of ObjectSolidFEM, the cylinder against Lame (#3599)
         'loadDistributedTest.py':2.600094535332618e-05, #new 2026-11-19: LoadDistributed, the rotating disc against the analytic solution (#3600)
         'slidingJoint2DReactionTest.py':0.49999999999999717, #new 2026-11-19: the reaction forces of JointSliding2D without the sliding coordinate, the global Force (#3603)
+        'markerSuperElementRigidBeamTest.py':8.194921464945054, #new 2026-11-20: MarkerSuperElementRigid, the three approaches on beams of ObjectFFRFreducedOrder against tetrahedra (#3606)
         'solidPlasticStrainNodesTest.py':0.01318538, #new 2026-11-18: the plastic strain at the nodes from the field of the integration points (#3596)
         'contactSphereTorusRollingTest.py':7.500477418240217, #new 2026-11-18: rolling resistance of ContactSphereTorus, the angular velocity after 0.5 s (#3547)
         'raytracerNOGLFWtest.py':0.28115557230831,                  #2026-11-12: soft shadows sampled on a rotated spiral, adaptive, depth-aware filtering, transparent occluders, relative shadow-ray offset (#3470-#3477); before 0.28013531271596; 2026-10-10: the edges of the bricks in front of the focal plane are drawn (#2951); before 0.28161678591179; 2026-10-01: the node of the rigid body is raytraced as a sphere (#2709); new 2026-01-03

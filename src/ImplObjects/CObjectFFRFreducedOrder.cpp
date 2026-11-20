@@ -862,10 +862,11 @@ Vector3D CObjectFFRFreducedOrder::GetMeshNodeCoordinates(Index nodeNumber, const
 //! the part of CObjectSuperElement, and with precomputeMarkerModes the matrices
 //! Pm = sum_i w_i Psi_i and Rm = W^{-1} (sum_i w_i tilde(p_i) Psi_i - tilde(sum_i w_i p_i) Pm), p_i = p_i^ref - p_0
 void CObjectFFRFreducedOrder::InitializeMarkerInterface(const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation,
-	bool alternativeApproach, SuperElementMarkerInterface& markerInterface) const
+	Index rotationApproach, SuperElementMarkerInterface& markerInterface) const
 {
-	CObjectSuperElement::InitializeMarkerInterface(meshNodeNumbers, weightingFactors, computeRotation, alternativeApproach, markerInterface);
-	if (!parameters.precomputeMarkerModes) { return; }
+	CObjectSuperElement::InitializeMarkerInterface(meshNodeNumbers, weightingFactors, computeRotation, rotationApproach, markerInterface);
+	//the best-fit rotation is not linear in the modal coordinates: it sums over the mesh nodes (#3606)
+	if (!parameters.precomputeMarkerModes || markerInterface.bestFit) { return; }
 
 	const Matrix& modeBasis = parameters.modeBasis;
 	const Index nModes = modeBasis.NumberOfColumns();
@@ -1050,12 +1051,20 @@ void CObjectFFRFreducedOrder::GetAccessFunctionSuperElement(AccessFunctionType a
 		}
 		else
 		{
-			Matrix3D weighting = A; //A*rotTangentCorrection*W^{-1} or A*W^{-1}
-			if (markerInterface.alternativeApproach) { weighting = A * (rotTangentCorrection * markerInterface.rotationMatrixInverse); }
+			Matrix3D weighting = A; //A*rotTangentCorrection*W^{-1} or A*W^{-1}; the best fit: A*Minv
+			Matrix3D bestFitRotation = EXUmath::unitMatrix3D;
+			if (markerInterface.bestFit)
+			{
+				Matrix3D weightingInverse;
+				GetMarkerLocalBestFitRotation(markerInterface, meshNodeNumbers, weightingFactors, ConfigurationType::Current, bestFitRotation, weightingInverse);
+				weighting = A * weightingInverse;
+			}
+			else if (markerInterface.alternativeApproach) { weighting = A * (rotTangentCorrection * markerInterface.rotationMatrixInverse); }
 			else { weighting *= 1. / markerInterface.rotationFactor; }
 			for (Index i = 0; i < meshNodeNumbers.NumberOfItems(); i++)
 			{
 				Vector3D p = GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference) - markerInterface.referencePosition;
+				if (markerInterface.bestFit) { p = bestFitRotation * p; } //the turned reference positions (#3606)
 				AddNodeJacobian(weightingFactors[i] * weighting * RigidBodyMath::Vector2SkewMatrix(p), meshNodeNumbers[i]);
 			}
 		}

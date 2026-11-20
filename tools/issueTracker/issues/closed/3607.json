@@ -1,0 +1,15 @@
+{
+  "number": 3607,
+  "title": "Cleanup review of the closed groups RG21 (path planning) and RG13 (total coordinates)",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The first cleanup reviews by CODING_STYLE.md, Working principles (#3604): the code, texts and tests of RG21 read again for dead or duplicated code, stale texts, design notes that have served, names and tests that no longer fit; RG13 built nothing (moved to RG5.8). Fixed: an unused import in robotCollisionModelTest.py; the waypoint filter duplicated in ProfileJointPath and Trajectory.FromWaypoints as one helper; robotics.md on the collision capsules (one or two per link, FitCapsulesToMesh); the header of pathPlanningUR5.py (the trajectory with rounded corners, not blended); the alternatives not taken and the bound check of edges from the removed design note into internals/robotPlanning.md. Follow-ups as issues.",
+  "dateRaised": "2026-11-20",
+  "deadline": "2027-05-19",
+  "dateResolved": "2026-11-20 01:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The first cleanup reviews, of the groups on path planning and on total coordinates: the duplicated waypoint filter of exudyn.robotics.motion as one helper, the manual and the example pathPlanningUR5.py on the collision capsules and the trajectory along the path, the algorithms not taken in the internals page; three follow-ups raised.",
+  "resolvedInVersion": "1.13.789"
+}
