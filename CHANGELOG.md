@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 725 | 1.13.792 |
+| 1.13 | Newborn | 727 | 1.13.794 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.794** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: the best-fit rotation on ObjectFFRFreducedOrder from precomputed modal matrices (#3612)
+  - description: The best fit sums over the mesh nodes of the marker in every evaluation and is 4 to 7 times slower than the alternative approach. H = sum\_i w\_i (x\_i - x\_avg) X\_i^T is linear in the modal coordinates, H = H\_0 + sum\_m q\_m H\_m, with 3 x 3 matrices H\_m computed once at Assemble with precomputeMarkerModes; the angular velocity and the rotation Jacobian follow from R H\_m^T, so the cost grows with the number of modes only, as for the alternative approach.
+  - **notes:** MarkerSuperElementRigid with the best fit (useAlternativeApproach = 2) on ObjectFFRFreducedOrder with precomputeMarkerModes: the rotation, angular velocity and Jacobian from precomputed modal 3 x 3 matrices, 8 to 60 times faster than the sums over the mesh nodes.
+  - date resolved: **2026-11-20 21:54**, date raised: 2026-11-20
+- **1.13.793** `CHECK` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: study of the three rotations on interfaces at eight levels of deformation, against tetrahedra (#3611)
+  - description: The best fit (useAlternativeApproach = 2, \#3606), the alternative and the standard approach compared at eight levels of deformation on at least five setups - flat rectangular, flat non-rectangular and cylindrical node sets, GenericJoint and a revolute joint with a torque through the interface, RBE2 and RBE3 modes - for accuracy against a mesh of nonlinear tetrahedra, stability over many oscillations and cost; written up in docs/dev/design/markerSuperElementRigid.md with a conclusion for the default.
+  - **notes:** The study of MarkerSuperElementRigid on ObjectFFRFreducedOrder (tools/benchmarks/markerSuperElementRigidInterfaceStudy.py, docs/dev/design/markerSuperElementRigid.md): six setups at eight levels against tetrahedra cut like the reduced model. With rotationsExponentialMap = 3 the alternative approach is exact in its angular velocity and stable at large deformation; the rotation Jacobian now follows the tangent map for the values 3 to 6.
+  - date resolved: **2026-11-20 21:54**, date raised: 2026-11-20
 - **1.13.792** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FitCapsule and ConvexHullOfMesh are tested by pytest, not in a test model (#3610)
   - description: python/testing/test\_robotModelsAgainstURDF.py test\_fitCapsule and test\_convexHullOfMesh test user-facing functions of exudyn.robotics; by the rule of WORKFLOW.md section 5 they belong to a test model (robotCollisionShapesTest.py), where users find them as examples. The comparisons with the URDF files stay pytest. Found in the cleanup review of RG21.
   - **notes:** robotCollisionShapesTest.py also tests FitCapsuleToPoints and ConvexHullOfMesh, moved from pytest

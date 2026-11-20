@@ -1,0 +1,15 @@
+{
+  "number": 3611,
+  "title": "MarkerSuperElementRigid: study of the three rotations on interfaces at eight levels of deformation, against tetrahedra",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "HIGH",
+  "description": "The best fit (useAlternativeApproach = 2, #3606), the alternative and the standard approach compared at eight levels of deformation on at least five setups - flat rectangular, flat non-rectangular and cylindrical node sets, GenericJoint and a revolute joint with a torque through the interface, RBE2 and RBE3 modes - for accuracy against a mesh of nonlinear tetrahedra, stability over many oscillations and cost; written up in docs/dev/design/markerSuperElementRigid.md with a conclusion for the default.",
+  "dateRaised": "2026-11-20",
+  "deadline": "2027-05-19",
+  "dateResolved": "2026-11-20 21:54",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The study of MarkerSuperElementRigid on ObjectFFRFreducedOrder (tools/benchmarks/markerSuperElementRigidInterfaceStudy.py, docs/dev/design/markerSuperElementRigid.md): six setups at eight levels against tetrahedra cut like the reduced model. With rotationsExponentialMap = 3 the alternative approach is exact in its angular velocity and stable at large deformation; the rotation Jacobian now follows the tangent map for the values 3 to 6.",
+  "resolvedInVersion": "1.13.793"
+}

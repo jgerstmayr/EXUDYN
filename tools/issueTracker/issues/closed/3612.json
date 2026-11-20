@@ -1,0 +1,15 @@
+{
+  "number": 3612,
+  "title": "MarkerSuperElementRigid: the best-fit rotation on ObjectFFRFreducedOrder from precomputed modal matrices",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The best fit sums over the mesh nodes of the marker in every evaluation and is 4 to 7 times slower than the alternative approach. H = sum_i w_i (x_i - x_avg) X_i^T is linear in the modal coordinates, H = H_0 + sum_m q_m H_m, with 3 x 3 matrices H_m computed once at Assemble with precomputeMarkerModes; the angular velocity and the rotation Jacobian follow from R H_m^T, so the cost grows with the number of modes only, as for the alternative approach.",
+  "dateRaised": "2026-11-20",
+  "deadline": "2027-05-19",
+  "dateResolved": "2026-11-20 21:54",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementRigid with the best fit (useAlternativeApproach = 2) on ObjectFFRFreducedOrder with precomputeMarkerModes: the rotation, angular velocity and Jacobian from precomputed modal 3 x 3 matrices, 8 to 60 times faster than the sums over the mesh nodes.",
+  "resolvedInVersion": "1.13.794"
+}

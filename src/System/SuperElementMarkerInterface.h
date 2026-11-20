@@ -31,7 +31,9 @@ public:
 	Real rotationFactor = 0.;         //!< W = sum_i w_i |p_i^ref - p_0|^2, if not alternativeApproach
 	Matrix3D rotationMatrixInverse;   //!< W^{-1} = (-sum_i w_i tilde(p_i^ref - p_0)^2)^{-1}, if alternativeApproach
 	Matrix positionModes;             //!< ObjectFFRFreducedOrder: d(sum_i w_i u_i) / d(modal coordinates), 3 x nModes; empty: computed from the mesh nodes on every evaluation
-	Matrix rotationModes;             //!< ObjectFFRFreducedOrder: d(weighted rotation) / d(modal coordinates), 3 x nModes, if hasRotation
+	Matrix rotationModes;             //!< ObjectFFRFreducedOrder: d(weighted rotation) / d(modal coordinates), 3 x nModes, if hasRotation and not bestFit
+	Matrix3D bestFitMatrix0;          //!< ObjectFFRFreducedOrder, bestFit: H_0 of H = H_0 + sum_m q_m H_m, the matrix H of the best fit at zero modal coordinates (#3612)
+	Matrix bestFitModes;              //!< ObjectFFRFreducedOrder, bestFit: the matrices H_m, 9 x nModes, the entry (j, k) of H_m in row 3 j + k (#3612)
 
 	//! true if the sums are computed from positionModes and rotationModes
 	bool HasModes() const { return positionModes.NumberOfColumns() != 0; }

@@ -395,6 +395,18 @@ objectFunctions = [
         args='const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation, Index rotationApproach, SuperElementMarkerInterface& markerInterface',
         description='the part of the interface of a superelement marker that depends only on the reference configuration, computed at Assemble (#3450)'),
 
+    ItemFunctionLib(classType='Object', pythonName='GetMarkerLocalBestFitRotation',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, ConfigurationType configuration, Matrix3D& rotation, Matrix3D& weightingInverse',
+        description='the best-fit rotation of the mesh nodes of a MarkerSuperElementRigid in the body frame and the inverse of its weighting matrix (#3606, #3612)'),
+
+    ItemFunctionLib(classType='Object', pythonName='GetMarkerLocalBestFitAngularVelocity',
+        type=TVectorND(3), destination=DestComp,
+        cFlags=CFConst,
+        args='const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, ConfigurationType configuration',
+        description='the angular velocity of the best-fit rotation of the mesh nodes of a MarkerSuperElementRigid in the body frame (#3606, #3612)'),
+
     ItemFunctionLib(classType='Object', pythonName='GetMarkerLocalPosition',
         type=TVectorND(3), destination=DestComp,
         cFlags=CFConst,

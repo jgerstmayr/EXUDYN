@@ -301,12 +301,16 @@ public:
 
 	//! the best-fit rotation R of the mesh nodes in the body frame, the rotation of the polar decomposition H = R S of
 	//! H = sum_i w_i (x_i - sum_j w_j x_j) (p_i^ref - p_0)^T, and Minv = (tr(S) I - R S R^T)^{-1}, with which the angular
-	//! velocity is Minv sum_i w_i (R (p_i^ref - p_0)) x (v_i - sum_j w_j v_j) (#3606)
-	void GetMarkerLocalBestFitRotation(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+	//! velocity is Minv sum_i w_i (R (p_i^ref - p_0)) x (v_i - sum_j w_j v_j) (#3606); ObjectFFRFreducedOrder forms H
+	//! from its modal matrices (#3612)
+	virtual void GetMarkerLocalBestFitRotation(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
 		const Vector& weightingFactors, ConfigurationType configuration, Matrix3D& rotation, Matrix3D& weightingInverse) const;
 
+	//! R and Minv of GetMarkerLocalBestFitRotation from the matrix H (#3612)
+	static void BestFitRotationOfMatrix(const Matrix3D& H, Matrix3D& rotation, Matrix3D& weightingInverse);
+
 	//! the angular velocity of the best-fit rotation in the body frame (#3606)
-	Vector3D GetMarkerLocalBestFitAngularVelocity(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+	virtual Vector3D GetMarkerLocalBestFitAngularVelocity(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
 		const Vector& weightingFactors, ConfigurationType configuration) const;
 
 	//! sum_i w_i * (local position of mesh node i), in the body frame

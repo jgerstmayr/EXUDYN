@@ -59,9 +59,10 @@ The title of each says what it does; the sentence after it, why it comes now.
    dilatation, J2 plasticity (also at unloading), generalized Maxwell viscoelasticity, the surface pressure and a
    plasticity example exist; plastic strain, temperature and the initial stress as output, contour and parameter, and
    the distributed loads of the position; next the rotation Jacobian of the superelement marker (RG22.2).
-3. **MarkerSuperElementRigid on large rotations** (RG22.2) - the best fit is built as useAlternativeApproach = 2 and
-   compared on beams of ObjectFFRFreducedOrder against tetrahedra (markerSuperElementRigidBeamTest.py, design note
-   Section 8); the maintainer runs the test for the plots and decides.
+3. **MarkerSuperElementRigid on large rotations** (RG22.2) - the study of six setups against tetrahedra (design note
+   Section 9): the default tangent operator makes the alternative approach unstable, its transpose makes it the most
+   accurate and stable mode; the best fit is stable, cheap with the modal matrices, less accurate on reduced bodies.
+   The maintainer decides on the questions of Section 9.4.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -5738,11 +5739,27 @@ The rotation Jacobian of the marker (#3451): GetAccessFunctionSuperElement appli
 
 2026-11-19 (maintainer: do the study, check the approach of ABAQUS): the cantilever of TET10 with an end moment on the marker reaches 0.92, 0.76, 0.61 of the elastica at 0.5, 1, pi/2 rad with the alternative approach, half of it with the standard approach at any rotation; the cause is the reference geometry, not the tangent operator. ABAQUS rotates incrementally with the current geometry; proposed: the best-fit (polar) rotation with its exact rate, of which the alternative approach is the small-rotation limit. docs/dev/design/markerSuperElementRigid.md, questions in Section 6; waits for the maintainer. [log](exudynRevisionLog2026c.md#rg22-2-study)
 
+2026-11-20 (RG22.2.2, RG22.2.3): the tangent operator of #3451 is wrong in a different way than assumed - with the default rotationsExponentialMap = 2 the alternative approach applies TexpSO3 where the rate of exp(theta) in the frame needs its transpose, which makes the reaction moments do work and the alternative approach unstable at moderate deformation; with the transpose it is the most accurate and stable in all 39 cases of the study. The decisions of design note Section 9.4 wait for the maintainer.
+
 #### **CLOSED_RG22.2.1** The best-fit rotation as an experimental mode useAlternativeApproach = 2, tested on beams of ObjectFFRFreducedOrder bodies against tetrahedra
 
 #3606. Maintainer 2026-11-19 on Section 6 of markerSuperElementRigid.md: the recommendations basically accepted; first the best-fit rotation as an additional mode by a workaround (useAlternativeApproach = 2); at least two tests of its suitability - MarkerSuperElementRigid is designed for ObjectFFRFreducedOrder, large rigid body motion with small deformations, and an inappropriate formulation is unstable at moderately large deformations: two or more beam-like ObjectFFRFreducedOrder bodies connected axially (RBE3-like interfaces, HCB modes), larger bending and torsional tip loads, compared with the tetrahedra as reference, the differences and the long-term stability (100 oscillations), closed cross sections (the joints do not consider warping); a second setup, e.g. an L shape. The test becomes a test model; the maintainer runs it for the plots; then the decision.
 
 CLOSED 2026-11-20 (#3606): useAlternativeApproach = 2, the best fit in CObjectSuperElement and ObjectFFRFreducedOrder; markerSuperElementRigidBeamTest.py (straight beam and L shape against tetrahedra); the alternative approach closer with 2 boxes, the best fit with 4, the best fit stable over 100 periods in all setups, the alternative approach fails in the L shape (design note Section 8). The decision waits for the maintainer (RG22.2). [log](exudynRevisionLog2026c.md#rg22-2-1)
+
+#### **CLOSED_RG22.2.2** The study of the marker modes at eight levels of deformation on six setups, against tetrahedra
+
+#3611. Maintainer 2026-11-20, after running markerSuperElementRigidBeamTest.py: a deeper evaluation - eight levels of deformation; performance, formulations and accuracy against the tetrahedra; at least five tests: a cylindrical and a flat surface, a non-rectangular flat surface, GenericJoint and a revolute joint with a torque through the interface, RBE2 and RBE3; written into markerSuperElementRigid.md with a conclusion if there is one; a fast and stable default, or a fast default switched to the stable one for large deformation.
+
+Maintainer 2026-11-20, later: the reference of an RBE2 interface by spherical joints of its nodes to a light rigid body; investigate further, check the sensors and rotations.
+
+CLOSED 2026-11-20 (#3611): tools/benchmarks/markerSuperElementRigidInterfaceStudy.py, design note Section 9. The reference cut like the reduced model (an uncut one measured the cut: 13 against 0.3 percent at level 0.01), the tip torque as a couple of forces (a LoadTorqueVector of constant direction pumped energy). The default tangent operator (rotationsExponentialMap = 2) makes the angular velocity of the alternative approach 2 to 74 percent off the rate of its rotation; the transposed one (3, its Jacobian now matching) is exact and runs all 39 cases, as the best fit does, while the default fails in 13; the alternative approach is the most accurate from 0.1 rad on, the best fit 2 to 4 times its error. Proposed in Section 9.4: the transposed operator as the default, the best fit for superelements without a frame; the decision waits for the maintainer. [log](exudynRevisionLog2026c.md#rg22-2-2)
+
+#### **CLOSED_RG22.2.3** The best fit on ObjectFFRFreducedOrder from precomputed modal 3 x 3 matrices
+
+#3612. Maintainer 2026-11-20: the best fit is much slower - is there a way to work at the reduced interface? H is linear in the modal coordinates; H_m and the Jacobian from R H_m^T at the cost of the alternative approach.
+
+CLOSED 2026-11-20 (#3612): H_0 and H_m in SuperElementMarkerInterface, the rotation, angular velocity and Jacobian of ObjectFFRFreducedOrder from them; equal to the node sums to 1e-14, 8 to 60 times faster than them (25 to 300 nodes); markerSuperElementRigidBeamTest.py compares both. [log](exudynRevisionLog2026c.md#rg22-2-3)
 
 ### **OPEN_RG22.3** Materials as items: the sixth item category, with groups by physics
 

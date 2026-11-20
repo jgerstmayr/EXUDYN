@@ -6844,6 +6844,71 @@ right away.)*
   its amplitude in every setup, the alternative approach loses 16 percent in 20 periods with 5 boxes and fails in the
   L shape after 3.6 periods. The decision stays open (RG22.2).
 
+<a id="rg22-2-2"></a>
+### RG22.2.2 — the study of the marker modes on six setups of ObjectFFRFreducedOrder against tetrahedra (2026-11-20, #3611)
+
+- Maintainer 2026-11-20, after running markerSuperElementRigidBeamTest.py: eight levels of deformation; accuracy,
+  stability and cost against the tetrahedra; at least five setups (a cylindrical and a flat surface, a non-rectangular
+  flat surface, GenericJoint and a revolute joint with a torque through the interface, RBE2 and RBE3); a fast and stable
+  default, or a fast default switched to the stable one for large deformation. Later the same day: the reference of
+  an RBE2 interface by spherical joints of its nodes to ground or to a light rigid body; investigate further, check
+  the sensors and rotations.
+- **The script** tools/benchmarks/markerSuperElementRigidInterfaceStudy.py: beam, beamRBE2, tube (annular faces,
+  NGsolve), Lshape, hinge and hingeRBE2 (lapped plates, revolute joint on the cylinder surfaces of the eyes, NGsolve);
+  the levels 0.01 to 1 rad of linear static tip rotation (the hinges at four); the variants 0, 1, 1t, 2, 2n; run by
+  setup, level subset and case subset in parallel processes, the report merges the files. The hinge mesh was
+  coarsened (maxh 0.06): the RBE3 reference of the fine mesh took 67 min at level 0.01 and had not finished level 0.03
+  after 4 hours.
+- **What the first runs got wrong, found by checks**:
+  - the reference was one continuous mesh: against it the reduced model of the same single mesh is within 0.9
+    percent at level 0.01, the two-part model 13 percent; against a reference cut like the reduced model, 0.3 percent.
+    The reference is now cut, RBE3 interfaces on best-fit markers, RBE2 interfaces on a light rigid body (a cube of
+    0.05) with a spherical joint per node, as the maintainer proposed;
+  - the tip torque (LoadTorqueVector, constant direction) is not conservative on a body turning about two axes: the
+    amplitude of the tube grew 2.8 times in 100 periods (best fit), not at all without the torque; it is now a couple
+    of two forces of constant direction;
+  - the standard approach: within 0.9 percent clamped alone, but 1.8 times too stiff once the rotation of a face passes
+    a joint - half the bending rotation of a flat face (design note Section 3).
+- **The tangent operator**: the angular velocity of the marker against the central difference of its rotation matrix,
+  on random modal coordinates: with rotationsExponentialMap = 2 (the default) 2 to 74 percent off for face rotations
+  of 0.02 to 0.8 rad, with 3 (the transposed operator) 1e-11, the best fit 1e-10. The default angular velocity and
+  rotation Jacobian are not the rate of exp(theta) in the frame; the reaction moments do work. With the whole Jacobian
+  numerical the alternative approach still gains amplitude and fails (beam level 0.3), while beamRBE2 level 1 passes
+  (there the analytic Jacobian failed first); with the transposed operator every failing case runs 100 periods at 8
+  to 9 Newton iterations per step.
+- **Changed**: ComputeJacobians of CMarkerSuperElementRigid.cpp takes the operator of the angular velocity for
+  rotationsExponentialMap 3 to 6 (before TexpSO3 for all), the default 2 unchanged; the description of
+  rotationsExponentialMap names 3 and its use.
+- **Results** (design note Section 9, 39 cases): up to level 0.03 the alternative approach and the best fit agree;
+  from 0.1 on the alternative approach is the closest in every setup, the best fit 2 to 4 times its error (a linear
+  modal body read as the rotation of a stretched node set); 1t and 2 run 100 periods in all 39 cases, 1 fails in 13,
+  0 is wrong; 1t costs what 1 costs, the modal best fit up to 60 percent more, the best fit from the nodes 8 to 60
+  times the modal one (25 to 300 nodes). The TET10 reference fails at tip rotations above about 1.2 rad (beam 0.7 and
+  1, tube 1); the RBE3 reference of the hinge costs about 70 s per Jacobian of the joint between the eye markers of
+  300 nodes (1 s with RBE2), level 1 not finished.
+- **Proposed** (Section 9.4, the decision waits): the transposed tangent operator as the default (#3451; reference
+  values of test models change), the alternative approach the default on bodies with a frame, the best fit for
+  superelements without one, the standard approach deprecated; two issues (the Jacobian cost of joints on many-node
+  markers of ObjectSolidFEM, the failing reference at large rotations).
+
+<a id="rg22-2-3"></a>
+### RG22.2.3 — the best fit on ObjectFFRFreducedOrder from modal 3 x 3 matrices (2026-11-20, #3612)
+
+- Maintainer 2026-11-20: the best fit is much slower - work at the reduced interface.
+- With precomputeMarkerModes, $\mathbf{H} = \mathbf{H}_0 + \sum_m q_m \mathbf{H}_m$, $\mathbf{H}_0 = \sum_i w_i
+  \mathbf{p}_i^{ref} \mathbf{X}_i^{\mathrm{T}} - \mathbf{p}_0 \bar{\mathbf{X}}^{\mathrm{T}}$, $\mathbf{H}_m = \sum_i
+  w_i \boldsymbol{\psi}_{im} \mathbf{X}_i^{\mathrm{T}} - \mathbf{P}_m \bar{\mathbf{X}}^{\mathrm{T}}$, computed in
+  InitializeMarkerInterface (SuperElementMarkerInterface.bestFitMatrix0, bestFitModes, 9 x nModes); the angular velocity
+  $\mathbf{M}^{-1}\,\mathrm{axial}(\mathbf{R}\dot{\mathbf{H}}^{\mathrm{T}})$ and the Jacobian columns
+  $\mathbf{A}\mathbf{M}^{-1}\mathrm{axial}(\mathbf{R}\mathbf{H}_m^{\mathrm{T}})$, with
+  $\mathrm{axial}(\mathbf{M}) = (M_{12} - M_{21}, M_{20} - M_{02}, M_{01} - M_{10})$.
+  CObjectSuperElement::BestFitRotationOfMatrix holds the polar decomposition for both paths; the overrides
+  GetMarkerLocalBestFitRotation and GetMarkerLocalBestFitAngularVelocity in ObjectFFRFreducedOrder.
+- Equal to the sums over the mesh nodes to 1e-14; 0.064 s against 0.425 s for 2 periods of the beam (the alternative
+  approach 0.113 s); in the study 8 to 60 times faster than the node sums (25 to 300 interface nodes).
+- markerSuperElementRigidBeamTest.py: the node-sum best fit for one period against the modal one, +1 in the result
+  (difference 7e-16); the reference value 9.194921464945054.
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

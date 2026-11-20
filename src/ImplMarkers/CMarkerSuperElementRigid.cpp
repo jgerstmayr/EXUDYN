@@ -209,8 +209,17 @@ static void ComputeJacobians(const CMarkerSuperElementRigid& marker, const CSyst
 	Matrix3D rotationCorrection = EXUmath::unitMatrix3D;
 	if (parameters.rotationsExponentialMap > 0 && pyExperimental.markerSuperElementRigidTexpSO3)
 	{
-		rotationCorrection = EXUlie::TExpSO3(cObject.GetMarkerLocalRotation(markerInterfaceValid, parameters.meshNodeNumbers,
-			parameters.weightingFactors, ConfigurationType::Current));
+		//the operator of GetWeightedAngularVelocity, so that the Jacobian is that of the angular velocity
+		const Vector3D rotation = cObject.GetMarkerLocalRotation(markerInterfaceValid, parameters.meshNodeNumbers,
+			parameters.weightingFactors, ConfigurationType::Current);
+		switch (parameters.rotationsExponentialMap)
+		{
+		case 3: rotationCorrection = EXUlie::TExpSO3(rotation).GetTransposed(); break;
+		case 4: rotationCorrection = EXUlie::TExpSO3Inv(rotation); break;
+		case 5: rotationCorrection = EXUlie::TExpSO3Inv(rotation).GetTransposed(); break;
+		case 6: rotationCorrection = EXUlie::ExpSO3(rotation) * EXUlie::TExpSO3(rotation); break;
+		default: rotationCorrection = EXUlie::TExpSO3(rotation); break;
+		}
 	}
 
 	cObject.GetAccessFunctionSuperElement((AccessFunctionType)((Index)AccessFunctionType::AngularVelocity_qt + (Index)AccessFunctionType::SuperElement),

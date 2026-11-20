@@ -10,7 +10,8 @@
 #           rotation); the reference is one conforming mesh of the whole shape with the same clamp and load on
 #           best-fit markers. Run directly, it simulates the reference for a few oscillations and the reduced models
 #           for 100 oscillations of the first bending mode, prints the differences and plots the tip displacement;
-#           the test suite runs a coarse, short version.
+#           the test suite runs a coarse, short version. The best fit from the modal matrices of precomputeMarkerModes
+#           (#3612) is checked against the one from the mesh nodes.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-20
@@ -187,7 +188,7 @@ for (i, box) in enumerate(boxes):
                                       computationMode=HCBstaticModeSelection.RBE3, boundaryNodesWeights=[f[1] for f in faces])
     reducedBodies.append([ObjectFFRFreducedOrderInterface(fem), faces])
 
-def Reduced(mode, tEnd):
+def Reduced(mode, tEnd, precomputeMarkerModes=True):
     """the boxes as ObjectFFRFreducedOrder, connected by GenericJoint on MarkerSuperElementRigid with
     useAlternativeApproach = mode"""
     SC = exu.SystemContainer()
@@ -195,6 +196,7 @@ def Reduced(mode, tEnd):
     markers = []
     for (cms, faces) in reducedBodies:
         oBody = cms.AddObjectFFRFreducedOrder(mbs, positionRef=[0, 0, 0])['oFFRFreducedOrder']
+        mbs.SetObjectParameter(oBody, 'precomputeMarkerModes', precomputeMarkerModes)
         markers.append([mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=nodes, weightingFactors=weights,
                                                               useAlternativeApproach=mode)) for (nodes, weights) in faces])
     for i in range(len(markers) - 1):
@@ -239,6 +241,13 @@ for mode in modes:
               round(differenceFirst, 5), 'm in the first period,', round(difference, 5), 'm and', round(angle, 5), 'rad over its time; largest tip displacement in the first and the last period',
               round(amplitude[:n10].max(), 5), round(amplitude[-n10:].max(), 5))
     testResult += np.sum(data[0][-1, 1:])
+
+if 2 in modes: #the best fit from the modal matrices against the one from the mesh nodes, over one period (#3612)
+    (mbsNodes, dataNodes) = Reduced(2, min(1, periodsReduced)*period, precomputeMarkerModes=False)
+    n = min(len(dataNodes[0]), len(results[2][0]))
+    differenceNodes = np.max(np.abs(dataNodes[0][:n, 1:] - results[2][0][:n, 1:]))
+    exu.Print('best fit from the modal matrices against the mesh nodes: largest difference', differenceNodes)
+    testResult += float(differenceNodes < 1e-10)
 
 if not testIsActive:
     import matplotlib.pyplot as plt

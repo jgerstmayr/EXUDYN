@@ -447,7 +447,11 @@ void CObjectSuperElement::GetMarkerLocalBestFitRotation(const SuperElementMarker
 			for (Index k = 0; k < 3; k++) { H(j, k) += weightingFactors[i] * d[j] * X[k]; }
 		}
 	}
+	BestFitRotationOfMatrix(H, rotation, weightingInverse);
+}
 
+void CObjectSuperElement::BestFitRotationOfMatrix(const Matrix3D& H, Matrix3D& rotation, Matrix3D& weightingInverse)
+{
 	//R = U V^T from the eigenvectors V of H^T H (the right singular vectors) and u_k = H v_k / sigma_k; with u_2 = u_0 x u_1
 	//and v_2 = v_0 x v_1, R is a rotation also for a plane node set (rank 2) and for det(H) < 0 (Kabsch)
 	Vector3D eigenvalues;

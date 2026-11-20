@@ -860,13 +860,16 @@ Vector3D CObjectFFRFreducedOrder::GetMeshNodeCoordinates(Index nodeNumber, const
 //sum_i w_i u_i = Pm q and the weighted rotation = Rm q, with Pm and Rm computed once (#2184)
 
 //! the part of CObjectSuperElement, and with precomputeMarkerModes the matrices
-//! Pm = sum_i w_i Psi_i and Rm = W^{-1} (sum_i w_i tilde(p_i) Psi_i - tilde(sum_i w_i p_i) Pm), p_i = p_i^ref - p_0
+//! Pm = sum_i w_i Psi_i and Rm = W^{-1} (sum_i w_i tilde(p_i) Psi_i - tilde(sum_i w_i p_i) Pm), p_i = p_i^ref - p_0;
+//! for the best fit, instead of Rm, H_0 = sum_i w_i p_i^ref p_i^T - p_0 (sum_i w_i p_i)^T and
+//! H_m = sum_i w_i Psi_i,m p_i^T - Pm_m (sum_i w_i p_i)^T, so that H = H_0 + sum_m q_m H_m (#3612)
 void CObjectFFRFreducedOrder::InitializeMarkerInterface(const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation,
 	Index rotationApproach, SuperElementMarkerInterface& markerInterface) const
 {
 	CObjectSuperElement::InitializeMarkerInterface(meshNodeNumbers, weightingFactors, computeRotation, rotationApproach, markerInterface);
-	//the best-fit rotation is not linear in the modal coordinates: it sums over the mesh nodes (#3606)
-	if (!parameters.precomputeMarkerModes || markerInterface.bestFit) { return; }
+	markerInterface.bestFitModes.SetNumberOfRowsAndColumns(0, 0);
+	if (!parameters.precomputeMarkerModes) { return; }
+	const bool bestFit = computeRotation && markerInterface.bestFit;
 
 	const Matrix& modeBasis = parameters.modeBasis;
 	const Index nModes = modeBasis.NumberOfColumns();
@@ -874,10 +877,18 @@ void CObjectFFRFreducedOrder::InitializeMarkerInterface(const ArrayIndex& meshNo
 	Matrix& rotationModes = markerInterface.rotationModes;
 	positionModes.SetNumberOfRowsAndColumns(nDim3D, nModes);
 	positionModes.SetAll(0.);
-	if (computeRotation)
+	if (computeRotation && !bestFit)
 	{
 		rotationModes.SetNumberOfRowsAndColumns(nDim3D, nModes);
 		rotationModes.SetAll(0.);
+	}
+	Matrix3D& H0 = markerInterface.bestFitMatrix0;
+	Matrix& bestFitModes = markerInterface.bestFitModes;
+	if (bestFit)
+	{
+		H0 = Matrix3D(3, 3, 0.);
+		bestFitModes.SetNumberOfRowsAndColumns(9, nModes);
+		bestFitModes.SetAll(0.);
 	}
 
 	Vector3D weightedPositions(0.); //sum_i w_i p_i, zero if the weights sum up to 1
@@ -885,13 +896,28 @@ void CObjectFFRFreducedOrder::InitializeMarkerInterface(const ArrayIndex& meshNo
 	{
 		const Real w = weightingFactors[i];
 		const Index offset = meshNodeNumbers[i] * 3;
-		const Vector3D p = GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference) - markerInterface.referencePosition;
+		const Vector3D pRef = GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference);
+		const Vector3D p = pRef - markerInterface.referencePosition;
 		weightedPositions += w * p;
+		if (bestFit)
+		{
+			for (Index j = 0; j < 3; j++)
+			{
+				for (Index k = 0; k < 3; k++) { H0(j, k) += w * pRef[j] * p[k]; }
+			}
+		}
 		for (Index m = 0; m < nModes; m++)
 		{
 			const Vector3D psi({ modeBasis(offset, m), modeBasis(offset + 1, m), modeBasis(offset + 2, m) });
 			for (Index k = 0; k < 3; k++) { positionModes(k, m) += w * psi[k]; }
-			if (computeRotation)
+			if (bestFit)
+			{
+				for (Index j = 0; j < 3; j++)
+				{
+					for (Index k = 0; k < 3; k++) { bestFitModes(3 * j + k, m) += w * psi[j] * p[k]; }
+				}
+			}
+			else if (computeRotation)
 			{
 				const Vector3D rotation = w * p.CrossProduct(psi);
 				for (Index k = 0; k < 3; k++) { rotationModes(k, m) += rotation[k]; }
@@ -899,7 +925,19 @@ void CObjectFFRFreducedOrder::InitializeMarkerInterface(const ArrayIndex& meshNo
 		}
 	}
 
-	if (computeRotation)
+	if (bestFit) //the parts of the weighted mean, zero if the weights sum up to 1
+	{
+		const Vector3D& p0 = markerInterface.referencePosition;
+		for (Index j = 0; j < 3; j++)
+		{
+			for (Index k = 0; k < 3; k++)
+			{
+				H0(j, k) -= p0[j] * weightedPositions[k];
+				for (Index m = 0; m < nModes; m++) { bestFitModes(3 * j + k, m) -= positionModes(j, m) * weightedPositions[k]; }
+			}
+		}
+	}
+	else if (computeRotation)
 	{
 		for (Index m = 0; m < nModes; m++)
 		{
@@ -969,6 +1007,68 @@ Vector3D CObjectFFRFreducedOrder::GetMarkerLocalAngularVelocity(const SuperEleme
 	}
 	CHECKandTHROW(markerInterface.hasRotation, "CObjectFFRFreducedOrder::GetMarkerLocalAngularVelocity: the marker interface has no rotation");
 	return MultiplyModes(markerInterface.rotationModes, ((const CNodeODE2*)GetCNode(genericNodeNumber))->GetCoordinateVector_t(configuration));
+}
+
+//! H = H_0 + sum_m c_m H_m for the modal coordinates c, or sum_m c_m H_m for their velocities (#3612)
+static Matrix3D BestFitModalMatrix(const SuperElementMarkerInterface& markerInterface, const VectorBase<Real>& coordinates, bool addH0)
+{
+	Matrix3D H(3, 3, 0.);
+	if (addH0) { H = markerInterface.bestFitMatrix0; }
+	const Matrix& modes = markerInterface.bestFitModes;
+	const Index nModes = modes.NumberOfColumns();
+	for (Index j = 0; j < 3; j++)
+	{
+		for (Index k = 0; k < 3; k++)
+		{
+			const Real* row = &modes.GetDataPointer()[(3 * j + k)*nModes];
+			Real value = 0.;
+			for (Index m = 0; m < nModes; m++) { value += row[m] * coordinates[m]; }
+			H(j, k) += value;
+		}
+	}
+	return H;
+}
+
+//! v_a = eps_abc M_bc; with M = R Hdot^T it is sum_i w_i (R p_i) x (v_i - sum_j w_j v_j) (#3612)
+static Vector3D SkewVectorTwice(const Matrix3D& M)
+{
+	return Vector3D({ M(1, 2) - M(2, 1), M(2, 0) - M(0, 2), M(0, 1) - M(1, 0) });
+}
+
+static bool HasBestFitModes(const SuperElementMarkerInterface& markerInterface)
+{
+	return markerInterface.bestFit && markerInterface.bestFitModes.NumberOfRows() == 9;
+}
+
+void CObjectFFRFreducedOrder::GetMarkerLocalBestFitRotation(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+	const Vector& weightingFactors, ConfigurationType configuration, Matrix3D& rotation, Matrix3D& weightingInverse) const
+{
+	if (!HasBestFitModes(markerInterface))
+	{
+		CObjectSuperElement::GetMarkerLocalBestFitRotation(markerInterface, meshNodeNumbers, weightingFactors, configuration, rotation, weightingInverse);
+		return;
+	}
+	if (configuration == ConfigurationType::Reference) //the reference coordinates are zero
+	{
+		BestFitRotationOfMatrix(markerInterface.bestFitMatrix0, rotation, weightingInverse);
+		return;
+	}
+	BestFitRotationOfMatrix(BestFitModalMatrix(markerInterface, ((const CNodeODE2*)GetCNode(genericNodeNumber))->GetCoordinateVector(configuration), true),
+		rotation, weightingInverse);
+}
+
+Vector3D CObjectFFRFreducedOrder::GetMarkerLocalBestFitAngularVelocity(const SuperElementMarkerInterface& markerInterface, const ArrayIndex& meshNodeNumbers,
+	const Vector& weightingFactors, ConfigurationType configuration) const
+{
+	if (!HasBestFitModes(markerInterface))
+	{
+		return CObjectSuperElement::GetMarkerLocalBestFitAngularVelocity(markerInterface, meshNodeNumbers, weightingFactors, configuration);
+	}
+	if (configuration == ConfigurationType::Reference) { return Vector3D(0.); }
+	Matrix3D R, weightingInverse;
+	GetMarkerLocalBestFitRotation(markerInterface, meshNodeNumbers, weightingFactors, configuration, R, weightingInverse);
+	const Matrix3D Hdot = BestFitModalMatrix(markerInterface, ((const CNodeODE2*)GetCNode(genericNodeNumber))->GetCoordinateVector_t(configuration), false);
+	return weightingInverse * SkewVectorTwice(R * Hdot.GetTransposed());
 }
 
 //! for definition see CObjectSuperElement; the columns of the modal coordinates are A*Pm and A*Rm (A*T*Rm in the
@@ -1044,7 +1144,24 @@ void CObjectFFRFreducedOrder::GetAccessFunctionSuperElement(AccessFunctionType a
 	{
 		CHECKandTHROW(markerInterface.hasRotation, "CObjectFFRFreducedOrder::GetAccessFunctionSuperElement: the marker interface has no rotation");
 
-		if (markerInterface.HasModes())
+		if (HasBestFitModes(markerInterface)) //the columns A Minv (eps_abc (R H_m^T)_bc) (#3612)
+		{
+			Matrix3D R, weightingInverse;
+			GetMarkerLocalBestFitRotation(markerInterface, meshNodeNumbers, weightingFactors, ConfigurationType::Current, R, weightingInverse);
+			const Matrix3D weighting = A * weightingInverse;
+			const Matrix& modes = markerInterface.bestFitModes;
+			for (Index m = 0; m < nModes; m++)
+			{
+				Matrix3D Hm(3, 3);
+				for (Index j = 0; j < 3; j++)
+				{
+					for (Index k = 0; k < 3; k++) { Hm(j, k) = modes(3 * j + k, m); }
+				}
+				const Vector3D column = weighting * SkewVectorTwice(R * Hm.GetTransposed());
+				for (Index j = 0; j < 3; j++) { value(j, nODE2rigid + m) = column[j]; }
+			}
+		}
+		else if (markerInterface.HasModes())
 		{
 			if (markerInterface.alternativeApproach) { SetModalJacobian(A * rotTangentCorrection, markerInterface.rotationModes); }
 			else { SetModalJacobian(A, markerInterface.rotationModes); }

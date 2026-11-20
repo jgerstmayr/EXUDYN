@@ -1538,8 +1538,10 @@ definitions.append(ItemDefinition(
 
     and the Jacobian is the one of the alternative approach with $\Wm$ replaced by
     $\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp$ and $\LU{r}{\pv_{ref}^{(i)}}$ by $\Rm \LU{r}{\pv_{ref}^{(i)}}$. In the
-    reference configuration it equals the alternative approach. On `ObjectFFRFreducedOrder` the sums run over the mesh
-    nodes, also with `precomputeMarkerModes = True` (#3606).
+    reference configuration it equals the alternative approach (#3606). On `ObjectFFRFreducedOrder` with
+    `precomputeMarkerModes = True`, $\Hm$ is linear in the modal coordinates $\qv_m$, $\Hm = \Hm_0 + \sum_k q_{m,k} \Hm_k$,
+    with the $3 \times 3$ matrices $\Hm_k$ of the modes computed at Assemble; the angular velocity and the Jacobian
+    follow from $\Rm \Hm_k\tp$, so that the cost grows with the number of modes only (#3612).
 
 
 
@@ -1587,7 +1589,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex, destination=DestComp+DestParam,
             pythonName='rotationsExponentialMap',
             defaultValue=2,
-            description=r'Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities'),
+            description=r'Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities; 3 the transposed tangent map, which makes the angular velocity and the rotation Jacobian the rate of the rotation in the frame of the superelement, stable for the alternative approach at large deformation of the interface (#3611); 4 to 6 are other variants of the tangent map, for testing'),
         ItemParameter(type=TSuperElementMarkerInterface, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='markerInterface',
             defaultValue='SuperElementMarkerInterface()',
