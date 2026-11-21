@@ -97,7 +97,7 @@ The class **InspectType** has the following **functions and structures**:
 (sec-computeitemtype)=
 ## ComputeItemType
 
-The enumeration type ComputeItemType selects what mbs.ComputeItem(itemIndex, what, ...) computes for an item at the current state of the system; matrices and vectors refer to the coordinates of the item (its local-to-global ODE2 coordinates, mbs.systemData.GetObjectLTGODE2, or the coordinates of the node).
+The enumeration type ComputeItemType selects what mbs.ComputeItem(itemIndex, what, ...) computes for an item at the current state of the system; matrices and vectors refer to the coordinates of the item (its local-to-global ODE2 coordinates, mbs.systemData.GetObjectLTGODE2, or the coordinates of the node); for a marker, those of its objects or nodes, for MarkerSuperElementPosition and MarkerSuperElementRigid on a superelement whose mesh nodes are nodes those of its reference frame and mesh nodes.
 
 
 The class **ComputeItemType** has the following **functions and structures**:

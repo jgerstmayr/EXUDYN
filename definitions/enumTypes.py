@@ -83,7 +83,7 @@ enumTypes = [
              stringFunction='operator<<',
              cppNote='the questions of MainSystem::PyInspect (#2203)'),
     EnumType('ComputeItemType', 'ComputeItemType',
-             'The enumeration type ComputeItemType selects what mbs.ComputeItem(itemIndex, what, ...) computes for an item at the current state of the system; matrices and vectors refer to the coordinates of the item (its local-to-global ODE2 coordinates, mbs.systemData.GetObjectLTGODE2, or the coordinates of the node).\n\n',
+             'The enumeration type ComputeItemType selects what mbs.ComputeItem(itemIndex, what, ...) computes for an item at the current state of the system; matrices and vectors refer to the coordinates of the item (its local-to-global ODE2 coordinates, mbs.systemData.GetObjectLTGODE2, or the coordinates of the node); for a marker, those of its objects or nodes, for MarkerSuperElementPosition and MarkerSuperElementRigid on a superelement whose mesh nodes are nodes those of its reference frame and mesh nodes.\n\n',
              [EnumValue('PositionJacobian', 1, 'the position Jacobian, d(velocity)/d(q_t): of a body at localPosition, of a node, of a marker'),
               EnumValue('RotationJacobian', 2, 'the rotation Jacobian, d(angular velocity)/d(q_t), global: of a body at localPosition, of a node, of a rigid marker'),
               EnumValue('JacobianTTimesVectorDerivative', 3, 'the derivative of the transposed Jacobian times a vector by the coordinates: of a body at localPosition and of a marker, d(J_pos^T f + J_rot^T tau)/dq with vector = [f, tau] (6 values); of a node, d(J_rot^T tau)/dq with vector = tau (3 values); an empty matrix where it is zero'),

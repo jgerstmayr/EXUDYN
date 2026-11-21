@@ -358,10 +358,11 @@ public:
 		return false;
 	}
 
-	//! the local ODE2 coordinates (indices into the object's coordinates) of the mesh nodes meshNodeNumbers and of the
-	//! reference frame: what a marker on these mesh nodes depends on and acts on; false if the mesh nodes are not nodes
-	//! of the object, as the modes of ObjectFFRFreducedOrder, which couple all coordinates (#3532)
-	bool GetMeshNodesLocalODE2Coordinates(const ArrayIndex& meshNodeNumbers, ArrayIndex& localCoordinates) const;
+	//! the coordinates a marker on the mesh nodes meshNodeNumbers depends on and acts on, into the coordinate lists of
+	//! markerInterface: those of the reference frame and of the mesh nodes, in this order; the lists stay empty (all
+	//! coordinates of the object) if the mesh nodes are not nodes of the object, as the modes of ObjectFFRFreducedOrder,
+	//! or if a mesh node is given twice; needs the global coordinates of the nodes
+	void InitializeMarkerCoordinates(const ArrayIndex& meshNodeNumbers, SuperElementMarkerInterface& markerInterface) const;
 
 	//! return the number of mesh nodes, which may be different from number of nodes
 	virtual Index GetNumberOfMeshNodes() const

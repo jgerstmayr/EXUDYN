@@ -221,8 +221,14 @@ def test_theSuperElementMarkersHaveTheNumericalJacobians(kind):
     mbs.Assemble()
     RandomState(mbs, 5)
     assert IC.PositionJacobian not in mbs.ComputeItem(body) #a superelement is reached through its markers
+    nodes = mbs.GetObject(body)['nodeNumbers']
     for marker in markers:
-        CompareMarker(mbs, marker, list(mbs.systemData.GetObjectLTGODE2(body)))
+        coordinates = list(mbs.systemData.GetObjectLTGODE2(body)) #ObjectFFRFreducedOrder: all coordinates, its mesh nodes are modes
+        if kind != 'FFRFreducedOrder': #those of the reference frame, then of the mesh nodes in their order (#3614)
+            frame = [nodes[0]] if kind == 'FFRF' else []
+            meshNodes = [nodes[k + len(frame)] for k in mbs.GetMarker(marker)['meshNodeNumbers']]
+            coordinates = [mbs.GetNodeODE2Index(n) + i for n in frame + meshNodes for i in range(len(mbs.GetNodeOutput(n, OV.Coordinates)))]
+        CompareMarker(mbs, marker, coordinates)
 
 
 def test_theKinematicTreeMarkerHasTheNumericalJacobians():

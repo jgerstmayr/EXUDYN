@@ -35,6 +35,22 @@ public:
 	Matrix3D bestFitMatrix0;          //!< ObjectFFRFreducedOrder, bestFit: H_0 of H = H_0 + sum_m q_m H_m, the matrix H of the best fit at zero modal coordinates (#3612)
 	Matrix bestFitModes;              //!< ObjectFFRFreducedOrder, bestFit: the matrices H_m, 9 x nModes, the entry (j, k) of H_m in row 3 j + k (#3612)
 
+	//the coordinates the marker depends on, computed when the coordinates of the system are assembled, before the
+	//interface above; on a superelement whose mesh nodes are nodes, these are the coordinates of the reference
+	//frame and of the mesh nodes of the marker, in the order of the columns of its Jacobians
+	ArrayIndex coordinatesMeshNodes;  //!< the mesh nodes for which the lists below are computed
+	ArrayIndex globalODE2Coordinates; //!< the global ODE2 coordinates of the columns of the Jacobians; empty: all coordinates of the object
+	ArrayIndex meshNodeColumns;       //!< the first column of mesh node i in the Jacobians, if globalODE2Coordinates is not empty
+	//! true if the marker depends on a part of the coordinates of the object only
+	bool HasCoordinateSubset() const { return globalODE2Coordinates.NumberOfItems() != 0; }
+	//! the coordinate lists of other, for an interface computed after Assemble
+	void CopyCoordinates(const SuperElementMarkerInterface& other)
+	{
+		coordinatesMeshNodes = other.coordinatesMeshNodes;
+		globalODE2Coordinates = other.globalODE2Coordinates;
+		meshNodeColumns = other.meshNodeColumns;
+	}
+
 	//! true if the sums are computed from positionModes and rotationModes
 	bool HasModes() const { return positionModes.NumberOfColumns() != 0; }
 

@@ -131,8 +131,8 @@ are items of the loops as they are.
 | TET4, 24 000 elements, 14 883 coordinates: step / residuals / Jacobian | 2.58 s / 0.59 s / 0.125 s | 1.84 s / 0.10 s / 0.032 s |
 | TET10, 3000 elements, 14 883 coordinates: step / residuals / Jacobian | 1.78 s / 0.29 s / 0.122 s | 1.06 s / 0.059 s / 0.035 s |
 
-A residual of TET4 costs 0.8 µs per element. A load on a superelement marker of the mesh is differentiated by all
-coordinates of the object (#3532).
+A residual of TET4 costs 0.8 µs per element. A superelement marker on mesh nodes depends on the coordinates of these
+nodes only, so a load or a connector on it is differentiated by them, not by all coordinates of the object.
 
 ## 7. Markers, loads and the body
 

@@ -642,7 +642,13 @@ void CSystem::ComputeODE2SingleLoad(Index loadIndex, TemporaryComputationData& t
 	//loads only applied to Marker::Body or Marker::Node
     if (!fillInLocally)
     {
-        if (marker->GetType() & Marker::Body) //code for body markers
+        const ArrayIndex* subset = marker->GetODE2CoordinateSubset(); //a part of the coordinates of the object
+        if (subset)
+        {
+            ltg = (ArrayIndex*)subset;
+            applyLoad = true;
+        }
+        else if (marker->GetType() & Marker::Body) //code for body markers
         {
 			if (marker->GetNumberOfObjects() == 1)
 			{
@@ -865,7 +871,11 @@ void CSystem::ComputeODE2SingleLoadLTG(Index loadIndex, ArrayIndex& ltgODE2equat
     //LoadType loadType = cLoad->GetType();
 
     //loads only applied to Marker::Body or Marker::Node
-    if (marker->GetType() & Marker::Body) //code for body markers or body markers including GenericData nodes!
+    if (const ArrayIndex* subset = marker->GetODE2CoordinateSubset()) //a part of the coordinates of the object
+    {
+        ltgODE2coords = *subset;
+    }
+    else if (marker->GetType() & Marker::Body) //code for body markers or body markers including GenericData nodes!
     {
 		for (Index iLocal = 0; iLocal < marker->GetNumberOfObjects(); iLocal++)
 		{

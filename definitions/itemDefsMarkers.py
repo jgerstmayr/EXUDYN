@@ -1143,7 +1143,7 @@ definitions.append(ItemDefinition(
     drawingSettings=['bodies.deformationScaleFactor'],
     cParentClass=ParentClassCMarker,
     addIncludesC='class CObjectSuperElement;\n#include "System/SuperElementMarkerInterface.h" //the interface of the superelement markers (#3450)\n',
-    overallDescription=r'A position marker attached to a SuperElement, such as ObjectFFRF, ObjectGenericODE2 and ObjectFFRFreducedOrder. The marker acts on the mesh (interface) nodes, not on the underlying nodes of the object. On ObjectFFRFreducedOrder, the weighted sum over the mesh nodes is computed once at Assemble as a weighted sum of the modes (`precomputeMarkerModes`), so that the cost per evaluation does not grow with the number of mesh nodes.',
+    overallDescription=r'A position marker attached to a SuperElement, such as ObjectFFRF, ObjectGenericODE2 and ObjectFFRFreducedOrder. The marker acts on the mesh (interface) nodes, not on the underlying nodes of the object. On a superelement whose mesh nodes are nodes of the object (ObjectSolidFEM, ObjectGenericODE2, ObjectFFRF), the marker depends on the coordinates of its mesh nodes and of the reference frame only: a connector or load on it is differentiated by these coordinates, and its Jacobians (mbs.ComputeItem) have these columns, those of the reference frame first, then those of the mesh nodes in the order of meshNodeNumbers. On ObjectFFRFreducedOrder, the weighted sum over the mesh nodes is computed once at Assemble as a weighted sum of the modes (`precomputeMarkerModes`), so that the cost per evaluation does not grow with the number of mesh nodes.',
     classType=ClassTypeMarker,
     detailedDescription=r"""    **Definition of marker quantities**:
 
@@ -1244,6 +1244,9 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('ParametersHaveChanged',
             implementation='markerInterface.isInitialized = false;'),
         ItemFunctionDef('PostAssemble'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('GetODE2CoordinateSubset',
+            implementation='return markerInterface.HasCoordinateSubset() ? &markerInterface.globalODE2Coordinates : nullptr;'),
         ItemFunction(type='const SuperElementMarkerInterface&', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ValidMarkerInterface', args='const CObjectSuperElement& cObject, SuperElementMarkerInterface& temp',
             description=r'the interface computed at Assemble, or computed into temp if a parameter changed since (#3450)'),
@@ -1296,7 +1299,7 @@ definitions.append(ItemDefinition(
     drawingSettings=['bodies.deformationScaleFactor'],
     cParentClass=ParentClassCMarker,
     addIncludesC='class CObjectSuperElement;\n#include "System/SuperElementMarkerInterface.h" //the interface of the superelement markers (#3450)\n',
-    overallDescription=r'A position and orientation (rigid-body) marker attached to a SuperElement, such as ObjectFFRF, ObjectGenericODE2 and ObjectFFRFreducedOrder. The marker acts on the mesh nodes, not on the underlying nodes of the object. On ObjectFFRFreducedOrder, the weighted sums over the mesh nodes are computed once at Assemble as weighted sums of the modes (`precomputeMarkerModes`), so that the cost per evaluation does not grow with the number of mesh nodes. Note that in contrast to the MarkerSuperElementPosition, this marker needs a set of interface nodes which are not aligned at one line, such that these node points can represent a rigid body motion. Note that definitions of marker positions are slightly different from MarkerSuperElementPosition.',
+    overallDescription=r'A position and orientation (rigid-body) marker attached to a SuperElement, such as ObjectFFRF, ObjectGenericODE2 and ObjectFFRFreducedOrder. The marker acts on the mesh nodes, not on the underlying nodes of the object. On a superelement whose mesh nodes are nodes of the object (ObjectSolidFEM, ObjectGenericODE2, ObjectFFRF), the marker depends on the coordinates of its mesh nodes and of the reference frame only: a connector or load on it is differentiated by these coordinates, and its Jacobians (mbs.ComputeItem) have these columns, those of the reference frame first, then those of the mesh nodes in the order of meshNodeNumbers. On ObjectFFRFreducedOrder, the weighted sums over the mesh nodes are computed once at Assemble as weighted sums of the modes (`precomputeMarkerModes`), so that the cost per evaluation does not grow with the number of mesh nodes. Note that in contrast to the MarkerSuperElementPosition, this marker needs a set of interface nodes which are not aligned at one line, such that these node points can represent a rigid body motion. Note that definitions of marker positions are slightly different from MarkerSuperElementPosition.',
     classType=ClassTypeMarker,
     miniExample=r"""    #a rigid body marker on four mesh nodes of a super element, here four free mass points of a
     #ObjectGenericODE2; the marker averages their motion, a force on it is shared by the weights
@@ -1612,6 +1615,9 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('ParametersHaveChanged',
             implementation='markerInterface.isInitialized = false;'),
         ItemFunctionDef('PostAssemble'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('GetODE2CoordinateSubset',
+            implementation='return markerInterface.HasCoordinateSubset() ? &markerInterface.globalODE2Coordinates : nullptr;'),
         ItemFunction(type='const SuperElementMarkerInterface&', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ValidMarkerInterface', args='const CObjectSuperElement& cObject, SuperElementMarkerInterface& temp',
             description=r'the interface computed at Assemble, or computed into temp if a parameter changed since (#3450)'),

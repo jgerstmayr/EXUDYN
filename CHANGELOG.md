@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 731 | 1.13.798 |
+| 1.13 | Newborn | 732 | 1.13.799 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.799** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid on ObjectSolidFEM: the Jacobian of a joint grows strongly with the number of interface nodes (#3614)
+  - description: A GenericJoint between two MarkerSuperElementRigid on ObjectSolidFEM with about 300 interface nodes each (the eyes of a hinge, TET10) takes about 70 s per Jacobian, against about 1 s for the same plates coupled by spherical joints to rigid bodies and about 1 s for a joint between markers of 87 nodes; the rotation mode of the marker (Alternative or BestFit) makes no difference. Likely the numerical differentiation of the constraint reaction over all marker coordinates, each evaluation of the order of the number of nodes; to be measured and replaced by an analytic or a local derivative (found in \#3611). \[2026-11-21, JG\]: Measured: the joint itself takes 0.05 s per Jacobian (19074 coordinates, 289-node faces); the cost is the numerical differentiation of connectors over all coordinates of the superelement, because a marker on a superelement depends on all of them (CSystemData::ComputeMarkerODE2LTGarray): ObjectConnectorTorsionalSpringDamper between the faces 88 s (2.7 s at 5346 coordinates, O(n^2)), constraintReactionDerivative 111 s. Markers on an ObjectGenericODE2 with empty matrices on the face nodes only: 1.1 s and 2.3 s, the same solution. Decision: MarkerSuperElementRigid and MarkerSuperElementPosition on superelements whose mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2, ObjectFFRF) depend on the coordinates of their mesh nodes and of the reference frame only; their Jacobians have these columns; the load special case of \#3532 becomes the general path. ObjectFFRFreducedOrder is unchanged.
+  - **notes:** MarkerSuperElementRigid and MarkerSuperElementPosition on superelements whose mesh nodes are nodes depend on the coordinates of the reference frame and of their mesh nodes only; connectors and loads are differentiated over these, the Jacobians have these columns; a torsional spring between faces of 289 nodes 1.2 s per Jacobian instead of 88 s; markerSuperElementCoordinatesTest.py.
+  - date resolved: **2026-11-21 15:16**, date raised: 2026-11-20
 - **1.13.798** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` VisualizationSettings: raytracer.lightRadiusVariations default 12, exportImages.saveImageTimeOut default 30000 (#3617)
   - description: raytracer.lightRadiusVariations default 1 -\> 12: soft shadows are cheap since the shadow map, so the raytracer shows blurred shadows by default (openGL.lightX.lightRadius is 0.1 by default). exportImages.saveImageTimeOut 5000 -\> 30000 ms: a slow rendering (raytracer, complex scene) still finishes its image, while a renderer that does not respond does not block forever. The wait loop of CSystem::UpdatePostProcessData polled every 50 ms for a timeout above 5000 ms, which would have slowed every recorded frame; it now polls every 2 ms regardless of the timeout.
   - **notes:** raytracer.lightRadiusVariations 12 and exportImages.saveImageTimeOut 30000 by default; the wait for a recorded image polls every 2 ms regardless of the timeout; revisions.md.

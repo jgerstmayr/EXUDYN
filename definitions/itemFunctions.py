@@ -946,6 +946,16 @@ markerFunctions = [
         args='const CSystemData& cSystemData',
         description='operations done after Assemble(), after those of the objects (#3450)'),
 
+    ItemFunctionLib(classType='Marker', pythonName='AssembleCoordinates',
+        type=Tvoid, destination=DestComp,
+        args='const CSystemData& cSystemData',
+        description='operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors and loads'),
+
+    ItemFunctionLib(classType='Marker', pythonName='GetODE2CoordinateSubset',
+        type='const ArrayIndex*', destination=DestComp,
+        cFlags=CFConst,
+        description='the global ODE2 coordinates of a marker that depends on a part of the coordinates of its object only, in the order of the columns of its Jacobians; nullptr: all coordinates'),
+
     ItemFunctionLib(classType='Marker', pythonName='PostNewtonStep',
         type=Tvoid, destination=DestComp,
         args='CSystemData& cSystemData, const MarkerData& markerData',

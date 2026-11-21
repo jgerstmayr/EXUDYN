@@ -767,6 +767,9 @@ void CSystem::AssembleLTGLists(const MainSystem& mainSystem)
 	listAE.Flush();
 	listData.Flush();
 
+	//the markers that depend on a part of the coordinates of their object, before the lists of the connectors
+	for (CMarker* marker : cSystemData.GetCMarkers()) { marker->AssembleCoordinates(cSystemData); }
+
 	ObjectContainer<ArrayIndex>& listODE2numDiff = cSystemData.GetLocalToGlobalODE2NumDiff();
 	listODE2numDiff.Flush();
 	ObjectContainer<ArrayIndex>& listODE1numDiff = cSystemData.GetLocalToGlobalODE1NumDiff();

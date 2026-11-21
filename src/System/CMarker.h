@@ -111,6 +111,12 @@ public: //
 	virtual void ParametersHaveChanged() {}
 	//! operations done after Assemble(), after those of the objects, if the system is consistent (#3450)
 	virtual void PostAssemble(const CSystemData& cSystemData) {}
+	//! operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors
+	//! and loads
+	virtual void AssembleCoordinates(const CSystemData& cSystemData) {}
+	//! the global ODE2 coordinates of a marker on an object that depends on a part of the coordinates of the object only,
+	//! in the order of the columns of its Jacobians; nullptr: all coordinates of its objects
+	virtual const ArrayIndex* GetODE2CoordinateSubset() const { return nullptr; }
 
 	//! true if the marker calls Python user functions itself (MarkerBodyUser, #3065): it and what depends on it are drawn in
 	//! the main thread (#3003)

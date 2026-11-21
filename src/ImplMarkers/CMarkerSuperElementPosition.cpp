@@ -36,7 +36,25 @@ const SuperElementMarkerInterface& CMarkerSuperElementPosition::ValidMarkerInter
 {
 	if (markerInterface.isInitialized) { return markerInterface; }
 	cObject.CObjectSuperElement::InitializeMarkerInterface(parameters.meshNodeNumbers, parameters.weightingFactors, false, false, temp);
+	//the columns of the Jacobians are those of the coordinate lists of the system, assembled for the mesh nodes then
+	if (markerInterface.HasCoordinateSubset())
+	{
+		bool sameMeshNodes = markerInterface.coordinatesMeshNodes.NumberOfItems() == parameters.meshNodeNumbers.NumberOfItems();
+		for (Index i = 0; sameMeshNodes && i < parameters.meshNodeNumbers.NumberOfItems(); i++)
+		{
+			sameMeshNodes = markerInterface.coordinatesMeshNodes[i] == parameters.meshNodeNumbers[i];
+		}
+		CHECKandTHROW(sameMeshNodes, "MarkerSuperElementPosition: meshNodeNumbers changed after Assemble(); call mbs.Assemble() before the next evaluation", ExudynModelError);
+		temp.CopyCoordinates(markerInterface);
+	}
 	return temp;
+}
+
+//! the coordinates of the mesh nodes and the frame, which the coordinate lists of the connectors and loads take
+void CMarkerSuperElementPosition::AssembleCoordinates(const CSystemData& cSystemData)
+{
+	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber()));
+	cObject.InitializeMarkerCoordinates(parameters.meshNodeNumbers, markerInterface);
 }
 
 //! position = framePosition + frameRotation * sum_i w_i (local position of mesh node i)
@@ -96,7 +114,7 @@ void CMarkerSuperElementPosition::GetKinematicsJacobianPosition(const CSystemDat
 
 Index CMarkerSuperElementPosition::GetODE2Size(const CSystemData& cSystemData, MarkerTemp& temp) const
 {
-	return cSystemData.GetCObjects()[GetObjectNumber()]->GetODE2Size();
+	return markerInterface.HasCoordinateSubset() ? markerInterface.globalODE2Coordinates.NumberOfItems() : cSystemData.GetCObjects()[GetObjectNumber()]->GetODE2Size();
 }
 
 void CMarkerSuperElementPosition::AddGeneralizedForce(const CSystemData& cSystemData, const Vector3D& force, MarkerTemp& temp, LinkedDataVector& ode2Lhs) const

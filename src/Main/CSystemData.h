@@ -401,7 +401,11 @@ inline void CSystemData::ComputeMarkerODE2LTGarray(Index markerNumber, ArrayInde
 
 	//pout << "build LTG for " << objectIndex << " (=connector), marker " << markerNumber << "\n";
 	CMarker* marker = GetCMarkers()[markerNumber];
-	if (marker->GetType() & Marker::Object) //was before::Object
+	if (const ArrayIndex* subset = marker->GetODE2CoordinateSubset()) //a part of the coordinates of the object
+	{
+		ltgListODE2.AppendArray(*subset);
+	}
+	else if (marker->GetType() & Marker::Object) //was before::Object
 	{
 		for (Index iLocal = 0; iLocal < marker->GetNumberOfObjects(); iLocal++)
 		{

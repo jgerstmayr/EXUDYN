@@ -6949,6 +6949,29 @@ right away.)*
   coupling needs); revisions.md; the design note Section 9.4 as decided. Raised: #3614 (the Jacobian of joints on
   many-node markers of ObjectSolidFEM, RG22.2.5), #3615 (the TET10 reference at large rotations, RG22.2.6).
 
+<a id="rg22-2-5"></a>
+### RG22.2.5 — MarkerSuperElementRigid/Position depend on the coordinates of their mesh nodes only (2026-11-21, #3614)
+
+- **Diagnosis**: the joint is not the cost (0.05 s per Jacobian at 19074 coordinates, faces of 289 nodes); a marker on
+  a superelement took all coordinates of the object as its own (CSystemData::ComputeMarkerODE2LTGarray), so every
+  connector on it was differentiated numerically over all of them, each evaluation of the size of the body: the
+  ObjectConnectorTorsionalSpringDamper of the hinge 88 s (2.7 s at 5346 coordinates), constraintReactionDerivative
+  111 s. Markers on an ObjectGenericODE2 without matrices on the face nodes ("views"): 1.1 s and 2.3 s, the same
+  solution. Maintainer 2026-11-21: the markers take the relevant coordinates.
+- **The change**: SuperElementMarkerInterface holds the global coordinates of the marker (reference frame first, then
+  the mesh nodes in the order of meshNodeNumbers) and the first column of each mesh node, computed by
+  CObjectSuperElement::InitializeMarkerCoordinates in the new CMarker::AssembleCoordinates at the start of
+  AssembleLTGLists; CMarker::GetODE2CoordinateSubset gives them to the coordinate lists of connectors and loads
+  (ComputeMarkerODE2LTGarray, ComputeODE2SingleLoad, ComputeODE2SingleLoadLTG); GetAccessFunctionSuperElement writes
+  these columns; GetODE2Size and GetKinematicsRigid count them. All coordinates as before for ObjectFFRFreducedOrder
+  (mesh nodes are not nodes), a mesh node given twice, or a marker on all coordinates. The load path of #3532 and
+  GetMeshNodesLocalODE2Coordinates removed, as the general path does the same. A change of meshNodeNumbers after
+  Assemble raises an error at the next evaluation, as the coordinate lists are those of Assemble.
+- **Measured** (19074 coordinates): torsional spring 1.2-1.4 s per Jacobian (88 s), constraintReactionDerivative
+  2.0-2.4 s (111 s); the static solution equal to that on the views to all digits.
+- markerSuperElementCoordinatesTest.py (new): the two-block cantilever with clamp, cut joint, torsional spring and an
+  end force on MarkerSuperElementPosition, against the views; the columns of mbs.ComputeItem. Documentation: the
+  marker pages, ComputeItemType, internals/solidTetrahedra.md, revisions.md.
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

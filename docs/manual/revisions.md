@@ -109,7 +109,7 @@ views for the stress at a point. The single element now computes with the coordi
 instead of differences of positions, which lowers the residual of round-off; for steel it was above the default
 tolerance of Newton's method (#3531). A load on `MarkerSuperElementPosition` or `MarkerSuperElementRigid` is
 differentiated by the coordinates of its mesh nodes and of the reference frame only, not by all coordinates of the
-object; a static solve of 19683 coordinates with an end load takes 15 s instead of 570 s (#3532). `meanDilatation` of
+object; a static solve of 19683 coordinates with an end load takes 15 s instead of 570 s (#3532). The same holds for every connector and joint on these markers, on `ObjectSolidFEM`, `ObjectGenericODE2` and `ObjectFFRF`: the marker depends on these coordinates only, and its Jacobians from `mbs.ComputeItem` have these columns; a torsional spring between two faces of 289 nodes takes 1.2 s per Jacobian instead of 88 s (#3614). `meanDilatation` of
 `ObjectSolidTetrahedron` and `ObjectSolidFEM` takes the volumetric energy of a `MaterialSolidMooneyRivlin` with the
 mean dilatation of each element, one pressure per element, so that nearly incompressible materials do not lock (#3544).
 

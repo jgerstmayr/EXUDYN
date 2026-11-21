@@ -40,7 +40,25 @@ const SuperElementMarkerInterface& CMarkerSuperElementRigid::ValidMarkerInterfac
 {
 	if (markerInterface.isInitialized) { return markerInterface; }
 	cObject.CObjectSuperElement::InitializeMarkerInterface(parameters.meshNodeNumbers, parameters.weightingFactors, true, (Index)parameters.rotationMode, temp);
+	//the columns of the Jacobians are those of the coordinate lists of the system, assembled for the mesh nodes then
+	if (markerInterface.HasCoordinateSubset())
+	{
+		bool sameMeshNodes = markerInterface.coordinatesMeshNodes.NumberOfItems() == parameters.meshNodeNumbers.NumberOfItems();
+		for (Index i = 0; sameMeshNodes && i < parameters.meshNodeNumbers.NumberOfItems(); i++)
+		{
+			sameMeshNodes = markerInterface.coordinatesMeshNodes[i] == parameters.meshNodeNumbers[i];
+		}
+		CHECKandTHROW(sameMeshNodes, "MarkerSuperElementRigid: meshNodeNumbers changed after Assemble(); call mbs.Assemble() before the next evaluation", ExudynModelError);
+		temp.CopyCoordinates(markerInterface);
+	}
 	return temp;
+}
+
+//! the coordinates of the mesh nodes and the frame, which the coordinate lists of the connectors and loads take
+void CMarkerSuperElementRigid::AssembleCoordinates(const CSystemData& cSystemData)
+{
+	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber()));
+	cObject.InitializeMarkerCoordinates(parameters.meshNodeNumbers, markerInterface);
 }
 
 //! the weighted rotation of the mesh nodes, in the frame of the superelement; the best fit: the rotation vector of
@@ -262,7 +280,7 @@ Index CMarkerSuperElementRigid::GetKinematicsRigid(const CSystemData& cSystemDat
 	kinematics.frame = HomogeneousTransformation(temp.rotation, position);
 	GetVelocity(cSystemData, kinematics.velocity, ConfigurationType::Current);
 	GetAngularVelocityLocal(cSystemData, kinematics.angularVelocityLocal, ConfigurationType::Current);
-	return cSystemData.GetCObjects()[GetObjectNumber()]->GetODE2Size();
+	return markerInterface.HasCoordinateSubset() ? markerInterface.globalODE2Coordinates.NumberOfItems() : cSystemData.GetCObjects()[GetObjectNumber()]->GetODE2Size();
 }
 
 //! the L0 with the Jacobians for the Jacobian chains (#2745)

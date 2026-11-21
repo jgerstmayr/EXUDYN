@@ -1,0 +1,11 @@
+{
+  "number": 3619,
+  "title": "The interface study and markerSuperElementRigidBeamTest.py: the tip couple acts on the frame of the superelement, not on the interface",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "MEDIUM",
+  "description": "The couple of forces at offset +-0.05 of the tip marker (MarkerSuperElementRigid offset) does not turn with the interface: on ObjectSolidFEM it is a fixed shift and the two forces cancel (no torque), on ObjectFFRFreducedOrder it twists the reference frame. The RBE3 cases of the study (beam, tube, L, hinge) and the verdicts of markerSuperElementRigidBeamTest.py therefore compare different loads; the RBE2 references apply it correctly. The couple is applied at material points (nodes of the tip face) in all models, the TET10 references take Neo-Hooke where Saint Venant-Kirchhoff fails (#3615), the affected cases are rerun and the design note, theoryModal.md and the test are corrected.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20"
+}

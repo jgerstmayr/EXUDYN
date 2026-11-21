@@ -23,35 +23,49 @@
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-bool CObjectSuperElement::GetMeshNodesLocalODE2Coordinates(const ArrayIndex& meshNodeNumbers, ArrayIndex& localCoordinates) const
+void CObjectSuperElement::InitializeMarkerCoordinates(const ArrayIndex& meshNodeNumbers, SuperElementMarkerInterface& markerInterface) const
 {
+	markerInterface.coordinatesMeshNodes = meshNodeNumbers;
+	markerInterface.globalODE2Coordinates.SetNumberOfItems(0);
+	markerInterface.meshNodeColumns.SetNumberOfItems(0);
+
 	Index frameNode = 0;
 	bool hasFrame = HasReferenceFrame(frameNode);
 	const Index nNodes = GetNumberOfMeshNodes() + (hasFrame ? 1 : 0); //the nodes with ODE2 coordinates come first
-	if (nNodes > GetNumberOfNodes()) { return false; } //mesh nodes that are not nodes, as modes
+	if (nNodes > GetNumberOfNodes()) { return; } //mesh nodes that are not nodes, as modes
 	for (Index i = nNodes; i < GetNumberOfNodes(); i++) //further nodes only without ODE2 coordinates, as data nodes (#3550)
 	{
-		if (GetCNode(i)->GetNumberOfODE2Coordinates() != 0) { return false; }
+		if (GetCNode(i)->GetNumberOfODE2Coordinates() != 0) { return; }
+	}
+	for (Index meshNode : meshNodeNumbers)
+	{
+		if (meshNode < 0 || meshNode >= GetNumberOfMeshNodes()) { return; }
+	}
+	thread_local std::vector<bool> used; //a mesh node given twice: all coordinates, as the columns would add up
+	used.assign(GetNumberOfMeshNodes(), false);
+	for (Index meshNode : meshNodeNumbers)
+	{
+		if (used[meshNode]) { return; }
+		used[meshNode] = true;
 	}
 
-	//the first local coordinate of each node
-	thread_local std::vector<Index> nodeStart;
-	nodeStart.resize(nNodes + 1);
-	nodeStart[0] = 0;
-	for (Index i = 0; i < nNodes; i++) { nodeStart[i + 1] = nodeStart[i] + GetCNode(i)->GetNumberOfODE2Coordinates(); }
-
-	localCoordinates.SetNumberOfItems(0);
+	ArrayIndex& coordinates = markerInterface.globalODE2Coordinates;
 	auto AddNode = [&](Index node)
 	{
-		for (Index k = nodeStart[node]; k < nodeStart[node + 1]; k++) { localCoordinates.Append(k); }
+		const CNode* cNode = GetCNode(node);
+		for (Index k = 0; k < cNode->GetNumberOfODE2Coordinates(); k++) { coordinates.Append(cNode->GetGlobalODE2CoordinateIndex() + k); }
 	};
 	if (hasFrame) { AddNode(frameNode); }
 	for (Index meshNode : meshNodeNumbers)
 	{
-		if (meshNode < 0 || meshNode >= GetNumberOfMeshNodes()) { return false; }
+		markerInterface.meshNodeColumns.Append(coordinates.NumberOfItems());
 		AddNode(hasFrame && meshNode >= frameNode ? meshNode + 1 : meshNode); //the mesh nodes are the other nodes, in their order
 	}
-	return true;
+	if (coordinates.NumberOfItems() == GetODE2Size()) //all coordinates: the layout of the object
+	{
+		coordinates.SetNumberOfItems(0);
+		markerInterface.meshNodeColumns.SetNumberOfItems(0);
+	}
 }
 
 Vector3D CObjectSuperElement::GetMeshNodePositionVisualization(Index meshNodeNumber, Real deformationScaleFactor) const

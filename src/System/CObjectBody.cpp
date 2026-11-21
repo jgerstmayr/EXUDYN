@@ -507,7 +507,9 @@ void CObjectSuperElement::GetAccessFunctionSuperElement(AccessFunctionType acces
 	const bool hasReferenceFrame = HasReferenceFrame(localReferenceNodeIndex);
 	typedef ConstSizeMatrix<CNodeRigidBody::nDim3D * (CNodeRigidBody::maxDisplacementCoordinates + CNodeRigidBody::maxRotationCoordinates)> NodeJacobian;
 
-	value.SetNumberOfRowsAndColumns(nDim3D, GetODE2Size());
+	//the columns: the coordinates of the marker only (frame, then the mesh nodes), or all coordinates of the object
+	const bool subset = markerInterface.HasCoordinateSubset();
+	value.SetNumberOfRowsAndColumns(nDim3D, subset ? markerInterface.globalODE2Coordinates.NumberOfItems() : GetODE2Size());
 	value.SetAll(0.);
 
 	switch ((Index)accessType)
@@ -539,7 +541,7 @@ void CObjectSuperElement::GetAccessFunctionSuperElement(AccessFunctionType acces
 			Matrix3D jac = A;
 			jac *= weightingFactors[i];
 			EXUmath::ApplyTransformation33Template<NodeJacobian>(jac, posJac0);
-			value.SetSubmatrix(posJac0, 0, GetLocalODE2CoordinateIndexPerNode(iNode));
+			value.SetSubmatrix(posJac0, 0, subset ? markerInterface.meshNodeColumns[i] : GetLocalODE2CoordinateIndexPerNode(iNode));
 		}
 
 		if (hasReferenceFrame)
@@ -583,7 +585,7 @@ void CObjectSuperElement::GetAccessFunctionSuperElement(AccessFunctionType acces
 			Vector3D p = GetMeshNodeLocalPosition(meshNodeNumbers[i], ConfigurationType::Reference) - markerInterface.referencePosition;
 			if (markerInterface.bestFit) { p = bestFitRotation * p; } //the turned reference positions (#3606)
 			Matrix3D jac = weightingFactors[i] * weighting * RigidBodyMath::Vector2SkewMatrix(p);
-			Index offset = meshNodeNumbers[i] * 3;
+			Index offset = subset ? markerInterface.meshNodeColumns[i] : meshNodeNumbers[i] * 3;
 			for (Index j = 0; j < 3; j++)
 			{
 				for (Index k = 0; k < 3; k++)
