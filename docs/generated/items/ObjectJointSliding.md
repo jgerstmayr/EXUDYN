@@ -128,7 +128,7 @@ if `activeConnector = False`, the algebraic equations are changed to:
 $$
 \begin{aligned}
 \lambda_0 &= 0,   \\
-\ldots && ,   \\
+\ldots & ,   \\
 \lambda_5 &= 0,   \\
 s &= 0
 \end{aligned}

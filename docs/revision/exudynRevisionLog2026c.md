@@ -6985,6 +6985,26 @@ right away.)*
   reference point would qualify as well. A user function is differentiated, as it may read the state.
 - test_systemJacobians.py: the Jacobian with the load on the solid equals that without it, a rigid body with the center
   of mass off the reference point still gets its part.
+<a id="rg3-55"></a>
+### RG3.55 — the PDF: formulas within the text width, a darker green, the log baseline (2026-11-21, #3620)
+
+- Maintainer 2026-11-21: review the findings of checkPdfLog.py, then rewrite the baseline; the formulas of the
+  sphere-sphere contact leave the page, the green of the marked terms is too light.
+- theoryContact.md, sphere-sphere and ANCF cable-circle contact: every wide display formula broken into lines (the
+  widest 220 pt over the text), the `&&` and `&\approx&` of aligned environments - which put the rest of a row into a
+  further column beyond the page - replaced by `&\quad` and `&\approx`; the Jacobian of the contact in blocks of
+  $\fv_{m0,LHS}$, $\fv_{m1,LHS}$; in the derivative of $\vv_t$ the repeated term with the unnormalized $\nv$ removed
+  (the derivative of the projection has two terms, both with $\nv_0$); the rotation term multiplied by
+  $\Jm_{pos}$ as in its derivation. Items: the same `&&` in ObjectRigidBody, ObjectFFRF, ObjectFFRFreducedOrder,
+  ObjectConnectorSpringDamper and ObjectJointSliding, the equations of motion of ObjectFFRF and
+  ObjectFFRFreducedOrder and the forces and sub-Jacobians of ObjectConnectorSpringDamper on several lines (426 pt, 245
+  pt and 149 pt over the text before); the Jacobian of ObjectConnectorSpringDamper had $\partial \Qm_{SD,m0} /
+  \partial \qv_{m1}$ in the place of $\partial \Qm_{SD,m1} / \partial \qv_{m0}$.
+- termC: RGB 0 128 0 (CSS green, as MathJax showed it) instead of xcolor green 0 255 0, in both outputs.
+- The findings of the log: no errors, no missing characters or references; of the 269 new ones beyond 20 pt, 266 are
+  in the developer documentation (tables with long setting and file names, code lines of ffmpeg and a Visual Studio
+  path) and 3 lines of the issue list - accepted; the remaining formulas beyond 20 pt are inline math in tables of the
+  item pages. Baseline rewritten: 581 findings, 0 new.
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

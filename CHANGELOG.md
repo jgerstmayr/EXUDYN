@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 733 | 1.13.800 |
+| 1.13 | Newborn | 734 | 1.13.801 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.801** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PDF: the formulas of the contact theory leave the text width, the green of the marked terms is too light (#3620)
+  - description: theoryContact.md, the sphere-sphere and the ANCF cable-circle contact: display formulas wider than the text in the PDF (up to 220 pt), several aligned environments with && instead of a line continuation; the green of termC (xcolor green, 0 255 0) is hard to read on white, MathJax shows CSS green (0 128 0). The formulas are broken into lines, termC becomes RGB 0 128 0 in both, the stale baseline of checkPdfLog.py (269 new findings, mostly long code names in tables and content that changed) is reviewed and rewritten.
+  - **notes:** The wide display formulas of theoryContact.md and of ObjectRigidBody, ObjectFFRF, ObjectFFRFreducedOrder, ObjectConnectorSpringDamper, ObjectJointSliding on several lines, && of aligned environments removed, two typos of the Jacobians corrected; termC RGB 0 128 0; checkPdfLog.py baseline rewritten after the review (581 findings, 0 new).
+  - date resolved: **2026-11-21 16:02**, date raised: 2026-11-21
 - **1.13.800** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Static solver: the Jacobian of a constant load on MarkerBodyMass is differentiated numerically over all coordinates of the body (#3618)
   - description: LoadMassProportional (and other loads whose generalized force does not depend on the coordinates) on a MarkerBodyMass of ObjectSolidFEM: with staticSolver.computeLoadsJacobian (default True) the load is differentiated numerically over all coordinates of the body, 2.0 s of a 2.05 s Jacobian for 6069 nodes, although its derivative is zero. Loads whose generalized force is constant are skipped in JacobianODE2Loads.
   - **notes:** JacobianODE2Loads skips LoadMassProportional (no user function, not bodyFixed) on bodies whose positions are linear in their coordinates (nodes with positions and no orientations, no reference frame): 6069 nodes under gravity 0.05 s per static Jacobian instead of 2 s; test\_systemJacobians.py.

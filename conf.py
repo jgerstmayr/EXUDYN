@@ -412,7 +412,7 @@ mathjax3_config = {
 #theory:
             'termA': [r'{\color{blue}{#1}}',1],
             'termB': [r'{\color{red}{#1}}',1],
-            'termC': [r'{\color{green}{#1}}',1],
+            'termC': [r'{\color[RGB]{0,128,0}{#1}}',1], #the CSS green; xcolor green (0,255,0) is hard to read on white
 #solver:
             #braces around the argument: MathJax reads \ddot \mathbf{q} as intended, LaTeX reads
             #it as \ddot{\mathbf} and stops

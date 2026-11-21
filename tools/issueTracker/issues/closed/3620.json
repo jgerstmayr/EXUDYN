@@ -1,0 +1,15 @@
+{
+  "number": 3620,
+  "title": "PDF: the formulas of the contact theory leave the text width, the green of the marked terms is too light",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "theoryContact.md, the sphere-sphere and the ANCF cable-circle contact: display formulas wider than the text in the PDF (up to 220 pt), several aligned environments with && instead of a line continuation; the green of termC (xcolor green, 0 255 0) is hard to read on white, MathJax shows CSS green (0 128 0). The formulas are broken into lines, termC becomes RGB 0 128 0 in both, the stale baseline of checkPdfLog.py (269 new findings, mostly long code names in tables and content that changed) is reviewed and rewritten.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 16:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The wide display formulas of theoryContact.md and of ObjectRigidBody, ObjectFFRF, ObjectFFRFreducedOrder, ObjectConnectorSpringDamper, ObjectJointSliding on several lines, && of aligned environments removed, two typos of the Jacobians corrected; termC RGB 0 128 0; checkPdfLog.py baseline rewritten after the review (581 findings, 0 new).",
+  "resolvedInVersion": "1.13.801"
+}

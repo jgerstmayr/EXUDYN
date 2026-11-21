@@ -344,6 +344,12 @@ CLOSED 2026-11-19 (#3604): CLAUDE.md part A (using) and B (developing), CLAUDE.l
 
 CLOSED 2026-11-19 (#3605): CODING_STYLE.md sections 1 and 10.2; log 2026 appendix: facts 18, 19, 19a, 26-29 and the transition table; WORKFLOW.md without the caveats of facts 11 and 13; next step 5. [log](exudynRevisionLog2026c.md#rg3-54)
 
+### **CLOSED_RG3.55** The PDF: the formulas of the contact theory within the text width, a darker green of the marked terms, the log baseline reviewed
+
+#3620. Maintainer 2026-11-21: review the findings of checkPdfLog.py, then rewrite the baseline; the formulas of the sphere-sphere contact (the derivative of f_c by the velocities) leave the page, the green is too light.
+
+CLOSED 2026-11-21 (#3620): the wide formulas of the contact theory and of five item pages on several lines, termC RGB 0 128 0, the baseline rewritten (581 findings, 0 new).
+
 ## **OPEN_RG4** Implementation problems and bugs
 
 Real, reproducible problems that need a plan rather than a fix. Put off by a decision of the maintainer, not planned:
