@@ -155,8 +155,10 @@ The list is {ref}`sec-listofabbreviations`, generated from the dictionary `abbre
 
 ### References in comments
 
-A comment that explains why code is the way it is cites the **issue** (`#2411`), not a step of the
-revision plan: comments stay for years, issue numbers are stable and the issue names its plan step.
+A comment that explains why code is the way it is may cite the **issue** (`#2411`), never a step of
+the revision plan: comments stay for years, issue numbers are stable and the issue names its plan step.
+Cite one only where the reason is not evident from the code (a workaround, a limitation, a decision);
+a function description or docstring carries no issue numbers (see below).
 Plan steps are cited in issues and commit messages as "revision2026c step RG4.21" (the rules of
 [`exudynRevisionPlan2026c.md`](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026c.md)).
 
@@ -171,8 +173,11 @@ model or an example, a figure caption — and it is the rule the maintainer gave
   to know **what the model computes**, not what the file was called before.
 - **never open a section with history.** If the first sentence is about a change, the reader has to
   read past it to reach the subject.
-- **cite the issue, not the plan step**, for the same reason as in a comment — and the issue number
-  is a link a reader of the documentation can actually follow, which is why it stays.
+- **no history by issue numbers.** Which issue added a feature or fixed a behaviour is not part of a
+  docstring, an item or function description, or a manual page; the issue list in the documentation
+  is searchable and, with the commits, holds that history. A manual page cites an issue only where
+  the reader needs it: a limitation, an open problem, a special case, a known workaround. A plan
+  step is never cited in documentation or in a docstring.
 - **a reason for a change, where it helps, goes last and stays short** — one clause after the
   informative text, not before it.
 - What changed between releases is said **once**, for users, in

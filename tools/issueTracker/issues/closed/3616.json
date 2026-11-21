@@ -1,0 +1,15 @@
+{
+  "number": 3616,
+  "title": "Developer rules: brief commit messages, no history by issue numbers in descriptions, check what cites an issue when resolving it",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "CLAUDE.md, CODING_STYLE.md §6 and WORKFLOW.md §9: a commit message states the consequences briefly and refers to the issues for details, naming a plan step only when the commit completes it; docstrings and item or function descriptions carry no issue numbers and never a plan step, a manual page cites an issue only for a limitation, an open problem, a special case or a workaround (the issue list and the commits hold the history); before an issue is resolved, the code and documentation are searched for its number and the citing places are updated.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 14:39",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "CLAUDE.md, CODING_STYLE.md §6, WORKFLOW.md §9: brief commit messages by consequences and issues; no issue numbers in docstrings and descriptions, a manual page cites an issue for limitations and open problems only; the issue number is searched before resolving.",
+  "resolvedInVersion": "1.13.797"
+}

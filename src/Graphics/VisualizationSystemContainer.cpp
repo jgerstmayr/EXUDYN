@@ -86,7 +86,7 @@ void VisualizationSystemContainer::UpdateGraphicsData()
 	updateGraphicsDataNowInternal = false; //only valid for one run; may not be earlier, as item->UpdateGraphicsData(...) needs this flag!
 }
 
-Index globalTimeOutVisualizationContainer = 5000;
+Index globalTimeOutVisualizationContainer = 30000; //the default of exportImages.saveImageTimeOut
 
 // put this to SystemContainer ...
 //! perform render update and save the current openGL window to file using the visualization settings

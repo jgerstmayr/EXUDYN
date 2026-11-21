@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 729 | 1.13.796 |
+| 1.13 | Newborn | 731 | 1.13.798 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.798** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` VisualizationSettings: raytracer.lightRadiusVariations default 12, exportImages.saveImageTimeOut default 30000 (#3617)
+  - description: raytracer.lightRadiusVariations default 1 -\> 12: soft shadows are cheap since the shadow map, so the raytracer shows blurred shadows by default (openGL.lightX.lightRadius is 0.1 by default). exportImages.saveImageTimeOut 5000 -\> 30000 ms: a slow rendering (raytracer, complex scene) still finishes its image, while a renderer that does not respond does not block forever. The wait loop of CSystem::UpdatePostProcessData polled every 50 ms for a timeout above 5000 ms, which would have slowed every recorded frame; it now polls every 2 ms regardless of the timeout.
+  - **notes:** raytracer.lightRadiusVariations 12 and exportImages.saveImageTimeOut 30000 by default; the wait for a recorded image polls every 2 ms regardless of the timeout; revisions.md.
+  - date resolved: **2026-11-21 14:39**, date raised: 2026-11-21
+- **1.13.797** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Developer rules: brief commit messages, no history by issue numbers in descriptions, check what cites an issue when resolving it (#3616)
+  - description: CLAUDE.md, CODING\_STYLE.md §6 and WORKFLOW.md §9: a commit message states the consequences briefly and refers to the issues for details, naming a plan step only when the commit completes it; docstrings and item or function descriptions carry no issue numbers and never a plan step, a manual page cites an issue only for a limitation, an open problem, a special case or a workaround (the issue list and the commits hold the history); before an issue is resolved, the code and documentation are searched for its number and the citing places are updated.
+  - **notes:** CLAUDE.md, CODING\_STYLE.md §6, WORKFLOW.md §9: brief commit messages by consequences and issues; no issue numbers in docstrings and descriptions, a manual page cites an issue for limitations and open problems only; the issue number is searched before resolving.
+  - date resolved: **2026-11-21 14:39**, date raised: 2026-11-21
 - **1.13.796** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: rotationMode (Standard, Alternative, BestFit), the consistent tangent operator, useAlternativeApproach and rotationsExponentialMap deprecated (#3613)
   - description: MarkerSuperElementRigid gets the parameter rotationMode with the enumeration MarkerRotationMode: Alternative (the default) - the alternative approach whose angular velocity and rotation Jacobian are the rate of its rotation exp(theta), with the transposed tangent operator; BestFit - the best-fit rotation, for superelements without a reference frame such as ObjectSolidFEM and large rotations of the interface; Standard - deprecated, as it gives half the bending rotation of a flat face. useAlternativeApproach is deprecated and forwards to rotationMode; rotationsExponentialMap is deprecated, its default 2 is the consistent operator. The test models of the marker show which mode fits which case: run directly with the renderer and the full setups, in the test suite short, coarse and without NGsolve.
   - **notes:** MarkerSuperElementRigid: the parameter rotationMode (exu.MarkerRotationMode Standard, Alternative, BestFit, or 0 to 2), default Alternative for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard deprecated. useAlternativeApproach (forwarding to rotationMode) and rotationsExponentialMap are deprecated. The test models markerSuperElementRigidBeamTest.py and markerSuperElementRigidSolidTest.py show which mode fits which body; the manual, theoryModal.md, describes the modes with the measured comparison.

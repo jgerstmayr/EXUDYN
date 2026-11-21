@@ -1699,8 +1699,8 @@ extern Index globalTimeOutVisualizationContainer; //hack, as there is no communi
 void CSystem::UpdatePostProcessData(bool recordImage, bool visualizationStateUpdateAvailable)
 {
 	Index i = 0;
-	//this is a hard-coded value, as visualizationSettings are not available here ...:
-	Index timerMilliseconds = globalTimeOutVisualizationContainer <= 5000 ? 2 : 50;
+	//the polling interval does not depend on the timeout, which would slow down every recorded frame
+	Index timerMilliseconds = 2;
 
 	//wait with new update until last image recording has been finished
 	//this loop does not get caught except for we do recording of images

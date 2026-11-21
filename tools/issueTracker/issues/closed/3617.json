@@ -1,0 +1,15 @@
+{
+  "number": 3617,
+  "title": "VisualizationSettings: raytracer.lightRadiusVariations default 12, exportImages.saveImageTimeOut default 30000",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "raytracer.lightRadiusVariations default 1 -> 12: soft shadows are cheap since the shadow map, so the raytracer shows blurred shadows by default (openGL.lightX.lightRadius is 0.1 by default). exportImages.saveImageTimeOut 5000 -> 30000 ms: a slow rendering (raytracer, complex scene) still finishes its image, while a renderer that does not respond does not block forever. The wait loop of CSystem::UpdatePostProcessData polled every 50 ms for a timeout above 5000 ms, which would have slowed every recorded frame; it now polls every 2 ms regardless of the timeout.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 14:39",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "raytracer.lightRadiusVariations 12 and exportImages.saveImageTimeOut 30000 by default; the wait for a recorded image polls every 2 ms regardless of the timeout; revisions.md.",
+  "resolvedInVersion": "1.13.798"
+}

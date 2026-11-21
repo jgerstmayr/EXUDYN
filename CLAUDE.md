@@ -62,7 +62,8 @@ Every developer keeps their own; it is never committed.
 | the closed plans [2026b](docs/revision/exudynRevisionPlan2026b.md), [2026](docs/revision/exudynRevisionPlan2026.md) | **when needed** - a step cited by its number |
 
 Steps are cited as "revision2026c step RG4.21" (or "revision2026b step RG12.29", "revision2026 step R4.10.3") in issues
-and commits; code, comments and documentation cite the **issue** (`#2884`).
+and in the commit that completes the step; a code comment cites the **issue** (`#2884`) where the reason is not evident
+from the code, documentation only as rule 7 says.
 
 ### What the project is
 
@@ -115,8 +116,10 @@ index.md, README.rst, CHANGELOG.md     the table of contents and landing page (h
 6. **Keep the project small.** numpy is the only mandatory runtime dependency; optional ones (scipy, networkx, Gym,
    stable-baselines, NGsolve) fail clearly at the point of use. Dev-only tools are fine. No heavy C++ dependencies.
 7. **Documentation says what IS, not what it was** - every text a reader meets describes the thing, not its history;
-   it cites the issue, not the plan step; a reason goes last, in one clause. What changed between releases is said
-   once, in `docs/manual/revisions.md` (CODING_STYLE.md §6, #2646).
+   a reason goes last, in one clause. No issue numbers in docstrings and item or function descriptions, never a plan
+   step; a manual page cites an issue only for a limitation, an open problem or a special case - the searchable issue
+   list and the commits hold the history. What changed between releases is said once, in `docs/manual/revisions.md`
+   (CODING_STYLE.md §6).
 8. **A description in `definitions/`** follows [definitions/README.md](definitions/README.md) §*Writing a description*
    and nothing else: it goes through one converter, and what is not listed there reaches the page as itself (#2655).
 9. **Match the local style of the file you edit.** Doxygen comments and the `#**` doc comments are deprecated; do not
@@ -143,7 +146,9 @@ index.md, README.rst, CHANGELOG.md     the table of contents and landing page (h
 
 Raise or pick an issue → put it into the plan → make the change, with its documentation and test → pass the four gates
 (build, regeneration clean, the full `runTestSuite.py`, docs and plan updated) → write the log entry →
-`exudev issue resolve` → present the commit overview and wait for approval. Closing a group includes the cleanup review
+`exudev issue resolve` (before it: `git grep` the issue number and update what cites it) → present the commit overview
+and wait for approval. **Commit messages are brief**: the consequences, not the low-level changes; the issues carry the
+details; a plan step is named only when the commit completes it (WORKFLOW.md §9). Closing a group includes the cleanup review
 of CODING_STYLE.md, *Working principles*. Details and the commit tiers: [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md).
 
 ### Ask before

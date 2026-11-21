@@ -866,6 +866,15 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 
 Example: `BUG #2107: fix 32-byte alignment of VectorBase under AVX2`
 
+**Keep the message brief.** Say what changes for a user or a developer - the consequences, if
+there are any - not the low-level edits: the issues hold the details, the diff holds the rest. Cross-
+reference by the issue; name a plan step only when the commit completes it (or one of its
+sub-steps). A summary that grows to a paragraph belongs in the issue or the log entry.
+
+**Before resolving an issue**, search the code and the documentation for its number
+(`git grep -n "#2107"`) and check each place: a limitation, a workaround or an open problem that
+cites the issue may now be wrong, and the text is updated with the resolution.
+
 ## 10. Build and release scripts
 
 One driver, `exudev` (`exudev.bat` in the repository root; `python tools/exudev` elsewhere). It
