@@ -6972,6 +6972,19 @@ right away.)*
 - markerSuperElementCoordinatesTest.py (new): the two-block cantilever with clamp, cut joint, torsional spring and an
   end force on MarkerSuperElementPosition, against the views; the columns of mbs.ComputeItem. Documentation: the
   marker pages, ComputeItemType, internals/solidTetrahedra.md, revisions.md.
+<a id="rg22-2-7"></a>
+### RG22.2.7 — the Jacobian of constant loads on MarkerBodyMass (2026-11-21, #3618)
+
+- Found in RG22.2.5: LoadMassProportional on ObjectSolidFEM was differentiated numerically over all coordinates of the
+  body in the static solver (computeLoadsJacobian True by default), 2.0 s of a 2.05 s Jacobian for 6069 nodes, with a
+  zero result. Maintainer 2026-11-21: optimize it if it does not cost much code.
+- JacobianODE2Loads skips a LoadMassProportional without user function and not bodyFixed if the positions of its body
+  are linear in the coordinates: every node with ODE2 coordinates has a position and no orientation and no generic
+  coordinates, and the body has no reference frame (ObjectSolidFEM, ObjectSolidTetrahedron, mass points, ANCF
+  cables); all other bodies are differentiated as before - conservative, as a rigid body with its center of mass at the
+  reference point would qualify as well. A user function is differentiated, as it may read the state.
+- test_systemJacobians.py: the Jacobian with the load on the solid equals that without it, a rigid body with the center
+  of mass off the reference point still gets its part.
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

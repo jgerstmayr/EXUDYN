@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 732 | 1.13.799 |
+| 1.13 | Newborn | 733 | 1.13.800 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.800** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Static solver: the Jacobian of a constant load on MarkerBodyMass is differentiated numerically over all coordinates of the body (#3618)
+  - description: LoadMassProportional (and other loads whose generalized force does not depend on the coordinates) on a MarkerBodyMass of ObjectSolidFEM: with staticSolver.computeLoadsJacobian (default True) the load is differentiated numerically over all coordinates of the body, 2.0 s of a 2.05 s Jacobian for 6069 nodes, although its derivative is zero. Loads whose generalized force is constant are skipped in JacobianODE2Loads.
+  - **notes:** JacobianODE2Loads skips LoadMassProportional (no user function, not bodyFixed) on bodies whose positions are linear in their coordinates (nodes with positions and no orientations, no reference frame): 6069 nodes under gravity 0.05 s per static Jacobian instead of 2 s; test\_systemJacobians.py.
+  - date resolved: **2026-11-21 15:38**, date raised: 2026-11-21
 - **1.13.799** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid on ObjectSolidFEM: the Jacobian of a joint grows strongly with the number of interface nodes (#3614)
   - description: A GenericJoint between two MarkerSuperElementRigid on ObjectSolidFEM with about 300 interface nodes each (the eyes of a hinge, TET10) takes about 70 s per Jacobian, against about 1 s for the same plates coupled by spherical joints to rigid bodies and about 1 s for a joint between markers of 87 nodes; the rotation mode of the marker (Alternative or BestFit) makes no difference. Likely the numerical differentiation of the constraint reaction over all marker coordinates, each evaluation of the order of the number of nodes; to be measured and replaced by an analytic or a local derivative (found in \#3611). \[2026-11-21, JG\]: Measured: the joint itself takes 0.05 s per Jacobian (19074 coordinates, 289-node faces); the cost is the numerical differentiation of connectors over all coordinates of the superelement, because a marker on a superelement depends on all of them (CSystemData::ComputeMarkerODE2LTGarray): ObjectConnectorTorsionalSpringDamper between the faces 88 s (2.7 s at 5346 coordinates, O(n^2)), constraintReactionDerivative 111 s. Markers on an ObjectGenericODE2 with empty matrices on the face nodes only: 1.1 s and 2.3 s, the same solution. Decision: MarkerSuperElementRigid and MarkerSuperElementPosition on superelements whose mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2, ObjectFFRF) depend on the coordinates of their mesh nodes and of the reference frame only; their Jacobians have these columns; the load special case of \#3532 becomes the general path. ObjectFFRFreducedOrder is unchanged.
   - **notes:** MarkerSuperElementRigid and MarkerSuperElementPosition on superelements whose mesh nodes are nodes depend on the coordinates of the reference frame and of their mesh nodes only; connectors and loads are differentiated over these, the Jacobians have these columns; a torsional spring between faces of 289 nodes 1.2 s per Jacobian instead of 88 s; markerSuperElementCoordinatesTest.py.

@@ -459,3 +459,37 @@ def test_theTreeJacobianHasTheDerivativeOfTheMassMatrixTimesTheAccelerations():
     #the Jacobian of the right-hand side: minus that of the left-hand side
     difference = np.max(np.abs((jacobians[1] - jacobians[0])[:nTree, :nTree] - derivative[:nTree, :nTree]))
     assert difference < 1e-5*max(1., np.max(np.abs(derivative))), difference
+
+
+@pytest.mark.parametrize('gravityOn', ['solid', 'rigid'])
+def test_aConstantMassProportionalLoadAddsNothingToTheJacobian(gravityOn):
+    """LoadMassProportional on ObjectSolidFEM does not depend on the coordinates and is not differentiated; on a rigid
+    body with its center of mass off the reference point it is, and the Jacobian is that of the numerical derivative"""
+    from exudyn.FEM import FEMinterface
+    jacobians = []
+    for withLoad in [False, True]:
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=1e5, poissonsRatio=0.3, density=1000))
+        fem = FEMinterface()
+        fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[2, 1, 1], meshOrder=1)
+        [oMesh, nodes] = fem.CreateSolidFEM(mbs, material)
+        body = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.4, 0.2, 0.1]).Translated([0.1, 0.05, 0]),
+                                   referencePosition=[2, 0, 0], gravity=[0, 0, 0], create2D=False)
+        if withLoad:
+            target = oMesh if gravityOn == 'solid' else body
+            mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=target)), loadVector=[0, -9.81, 2.]))
+        mbs.Assemble()
+        q = np.array(mbs.systemData.GetODE2Coordinates()) + 0.02*np.cos(np.arange(mbs.systemData.ODE2Size()))
+        mbs.systemData.SetODE2Coordinates(q)
+        s = exu.SimulationSettings()
+        solver = exu.MainSolverImplicitSecondOrder()
+        solver.InitializeSolver(mbs, s)
+        solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=1, scalarFactor_ODE2_t=0, scalarFactor_ODE1=0, computeLoadsJacobian=2)
+        jacobians.append(np.array(solver.GetSystemJacobian()))
+        solver.FinalizeSolver(mbs, s)
+    nSolid = 3*len(nodes)
+    difference = np.abs(jacobians[1] - jacobians[0])
+    assert np.max(difference[:nSolid, :nSolid]) == 0.
+    if gravityOn == 'rigid': #the load turns with the center of mass
+        assert np.max(difference[nSolid:, nSolid:]) > 1e-3

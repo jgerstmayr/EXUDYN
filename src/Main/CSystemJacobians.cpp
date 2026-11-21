@@ -49,6 +49,27 @@
 extern Index TScomputeGeneralContact; //registered in CSystem.cpp
 
 
+//! true if the mass-proportional load on the body does not depend on its coordinates: the positions of the body are
+//! linear in its coordinates, as for nodes that have a position and no orientation (ObjectSolidFEM, mass points,
+//! ANCF cables); conservatively false for all others, which are differentiated
+static bool MassProportionalLoadIsConstant(const CObjectBody& body)
+{
+	if ((Index)body.GetType() & (Index)CObjectType::SuperElement)
+	{
+		Index frameNode;
+		if (((const CObjectSuperElement&)body).HasReferenceFrame(frameNode)) { return false; }
+	}
+	for (Index i = 0; i < body.GetNumberOfNodes(); i++)
+	{
+		const CNode* node = body.GetCNode(i);
+		if (node->GetNumberOfODE2Coordinates() == 0) { continue; }
+		const Index type = (Index)node->GetType();
+		if (!(type & ((Index)Node::Position + (Index)Node::Position2D)) ||
+			(type & ((Index)Node::Orientation + (Index)Node::Orientation2D + (Index)Node::GenericODE2))) { return false; }
+	}
+	return true;
+}
+
 //! precompute load dependency lists needed for jacobians of loads
 void CSystem::JacobianODE2Loads(TemporaryComputationDataArray& tempArray, const NumericalDifferentiationSettings& numDiff,
     GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1)
@@ -106,6 +127,13 @@ void CSystem::JacobianODE2Loads(TemporaryComputationDataArray& tempArray, const 
             loadTriplets.SetNumberOfItems(0);
             body.ComputeDistributedLoadJacobian(field, factorODE2 * loadFactor, factorODE2_t * loadFactor, ltgBody, loadTriplets); //the sign of the numerical path
             jacobianGM.AddSparseTriplets(loadTriplets);
+            continue;
+        }
+
+        //a constant load has no Jacobian: LoadMassProportional on a body whose positions are linear in its coordinates
+        if (cLoadJ->GetType() == LoadType::ForcePerMass && !cLoadJ->IsBodyFixed() && !cLoadJ->HasUserFunction() &&
+            MassProportionalLoadIsConstant(cSystemData.GetCObjectBody(markerJ->GetObjectNumber())))
+        {
             continue;
         }
 

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.799.dev1
+- Exudyn version = 1.13.800.dev1
 - last change = 2026-11-21
 - Number of issues = 3620
-- Number of resolved issues = 3576 (799 in current version)
+- Number of resolved issues = 3577 (800 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9041,9 +9041,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `FIX` `MEDIUM EFF` `raised by: Claude-JG` The interface study and markerSuperElementRigidBeamTest.py: the tip couple acts on the frame of the superelement, not on the interface (#3619)
   - description: The couple of forces at offset +-0.05 of the tip marker (MarkerSuperElementRigid offset) does not turn with the interface: on ObjectSolidFEM it is a fixed shift and the two forces cancel (no torque), on ObjectFFRFreducedOrder it twists the reference frame. The RBE3 cases of the study (beam, tube, L, hinge) and the verdicts of markerSuperElementRigidBeamTest.py therefore compare different loads; the RBE2 references apply it correctly. The couple is applied at material points (nodes of the tip face) in all models, the TET10 references take Neo-Hooke where Saint Venant-Kirchhoff fails (\#3615), the affected cases are rerun and the design note, theoryModal.md and the test are corrected.
-  - date raised: 2026-11-21
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Static solver: the Jacobian of a constant load on MarkerBodyMass is differentiated numerically over all coordinates of the body (#3618)
-  - description: LoadMassProportional (and other loads whose generalized force does not depend on the coordinates) on a MarkerBodyMass of ObjectSolidFEM: with staticSolver.computeLoadsJacobian (default True) the load is differentiated numerically over all coordinates of the body, 2.0 s of a 2.05 s Jacobian for 6069 nodes, although its derivative is zero. Loads whose generalized force is constant are skipped in JacobianODE2Loads.
   - date raised: 2026-11-21
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: the dynamic solution of a TET10 cantilever fails at tip rotations above about 1.2 rad (#3615)
   - description: In the study of \#3611, the nonlinear tetrahedra (ObjectSolidFEM, TET10, block meshes of 2 x 2 cells across, generalized-alpha with 100 steps per period, a tip force and a couple on best-fit markers rising within a tenth of a period) fail in Newton at tip rotations above about 1.2 rad (straight beam at linear tip rotations 0.7 and 1, after 0.6 and 0.4 periods; tube at 1, after 0.4 periods), with 20 to 40 Newton iterations per step before; the same plates with RBE2 interfaces by spherical joints run through. To be checked: the step size, the mesh, the best-fit markers at large rotation, and the conditioning. \[2026-11-21, JG\]: Cause: MaterialSolidBasic (Saint Venant-Kirchhoff) loses stability in compression below a principal stretch of 1/sqrt(3); the corner of the free (RBE3) clamp face reaches 0.55 at static level 1.5 and 0.41 at 1.8 (Neo-Hooke 0.69, 0.64). Static load stepping fails at the same load for any coupling, also on the uncut mesh; the finer mesh fails earlier. With MaterialSolidNeoHooke (same E, nu) all cases pass (static to level 4, dynamic best fit at 0.7 and 1.0 with 8.5 Newton iterations per step). Decision: the references of the study take Neo-Hooke where Saint Venant-Kirchhoff fails, and say so; the limit is documented with MaterialSolidBasic.

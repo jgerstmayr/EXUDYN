@@ -2,10 +2,14 @@
   "number": 3618,
   "title": "Static solver: the Jacobian of a constant load on MarkerBodyMass is differentiated numerically over all coordinates of the body",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "LoadMassProportional (and other loads whose generalized force does not depend on the coordinates) on a MarkerBodyMass of ObjectSolidFEM: with staticSolver.computeLoadsJacobian (default True) the load is differentiated numerically over all coordinates of the body, 2.0 s of a 2.05 s Jacobian for 6069 nodes, although its derivative is zero. Loads whose generalized force is constant are skipped in JacobianODE2Loads.",
   "dateRaised": "2026-11-21",
-  "deadline": "2027-05-20"
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 15:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "JacobianODE2Loads skips LoadMassProportional (no user function, not bodyFixed) on bodies whose positions are linear in their coordinates (nodes with positions and no orientations, no reference frame): 6069 nodes under gravity 0.05 s per static Jacobian instead of 2 s; test_systemJacobians.py.",
+  "resolvedInVersion": "1.13.800"
 }
