@@ -48,7 +48,7 @@ def Model(withFrame):
         A, p0 = np.eye(3), np.zeros(3)
     mPos = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oSE, meshNodeNumbers=[1], weightingFactors=[1]))
     mRigid = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oSE, meshNodeNumbers=[1, 2, 3],
-                                                   weightingFactors=[1/3, 1/3, 1/3], offset=[0, 0, 0]))
+                                                   weightingFactors=[1/3, 1/3, 1/3]))
     mbs.Assemble()
     pRef = p0 + A @ meshReference[1]
     pDef = p0 + A @ (meshReference[1] + displacement[1])

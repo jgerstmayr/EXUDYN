@@ -19,11 +19,6 @@
   },
   {
    "kind": "box too high",
-   "key": "\\PYG{n}{esym}\\PYG{o}{.}\\PYG{n+nf}{SetRecording}\\PYG{p}{(}\\PYG{k+kc}{True}\\PYG{p}{)}",
-   "count": 1
-  },
-  {
-   "kind": "box too high",
    "key": "\\PYG{n}{exudyn}\\PYG{o}{.}\\PYG{n}{misc}\\PYG{o}{.}\\PYG{n}{GUI}\\PYG{o}{.}\\PYG{n}{textHeightFactor} \\PYG",
    "count": 1
   },
@@ -39,7 +34,7 @@
   },
   {
    "kind": "box too high",
-   "key": "\\PYG{n}{mbs}\\PYG{o}{.}\\PYG{n+nf}{SolveDynamic}\\PYG{p}{(}\\PYG{n}{simulationSettings}\\PYG{p}{)}",
+   "key": "\\PYG{n}{mySet} \\PYG{o}{=} \\PYG{n}{esym}\\PYG{o}{.}\\PYG{n}{VariableSet}\\PYG{p}{(}\\PYG{p}{)}",
    "count": 1
   },
   {
@@ -570,6 +565,11 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxcode{\\sphinxupquote{MainSystem.CreateTorsionalSpringDamper.bodyNumbers}}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxcode{\\sphinxupquote{MarkerSuperElementRigid.offset}}",
    "count": 1
   },
   {
@@ -1850,6 +1850,11 @@
   {
    "kind": "line too wide",
    "key": "timeIntegration.realtime.waitMicroseconds",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns ",
    "count": 1
   },
   {

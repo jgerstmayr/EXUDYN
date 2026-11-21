@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-21  14:49:47 (last modified)
+* @date         2026-11-21  16:10:03 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -110,6 +110,7 @@ public: // AUTO:
     virtual void SetWithDictionary(const py::dict& d) override
     {
         if (EPyUtils::DictItemExists(d, "bodyNumber")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["bodyNumber"], cMarkerSuperElementRigid->GetParameters().bodyNumber); }
+        if (EPyUtils::DictItemExists(d, "offset") && !d["offset"].is_none() && (!EPyUtils::DictItemExists(d, "localHT") || d["localHT"].is_none())) { PyDeprecated("items", "MarkerSuperElementRigid.offset", "MarkerSuperElementRigid: the parameter offset is deprecated since 1.13.802 and removed in 2031; use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface"); }
         EPyUtils::HTFromDictionary(d, "localHT", "offset", nullptr, cMarkerSuperElementRigid->GetParameters().localHT, "MarkerSuperElementRigid");
         if (EPyUtils::DictItemExists(d, "meshNodeNumbers")) { EPyUtils::FromPython(d["meshNodeNumbers"], cMarkerSuperElementRigid->GetParameters().meshNodeNumbers, "MarkerSuperElementRigid.meshNodeNumbers"); }
         if (EPyUtils::DictItemExists(d, "weightingFactors")) { EPyUtils::FromPython(d["weightingFactors"], cMarkerSuperElementRigid->GetParameters().weightingFactors, "MarkerSuperElementRigid.weightingFactors"); }
@@ -164,7 +165,7 @@ public: // AUTO:
     {
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementRigid->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("offset") == 0) { EPyUtils::HTPositionFromPython(value, cMarkerSuperElementRigid->GetParameters().localHT, "MarkerSuperElementRigid.offset"); } //! AUTO: set parameter
+        else if (parameterName.compare("offset") == 0) { EPyUtils::HTPositionFromPython(value, cMarkerSuperElementRigid->GetParameters().localHT, "MarkerSuperElementRigid.offset"); PyDeprecated("items", "MarkerSuperElementRigid.offset", "MarkerSuperElementRigid: the parameter offset is deprecated since 1.13.802 and removed in 2031; use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface"); } //! AUTO: set parameter
         else if (parameterName.compare("localHT") == 0) { EPyUtils::HTFromPython(value, cMarkerSuperElementRigid->GetParameters().localHT, "MarkerSuperElementRigid.localHT"); } //! AUTO: set parameter
         else if (parameterName.compare("meshNodeNumbers") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementRigid->GetParameters().meshNodeNumbers, "MarkerSuperElementRigid.meshNodeNumbers"); } //! AUTO: set parameter
         else if (parameterName.compare("weightingFactors") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementRigid->GetParameters().weightingFactors, "MarkerSuperElementRigid.weightingFactors"); } //! AUTO: set parameter

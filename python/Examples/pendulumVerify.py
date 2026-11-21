@@ -198,7 +198,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
         #create marker:
         mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(nodesLeft), #these are the meshNodeNumbers
-                                                      offset=-pOff,
+                                                      localHT=HTtranslate(-pOff),
                                                       rotationMode=exu.MarkerRotationMode.Alternative,
                                                       weightingFactors=nodesLeftWeights))
 

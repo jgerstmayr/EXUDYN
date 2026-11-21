@@ -216,7 +216,7 @@ def test_theSuperElementMarkersHaveTheNumericalJacobians(kind):
         body = fem.CreateLinearFEMObjectGenericODE2(mbs)[0]
     markers = [mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=body, meshNodeNumbers=[1, 3, 5], weightingFactors=[0.3, 0.3, 0.4]))]
     if kind != 'FFRF': #the rotation of ObjectFFRF is not provided (#2785)
-        markers += [mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=body, offset=[0.05, 0.02, 0.01], meshNodeNumbers=[1, 3, 5, 7],
+        markers += [mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=body, localHT=exu.HT(translation=[0.05, 0.02, 0.01]), meshNodeNumbers=[1, 3, 5, 7],
                                                           weightingFactors=[0.25]*4))]
     mbs.Assemble()
     RandomState(mbs, 5)

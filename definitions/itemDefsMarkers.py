@@ -1331,8 +1331,9 @@ definitions.append(ItemDefinition(
     | super element reference point | $\LU{0}{\pv}_r$ ($=\LU{0}{\pv}\indt$ in `ObjectFFRFreduced- Order`) | current position (origin) of super element's floating frame (r), which is zero, if the object does not provide a reference frame (such as GenericODE2) |
     | super element rotation matrix | $\LU{0r}{\Rot}$ | current rigid body transformation matrix of super element's floating frame (r), which is the identity matrix, if the object does not provide a reference frame (such as GenericODE2) |
     | super element angular velocity | $\LU{r}{\tomega_r}$ | current local angular velocity of super element's floating frame (r), which is zero, if the object does not provide a reference frame (such as GenericODE2) |
-    | marker position | $\LU{0}{\pv}_{m} \!=\! \LU{0}{\pv}_r + \LU{0r}{\Rot} \left(\LU{r}{\ov\cRef}\! +\! \sum_i w_i \cdot \LU{r}{\pv^{(i)}} \right)$ | current global position which is provided by marker; note offset $\LU{r}{\ov\cRef}$ added, if used as a correction of marker mesh nodes |
-    | marker velocity | $\LU{0}{\vv}_{m} = \LU{0}{\dot \pv}_r $ $+ \LU{0r}{\Rot} \left( \LU{r}{\tilde \tomega_r} \left(\LU{r}{\ov\cRef}\! +\! \sum_i w_i \cdot \LU{r}{\pv^{(i)}} \right) + \right.$ $\left. \sum_i (w_i \cdot \LU{r}{\dot \uv^{(i)}}) \right)$ | current global velocity which is provided by marker |
+    | interface rotation matrix | $\LU{0i}{\Rot} = \LU{0r}{\Rot} \cdot \mathbf{exp}(\LU{r}{\ttheta}_{m})$ | the rotation of the interface: of the floating frame and of the mesh nodes in it (the best fit for `rotationMode = BestFit`) |
+    | marker position | $\LU{0}{\pv}_{m} \!=\! \LU{0}{\pv}_r + \LU{0r}{\Rot} \sum_i w_i \cdot \LU{r}{\pv^{(i)}} + \LU{0i}{\Rot} \LU{i}{\ov}$ | current global position which is provided by marker; $\LU{i}{\ov}$ is the translation of `localHT`, a point fixed to the interface, which turns with it |
+    | marker velocity | $\LU{0}{\vv}_{m} = \LU{0}{\dot \pv}_r $ $+ \LU{0r}{\Rot} \left( \LU{r}{\tilde \tomega_r} \sum_i w_i \cdot \LU{r}{\pv^{(i)}} + \sum_i w_i \cdot \LU{r}{\dot \uv^{(i)}} \right)$ $+ \LU{0}{\tilde \tomega_m} \LU{0i}{\Rot} \LU{i}{\ov}$ | current global velocity which is provided by marker, with the global angular velocity $\LU{0}{\tomega_m}$ of the interface |
     | marker rotation matrix | $\LU{0r}{\Rot}_{m} = \LU{0r}{\Rot} \cdot \mathbf{exp}(\LU{r}{\ttheta}_{m}) \LU{rm}{\Rot}$ | current rotation matrix, which transforms the local marker coordinates and adds the rigid body transformation of floating frames $\LU{0r}{\Rot}$; uses exponential map for SO3, assumes that $\ttheta$ represents a rotation vector; $\LU{rm}{\Rot}$ is the rotation of `localHT`, which also turns the local angular velocity |
     | marker local rotation | $\LU{r}{\ttheta}_{m}$ | current local linearized rotations (rotation vector); for the computation, see below for the standard and alternative approach |
     | marker local angular velocity | $\LU{r}{\tomega}_{m}$ | local angular velocity due to mesh node velocity only; for the computation, see below for the standard and alternative approach |
@@ -1380,8 +1381,11 @@ definitions.append(ItemDefinition(
 
 
     $$
-                        \LU{0}{\Jm_{m,pos}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}} \, .
+                        \LU{0}{\Jm_{m,pos}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}} \, ;
                         $$
+
+    with a translation $\LU{i}{\ov}$ of `localHT` it contains the term $-\left(\LU{0i}{\Rot} \LU{i}{\ov}\right)\tilde{}\; \LU{0}{\Jm_{m,rot}}$ of
+    the rotation Jacobian, which the cases below leave out.
 
     In case of `ObjectGenericODE2`, assuming pure displacement based nodes,
     the jacobian will consist of zeros and unit matrices $\Im$ ,
@@ -1401,7 +1405,7 @@ definitions.append(ItemDefinition(
     $$
                         \LU{0}{\Jm_{m,pos}^{FFRFreduced}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}}
                               = \sum_i w_i \LU{0}{\Jm^{(i)}_\mathrm{pos}}
-                              = \left[\Im, \; -\LU{0r}{\Rot} \left(\LU{r}{\ov\cRef} + \sum_i \LU{r}{\pv^{(i)}} \right) \LU{r}{\Gm},\;
+                              = \left[\Im, \; -\LU{0r}{\Rot} \left(\sum_i w_i \LU{r}{\pv^{(i)}} \right)\tilde{}\; \LU{r}{\Gm},\;
                                       \sum_i w_i \LU{0r}{\Rot} \vr{\LU{r}{\tPsi_{r=3i}\tp}}{\LU{r}{\tPsi_{r=3i+1}\tp}}{\LU{r}{\tPsi_{r=3i+2}\tp}} \right] \, .
                         $$
 
@@ -1580,12 +1584,13 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue=CppValue('Vector3D({0.,0.,0.})', 'None', 'None (zero)'),
-            description=r"""$\LU{r}{\ov_{ref}}$local marker SuperElement reference position offset used to correct the center point of the marker, which is computed from the weighted average of reference node positions (which may have some offset to the desired joint position). Note that this offset shall be small and larger offsets can cause instability in simulation models (better to have symmetric meshes at joints). The translation of localHT.""",
+            deprecated=Deprecated('1.13.802', 2031, advice='use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface'),
+            description=r"""$\LU{r}{\ov_{ref}}$the translation of localHT: the position of the marker against the weighted position of the mesh nodes, in the frame of the interface""",
             partOfHT='localHT'),
         ItemParameter(type=THomogeneousTransformation, destination=DestComp+DestParam,
             pythonName='localHT',
             defaultValue=CppValue('HomogeneousTransformation()', 'None', 'None (identity)'),
-            description=r"""$\LU{r}{\Hm}_{m}$the frame of the marker against the frame the marker computes from the mesh nodes, as homogeneous transformation: its translation is offset, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with offset, both must agree"""),
+            description=r"""$\LU{r}{\Hm}_{m}$the frame of the marker against the frame of the interface, which the marker computes from the mesh nodes (the weighted position and the rotation of rotationMode), as homogeneous transformation: its translation is a point fixed to the interface and turns with it, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given"""),
         ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
             pythonName='meshNodeNumbers',
             defaultValue='ArrayIndex()',

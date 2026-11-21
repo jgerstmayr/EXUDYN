@@ -327,11 +327,11 @@ def RunReference(setup, level):
                         markers[(name, i)] = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=o))
             else:
                 markers[(n, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                       offset=offset, rotationMode=referenceMarkerMode))
+                                                                       localHT=HTtranslate(offset), rotationMode=referenceMarkerMode))
                 if n == 'tip' and Couple(setup) is not None:
                     for (name, o) in zip(['tipA', 'tipB'], Couple(setup)[:2]):
                         markers[(name, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                                  offset=o, rotationMode=referenceMarkerMode))
+                                                                                  localHT=HTtranslate(o), rotationMode=referenceMarkerMode))
     def MarkerOf(name, index=None):
         return [m for ((n, i), m) in markers.items() if n == name and (index is None or i == index)][0]
     sensors = Build(setup, level, setup['reference'], MarkerOf, setup['referenceJoints'])
@@ -349,11 +349,11 @@ def RunReduced(setup, level, variant, tEnd):
             mbs.SetObjectParameter(oBody, 'precomputeMarkerModes', False)
         for (n, (meshNodes, weights)) in part['interfaces'].items():
             markers[(n, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                   offset=setup['offsets'].get(n, [0, 0, 0]), rotationMode=mode))
+                                                                   localHT=HTtranslate(setup['offsets'].get(n, [0, 0, 0])), rotationMode=mode))
             if n == 'tip' and Couple(setup) is not None:
                 for (name, o) in zip(['tipA', 'tipB'], Couple(setup)[:2]):
                     markers[(name, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=meshNodes, weightingFactors=weights,
-                                                                              offset=o, rotationMode=mode))
+                                                                              localHT=HTtranslate(o), rotationMode=mode))
     def MarkerOf(name, index=None):
         return [m for ((n, i), m) in markers.items() if n == name and (index is None or i == index)][0]
     sensors = Build(setup, level, setup['parts'], MarkerOf, setup['joints'])

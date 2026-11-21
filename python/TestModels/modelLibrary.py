@@ -149,7 +149,6 @@ def _FFRFreducedOrder(mbs):
                                       boundaryNodesWeights=[weightsLeft])
     jointHT = exu.HT(rotation=RotationMatrixY(-0.5*cMath.pi), translation=[0.02, 0, 0]) #the joint axis in z of the marker
     createDict = mbs.CreateFFRFReducedOrderObject(name='pendulum', femInterface=fem, gravity=[0, -9.81, 0],
-                                                  superElementRigidMarkersOffsets=[jointHT.translation],
                                                   superElementRigidMarkersLocalHTs=[jointHT])
     oGround = mbs.CreateGround()
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=jointHT))

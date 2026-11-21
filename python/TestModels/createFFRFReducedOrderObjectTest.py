@@ -108,14 +108,9 @@ def RunPendulum(**createArguments):
 #%% the illegal arguments, each one refused before anything is added to mbs
 illegalArguments = [{'rigidBodyNodeType':'NodeType.notANodeType'},
                     {'rigidBodyNodeType':'NodeType.Position'},                                         #not a rotation node
-                    {'superElementRigidMarkersOffsets':'offset'},
-                    {'superElementRigidMarkersOffsets':[offset, offset]},                              #two offsets for one marker
-                    {'superElementRigidMarkersOffsets':[[0.,0.]]},
                     {'superElementRigidMarkersLocalHTs':exu.HT()},                                     #not a list
                     {'superElementRigidMarkersLocalHTs':[np.eye(3)]},                                  #not 4x4
                     {'superElementRigidMarkersLocalHTs':[exu.HT(), exu.HT()]},                         #two transformations for one marker
-                    {'superElementRigidMarkersOffsets':[offset],
-                     'superElementRigidMarkersLocalHTs':[exu.HT(rotation=A, translation=2*offset)]},   #disagree
                    ]
 
 allRefused = True
@@ -130,7 +125,6 @@ if not exu.__useExudynFast: #the fast module does not check arguments
 
 #%% the reference run
 result = RunPendulum(rigidBodyNodeType='NodeType.RotationRxyz',
-                     superElementRigidMarkersOffsets=[offset],
                      superElementRigidMarkersLocalHTs=[exu.HT(rotation=A, translation=offset)])
 result += float(allRefused)
 if not testIsActive:

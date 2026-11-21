@@ -121,7 +121,29 @@ void CMarkerSuperElementRigid::GetWeightedAngularVelocity(const CSystemData& cSy
 	}
 }
 
-//! position = framePosition + frameRotation * (offset + sum_i w_i (local position of mesh node i))
+//! the rotation of the interface: the frame of the superelement times the rotation of the mesh nodes in it, the frame of
+//! the marker without the rotation of localHT
+static Matrix3D InterfaceRotation(const CMarkerSuperElementRigid& marker, const CSystemData& cSystemData, const Matrix3D& frameRotationMatrix,
+	ConfigurationType configuration)
+{
+	if (marker.GetParameters().rotationMode == MarkerRotationMode::BestFit) //the best-fit rotation (#3606)
+	{
+		return frameRotationMatrix * BestFitRotation(marker, cSystemData, configuration);
+	}
+	Vector3D weightedRotations;
+	marker.GetWeightedRotations(cSystemData, weightedRotations, configuration);
+	Matrix3D rotationMatrix;
+	marker.ComputeRotationMatrix(frameRotationMatrix, weightedRotations, rotationMatrix);
+	return rotationMatrix;
+}
+
+//! true if localHT has a translation, which turns with the interface
+static bool HasLocalTranslation(const CMarkerSuperElementRigidParameters& parameters)
+{
+	return !(parameters.localHT.GetTranslation() == Vector3D(0.));
+}
+
+//! position = framePosition + frameRotation * (sum_i w_i x_i) + R_interface t, t the translation of localHT
 void CMarkerSuperElementRigid::GetPosition(const CSystemData& cSystemData, Vector3D& position, ConfigurationType configuration) const
 {
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber())); //always possible
@@ -130,12 +152,15 @@ void CMarkerSuperElementRigid::GetPosition(const CSystemData& cSystemData, Vecto
 	Matrix3D frameRotationMatrix;
 	cObject.GetReferenceFrame(framePosition, frameRotationMatrix, frameVelocity, frameAngularVelocityLocal, configuration);
 
-	Vector3D localPosition = parameters.localHT.GetTranslation() +
-		cObject.GetMarkerLocalPosition(ValidMarkerInterface(cObject, temp), parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
+	Vector3D localPosition = cObject.GetMarkerLocalPosition(ValidMarkerInterface(cObject, temp), parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
 	position = framePosition + frameRotationMatrix * localPosition;
+	if (HasLocalTranslation(parameters)) //the translation of localHT in the frame of the interface
+	{
+		position += InterfaceRotation(*this, cSystemData, frameRotationMatrix, configuration) * parameters.localHT.GetTranslation();
+	}
 }
 
-//! velocity = frameVelocity + frameRotation * (sum_i w_i v_i + frameAngularVelocityLocal x local position)
+//! velocity = frameVelocity + frameRotation * (sum_i w_i v_i + frameAngularVelocityLocal x local position) + omega x (R_interface t)
 void CMarkerSuperElementRigid::GetVelocity(const CSystemData& cSystemData, Vector3D& velocity, ConfigurationType configuration) const
 {
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber())); //always possible
@@ -145,11 +170,16 @@ void CMarkerSuperElementRigid::GetVelocity(const CSystemData& cSystemData, Vecto
 	Matrix3D frameRotationMatrix;
 	cObject.GetReferenceFrame(framePosition, frameRotationMatrix, frameVelocity, frameAngularVelocityLocal, configuration);
 
-	Vector3D localPosition = parameters.localHT.GetTranslation() +
-		cObject.GetMarkerLocalPosition(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
+	Vector3D localPosition = cObject.GetMarkerLocalPosition(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
 	Vector3D localVelocity = cObject.GetMarkerLocalVelocity(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, configuration);
 	localVelocity += frameAngularVelocityLocal.CrossProduct(localPosition);
 	velocity = frameVelocity + frameRotationMatrix * localVelocity;
+	if (HasLocalTranslation(parameters)) //omega x (R_interface t), omega the angular velocity of the interface
+	{
+		Vector3D angularVelocity;
+		GetAngularVelocity(cSystemData, angularVelocity, configuration);
+		velocity += angularVelocity.CrossProduct(InterfaceRotation(*this, cSystemData, frameRotationMatrix, configuration) * parameters.localHT.GetTranslation());
+	}
 }
 
 void CMarkerSuperElementRigid::GetRotationMatrix(const CSystemData& cSystemData, Matrix3D& rotationMatrix, ConfigurationType configuration) const
@@ -159,16 +189,7 @@ void CMarkerSuperElementRigid::GetRotationMatrix(const CSystemData& cSystemData,
 	Matrix3D frameRotationMatrix;
 	cObject.GetReferenceFrame(framePosition, frameRotationMatrix, frameVelocity, frameAngularVelocityLocal, configuration);
 
-	if (parameters.rotationMode == MarkerRotationMode::BestFit) //the best-fit rotation (#3606)
-	{
-		rotationMatrix = frameRotationMatrix * BestFitRotation(*this, cSystemData, configuration);
-	}
-	else
-	{
-		Vector3D weightedRotations;
-		GetWeightedRotations(cSystemData, weightedRotations, configuration);
-		ComputeRotationMatrix(frameRotationMatrix, weightedRotations, rotationMatrix);
-	}
+	rotationMatrix = InterfaceRotation(*this, cSystemData, frameRotationMatrix, configuration);
 	ApplyMarkerLocalRotation(parameters.localHT, rotationMatrix);
 }
 
@@ -237,7 +258,7 @@ static void ComputeJacobians(const CMarkerSuperElementRigid& marker, const CSyst
 	const SuperElementMarkerInterface& markerInterfaceValid = marker.ValidMarkerInterface(cObject, temp);
 
 	cObject.GetAccessFunctionSuperElement((AccessFunctionType)((Index)AccessFunctionType::TranslationalVelocity_qt + (Index)AccessFunctionType::SuperElement),
-		markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, parameters.localHT.GetTranslation(), EXUmath::unitMatrix3D, positionJacobian);
+		markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, Vector3D(0.), EXUmath::unitMatrix3D, positionJacobian);
 
 	Matrix3D rotationCorrection = EXUmath::unitMatrix3D;
 	if (parameters.rotationsExponentialMap > 0 && pyExperimental.markerSuperElementRigidTexpSO3)
@@ -257,7 +278,22 @@ static void ComputeJacobians(const CMarkerSuperElementRigid& marker, const CSyst
 	}
 
 	cObject.GetAccessFunctionSuperElement((AccessFunctionType)((Index)AccessFunctionType::AngularVelocity_qt + (Index)AccessFunctionType::SuperElement),
-		markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, parameters.localHT.GetTranslation(), rotationCorrection, rotationJacobian);
+		markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors, Vector3D(0.), rotationCorrection, rotationJacobian);
+
+	if (HasLocalTranslation(parameters)) //d(R_interface t)/dq = -(R_interface t)~ J_rot, the rotation Jacobian being global
+	{
+		Vector3D framePosition, frameVelocity, frameAngularVelocityLocal;
+		Matrix3D frameRotationMatrix;
+		cObject.GetReferenceFrame(framePosition, frameRotationMatrix, frameVelocity, frameAngularVelocityLocal, ConfigurationType::Current);
+		const Vector3D arm = InterfaceRotation(marker, cSystemData, frameRotationMatrix, ConfigurationType::Current) * parameters.localHT.GetTranslation();
+		const Matrix3D armTilde = RigidBodyMath::Vector2SkewMatrix(arm);
+		for (Index j = 0; j < rotationJacobian.NumberOfColumns(); j++)
+		{
+			const Vector3D column({ rotationJacobian(0, j), rotationJacobian(1, j), rotationJacobian(2, j) });
+			const Vector3D change = armTilde * column;
+			for (Index i = 0; i < 3; i++) { positionJacobian(i, j) -= change[i]; }
+		}
+	}
 }
 
 void CMarkerSuperElementRigid::ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const
@@ -321,23 +357,24 @@ void VisualizationMarkerSuperElementRigid::UpdateGraphics(const VisualizationSet
 	cSuperElement->GetReferenceFrame(framePosition, frameRotationMatrix, frameVelocity, frameAngularVelocityLocal, ConfigurationType::Visualization);
 
 	const ArrayIndex& nodeNumbers = cMarker->GetParameters().meshNodeNumbers;
-	Vector3D pos = cMarker->GetParameters().localHT.GetTranslation(); //global marker position
+	Vector3D pos(0.); //global marker position
 	for (Index i = 0; i < nodeNumbers.NumberOfItems(); i++)
 	{
 		pos += cMarker->GetParameters().weightingFactors[i] * cSuperElement->GetMeshNodeLocalPositionVisualization(nodeNumbers[i], scaleFactor);
 	}
 	pos = framePosition + frameRotationMatrix * pos;
 
+	Vector3D weightedRotations;
+	cMarker->GetWeightedRotations(cSystemData, weightedRotations, ConfigurationType::Visualization);
+	Matrix3D A;
+	cMarker->ComputeRotationMatrix(frameRotationMatrix, scaleFactor * weightedRotations, A);
+	pos += A * cMarker->GetParameters().localHT.GetTranslation(); //the translation of localHT turns with the interface
+
 	float radius = 0.5f*visualizationSettings.markers.defaultSize;
 	if (visualizationSettings.markers.defaultSize == -1.f) { radius = 0.5f*visualizationSettings.openGL.advanced.initialMaxSceneSize * 0.002f; }
 
 	//show marker position
 	EXUvis::DrawMarker(pos, radius, currentColor, vSystem->graphicsData, itemID, !visualizationSettings.markers.drawSimplified && drawNodesMarkersLoadsWithFaces);
-
-	Vector3D weightedRotations;
-	cMarker->GetWeightedRotations(cSystemData, weightedRotations, ConfigurationType::Visualization);
-	Matrix3D A;
-	cMarker->ComputeRotationMatrix(frameRotationMatrix, scaleFactor * weightedRotations, A);
 	
 	//show marker orientation ==> only for rigid marker
 	EXUvis::DrawOrthonormalBasis(pos, A, radius*4, 0.1*radius,

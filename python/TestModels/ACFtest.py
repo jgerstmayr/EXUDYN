@@ -268,8 +268,7 @@ if True:
     mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oGenericODE2,
                                                   meshNodeNumbers=nodeListsMBS[0],
                                                   rotationMode=exu.MarkerRotationMode.Alternative,
-                                                  weightingFactors=[1/nNodesList[0]]*nNodesList[0],
-                                                  offset = [0,0,0]))
+                                                  weightingFactors=[1/nNodesList[0]]*nNodesList[0]))
     #mbs.AddObject(ObjectJointSpherical(markerNumbers = [mLeft, mGroundI],
     #                                   visualization=VSphericalJoint(jointRadius=0.015)))
     mbs.AddObject(GenericJoint(markerNumbers = [mLeft, mGroundI],

@@ -5793,6 +5793,12 @@ CLOSED 2026-11-21 (#3618): skipped for bodies whose positions are linear in thei
 
 #3619. The couple through the offset of MarkerSuperElementRigid does not turn with the interface (no torque on ObjectSolidFEM, a torque on the frame of ObjectFFRFreducedOrder): applied at nodes of the tip face in all models, the RBE3 cases rerun (with RG22.2.6), the design note Section 9, theoryModal.md and the test corrected, the decision of RG22.2.4 checked.
 
+#### **CLOSED_RG22.2.9** MarkerSuperElementRigid: the translation of localHT turns with the interface, offset deprecated
+
+#3621. Decided 2026-11-21: localHT the frame of the marker against the interface frame, its translation turning with the interface; offset deprecated until 2031, forwarding with this meaning; before RG22.2.8, which applies the couple through localHT.
+
+CLOSED 2026-11-21 (#3621): position + R_I t, velocity and Jacobian with it; offset deprecated until 2031; the models on localHT.
+
 ### **OPEN_RG22.3** Materials as items: the sixth item category, with groups by physics
 
 #3522. Maintainer 2026-11-15 (decisions M1-M7 of docs/dev/design/materials.md): one item Material with groups by physics (mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam, .plate; thermal.expansion, .conduction, .capacity; electrical, magnetic, fluid later), a group considered only if active, looked up by index with a change counter; beams and plates on BeamSection/PlateSection, FEMinterface taking a material; the hydraulic actuator not considered. First user: the solid elements of RG22.1.

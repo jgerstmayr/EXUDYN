@@ -671,6 +671,16 @@ def ItemCppHeaders(definition):
                     if HTPartOf(parameter):
                         part = 'Rotation' if TypeName(parameter) == 'Matrix3D' else 'Position'
                         parWrite += 'EPyUtils::HT' + part + 'FromPython(value, ' + destFolder + HTPartOf(parameter) + ', ' + context + ');'
+                        if DeprecatedUseAdvice(parameter): #a deprecated part warns when it is given; the HT is written from it as before
+                            warning = ('PyDeprecated("items", "' + classStr + '.' + pyName + '", "' + classStr + ': the parameter ' + pyName
+                                       + ' is deprecated since ' + str(parameter['deprecated'].since) + ' and removed in '
+                                       + str(parameter['deprecated'].expires) + '; ' + DeprecatedUseAdvice(parameter) + '");')
+                            #given without the HT: a dictionary of the item (GetMarker, ...) has both and does not warn
+                            ht = HTPartOf(parameter)
+                            dictListWrite[i] += (space8 + 'if (EPyUtils::DictItemExists(d, "' + pyName + '") && !d["' + pyName
+                                                 + '"].is_none() && (!EPyUtils::DictItemExists(d, "' + ht + '") || d["' + ht
+                                                 + '"].is_none())) { ' + warning + ' }\n')
+                            parWrite += ' ' + warning
                     else:
                         position, rotation = HTParts(definition, pyName)
                         names = ', '.join(['"' + name + '"' if name else 'nullptr' for name in [pyName, position, rotation]])

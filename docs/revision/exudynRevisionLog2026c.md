@@ -7005,6 +7005,28 @@ right away.)*
   in the developer documentation (tables with long setting and file names, code lines of ffmpeg and a Visual Studio
   path) and 3 lines of the issue list - accepted; the remaining formulas beyond 20 pt are inline math in tables of the
   item pages. Baseline rewritten: 581 findings, 0 new.
+<a id="rg22-2-9"></a>
+### RG22.2.9 — MarkerSuperElementRigid: the translation of localHT turns with the interface, offset deprecated (2026-11-21, #3621)
+
+- Found in RG22.2.6: the translation of localHT (offset) was applied in the frame of the superelement and did not
+  turn with the interface - on ObjectSolidFEM a fixed shift in space, so that a couple of two forces at the offsets
+  gave no torque; on ObjectFFRF/ObjectFFRFreducedOrder right up to the elastic rotation of the interface. Maintainer
+  2026-11-21: the joints and connectors need the frame of the marker with its local rotation, so localHT is that frame
+  against the interface; offset deprecated as useAlternativeApproach, forwarding with the new meaning (localHT and
+  CreateFFRFReducedOrderObject's superElementRigidMarkersOffsets came after 1.11.0, the latter removed).
+- CMarkerSuperElementRigid: InterfaceRotation (the frame of the superelement times the rotation of the mesh nodes,
+  best fit or exp of the weighted rotation), used by GetRotationMatrix; position + R_I t, velocity +
+  omega x (R_I t), position Jacobian - (R_I t)~ J_rot with the global rotation Jacobian; the access functions take
+  no offset any more; the drawn marker at the same point.
+- The generator warns for a deprecated part of an HT (itemHeaderEmitter.py): offset given without localHT, from a
+  dictionary or by SetMarkerParameter; a dictionary of the item has both and does not warn.
+- test_accessFunctionsAllBodies.py: the marker with a translation of localHT against the numerical Jacobians, on
+  ObjectGenericODE2 and ObjectFFRFreducedOrder - the new term checked. Of the suite only
+  markerSuperElementRigidBeamTest.py changed (27.130232862283087 -> 27.131858212155336), its couple now turning with
+  the interface (RG22.2.8); createFFRFReducedOrderObjectTest.py within the tolerance. Examples (CMSexampleCourse,
+  pendulumVerify, NGsolveLinearFEM), ACFtest.py, modelLibrary.py and the study on localHT.
+- Documentation: the marker page (interface rotation, position, velocity, the Jacobian term), offset and localHT,
+  revisions.md.
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

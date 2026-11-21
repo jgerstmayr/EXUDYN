@@ -3772,7 +3772,6 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                                            gravity=[0., 0., 0.],
                                            color=exudyn.graphics.color.defaultFFRF,
                                            rigidBodyNodeType=exu.NodeType.RotationEulerParameters,
-                                           superElementRigidMarkersOffsets=None,
                                            superElementRigidMarkersLocalHTs=None,
                                            showMarkers=True,
                                            verbose=False) -> dict:
@@ -3791,8 +3790,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         gravity: gravity applied to the FFRF reduced order object (always a 3D vector)
         color: color with which the FFRF reduced order object is drawn (if no contour is set in the visualization settings)
         rigidBodyNodeType: node type of the rigid body node of the floating frame: exu.NodeType.RotationEulerParameters, exu.NodeType.RotationRxyz or exu.NodeType.RotationRotationVector, or one of them as string, e.g., 'NodeType.RotationRxyz'
-        superElementRigidMarkersOffsets: if not None, adds local offsets to the created SuperElementRigid markers; if N boundaries are defined in the femInterface, a N x 3 list or N x 3 np.array sets an offset for each added marker, for N=1 also a vector with 3 entries; the order of the offsets follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface
-        superElementRigidMarkersLocalHTs: if not None, sets the local homogeneous transformations of the created SuperElementRigid markers: the frame of a marker against the frame the marker computes from the mesh nodes; if N boundaries are defined in the femInterface, a list of N transformations, each an exu.HT or a 4x4 matrix given as list of lists or np.array, sets one transformation for each added marker; the order of the transformations follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface; the translation of a transformation is the offset of the marker, so if superElementRigidMarkersOffsets is also given, both must agree
+        superElementRigidMarkersLocalHTs: if not None, sets the local homogeneous transformations of the created SuperElementRigid markers: the frame of a marker against the frame of the interface, which the marker computes from the mesh nodes; its translation is a point fixed to the interface (an offset of the joint) and turns with it; if N boundaries are defined in the femInterface, a list of N transformations, each an exu.HT or a 4x4 matrix given as list of lists or np.array, sets one transformation for each added marker; the order of the transformations follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface
         showMarkers: if True, SuperElementRigid markers are drawn
         verbose: if True, additional information will be printed in the console upon calling the function
 
@@ -3872,8 +3870,6 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         if not IsVector(color, 4):
             RaiseTypeError(where=where, argumentName='color', received=color, expectedType=ExpectedType.Vector, dim=4)
         # marker parameters
-        if IsNotNone(superElementRigidMarkersOffsets) and not isinstance(superElementRigidMarkersOffsets, list) and not isinstance(superElementRigidMarkersOffsets, np.ndarray):
-            raise ValueError(errStr + 'superElementRigidMarkersOffsets must be "None", a list or a np.array.')
         if IsNotNone(superElementRigidMarkersLocalHTs):
             if not isinstance(superElementRigidMarkersLocalHTs, list):
                 RaiseTypeError(where=where, argumentName='superElementRigidMarkersLocalHTs', received=superElementRigidMarkersLocalHTs, expectedType='None or a list of exu.HT or 4x4 matrices')
@@ -3908,31 +3904,13 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                     raise ValueError(errStr + 'The marker ' + markerName + ' already exists.')
             markerNamesList += [markerName]
     nMarkers = len(markerNamesList) # if free eigenmodes: nMarkers = 0
-    # define the offsets and local HTs of the markers if there are any markers
+    # check the local HTs of the markers if there are any markers
     # check if the given offsets and localHTs are valid and refuse them if they are not
     if nMarkers != 0:
-        if IsNotNone(superElementRigidMarkersOffsets):
-            # always make a np.array that has two dimensions: nMarkers x 3
-            superElementRigidMarkersOffsets = np.array(superElementRigidMarkersOffsets)
-            if superElementRigidMarkersOffsets.ndim == 1: # only has one dimension, so add the first
-                superElementRigidMarkersOffsets = superElementRigidMarkersOffsets[np.newaxis, :]
-            if not exudyn.__useExudynFast:
-                if superElementRigidMarkersOffsets.shape[0] != nMarkers:
-                    raise ValueError(errStr + 'Number of rows in "superElementRigidMarkersOffsets" must be number of interfaces.')
-                for i, offset in enumerate(superElementRigidMarkersOffsets):
-                    if not IsVector(offset, 3):
-                        RaiseTypeError(where=where, argumentName='superElementRigidMarkersOffsets[' + str(i) + ']', received=offset, expectedType=ExpectedType.Vector, dim=3)
         if IsNotNone(superElementRigidMarkersLocalHTs) and not exudyn.__useExudynFast:
             if len(superElementRigidMarkersLocalHTs) != nMarkers:
                 raise ValueError(errStr + 'Number of entries in "superElementRigidMarkersLocalHTs" must be number of interfaces.')
-            if IsNotNone(superElementRigidMarkersOffsets): # the marker refuses disagreeing values too, but only after the costly computations
-                for i, localHT in enumerate(superElementRigidMarkersLocalHTs):
-                    translation = exu.HT(localHT).translation
-                    if cMath.norm(superElementRigidMarkersOffsets[i] - translation) > 1e-12*(1. + cMath.norm(translation)): # done as in C++
-                        raise ValueError(errStr + 'superElementRigidMarkersOffsets[' + str(i) + '] and the translation of superElementRigidMarkersLocalHTs[' + str(i) + '] must agree.')
         # the marker takes None for what is not given
-        if IsNone(superElementRigidMarkersOffsets):
-            superElementRigidMarkersOffsets = [None]*nMarkers
         if IsNone(superElementRigidMarkersLocalHTs):
             superElementRigidMarkersLocalHTs = [None]*nMarkers
     # use the eigenmodes for component mode synthessis
@@ -3965,7 +3943,6 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                                                                bodyNumber=objFFRF['oFFRFreducedOrder'],
                                                                meshNodeNumbers=boundaryNodesList[i],
                                                                weightingFactors=boundaryWeightsList[i],
-                                                               offset=superElementRigidMarkersOffsets[i],
                                                                localHT=superElementRigidMarkersLocalHTs[i]))
             returnDict[markerName] = marker # add the marker number to the dict under the key of the marker name
             if verbose:

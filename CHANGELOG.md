@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 734 | 1.13.801 |
+| 1.13 | Newborn | 735 | 1.13.802 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.802** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: the translation of localHT turns with the interface; offset deprecated (#3621)
+  - description: The translation of localHT (and offset, its other name) was applied in the frame of the superelement and did not turn with the interface: on ObjectSolidFEM a fixed shift in space, on ObjectFFRF/ObjectFFRFreducedOrder correct up to the elastic rotation of the interface. Decision: the marker frame is the interface frame times localHT, position = center + R\_interface t, velocity + omega x (R\_interface t), position Jacobian - (R\_interface t)~ J\_rot; offset is deprecated until 2031 and forwards to the translation of localHT, with the new meaning; examples, Create functions and tests take localHT.
+  - **notes:** MarkerSuperElementRigid: the translation of localHT turns with the interface (position + R\_I t, velocity + omega x R\_I t, position Jacobian - (R\_I t)~ J\_rot); offset deprecated until 2031, forwarding with this meaning, warning when given without localHT; CreateFFRFReducedOrderObject without superElementRigidMarkersOffsets; examples, tests and the study on localHT.
+  - date resolved: **2026-11-21 16:32**, date raised: 2026-11-21
 - **1.13.801** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PDF: the formulas of the contact theory leave the text width, the green of the marked terms is too light (#3620)
   - description: theoryContact.md, the sphere-sphere and the ANCF cable-circle contact: display formulas wider than the text in the PDF (up to 220 pt), several aligned environments with && instead of a line continuation; the green of termC (xcolor green, 0 255 0) is hard to read on white, MathJax shows CSS green (0 128 0). The formulas are broken into lines, termC becomes RGB 0 128 0 in both, the stale baseline of checkPdfLog.py (269 new findings, mostly long code names in tables and content that changed) is reviewed and rewritten.
   - **notes:** The wide display formulas of theoryContact.md and of ObjectRigidBody, ObjectFFRF, ObjectFFRFreducedOrder, ObjectConnectorSpringDamper, ObjectJointSliding on several lines, && of aligned environments removed, two typos of the Jacobians corrected; termC RGB 0 128 0; checkPdfLog.py baseline rewritten after the review (581 findings, 0 new).

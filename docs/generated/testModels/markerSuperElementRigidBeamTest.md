@@ -203,7 +203,7 @@ def Reference(setup):
                 faceMarkers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=o)) for o in offsets]
             else:
                 faceMarkers = [mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=faceNodes, weightingFactors=weights,
-                                                                     offset=o, rotationMode=RM.BestFit)) for o in offsets]
+                                                                     localHT=HTtranslate(o), rotationMode=RM.BestFit)) for o in offsets]
             boxMarkers.append(faceMarkers[0])
             if face is setup['tipFace']:
                 tipMarkers = faceMarkers
@@ -251,7 +251,7 @@ def Reduced(setup, bodies, mode, tEnd, precomputeMarkerModes=True, writeSolution
             isTip = (i == len(bodies) - 1 and k == 1)
             offsets = [[0, 0, 0]] + ([setup['couple'][0], setup['couple'][1]] if isTip and setup['couple'] else [])
             faceMarkers = [mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=nodes, weightingFactors=weights,
-                                                                 offset=o, rotationMode=mode)) for o in offsets]
+                                                                 localHT=HTtranslate(o), rotationMode=mode)) for o in offsets]
             boxMarkers.append(faceMarkers[0])
             if isTip:
                 tipMarkers = faceMarkers

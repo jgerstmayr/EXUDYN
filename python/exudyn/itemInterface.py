@@ -10825,9 +10825,9 @@ class MarkerSuperElementRigid:
 
         bodyNumber: body number to which marker is attached to; type: ObjectIndex
 
-        offset: local marker SuperElement reference position offset used to correct the center point of the marker, which is computed from the weighted average of reference node positions (which may have some offset to the desired joint position). Note that this offset shall be small and larger offsets can cause instability in simulation models (better to have symmetric meshes at joints). The translation of localHT.; type: [float,float,float]
+        offset: the translation of localHT: the position of the marker against the weighted position of the mesh nodes, in the frame of the interface; type: [float,float,float]; deprecated since 1.13.802, removed in 2031: use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface
 
-        localHT: the frame of the marker against the frame the marker computes from the mesh nodes, as homogeneous transformation: its translation is offset, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with offset, both must agree; type: array_like (4x4) or exudyn.HT
+        localHT: the frame of the marker against the frame of the interface, which the marker computes from the mesh nodes (the weighted position and the rotation of rotationMode), as homogeneous transformation: its translation is a point fixed to the interface and turns with it, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; type: array_like (4x4) or exudyn.HT
 
         meshNodeNumbers: a list of :math:`n_m` mesh node numbers of superelement (=interface nodes) which are used to compute the body-fixed marker position and orientation; the related nodes must provide 3D position information, such as NodePoint, NodePoint2D, NodeRigidBody[..]; in order to retrieve the global node number, the generic body needs to convert local into global node numbers; type: array_like
 

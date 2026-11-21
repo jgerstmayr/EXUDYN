@@ -1,0 +1,15 @@
+{
+  "number": 3621,
+  "title": "MarkerSuperElementRigid: the translation of localHT turns with the interface; offset deprecated",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The translation of localHT (and offset, its other name) was applied in the frame of the superelement and did not turn with the interface: on ObjectSolidFEM a fixed shift in space, on ObjectFFRF/ObjectFFRFreducedOrder correct up to the elastic rotation of the interface. Decision: the marker frame is the interface frame times localHT, position = center + R_interface t, velocity + omega x (R_interface t), position Jacobian - (R_interface t)~ J_rot; offset is deprecated until 2031 and forwards to the translation of localHT, with the new meaning; examples, Create functions and tests take localHT.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 16:32",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementRigid: the translation of localHT turns with the interface (position + R_I t, velocity + omega x R_I t, position Jacobian - (R_I t)~ J_rot); offset deprecated until 2031, forwarding with this meaning, warning when given without localHT; CreateFFRFReducedOrderObject without superElementRigidMarkersOffsets; examples, tests and the study on localHT.",
+  "resolvedInVersion": "1.13.802"
+}
