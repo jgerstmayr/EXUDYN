@@ -1,0 +1,11 @@
+{
+  "number": 3631,
+  "title": "Roller chain drives: RollerChain, RollerChainSprocket and RollerChainDrive in exudyn.machines, with graphics",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "machines.RollerChain (dimensions from an ISO chain number or given), machines.RollerChainSprocket (the tooth form after DIN 8196: pitch, root, tip and relief diameters, seating and flank radii, seating angle; outline and contact segments, also polynomial), graphics.RollerChainSprocket and graphics.RollerChainLink, machines.RollerChainDrive (tight spans by the phases of the sprockets, the slack span on an arc of equal chords, or the centre distance or a tensioner; CreateItems with ObjectContactCurveCircles), the chain example rebuilt and a test of the polygon effect. Design: docs/dev/design/contactCurveCircles.md section 4.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20"
+}

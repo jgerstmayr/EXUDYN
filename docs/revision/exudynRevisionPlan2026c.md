@@ -3094,7 +3094,7 @@ contactCurveCircles.md section 2.1, point 4; the remark that the item requires f
 
 ### **OPEN_RG9.16** Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
 
-#2106. Maintainer 2026-11-21: as the test case of ObjectContactCurveCircles, a machines function or class for the geometry of a roller chain sprocket (the circular seating and the outer profile) with a graphics function, as for the involute gears; the chain example adapted; a function or class to initialize chain drives, like the reeving system but with a slack section, as a chain cannot be pretensioned to its length; a recommendation first. Design: docs/dev/design/contactCurveCircles.md section 4.
+#3631 (#2106 closed as superseded). Maintainer 2026-11-21: as the test case of ObjectContactCurveCircles, a machines function or class for the geometry of a roller chain sprocket (the circular seating and the outer profile) with a graphics function, as for the involute gears; the chain example adapted; a function or class to initialize chain drives, like the reeving system but with a slack section, as a chain cannot be pretensioned to its length; a recommendation first. Design: docs/dev/design/contactCurveCircles.md section 4.
 
 #### **CLOSED_RG9.16.1** Recommend the sprocket, the chain links and the initialization of chain drives
 
@@ -3102,17 +3102,19 @@ CLOSED 2026-11-21 (#3624): contactCurveCircles.md section 4 - the ISO 606 tooth 
 
 [log](exudynRevisionLog2026c.md#rg9-16-1)
 
-#### **OPEN_RG9.16.2** machines.RollerChainSprocket, graphics.RollerChainSprocket and graphics.RollerChainLink
+Revised 2026-11-21 (maintainer: the class, a sprocket on its own, the arc; #2106 closed): RollerChain, RollerChainSprocket and RollerChainDrive; the tooth form after DIN 8196 from Schlecht, Maschinenelemente 2, chapter 22, checked against the first version; the chain dimensions of the ISO 606 preview; questions 2-4 of section 6 wait for the maintainer.
 
-#2106. contactCurveCircles.md section 4.1; the tooth form checked against ISO 606.
+#### **OPEN_RG9.16.2** machines.RollerChain, machines.RollerChainSprocket, graphics.RollerChainSprocket and graphics.RollerChainLink
+
+#3631. contactCurveCircles.md section 4.1; the tooth form checked against ISO 606.
 
 #### **OPEN_RG9.16.3** machines.RollerChainDrive: the poses of the links, the phases of the sprockets, the slack span; the items created
 
-#2106. contactCurveCircles.md section 4.2.
+#3631. contactCurveCircles.md section 4.2.
 
 #### **OPEN_RG9.16.4** The chain example rebuilt, and a test model of the polygon effect
 
-#2106. contactCurveCircles.md section 4.3.
+#3631. contactCurveCircles.md section 4.3.
 
 ## **CLOSED_RG10** Tooling and process
 

@@ -2,11 +2,14 @@
   "number": 2106,
   "title": "Chain drive",
   "author": "JG",
-  "status": "RAISED",
+  "status": "CLOSED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "add function to create chain gears as well as geometry from chain drive; calculate length similar to reeving system, but with two chains (and kinck) to compensate length",
   "dateRaised": "2025-06-21",
   "deadline": "2025-12-18",
-  "workingRemarks": "revision2026c step RG9.16 (roller chain drives); recommendation in docs/dev/design/contactCurveCircles.md section 4"
+  "dateResolved": "2026-11-21 20:22",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded by #3631 (revision2026c step RG9.16); the slack span on an arc instead of a kink",
+  "resolvedInVersion": "1.13.810"
 }

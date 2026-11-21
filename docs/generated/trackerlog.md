@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.809.dev1
+- Exudyn version = 1.13.810.dev1
 - last change = 2026-11-21
-- Number of issues = 3631
-- Number of resolved issues = 3586 (809 in current version)
+- Number of issues = 3632
+- Number of resolved issues = 3587 (810 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Roller chain drives: RollerChain, RollerChainSprocket and RollerChainDrive in exudyn.machines, with graphics (#3631)
+  - description: machines.RollerChain (dimensions from an ISO chain number or given), machines.RollerChainSprocket (the tooth form after DIN 8196: pitch, root, tip and relief diameters, seating and flank radii, seating angle; outline and contact segments, also polynomial), graphics.RollerChainSprocket and graphics.RollerChainLink, machines.RollerChainDrive (tight spans by the phases of the sprockets, the slack span on an arc of equal chords, or the centre distance or a tensioner; CreateItems with ObjectContactCurveCircles), the chain example rebuilt and a test of the polygon effect. Design: docs/dev/design/contactCurveCircles.md section 4.
+  - date raised: 2026-11-21
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Curve markers: the evaluation continued - continuity on flexible carriers, the marker kinds, exu.diagnostics (#3629)
   - description: docs/dev/design/curveMarkers.md converges before steps are planned: the continuity of curves on ANCF elements and meshes without stiffening them (quintic corrections with averaged nodal second derivatives on beams, displacement B-splines over embedded sample points on meshes), the marker kinds (rigid bodies; beams and plates; superelements and meshes), exu.diagnostics for the records of local iterations and the other counters, the screw splines as a later segment type, the literature to build on.
   - date raised: 2026-11-21
@@ -9116,10 +9119,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-06-24
-- `EXTENSION` `MEDIUM EFF` Chain drive (#2106)
-  - description: add function to create chain gears as well as geometry from chain drive; calculate length similar to reeving system, but with two chains (and kinck) to compensate length
-  - **remarks:** revision2026c step RG9.16 (roller chain drives); recommendation in docs/dev/design/contactCurveCircles.md section 4
-  - date raised: 2025-06-21
 - `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
   - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
