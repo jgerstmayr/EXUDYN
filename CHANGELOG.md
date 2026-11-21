@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 735 | 1.13.802 |
+| 1.13 | Newborn | 738 | 1.13.805 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.805** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Evaluation of ObjectContactCurveCircles with polynomial segments, and of roller chain drives (#3624)
+  - description: Design note docs/dev/design/contactCurveCircles.md: what the item does, what is missing (polynomialData refused by the pre-assemble check, the contact parts commented out), the polynomial segments with the closest point by polynomial roots and one contact point per circle, the cost of the numerical Jacobian, representative tests; the ISO 606 sprocket profile, machines.RollerChainSprocket and graphics functions, machines.RollerChainDrive with tight spans by the sprocket phases and a slack span on an arc, the test of the polygon effect; the sub-steps.
+  - **notes:** Design note on ObjectContactCurveCircles with polynomial segments and on roller chain drives (sprocket profile, chain initialization); the steps of revision2026c steps RG9.15 and RG9.16.
+  - date resolved: **2026-11-21 17:27**, date raised: 2026-11-21
+- **1.13.804** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Evaluation of markers for 3D surfaces: interfaces of meshes with polynomial deformation (extended RBE2/RBE3), tied surfaces, surface contact (#3623)
+  - description: Design note docs/dev/design/surfaceMarkers.md: interface nodes on a reference surface (plane, cylinder, sphere, ellipsoid), the rigid motion of MarkerSuperElementRigid plus Legendre deformation coordinates fitted by a constant projector, RBE2 and RBE3 as fixed or free coordinates, tied interfaces, beam to solid, the smooth surface for contact with a sphere and its bounding boxes, the free-form patches of meshes compared; literature; the sub-steps.
+  - **notes:** Design note on markers for 3D surfaces: interfaces of meshes with polynomial deformation (extended RBE2/RBE3), tied surfaces and surface contact; the steps of revision2026c group RG24.
+  - date resolved: **2026-11-21 17:27**, date raised: 2026-11-21
+- **1.13.803** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Evaluation of markers for 3D curves: rigid and flexible curves, sliding joints, curve contact, recording of local iterations (#3622)
+  - description: Design note docs/dev/design/curveMarkers.md: a curve as a reference geometry plus a field linear in the coordinates of the body (rigid bodies, ObjectANCFCable, ObjectFFRFreducedOrder, ObjectSolidFEM), polynomial segments in Bernstein form (cubic, quintic) and screw segments (lines, arcs, helices), a director frame, the continuity each use needs, bounding boxes, the closest point, the users (a curve joint, tube contact with spheres and between tubes) and a thread-safe recording of the failures of local iterations in exudyn.special; literature; the sub-steps.
+  - **notes:** Design note on markers for 3D curves (rigid and flexible), the curve joint, curve contact and the recording of local iterations; the steps of revision2026c group RG23.
+  - date resolved: **2026-11-21 17:27**, date raised: 2026-11-21
 - **1.13.802** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: the translation of localHT turns with the interface; offset deprecated (#3621)
   - description: The translation of localHT (and offset, its other name) was applied in the frame of the superelement and did not turn with the interface: on ObjectSolidFEM a fixed shift in space, on ObjectFFRF/ObjectFFRFreducedOrder correct up to the elastic rotation of the interface. Decision: the marker frame is the interface frame times localHT, position = center + R\_interface t, velocity + omega x (R\_interface t), position Jacobian - (R\_interface t)~ J\_rot; offset is deprecated until 2031 and forwards to the translation of localHT, with the new meaning; examples, Create functions and tests take localHT.
   - **notes:** MarkerSuperElementRigid: the translation of localHT turns with the interface (position + R\_I t, velocity + omega x R\_I t, position Jacobian - (R\_I t)~ J\_rot); offset deprecated until 2031, forwarding with this meaning, warning when given without localHT; CreateFFRFReducedOrderObject without superElementRigidMarkersOffsets; examples, tests and the study on localHT.

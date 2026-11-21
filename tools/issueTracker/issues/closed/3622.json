@@ -1,0 +1,15 @@
+{
+  "number": 3622,
+  "title": "Evaluation of markers for 3D curves: rigid and flexible curves, sliding joints, curve contact, recording of local iterations",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "Design note docs/dev/design/curveMarkers.md: a curve as a reference geometry plus a field linear in the coordinates of the body (rigid bodies, ObjectANCFCable, ObjectFFRFreducedOrder, ObjectSolidFEM), polynomial segments in Bernstein form (cubic, quintic) and screw segments (lines, arcs, helices), a director frame, the continuity each use needs, bounding boxes, the closest point, the users (a curve joint, tube contact with spheres and between tubes) and a thread-safe recording of the failures of local iterations in exudyn.special; literature; the sub-steps.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 17:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Design note on markers for 3D curves (rigid and flexible), the curve joint, curve contact and the recording of local iterations; the steps of revision2026c group RG23.",
+  "resolvedInVersion": "1.13.803"
+}

@@ -7027,6 +7027,70 @@ right away.)*
   pendulumVerify, NGsolveLinearFEM), ACFtest.py, modelLibrary.py and the study on localHT.
 - Documentation: the marker page (interface rotation, position, velocity, the Jacobian term), offset and localHT,
   revisions.md.
+<a id="rg9-15-1"></a>
+### RG9.15.1 — ObjectContactCurveCircles evaluated: the polynomial segments, the fixes, the tests (2026-11-21, #3624)
+
+- Maintainer 2026-11-21: finalize the item before 1.14, in particular the polynomial enhancements of the linear
+  segments; representative tests; RG9.16 (chain drives) as its test case.
+- Found: `polynomialData` is refused by `CheckPreAssembleConsistency` and used only by the drawing, its quintic branch
+  empty, the contact parts commented out (#2017 had been closed as decided against); the force of circle i projected
+  with the Jacobian of marker 1 (#3625); the contact side described as right in the parameter and as left in the
+  MiniExample; no friction torque on the circle body; the numerical Jacobian runs the double loop of circles and
+  segments for each column of all circle bodies.
+- Proposed (docs/dev/design/contactCurveCircles.md): the segment as its chord plus a normal deflection (cubic by the
+  end slopes, quintic by the end curvatures), the closest point by the roots of a polynomial of degree 5 or 9 (no local
+  iteration), one contact point per circle so that the joints of segments do not count a force twice, the point contact
+  for polynomial segments; the tests of section 5. Questions in section 6.
+
+<a id="rg9-16-1"></a>
+### RG9.16.1 — Roller chain drives: the recommendation (2026-11-21, #3624, #2106)
+
+- Maintainer 2026-11-21: the geometry and graphics of a roller chain sprocket in `exudyn.machines` like the involute
+  gears, graphics of the links, a function or class to initialize chain drives with a slack section; a recommendation.
+- Literature (secondary sources, ISO 606 itself not read): the pitch, root and tip diameters, the seating and flank
+  radii and the seating angle; the chain length in pitches and its inverse for the centre distance; Pedersen, Hansen,
+  Ambrosio (2004) and Fritz, Pfeiffer: multibody models with continuous contact on the tooth contour.
+- Recommended (contactCurveCircles.md section 4): `machines.RollerChainSprocket` with `GenerateSegments` for the
+  contact, `graphics.RollerChainSprocket` and `graphics.RollerChainLink` (from the example); the class
+  `machines.RollerChainDrive`: the number of links from the taut length on the pitch circles, the tight spans by the
+  phases of the sprockets (a 1D root each, the polygon effect included), the slack span on an arc of equal chords (the
+  radius a 1D root), or the centre distance or a tensioner; the start from rest with a speed ramp; a test of the polygon
+  effect ($v$ between $\omega r_p \cos(\pi/z)$ and $\omega r_p$).
+
+<a id="rg23-1"></a>
+### RG23.1 — Markers for 3D curves evaluated (2026-11-21, #3622)
+
+- Maintainer 2026-11-21: the request of the group; RG9.14 (2026-11-11) had deferred a general curve joint of 3rd or 5th
+  order with a screw option to the curve markers on deformable bodies.
+- Surveyed: the shape markers of the ANCF cables (each joint evaluates the shape functions itself, helpers stored in
+  unrelated fields of `MarkerData`), `ObjectJointSliding` (switching elements in `PostNewtonStep`), no curve class in
+  C++; literature on the continuity of path constraints (Ambrosio, Antunes, Pombo 2015 - the 4th derivative for a frame
+  locked to a Frenet frame), frames (Bishop; Wang et al., double reflection), screws (Mueller), beam contact (Wriggers,
+  Zavarise; Meier, Popp, Wall; Konyukhov, Schweizerhof). No paper by Kecskemethy himself on this continuity was found.
+- Result (docs/dev/design/curveMarkers.md): a curve as reference geometry plus a field linear in the coordinates of the
+  body, one form for rigid bodies, the ANCF cable, the FFRF modes and embedded points of meshes; polynomial segments
+  in Bernstein form (boxes from the control points for any degree, so quintics bound as easily as cubics) and screw
+  segments; a director frame instead of the Frenet frame (C1 for a point, C2 for a continuous angular velocity, C3 for
+  its acceleration); the closest point by roots or a guarded local Newton; the coordinate subset of the active
+  segment; `exu.special.diagnostics` recording the failures of local iterations by atomic slots in a preallocated
+  array. Questions in section 6.
+
+<a id="rg24-1"></a>
+### RG24.1 — Markers for 3D surfaces evaluated (2026-11-21, #3623)
+
+- Maintainer 2026-11-21: the request of the group; in 1.14 at least the extension of RBE2/RBE3, and a starting point
+  for contact.
+- Literature: RBE2/RBE3 (Nastran, the couplings of Abaqus), interface reduction (Craig, Chang; Krattiger et al. 2019;
+  a polynomial interface basis, arXiv 2501.14586), mortar tying (Puso 2004), smooth contact surfaces (Puso, Laursen:
+  Gregory patches; Krstulovic-Opara et al.: quasi-C1; isogeometric contact), deformable superquadrics (Terzopoulos,
+  Metaxas).
+- Result (docs/dev/design/surfaceMarkers.md): the interface nodes on a reference surface, the rigid part of
+  `MarkerSuperElementRigid` plus Legendre deformation coordinates in the co-rotated frame by a constant least-squares
+  projector - RBE3 with the coordinates free, RBE2 with them fixed, the extended RBE3 with them tied to another
+  interface; the deformed surface smooth inside the interface, for a sphere contact with boxes from the Bernstein
+  coefficients; free-form patches of meshes compared, Gregory patches the candidate for the contact module. Questions
+  in section 5.
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

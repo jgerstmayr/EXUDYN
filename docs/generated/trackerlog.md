@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.802.dev1
+- Exudyn version = 1.13.805.dev1
 - last change = 2026-11-21
-- Number of issues = 3622
-- Number of resolved issues = 3579 (802 in current version)
+- Number of issues = 3626
+- Number of resolved issues = 3582 (805 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9118,7 +9118,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2025-06-24
 - `EXTENSION` `MEDIUM EFF` Chain drive (#2106)
   - description: add function to create chain gears as well as geometry from chain drive; calculate length similar to reeving system, but with two chains (and kinck) to compensate length
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
+  - **remarks:** revision2026c step RG9.16 (roller chain drives); recommendation in docs/dev/design/contactCurveCircles.md section 4
   - date raised: 2025-06-21
 - `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
   - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque
@@ -9199,3 +9199,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectContactCurveCircles applies the forces of all circles with the position Jacobian of the first circle marker (#3625)
+  - description: ComputeODE2LHS projects the force of circle i with GetMarkerData(1).positionJacobian instead of GetMarkerData(1+i).positionJacobian. Right only while all circle markers have equal Jacobians (markers at the reference points of bodies of the same type); a circle marker with a local position on a rotating body, or on a flexible body, gets wrong generalized forces. Fix, with a test of circles on offset markers.
+  - date raised: 2026-11-21

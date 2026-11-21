@@ -1,0 +1,15 @@
+{
+  "number": 3623,
+  "title": "Evaluation of markers for 3D surfaces: interfaces of meshes with polynomial deformation (extended RBE2/RBE3), tied surfaces, surface contact",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "Design note docs/dev/design/surfaceMarkers.md: interface nodes on a reference surface (plane, cylinder, sphere, ellipsoid), the rigid motion of MarkerSuperElementRigid plus Legendre deformation coordinates fitted by a constant projector, RBE2 and RBE3 as fixed or free coordinates, tied interfaces, beam to solid, the smooth surface for contact with a sphere and its bounding boxes, the free-form patches of meshes compared; literature; the sub-steps.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 17:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Design note on markers for 3D surfaces: interfaces of meshes with polynomial deformation (extended RBE2/RBE3), tied surfaces and surface contact; the steps of revision2026c group RG24.",
+  "resolvedInVersion": "1.13.804"
+}

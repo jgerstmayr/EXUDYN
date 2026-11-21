@@ -1,0 +1,15 @@
+{
+  "number": 3624,
+  "title": "Evaluation of ObjectContactCurveCircles with polynomial segments, and of roller chain drives",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "Design note docs/dev/design/contactCurveCircles.md: what the item does, what is missing (polynomialData refused by the pre-assemble check, the contact parts commented out), the polynomial segments with the closest point by polynomial roots and one contact point per circle, the cost of the numerical Jacobian, representative tests; the ISO 606 sprocket profile, machines.RollerChainSprocket and graphics functions, machines.RollerChainDrive with tight spans by the sprocket phases and a slack span on an arc, the test of the polygon effect; the sub-steps.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 17:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Design note on ObjectContactCurveCircles with polynomial segments and on roller chain drives (sprocket profile, chain initialization); the steps of revision2026c steps RG9.15 and RG9.16.",
+  "resolvedInVersion": "1.13.805"
+}
