@@ -59,34 +59,103 @@ polynomial data commented out).
    circle of the curve, and of each segment) are the remedies, to be measured on the chain.
 5. The flag `UpdateJacobian` of `PostNewtonStep` is read by no solver (#3574).
 
-## 3. The polynomial segments
+## 3. The polynomial segments and one contact model for all segments
 
-**Geometry.** A segment keeps its chord from $\mathbf{p}_0$ to $\mathbf{p}_1$, of length $c$, with the local coordinate
+Maintainer 2026-11-21: a point contact at the closest point would be a rough approximation - a circle against a line
+and a circle in an arc of a slightly larger radius (the roller in its seat) give the same point force; the item was
+not used much, so it may be revised without a major deprecation; if the model changes, then for all segments the same,
+with a clear concept, and multiple contacts included.
+
+### 3.1 The geometry
+
+A segment keeps its chord from $\mathbf{p}_0$ to $\mathbf{p}_1$, of length $c$, with the local coordinate
 $x \in [0, c]$ along it, and gets a normal deflection $w(x)$:
 
+- straight: $w = 0$;
 - cubic: $w(0) = w(c) = 0$, $w'(0) = \alpha_0$, $w'(c) = \alpha_1$ - the slopes at the ends (what `ComputePolynomials`
   implements);
 - quintic: in addition $w''(0) = \beta_0$, $w''(c) = \beta_1$ - the curvatures at the ends (approximately, for small
   slopes).
 
 A curve of such segments is C1 when the slopes of adjacent segments agree in the global direction, and approximately
-C2 with the quintic. A circle of radius $r$ is approximated with 4-8 segments where it needs 30-60 straight ones - the
-sprocket profile of section 4 is arcs of circles.
+C2 with the quintic. A circle is approximated with 4-8 segments where it needs 30-60 straight ones - the sprocket
+profile of section 4 is arcs of circles.
 
-**The closest point.** The distance of a circle centre $(x_c, y_c)$ (in the frame of the chord) to the segment is
-stationary where $(x - x_c) + (w(x) - y_c)\, w'(x) = 0$: a polynomial of degree 5 for the cubic and 9 for the quintic,
-whose real roots in $[0, c]$ and the two end points are the candidates. `EXUmath::PolynomialRoots` exists
-(GeneralContact uses it for the ANCF cable in 2D); no local Newton iteration, no failure to record. The gap is the
-distance minus $r$, the normal the direction from the closest point to the centre - continuous along the curve.
+### 3.2 The contact: a penetration integral derived from a potential
 
-**The overlap at the joints.** Each segment finds its own closest point; at a joint of two segments both may find the
-common end point for the same circle, and on a convex curve both are in contact - the force counted twice. With the
-polynomial segments the item uses one contact point per circle, at the closest point over the segments near it: the
-end point belongs to one segment only, and a segment whose closest point is its end point leaves the contact to the
-neighbour whose interior holds it. For a curve that is C1 this gives a force that is continuous along the curve.
-Where the circle is larger than a concave part of the curve, two contact points are real and both stay. The
-penetration integral (model 1) stays for straight segments; for polynomial segments it needs the roots of a
-polynomial of degree 6 per circle and segment, and the point contact is recommended (a new `contactModel` value).
+The curve is a bedding of linear springs along its length (a Winkler foundation), and a circle of centre $\mathbf{c}$
+and radius $R$ compresses the part of the curve that lies inside it. The penetration of a point $\mathbf{r}(s)$ of the
+curve is its depth inside the circle,
+
+$$
+\delta(s) = R - |\mathbf{r}(s) - \mathbf{c}| \quad \text{where positive}, \qquad
+E = \frac{k}{2} \int_{\delta > 0} \delta(s)^2 \, \mathrm{d}s ,
+$$
+
+with the arc length $s$ of the reference curve and the stiffness per length $k$ (`contactStiffness`, N/m$^2$). The
+forces are the derivatives of $E$:
+
+- on the circle, $\mathbf{f}_c = k \int \delta(s)\, \mathbf{e}(s) \, \mathrm{d}s$ with
+  $\mathbf{e} = (\mathbf{c} - \mathbf{r})/|\mathbf{c} - \mathbf{r}|$;
+- on the curve, the opposite forces at the points $\mathbf{r}(s)$, acting on the body of the curve through the
+  Jacobian of these points (force and torque).
+
+The direction $\mathbf{e}$ is radial to the circle, so the normal force has no torque on the circle's body. The same
+integral holds for every segment type, straight ones included.
+
+**What it gives:**
+
+- **Conformal contact.** A roller of radius $R$ pressed by $u$ into a seat of radius $r_1$ slightly larger than $R$
+  touches the seat over a long arc, with small penetrations: the force is the integral over that arc. A line and a
+  point contact would give the same force there, and both would be wrong. The resultant stiffness grows with the length
+  in contact, as in reality.
+- **Corners and joints.** The integrand is continuous along the curve, also across a joint of segments and across a
+  corner of straight segments. The domain is the union of the segments, so nothing is counted twice and the force is
+  continuous as a circle passes a joint. With the normal of the segment, as model 1 has now, the direction jumps at a
+  corner.
+- **Multiple contacts.** Every interval of $\delta > 0$ on every segment contributes: a roller touching both flanks, two
+  rollers on one long segment, a circle across several segments. No active set is needed.
+- **Smoothness.** $\delta$ vanishes at the ends of each interval, so $E$ is $C^1$ in the positions. When contact starts
+  the force rises from zero, and the motion of the interval ends adds nothing to the first derivative (Leibniz rule with
+  a vanishing integrand). A Newton iteration needs no frozen contact state: the data node, the PostNewton switch and
+  `UpdateJacobian` (#3574) are no longer needed for this item.
+- **Conservative.** For a rigid curve without damping and friction the energy is conserved up to the integration error.
+
+**Damping and friction** at the same integration points:
+
+- damping: $d\,\dot\delta$ per length (`contactDamping`, N s/m$^2$), only while it does not pull;
+- friction: the regularized Coulomb law along the tangent of the curve, at the circle's surface point
+  $\mathbf{c} - R\,\mathbf{e}$, with the relative velocity including the rotation of the circle's body. It acts on the
+  circle's body with its torque, which is missing today (section 2.1, point 3).
+
+**The computation per circle and segment:**
+
+- a cheap filter: the bounding circle of the segment (chord midpoint, radius $c/2 + \max|w|$) against the circle;
+- the interval ends: the roots in $[0, c]$ of $(x - x_c)^2 + (w(x) - y_c)^2 - R^2$, a polynomial of degree 2 (straight),
+  6 (cubic) or 10 (quintic), by `EXUmath::PolynomialRoots`, without a local iteration;
+- on each interval, Gauss-Legendre with `numberOfIntegrationPoints` (default 4) points, with
+  $\mathrm{d}s = \sqrt{1 + w'^2}\,\mathrm{d}x$; the integrand is smooth inside and vanishes at the ends, so a few points
+  suffice. The test of section 5 checks this against a fine integration.
+
+The closest distance of each circle, by the stationary points $(x - x_c) + (w(x) - y_c)\, w'(x) = 0$ (degree 5 or 9),
+is still computed for the output of the gap, also without contact.
+
+**The Jacobian.** The local Jacobian is analytic: the integrand differentiated by the coordinates of the circle body and
+of the curve body, at the same integration points, with no terms from the interval ends.
+
+### 3.3 The interface of the revised item
+
+| | now | revised |
+|---|---|---|
+| segments | `segmentsData`, `polynomialData` (refused) | `segmentsData` and `polynomialData` with 0, 2 or 4 columns (straight, cubic, quintic) |
+| contact model | `contactModel` 0 (force times segment length), 1 (an integral, along the segment normal) | one model, section 3.2; `contactModel` deprecated and ignored |
+| state | a data node of 3 values per segment, the active set frozen in Newton | none; `nodeNumber` deprecated and ignored (old scripts still run) |
+| new | | `numberOfIntegrationPoints` |
+| outputs | gap, gap velocity and force per segment | per circle: the force on it (in the frame of marker 0), the smallest gap, its rate; the force on the curve body |
+| Jacobian | numerical over all circle bodies | analytic, local |
+
+Results of existing models change, so the test models and examples of the item get new references - it is a CHANGE
+of the item's behaviour and is said so in `revisions.md`.
 
 ## 4. Roller chain drives
 
@@ -100,7 +169,7 @@ after DIN 8196 (the German standard of the tooth form of the chain wheels for th
 
 | class (exudyn.machines) | what it is | made from |
 |---|---|---|
-| `RollerChain` | the chain: pitch, roller, pin, plates, widths | an ISO chain number (`'08B'`), or the dimensions given |
+| `RollerChain` | the chain: pitch, roller, pin, plate, widths | its dimensions, or `RollerChain.FromStandard('08B')` |
 | `RollerChainSprocket` | one chain wheel: radii, angles, outline, contact segments | a `RollerChain` (or pitch and roller diameter) and the number of teeth |
 | `RollerChainDrive` | sprockets placed in a plane and the chain around them: the poses of the links, the phases of the sprockets, the slack | the `RollerChain` and a list of (sprocket or number of teeth, centre, side) |
 
@@ -109,12 +178,30 @@ So a chain wheel is built on its own - `RollerChainSprocket(RollerChain('08B'), 
 from which it builds them. The same pattern as `InvoluteGear` with `graphics.InvoluteGear`: geometry in `machines`,
 drawing in `graphics`.
 
-**`RollerChain`** holds $p$, the roller diameter $d_1$ (the $d_R$ of DIN 8196), the width between the inner plates
-$b_1$, the pin diameter $d_2$, the plate depths $h_2$ (inner) and $h_3$ (outer), the transverse pitch $p_t$ of multiplex
-chains, and the number of strands. From an ISO chain number it takes them from a table of the chain numbers of ISO 606
-Table 1 (05B to 72B, 08A to 48A; the values are readable in the preview). The values come from the standard -
-whether Exudyn may carry this table of dimensions, or only the chain numbers used in the examples, is a decision of the
-maintainer (question 4).
+**`RollerChain(pitch, rollerDiameter, innerWidth, pinDiameter, plateDepth, toothWidth=None, plateThickness=None)`**:
+
+- **Dimensions** (maintainer 2026-11-21): a simple roller chain, given by its dimensions. The roller diameter matters
+  most (the contact); the others are for the drawing, except the pin. `toothWidth` and `plateThickness` get defaults
+  when not given: $B_1 \approx 0.93\, b_1$ (the ratio of the table below), and $0.12\,p$, as neither standard table gives the plate thickness.
+- **From a chain number:** `RollerChain.FromStandard(chainNumber)` takes the dimensions from a dict of dicts,
+  `rollerChainDimensions` in `exudyn.machines`, so it is easily extended and read; no strengths, measuring forces or
+  multiplex widths. The values are those of ISO 606:1994 Table 1 (series B = DIN 8187) and the tooth width and relief
+  of DIN 8196 (Schlecht, Tabelle 22.29), in mm:
+
+| chain | `pitch` $p$ | `rollerDiameter` $d_1$ | `innerWidth` $b_1$ | `pinDiameter` $d_2$ | `plateDepth` $h_2$ | `toothWidth` $B_1$ | `reliefF` $F$ |
+|---|---|---|---|---|---|---|---|
+| 05B | 8.0 | 5.00 | 3.00 | 2.31 | 7.11 | 2.8 | 5 |
+| 06B | 9.525 | 6.35 | 5.72 | 3.28 | 8.26 | 5.3 | 6 |
+| 08B | 12.7 | 8.51 | 7.75 | 4.45 | 11.81 | 7.2 | 8 |
+| 10B | 15.875 | 10.16 | 9.65 | 5.08 | 14.73 | 9.1 | 10 |
+| 12B | 19.05 | 12.07 | 11.68 | 5.72 | 16.13 | 11.1 | 11 |
+| 16B | 25.4 | 15.88 | 17.02 | 8.28 | 21.08 | 16.2 | 15 |
+| 20B | 31.75 | 19.05 | 19.56 | 10.19 | 26.42 | 18.5 | 18 |
+| 32B | 50.8 | 29.21 | 30.99 | 17.81 | 42.29 | 29.4 | 29 |
+
+The roller diameter and the pin diameter are maxima, the inner width a minimum, the plate depth the maximum of the inner
+plate; for a model they are the nominal values. The library stores lengths in metres (the table divided by 1000), like
+the other machine elements. Further chain numbers are added to the dict by the user or later.
 
 ### 4.2 The sprocket: `machines.RollerChainSprocket`
 
@@ -144,10 +231,10 @@ $4.30 \le r_1 \le 4.44$, $19.4 \le r_2 \le 31.9$, $114.7^\circ \le \chi \le 134.
   of the tooth), up to the tip circle $d_a$;
 - the tip: a short arc of the tip circle between the flanks of a tooth.
 
-Neither source says which limits form one profile. The constructor takes `profile = 'mean'` (the mean of each pair, the
-default), `'minimumGap'` ($r_1$ min, $r_2$ max, $\chi$ max - the tightest seat) or `'maximumGap'` ($r_1$ max, $r_2$ min,
-$\chi$ min), or the values themselves; this pairing is the reading of the construction, not of the sources, and is
-checked by drawing the profiles against Abbildung 22.35.
+The limits leave room for the manufacturing tolerances; neither source pairs them into profiles. The constructor takes
+`profile = 'mean'` (the mean of each pair, the default, maintainer 2026-11-21), `'minimumGap'` ($r_1$ min, $r_2$ max,
+$\chi$ max - the tightest seat) or `'maximumGap'` ($r_1$ max, $r_2$ min, $\chi$ min), or the values themselves; the
+profiles are checked by drawing them against Abbildung 22.35.
 
 **Methods**:
 
@@ -213,7 +300,8 @@ are needed.
 |---|---|
 | circles on offset markers of a rotating body | the Jacobian bug of section 2.1 |
 | the item's Jacobian against central differences (test_systemJacobians.py) | the analytic Jacobian, once written |
-| a circle rolling without friction through a C1 polynomial bowl | energy conserved within the penalty; no force jump at the joints of segments |
+| a circle rolling without friction through a C1 polynomial bowl, and over a corner of straight segments | energy conserved up to the integration error; no force jump at the joints and corners |
+| a roller pressed into a seat of radius $1.01\,R$ (conformal), and between two flanks | the force against a fine integration of section 3.2; the two contact intervals |
 | a circle at rest on a cubic bump | the static gap at the analytic closest point |
 | a cam follower with a known cam (a circular eccentric) | the follower lift against the analytic lift |
 | the polygon effect of section 4.4 | the chain on the item |
@@ -226,8 +314,8 @@ RG9.15 (`ObjectContactCurveCircles` finalized):
 |---|---|
 | RG9.15.1 | this evaluation |
 | RG9.15.2 | the fixes: the Jacobian of the circle markers, the contact side in the description, the friction torque on the circle body; tests of offset circle markers and of the Jacobian |
-| RG9.15.3 | the polynomial segments: cubic and quintic, the closest point by the polynomial roots, one contact point per circle, the pre-assemble check accepting them, the drawing; the tests of section 5 |
-| RG9.15.4 | the analytic Jacobian and the box filter, measured on the chain; the remark "requires further testing" removed when the tests pass |
+| RG9.15.3 | the polynomial segments and the one contact model of section 3.2 for all segments (the penetration integral from a potential, the interval ends by polynomial roots, Gauss points, friction with the torque on the circle body), no data node, the outputs per circle, the pre-assemble check; the tests of section 5 |
+| RG9.15.4 | the analytic local Jacobian and the filter by bounding circles, measured on the chain; the remark "requires further testing" removed when the tests pass |
 
 RG9.16 (roller chain drives):
 
@@ -238,14 +326,12 @@ RG9.16 (roller chain drives):
 | RG9.16.3 | `machines.RollerChainDrive`: the poses, the phases, the slack span, the alternatives; `CreateItems` |
 | RG9.16.4 | `chainDriveExample.py` rebuilt; the test model of the polygon effect |
 
-Decided (maintainer 2026-11-21): the class `RollerChainDrive`, a sprocket class of its own; the slack span on an arc.
+Decided (maintainer 2026-11-21): the class `RollerChainDrive`, a sprocket class of its own, `RollerChain` from its
+dimensions with `FromStandard` and a dict of a few chain numbers; the slack span on an arc; the profile `mean` by default.
 
 Questions to the maintainer:
 
-1. Point contact at the closest point for polynomial segments (the penetration integral only for straight ones) - agreed?
-2. `RollerChain` as a class of its own (section 4.1), from an ISO chain number or the dimensions - agreed?
-3. The pairing of the limits into the profiles `minimumGap` and `maximumGap`, `mean` the default (section 4.2) - agreed,
-   or does a source at hand say otherwise?
-4. The dimensions of ISO 606 Table 1 in Exudyn: the whole table of chain numbers (05B to 72B, 08A to 48A; values of a
-   standard, as catalogues of chain makers print them), or only a few chain numbers for the examples, the user giving
-   the others?
+1. The contact model of section 3.2 - the penetration integral of a Winkler bedding along the curve, radial to the
+   circle, for all segment types, without a data node - agreed, with `nodeNumber` and `contactModel` deprecated and
+   ignored?
+2. The outputs per circle instead of per segment (section 3.3)?

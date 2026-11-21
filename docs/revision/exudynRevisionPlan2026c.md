@@ -3080,11 +3080,13 @@ CLOSED 2026-11-21 (#3624): docs/dev/design/contactCurveCircles.md sections 2, 3,
 
 [log](exudynRevisionLog2026c.md#rg9-15-1)
 
+Revised 2026-11-21 (maintainer: a point contact is too rough, e.g. a roller in a seat of a slightly larger radius; one clear concept for all segments, with multiple contacts): contactCurveCircles.md section 3 - the force from the potential of a Winkler bedding along the curve, the penetration radial to the circle, integrated over the intervals inside the circle (ends by polynomial roots, Gauss points), for straight, cubic and quintic segments; no data node; outputs per circle; questions 1-2 of section 6 wait for the maintainer.
+
 #### **OPEN_RG9.15.2** The fixes: the Jacobian of the circle markers, the contact side, the friction torque; tests of offset circle markers and of the Jacobian
 
 #3625. contactCurveCircles.md section 2.1.
 
-#### **OPEN_RG9.15.3** The polynomial segments: cubic and quintic, the closest point by polynomial roots, one contact point per circle
+#### **OPEN_RG9.15.3** One contact model for all segments: the penetration integral of a bedding along the curve, with polynomial segments
 
 contactCurveCircles.md section 3; the pre-assemble check accepts polynomialData; the tests of section 5 (polynomial bowl, cubic bump, cam follower).
 
