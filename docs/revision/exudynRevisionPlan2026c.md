@@ -74,7 +74,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG4.31 Find why contactPrimitivesTableTest differs on macOS ARM
 - **RG5** Performance
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
-  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
+  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.17 exudyn.special.solver in substructures: PARDISO, the threads, EigenSparse (1 open sub-step)
 - **RG8** Compiled C++ user items
@@ -122,7 +122,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
-| RG5 | OPEN | 5 | Performance |
+| RG5 | OPEN | 6 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -1389,6 +1389,10 @@ CLOSED 2026-11-17 (#3538): special.solver.pardisoRefinementSteps (3) and pardiso
 Maintainer 2026-11-17: totals are enough if the numbers of PARDISO and Eigen factorizations are there; the counters in the matrix.
 
 CLOSED 2026-11-17 (#3542): LinearSolverStatistics of GeneralMatrix, solver.GetLinearSolverInfo() with the keys of the proposal, massMatrix where factorized; pardisoSolverTest.py. [log](exudynRevisionLog2026c.md#rg5-9-13)
+
+#### **OPEN_RG5.9.14** Switch to the parallel substitution by itself for large systems with many solves per factorization
+
+#3632. Maintainer 2026-11-21: the substitution by rows on the threads above some size, for dynamic solvers that factorize rarely and spend their time in the substitution - kept on the list as a performance step. Found: with COLAMD the factors are chains of 1000-4500 levels (RG5.9.7), so a substitution by levels needs the nested-dissection ordering of special.solver.parallelSubstitution, which is experimental and off by default; to be measured: the thresholds of size and of solves per factorization for an automatic switch after the first steps, and whether levels on the COLAMD factors gain anything.
 
 ### **OPEN_RG5.10** Solve the systems of one SystemContainer in parallel, each on its own thread
 
@@ -3082,6 +3086,8 @@ CLOSED 2026-11-21 (#3624): docs/dev/design/contactCurveCircles.md sections 2, 3,
 [log](exudynRevisionLog2026c.md#rg9-15-1)
 
 Revised 2026-11-21 (maintainer: a point contact is too rough, e.g. a roller in a seat of a slightly larger radius; one clear concept for all segments, with multiple contacts): contactCurveCircles.md section 3 - the force from the potential of a Winkler bedding along the curve, the penetration radial to the circle, integrated over the intervals inside the circle (ends by polynomial roots, Gauss points), for straight, cubic and quintic segments; no data node; outputs per circle; questions 1-2 of section 6 wait for the maintainer.
+
+Revised again 2026-11-21 (maintainer: the integral and the point model and contactModel 0 as integral decided; the data node stays, as Newton alternates between a soft state without contact and a stiff one with it): contactCurveCircles.md section 3.4 - the active set frozen during Newton as in the other contact items, the state up to maximumContactRegions intervals of the curve parameter per circle, the forces on the frozen regions with their sign (pulling within an iteration), the error of the discontinuous iteration from the gained or lost regions; questions 1-2 of section 6 wait for the maintainer.
 
 #### **OPEN_RG9.15.2** The fixes: the Jacobian of the circle markers, the contact side, the friction torque; tests of offset circle markers and of the Jacobian
 

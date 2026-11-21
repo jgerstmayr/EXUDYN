@@ -1,0 +1,12 @@
+{
+  "number": 3632,
+  "title": "EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "LOW",
+  "effort": "MEDIUM",
+  "description": "The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20"
+}

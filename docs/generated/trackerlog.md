@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.811.dev1
 - last change = 2026-11-21
-- Number of issues = 3632
+- Number of issues = 3633
 - Number of resolved issues = 3588 (811 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
+  - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
+  - date raised: 2026-11-21
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Roller chain drives: RollerChain, RollerChainSprocket and RollerChainDrive in exudyn.machines, with graphics (#3631)
   - description: machines.RollerChain (dimensions from an ISO chain number or given), machines.RollerChainSprocket (the tooth form after DIN 8196: pitch, root, tip and relief diameters, seating and flank radii, seating angle; outline and contact segments, also polynomial), graphics.RollerChainSprocket and graphics.RollerChainLink, machines.RollerChainDrive (tight spans by the phases of the sprockets, the slack span on an arc of equal chords, or the centre distance or a tensioner; CreateItems with ObjectContactCurveCircles), the chain example rebuilt and a test of the polygon effect. Design: docs/dev/design/contactCurveCircles.md section 4.
   - date raised: 2026-11-21

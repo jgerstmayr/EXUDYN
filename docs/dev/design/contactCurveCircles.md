@@ -84,7 +84,9 @@ profile of section 4 is arcs of circles.
 ### 3.2 What the item computes, step by step
 
 For each circle $i$ (centre $\mathbf{c}_i$, radius $R_i$, given by its marker) and each segment $j$ of the curve, in
-the frame of marker 0, at every evaluation of the forces:
+the frame of marker 0. Steps 1 and 2 find the contact regions; they run in `PostNewtonStep` and at the start of a
+step, and the regions are kept in the data coordinates during the Newton iteration (section 3.4). Steps 3-5 run at
+every evaluation of the forces, on the kept regions:
 
 1. **Filter.** The segment has a bounding circle (its chord midpoint, radius $c/2 + \max|w|$). If it does not overlap
    the circle, the pair is skipped.
@@ -120,7 +122,7 @@ the frame of marker 0, at every evaluation of the forces:
   continuous along the curve, across joints and across corners of straight segments. Today's model 1 takes the normal
   of the segment, whose direction jumps at a corner.
 - **Energy:** for a rigid curve without damping and friction it is conserved up to the integration error.
-- **Jacobian:** analytic; the motion of the interval ends adds nothing, since the integrand vanishes there.
+- **Jacobian:** analytic; on the frozen regions of section 3.4 the interval ends do not move within an iteration.
 
 **The point model** is the discrete stiffness of the classical penalty contact.
 
@@ -151,24 +153,61 @@ curve.
   point stiffness from measurements;
 - a Hertzian exponent ($\delta^{3/2}$) for the point model only if asked for later.
 
-### 3.4 No data coordinates
+### 3.4 The contact state in data coordinates
 
-**Why the item has a data node now.** It has a `NodeGenericData` with 3 values per segment: the circle in contact, its
-gap and its velocity.
+Maintainer 2026-11-21: without the data coordinate, Newton has severe problems: during the iterations it moves the
+two bodies relative to each other; without contact the resistance is very low, with contact extremely stiff - so it
+does not work even for smaller time steps.
 
-- They freeze the contact state during the Newton iteration of a step, updated in `PostNewtonStep`.
-- This is needed because the force of today's models switches on with a jump - model 0 at once to the penetration
-  times the segment length, model 1 with a normal that jumps.
-- A Newton iteration across such a jump does not converge; the frozen state and the discontinuous iteration avoid it.
+**Why a state is needed.** A force that rises continuously from zero (section 3.3) is not enough.
 
-**Without a state now.** Both models of section 3.3 give a force that rises continuously from zero, so the force follows
-from the current positions and velocities alone, and Newton converges with the analytic Jacobian. Friction is
-regularized, so it needs no stick state either.
+- In an iteration without contact the Jacobian has no contact stiffness, so the next iterate may move the circle deep
+  into the curve; in the next iteration the full stiffness pushes it far out again. Newton alternates between the two
+  states instead of converging.
+- Both models of section 3.3 have this: their stiffness is zero outside and large inside, whatever the smoothness at
+  the transition.
+- The remedy of the other contact items (`ObjectContactCircleCable2D`, `ObjectContactFrictionCircleCable2D`,
+  GeneralContact) is kept: the **active set is frozen** during the Newton iteration of a step, and updated in
+  `PostNewtonStep`, which repeats the step while it changes (the discontinuous iteration).
 
-- The revised item has **no data coordinates**.
-- `nodeNumber` becomes optional and is ignored, with a deprecation warning when it is given, so that existing scripts
-  still run.
-- A data node would only come back with a stick-slip friction model, which is not planned.
+**What the state is.** The data coordinates hold, per circle, up to $n_R$ contact regions, each as the interval
+$[u_a, u_b]$ of the curve parameter $u = j + x/c_j$ (segment $j$, local coordinate $x$), so that a region may extend over
+several segments.
+
+- $2\,n_R$ data coordinates per circle; $u_a < 0$ marks an unused region.
+- $n_R$ = `maximumContactRegions`, default 2: a roller in the seat of a tooth gap has one region, a roller touching both
+  flanks two. If more regions occur, the deepest $n_R$ are kept, with one warning.
+- The size of the state is then fixed by the number of circles, not of the segments; two rollers on one long segment of
+  a guide rail are possible, which one circle per segment (today's layout) excludes.
+
+**During the Newton iteration**, the forces are computed on the frozen regions only.
+
+- Integral model: $\delta(s)$ is integrated over the frozen interval with its sign, so a circle that leaves the curve
+  during an iteration gets a pulling force with the same stiffness. Newton thus sees one smooth function per step,
+  with a fixed domain of integration - no root finding inside the iteration, and the analytic Jacobian has no terms of
+  moving interval ends.
+- Point model: the deepest point within each frozen region, with its signed $\delta_{\max}$ (pulling as well).
+- A circle without a region gets no force, even if it penetrates in an iteration.
+- Damping and friction act on the same frozen regions.
+
+**In `PostNewtonStep`**, steps 1 and 2 of section 3.2 find the regions of the current positions.
+
+- The error of the discontinuous iteration is the contact force that the change of the regions would add or remove:
+  for each region, $k$ times the integral of $|\delta|$ over the parts gained or lost (integral model), or
+  $k\,|\delta_{\max}|$ of a region that appeared or vanished (point model). Below
+  `discontinuous.iterationTolerance` the step is accepted.
+- So, at convergence, a pulling force remains only within that tolerance.
+- The flag `UpdateJacobian` is read by no solver (#3574); the Jacobian is recomputed by the solver's own rules.
+- The behaviour with the explicit solvers, which do no discontinuous iteration, is checked in RG9.15.3 (the regions
+  updated after each step).
+
+**The node.** `nodeNumber` stays required, a `NodeGenericData` of $2\,n_R\,n_c$ coordinates (initial values $-1$: no
+contact; the first `PostNewtonStep` or the initial state finds the regions).
+
+- The size changes from 3 per segment to $2\,n_R$ per circle. `CheckPreAssembleConsistency` names the required number,
+  and the examples and test models are updated.
+- Whether a node of the old size (3 per segment) should still be accepted, with a deprecation warning, is a question
+  of section 6.
 
 ### 3.5 The interface of the revised item
 
@@ -176,8 +215,8 @@ regularized, so it needs no stick state either.
 |---|---|---|
 | segments | `segmentsData`, `polynomialData` (refused) | `segmentsData` and `polynomialData` with 0, 2 or 4 columns (straight, cubic, quintic) |
 | contact model | `contactModel` 0 (default; penetration times segment length), 1 (an integral along the segment normal) | 1 integral (default), 2 point (section 3.3); 0 deprecated, treated as 1 with a warning, since the integral model is closest to it with the same unit of `contactStiffness` (N/m$^2$) |
-| state | a data node of 3 values per segment, frozen in Newton | none (section 3.4); `nodeNumber` deprecated and ignored |
-| new parameters | | `numberOfIntegrationPoints` |
+| state | a data node of 3 values per segment (circle, gap, velocity), frozen in Newton | a data node of $2\,n_R$ values per circle (the contact regions), frozen in Newton (section 3.4); `nodeNumber` required |
+| new parameters | | `numberOfIntegrationPoints`, `maximumContactRegions` |
 | outputs | gap, gap velocity and force per segment | per circle: `ForceLocal` $[f_{x,0}, f_{y,0}, f_{x,1}, \ldots]$ on circle $i$ in the frame of marker 0, `DisplacementLocal` its smallest gap (also without contact), `VelocityLocal` its rate; for the curve body: `Force` and `Torque`, the sum of the contact forces on it and their torque about the origin of marker 0, in global coordinates - the load on a sprocket |
 | Jacobian | numerical over all circle bodies | analytic, local |
 
@@ -344,7 +383,7 @@ RG9.15 (`ObjectContactCurveCircles` finalized):
 |---|---|
 | RG9.15.1 | this evaluation |
 | RG9.15.2 | the fixes: the Jacobian of the circle markers, the contact side in the description, the friction torque on the circle body; tests of offset circle markers and of the Jacobian |
-| RG9.15.3 | the polynomial segments and the contact models of sections 3.2 and 3.3 for all segments (the integral model from a potential and the point model, the interval ends by polynomial roots, Gauss points, friction with the torque on the circle body), no data coordinates, the outputs per circle and on the curve body, the pre-assemble check; the tests of section 5 |
+| RG9.15.3 | the polynomial segments and the contact models of sections 3.2 and 3.3 for all segments (the integral model from a potential and the point model, the interval ends by polynomial roots, Gauss points, friction with the torque on the circle body), the contact regions per circle in the data coordinates with the discontinuous iteration (section 3.4), the outputs per circle and on the curve body, the pre-assemble check; the tests of section 5 |
 | RG9.15.4 | the analytic local Jacobian and the filter by bounding circles, measured on the chain; the remark "requires further testing" removed when the tests pass |
 
 RG9.16 (roller chain drives):
@@ -361,7 +400,12 @@ dimensions with `FromStandard` and a dict of a few chain numbers; the slack span
 
 Decided (maintainer 2026-11-21): the outputs per circle, and the force and torque on the curve body.
 
+Decided (maintainer 2026-11-21): the two contact models of section 3.3, integral (default) and point; `contactModel` 0
+deprecated and treated as the integral model. The data node stays (section 3.4): without it Newton fails.
+
 Questions to the maintainer:
 
-1. The two contact models of section 3.3 - integral (default) and point - with `contactModel` 0 deprecated and treated
-   as the integral model, and the item without data coordinates (section 3.4), `nodeNumber` deprecated and ignored?
+1. The state of section 3.4 - up to `maximumContactRegions` = 2 regions per circle as intervals of the curve parameter,
+   the forces on the frozen regions with pulling allowed during the iteration?
+2. A data node of the old size (3 per segment): refused with a message naming the new size (recommended - the item
+   was little used and marked "requires further testing"), or accepted with a deprecation warning?
