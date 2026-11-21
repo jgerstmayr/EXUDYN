@@ -43,7 +43,9 @@ study, and it should not end the study.
 ```
 
  Note that `except exudyn.ExudynError` does **not** catch
-`KeyboardInterrupt`: a long sweep can still be stopped with Ctrl-C.
+`KeyboardInterrupt`. CTRL-C stops the current simulation, which then returns normally, so a sweep goes on with the next
+run; pressing CTRL-C twice raises `KeyboardInterrupt` at once and ends the sweep, and with
+`exu.special.solver.throwErrorWithCtrlC = True` the first CTRL-C already raises it.
 
 ### An error inside your own user function
 

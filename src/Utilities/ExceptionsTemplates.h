@@ -80,6 +80,7 @@ void UserFunctionExceptionHandling(Tfunction&& f, const char* functionName)
 	//mostly catches python errors:
 	catch (const pybind11::error_already_set& ex)
 	{
+		if (ex.matches(PyExc_KeyboardInterrupt)) { throw; } //CTRL-C pressed twice (#3628): KeyboardInterrupt as it is
 		//the user's own Python failed inside their own function. That is a MODEL error - a user
 		//function is part of the model - and naming it as one is what keeps the solver from
 		//reporting it a second time as an internal Exudyn error (#2524)
@@ -115,6 +116,7 @@ void SolverExceptionHandling(Tfunction&& f, const char* functionName)
 	//mostly catches python errors:
 	catch (const pybind11::error_already_set& ex)
 	{
+		if (ex.matches(PyExc_KeyboardInterrupt)) { throw; } //CTRL-C pressed twice (#3628): KeyboardInterrupt as it is
 		SetPendingExceptionCause(ex.value().ptr()); //(#2537)
 		PyError("Error in solver function '" + STDstring(functionName) + "' originating from Python code:\n" + STDstring(ex.what()) + "; check your Python code!",
 			PyErrorType::modelError);

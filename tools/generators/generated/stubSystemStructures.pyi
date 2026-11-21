@@ -1606,8 +1606,10 @@ class SolverOutputData:
     """number of threads that have been used in simulation."""
     restartTime: float
     """simulation time from which the solver continued with the restart file (solution.restart.continueIfAvailable); -1 if it started at the start time."""
+    simulationStoppedByCtrlC: bool
+    """flag (initialized false) is set true when the user stopped the simulation by CTRL-C in the console or by the interrupt of an IPython kernel (Spyder); see exudyn.special.solver.throwErrorWithCtrlC."""
     simulationStoppedByUser: bool
-    """flag (initialized false) is set true when user stops the simulation (press Q, Escape, etc.)."""
+    """flag (initialized false) is set true when user stops the simulation (press Q, Escape, CTRL-C, etc.)."""
     simulationStoppedByUserFunction: bool
     """flag (initialized false) is set true when a user function (PreStep, PostNewton, etc.) sends termination signal."""
     simulationTimeout: bool

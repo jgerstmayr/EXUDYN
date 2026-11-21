@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.810.dev1
+- Exudyn version = 1.13.811.dev1
 - last change = 2026-11-21
 - Number of issues = 3632
-- Number of resolved issues = 3587 (810 in current version)
+- Number of resolved issues = 3588 (811 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9198,9 +9198,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` CTRL-C stops a simulation with an error also with special.solver.throwErrorWithCtrlC False, and the solver reports a failure (#3628)
-  - description: With throwErrorWithCtrlC False the solver stops but returns with the KeyboardInterrupt still set (SystemError: SolveSystem returned a result with an exception set); with True the KeyboardInterrupt arrives wrapped in a ModelError; during a Python user function the KeyboardInterrupt is raised inside it and wrapped as an error of the user function, for both values; in every case the message says SOLVER FAILED. Measured with a console break sent to the process; the proposal is in the plan step.
-  - date raised: 2026-11-21
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectContactCurveCircles applies the forces of all circles with the position Jacobian of the first circle marker (#3625)
   - description: ComputeODE2LHS projects the force of circle i with GetMarkerData(1).positionJacobian instead of GetMarkerData(1+i).positionJacobian. Right only while all circle markers have equal Jacobians (markers at the reference points of bodies of the same type); a circle marker with a local position on a rotating body, or on a flexible body, gets wrong generalized forces. Fix, with a test of circles on offset markers.
   - date raised: 2026-11-21

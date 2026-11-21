@@ -16,6 +16,12 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**CTRL-C stops a simulation cleanly**, in a console and with the interrupt of Spyder's kernel: the solver finishes the
+current step, closes its files and prints `SIMULATION STOPPED BY USER (CTRL-C)`; a running Python user function
+completes. With `exu.special.solver.throwErrorWithCtrlC = False` (the default) the solve returns normally, with `True`
+it raises `KeyboardInterrupt`; a second CTRL-C raises `KeyboardInterrupt` at once. Before, the simulation ended with a
+`SystemError` or a `ModelError` and the message `SOLVER FAILED`, for both values of the flag (#3628).
+
 **A helical (screw) joint**, `ObjectJointHelicalZ` with `mbs.CreateHelicalJoint`: the frame of marker 1 turns about the
 $z$-axis of marker 0 and moves along it by the pitch per radian; the five constraints can be switched off one by one
 (with the coupling off it is the cylindrical joint, with the pitch zero the revolute joint) (#3421, #3423).

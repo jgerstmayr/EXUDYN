@@ -7149,6 +7149,31 @@ right away.)*
 - The PDF checked on its pages; the setup table in four columns to stay within the text width; the log baseline
   rewritten (2 entries of the old section gone).
 
+<a id="rg4-44"></a>
+### RG4.44 — CTRL-C stops a simulation cleanly (2026-11-21, #3628)
+
+- Maintainer 2026-11-21: the proposal accepted; to be tested on Linux and macOS, with a fallback to the regular
+  exception if it does not work as expected.
+- `rendererPythonInterface.cpp`: `PyInstallCtrlCHandler` replaces Python's handler of SIGINT for the time of a solve -
+  in the main thread, and only where Python handles SIGINT (a callable handler) - by one that counts the presses and
+  raises KeyboardInterrupt from the second on; `PyRestoreCtrlCHandler` puts the previous one back, nested solves keep
+  the outermost; `PyThrowErrorAlreadySet` removed. `CSolverBase::SolveSystem` installs it by a scope (restored on every
+  way out); `SolveSteps` stops after the current step at the first press (`output.simulationStoppedByCtrlC`, a new
+  member of the solver output) and passes a raised KeyboardInterrupt on; after `FinalizeSolver` the line
+  `SIMULATION STOPPED BY USER (CTRL-C) at t = ...` (or the load factor), and with `throwErrorWithCtrlC` a plain
+  KeyboardInterrupt. `UserFunctionExceptionHandling` and `SolverExceptionHandling` pass KeyboardInterrupt on unwrapped;
+  `_SolverFailed` adds no FAILED note to it.
+- The fallback is built in: where Exudyn installs no handler (another thread, no Python handler of SIGINT), CTRL-C
+  raises KeyboardInterrupt as Python does - now unwrapped, without the FAILED note.
+- Checked with a console break sent to the process and passed on as SIGINT (static and dynamic, with and without a
+  Python user function, both values of the flag): the solver stops at the next step, False returns True, True raises
+  KeyboardInterrupt, never a FAILED note (before: SystemError or ModelError with FAILED in all six cases). Test model
+  `ctrlCStopTest.py` (`_thread.interrupt_main()` from a PreStepUserFunction, portable): stop at t = 0.5 dynamic and
+  static, KeyboardInterrupt with True, a double press raises at once, Python's handler restored. Linux, macOS and
+  Spyder to be checked by the maintainer.
+- Documentation: the description of `throwErrorWithCtrlC`, performanceErrors.md (stopping a sweep: CTRL-C twice, or the
+  flag), revisions.md.
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

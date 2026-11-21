@@ -89,6 +89,7 @@ createRollingDiscTest
 createSphereQuadContact
 createSphereQuadContact2
 createSphereTriangleContact
+ctrlCStopTest
 cUtilitiesTest
 cylinderContactTest
 deleteItemsTest

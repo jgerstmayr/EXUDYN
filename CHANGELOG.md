@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 742 | 1.13.809 |
+| 1.13 | Newborn | 743 | 1.13.811 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.811** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CTRL-C stops a simulation with an error also with special.solver.throwErrorWithCtrlC False, and the solver reports a failure (#3628)
+  - description: With throwErrorWithCtrlC False the solver stops but returns with the KeyboardInterrupt still set (SystemError: SolveSystem returned a result with an exception set); with True the KeyboardInterrupt arrives wrapped in a ModelError; during a Python user function the KeyboardInterrupt is raised inside it and wrapped as an error of the user function, for both values; in every case the message says SOLVER FAILED. Measured with a console break sent to the process; the proposal is in the plan step.
+  - **notes:** CTRL-C (and the interrupt of Spyder's kernel) stops a simulation after the current step and prints SIMULATION STOPPED BY USER (CTRL-C); a running Python user function completes; with exudyn.special.solver.throwErrorWithCtrlC False the solve returns normally, with True it raises KeyboardInterrupt; a second CTRL-C raises KeyboardInterrupt at once; no SOLVER FAILED message.
+  - date resolved: **2026-11-21 21:42**, date raised: 2026-11-21
 - **1.13.809** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` theoryModal.md: the rotation of an interface in joints with the results of the study (#3630)
   - description: The section gives the models (the cantilever of markerSuperElementRigidSolidTest.py; the two-part setups of the interface study and markerSuperElementRigidBeamTest.py, their interfaces, joints, load and reference), the errors of the three rotation modes from small to large deformation with RBE2 and RBE3 interfaces, the stability and cost, and what does not work (an inexact angular velocity, an uncut reference, a torque of constant direction, a couple not turning with the interface, Saint Venant-Kirchhoff in compression, many interface nodes).
   - **notes:** The manual section on the rotation of an interface in joints gives the models, the errors of the rotation modes from small to large deformation with RBE2 and RBE3 interfaces, their stability and cost, and what does not work.

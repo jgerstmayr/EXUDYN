@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-15 (last modfied)
+* @date         AUTO: 2026-11-21 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -145,7 +145,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-15 (last modfied)
+* @date         AUTO: 2026-11-21 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -262,7 +262,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-15 (last modfied)
+* @date         AUTO: 2026-11-21 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -369,7 +369,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-15 (last modfied)
+* @date         AUTO: 2026-11-21 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -458,7 +458,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-15 (last modfied)
+* @date         AUTO: 2026-11-21 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -491,7 +491,8 @@ public: // AUTO:
   Index multiThreadingMode;                       //!< AUTO: multithreading mode that has been used: 0=None (serial), 1=multithreading, 2=multithreading with load balancing; (modes new since 2025-06, V1.9.198)
   Index numberOfThreadsUsed;                      //!< AUTO: number of threads that have been used in simulation
   Real restartTime;                               //!< AUTO: simulation time from which the solver continued with the restart file (solution.restart.continueIfAvailable); -1 if it started at the start time
-  bool simulationStoppedByUser;                   //!< AUTO: flag (initialized false) is set true when user stops the simulation (press Q, Escape, etc.)
+  bool simulationStoppedByCtrlC;                  //!< AUTO: flag (initialized false) is set true when the user stopped the simulation by CTRL-C in the console or by the interrupt of an IPython kernel (Spyder); see exudyn.special.solver.throwErrorWithCtrlC
+  bool simulationStoppedByUser;                   //!< AUTO: flag (initialized false) is set true when user stops the simulation (press Q, Escape, CTRL-C, etc.)
   bool simulationStoppedByUserFunction;           //!< AUTO: flag (initialized false) is set true when a user function (PreStep, PostNewton, etc.) sends termination signal
   bool simulationTimeout;                         //!< AUTO: flag (initialized false) is set true when exudyn.special.solver.timeout is reached (and timeout is >= 0)
   Index stepInformation;                          //!< AUTO: this is a copy of the solvers stepInformation used for console output
@@ -528,6 +529,7 @@ public: // AUTO:
     multiThreadingMode = 0;
     numberOfThreadsUsed = 1;
     restartTime = -1.;
+    simulationStoppedByCtrlC = false;
     simulationStoppedByUser = false;
     simulationStoppedByUserFunction = false;
     simulationTimeout = false;
@@ -572,6 +574,7 @@ public: // AUTO:
     os << "  restartTime = " << restartTime << "\n";
     os << "  sensorValuesTemp = " << sensorValuesTemp << "\n";
     os << "  sensorValuesTemp2 = " << sensorValuesTemp2 << "\n";
+    os << "  simulationStoppedByCtrlC = " << simulationStoppedByCtrlC << "\n";
     os << "  simulationStoppedByUser = " << simulationStoppedByUser << "\n";
     os << "  simulationStoppedByUserFunction = " << simulationStoppedByUserFunction << "\n";
     os << "  simulationTimeout = " << simulationTimeout << "\n";
@@ -598,7 +601,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-15 (last modfied)
+* @date         AUTO: 2026-11-21 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

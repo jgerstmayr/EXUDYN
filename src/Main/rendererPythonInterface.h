@@ -70,11 +70,19 @@ void PySetRendererMultiThreadedDialogs(bool flag);
 //! get state of multithreaded dialog (interaction with renderer during settings dialogs)
 bool PyGetRendererMultiThreadedDialogs();
 
-//! check CTRL+"C" signals
+//! run the Python signal handlers (CTRL-C); true if one raised, the Python error being set
 bool PyCheckSignals();
 
-//! this throws an exception for which a (Python) error has already been set, e.g. due to CTRL+"C"
-void PyThrowErrorAlreadySet();
+//! CTRL-C during a solve (#3628): in the main thread, Exudyn's handler of SIGINT replaces a Python handler for the time
+//! of a solve; the first CTRL-C only requests a stop, a second one raises KeyboardInterrupt; nested solves keep the
+//! handler of the outermost; returns true if this call installed it
+bool PyInstallCtrlCHandler();
+//! restore the handler that PyInstallCtrlCHandler replaced; never throws
+void PyRestoreCtrlCHandler();
+//! true if CTRL-C was pressed since the handler was installed
+bool PyCtrlCStopRequested();
+//! raise KeyboardInterrupt in Python (as a C++ exception that pybind turns into it)
+void PyRaiseKeyboardInterrupt();
 
 
 //! get/set result of PyProcess action

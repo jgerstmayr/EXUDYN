@@ -137,7 +137,10 @@ def SolverErrorMessage(solver, mbs, isStatic=False,
 def _SolverFailed(solver, mbs, functionName, isStatic, showCausingItems, showHints, exception=None):
     """(internal) a failed solve: without an exception, raise SolverError with what the solver reports and the
     reasons and remedies of SolverErrorMessage; with one, add them to it as a note, which the traceback shows, and
-    let the caller raise it - so the exception carries the whole message and nothing is printed (#1977)"""
+    let the caller raise it - so the exception carries the whole message and nothing is printed (#1977);
+    a KeyboardInterrupt is CTRL-C, not a failure, and gets no note"""
+    if isinstance(exception, KeyboardInterrupt): #(#3628)
+        return
     message = SolverErrorMessage(solver, mbs, isStatic=isStatic, showCausingObjects=showCausingItems,
                                  showCausingNodes=showCausingItems, showHints=showHints)
     if exception is None:

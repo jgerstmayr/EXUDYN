@@ -659,6 +659,15 @@ bool CSolverBase::SolveSystem(CSystem& computationalSystem, const SimulationSett
 		return true;
 	}
 	bool success = true; //local success variable
+	//CTRL-C requests a stop for the time of the solve, restored on every way out (#3628)
+	struct CtrlCHandlerScope
+	{
+		bool restored = false;
+		CtrlCHandlerScope() { PyInstallCtrlCHandler(); }
+		void Restore() { if (!restored) { PyRestoreCtrlCHandler(); restored = true; } }
+		~CtrlCHandlerScope() { Restore(); }
+	} ctrlCHandlerScope;
+	output.simulationStoppedByCtrlC = false;
 	try
 	{
 		SolverExceptionHandling([&]
@@ -707,6 +716,17 @@ bool CSolverBase::SolveSystem(CSystem& computationalSystem, const SimulationSett
 		throw;
 	}
 
+	if (output.simulationStoppedByCtrlC)
+	{
+		Real t = computationalSystem.GetSystemData().GetCData().GetCurrent().GetTime();
+		pout << "SIMULATION STOPPED BY USER (CTRL-C) at " << (IsStaticSolver() ? "load factor " +
+			EXUstd::ToString(ComputeLoadFactor(simulationSettings)) : "t = " + EXUstd::ToString(t) + "s") << "\n";
+		if (pySpecial.solver.throwErrorWithCtrlC)
+		{
+			ctrlCHandlerScope.Restore(); //Python's own handler again before the exception reaches Python
+			PyRaiseKeyboardInterrupt(); //after the solver has finished cleanly: files closed, the state of the last step
+		}
+	}
 	return success;
 }
 
@@ -976,12 +996,19 @@ bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSetti
 		//do step size reduction
 		while (!stepAccomplished && !conv.stepReductionFailed)
 		{
-			if (PyCheckSignals()) 
-			{ 
-				computationalSystem.GetPostProcessData()->stopSimulation = true; 
-				output.simulationStoppedByUser = true; //this is slightly redundant here, as it will be determined later again
-				PyThrowErrorAlreadySet(); //this stops at CTRL+"C"
-			} 
+			if (PyCheckSignals()) //a handler raised: a second CTRL-C, or Python's own handler where Exudyn has none (#3628)
+			{
+				computationalSystem.GetPostProcessData()->stopSimulation = true;
+				output.simulationStoppedByUser = true;
+				throw py::error_already_set(); //the Python error is set: it must reach Python, KeyboardInterrupt as it is
+			}
+			if (PyCtrlCStopRequested()) //the first CTRL-C: stop after the last completed step
+			{
+				computationalSystem.GetPostProcessData()->stopSimulation = true;
+				output.simulationStoppedByUser = true;
+				output.simulationStoppedByCtrlC = true;
+				break;
+			}
 
 			//python linking, visualization, output, ... for every step
 			InitializeStep(computationalSystem, simulationSettings);

@@ -89,39 +89,73 @@ void PySetRendererMultiThreadedDialogs(bool flag) { rendererMultiThreadedDialogs
 //! get state of multithreaded dialog (interaction with renderer during settings dialogs)
 bool PyGetRendererMultiThreadedDialogs() { return rendererMultiThreadedDialogs; }
 
-//! check CTRL+"C" signals
+//! run the Python signal handlers (CTRL-C); true if one raised, the Python error being set
 bool PyCheckSignals()
 {
 	return (PyErr_CheckSignals() != 0);
 }
 
+//CTRL-C during a solve (#3628): Python's own handler raises KeyboardInterrupt in whatever Python code runs next - a user
+//function, or the solver's check of the signals -, which ended a simulation with an error even with
+//throwErrorWithCtrlC = False. For the time of a solve, Exudyn's handler only counts the presses; the solver stops at its
+//next check of the signals. A console (SIGINT) and the interrupt of Spyder's kernel (SIGINT, or interrupt_main on
+//Windows) both reach the Python-level handler, which runs in the main thread.
+static std::atomic<int> ctrlCPresses(0);
+static int ctrlCHandlerDepth = 0;		//nested solves (a solve inside a user function) keep the outer handler
+static py::object* ctrlCPreviousHandler = nullptr; //never deleted: it may live until the end of Python
 
-//! this throws an exception for which a (Python) error has already been set, e.g. due to CTRL+"C"
-void PyThrowErrorAlreadySet()
+bool PyInstallCtrlCHandler()
 {
-	if (pySpecial.solver.throwErrorWithCtrlC)
+	if (ctrlCHandlerDepth > 0) { ctrlCHandlerDepth++; return false; }
+	try
 	{
-		//pout << "raised PyThrowErrorAlreadySet\n" << std::flush;
-		throw py::error_already_set();
+		py::module_ threading = py::module_::import("threading");
+		if (!threading.attr("current_thread")().is(threading.attr("main_thread")())) { return false; } //handlers only in the main thread
+		py::module_ signal = py::module_::import("signal");
+		py::object sigint = signal.attr("SIGINT");
+		py::object previous = signal.attr("getsignal")(sigint);
+		if (!PyCallable_Check(previous.ptr())) { return false; } //SIG_IGN, SIG_DFL or None: Python does not handle CTRL-C here
+		py::cpp_function handler([](py::object, py::object)
+		{
+			if (ctrlCPresses.fetch_add(1) >= 1) //the second press: at once
+			{
+				PyErr_SetNone(PyExc_KeyboardInterrupt);
+				throw py::error_already_set();
+			}
+		});
+		signal.attr("signal")(sigint, handler);
+		if (ctrlCPreviousHandler == nullptr) { ctrlCPreviousHandler = new py::object(); }
+		*ctrlCPreviousHandler = previous;
+		ctrlCPresses = 0;
+		ctrlCHandlerDepth = 1;
+		return true;
 	}
-	//else if (pySpecial.solver.throwErrorWithCtrlC == 1)
-	//{
-	//	throw py::error_already_set();
-	//}
-	//else if (pySpecial.solver.throwErrorWithCtrlC == 2)
-	//{
-	//	try {
-	//		throw py::error_already_set();
-	//	}
-	//	catch (py::error_already_set& eas) {
-	//		eas.discard_as_unraisable(__func__); //remove unraisable error
-	//	}
-	//	CHECKandTHROWstring("Simulation stopped with CTRL-C");
-	//}
-	//else if (pySpecial.solver.throwErrorWithCtrlC == 3)
-	//{
-	//	//works in console
-	//}
+	catch (py::error_already_set&) //no handler then: CTRL-C raises KeyboardInterrupt as Python does
+	{
+		return false;
+	}
+}
+
+void PyRestoreCtrlCHandler()
+{
+	if (ctrlCHandlerDepth == 0) { return; }
+	if (--ctrlCHandlerDepth > 0) { return; }
+	try
+	{
+		py::module_ signal = py::module_::import("signal");
+		signal.attr("signal")(signal.attr("SIGINT"), *ctrlCPreviousHandler);
+	}
+	catch (py::error_already_set&) {} //called while unwinding; the handler stays, which only counts the presses
+	*ctrlCPreviousHandler = py::none();
+	ctrlCPresses = 0;
+}
+
+bool PyCtrlCStopRequested() { return ctrlCHandlerDepth > 0 && ctrlCPresses > 0; }
+
+void PyRaiseKeyboardInterrupt()
+{
+	PyErr_SetNone(PyExc_KeyboardInterrupt);
+	throw py::error_already_set();
 }
 
 //! put process ID into queue, which is then called from main (Python) thread
