@@ -5894,6 +5894,12 @@ CLOSED 2026-11-21 (#3619): the couple through the translations of localHT, turni
 
 CLOSED 2026-11-21 (#3621): position + R_I t, velocity and Jacobian with it; offset deprecated until 2031; the models on localHT.
 
+#### **CLOSED_RG22.2.10** theoryModal.md: the results of the study of the interface rotation in detail
+
+#3630 (maintainer 2026-11-21: the added parts are short; the detailed results, mostly on the recommended ways, with numbers on what was wrong and what would not work, short descriptions of the models and joints, referring to the test models and the study; 2-4 pages, showing how larger deformations influence results with RBE2/RBE3).
+
+CLOSED 2026-11-21 (#3630): the section with the models, the error table of the three modes for the six setups, stability, cost and what does not work, about 3 pages. [log](exudynRevisionLog2026c.md#rg22-2-10)
+
 ### **OPEN_RG22.3** Materials as items: the sixth item category, with groups by physics
 
 #3522. Maintainer 2026-11-15 (decisions M1-M7 of docs/dev/design/materials.md): one item Material with groups by physics (mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam, .plate; thermal.expansion, .conduction, .capacity; electrical, magnetic, fluid later), a group considered only if active, looked up by index with a change counter; beams and plates on BeamSection/PlateSection, FEMinterface taking a material; the hydraulic actuator not considered. First user: the solid elements of RG22.1.

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 741 | 1.13.808 |
+| 1.13 | Newborn | 742 | 1.13.809 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.809** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` theoryModal.md: the rotation of an interface in joints with the results of the study (#3630)
+  - description: The section gives the models (the cantilever of markerSuperElementRigidSolidTest.py; the two-part setups of the interface study and markerSuperElementRigidBeamTest.py, their interfaces, joints, load and reference), the errors of the three rotation modes from small to large deformation with RBE2 and RBE3 interfaces, the stability and cost, and what does not work (an inexact angular velocity, an uncut reference, a torque of constant direction, a couple not turning with the interface, Saint Venant-Kirchhoff in compression, many interface nodes).
+  - **notes:** The manual section on the rotation of an interface in joints gives the models, the errors of the rotation modes from small to large deformation with RBE2 and RBE3 interfaces, their stability and cost, and what does not work.
+  - date resolved: **2026-11-21 19:44**, date raised: 2026-11-21
 - **1.13.808** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.special.solver.pardiso: the settings of MKL PARDISO in a substructure (#3626)
   - description: The settings and the fallback counter of LinearSolverType.PardisoMKL move from special.solver.pardiso... into special.solver.pardiso: numberOfThreads, checkPeriod, residualTolerance, refinementSteps, maximumFallbacks, fallback, parameters, numberOfFallbacks (the counter, formerly pardisoFallbacks) and Info() (formerly PardisoInfo()). Introduced after 1.11.0, so without deprecation.
   - **notes:** The settings of LinearSolverType.PardisoMKL are in exudyn.special.solver.pardiso: numberOfThreads, checkPeriod, residualTolerance, refinementSteps, maximumFallbacks, fallback, parameters, numberOfFallbacks (the counter of fallbacks to SparseLU) and Info(), which tells whether MKL is found.

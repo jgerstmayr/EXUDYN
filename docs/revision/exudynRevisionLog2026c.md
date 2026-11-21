@@ -7134,6 +7134,21 @@ right away.)*
   KeyboardInterrupt set (SystemError), with True as a ModelError, in user functions as an error of the user function,
   always with the FAILED block - measured with a console break sent to the process.
 
+<a id="rg22-2-10"></a>
+### RG22.2.10 — theoryModal.md: the study of the interface rotation in detail (2026-11-21, #3630)
+
+- Maintainer 2026-11-21: the added parts were short; the detailed results are wanted, mostly on the recommended ways,
+  with numbers on what was wrong and what does not work, the models and joints described, 2-4 pages.
+- *The rotation of an interface in joints* (about 3 PDF pages): the three modes and when to use which; the cantilever
+  of markerSuperElementRigidSolidTest.py with the end rotation of each mode as a fraction of the elastica; the two-part
+  setups of the study and markerSuperElementRigidBeamTest.py (parts, interfaces, joints, the reference of RBE2 and
+  RBE3, load, levels, time integration), a table of the errors of the three modes at small, medium and large
+  rotations for all six setups, and the findings on small and large deformation, stability and cost; what does not
+  work: an angular velocity that is not the rate of the rotation, an uncut reference, a torque of constant direction,
+  a couple not turning with the interface, Saint Venant-Kirchhoff in compression, many interface nodes.
+- The PDF checked on its pages; the setup table in four columns to stay within the text width; the log baseline
+  rewritten (2 entries of the old section gone).
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

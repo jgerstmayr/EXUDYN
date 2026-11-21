@@ -1,0 +1,16 @@
+{
+  "number": 3630,
+  "title": "theoryModal.md: the rotation of an interface in joints with the results of the study",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The section gives the models (the cantilever of markerSuperElementRigidSolidTest.py; the two-part setups of the interface study and markerSuperElementRigidBeamTest.py, their interfaces, joints, load and reference), the errors of the three rotation modes from small to large deformation with RBE2 and RBE3 interfaces, the stability and cost, and what does not work (an inexact angular velocity, an uncut reference, a torque of constant direction, a couple not turning with the interface, Saint Venant-Kirchhoff in compression, many interface nodes).",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 19:44",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/manual/theoryModal.md",
+  "releaseNotes": "The manual section on the rotation of an interface in joints gives the models, the errors of the rotation modes from small to large deformation with RBE2 and RBE3 interfaces, their stability and cost, and what does not work.",
+  "resolvedInVersion": "1.13.809"
+}
