@@ -302,11 +302,16 @@ def Solve(setup, mbs, sensors, tEnd, threads=1):
              'steps': steps}
     return stats, [mbs.GetSensorStoredData(s) for s in sensors]
 
-def RunReference(setup, level):
+def RunReference(setup, level, neoHooke=False):
+    """the reference of TET10 meshes; MaterialSolidBasic (Saint Venant-Kirchhoff), or MaterialSolidNeoHooke with the same
+    E and nu, for the levels at which Saint Venant-Kirchhoff loses stability in compression"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     setup['mbs'] = mbs
-    material = mbs.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
+    if neoHooke:
+        material = mbs.AddMaterial(MaterialSolidNeoHooke(density=rho, youngsModulus=E, poissonsRatio=nu))
+    else:
+        material = mbs.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
     markers = {}
     for (i, body) in enumerate(setup['reference']):
         [oMesh, nodes] = body['fem'].CreateSolidFEM(mbs, material)
@@ -375,6 +380,11 @@ def Run(name, folder, tag='', cases=None):
             variant = case
             if case == 'reference':
                 (stats, data) = RunReference(setup, level)
+                if stats['failed'] is not None: #below a principal stretch of 1/sqrt(3) Saint Venant-Kirchhoff is unstable (#3615)
+                    print(name, level, 'reference failed at', round(stats['failed']/setup['period'], 2), 'periods; Neo-Hooke', flush=True)
+                    (stats, data) = RunReference(setup, level, neoHooke=True)
+                    stats['material'] = 'NeoHooke'
+
             else:
                 (stats, data) = RunReduced(setup, level, variant, (periodsCost if variant == '2n' else periodsReduced)*setup['period'])
             key = name + '_' + str(level) + '_' + case
@@ -436,7 +446,8 @@ def Report(folder):
             ev = {v: Evaluate(folder, name, level, v, period) for v in shown}
             def Failed(v, text):
                 return text + (' (failed at ' + str(round(stats[v]['failed']/period, 1)) + ' T)' if stats[v]['failed'] is not None else '')
-            print('| %g | %.3f | %s | %s | %s | %s | %s |' % (level, ev[shown[0]]['rotationRef'],
+            neoHooke = ' (NH)' if stats['reference'].get('material', '') == 'NeoHooke' else ''
+            print('| %g%s | %.3f | %s | %s | %s | %s | %s |' % (level, neoHooke, ev[shown[0]]['rotationRef'],
                   ' / '.join(Failed(v, '%.3f' % ev[v]['error2']) for v in shown),
                   ' / '.join('%.3f' % ev[v]['error1'] for v in shown),
                   ' / '.join(('%.3f' % ev[v]['amplitudeRatio']) if ev[v]['amplitudeRatio'] is not None else '-' for v in shown),

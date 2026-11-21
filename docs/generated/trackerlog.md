@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.805.dev1
+- Exudyn version = 1.13.807.dev1
 - last change = 2026-11-21
 - Number of issues = 3626
-- Number of resolved issues = 3582 (805 in current version)
+- Number of resolved issues = 3584 (807 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,12 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `FIX` `MEDIUM EFF` `raised by: Claude-JG` The interface study and markerSuperElementRigidBeamTest.py: the tip couple acts on the frame of the superelement, not on the interface (#3619)
-  - description: The couple of forces at offset +-0.05 of the tip marker (MarkerSuperElementRigid offset) does not turn with the interface: on ObjectSolidFEM it is a fixed shift and the two forces cancel (no torque), on ObjectFFRFreducedOrder it twists the reference frame. The RBE3 cases of the study (beam, tube, L, hinge) and the verdicts of markerSuperElementRigidBeamTest.py therefore compare different loads; the RBE2 references apply it correctly. The couple is applied at material points (nodes of the tip face) in all models, the TET10 references take Neo-Hooke where Saint Venant-Kirchhoff fails (\#3615), the affected cases are rerun and the design note, theoryModal.md and the test are corrected.
-  - date raised: 2026-11-21
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: the dynamic solution of a TET10 cantilever fails at tip rotations above about 1.2 rad (#3615)
-  - description: In the study of \#3611, the nonlinear tetrahedra (ObjectSolidFEM, TET10, block meshes of 2 x 2 cells across, generalized-alpha with 100 steps per period, a tip force and a couple on best-fit markers rising within a tenth of a period) fail in Newton at tip rotations above about 1.2 rad (straight beam at linear tip rotations 0.7 and 1, after 0.6 and 0.4 periods; tube at 1, after 0.4 periods), with 20 to 40 Newton iterations per step before; the same plates with RBE2 interfaces by spherical joints run through. To be checked: the step size, the mesh, the best-fit markers at large rotation, and the conditioning. \[2026-11-21, JG\]: Cause: MaterialSolidBasic (Saint Venant-Kirchhoff) loses stability in compression below a principal stretch of 1/sqrt(3); the corner of the free (RBE3) clamp face reaches 0.55 at static level 1.5 and 0.41 at 1.8 (Neo-Hooke 0.69, 0.64). Static load stepping fails at the same load for any coupling, also on the uncut mesh; the finer mesh fails earlier. With MaterialSolidNeoHooke (same E, nu) all cases pass (static to level 4, dynamic best fit at 0.7 and 1.0 with 8.5 Newton iterations per step). Decision: the references of the study take Neo-Hooke where Saint Venant-Kirchhoff fails, and say so; the limit is documented with MaterialSolidBasic.
-  - date raised: 2026-11-20
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15

@@ -192,11 +192,17 @@ over 100 periods for the stability.
   act on that body.
 - **The load** rises within a tenth of the first period: a tip force (bending) and a torque (twist, $0.375$ of the
   bending rotation; not in the L shape, whose force twists the first leg). The torque is a couple of two forces of
-  constant direction, 0.1 apart, so that the load is conservative. The level is the linear static tip rotation of the
+  constant direction at two points of the tip interface 0.1 apart - the translations of `localHT`, which turn with the
+  interface (RG22.2.9) -, so that the load is conservative. The level is the linear static tip rotation of the
   load: 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7, 1 rad (the hinges 0.01, 0.1, 0.3, 1).
-- generalized-$\alpha$, $\rho_\infty = 0.8$, 100 steps per period; the variants: 0 standard, 1 alternative, 1t the
-  alternative with the transposed tangent operator (`rotationsExponentialMap = 3`, Section 9.2), 2 the best fit from the
-  modal matrices (#3612), 2n the best fit from the mesh nodes (`precomputeMarkerModes = False`, for the cost).
+- generalized-$\alpha$, $\rho_\infty = 0.8$, 100 steps per period; the variants: 0 standard, 1 alternative (with the
+  consistent tangent operator, Section 9.2), 2 the best fit from the modal matrices (#3612), 2n the best fit from the
+  mesh nodes (`precomputeMarkerModes = False`, for the cost).
+- **The material of the reference** is `MaterialSolidBasic` (Saint Venant-Kirchhoff). Where it fails - it loses
+  stability in compression below a principal stretch of $1/\sqrt{3}$ - the reference is run again with
+  `MaterialSolidNeoHooke` of the same $E$ and $\nu$, marked (NH) in the tables. Both agree for small strains (the
+  static tip rotations of the beam within 0.6 percent up to level 1), so the levels stay comparable; the reduced
+  models are linear in their modes anyway.
 
 ### 9.1 What changed the setup
 
@@ -237,9 +243,8 @@ reaction moment of a joint on the marker does work. This is what makes the alter
 - with the transposed operator (1t) all of these run 100 periods at 8 to 9 Newton iterations per step, the amplitude
   constant.
 
-For the study, the rotation Jacobian now takes the operator of the angular velocity for `rotationsExponentialMap` 3 to
-6 (before, $\mathbf{T}_{\exp}$ for all of them; `ComputeJacobians` in `CMarkerSuperElementRigid.cpp`); the default 2 is
-unchanged.
+The consistent operator (1t) became the alternative approach (decided below, #3613); the tables of Section 9.3 have it
+as variant 1.
 
 ### 9.3 Results
 
@@ -250,97 +255,101 @@ period at which Newton failed; times on 8 to 14 parallel runs (to compare within
 
 **Lshape**: period 1.783 s, reference nodes 625 + 625, modes 14 + 14, interface nodes clamp 25, j1 25, tip 25
 
-| level | tip rotation of the reference | error 2 periods: 0 / 1 / 1t / 2 | first period: 0 / 1 / 1t / 2 | amplitude after 100 periods: 0 / 1 / 1t / 2 | time (s): ref / 0 / 1 / 1t / 2 / 2n | Newton per step: ref / 0 / 1 / 1t / 2 |
+| level | tip rotation of the reference | error 2 periods: 0 / 1 / 2 | first period: 0 / 1 / 2 | amplitude after 100 periods: 0 / 1 / 2 | time (s): ref / 0 / 1 / 2 / 2n | Newton per step: ref / 0 / 1 / 2 |
 |---|---|---|---|---|---|---|
-| 0.01 | 0.017 | 0.869 / 0.005 / 0.003 / 0.003 | 0.682 / 0.003 / 0.002 / 0.001 | 0.948 / 0.998 / 0.990 / 0.993 | 2.5 / 1.5 / 1.7 / 1.4 / 2.3 / 1.9 | 4.71 / 4.43 / 5.22 / 5.54 / 5.61 |
-| 0.03 | 0.051 | 0.867 / 0.016 / 0.010 / 0.009 | 0.681 / 0.008 / 0.006 / 0.004 | 0.954 / 0.957 / 0.992 / 0.988 | 2.9 / 1.9 / 2.0 / 1.7 / 2.7 / 1.9 | 5.87 / 5.82 / 6.38 / 6.28 / 6.35 |
-| 0.1 | 0.168 | 0.857 / 0.054 (failed at 22.4 T) / 0.034 / 0.040 | 0.677 / 0.025 / 0.020 / 0.020 | 0.869 / 3.041 / 0.954 / 0.970 | 4.0 / 2.3 / 49.7 / 1.9 / 2.9 / 2.1 | 7.00 / 6.52 / 253.41 / 6.96 / 6.98 |
-| 0.2 | 0.331 | 0.840 / 0.110 (failed at 10.9 T) / 0.069 / 0.120 | 0.668 / 0.052 / 0.040 / 0.062 | 0.921 / 1.727 / 0.927 / 0.925 | 5.8 / 2.6 / 32.3 / 2.6 / 3.2 / 2.5 | 7.64 / 6.96 / 335.32 / 7.36 / 7.25 |
-| 0.3 | 0.484 | 0.817 / 0.172 (failed at 6.8 T) / 0.103 / 0.215 | 0.656 / 0.080 / 0.061 / 0.115 | 0.994 / 1.837 / 0.911 / 0.869 | 6.7 / 2.9 / 19.1 / 2.9 / 3.7 / 2.4 | 7.96 / 7.17 / 282.96 / 7.58 / 7.42 |
-| 0.5 | 0.750 | 0.765 / 0.323 (failed at 3.6 T) / 0.162 / 0.357 | 0.628 / 0.143 / 0.102 / 0.212 | 0.898 / 1.659 / 0.909 / 0.961 | 8.0 / 3.0 / 1.4 / 3.7 / 3.9 / 2.5 | 7.78 / 7.59 / 38.35 / 7.82 / 7.84 |
-| 0.7 | 0.965 | 0.709 / 0.516 (failed at 3.2 T) / 0.204 / 0.429 | 0.597 / 0.215 / 0.144 / 0.280 | 0.900 / 1.135 / 0.926 / 0.974 | 8.9 / 3.4 / 14.0 / 4.1 / 4.2 / 2.7 | 7.79 / 7.96 / 398.60 / 8.04 / 8.22 |
-| 1 | 1.206 | 0.628 / 0.633 (failed at 2.0 T) / 0.284 / 0.480 | 0.551 / 0.378 / 0.207 / 0.336 | 0.822 / - / 1.001 / 0.989 | 10.2 / 4.0 / 0.8 / 4.4 / 4.2 / 2.7 | 8.35 / 8.46 / 44.57 / 8.28 / 8.58 |
+| 0.01 | 0.017 | 0.869 / 0.003 / 0.003 | 0.683 / 0.002 / 0.001 | 0.956 / 0.990 / 0.993 | 4.3 / 1.8 / 2.1 / 2.5 / 2.0 | 4.71 / 4.57 / 5.54 / 5.61 |
+| 0.03 | 0.051 | 0.867 / 0.010 / 0.009 | 0.682 / 0.006 / 0.004 | 0.908 / 0.992 / 0.988 | 5.1 / 2.2 / 2.3 / 2.9 / 2.3 | 5.87 / 5.51 / 6.28 / 6.35 |
+| 0.1 | 0.168 | 0.858 / 0.034 / 0.040 | 0.678 / 0.020 / 0.020 | 0.996 / 0.954 / 0.970 | 7.3 / 2.6 / 2.8 / 3.4 / 2.5 | 7.00 / 6.53 / 6.96 / 6.98 |
+| 0.2 | 0.331 | 0.839 / 0.069 / 0.120 | 0.669 / 0.040 / 0.062 | 0.992 / 0.927 / 0.925 | 9.5 / 3.0 / 3.2 / 3.7 / 2.7 | 7.64 / 6.97 / 7.36 / 7.25 |
+| 0.3 | 0.484 | 0.815 / 0.103 / 0.215 | 0.657 / 0.061 / 0.115 | 0.930 / 0.911 / 0.869 | 11.4 / 3.3 / 3.6 / 4.1 / 2.8 | 7.96 / 7.19 / 7.58 / 7.42 |
+| 0.5 | 0.750 | 0.755 / 0.162 / 0.357 | 0.626 / 0.102 / 0.212 | 0.876 / 0.909 / 0.961 | 14.8 / 3.7 / 4.0 / 4.7 / 2.9 | 7.78 / 7.53 / 7.82 / 7.84 |
+| 0.7 | 0.965 | 0.682 / 0.204 / 0.429 | 0.589 / 0.144 / 0.280 | 0.944 / 0.926 / 0.974 | 15.0 / 3.9 / 4.5 / 5.0 / 3.1 | 7.79 / 7.77 / 8.04 / 8.22 |
+| 1 | 1.206 | 0.559 / 0.284 / 0.480 | 0.531 / 0.207 / 0.336 | 0.937 / 1.001 / 0.989 | 18.5 / 4.4 / 4.6 / 5.3 / 3.2 | 8.35 / 8.07 / 8.28 / 8.58 |
 
 **beam**: period 1.238 s, reference nodes 525 + 525, modes 14 + 14, interface nodes clamp 25, j1 25, tip 25
 
-| level | tip rotation of the reference | error 2 periods: 0 / 1 / 1t / 2 | first period: 0 / 1 / 1t / 2 | amplitude after 100 periods: 0 / 1 / 1t / 2 | time (s): ref / 0 / 1 / 1t / 2 / 2n | Newton per step: ref / 0 / 1 / 1t / 2 |
+| level | tip rotation of the reference | error 2 periods: 0 / 1 / 2 | first period: 0 / 1 / 2 | amplitude after 100 periods: 0 / 1 / 2 | time (s): ref / 0 / 1 / 2 / 2n | Newton per step: ref / 0 / 1 / 2 |
 |---|---|---|---|---|---|---|
-| 0.01 | 0.023 | 0.933 / 0.003 / 0.003 / 0.004 | 0.642 / 0.003 / 0.003 / 0.003 | 0.760 / 0.996 / 0.997 / 0.994 | 2.2 / 1.8 / 2.0 / 1.6 / 3.0 / 2.3 | 5.50 / 4.93 / 5.36 / 5.32 / 5.35 |
-| 0.03 | 0.067 | 0.933 / 0.007 / 0.008 / 0.010 | 0.642 / 0.007 / 0.008 / 0.008 | 0.762 / 0.958 / 0.954 / 0.951 | 2.5 / 2.1 / 2.3 / 1.8 / 3.1 / 2.9 | 6.09 / 5.54 / 6.21 / 6.03 / 6.03 |
-| 0.1 | 0.224 | 0.931 / 0.023 / 0.024 / 0.064 | 0.637 / 0.023 / 0.024 / 0.035 | 0.772 / 0.851 / 0.750 / 0.847 | 3.1 / 3.1 / 3.7 / 2.4 / 4.0 / 3.1 | 6.82 / 6.65 / 7.65 / 7.09 / 7.06 |
-| 0.2 | 0.438 | 0.924 / 0.049 / 0.055 / 0.205 | 0.623 / 0.045 / 0.046 / 0.105 | 0.764 / 0.971 / 0.950 / 0.975 | 4.1 / 3.8 / 5.1 / 3.0 / 4.7 / 3.5 | 7.34 / 7.34 / 8.93 / 7.77 / 7.53 |
-| 0.3 | 0.638 | 0.901 / 0.079 (failed at 71.9 T) / 0.095 / 0.353 | 0.598 / 0.064 / 0.067 / 0.177 | 0.774 / 1.939 / 0.993 / 0.996 | 4.9 / 3.9 / 154.3 / 3.2 / 5.0 / 3.3 | 7.76 / 8.05 / 184.62 / 8.18 / 7.99 |
-| 0.5 | 0.987 | 0.812 / 0.183 / 0.195 / 0.568 | 0.558 / 0.110 / 0.115 / 0.302 | 0.740 / 1.122 / 0.996 / 1.006 | 5.2 / 4.2 / 21.2 / 4.0 / 6.0 / 4.0 | 8.15 / 8.54 / 26.17 / 8.55 / 8.40 |
-| 0.7 | 1.249 | 0.485 / 0.137 (failed at 81.7 T) / 0.139 / 0.273 | 0.485 / 0.137 / 0.139 / 0.273 | 0.761 / 1.036 / 0.998 / 1.008 | 19.0 / 5.3 / 664.1 / 4.3 / 6.0 / 3.8 | 22.52 / 9.00 / 786.30 / 8.80 / 8.55 |
-| 1 | 1.308 | 0.402 / 0.117 (failed at 4.8 T) / 0.117 / 0.233 | 0.402 / 0.117 / 0.117 / 0.233 | 0.935 / 1.035 / 0.999 / 1.013 | 23.2 / 5.2 / 13.9 / 4.7 / 6.2 / 4.0 | 32.76 / 9.18 / 253.94 / 9.13 / 8.62 |
+| 0.01 | 0.023 | 0.932 / 0.002 / 0.002 | 0.642 / 0.002 / 0.002 | 0.759 / 0.991 / 0.987 | 5.9 / 2.7 / 3.2 / 3.6 / 3.1 | 5.62 / 5.00 / 5.42 / 5.44 |
+| 0.03 | 0.068 | 0.932 / 0.007 / 0.007 | 0.641 / 0.007 / 0.007 | 0.761 / 0.899 / 0.892 | 7.5 / 3.1 / 3.4 / 4.3 / 3.4 | 5.96 / 5.67 / 6.17 / 6.21 |
+| 0.1 | 0.225 | 0.929 / 0.023 / 0.060 | 0.634 / 0.023 / 0.032 | 0.749 / 0.848 / 0.864 | 10.5 / 3.9 / 4.5 / 4.8 / 3.8 | 6.89 / 6.66 / 7.20 / 7.18 |
+| 0.2 | 0.443 | 0.921 / 0.047 / 0.199 | 0.618 / 0.043 / 0.102 | 0.877 / 0.989 / 0.989 | 14.7 / 4.4 / 4.5 / 5.2 / 4.2 | 7.64 / 7.29 / 7.77 / 7.49 |
+| 0.3 | 0.645 | 0.899 / 0.076 / 0.347 | 0.592 / 0.062 / 0.173 | 0.976 / 0.987 / 0.995 | 14.2 / 4.3 / 5.1 / 5.9 / 4.5 | 7.96 / 7.64 / 8.16 / 7.93 |
+| 0.5 | 0.990 | 0.799 / 0.175 / 0.560 | 0.550 / 0.105 / 0.296 | 0.986 / 0.986 / 0.995 | 14.2 / 5.1 / 6.1 / 6.3 / 4.8 | 7.59 / 8.18 / 8.65 / 8.41 |
+| 0.7 (NH) | 1.247 | 0.695 / 0.161 / 0.550 | 0.488 / 0.138 / 0.315 | 0.850 / 0.997 / 1.019 | 20.2 / 5.6 / 6.3 / 6.8 / 5.0 | 8.67 / 8.48 / 8.93 / 8.57 |
+| 1 (NH) | 1.524 | 0.538 / 0.259 / 0.597 | 0.448 / 0.192 / 0.352 | 0.855 / 0.998 / 1.023 | 31.8 / 6.3 / 6.1 / 6.7 / 5.1 | 9.98 / 8.85 / 8.79 / 8.64 |
 
 **beamRBE2**: period 1.238 s, reference nodes 525 + 525, modes 14 + 14, interface nodes clamp 25, j1 25, tip 25
 
-| level | tip rotation of the reference | error 2 periods: 0 / 1 / 1t / 2 | first period: 0 / 1 / 1t / 2 | amplitude after 100 periods: 0 / 1 / 1t / 2 | time (s): ref / 0 / 1 / 1t / 2 / 2n | Newton per step: ref / 0 / 1 / 1t / 2 |
+| level | tip rotation of the reference | error 2 periods: 0 / 1 / 2 | first period: 0 / 1 / 2 | amplitude after 100 periods: 0 / 1 / 2 | time (s): ref / 0 / 1 / 2 / 2n | Newton per step: ref / 0 / 1 / 2 |
 |---|---|---|---|---|---|---|
-| 0.01 | 0.019 | 0.919 / 0.024 / 0.024 / 0.024 | 0.666 / 0.011 / 0.011 / 0.011 | 0.959 / 1.015 / 1.013 / 1.014 | 2.8 / 2.1 / 2.5 / 1.5 / 2.7 / 1.9 | 4.83 / 4.79 / 4.81 / 4.43 / 4.61 |
-| 0.03 | 0.057 | 0.918 / 0.024 / 0.024 / 0.028 | 0.666 / 0.011 / 0.011 / 0.013 | 0.973 / 0.994 / 0.986 / 0.990 | 3.4 / 2.7 / 2.8 / 1.9 / 3.3 / 2.1 | 4.47 / 5.49 / 5.61 / 5.60 / 5.67 |
-| 0.1 | 0.188 | 0.915 / 0.027 / 0.024 / 0.065 | 0.660 / 0.020 / 0.020 / 0.032 | 0.980 / 0.764 / 0.837 / 0.972 | 3.5 / 3.0 / 3.7 / 2.6 / 4.1 / 3.0 | 6.25 / 6.44 / 7.09 / 6.86 / 6.87 |
-| 0.2 | 0.374 | 0.908 / 0.042 / 0.039 / 0.170 | 0.643 / 0.039 / 0.039 / 0.086 | 0.995 / 1.009 / 0.960 / 0.988 | 4.9 / 3.4 / 4.1 / 2.9 / 4.6 / 3.3 | 6.91 / 7.17 / 8.05 / 7.52 / 7.34 |
-| 0.3 | 0.551 | 0.897 / 0.065 / 0.058 / 0.283 | 0.620 / 0.056 / 0.056 / 0.148 | 0.976 / 0.894 / 1.007 / 0.991 | 6.0 / 3.5 / 5.3 / 3.4 / 4.9 / 3.2 | 7.58 / 7.63 / 8.69 / 8.02 / 7.72 |
-| 0.5 | 0.843 | 0.849 / 0.120 (failed at 38.1 T) / 0.106 / 0.481 | 0.567 / 0.086 / 0.084 / 0.246 | 0.997 / 0.908 / 0.968 / 0.999 | 7.0 / 4.2 / 11.7 / 4.1 / 5.5 / 3.6 | 6.97 / 8.34 / 30.88 / 8.45 / 8.16 |
-| 0.7 | 1.098 | 0.749 / 0.181 / 0.161 / 0.590 | 0.528 / 0.115 / 0.115 / 0.319 | 0.983 / 0.967 / 0.995 / 1.004 | 8.2 / 4.6 / 11.9 / 4.7 / 5.4 / 3.8 | 7.79 / 8.67 / 12.52 / 8.68 / 8.41 |
-| 1 | 1.387 | 0.645 / 0.276 (failed at 15.0 T) / 0.250 / 0.635 | 0.477 / 0.171 / 0.162 / 0.367 | 0.739 / 0.997 / 0.984 / 0.991 | 12.7 / 5.1 / 95.0 / 4.4 / 5.3 / 3.4 | 8.99 / 9.26 / 610.87 / 8.54 / 8.61 |
+| 0.01 | 0.019 | 0.919 / 0.024 / 0.024 | 0.666 / 0.011 / 0.011 | 0.963 / 1.010 / 1.010 | 3.4 / 2.5 / 2.6 / 3.3 / 2.4 | 4.83 / 4.87 / 4.49 / 4.57 |
+| 0.03 | 0.057 | 0.918 / 0.024 / 0.028 | 0.666 / 0.011 / 0.013 | 0.981 / 0.948 / 0.951 | 4.3 / 3.0 / 3.4 / 4.0 / 2.9 | 4.47 / 5.56 / 5.76 / 5.97 |
+| 0.1 | 0.188 | 0.915 / 0.024 / 0.065 | 0.660 / 0.020 / 0.032 | 0.974 / 0.834 / 1.000 | 7.0 / 3.6 / 4.2 / 4.8 / 3.8 | 6.25 / 6.49 / 7.04 / 7.02 |
+| 0.2 | 0.374 | 0.907 / 0.038 / 0.170 | 0.644 / 0.038 / 0.086 | 0.881 / 0.851 / 0.961 | 10.1 / 4.1 / 4.9 / 5.4 / 4.2 | 6.91 / 7.09 / 7.64 / 7.43 |
+| 0.3 | 0.551 | 0.897 / 0.058 / 0.283 | 0.621 / 0.055 / 0.149 | 0.785 / 0.887 / 0.978 | 11.6 / 4.3 / 5.3 / 5.8 / 4.4 | 7.58 / 7.48 / 8.11 / 7.80 |
+| 0.5 | 0.843 | 0.851 / 0.105 / 0.478 | 0.570 / 0.083 / 0.245 | 0.757 / 0.947 / 0.990 | 12.9 / 4.9 / 6.1 / 6.3 / 4.7 | 6.97 / 8.00 / 8.56 / 8.21 |
+| 0.7 | 1.098 | 0.751 / 0.157 / 0.586 | 0.533 / 0.114 / 0.317 | 0.873 / 0.947 / 0.993 | 14.3 / 5.3 / 6.7 / 6.9 / 4.8 | 7.79 / 8.36 / 8.78 / 8.49 |
+| 1 | 1.387 | 0.656 / 0.241 / 0.628 | 0.483 / 0.161 / 0.364 | 0.990 / 0.976 / 1.000 | 22.6 / 5.9 / 6.7 / 7.0 / 4.8 | 8.99 / 8.72 / 8.92 / 8.49 |
 
 **hinge**: period 2.006 s, reference nodes 1855 + 2001, modes 14 + 14, interface nodes clamp 35, eyeA 296, eyeB 300, tip 35
 
-| level | tip rotation of the reference | error 2 periods: 0 / 1 / 1t / 2 | first period: 0 / 1 / 1t / 2 | amplitude after 100 periods: 0 / 1 / 1t / 2 | time (s): ref / 0 / 1 / 1t / 2 / 2n | Newton per step: ref / 0 / 1 / 1t / 2 |
+| level | tip rotation of the reference | error 2 periods: 0 / 1 / 2 | first period: 0 / 1 / 2 | amplitude after 100 periods: 0 / 1 / 2 | time (s): ref / 0 / 1 / 2 / 2n | Newton per step: ref / 0 / 1 / 2 |
 |---|---|---|---|---|---|---|
-| 0.01 | 0.025 | 0.747 / 0.029 / 0.029 / 0.029 | 0.459 / 0.029 / 0.029 / 0.029 | 0.991 / 1.000 / 1.000 / 0.996 | 1116.8 / 2.2 / 2.7 / 2.4 / 3.6 / 21.4 | 4.70 / 4.66 / 5.23 / 5.16 / 4.96 |
-| 0.1 | 0.249 | 0.745 / 0.021 / 0.021 / 0.080 | 0.454 / 0.016 / 0.016 / 0.043 | 0.965 / 0.988 / 0.992 / 1.005 | 3877.4 / 3.4 / 4.1 / 4.5 / 5.9 / 48.1 | 6.74 / 6.70 / 7.15 / 7.16 / 6.88 |
-| 0.3 | 0.700 | 0.674 / 0.085 / 0.089 / 0.369 | 0.405 / 0.045 / 0.045 / 0.189 | 0.969 / 0.982 / 0.996 / 0.985 | 8444.6 / 4.3 / 6.0 / 6.2 / 8.5 / 76.9 | 7.50 / 7.51 / 8.30 / 8.29 / 7.96 |
-| 1 | 1.638 | 0.378 / 0.349 / 0.344 / 0.582 | 0.347 / 0.209 / 0.197 / 0.364 | 1.020 / 0.997 / 0.999 / 1.026 | 17322.3 / 5.0 / 8.0 / 8.2 / 8.5 / 81.4 | 8.47 / 8.57 / 9.70 / 8.55 / 8.49 |
+| 0.01 | 0.025 | 0.752 / 0.002 / 0.003 | 0.463 / 0.002 / 0.002 | 0.994 / 1.003 / 0.999 | 163.0 / 2.8 / 3.1 / 4.6 / 36.7 | 5.16 / 4.39 / 4.65 / 4.66 |
+| 0.1 | 0.249 | 0.749 / 0.025 / 0.083 | 0.455 / 0.023 / 0.043 | 0.965 / 0.999 / 0.989 | 1010.3 / 3.4 / 4.4 / 7.2 / 70.3 | 7.23 / 6.38 / 6.62 / 6.50 |
+| 0.3 | 0.699 | 0.664 / 0.091 / 0.360 | 0.401 / 0.064 / 0.188 | 0.977 / 0.973 / 0.987 | 2229.9 / 3.4 / 4.8 / 8.4 / 100.2 | 7.89 / 7.39 / 8.10 / 7.79 |
+| 1 | 1.594 | 0.396 / 0.356 / 0.586 | 0.359 / 0.210 / 0.370 | 1.032 / 0.994 / 1.017 | 6503.7 / 5.5 / 6.7 / 12.3 / 116.7 | 11.12 / 8.39 / 8.62 / 8.54 |
 
 **hingeRBE2**: period 2.006 s, reference nodes 1855 + 2001, modes 14 + 14, interface nodes clamp 35, eyeA 296, eyeB 300, tip 35
 
-| level | tip rotation of the reference | error 2 periods: 0 / 1 / 1t / 2 | first period: 0 / 1 / 1t / 2 | amplitude after 100 periods: 0 / 1 / 1t / 2 | time (s): ref / 0 / 1 / 1t / 2 / 2n | Newton per step: ref / 0 / 1 / 1t / 2 |
+| level | tip rotation of the reference | error 2 periods: 0 / 1 / 2 | first period: 0 / 1 / 2 | amplitude after 100 periods: 0 / 1 / 2 | time (s): ref / 0 / 1 / 2 / 2n | Newton per step: ref / 0 / 1 / 2 |
 |---|---|---|---|---|---|---|
-| 0.01 | 0.023 | 0.801 / 0.067 / 0.067 / 0.067 | 0.489 / 0.035 / 0.035 / 0.035 | 0.989 / 1.015 / 1.015 / 1.016 | 20.8 / 1.4 / 1.7 / 1.8 / 2.3 / 14.9 | 4.71 / 4.49 / 5.06 / 5.06 / 4.97 |
-| 0.1 | 0.231 | 0.775 / 0.069 / 0.070 / 0.122 | 0.478 / 0.055 / 0.055 / 0.063 | 0.981 / 1.004 / 1.000 / 1.004 | 108.5 / 2.9 / 3.3 / 3.4 / 4.8 / 45.7 | 6.89 / 6.57 / 7.00 / 6.99 / 6.75 |
-| 0.3 | 0.647 | 0.692 / 0.101 / 0.101 / 0.376 | 0.427 / 0.095 / 0.095 / 0.192 | 0.996 / 1.001 / 0.987 / 0.984 | 196.1 / 3.3 / 4.7 / 4.9 / 6.5 / 61.8 | 7.75 / 7.39 / 8.03 / 8.12 / 7.74 |
-| 1 | 1.521 | 0.398 / 0.342 / 0.335 / 0.619 | 0.373 / 0.226 / 0.219 / 0.375 | 1.015 / 0.988 / 1.006 / 1.028 | 711.4 / 5.7 / 12.6 / 6.8 / 11.8 / 117.7 | 10.10 / 8.37 / 10.01 / 8.37 / 8.73 |
+| 0.01 | 0.023 | 0.796 / 0.050 / 0.051 | 0.486 / 0.023 / 0.023 | 0.986 / 1.008 / 1.011 | 53.6 / 2.5 / 3.2 / 4.6 / 37.1 | 4.71 / 4.19 / 4.59 / 4.55 |
+| 0.1 | 0.231 | 0.773 / 0.062 / 0.119 | 0.476 / 0.029 / 0.056 | 0.980 / 1.015 / 1.006 | 178.6 / 4.2 / 5.0 / 7.6 / 76.7 | 6.89 / 6.34 / 6.49 / 6.43 |
+| 0.3 | 0.647 | 0.700 / 0.125 / 0.396 | 0.430 / 0.067 / 0.199 | 0.997 / 0.987 / 0.980 | 316.0 / 5.3 / 7.2 / 10.7 / 114.7 | 7.75 / 7.26 / 7.94 / 7.64 |
+| 1 | 1.521 | 0.419 / 0.406 / 0.642 | 0.357 / 0.206 / 0.358 | 0.998 / 1.009 / 1.036 | 887.4 / 8.2 / 9.6 / 16.4 / 171.6 | 10.10 / 8.35 / 8.57 / 8.56 |
 
 **tube**: period 1.226 s, reference nodes 5612 + 5612, modes 14 + 14, interface nodes clamp 87, j1 87, tip 87
 
-| level | tip rotation of the reference | error 2 periods: 0 / 1 / 1t / 2 | first period: 0 / 1 / 1t / 2 | amplitude after 100 periods: 0 / 1 / 1t / 2 | time (s): ref / 0 / 1 / 1t / 2 / 2n | Newton per step: ref / 0 / 1 / 1t / 2 |
+| level | tip rotation of the reference | error 2 periods: 0 / 1 / 2 | first period: 0 / 1 / 2 | amplitude after 100 periods: 0 / 1 / 2 | time (s): ref / 0 / 1 / 2 / 2n | Newton per step: ref / 0 / 1 / 2 |
 |---|---|---|---|---|---|---|
-| 0.01 | 0.019 | 0.948 / 0.002 / 0.002 / 0.002 | 0.653 / 0.002 / 0.002 / 0.002 | 1.001 / 1.009 / 1.005 / 1.005 | 109.7 / 1.8 / 2.0 / 2.4 / 2.3 / 6.3 | 5.83 / 3.97 / 4.72 / 4.87 / 5.14 |
-| 0.03 | 0.058 | 0.947 / 0.006 / 0.007 / 0.008 | 0.652 / 0.006 / 0.006 / 0.006 | 1.000 / 0.958 / 0.924 / 0.942 | 130.0 / 2.1 / 2.6 / 2.8 / 3.5 / 7.8 | 6.83 / 5.30 / 5.79 / 5.77 / 5.92 |
-| 0.1 | 0.192 | 0.946 / 0.020 / 0.023 / 0.051 | 0.648 / 0.020 / 0.021 / 0.027 | 0.947 / 0.745 / 0.817 / 0.959 | 155.5 / 3.1 / 3.5 / 3.3 / 3.9 / 9.8 | 7.00 / 6.47 / 7.22 / 6.87 / 6.87 |
-| 0.2 | 0.381 | 0.942 / 0.041 / 0.049 / 0.163 | 0.636 / 0.040 / 0.041 / 0.086 | 1.042 / 1.063 / 0.872 / 0.966 | 230.2 / 3.2 / 5.9 / 4.1 / 4.4 / 9.5 | 7.80 / 7.31 / 9.29 / 7.56 / 7.38 |
-| 0.3 | 0.559 | 0.937 / 0.070 (failed at 83.7 T) / 0.085 / 0.305 | 0.620 / 0.058 / 0.061 / 0.156 | 1.200 / 0.925 / 0.924 / 0.979 | 228.1 / 4.0 / 8.5 / 4.6 / 5.0 / 11.5 | 8.27 / 7.86 / 13.04 / 8.05 / 7.74 |
-| 0.5 | 0.868 | 0.894 / 0.149 / 0.168 / 0.517 | 0.576 / 0.097 / 0.103 / 0.275 | 0.989 / 0.985 / 0.947 / 0.982 | 194.3 / 4.8 / 7.0 / 5.1 / 5.2 / 11.4 | 8.91 / 8.57 / 9.86 / 8.65 / 8.28 |
-| 0.7 | 1.126 | 0.817 / 0.339 / 0.344 / 0.662 | 0.559 / 0.148 / 0.156 / 0.359 | 1.020 / 0.982 / 0.963 / 0.989 | 534.1 / 5.0 / 9.8 / 5.5 / 4.7 / 9.9 | 10.19 / 8.71 / 11.48 / 8.82 / 8.45 |
-| 1 | 1.178 | 0.396 / 0.113 (failed at 58.0 T) / 0.113 / 0.204 | 0.396 / 0.113 / 0.113 / 0.204 | 1.019 / 1.007 / 0.992 / 1.001 | 886.4 / 4.9 / 330.8 / 5.8 / 4.7 / 10.1 | 42.95 / 8.97 / 564.19 / 9.42 / 8.75 |
+| 0.01 | 0.020 | 0.948 / 0.002 / 0.002 | 0.653 / 0.002 / 0.002 | 1.000 / 0.995 / 0.996 | 83.2 / 2.2 / 2.6 / 3.4 / 7.9 | 5.82 / 4.02 / 4.94 / 5.21 |
+| 0.03 | 0.059 | 0.947 / 0.006 / 0.006 | 0.652 / 0.006 / 0.006 | 0.988 / 0.854 / 0.868 | 104.3 / 2.8 / 3.2 / 3.9 / 9.3 | 6.80 / 5.02 / 5.89 / 6.00 |
+| 0.1 | 0.196 | 0.946 / 0.020 / 0.047 | 0.649 / 0.020 / 0.025 | 0.839 / 0.966 / 0.998 | 173.0 / 3.3 / 3.7 / 4.5 / 11.5 | 7.22 / 6.33 / 7.05 / 7.02 |
+| 0.2 | 0.387 | 0.941 / 0.039 / 0.157 | 0.637 / 0.039 / 0.083 | 0.759 / 0.932 / 0.948 | 259.7 / 4.0 / 4.5 / 5.1 / 12.9 | 7.93 / 7.09 / 7.63 / 7.47 |
+| 0.3 | 0.564 | 0.936 / 0.063 / 0.295 | 0.621 / 0.056 / 0.152 | 0.931 / 0.954 / 0.964 | 309.0 / 3.9 / 4.5 / 5.2 / 13.0 | 8.42 / 7.46 / 8.13 / 7.82 |
+| 0.5 | 0.876 | 0.887 / 0.135 / 0.500 | 0.576 / 0.091 / 0.268 | 0.875 / 0.911 / 0.986 | 376.0 / 4.7 / 5.5 / 6.1 / 14.2 | 8.38 / 7.96 / 8.58 / 8.27 |
+| 0.7 | 1.132 | 0.807 / 0.244 / 0.636 | 0.556 / 0.137 / 0.352 | 0.911 / 1.002 / 1.006 | 418.1 / 4.5 / 5.7 / 6.1 / 14.3 | 8.94 / 8.29 / 8.89 / 8.50 |
+| 1 (NH) | 1.707 | 0.874 / 0.750 / 0.862 | 0.874 / 0.750 / 0.862 | 1.019 / 0.975 / 0.999 | 947.0 / 4.9 / 5.1 / 5.9 / 13.9 | 39.18 / 8.65 / 9.14 / 8.81 |
 
-The tetrahedra reference fails at levels 0.7 and 1 of the beam (after 0.6 and 0.4 periods) and at level 1 of the tube
-(0.4 periods), with 20 to 40 Newton iterations per step; there the errors compare up to that time only. The reference
-of the hinge with RBE3 costs 1100 to 17300 s: about 70 s per Jacobian of the
-joint between the eye markers of 300 nodes, against about 1 s with RBE2 (spherical joints) and for the tube (87 nodes);
-the marker mode of the reference (1 or 2) makes no difference.
+The Saint Venant-Kirchhoff reference fails at levels 0.7 and 1 of the beam (after 0.6 and 0.4 periods) and at level 1
+of the tube (0.4 periods), with 20 to 40 Newton iterations per step. With Neo-Hooke the beam runs both periods; the tube
+at level 1 fails at 0.83 periods with Neo-Hooke as well (its thin wall buckles in compression), so its errors compare
+up to that time only. The reference of the hinge with RBE3 costs 160 to 6500 s (1100 to 17300 s before the markers
+worked on the coordinates of their mesh nodes, #3614), against 50 to 900 s with RBE2 (spherical joints); the times are
+of 20 parallel runs.
 
 ### 9.4 Conclusion
 
 - **Accuracy**: up to level 0.03 the alternative approach and the best fit agree; from level 0.1 on the alternative
-  approach, with either operator, is the closest to the reference in every setup (1t and 1 within 0.02 of the
-  amplitude where 1 still runs), and the best fit has 2 to 4 times the error of 1t (beam 0.3: 0.35 against 0.10; tube 0.5: 0.52 against
-  0.17; hinge 0.3: 0.37 against 0.09); RBE2 the same. The interpretation of Section 8 fits: a linear modal body bends a
-  face by linear displacements, which the alternative approach reads as the rotation $\exp(\boldsymbol{\theta})$ - as
-  the reduced body was built - and the best fit as the rotation of a stretched node set.
-- **Stability**: 1t and 2 run all 100 periods in all 40 cases, with 4 to 10 Newton iterations per step. The default 1
-  fails in 13 of 40 (from level 0.1 on in the L shape), 0 never fails but is wrong.
-- **Cost**: 1t costs what 1 costs where 1 converges, and less where 1 struggles; the modal best fit 0 to 60 percent
-  more than 1t; the best fit from the nodes (2n) 8 times the modal one for 25 nodes, 25 times for 87 (tube), 60 times
-  for 300 (hinge).
-- So the fast and stable default exists and needs no switch: **the alternative approach with the consistent tangent
-  operator**. The best fit is the mode for superelements without a frame (`ObjectSolidFEM`, `ObjectGenericODE2`),
-  where the marker carries the whole rotation and the alternative approach loses the moment (Sections 3, 8); on
-  `ObjectFFRFreducedOrder` it is a stable but less accurate choice, cheap with #3612.
+  approach is the closest to the reference in every setup, and the best fit has 2 to 4 times its error (beam 0.3:
+  0.35 against 0.08; tube 0.5: 0.50 against 0.14; hinge 0.3: 0.36 against 0.09); RBE2 the same. The interpretation of
+  Section 8 fits: a linear modal body bends a face by linear displacements, which the alternative approach reads as the
+  rotation $\exp(\boldsymbol{\theta})$ - as the reduced body was built - and the best fit as the rotation of a
+  stretched node set.
+- **The couple turning with the interface** (RG22.2.8): the reference and the reduced models now get the same load. The
+  hinge with RBE3 at level 0.01 is within 0.2 percent of the reference (2.9 percent before), with RBE2 5 percent (6.7);
+  the errors of the beam and the tube are smaller by up to 0.02 of the amplitude below level 0.5 (0.10 at level 0.7 of
+  the tube), the L shape (no couple) is unchanged.
+- **Stability**: all three variants run all 100 periods in all 40 cases, with 4 to 10 Newton iterations per step; the
+  standard approach is stable but wrong.
+- **Cost**: the modal best fit costs 0 to 60 percent more than the alternative approach; the best fit from the nodes
+  (2n) 8 times the modal one for 25 nodes, 25 times for 87 (tube), 60 times for 300 (hinge).
+- So the decision of RG22.2.4 holds: **the alternative approach** is the default, and the best fit the mode for
+  superelements without a frame (`ObjectSolidFEM`, `ObjectGenericODE2`), where the marker carries the whole rotation
+  and the alternative approach loses the moment (Sections 3, 8); on `ObjectFFRFreducedOrder` the best fit is a stable
+  but less accurate choice.
 
 **Decided** (maintainer 2026-11-20, #3613):
 

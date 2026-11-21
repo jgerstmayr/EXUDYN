@@ -445,8 +445,8 @@ into two parts, at linear tip rotations of 0.01 to 1 rad, against the same parts
 
 | | Alternative | BestFit | Standard |
 |---|---|---|---|
-| tip rotations up to 0.03 rad | within 0.2 to 7 percent of the amplitude, as BestFit | the same | 75 to 95 percent off, the parts too stiff |
-| from 0.1 rad | the closest to the reference (e.g. 10 percent at 0.6 rad) | 2 to 4 times the error of Alternative | |
+| tip rotations up to 0.03 rad | within 0.2 to 5 percent of the amplitude, as BestFit | the same | 75 to 95 percent off, the parts too stiff |
+| from 0.1 rad | the closest to the reference (e.g. 8 percent at 0.65 rad) | 2 to 4 times the error of Alternative | |
 | 100 oscillations | stable in all 40 cases, 4 to 10 Newton iterations per step | stable in all cases | |
 
 So the alternative approach is the mode for bodies with a reference frame (`ObjectFFRFreducedOrder`, `ObjectFFRF`),
@@ -467,7 +467,10 @@ Some observations of the comparison that matter for such models:
 - A `LoadTorqueVector` of constant direction does work on a body that turns about two axes; for a check of the long-term
   stability, a couple of two forces of constant direction is the conservative alternative.
 - The cost of a joint on a `MarkerSuperElementRigid` of many nodes is small on `ObjectFFRFreducedOrder` with
-  `precomputeMarkerModes`, but its Jacobian on `ObjectSolidFEM` grows strongly with the number of nodes of the interface.
+  `precomputeMarkerModes`; on `ObjectSolidFEM` its Jacobian is computed over the coordinates of the interface nodes and
+  grows with their number.
+- `MaterialSolidBasic` (Saint Venant-Kirchhoff) has no stable solution in strong compression; a reference of tetrahedra
+  at large deformation may need `MaterialSolidNeoHooke`, which agrees with it for small strains.
 
 (sec-theory-cms-referenceconditions)=
 ## Reference conditions

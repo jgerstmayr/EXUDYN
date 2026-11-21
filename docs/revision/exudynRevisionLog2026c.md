@@ -7091,6 +7091,34 @@ right away.)*
   coefficients; free-form patches of meshes compared, Gregory patches the candidate for the contact module. Questions
   in section 5.
 
+<a id="rg22-2-6"></a>
+### RG22.2.6 — The TET10 reference where Saint Venant-Kirchhoff fails: Neo-Hooke (2026-11-21, #3615)
+
+- Maintainer 2026-11-21: Neo-Hooke changes the behaviour, so it cannot be compared directly with the linearized
+  models; where the reference value is needed it is fine, said in the study, or such cases skipped.
+- `markerSuperElementRigidInterfaceStudy.py`: a reference that fails with `MaterialSolidBasic` is run again with
+  `MaterialSolidNeoHooke` of the same E and nu and marked (NH) in the report. Both agree for small strains (static tip
+  rotations of the beam 0.3382/0.3377, 0.6870/0.6843, 0.8687/0.8641 at levels 0.3, 0.7, 1). Rerun: the beam at levels 0.7
+  and 1 now runs both periods; the tube at level 1 fails at 0.83 periods with Neo-Hooke as well (its thin wall buckles),
+  compared up to that time.
+- The limit documented in the description of `MaterialSolidBasic` (in uniaxial compression the force is largest at the
+  stretch $1/\sqrt{3}$ and decreases below it; Neo-Hooke for large compressive strains) and in theoryModal.md.
+
+<a id="rg22-2-8"></a>
+### RG22.2.8 — The tip couple turning with the interface; the study rerun (2026-11-21, #3619)
+
+- The couple of the study and of `markerSuperElementRigidBeamTest.py` acts through the translations of `localHT`,
+  which turn with the interface since RG22.2.9; the test reference changed there. All 40 cases rerun (20 in parallel;
+  the longest, the reference of the hinge with RBE3 at level 1, 6500 s).
+- Results (design note markerSuperElementRigid.md Section 9.3, 9.4): the alternative approach the closest from level
+  0.1 on, the best fit 2 to 4 times its error (beam 0.3: 0.35 against 0.08; tube 0.5: 0.50 against 0.14; hinge 0.3:
+  0.36 against 0.09); all three variants stable over 100 periods in all 40 cases; the hinge with RBE3 at level 0.01
+  within 0.2 percent of the reference (2.9 percent with the old couple), the beam and the tube up to 0.02 of the
+  amplitude closer below level 0.5; the reference of the hinge 160-6500 s instead of 1100-17300 s (#3614). The decision
+  of RG22.2.4 holds (Alternative the default, BestFit for superelements without a frame).
+- theoryModal.md, *The rotation of an interface in joints*: the figures of the table, the cost on `ObjectSolidFEM`, the
+  material of a reference at large deformation.
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

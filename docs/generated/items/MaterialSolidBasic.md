@@ -37,3 +37,9 @@ $$
 $$
 
 In a linear element, $\Em$ is the small strain and $\Sm$ the Cauchy stress.
+
+The law is meant for small strains at large rotations. In compression it loses stability: in uniaxial compression
+the compressive force has its largest magnitude at the stretch $1/\sqrt{3} \approx 0.58$ and decreases below it, so that a mesh where a
+principal stretch reaches this value (for example the compressed corner of a bent beam at a large rotation) fails in
+Newton's method or buckles locally. For large compressive strains use `MaterialSolidNeoHooke`, which agrees with
+this law for small strains.

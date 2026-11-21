@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 738 | 1.13.805 |
+| 1.13 | Newborn | 740 | 1.13.807 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.807** `FIX` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The interface study and markerSuperElementRigidBeamTest.py: the tip couple acts on the frame of the superelement, not on the interface (#3619)
+  - description: The couple of forces at offset +-0.05 of the tip marker (MarkerSuperElementRigid offset) does not turn with the interface: on ObjectSolidFEM it is a fixed shift and the two forces cancel (no torque), on ObjectFFRFreducedOrder it twists the reference frame. The RBE3 cases of the study (beam, tube, L, hinge) and the verdicts of markerSuperElementRigidBeamTest.py therefore compare different loads; the RBE2 references apply it correctly. The couple is applied at material points (nodes of the tip face) in all models, the TET10 references take Neo-Hooke where Saint Venant-Kirchhoff fails (\#3615), the affected cases are rerun and the design note, theoryModal.md and the test are corrected.
+  - **notes:** The tip couple of the interface study and of markerSuperElementRigidBeamTest.py turns with the interface; the study rerun, its results and the manual section on the rotation of an interface updated.
+  - date resolved: **2026-11-21 18:29**, date raised: 2026-11-21
+- **1.13.806** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: the dynamic solution of a TET10 cantilever fails at tip rotations above about 1.2 rad (#3615)
+  - description: In the study of \#3611, the nonlinear tetrahedra (ObjectSolidFEM, TET10, block meshes of 2 x 2 cells across, generalized-alpha with 100 steps per period, a tip force and a couple on best-fit markers rising within a tenth of a period) fail in Newton at tip rotations above about 1.2 rad (straight beam at linear tip rotations 0.7 and 1, after 0.6 and 0.4 periods; tube at 1, after 0.4 periods), with 20 to 40 Newton iterations per step before; the same plates with RBE2 interfaces by spherical joints run through. To be checked: the step size, the mesh, the best-fit markers at large rotation, and the conditioning. \[2026-11-21, JG\]: Cause: MaterialSolidBasic (Saint Venant-Kirchhoff) loses stability in compression below a principal stretch of 1/sqrt(3); the corner of the free (RBE3) clamp face reaches 0.55 at static level 1.5 and 0.41 at 1.8 (Neo-Hooke 0.69, 0.64). Static load stepping fails at the same load for any coupling, also on the uncut mesh; the finer mesh fails earlier. With MaterialSolidNeoHooke (same E, nu) all cases pass (static to level 4, dynamic best fit at 0.7 and 1.0 with 8.5 Newton iterations per step). Decision: the references of the study take Neo-Hooke where Saint Venant-Kirchhoff fails, and say so; the limit is documented with MaterialSolidBasic.
+  - **notes:** The interface study of MarkerSuperElementRigid reruns a reference of tetrahedra that fails with Saint Venant-Kirchhoff with Neo-Hooke; the compressive limit of MaterialSolidBasic is documented.
+  - date resolved: **2026-11-21 18:29**, date raised: 2026-11-20
 - **1.13.805** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Evaluation of ObjectContactCurveCircles with polynomial segments, and of roller chain drives (#3624)
   - description: Design note docs/dev/design/contactCurveCircles.md: what the item does, what is missing (polynomialData refused by the pre-assemble check, the contact parts commented out), the polynomial segments with the closest point by polynomial roots and one contact point per circle, the cost of the numerical Jacobian, representative tests; the ISO 606 sprocket profile, machines.RollerChainSprocket and graphics functions, machines.RollerChainDrive with tight spans by the sprocket phases and a slack span on an arc, the test of the polygon effect; the sub-steps.
   - **notes:** Design note on ObjectContactCurveCircles with polynomial segments and on roller chain drives (sprocket profile, chain initialization); the steps of revision2026c steps RG9.15 and RG9.16.
