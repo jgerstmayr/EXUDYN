@@ -3,11 +3,11 @@
 #
 # Details:  LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428). A chain of
 #           mass points on springs (an ODE system) and a chain of rigid bodies on revolute joints (index 3) are solved
-#           with EigenSparse as the reference. Where MKL is installed (exu.special.solver.PardisoInfo()), both are
+#           with EigenSparse as the reference. Where MKL is installed (exu.special.solver.pardiso.Info()), both are
 #           solved with PardisoMKL and compared with the reference; a residual tolerance of 0 forces the fallback to
-#           SparseLU, which gives the reference and counts in special.solver.pardisoFallbacks - one per matrix up to
-#           special.solver.pardisoMaximumFallbacks, then one for the rest of the simulation (#3538) - and
-#           pardisoFallback=False raises instead. Without MKL, selecting PardisoMKL raises a ValueError that says how to install it. In any
+#           SparseLU, which gives the reference and counts in special.solver.pardiso.numberOfFallbacks - one per matrix up to
+#           special.solver.pardiso.maximumFallbacks, then one for the rest of the simulation (#3538) - and
+#           pardiso.fallback=False raises instead. Without MKL, selecting PardisoMKL raises a ValueError that says how to install it. In any
 #           case, the revolute chain is solved on 4 threads with the workers sleeping during each factorization
 #           (special.solver.suspendWorkersDuringFactorization), which gives the reference. The test result is the
 #           same with and without MKL. Run alone, it shows the revolute chain in the SolutionViewer.
@@ -77,7 +77,7 @@ def Solve(kind, solverType, numberOfThreads=1, show=False):
     return np.array(mbs.GetSensorValues(sensor))
 
 special = exu.special.solver
-settingsBefore = (special.pardisoResidualTolerance, special.pardisoFallback, special.suspendWorkersDuringFactorization,
+settingsBefore = (special.pardiso.residualTolerance, special.pardiso.fallback, special.suspendWorkersDuringFactorization,
                   special.suspendWorkersMinimumSize)
 
 reference = {kind: Solve(kind, exu.LinearSolverType.EigenSparse) for kind in ['springs', 'revolute']}
@@ -88,44 +88,44 @@ exu.Print('pardisoSolverTest: reference positions', reference)
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #PARDISO where MKL is installed, the refusal otherwise
-info = special.PardisoInfo()
-exu.Print('pardisoSolverTest: PardisoInfo', info)
+info = special.pardiso.Info()
+exu.Print('pardisoSolverTest: pardiso.Info', info)
 if info['available']:
     for kind in ['springs', 'revolute']:
         position = Solve(kind, exu.LinearSolverType.PardisoMKL)
         Check(cMath.norm(position - reference[kind]) < 1e-10, kind + ': PardisoMKL against EigenSparse')
 
-    fallbacksBefore = special.pardisoFallbacks
-    special.pardisoResidualTolerance = 0. #every check fails: the fallback to SparseLU
+    fallbacksBefore = special.pardiso.numberOfFallbacks
+    special.pardiso.residualTolerance = 0. #every check fails: the fallback to SparseLU
     position = Solve('revolute', exu.LinearSolverType.PardisoMKL)
-    Check(special.pardisoFallbacks > fallbacksBefore, 'the fallback is counted')
+    Check(special.pardiso.numberOfFallbacks > fallbacksBefore, 'the fallback is counted')
     Check(cMath.norm(position - reference['revolute']) < 1e-10, 'the fallback gives the reference')
     for maximumFallbacks in [0, 3]: #single matrices fall back, then the simulation stays with SparseLU (#3538)
-        maximumBefore = special.pardisoMaximumFallbacks
-        special.pardisoMaximumFallbacks = maximumFallbacks
-        fallbacksBefore = special.pardisoFallbacks
+        maximumBefore = special.pardiso.maximumFallbacks
+        special.pardiso.maximumFallbacks = maximumFallbacks
+        fallbacksBefore = special.pardiso.numberOfFallbacks
         position = Solve('revolute', exu.LinearSolverType.PardisoMKL)
-        Check(special.pardisoFallbacks - fallbacksBefore == maximumFallbacks + 1, 'pardisoMaximumFallbacks ' + str(maximumFallbacks))
+        Check(special.pardiso.numberOfFallbacks - fallbacksBefore == maximumFallbacks + 1, 'pardiso.maximumFallbacks ' + str(maximumFallbacks))
         Check(linearSolverInfo['pardisoMatrixFallbacks'] == maximumFallbacks + 1 and linearSolverInfo['pardisoFallenBack'] == 1
               and linearSolverInfo['pardisoFactorizations'] == maximumFallbacks + 1
               and linearSolverInfo['pardisoRefinementSteps'] == 3*(maximumFallbacks + 1), 'GetLinearSolverInfo of the fallbacks')
         Check(cMath.norm(position - reference['revolute']) < 1e-10, 'the single fallbacks give the reference')
-        special.pardisoMaximumFallbacks = maximumBefore
+        special.pardiso.maximumFallbacks = maximumBefore
 
-    special.pardisoFallback = False #an error instead of the fallback
+    special.pardiso.fallback = False #an error instead of the fallback
     try:
         Solve('revolute', exu.LinearSolverType.PardisoMKL)
-        Check(False, 'pardisoFallback=False raises')
+        Check(False, 'pardiso.fallback=False raises')
     except Exception as e:
-        Check('pardisoFallback is False' in str(e), 'the error names special.solver.pardisoFallback')
-    special.pardisoResidualTolerance, special.pardisoFallback = settingsBefore[0], settingsBefore[1]
+        Check('pardiso.fallback is False' in str(e), 'the error names special.solver.pardiso.fallback')
+    special.pardiso.residualTolerance, special.pardiso.fallback = settingsBefore[0], settingsBefore[1]
 else:
     try:
         Solve('springs', exu.LinearSolverType.PardisoMKL)
         Check(False, 'PardisoMKL without MKL raises')
     except ValueError as e:
         Check('pip install mkl' in str(e), 'the error says how to install MKL')
-    Check(len(info['message']) > 0, 'PardisoInfo gives the reason')
+    Check(len(info['message']) > 0, 'pardiso.Info gives the reason')
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the workers sleep during each factorization

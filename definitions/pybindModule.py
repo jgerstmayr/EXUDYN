@@ -357,21 +357,23 @@ pb.DefDataAccess('special.solver.pinThreadsToCores','if True (=default), the thr
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.solver.workersIdleSpinTime','the time in seconds that a worker thread waits for its next task by spinning, then it sleeps until the next task wakes it; this keeps waiting threads from slowing the main thread and other processes during long serial parts, e.g. a factorization or Python user functions; < 0: the workers never sleep; default=1e-3 (#3494)',
                         dataType='float', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoNumberOfThreads','the threads of MKL PARDISO (LinearSolverType.PardisoMKL); 0 (=default): parallel.numberOfThreads of the simulation (#3431)',
+pb.DefDataAccess('special.solver.pardiso','the settings of Intel MKL PARDISO, LinearSolverType.PardisoMKL, and the number of its fallbacks to SparseLU; for available features, see the C++ code class PySpecialSolverPardiso',
+                        dataType='SpecialSolverPardiso', isTopLevel = True)
+pb.DefDataAccess('special.solver.pardiso.numberOfThreads','the threads of MKL PARDISO (LinearSolverType.PardisoMKL); 0 (=default): parallel.numberOfThreads of the simulation',
                         dataType='int', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoCheckPeriod','the residual of a solve with PARDISO is checked after the first factorization of a pattern and after every pardisoCheckPeriod-th factorization; 0: never; default=1, every factorization (#3431)',
+pb.DefDataAccess('special.solver.pardiso.checkPeriod','the residual of a solve with PARDISO is checked after the first factorization of a pattern and after every checkPeriod-th factorization; 0: never; default=1, every factorization',
                         dataType='int', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoResidualTolerance','the relative residual |A x - b| / |b| of a checked solve with PARDISO above which it is refined (pardisoRefinementSteps) and then the matrix falls back to SparseLU (pardisoMaximumFallbacks); default=1e-6 (#3431)',
+pb.DefDataAccess('special.solver.pardiso.residualTolerance','the relative residual |A x - b| / |b| of a checked solve with PARDISO above which it is refined (refinementSteps) and then the matrix falls back to SparseLU (maximumFallbacks); default=1e-6',
                         dataType='float', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoRefinementSteps','the steps of iterative refinement on the factorization of PARDISO (a solve with the residual each) when a checked solve is above pardisoResidualTolerance, before the matrix falls back to SparseLU; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none; default=3 (#3538)',
+pb.DefDataAccess('special.solver.pardiso.refinementSteps','the steps of iterative refinement on the factorization of PARDISO (a solve with the residual each) when a checked solve is above residualTolerance, before the matrix falls back to SparseLU; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none; default=3',
                         dataType='int', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoMaximumFallbacks','the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; default=10 (#3538)',
+pb.DefDataAccess('special.solver.pardiso.maximumFallbacks','the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; default=10',
                         dataType='int', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoFallback','if True (=default), a failed factorization or check of PARDISO falls back to SparseLU, for this matrix or, after pardisoMaximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error (#3431)',
+pb.DefDataAccess('special.solver.pardiso.fallback','if True (=default), a failed factorization or check of PARDISO falls back to SparseLU, for this matrix or, after maximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error',
                         dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoParameters','a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); for experts; assign a whole dict, as a change of a returned dict is lost; default={} (#3431)',
+pb.DefDataAccess('special.solver.pardiso.parameters','a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); for experts; assign a whole dict, as a change of a returned dict is lost; default={}',
                         dataType='dict', isTopLevel = True)
-pb.DefDataAccess('special.solver.pardisoFallbacks','the number of fallbacks from PARDISO to SparseLU since the import of exudyn, one per matrix; it can be set to 0 (#3431)',
+pb.DefDataAccess('special.solver.pardiso.numberOfFallbacks','the number of fallbacks from PARDISO to SparseLU since the import of exudyn, one per matrix; it can be set to 0',
                         dataType='int', isTopLevel = True)
 pb.DefDataAccess('special.solver.parallelSubstitution','experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; default=False (#3432)',
                         dataType='bool', isTopLevel = True)
@@ -382,8 +384,8 @@ pb.DefDataAccess('special.solver.parallelSubstitutionSerial','the number of fact
 pb.DefDataAccess('special.solver.sparseSolveByRows','if True (=default), EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen (#3441)',
                         dataType='bool', isTopLevel = True)
 pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
-pb.DefPyFunctionAccess(cClass='', pyName='special.solver.PardisoInfo', cName='unused',
-                        description='whether Intel MKL PARDISO, LinearSolverType.PardisoMKL, is available: the MKL runtime library is searched in the environment variable EXUDYN_MKL_LIBRARY (a full path), in the environment of Python (sys.prefix, sys.base_prefix) and in the system search path, and loaded once; returns a dict with available (bool), library (the path or name loaded), version (of MKL) and message (why it is not available) (#3431)',
+pb.DefPyFunctionAccess(cClass='', pyName='special.solver.pardiso.Info', cName='unused',
+                        description='whether Intel MKL PARDISO, LinearSolverType.PardisoMKL, is available: the MKL runtime library is searched in the environment variable EXUDYN_MKL_LIBRARY (a full path), in the environment of Python (sys.prefix, sys.base_prefix) and in the system search path, and loaded once; returns a dict with available (bool), library (the path or name loaded), version (of MKL) and message (why it is not available)',
                         argList=[],
                         defaultArgs=[],
                         argTypes=[],

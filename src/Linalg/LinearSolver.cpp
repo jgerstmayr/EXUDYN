@@ -478,24 +478,24 @@ public:
 
 void GeneralMatrixEigenSparse::PardisoFallBack(const std::string& reason)
 {
-	if (!pySpecial.solver.pardisoFallback) //PyError, not CHECKandTHROW, which the fast module does not have
+	if (!pySpecial.solver.pardiso.fallback) //PyError, not CHECKandTHROW, which the fast module does not have
 	{
-		PyError("LinearSolverType.PardisoMKL: " + reason + "; no fallback to SparseLU, as exudyn.special.solver.pardisoFallback is False");
+		PyError("LinearSolverType.PardisoMKL: " + reason + "; no fallback to SparseLU, as exudyn.special.solver.pardiso.fallback is False");
 	}
-	pySpecial.solver.pardisoFallbacks++;
+	pySpecial.solver.pardiso.numberOfFallbacks++;
 	pardisoMatrixFallbacks++;
 	statistics.pardisoMatrixFallbacks = pardisoMatrixFallbacks;
-	if (pardisoMatrixFallbacks > pySpecial.solver.pardisoMaximumFallbacks)
+	if (pardisoMatrixFallbacks > pySpecial.solver.pardiso.maximumFallbacks)
 	{
 		PyWarning("LinearSolverType.PardisoMKL: " + reason + "; this simulation continues with SparseLU (as EigenSparse), after " +
-			EXUstd::ToString(pardisoMatrixFallbacks) + " fallbacks (exudyn.special.solver.pardisoMaximumFallbacks)");
+			EXUstd::ToString(pardisoMatrixFallbacks) + " fallbacks (exudyn.special.solver.pardiso.maximumFallbacks)");
 		pardisoFallenBack = true;
 		statistics.pardisoFallenBack = 1;
 	}
 	else if (pardisoMatrixFallbacks == 1) //one warning for the single matrices (#3538)
 	{
 		PyWarning("LinearSolverType.PardisoMKL: " + reason + "; this matrix is solved with SparseLU (as EigenSparse), the next one with PARDISO again, up to " +
-			EXUstd::ToString(pySpecial.solver.pardisoMaximumFallbacks) + " times (exudyn.special.solver.pardisoMaximumFallbacks)");
+			EXUstd::ToString(pySpecial.solver.pardiso.maximumFallbacks) + " times (exudyn.special.solver.pardiso.maximumFallbacks)");
 	}
 	pardisoMatrixBySparseLU = true;
 	pardisoCheckNextSolve = false;
@@ -507,10 +507,10 @@ bool GeneralMatrixEigenSparse::FactorizePardiso()
 {
 	if (!pardisoSolver) { pardisoSolver = std::make_shared<PardisoSolver>(); }
 	matrix.makeCompressed(); //PARDISO takes the compressed columns of Eigen as they are
-	Index numberOfThreads = pySpecial.solver.pardisoNumberOfThreads > 0 ? pySpecial.solver.pardisoNumberOfThreads :
+	Index numberOfThreads = pySpecial.solver.pardiso.numberOfThreads > 0 ? pySpecial.solver.pardiso.numberOfThreads :
 		EXUstd::Maximum(ExuThreading::TaskManager::GetNumThreads(), (Index)1);
 	int error = pardisoSolver->Factorize((int)NumberOfRows(), matrix.outerIndexPtr(), matrix.innerIndexPtr(), matrix.valuePtr(),
-		(int)numberOfThreads, pySpecial.solver.pardisoParameters);
+		(int)numberOfThreads, pySpecial.solver.pardiso.parameters);
 	if (pardisoSolver->PatternChanged()) { pardisoFactorizations = 0; statistics.pardisoAnalyses++; }
 	statistics.pardisoFactorizations++; //(#3542)
 	if (error == 0)
@@ -526,7 +526,7 @@ bool GeneralMatrixEigenSparse::FactorizePardiso()
 		return false;
 	}
 	//the residual is checked after the first factorization of an analysis and after every checkPeriod-th one
-	Index period = pySpecial.solver.pardisoCheckPeriod;
+	Index period = pySpecial.solver.pardiso.checkPeriod;
 	pardisoCheckNextSolve = period > 0 && (pardisoFactorizations % period) == 0;
 	pardisoFactorizations++;
 	return true;
@@ -766,13 +766,13 @@ void GeneralMatrixEigenSparse::Solve(const Vector& rhs, Vector& solution)
 			Eigen::VectorXd r = b - matrix * x;
 			Real residual = r.norm();
 			Real bNorm = b.norm();
-			Real tolerance = pySpecial.solver.pardisoResidualTolerance * bNorm;
+			Real tolerance = pySpecial.solver.pardiso.residualTolerance * bNorm;
 			statistics.pardisoChecks++; //(#3542)
 			statistics.pardisoResidualMax = EXUstd::Maximum(statistics.pardisoResidualMax, bNorm != 0. ? residual / bNorm : residual);
 			//iterative refinement on the factorization: a factor of about 50 per step with a perturbed pivot (#3538)
 			Index steps = 0;
 			std::vector<double> rhsRefinement, dx;
-			while (!(residual <= tolerance) && std::isfinite(residual) && steps < pySpecial.solver.pardisoRefinementSteps)
+			while (!(residual <= tolerance) && std::isfinite(residual) && steps < pySpecial.solver.pardiso.refinementSteps)
 			{
 				rhsRefinement.assign(r.data(), r.data() + n);
 				dx.assign(n, 0.);
@@ -786,7 +786,7 @@ void GeneralMatrixEigenSparse::Solve(const Vector& rhs, Vector& solution)
 			if (!(residual <= tolerance)) //also catches NaN
 			{
 				reason = "the relative residual of the solve, " + EXUstd::ToString(bNorm != 0. ? residual / bNorm : residual) +
-					" after " + EXUstd::ToString(steps) + " steps of refinement, is above exudyn.special.solver.pardisoResidualTolerance (perturbed pivots: " +
+					" after " + EXUstd::ToString(steps) + " steps of refinement, is above exudyn.special.solver.pardiso.residualTolerance (perturbed pivots: " +
 					EXUstd::ToString(pardisoSolver->PerturbedPivots()) + ")";
 			}
 		}

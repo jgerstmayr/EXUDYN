@@ -1,0 +1,11 @@
+{
+  "number": 3628,
+  "title": "CTRL-C stops a simulation with an error also with special.solver.throwErrorWithCtrlC False, and the solver reports a failure",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "With throwErrorWithCtrlC False the solver stops but returns with the KeyboardInterrupt still set (SystemError: SolveSystem returned a result with an exception set); with True the KeyboardInterrupt arrives wrapped in a ModelError; during a Python user function the KeyboardInterrupt is raised inside it and wrapped as an error of the user function, for both values; in every case the message says SOLVER FAILED. Measured with a console break sent to the process; the proposal is in the plan step.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20"
+}

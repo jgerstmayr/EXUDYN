@@ -7119,6 +7119,21 @@ right away.)*
 - theoryModal.md, *The rotation of an interface in joints*: the figures of the table, the cost on `ObjectSolidFEM`, the
   material of a reference at large deformation.
 
+<a id="rg5-17-1"></a>
+### RG5.17.1 — exudyn.special.solver.pardiso (2026-11-21, #3626)
+
+- Maintainer 2026-11-21: the PARDISO settings need a substructure; introduced recently, so no deprecation.
+- `PySpecialSolverPardiso` (Experimental.h) as the member `pardiso` of `PySpecialSolver`, bound as `SpecialSolverPardiso`:
+  `numberOfThreads`, `checkPeriod`, `residualTolerance`, `refinementSteps`, `maximumFallbacks`, `fallback`,
+  `parameters`, `numberOfFallbacks` (the counter, before `pardisoFallbacks`, renamed so that it does not differ from the
+  bool `fallback` by one letter) and the static `Info()` (before `special.solver.PardisoInfo()`); the definitions in
+  pybindModule.py as a nested class of the stubs; LinearSolver.cpp, PardisoMKL.cpp and their messages, pardisoSolverTest.py,
+  solidFEMCantilever.py, sparseSolvers.md, performanceErrors.md, revisions.md.
+- Found with it (RG5.17.2): `multiThreadingLoadBalancing` is overwritten by `simulationSettings.parallel.useLoadBalancing`
+  at every solve. And (RG4.44): CTRL-C with `throwErrorWithCtrlC = False` stops the solver but returns with the
+  KeyboardInterrupt set (SystemError), with True as a ModelError, in user functions as an error of the user function,
+  always with the FAILED block - measured with a console break sent to the process.
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

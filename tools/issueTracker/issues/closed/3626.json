@@ -1,0 +1,15 @@
+{
+  "number": 3626,
+  "title": "exudyn.special.solver.pardiso: the settings of MKL PARDISO in a substructure",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The settings and the fallback counter of LinearSolverType.PardisoMKL move from special.solver.pardiso... into special.solver.pardiso: numberOfThreads, checkPeriod, residualTolerance, refinementSteps, maximumFallbacks, fallback, parameters, numberOfFallbacks (the counter, formerly pardisoFallbacks) and Info() (formerly PardisoInfo()). Introduced after 1.11.0, so without deprecation.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-21 19:09",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The settings of LinearSolverType.PardisoMKL are in exudyn.special.solver.pardiso: numberOfThreads, checkPeriod, residualTolerance, refinementSteps, maximumFallbacks, fallback, parameters, numberOfFallbacks (the counter of fallbacks to SparseLU) and Info(), which tells whether MKL is found.",
+  "resolvedInVersion": "1.13.808"
+}

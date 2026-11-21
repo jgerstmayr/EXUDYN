@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.807.dev1
+- Exudyn version = 1.13.808.dev1
 - last change = 2026-11-21
-- Number of issues = 3626
-- Number of resolved issues = 3584 (807 in current version)
+- Number of issues = 3630
+- Number of resolved issues = 3585 (808 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Curve markers: the evaluation continued - continuity on flexible carriers, the marker kinds, exu.diagnostics (#3629)
+  - description: docs/dev/design/curveMarkers.md converges before steps are planned: the continuity of curves on ANCF elements and meshes without stiffening them (quintic corrections with averaged nodal second derivatives on beams, displacement B-splines over embedded sample points on meshes), the marker kinds (rigid bodies; beams and plates; superelements and meshes), exu.diagnostics for the records of local iterations and the other counters, the screw splines as a later segment type, the literature to build on.
+  - date raised: 2026-11-21
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` exudyn.special.solver: the multithreading settings in a substructure (#3627)
+  - description: The settings of the worker threads (pinThreadsToCores, workersIdleSpinTime, suspendWorkersDuringFactorization, suspendWorkersMinimumSize, the persistent threads) and of EigenSparse (parallelSubstitution, its pivot threshold, sparseSolveByRows) are flat members of special.solver; multiThreadingLoadBalancing is overwritten by simulationSettings.parallel.useLoadBalancing at every solve. A proposal of substructures, and of the counters, is in the plan step.
+  - date raised: 2026-11-21
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15
@@ -9193,6 +9199,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` CTRL-C stops a simulation with an error also with special.solver.throwErrorWithCtrlC False, and the solver reports a failure (#3628)
+  - description: With throwErrorWithCtrlC False the solver stops but returns with the KeyboardInterrupt still set (SystemError: SolveSystem returned a result with an exception set); with True the KeyboardInterrupt arrives wrapped in a ModelError; during a Python user function the KeyboardInterrupt is raised inside it and wrapped as an error of the user function, for both values; in every case the message says SOLVER FAILED. Measured with a console break sent to the process; the proposal is in the plan step.
+  - date raised: 2026-11-21
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectContactCurveCircles applies the forces of all circles with the position Jacobian of the first circle marker (#3625)
   - description: ComputeODE2LHS projects the force of circle i with GetMarkerData(1).positionJacobian instead of GetMarkerData(1+i).positionJacobian. Right only while all circle markers have equal Jacobians (markers at the reference points of bodies of the same type); a circle marker with a local position on a rotating body, or on a flexible body, gets wrong generalized forces. Fix, with a test of circles on offset markers.
   - date raised: 2026-11-21

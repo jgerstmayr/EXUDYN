@@ -405,7 +405,7 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #include "Main/Experimental.h"
-#include "Linalg/PardisoMKL.h"	//exudyn.special.solver.PardisoInfo (#3431)
+#include "Linalg/PardisoMKL.h"	//exudyn.special.solver.pardiso.Info (#3431)
 #include "Utilities/MathFunctions.h"	//exudyn.experimental.EvaluateMathFunction (#2947)
 #include "Pymodules/PyCUtilities.h"	//exudyn.cUtilities (#2960)
 #include "Pymodules/PyKinematicChain.h"	//exudyn.cUtilities.KinematicChain (#3259)
@@ -642,6 +642,32 @@ void Init_Pybind_manual_classes(py::module& m) {
 			}, "return the string representation of Experimental class")
 		;
 
+	//Python version of SpecialSolverPardiso class
+	py::class_<PySpecialSolverPardiso>(m, "SpecialSolverPardiso", "the settings of MKL PARDISO, LinearSolverType.PardisoMKL")
+		.def(py::init<>())
+		.def_readwrite("numberOfThreads", &PySpecialSolverPardiso::numberOfThreads)
+		.def_readwrite("checkPeriod", &PySpecialSolverPardiso::checkPeriod)
+		.def_readwrite("residualTolerance", &PySpecialSolverPardiso::residualTolerance)
+		.def_readwrite("refinementSteps", &PySpecialSolverPardiso::refinementSteps)
+		.def_readwrite("maximumFallbacks", &PySpecialSolverPardiso::maximumFallbacks)
+		.def_readwrite("fallback", &PySpecialSolverPardiso::fallback)
+		.def_readwrite("parameters", &PySpecialSolverPardiso::parameters)
+		.def_readwrite("numberOfFallbacks", &PySpecialSolverPardiso::numberOfFallbacks)
+		.def_static("Info", []() {
+			std::string message;
+			bool available = PardisoLibrary::Load(message);
+			py::dict d;
+			d["available"] = available;
+			d["library"] = PardisoLibrary::LibraryPath();
+			d["version"] = PardisoLibrary::Version();
+			d["message"] = message;
+			return d;
+			}, "whether Intel MKL PARDISO (LinearSolverType.PardisoMKL) is available: a dict with available, library, version and message")
+		.def("__repr__", [](const PySpecialSolverPardiso& item) {
+		return STDstring(EXUstd::ToString(item));
+			}, "return the string representation of SpecialSolverPardiso class")
+		;
+
 	//Python version of SpecialSolver class
 	py::class_<PySpecialSolver>(m, "SpecialSolver", "SpecialSolver features, to be handled with care")
 		.def(py::init<>())
@@ -655,28 +681,11 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("suspendWorkersMinimumSize", &PySpecialSolver::suspendWorkersMinimumSize)
 		.def_readwrite("pinThreadsToCores", &PySpecialSolver::pinThreadsToCores)
 		.def_readwrite("workersIdleSpinTime", &PySpecialSolver::workersIdleSpinTime)
-		.def_readwrite("pardisoNumberOfThreads", &PySpecialSolver::pardisoNumberOfThreads)
-		.def_readwrite("pardisoCheckPeriod", &PySpecialSolver::pardisoCheckPeriod)
-		.def_readwrite("pardisoResidualTolerance", &PySpecialSolver::pardisoResidualTolerance)
-		.def_readwrite("pardisoRefinementSteps", &PySpecialSolver::pardisoRefinementSteps)
-		.def_readwrite("pardisoMaximumFallbacks", &PySpecialSolver::pardisoMaximumFallbacks)
-		.def_readwrite("pardisoFallback", &PySpecialSolver::pardisoFallback)
-		.def_readwrite("pardisoParameters", &PySpecialSolver::pardisoParameters)
-		.def_readwrite("pardisoFallbacks", &PySpecialSolver::pardisoFallbacks)
+		.def_readwrite("pardiso", &PySpecialSolver::pardiso)
 		.def_readwrite("parallelSubstitution", &PySpecialSolver::parallelSubstitution)
 		.def_readwrite("parallelSubstitutionPivotThreshold", &PySpecialSolver::parallelSubstitutionPivotThreshold)
 		.def_readwrite("parallelSubstitutionSerial", &PySpecialSolver::parallelSubstitutionSerial)
 		.def_readwrite("sparseSolveByRows", &PySpecialSolver::sparseSolveByRows)
-		.def_static("PardisoInfo", []() {
-			std::string message;
-			bool available = PardisoLibrary::Load(message);
-			py::dict d;
-			d["available"] = available;
-			d["library"] = PardisoLibrary::LibraryPath();
-			d["version"] = PardisoLibrary::Version();
-			d["message"] = message;
-			return d;
-			}, "whether Intel MKL PARDISO (LinearSolverType.PardisoMKL) is available: a dict with available, library, version and message (#3431)")
 		.def_static("StartPersistentThreads", [](Index numberOfThreads) {
 			if (numberOfThreads < 2) { PyError("exudyn.special.solver.StartPersistentThreads: numberOfThreads must be at least 2, got " + EXUstd::ToString(numberOfThreads) + "; StopPersistentThreads() stops them", PyErrorType::valueError); }
 			if (!ExuThreading::TaskManager::SetPersistentWorkers(numberOfThreads)) { PyError("exudyn.special.solver.StartPersistentThreads: not possible while a solver uses threads"); }

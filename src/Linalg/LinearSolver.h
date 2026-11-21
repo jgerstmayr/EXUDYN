@@ -668,8 +668,8 @@ public:
 private:
 	//! factorize with PARDISO; true on success, false after a fallback to SparseLU (#3431)
 	bool FactorizePardiso();
-	//! switch to SparseLU for the current matrix, or after special.solver.pardisoMaximumFallbacks for the rest of the simulation,
-	//! with a warning, or raise if special.solver.pardisoFallback is False (#3431, #3538)
+	//! switch to SparseLU for the current matrix, or after special.solver.pardiso.maximumFallbacks for the rest of the simulation,
+	//! with a warning, or raise if special.solver.pardiso.fallback is False (#3431, #3538)
 	void PardisoFallBack(const std::string& reason);
 public:
 

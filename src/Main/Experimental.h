@@ -63,6 +63,57 @@ public:
 
 };
 
+//!the settings and the counter of MKL PARDISO, LinearSolverType.PardisoMKL: exudyn.special.solver.pardiso
+class PySpecialSolverPardiso
+{
+public:
+    Index numberOfThreads;                  //!< threads of MKL PARDISO; 0: the threads of the TaskManager
+    Index checkPeriod;                      //!< the residual is checked after every n-th factorization; 0: never
+    Real residualTolerance;                 //!< relative residual above which a solve is refined, then falls back to SparseLU
+    Index refinementSteps;                  //!< steps of iterative refinement on the factorization before a fallback
+    Index maximumFallbacks;                 //!< fallbacks of single matrices to SparseLU before the simulation stays with SparseLU
+    bool fallback;                          //!< false: an error instead of the fallback
+    std::map<Index, Index> parameters;      //!< iparm entries written after pardisoinit and Exudyn's defaults
+    Index numberOfFallbacks;                //!< number of fallbacks to SparseLU since the import
+
+    PySpecialSolverPardiso()
+    {
+        Initialize();
+    }
+
+    void Initialize()
+    {
+        numberOfThreads = 0;
+        checkPeriod = 1;
+        residualTolerance = 1e-6;
+        refinementSteps = 3;
+        maximumFallbacks = 10;
+        fallback = true;
+        parameters.clear();
+        numberOfFallbacks = 0;
+    }
+
+    virtual void Print(std::ostream& os) const
+    {
+        os << "  numberOfThreads = " << numberOfThreads << "\n";
+        os << "  checkPeriod = " << checkPeriod << "\n";
+        os << "  residualTolerance = " << residualTolerance << "\n";
+        os << "  refinementSteps = " << refinementSteps << "\n";
+        os << "  maximumFallbacks = " << maximumFallbacks << "\n";
+        os << "  fallback = " << fallback << "\n";
+        os << "  parameters = {";
+        for (const auto& item : parameters) { os << item.first << ": " << item.second << ", "; }
+        os << "}\n";
+        os << "  numberOfFallbacks = " << numberOfFallbacks << "\n";
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverPardiso& item)
+    {
+        item.Print(os);
+        return os;
+    }
+};
+
 //!class with according structure in PybindModule.cpp which can be accessed from Python and inside C++
 //!used for special features and global settings
 class PySpecialSolver
@@ -75,14 +126,7 @@ public:
     Index initialConstraintsViolations;     //!< number of time integrations whose initial conditions did not fulfill the constraints (#2234)
     bool suspendWorkersDuringFactorization; //!< the workers of the TaskManager sleep during a sparse factorization (#3428)
     Index suspendWorkersMinimumSize;        //!< ... of at least this number of unknowns (#3428)
-    Index pardisoNumberOfThreads;           //!< threads of MKL PARDISO; 0: the threads of the TaskManager (#3431)
-    Index pardisoCheckPeriod;               //!< the residual is checked after every n-th factorization of PARDISO; 0: never (#3431)
-    Real pardisoResidualTolerance;          //!< relative residual above which a solve of PARDISO falls back to SparseLU (#3431)
-    Index pardisoRefinementSteps;           //!< steps of iterative refinement on the factorization of PARDISO before a fallback (#3538)
-    Index pardisoMaximumFallbacks;          //!< fallbacks of single matrices to SparseLU before the simulation stays with SparseLU (#3538)
-    bool pardisoFallback;                   //!< false: an error instead of the fallback (#3431)
-    std::map<Index, Index> pardisoParameters; //!< iparm entries written after pardisoinit and Exudyn's defaults (#3431)
-    Index pardisoFallbacks;                 //!< number of fallbacks from PARDISO to SparseLU since the import (#3431)
+    PySpecialSolverPardiso pardiso;         //!< the settings of MKL PARDISO (#3431, #3538)
     bool parallelSubstitution;              //!< EigenSparse with a nested-dissection ordering and the substitution on the threads (#3432)
     Real parallelSubstitutionPivotThreshold; //!< the diagonal pivot threshold of that factorization (#3432)
     Index parallelSubstitutionSerial;       //!< factorizations solved serially: a pivot coupled the subtrees, or the factorization failed (#3432)
@@ -103,14 +147,7 @@ public:
         throwErrorWithCtrlC = false; //false works cleaner in Windows-console
         suspendWorkersDuringFactorization = false;
         suspendWorkersMinimumSize = 1000;
-        pardisoNumberOfThreads = 0;
-        pardisoCheckPeriod = 1;
-        pardisoResidualTolerance = 1e-6;
-        pardisoRefinementSteps = 3;
-        pardisoMaximumFallbacks = 10;
-        pardisoFallback = true;
-        pardisoParameters.clear();
-        pardisoFallbacks = 0;
+        pardiso.Initialize();
         parallelSubstitution = false;
         parallelSubstitutionPivotThreshold = 1e-3;
         parallelSubstitutionSerial = 0;
@@ -130,16 +167,7 @@ public:
         os << "  initialConstraintsViolations = " << initialConstraintsViolations << "\n";
         os << "  suspendWorkersDuringFactorization = " << suspendWorkersDuringFactorization << "\n";
         os << "  suspendWorkersMinimumSize = " << suspendWorkersMinimumSize << "\n";
-        os << "  pardisoNumberOfThreads = " << pardisoNumberOfThreads << "\n";
-        os << "  pardisoCheckPeriod = " << pardisoCheckPeriod << "\n";
-        os << "  pardisoResidualTolerance = " << pardisoResidualTolerance << "\n";
-        os << "  pardisoRefinementSteps = " << pardisoRefinementSteps << "\n";
-        os << "  pardisoMaximumFallbacks = " << pardisoMaximumFallbacks << "\n";
-        os << "  pardisoFallback = " << pardisoFallback << "\n";
-        os << "  pardisoParameters = {";
-        for (const auto& item : pardisoParameters) { os << item.first << ": " << item.second << ", "; }
-        os << "}\n";
-        os << "  pardisoFallbacks = " << pardisoFallbacks << "\n";
+        os << "  pardiso:\n" << pardiso;
         os << "  parallelSubstitution = " << parallelSubstitution << "\n";
         os << "  parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
         os << "  parallelSubstitutionSerial = " << parallelSubstitutionSerial << "\n";

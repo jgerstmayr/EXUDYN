@@ -24,6 +24,20 @@ Maintainer 2026-11-11 (RG9.14): a general curve joint, along a curve of 3rd or 5
 as an option, comes together with the curve markers on deformable bodies (`docs/dev/internals/helicalJoint.md` keeps the
 analysis of the point on a helix).
 
+Maintainer 2026-11-21, on the first version of this note:
+
+- agreed: the reference curve plus a deformation linear in the coordinates; the bounding boxes from the control points;
+  the frame of the tangent and a director (a Frenet frame would not work); the higher-order screw splines later, but so
+  that they can be added without a restart - possibly for rigid bodies only, and as separate markers;
+- open: how the continuity is achieved on ANCF elements and meshes, where it may stiffen the curve - could the terms of
+  4th and 5th order carry it independently? (section 4.6);
+- the marker kinds need an evaluation: probably different ones for rigid bodies, for superelements and meshes, and for
+  beams (and plates); beams and plates have local coordinates like rigid bodies and could share their marker, rigid
+  bodies being much more efficient (section 4.5);
+- the recording of failures as `exu.diagnostics`, also for other diagnostics (section 5);
+- the literature matters where it can be built on (section 3.1);
+- no steps in the plan until this note has converged; the proposals stay here (section 6).
+
 ## 2. What exists
 
 | item | what it gives | limits |
@@ -66,7 +80,21 @@ with directors, `ObjectBeamGeometricallyExact` on SE(3); `ObjectFFRFreducedOrder
   Hessian of the distance is positive definite. Litewka (2007): smoothing over element boundaries.
 
 Not found: a paper by Kecskemethy himself on the continuity of such curves; the reference above is in a volume he
-edited. The maintainer may know the paper meant.
+edited.
+
+### 3.1 What to build on
+
+Marked [v] where the source was checked (bibliographic data or abstract), [k] where it is known but not checked here.
+
+| topic | source | what we take |
+|---|---|---|
+| curve joints with a frame along a track | Pombo, Ambrosio, Multibody Syst. Dyn. 9 (2003) [v]; Ambrosio, Antunes, Pombo (2015) [v]; Shabana, Zaazaa, Sugiyama, *Railroad Vehicle Dynamics: A Computational Approach*, CRC 2008 [k] | the joint equations on a frame along the curve, the continuity needed, the track built from segments with transitions |
+| rotation-minimizing director | Wang, Juettler, Zheng, Liu, ACM TOG 27 (2008) [v]; Bishop (1975) [v] | the double-reflection method for the default director of a rigid curve, with an end twist for closed curves |
+| splines and their locality | de Boor, *A Practical Guide to Splines*, Springer 1978 [k]; Farin, *Curves and Surfaces for CAGD*, 5th ed. 2002 [k] | Bernstein form and convex hull (boxes), De Casteljau subdivision, B-splines of local support (section 4.6), the decay of interpolating splines |
+| exact screws, SE(3) curves | Mueller, Multibody Syst. Dyn. (2018) [v]; Park, Ravani, ACM TOG 16 (1997) [v]; Sonneville, Cardona, Bruels, CMAME 268 (2014) [k] (the geometrically exact beam of Exudyn) | screw segments by exp of a constant twist; the SE(3) interpolation that a later screw spline and the curve on `ObjectBeamGeometricallyExact` would share |
+| arc length in closed form | Farouki, *Pythagorean-Hodograph Curves*, Springer 2008 [k] | an option if a joint needs the arc length exactly; not planned |
+| sliding along flexible bodies | Sugiyama, Escalona, Shabana (2003) [v]; Hong, Ren (2011) [v]; Pechstein, Gerstmayr (2013) [v] | the curve parameter as a coordinate of the joint; the switching of elements; ALE for axially moving beams |
+| beam-to-beam contact | Wriggers, Zavarise (1997) [v]; Meier, Popp, Wall (2016), Meier, Wall, Popp (2017) [v]; Konyukhov, Schweizerhof (2008) [v]; Litewka (2007) [v] | the closest point, its uniqueness, point and line contact by the angle, the step limit, smoothing over element boundaries |
 
 ## 4. The concept
 
@@ -147,7 +175,10 @@ exact, but two screw segments of different curvature meet with G1 only - the cur
 as in a track without a transition curve. A transition is a quintic segment that matches the curvature at both ends (the
 role of the clothoid in track design). Higher-order screw splines (De Casteljau on SE(3) with exp and log, Mueller's
 2025 preprints) would give exact screws and C2 in one type; they cost logarithms in every evaluation and are an option
-for later, after the polynomial and screw segments are measured.
+for later, after the polynomial and screw segments are measured. The curve class takes a segment as a type and a block
+of coefficients, and the markers and joints see only its evaluation (position, frame and their derivatives by $s$), so a
+screw-spline segment is added later as one more type, without a change of the markers and joints; it is meant for rigid
+curves, as the deformation of flexible carriers is added in position space (section 4.6).
 
 ### 4.3 Bounding boxes and the closest point
 
@@ -186,6 +217,78 @@ the user functions, the drawing) and keep a fixed number of contact points per i
 pairs filtered by the boxes; the search tree and the parallel layout are the contact module's (`futureContactModule.md`
 sections 4 and 8).
 
+### 4.5 The marker kinds
+
+Three kinds, on one curve class (segments, evaluation, boxes, closest point):
+
+| marker | carrier | the curve is given | the coordinates of a segment | cost |
+|---|---|---|---|---|
+| `MarkerBodyCurve` | every body with a rigid marker (rigid bodies, the frame of a superelement, a node frame) | in the body frame, fixed | those of the body | lowest: the curve is evaluated once in the body frame and moved by the frame; screw segments exact |
+| `MarkerBeamCurve` (beams and plates) | `ObjectANCFCable`, `ObjectANCFBeam`, later `ObjectBeamGeometricallyExact`, `ObjectANCFThinPlate` | in the local coordinates of the elements: for a beam the axis coordinate and an offset in the cross-section (a rail on the beam), for a plate a curve $(\xi(s), \eta(s))$ on the mid surface (a groove); over a chain of elements, like `slidingMarkerNumbers` | those of the element of the segment and of its neighbours (section 4.6) | the shape functions per evaluation |
+| `MarkerSuperElementCurve` | `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` | a reference curve (any of the segment types) with sample points embedded in the mesh | the frame and the mesh nodes (or modes) of the samples near the segment | a constant sparse map per sample; on FFRF the modes at the samples, independent of the mesh size |
+
+Beams and plates share the idea of rigid bodies - a curve given in local coordinates of the body - but their position
+depends on the shape functions, so they share the marker with each other and not with rigid bodies: the rigid case keeps
+its cheap evaluation (one rotation and translation per call) and its exact screw segments. A joint or contact accepts
+all three through the same marker interface (position, frame and their derivatives by $s$, Jacobians, the coordinate
+subset), as the contact primitives accept any rigid marker.
+
+### 4.6 Continuity on flexible carriers
+
+The reference curve of a rigid body has the continuity it is built with, checked once by the constructor. On a
+flexible carrier the deformation is added, and the field of the carrier is only as smooth as its elements:
+
+| carrier | the field | continuity across elements |
+|---|---|---|
+| `ObjectANCFCable` | cubic Hermite of the nodal positions and slopes | C1 (the curvature jumps) |
+| `ObjectANCFBeam` | linear axis with directors | C0 (the tangent jumps) |
+| `ObjectSolidFEM` TET4 / TET10 | linear / quadratic displacements | C0 |
+| `ObjectFFRFreducedOrder` | modes, computed on such a mesh | C0 between the elements of the mesh |
+
+**Continuity as constraints would stiffen.** Requiring the nodal curvatures of the elements to agree, by equations or
+penalties on the body, adds stiffness to the beam or mesh. The marker does not do that: it builds a smooth **curve from
+the coordinates**, and the body keeps its equations. The guided point then lies on the smoothed curve, a little off the
+element axis, and its constraint force reaches the coordinates of the neighbouring elements as well. Nothing is added to
+the stiffness of the body.
+
+**On beams: the terms of 4th and 5th order carry the continuity, independently.** For the cable this is what the
+maintainer suggested. Each element keeps its cubic Hermite curve $\mathbf{r}_e(\xi)$, which fixes the position and the
+slope at the nodes. Two quintic terms are added that vanish with their first derivatives at both ends:
+
+$$
+\tilde{\mathbf{r}}_e(\xi) = \mathbf{r}_e(\xi) + L^2 \left[ \left(\mathbf{c}_k - \mathbf{r}_e''(0)\right) g_0(\xi) +
+\left(\mathbf{c}_{k+1} - \mathbf{r}_e''(1)\right) g_1(\xi) \right], \quad
+g_0 = \tfrac{1}{2}\xi^2 (1 - \xi)^3, \quad g_1 = \tfrac{1}{2}\xi^3 (1 - \xi)^2 ,
+$$
+
+with the second derivatives $\mathbf{r}_e''$ by the reference arc length and $\mathbf{c}_k$, the second derivative at
+node $k$, the mean of those of the two elements meeting there (weighted by their lengths).
+
+- **Continuity:** the curve is C2 (curvature continuous), passes through the nodes with the nodal slopes, and stays
+  linear in the coordinates of three elements.
+- **Size of the correction:** $|g_0| \le 0.018$, so the correction is at most $0.018\, L^2\, |\Delta \mathbf{r}''|$ - small
+  where the mesh resolves the curvature.
+- **C3:** a correction of 7th order with averaged third derivatives, or a quintic B-spline over the nodal positions.
+- **`ObjectANCFBeam`:** its axis is linear in each element, so it needs the B-spline form below, with the nodal positions
+  as control data; its directors give the frame.
+
+**On meshes and FFRF bodies: a displacement spline over sample points.**
+
+- **The construction:** the reference curve is exact (any segment type). The displacements $\mathbf{u}_j$ of sample
+  points along it, embedded in the mesh, are linear in the coordinates: the element shape functions at the sample, or
+  the modes at the sample. The deformed curve is the reference curve plus a spline of these displacements, a cubic
+  B-spline (C2) or a quintic one (C4).
+- **Locality:** a B-spline has local support - 4 or 6 samples per segment, no inversion. It approximates the samples
+  rather than passing through them; an interpolating spline passes through them but couples all samples, decaying by
+  $2 - \sqrt{3} \approx 0.27$ per sample for the cubic.
+- **Sample spacing:** about one element, so that the spline does not follow the kinks of the element field.
+- **Error:** the smoothing error is of the order $h^2 |\nabla^2 \mathbf{u}|$.
+- **Frame:** the director is embedded the same way, as a second displacement field or as the difference to an offset
+  curve.
+
+The continuity is thus a property of the marker's construction - chosen with it (C1, C2, C3 or C4) - and not of the
+carrier.
+
 ## 5. Recording the failures of local iterations
 
 Local iterations so far: `RootOfPolynomial` in `CObjectContactConvexRoll` (a one-time warning through a global flag),
@@ -193,8 +296,11 @@ Local iterations so far: `RootOfPolynomial` in `CObjectContactConvexRoll` (a one
 `ObjectJointSliding` (a one-time warning through a non-atomic global flag). With the curve and surface items they become
 common.
 
-**Proposed**: `exu.special.diagnostics` (not the simulation settings, which the item functions do not see, and since the
-recording acts outside the solver routines, CODING_STYLE.md section 1):
+**Proposed**: a module object **`exu.diagnostics`**, next to `exu.special` - for what a run counts and records to explain
+itself, not for switches. It sits outside the simulation settings, which the item functions do not see, and the
+recording acts outside the solver routines (CODING_STYLE.md section 1).
+
+Its parts:
 
 - `localIterationLevel`: 0 off (default, no cost but one branch), 1 count and record, 2 also print a line per failure,
   rate-limited;
@@ -205,32 +311,46 @@ recording acts outside the solver routines, CODING_STYLE.md section 1):
   the system number;
 - thread-safe without a lock: a preallocated array, a slot claimed by an atomic `fetch_add` on the counter, written by
   the thread that owns it; the counts per failure id atomic as well;
-- `exu.special.diagnostics.GetLocalIterationRecords()` (a list of dicts, or arrays) and `ResetLocalIterationRecords()`;
-  the solver prints a summary line at the end of a simulation when records exist and `localIterationLevel > 0`.
+- `exu.diagnostics.GetLocalIterationRecords()` (a list of dicts, or arrays) and `Reset()`; the solver prints a summary
+  line at the end of a simulation when records exist and `localIterationLevel > 0`.
 
 The existing one-time warnings move onto it: the global flags are not thread-safe and say nothing about how often it
 happened.
 
-## 6. Sub-steps
+**The other counters** that are diagnostics, not settings, move there as well:
 
-| step | content |
+- now in `exu.special`: `special.solver.initialConstraintsViolations`, `special.solver.pardiso.numberOfFallbacks`,
+  `special.solver.parallelSubstitutionSerial`;
+- the use of deprecated names, today in `exu.sys['deprecationUse']`;
+- the warnings that are now given once per session, such as the end of the sliding range or the cable contact
+  eigenvalues: counted per item.
+
+`exu.special.solver` would then keep only switches (RG5.17.2). All of these came after 1.11.0, so they move without a
+deprecation.
+
+## 6. Proposed steps
+
+Not in the plan until this note has converged (maintainer 2026-11-21); they are added to RG23 when it is known that they
+are made.
+
+| proposal | content |
 |---|---|
-| RG23.1 | this evaluation |
-| RG23.2 | the curve geometry in C++ (polynomial segments in Bernstein form, cubic and quintic; screw segments; the director frame; derivatives up to the third; boxes; the closest point by roots and by local Newton) and its Python constructors (C2 cubic and quintic splines through points, from screws, Hermite data, a rotation-minimizing director); tests in `cUtilities` |
-| RG23.3 | `exu.special.diagnostics`: the records of local iterations, and the existing ones (ConvexRoll, CommonTangentOf2Circles, GJK/EPA, ObjectJointSliding) on it |
-| RG23.4 | the curve marker on rigid bodies, with the marker interface for a varying $s$ (position, frame, derivatives by $s$, Jacobians, the coordinate subset of a segment) |
-| RG23.5 | `ObjectJointCurve`: the point and the frame on a curve, the locks, the screw option; tests: a point on a helix (analytic), a body on a closed C1, C2 and C3 track (the jumps of the angular velocity and acceleration measured), a guide example |
-| RG23.6 | the curve marker on flexible bodies: `ObjectANCFCable`, `ObjectFFRFreducedOrder` (modes at the curve points), `ObjectSolidFEM` (embedded points), with the constructors in `FEMinterface`; tests against `ObjectJointSliding` on the cable and a curve on a bending solid |
-| RG23.7 | contact of a tube with spheres and circles, and of two tubes (point and line contact); tests: crossing and parallel cylinders, a wire on a cylinder |
-| RG23.8 | the theory section of the manual (curves, frames, continuity), examples (a roller coaster, a sleeve on a beam), and the decision on RG9.7 (#2980) |
+| curve geometry | the curve class in C++ (polynomial segments in Bernstein form, cubic and quintic; screw segments; the director frame; derivatives up to the third; boxes; the closest point by roots and by local Newton) and its Python constructors (C2 cubic and quintic splines through points, from screws, Hermite data, a rotation-minimizing director); tests in `cUtilities` |
+| diagnostics | `exu.diagnostics`: the records of local iterations and the counters of section 5; the existing local iterations on it |
+| rigid curves | `MarkerBodyCurve`, with the marker interface for a varying $s$ (position, frame, derivatives by $s$, Jacobians, the coordinate subset of a segment) |
+| curve joint | `ObjectJointCurve`: the point and the frame on a curve, the locks, the screw option; tests: a point on a helix (analytic), a body on closed tracks of C1, C2 and C3 (the jumps of the angular velocity and acceleration measured), a guide example |
+| beam curves | `MarkerBeamCurve` on `ObjectANCFCable` with the quintic correction, `ObjectANCFBeam` by B-splines, plates later; tests against `ObjectJointSliding` on the cable, the C2 measured at element boundaries |
+| mesh curves | `MarkerSuperElementCurve` on `ObjectFFRFreducedOrder`, `ObjectSolidFEM`, `ObjectGenericODE2`, with the constructors in `FEMinterface`; a curve on a bending solid against the analytic deflection |
+| tube contact | a tube against spheres and circles, and two tubes (point and line contact); tests: crossing and parallel cylinders, a wire on a cylinder |
+| documentation | the theory section of the manual (curves, frames, continuity), examples (a roller coaster, a sleeve on a beam), what remains of RG9.7 (#2980) |
+| screw splines | later: a segment type of exact screws with continuous curvature, for rigid curves |
 
-Questions to the maintainer:
+Decided (maintainer 2026-11-21): the frame of the tangent and a director; the screw splines later, as a further segment
+type.
 
-1. One marker type with the carrier given by the body (the C++ dispatches by the object type), or a marker per carrier
-   (`MarkerBodyCurve`, `MarkerSuperElementCurve`, `MarkerBeamCurve`) - the first is simpler to use, the second matches
-   the existing marker families. Recommended: one marker for rigid bodies and one for superelements and beams, both on
-   the same curve class.
-2. Is the director frame (tangent plus an interpolated second vector, rotation-minimizing by default) the frame wanted,
-   or should a Frenet frame be offered as well (undefined at inflections)?
-3. The higher-order screw splines (exact helices with continuous curvature in one type): later, after the polynomial and
-   screw segments - agreed?
+Open questions:
+
+1. The three marker kinds of section 4.5 - agreed, or a shared marker for beams and rigid bodies after all?
+2. On beams the quintic correction (section 4.6, through the nodes, C2) or the B-spline (smoother, C2/C4, not through the
+   nodes) as the default?
+3. `exu.diagnostics` with the counters of section 5 - agreed, including the move of the counters out of `exu.special`?

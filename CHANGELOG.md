@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 740 | 1.13.807 |
+| 1.13 | Newborn | 741 | 1.13.808 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.808** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.special.solver.pardiso: the settings of MKL PARDISO in a substructure (#3626)
+  - description: The settings and the fallback counter of LinearSolverType.PardisoMKL move from special.solver.pardiso... into special.solver.pardiso: numberOfThreads, checkPeriod, residualTolerance, refinementSteps, maximumFallbacks, fallback, parameters, numberOfFallbacks (the counter, formerly pardisoFallbacks) and Info() (formerly PardisoInfo()). Introduced after 1.11.0, so without deprecation.
+  - **notes:** The settings of LinearSolverType.PardisoMKL are in exudyn.special.solver.pardiso: numberOfThreads, checkPeriod, residualTolerance, refinementSteps, maximumFallbacks, fallback, parameters, numberOfFallbacks (the counter of fallbacks to SparseLU) and Info(), which tells whether MKL is found.
+  - date resolved: **2026-11-21 19:09**, date raised: 2026-11-21
 - **1.13.807** `FIX` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The interface study and markerSuperElementRigidBeamTest.py: the tip couple acts on the frame of the superelement, not on the interface (#3619)
   - description: The couple of forces at offset +-0.05 of the tip marker (MarkerSuperElementRigid offset) does not turn with the interface: on ObjectSolidFEM it is a fixed shift and the two forces cancel (no torque), on ObjectFFRFreducedOrder it twists the reference frame. The RBE3 cases of the study (beam, tube, L, hinge) and the verdicts of markerSuperElementRigidBeamTest.py therefore compare different loads; the RBE2 references apply it correctly. The couple is applied at material points (nodes of the tip face) in all models, the TET10 references take Neo-Hooke where Saint Venant-Kirchhoff fails (\#3615), the affected cases are rerun and the design note, theoryModal.md and the test are corrected.
   - **notes:** The tip couple of the interface study and of markerSuperElementRigidBeamTest.py turns with the interface; the study rerun, its results and the manual section on the rotation of an interface updated.

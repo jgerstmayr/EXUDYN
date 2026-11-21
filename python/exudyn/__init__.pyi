@@ -4955,6 +4955,29 @@ class Config:
         """
         ...
 
+class SpecialSolverPardiso:
+    """the settings of Intel MKL PARDISO, LinearSolverType.PardisoMKL, and the number of its fallbacks to SparseLU; for available features, see the C++ code class PySpecialSolverPardiso"""
+    numberOfThreads:int
+    """the threads of MKL PARDISO (LinearSolverType.PardisoMKL); 0 (=default): parallel.numberOfThreads of the simulation."""
+    checkPeriod:int
+    """the residual of a solve with PARDISO is checked after the first factorization of a pattern and after every checkPeriod-th factorization; 0: never; default=1, every factorization."""
+    residualTolerance:float
+    """the relative residual |A x - b| / |b| of a checked solve with PARDISO above which it is refined (refinementSteps) and then the matrix falls back to SparseLU (maximumFallbacks); default=1e-6."""
+    refinementSteps:int
+    """the steps of iterative refinement on the factorization of PARDISO (a solve with the residual each) when a checked solve is above residualTolerance, before the matrix falls back to SparseLU; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none; default=3."""
+    maximumFallbacks:int
+    """the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; default=10."""
+    fallback:bool
+    """if True (=default), a failed factorization or check of PARDISO falls back to SparseLU, for this matrix or, after maximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error."""
+    parameters:dict
+    """a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); for experts; assign a whole dict, as a change of a returned dict is lost; default={}."""
+    numberOfFallbacks:int
+    """the number of fallbacks from PARDISO to SparseLU since the import of exudyn, one per matrix; it can be set to 0."""
+    @overload
+    def Info(self) -> dict: 
+        """Whether Intel MKL PARDISO, LinearSolverType.PardisoMKL, is available: the MKL runtime library is searched in the environment variable EXUDYN_MKL_LIBRARY (a full path), in the environment of Python (sys.prefix, sys.base_prefix) and in the system search path, and loaded once; returns a dict with available (bool), library (the path or name loaded), version (of MKL) and message (why it is not available)."""
+        ...
+
 class SpecialSolver:
     """special solver attributes and functions; not intended for regular users; for available features, see the C++ code class PySpecialSolver"""
     timeout:float
@@ -4973,22 +4996,8 @@ class SpecialSolver:
     """if True (=default), the threads of a multithreaded simulation (parallel.numberOfThreads > 1) run each on a physical core of their own while it computes, the cores sharing the L3 cache of the main thread first; the main thread keeps its core and gets its previous affinity back at the end; a thread on the second logical processor of the main thread's core would slow the main thread by up to half; only on Windows (processor group 0) and Linux, and only if there are at least as many cores as threads; set False if several processes compute with threads at the same time (#3494)."""
     workersIdleSpinTime:float
     """the time in seconds that a worker thread waits for its next task by spinning, then it sleeps until the next task wakes it; this keeps waiting threads from slowing the main thread and other processes during long serial parts, e.g. a factorization or Python user functions; < 0: the workers never sleep; default=1e-3 (#3494)."""
-    pardisoNumberOfThreads:int
-    """the threads of MKL PARDISO (LinearSolverType.PardisoMKL); 0 (=default): parallel.numberOfThreads of the simulation (#3431)."""
-    pardisoCheckPeriod:int
-    """the residual of a solve with PARDISO is checked after the first factorization of a pattern and after every pardisoCheckPeriod-th factorization; 0: never; default=1, every factorization (#3431)."""
-    pardisoResidualTolerance:float
-    """the relative residual |A x - b| / |b| of a checked solve with PARDISO above which it is refined (pardisoRefinementSteps) and then the matrix falls back to SparseLU (pardisoMaximumFallbacks); default=1e-6 (#3431)."""
-    pardisoRefinementSteps:int
-    """the steps of iterative refinement on the factorization of PARDISO (a solve with the residual each) when a checked solve is above pardisoResidualTolerance, before the matrix falls back to SparseLU; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none; default=3 (#3538)."""
-    pardisoMaximumFallbacks:int
-    """the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; default=10 (#3538)."""
-    pardisoFallback:bool
-    """if True (=default), a failed factorization or check of PARDISO falls back to SparseLU, for this matrix or, after pardisoMaximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error (#3431)."""
-    pardisoParameters:dict
-    """a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); for experts; assign a whole dict, as a change of a returned dict is lost; default={} (#3431)."""
-    pardisoFallbacks:int
-    """the number of fallbacks from PARDISO to SparseLU since the import of exudyn, one per matrix; it can be set to 0 (#3431)."""
+    pardiso:SpecialSolverPardiso
+    """the settings of Intel MKL PARDISO, LinearSolverType.PardisoMKL, and the number of its fallbacks to SparseLU; for available features, see the C++ code class PySpecialSolverPardiso."""
     parallelSubstitution:bool
     """experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; default=False (#3432)."""
     parallelSubstitutionPivotThreshold:float
@@ -4997,10 +5006,6 @@ class SpecialSolver:
     """the number of factorizations with parallelSubstitution whose substitution ran serially, as a pivot coupled two subtrees, or that fell back to SparseLU, as the factorization failed; it can be set to 0 (#3432)."""
     sparseSolveByRows:bool
     """if True (=default), EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen (#3441)."""
-    @overload
-    def PardisoInfo(self) -> dict: 
-        """Whether Intel MKL PARDISO, LinearSolverType.PardisoMKL, is available: the MKL runtime library is searched in the environment variable EXUDYN_MKL_LIBRARY (a full path), in the environment of Python (sys.prefix, sys.base_prefix) and in the system search path, and loaded once; returns a dict with available (bool), library (the path or name loaded), version (of MKL) and message (why it is not available) (#3431)."""
-        ...
     @overload
     def StartPersistentThreads(self, numberOfThreads: int) -> None: 
         """Start numberOfThreads (at least 2, the main thread included) worker threads that stay until StopPersistentThreads or the end of Python; while no computation uses them they sleep on a condition variable; a solver whose parallel.numberOfThreads agrees uses them instead of starting and stopping threads of its own, which pays for many runs of small systems; a solver with another parallel.numberOfThreads (also 1) uses its own number for that run, with a warning, and the persistent threads start again after it; the raytracer does not use them, it has threads of its own (#3438); not possible while a computation uses threads (#3437).

@@ -35,14 +35,14 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | `special.solver.sparseSolveByRows` | True | the substitution by rows (section 4.1) |
 | `special.solver.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
 | `special.solver.parallelSubstitutionPivotThreshold` | 1e-3 | diagonal pivot threshold of that factorization |
-| `special.solver.pardisoNumberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
-| `special.solver.pardisoCheckPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
-| `special.solver.pardisoResidualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |
-| `special.solver.pardisoRefinementSteps` | 3 | steps of iterative refinement on the factorization before a fallback |
-| `special.solver.pardisoMaximumFallbacks` | 10 | matrices that may fall back to SparseLU before the simulation stays with SparseLU |
-| `special.solver.pardisoFallback` | True | False: an error instead of the fallback |
-| `special.solver.pardisoParameters` | `{}` | expert: `{index: value}` written into `iparm` after Exudyn's defaults |
-| `special.solver.pardisoFallbacks` | 0 | counter: fallbacks since the import |
+| `special.solver.pardiso.numberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
+| `special.solver.pardiso.checkPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
+| `special.solver.pardiso.residualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |
+| `special.solver.pardiso.refinementSteps` | 3 | steps of iterative refinement on the factorization before a fallback |
+| `special.solver.pardiso.maximumFallbacks` | 10 | matrices that may fall back to SparseLU before the simulation stays with SparseLU |
+| `special.solver.pardiso.fallback` | True | False: an error instead of the fallback |
+| `special.solver.pardiso.parameters` | `{}` | expert: `{index: value}` written into `iparm` after Exudyn's defaults |
+| `special.solver.pardiso.numberOfFallbacks` | 0 | counter: fallbacks since the import |
 
 The counters of one simulation, per system matrix (`LinearSolverStatistics` of `GeneralMatrix`, reset by
 `SetLinearSolverType`), are returned by `solver.GetLinearSolverInfo()` as a dict; the mass matrix under `massMatrix`
@@ -84,7 +84,7 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
   search path. `pardisoinit`, `pardiso`, `MKL_Set_Num_Threads` and `MKL_Get_Version_String` are taken by name with the
   C signatures of the LP64 interface (Exudyn's sparse indices are `int`); no MKL header. Eigen's `PardisoSupport` is not
   used: it includes `mkl.h` and links `mkl_rt`. Without MKL, selecting the type raises a `ValueError` that says how to
-  install it. `exu.special.solver.PardisoInfo()` returns `{'available', 'library', 'version', 'message'}`.
+  install it. `exu.special.solver.pardiso.Info()` returns `{'available', 'library', 'version', 'message'}`.
 - **Every call of MKL runs on a thread of its own** (`PardisoLibrary::RunOnThread`, a persistent thread, the caller
   waits). Called on the solver's thread, PARDISO of MKL 2025.0 on Windows changed values the caller kept in registers:
   Newton lost its initial residual (75 instead of 40 iterations on 10 mass points, 1103 instead of 198 on 1000 bodies)
@@ -95,11 +95,11 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
   in its missing entries, one outside it is analyzed again with the union (66 analyses in the first 100 steps of the
   spring chain). Phases: 11 when the pattern grows, 22 in `FactorizeNew`, 33 in `Solve` (on a copy of the right-hand
   side, which may be the solution vector), -1 with the matrix.
-- **The check**: after the first factorization of an analysis and every `pardisoCheckPeriod`-th one, the solve is
-  followed by $\lVert A x - b\rVert / \lVert b\rVert$ with Eigen's matrix. Above `pardisoResidualTolerance` the solve is
-  refined on the factorization, up to `pardisoRefinementSteps` times: $r = b - A x$, $A\,\Delta x = r$, $x \mathrel{+}= \Delta x$
+- **The check**: after the first factorization of an analysis and every `checkPeriod`-th one, the solve is
+  followed by $\lVert A x - b\rVert / \lVert b\rVert$ with Eigen's matrix. Above `residualTolerance` the solve is
+  refined on the factorization, up to `refinementSteps` times: $r = b - A x$, $A\,\Delta x = r$, $x \mathrel{+}= \Delta x$
   (#3538). Still above it, NaN or an error code: this matrix is factorized and solved with SparseLU, the next one with
-  PARDISO again; a warning names the cause at the first fallback, and after `pardisoMaximumFallbacks` of them the
+  PARDISO again; a warning names the cause at the first fallback, and after `maximumFallbacks` of them the
   simulation stays with SparseLU until the solver is initialized again.
 - **Perturbed pivots** (#3538): the Newton Jacobians of a TET10 mesh with time steps where mass and stiffness are of
   similar size (solidFEMCantilever.py, 61347 coordinates, $h$ = 2 ms) get 1-2 perturbed pivots and a residual of 7e-5,
@@ -120,7 +120,7 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
 | zero diagonal of the multipliers | refuted: the weighted matching moves large entries to the diagonal; index 2 as index 3 |
 | the settings | **the cause**: METIS (`iparm[1] = 2`, MKL's default) with the parallel or two-level factorization failed on 12 of 18 on 8 threads, with error -15, NaN or an access violation on 1000 bodies; minimum degree with the one-level factorization solved all 18 on 1, 8 and 16 threads to the residual of SuperLU |
 
-  METIS with the two-level factorization would be another 3-5 times faster where it works; `pardisoParameters` keeps
+  METIS with the two-level factorization would be another 3-5 times faster where it works; `pardiso.parameters` keeps
   it reachable, guarded by the check. Hence the default tolerance 1e-6: the wrong solves had 1e-2 and more.
 - **What it gains** (Exudyn 1.13.563, 100 steps, wall time, CPU time on 8 threads in brackets):
 

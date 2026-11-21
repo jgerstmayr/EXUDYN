@@ -107,6 +107,7 @@ exudyn.SpecialBeams
 exudyn.SpecialDeprecations
 exudyn.SpecialExceptions
 exudyn.SpecialSolver
+exudyn.SpecialSolverPardiso
 exudyn.SpecialUserInterface
 exudyn.SpecialUserTypes
 exudyn.StaticSolverSettings

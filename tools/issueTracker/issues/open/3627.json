@@ -1,0 +1,11 @@
+{
+  "number": 3627,
+  "title": "exudyn.special.solver: the multithreading settings in a substructure",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The settings of the worker threads (pinThreadsToCores, workersIdleSpinTime, suspendWorkersDuringFactorization, suspendWorkersMinimumSize, the persistent threads) and of EigenSparse (parallelSubstitution, its pivot threshold, sparseSolveByRows) are flat members of special.solver; multiThreadingLoadBalancing is overwritten by simulationSettings.parallel.useLoadBalancing at every solve. A proposal of substructures, and of the counters, is in the plan step.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20"
+}

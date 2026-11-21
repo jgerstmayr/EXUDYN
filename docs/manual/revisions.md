@@ -27,9 +27,9 @@ loads and control targets set there keep the order of the multi-stage solvers, w
 **Intel MKL PARDISO as sparse solver** (experimental): `exu.LinearSolverType.PardisoMKL` factorizes and solves with
 PARDISO when MKL is installed in the Python environment (`pip install mkl`); Exudyn loads it at run time, so nothing
 changes without it. The residual is checked after the factorizations; above the tolerance the solve is refined on the
-factorization (`pardisoRefinementSteps`, 3), and a matrix that still fails is solved with `EigenSparse`'s SparseLU, the
-next one with PARDISO again, up to `pardisoMaximumFallbacks` (10) times, after which the simulation continues with
-SparseLU, with a warning; the settings are in `exu.special.solver` (#3431, #3538). `solver.GetLinearSolverInfo()`
+factorization (`refinementSteps`, 3), and a matrix that still fails is solved with `EigenSparse`'s SparseLU, the
+next one with PARDISO again, up to `maximumFallbacks` (10) times, after which the simulation continues with
+SparseLU, with a warning; the settings are in `exu.special.solver.pardiso` (#3431, #3538). `solver.GetLinearSolverInfo()`
 of the solver classes, for example `mbs.sys['dynamicSolver'].GetLinearSolverInfo()`, gives the counters of the linear
 solver of the last simulation as a dict: the factorizations and solves, those of SparseLU and of PARDISO, the checks,
 refinement steps, perturbed pivots, fallbacks, the nonzeros in the factors and the memory of PARDISO (#3542). With several threads,
