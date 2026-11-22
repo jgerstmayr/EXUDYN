@@ -7,6 +7,7 @@
 *				  the first accepted step and a rejected step by the elementary rule h safety (1/e)^(1/k)
 *				- after a rejection the step does not grow; at most maxIncrease times h and hMax, at least hMin, where
 *				  a step is accepted with a warning (minimumReached)
+*				- an error that is nan or infinite rejects the step with a tenth of its size
 *				- a step that the post-Newton step or the Newton iteration failed: ReducedStepSize, by the step size that
 *				  was recommended or else by the factor of the settings; no growth afterwards either
 *				- the Python version is _ErrorStepSize of exudyn.symbolics.advancedSolvers
@@ -47,6 +48,19 @@ public:
 	bool Control(Real error, Real h, Real k, Real& hNext, bool& minimumReached)
 	{
 		minimumReached = false;
+		if (!(error <= 1e300)) //nan or infinite, a step beyond the stability limit: rejected, a tenth of the step (#3640)
+		{
+			if (h > hMin)
+			{
+				hNext = EXUstd::Maximum(hMin, 0.1 * h);
+				rejected++;
+				rejectedLast = true;
+				return false;
+			}
+			minimumReached = true;
+			hNext = hMin;
+			return true;
+		}
 		error = EXUstd::Maximum(error, 1e-12);
 		if (error > 1.)
 		{

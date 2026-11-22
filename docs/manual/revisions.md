@@ -16,6 +16,14 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**The explicit solvers take an eliminated coordinate out of the mass matrix** (#3639): a coordinate fixed by
+`CoordinateConstraint` to the ground has its row and column of the mass matrix replaced by those of the unit matrix.
+Before, the full mass matrix was solved and the acceleration of the coordinate set to 0 afterwards, which gave wrong
+accelerations where the mass matrix couples it with free coordinates - beams and finite elements clamped by
+constraints, e.g. an `ANCFCable2D` cantilever deflected 3 to 7 % less than with the implicit solvers. Results of such
+models with the explicit solvers change. The automatic step size rejects a step whose error estimate is nan or
+infinite and repeats it with a tenth of the step; before, the step was accepted and the solution became nan (#3640).
+
 **`exudyn.diagnostics` counts what happened in a run** (#3638): events that do not stop a simulation but explain its
 result, in the categories `localIterations` (a local iteration of an item that did not converge), `itemWarnings`
 (an item outside its valid range, e.g. a sliding joint at the end of its chain), `solver` and `deprecation`. Each has

@@ -535,7 +535,10 @@ $$
 $$
 with $\bar q_j$ the value its equation `factor1*value1 - value0 - offset = 0` gives - 0 without an offset -, which the
 explicit solvers set in every stage and at the end of every step, its time derivative, by `offsetUserFunction_t`, as
-$\dot q_j$, and $\ddot q_j = 0$ (#3240). So the Runge-Kutta methods keep their order with eliminated coordinates. A
+$\dot q_j$, and $\ddot q_j = 0$ (#3240). So the Runge-Kutta methods keep their order with eliminated coordinates. The
+row and the column of $q_j$ in the mass matrix are replaced by those of the unit matrix, so that the accelerations of
+the free coordinates follow from their own mass matrix, also where the mass matrix couples them with $q_j$, as the
+consistent mass matrix of a beam or a finite element does. A
 `CoordinateConstraint` with `velocityLevel=True` is not eliminated and raises.
 
 NOTE that, if `explicit.eliminateConstraints == False`, constraints are ignored by the explicit solver (and all algebraic variables are set to zero). This may be wanted (e.g. to investigate the free motion of bodies), but in general leads to wrong and meaningless solution.

@@ -185,6 +185,10 @@ public:
 	//! derivative (by offsetUserFunction_t, else 0), in q_tt 0; nullptr leaves a vector unchanged
 	void FixEliminatedCoordinates(CSystem& computationalSystem, Real t, Vector* q, Vector* q_t, Vector* q_tt);
 
+	//! the rows and columns of the eliminated coordinates in the mass matrix replaced by those of the unit matrix, before
+	//! its factorization, so that the accelerations of the free coordinates follow from their own mass matrix (#3639)
+	void EliminateCoordinatesInMassMatrix(CSystem& computationalSystem, GeneralMatrix& massMatrix) const;
+
 	//! the nodes with Euler parameters and their constraint, and the factor s of each (#3507)
 	void PrecomputeEulerParameterNodes(CSystem& computationalSystem);
 

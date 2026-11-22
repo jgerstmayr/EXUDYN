@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 752 | 1.13.820 |
+| 1.13 | Newborn | 754 | 1.13.822 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.822** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Automatic step size: an error estimate of nan is taken as the smallest error and the step accepted (#3640)
+  - description: StepSizeController::Control takes the maximum of the error and 1e-12, which for nan is 1e-12: a step whose solution became nan - an explicit step beyond the stability limit - is accepted and the step size increased, so DOPRI5 returns nan at once instead of reducing the step (ANCFcontactFrictionTest.py with DOPRI5). A non-finite error rejects the step and reduces the step size by a factor of 10; found in RG4.45.2.
+  - **notes:** StepSizeController::Control and the Python controller of exudyn.symbolics.advancedSolvers reject a step whose error estimate is nan or infinite and repeat it with a tenth of the step size. Pytest test\_stepSizeController.py.
+  - date resolved: **2026-11-22 16:41**, date raised: 2026-11-22
+- **1.13.821** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Explicit solvers: a coordinate eliminated by CoordinateConstraint is not taken out of the mass matrix (#3639)
+  - description: The explicit solvers solve the full mass matrix and set the acceleration of an eliminated coordinate to 0 afterwards; with a mass matrix that couples it with free coordinates - the consistent mass matrix of ANCFCable2D, finite elements - the free accelerations are wrong: a cantilever of ANCFCable2D clamped by constraints on its first node deflects 3 to 7 % less with RK44 or DOPRI5 than with the implicit solvers, converged in the step size. The rows and columns of the eliminated coordinates become those of the unit matrix before the factorization. Found in RG4.45.2 (the nan of ANCFcontactFrictionTest.py with the explicit solvers is the stability limit of its axial damping).
+  - **notes:** The explicit solvers replace the rows and columns of the eliminated coordinates in the mass matrix by those of the unit matrix (dense and sparse, constant and varying mass matrix) and their right-hand side by 0; a clamped ANCFCable2D cantilever now agrees with the implicit solvers (before 3 to 7 % off). Test model explicitEliminatedCoordinatesTest.py; distanceSensor.py changes to the implicit value.
+  - date resolved: **2026-11-22 16:41**, date raised: 2026-11-22
 - **1.13.820** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.diagnostics: the counts and records of what happened in a run (#3638)
   - description: A module object exudyn.diagnostics with the categories localIterations, itemWarnings, solver and deprecation, each with counts (always kept), reportLevel (0 count, 1 records, 2 print), maxReportedRecords, maxPrintedEvents, GetRecords() and Reset(); Summary(), HasEvents() and Reset() over all; the records carry the item, the system and the time of the step; events from worker threads are counted under a mutex and printed by the main thread after the step; the solver prints the summary at its end with verboseMode \>= 1 when the run added events. The one-time warnings of the sliding joints, the ALE joint, ObjectContactCurveCircles and ObjectContactConvexRoll move onto it, special.solver.initialConstraintsViolations becomes diagnostics.solver, exudyn.sys\['deprecationUse'\] and special.deprecations.recordUse become diagnostics.deprecation (names after 1.11.0, removed without deprecation); the fallback of PARDISO is counted.
   - **notes:** exudyn.diagnostics with the categories localIterations, itemWarnings, solver and deprecation (counts, reportLevel, records with item, system and time, Summary, HasEvents, Reset); events from worker threads under a mutex, printed by the main thread after the step; the solver prints the counts at its end with verboseMode \>= 1. The one-time warnings of the sliding joints, the ALE joint, ObjectContactCurveCircles and ObjectContactConvexRoll moved onto it; special.solver.initialConstraintsViolations, exu.sys\['deprecationUse'\] and special.deprecations.recordUse replaced by diagnostics.solver and diagnostics.deprecation; PARDISO fallbacks counted. Test model diagnosticsTest.py; solver.md section Diagnostics.

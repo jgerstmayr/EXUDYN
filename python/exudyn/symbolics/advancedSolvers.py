@@ -40,7 +40,8 @@ class _ErrorStepSize(_StepSize):
     of Gustafsson (#3243): after an accepted step of error e and the previous one e_p, the next step h stepSizeSafety
     (1/e)^(0.7/k) e_p^(0.4/k), k the order of the local error; a step of e > 1 is repeated with h stepSizeSafety
     (1/e)^(1/k), and the step after it does not grow; at most stepSizeMaxIncrease times h and the maximum (endTime -
-    startTime)/numberOfSteps, at least minimumStepSize, where the step is accepted with a warning; the first step of
+    startTime)/numberOfSteps, at least minimumStepSize, where the step is accepted with a warning; an error that is nan
+    or infinite rejects the step with a tenth of its size; the first step of
     initialStepSize, 0: the maximum. A post-Newton step or a Newton iteration that fails reduces the step as
     _StepSize. Without automaticStepSize the steps of _StepSize"""
     def __init__(self, simulationSettings, order):
@@ -72,6 +73,12 @@ class _ErrorStepSize(_StepSize):
     def Control(self, error):
         """the step size after a step of the given error; False if the step is rejected and repeated with the new step
         size"""
+        if not error <= 1e300: #nan or infinite, a step beyond the stability limit: rejected, a tenth of the step
+            if self.h > self.hMin:
+                self.h = max(self.hMin, 0.1*self.h)
+                (self.rejectedByError, self.rejectedLast) = (self.rejectedByError + 1, True)
+                return False
+            error = 1e300
         error = max(error, 1e-12)
         k = self.order
         if error > 1.:

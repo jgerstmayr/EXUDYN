@@ -7226,6 +7226,33 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-45-2"></a>
+### RG4.45.2 — ObjectContactFrictionCircleCable2D with the explicit solvers: two solver bugs, not the item (2026-11-22)
+
+- The nan of `ANCFcontactFrictionTest.py` with RK44 and DOPRI5 is the stability limit of the model: its
+  `axialDamping` $= 0.1 EA$ gives an eigenvalue of about $c/(l\,m) \approx 8 \cdot 10^7$/s per element, so an explicit
+  step must be below about $2.5 \cdot 10^{-8}$ s. Without the damping RK44 runs at 30 times the steps of the model.
+- But then the results differed from the converged implicit ones (trapezoidal rule, 30 and 100 times the steps) by
+  13 %, also without friction and without the contact: a free cantilever of the model deflected $-0.466$ (RK44, DOPRI5,
+  explicit midpoint, all converged) against $-0.499$ (implicit). With the clamping of the slope as a stiff spring
+  instead of `CoordinateConstraint` both agreed. Cause (#3639): `ComputeODE2Acceleration` solved the full mass matrix
+  and `FixEliminatedCoordinates` set the eliminated accelerations to 0 afterwards; the consistent mass matrix of
+  `ANCFCable2D` couples the slope with the positions, so the free accelerations were those of a constraint without its
+  reaction. Fix: `EliminateCoordinatesInMassMatrix` replaces the rows and columns of the eliminated coordinates by those
+  of the unit matrix (dense and sparse triplets) before the factorization, for the constant and the varying mass
+  matrix, and their right-hand side by 0. With `computeMassMatrixInversePerBody` the per-body inverse stays as it is.
+- After the fix: the free cantilever $-0.498961$ (RK44) against $-0.498962$ (implicit); the friction contact without
+  axial damping $-0.014170$ (RK44, 30 h) and $-0.014175$ (DOPRI5) against $-0.014174$ (implicit) - the item is right.
+- DOPRI5 returned nan at once with the damping: `StepSizeController::Control` took the maximum of the error and
+  $10^{-12}$, which for nan is $10^{-12}$, accepted the step and increased it (#3640); the Python controller of
+  `exudyn.symbolics.advancedSolvers` likewise. A non-finite error now rejects the step with a tenth of its size; DOPRI5
+  then reduces the step towards the stability limit instead of returning nan (stopped after 10 minutes).
+- Tests: `explicitEliminatedCoordinatesTest.py` (an ANCF cantilever clamped by three constraints under gravity, RK44 and
+  DOPRI5, dense and sparse, against the trapezoidal rule within $10^{-4}$; before the fix 3 % off), pytest
+  `test_stepSizeController.py` (nan and inf rejected). `distanceSensor.py` (RK44 on a clamped cable) changes from 1.7491018
+  to 1.6052830, now the value of the implicit solver (1.6052829). Manual: `solver.md` *Constraints with explicit solvers*,
+  `revisions.md`.
+
 <a id="rg9-17"></a>
 ### RG9.17 — exudyn.diagnostics: the counts and records of what happened in a run (2026-11-22)
 

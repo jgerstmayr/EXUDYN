@@ -114,6 +114,7 @@ void CSolverExplicitTimeInt::PostInitializeSolverSpecific(CSystem& computational
 		STARTTIMER(timer.massMatrix);
 		data.systemMassMatrix->SetAllZero();
 		computationalSystem.ComputeMassMatrix(data.tempCompDataArray, *(data.systemMassMatrix), computeMassMatrixInversePerBody);
+		EliminateCoordinatesInMassMatrix(computationalSystem, *(data.systemMassMatrix));
 		STOPTIMER(timer.massMatrix);
 
 		if (!computeMassMatrixInversePerBody) //no factorization needed!
@@ -697,6 +698,7 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 			massMatrix->AddSubmatrix(term, 1., ltg, ltg);
 		}
 	}
+	if (!hasConstantMassMatrix) { EliminateCoordinatesInMassMatrix(computationalSystem, *massMatrix); }
 	STARTTIMER(timer.ODE2RHS);
 	computationalSystem.ComputeResidualPartsParallel(data.tempCompDataArray, nullptr, false, false); //objects and loads in one parallel region (#3494)
 	computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, ode2Rhs); //tempODE2 contains RHS (linear case: tempODE2 = F_applied - K*u - D*v)
@@ -754,6 +756,10 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 		STARTTIMER(timer.newtonIncrement);
 		if (!computeMassMatrixInversePerBody)
 		{
+			if (eliminateConstraints) //the unit rows of the eliminated coordinates: their acceleration 0 (#3639)
+			{
+				for (const EliminatedCoordinate& eliminated : eliminatedCoordinates) { ode2Rhs[eliminated.coordinate] = 0.; }
+			}
 			data.systemMassMatrix->Solve(ode2Rhs, ode2Acceleration);
 		}
 		else
@@ -1140,6 +1146,47 @@ void CSolverExplicitTimeInt::FixEliminatedCoordinates(CSystem& computationalSyst
 			(*q_t)[eliminated.coordinate] = eliminated.atMarker1 ? offset_t / parameters.factor1 : -offset_t;
 		}
 		if (q_tt) { (*q_tt)[eliminated.coordinate] = 0.; }
+	}
+}
+
+//! an eliminated coordinate is no unknown of the accelerations: its row and column in the mass matrix become those of
+//! the unit matrix, and its right-hand side 0 (ComputeODE2Acceleration); a mass matrix that couples it with the free
+//! coordinates - the consistent mass matrix of a beam or a finite element - gave wrong accelerations of the free ones
+//! when the full matrix was solved and the eliminated acceleration set to 0 afterwards (#3639); all eliminated
+//! coordinates are taken out, also those of an inactive constraint, as the mass matrix may be constant over the run;
+//! with computeMassMatrixInversePerBody the inverse of each body is used as it is
+void CSolverExplicitTimeInt::EliminateCoordinatesInMassMatrix(CSystem& computationalSystem, GeneralMatrix& massMatrix) const
+{
+	if (!eliminateConstraints || eliminatedCoordinates.NumberOfItems() == 0 || computeMassMatrixInversePerBody) { return; }
+	const Index n = massMatrix.NumberOfRows();
+	std::vector<bool> isEliminated(n, false);
+	for (const EliminatedCoordinate& eliminated : eliminatedCoordinates) { isEliminated[eliminated.coordinate] = true; }
+
+	if (GeneralMatrixEXUdense* dense = dynamic_cast<GeneralMatrixEXUdense*>(&massMatrix))
+	{
+		ResizableMatrix& m = dense->GetMatrixEXUdense();
+		for (const EliminatedCoordinate& eliminated : eliminatedCoordinates)
+		{
+			const Index e = eliminated.coordinate;
+			for (Index j = 0; j < n; j++) { m(e, j) = 0.; m(j, e) = 0.; }
+			m(e, e) = 1.;
+		}
+	}
+	else if (GeneralMatrixEigenSparse* sparse = dynamic_cast<GeneralMatrixEigenSparse*>(&massMatrix))
+	{
+		SparseTripletVector& triplets = sparse->GetSparseTriplets();
+		for (SparseTriplet& triplet : triplets)
+		{
+			if (isEliminated[triplet.row()] || isEliminated[triplet.col()]) { triplet.value() = 0.; }
+		}
+		for (const EliminatedCoordinate& eliminated : eliminatedCoordinates)
+		{
+			triplets.Append(SparseTriplet(eliminated.coordinate, eliminated.coordinate, 1.));
+		}
+	}
+	else
+	{
+		SysError("CSolverExplicitTimeInt::EliminateCoordinatesInMassMatrix: unknown type of the mass matrix");
 	}
 }
 

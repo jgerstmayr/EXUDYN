@@ -1,0 +1,16 @@
+{
+  "number": 3639,
+  "title": "Explicit solvers: a coordinate eliminated by CoordinateConstraint is not taken out of the mass matrix",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The explicit solvers solve the full mass matrix and set the acceleration of an eliminated coordinate to 0 afterwards; with a mass matrix that couples it with free coordinates - the consistent mass matrix of ANCFCable2D, finite elements - the free accelerations are wrong: a cantilever of ANCFCable2D clamped by constraints on its first node deflects 3 to 7 % less with RK44 or DOPRI5 than with the implicit solvers, converged in the step size. The rows and columns of the eliminated coordinates become those of the unit matrix before the factorization. Found in RG4.45.2 (the nan of ANCFcontactFrictionTest.py with the explicit solvers is the stability limit of its axial damping).",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 16:41",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverExplicit.cpp",
+  "releaseNotes": "The explicit solvers replace the rows and columns of the eliminated coordinates in the mass matrix by those of the unit matrix (dense and sparse, constant and varying mass matrix) and their right-hand side by 0; a clamped ANCFCable2D cantilever now agrees with the implicit solvers (before 3 to 7 % off). Test model explicitEliminatedCoordinatesTest.py; distanceSensor.py changes to the implicit value.",
+  "resolvedInVersion": "1.13.821"
+}

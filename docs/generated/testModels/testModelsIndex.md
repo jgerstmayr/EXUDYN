@@ -102,6 +102,7 @@ emptySystemTest
 energiesFlexibleBodiesTest
 energiesTest
 exceptionTypesTest
+explicitEliminatedCoordinatesTest
 explicitEulerParametersTest
 explicitLieGroupIntegratorPythonTest
 explicitLieGroupIntegratorTest

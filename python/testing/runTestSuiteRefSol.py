@@ -106,7 +106,7 @@ def TestExamplesReferenceSolution():
         'createSphereQuadContact2.py':0.1561657781050763, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.15616582432934;2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.15616582432943793; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.15616582432918033; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.1561658243294339; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 0.15616582432943388;new 2025-07-05
         'createSphereTriangleContact.py':4.840231879633858, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 4.840244058529438;2026-11-11: the substitution by the rows of the factors (#3441); before 4.840244058976285; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.840244059597701; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.840244058569561; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 4.840244058316264; 2026-09-30: step size recommended also where a contact ends (#2109); before 4.840960219289836;        #new 2026-09-11; tEnd shortened 0.65->0.25 on adding
         'deleteItemsTest.py':-0.9860528006518324,                   #new 2025-05-10
-        'distanceSensor.py':1.7491018054920742, #2026-11-04: RK44 with the clamped coordinates of the cable fixed in its stages (#3240), converged (4 times the steps: 6e-10), before 1.86776431077868
+        'distanceSensor.py':1.605282968207992, #2026-11-22: the eliminated coordinates of the clamped cable out of the mass matrix of RK44 (#3639), now as the implicit solver (1.6052829), before 1.7491018054920742; 2026-11-04: RK44 with the clamped coordinates of the cable fixed in its stages (#3240), converged (4 times the steps: 6e-10), before 1.86776431077868
         'driveTrainTest.py':-9.269827527802477e-08, #2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before -9.269855494320467e-08; new 2023-05-20 (mainSystemExtensions); before:-9.269311940229841e-08,
         'explicitLieGroupIntegratorPythonTest.py':149.8473939540758, #2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 149.84739395407578;
         'explicitLieGroupIntegratorTest.py':0.1619186350154579, #2026-11-06: the PI step size controller and the absolute values in the error scale of DOPRI5 (#3245); before 0.1616401331981908
@@ -373,6 +373,7 @@ def TestExamplesReferenceSolution():
         'contactCurveCirclesMarkersTest.py':0.2997, #2026-11-22: the point model (#3634), before 0.2998500000000006; new 2026-11-22: ObjectContactCurveCircles with circle markers at offsets and on bodies of different kinds (#3625)
         'contactCurveCirclesModelsTest.py':0.7817927834294425, #2026-11-22: the analytic Jacobian, the default Newton tolerance (#3635), before 0.781792783412401; new 2026-11-22: the integral and the point model of ObjectContactCurveCircles against analytic results (#3634)
         'rollerChainDriveTest.py':200, #new 2026-11-22: RollerChain, RollerChainSprocket and RollerChainDrive of exudyn.machines; the checks and the numbers of links (#3631)
+        'explicitEliminatedCoordinatesTest.py':-0.50118554, #new 2026-11-22: the explicit solvers take the eliminated coordinates out of the mass matrix; an ANCF cantilever clamped by constraints against the implicit solution (#3639)
         'diagnosticsTest.py':151, #new 2026-11-22: exudyn.diagnostics, the events of a sliding joint at the end of its chain, of inconsistent initial conditions and of a deprecated name (#3638)
         'rollerChainPolygonEffectTest.py':0.964597, #new 2026-11-22: the polygon effect of a roller chain, the speed of the strand against the exact kinematics (#3636); 10 links on the sprocket (#3637)
         'solidPlasticStrainNodesTest.py':0.01318538, #new 2026-11-18: the plastic strain at the nodes from the field of the integration points (#3596)
@@ -966,7 +967,6 @@ def AVX2ReferenceSolutionUpdate():
         'genericODE2test.py':                      0.03604546349916921,       #drift 8.0e-14
         'userRigidBodyTest.py':                    13.47575502137632,         #drift 7.3e-14
         'generalContactTriangleMomentumTest.py':   4.035299999516587,         #drift 7.0e-14
-        'distanceSensor.py':                       1.7491018054920164,        #drift 5.8e-14
         'geometricallyExactBeam2DquadraticTest.py': 0.7426300926714137,        #drift 5.6e-14
         'genericJointUserFunctionTest.py':         1.1922383980561477,        #drift 5.6e-14
         'sphereTrianglePlaneTest.py':              6.456291520443074,         #M q_tt per body (#3500)
