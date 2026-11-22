@@ -7226,6 +7226,40 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-45-1"></a>
+### RG4.45.1 — The items with a PostNewton step under the explicit solvers: the evaluation (2026-11-22)
+
+- The premise of RG4.45 was wrong: `CSolverExplicitTimeInt` overrides only `Newton` (one explicit step), so
+  `CSolverBase::DiscontinuousIteration` runs `PostNewton` after every step, as for the implicit solvers (revision2026b
+  RG4.16, #2754, #2109). The step is repeated from the start of the step with the new data coordinates when the error
+  is above `discontinuous.iterationTolerance`; with automatic step size the recommended step size of the items reduces
+  the step. `doPostNewtonIteration = false` is read only by GeneralContact, which then decides contact from the
+  positions in every stage and does nothing in its PostNewton step. The `UpdateJacobian` flags have no effect there.
+- The sliding and ALE joints are algebraic constraints: refused by the constraint elimination of the explicit solvers,
+  or ignored with a warning when `eliminateConstraints = False`. Nothing else refuses or warns.
+- Measured (scratch harness: a test model run with `solverType` RK44 or DOPRI5 with automatic step size, against the
+  implicit solver with 1 and 10 times the steps; test results):
+
+| model | implicit | implicit, 10 h | RK44 | RK44, 10 h | DOPRI5 |
+|---|---|---|---|---|---|
+| contactCoordinateTest.py | 0.055313 | 0.055673 | 0.055671 | 0.055674 | 0.055674 |
+| contactSphereSphereTest.py | 0.41137 | 0.32616 | 0.36392 | 0.32462 | 0.32977 |
+| postNewtonStepContactTest.py | 0.057287 | 0.060886 | 0.064147 | 0.060940 | 0.060940 |
+| contactCurveExample.py | 0.3094466 | 0.3094474 | 0.3094550 | 0.3094492 | 0.3094495 |
+| ConvexContactTest.py | 0.011770 | 0.011568 | - | 0.011596 | - |
+| generalContactFrictionTests.py | 12.0173 | 11.8156 | - | 11.8064 | - |
+| contactPlasticityTest.py | 5.40019 | 5.40011 | - | 5.40011 | - |
+| userConnectorContactTest.py | 26.2708 | 26.0202 | - | 26.0168 | - |
+| ANCFcontactFrictionTest.py | -0.014188 | -0.014230 | nan | nan (also 100 h) | nan |
+| rollingCoinPenaltyTest.py | 0.034689 | 0.034692 (3 h: 0.032560) | nan | nan (100 h: 0.034691) | mass matrix singular |
+| contactSphereTorusRollingTest.py | 7.50048 | discontinuous iteration failed | - | 8.5 (100 h: 7.5) | 8.5 |
+
+  ("10 h" means 10 times the number of steps; the differences of the first rows are those of the step size.)
+- Found in the code: ConvexRoll recommends the gap divided by a rotational velocity of the contact point and prints at
+  every switch.
+- The remaining work is RG4.45.2 to RG4.45.7: the failures of the table, a test model of the other kinds of state
+  under the explicit solvers (reusing the implicit test models), the manual.
+
 <a id="rg9-16-5"></a>
 ### RG9.16.5 — A test model of the polygon effect of a roller chain (2026-11-22, #3636)
 

@@ -281,8 +281,8 @@ discontinuity that does not converge. So:
   reported;
 - unlike `ObjectJointSliding`, the switching logic is in one helper of the curve class, used by all users.
 
-The explicit solvers do not call `PostNewtonStep` today (RG4.45): there the users would never switch; until RG4.45 is
-done they are refused with the explicit solvers in the pre-assemble check.
+The explicit solvers run the same discontinuous iteration after each step, so the switch works there as well; a joint
+on a curve is an algebraic constraint, which the explicit solvers refuse unless it can be eliminated.
 
 ### 4.6 Continuity on flexible carriers
 
