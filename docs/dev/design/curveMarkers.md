@@ -263,7 +263,26 @@ elements (section 4.6: 3 to 5), so a marker per element alone does not carry the
   (`GetNumberOfObjects`, used by the loads in `CSystem.cpp`) and a fixed coordinate subset (`GetODE2CoordinateSubset`,
   RG22.2.5); new is a subset that depends on $s$.
 
-Recommended: one marker over the chain; locality is kept, as long as the users take the subset of the segment.
+Decided (maintainer 2026-11-22): one marker over the chain; locality is kept, as long as the users take the subset of
+the segment.
+
+**No switch of the segment during the Newton iterations** (maintainer 2026-11-22). A segment that changed with $s$
+inside the iterations would change the coordinates and the Jacobian of the equations between two iterations - a
+discontinuity that does not converge. So:
+
+- the marker is stateless and never chooses the segment: the user passes the segment index together with $s$, and the
+  marker evaluates that segment, also beyond its ends (the polynomial continued, which is smooth; a screw segment
+  continued by its twist);
+- the active segment is a state of the user, in its data node (for a contact, one per contact point), constant during
+  the Newton iterations of a step;
+- the user switches it in its `PostNewtonStep`, after the iterations have converged, when $s$ has left the segment by
+  more than a small hysteresis: it sets the new segment, asks for `UpdateLTGLists` and returns an error, so that the
+  discontinuous iteration repeats the step with the new segment; a jump over more than one segment is allowed and
+  reported;
+- unlike `ObjectJointSliding`, the switching logic is in one helper of the curve class, used by all users.
+
+The explicit solvers do not call `PostNewtonStep` today (RG4.45): there the users would never switch; until RG4.45 is
+done they are refused with the explicit solvers in the pre-assemble check.
 
 ### 4.6 Continuity on flexible carriers
 
@@ -348,8 +367,7 @@ silent "no contact". The mechanism is general and is not part of this note: `exu
 
 ## 6. Proposed steps
 
-Not in the plan until this note has converged (maintainer 2026-11-21); they are added to RG23 when it is known that they
-are made.
+The note has converged (maintainer 2026-11-22); the proposals are the sub-steps RG23.2 to RG23.9 of the plan.
 
 | proposal | content |
 |---|---|
@@ -367,7 +385,5 @@ type. Decided (maintainer 2026-11-22): the three marker kinds of section 4.5 wit
 on flexible carriers (section 4.6); `ObjectANCFBeam` later; the local iterations recorded by `exu.diagnostics`, plan
 step RG9.17 (section 5).
 
-Open question:
-
-1. A beam curve marker per element, the joint taking a list, or one marker over the chain of elements with the
-   coordinate subset of the active segment (section 4.5; recommended: one over the chain)?
+Decided (maintainer 2026-11-22): one beam curve marker over the chain of elements, with the coordinate subset of the
+active segment, and no switch of the segment during the Newton iterations (section 4.5).
