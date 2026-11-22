@@ -1,0 +1,16 @@
+{
+  "number": 3641,
+  "title": "DOPRI5: a stage with nan coordinates stops with 'mass matrix singular' instead of rejecting the step",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "With automatic step size, a step beyond the stability limit can make the coordinates nan within its stages; with a mass matrix that depends on the coordinates (Euler parameters) its factorization then fails and the solver stops with 'System mass matrix seems to be singular' (rollingCoinPenaltyTest.py with DOPRI5). If the coordinates of the stage are not finite, the accelerations are set to nan, so that the error estimate rejects the step (#3640); a mass matrix that is singular at finite coordinates still raises. Found in RG4.45.3.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 17:02",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverExplicit.cpp",
+  "releaseNotes": "With automatic step size, a failed factorization of the mass matrix at coordinates that are no longer finite gives nan accelerations, so that the error estimate rejects the step; DOPRI5 passes the impact of rollingCoinPenaltyTest.py with small steps (0.0346918, the implicit value). Test model explicitRollingDiscTest.py.",
+  "resolvedInVersion": "1.13.823"
+}

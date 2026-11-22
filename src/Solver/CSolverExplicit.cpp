@@ -729,6 +729,20 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 		data.systemMassMatrix->FinalizeMatrix();
 
         Index factorizeOutput = data.systemMassMatrix->FactorizeNew();// simulationSettings.linearSolver.ignoreSingularJacobian);
+		if (factorizeOutput != -1 && it.automaticStepSize)
+		{
+			//a stage beyond the stability limit with coordinates that are no longer finite: nan accelerations give a nan
+			//error estimate, which rejects the step (#3640, #3641); a matrix singular at finite coordinates raises below
+			bool finite = true;
+			for (Index i = 0; i < q.NumberOfItems() && finite; i++) { finite = std::isfinite(q[i]) && std::isfinite(q_t[i]); }
+			if (!finite)
+			{
+				ode2Acceleration.SetNumberOfItems(ode2Rhs.NumberOfItems());
+				ode2Acceleration.SetAll(std::numeric_limits<Real>::quiet_NaN());
+				STOPTIMER(timer.factorization);
+				return false;
+			}
+		}
 		if (factorizeOutput != -1)
 		{
 			conv.linearSolverFailed = true;

@@ -373,6 +373,7 @@ def TestExamplesReferenceSolution():
         'contactCurveCirclesMarkersTest.py':0.2997, #2026-11-22: the point model (#3634), before 0.2998500000000006; new 2026-11-22: ObjectContactCurveCircles with circle markers at offsets and on bodies of different kinds (#3625)
         'contactCurveCirclesModelsTest.py':0.7817927834294425, #2026-11-22: the analytic Jacobian, the default Newton tolerance (#3635), before 0.781792783412401; new 2026-11-22: the integral and the point model of ObjectContactCurveCircles against analytic results (#3634)
         'rollerChainDriveTest.py':200, #new 2026-11-22: RollerChain, RollerChainSprocket and RollerChainDrive of exudyn.machines; the checks and the numbers of links (#3631)
+        'explicitRollingDiscTest.py':0.07205409, #new 2026-11-22: RollingDiscPenalty with RK44 and DOPRI5 against the implicit solver, DOPRI5 through an impact with nan stages (#3641)
         'explicitEliminatedCoordinatesTest.py':-0.50118554, #new 2026-11-22: the explicit solvers take the eliminated coordinates out of the mass matrix; an ANCF cantilever clamped by constraints against the implicit solution (#3639)
         'diagnosticsTest.py':151, #new 2026-11-22: exudyn.diagnostics, the events of a sliding joint at the end of its chain, of inconsistent initial conditions and of a deprecated name (#3638)
         'rollerChainPolygonEffectTest.py':0.964597, #new 2026-11-22: the polygon effect of a roller chain, the speed of the strand against the exact kinematics (#3636); 10 links on the sprocket (#3637)

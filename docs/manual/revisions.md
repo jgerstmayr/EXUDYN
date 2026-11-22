@@ -23,6 +23,8 @@ accelerations where the mass matrix couples it with free coordinates - beams and
 constraints, e.g. an `ANCFCable2D` cantilever deflected 3 to 7 % less than with the implicit solvers. Results of such
 models with the explicit solvers change. The automatic step size rejects a step whose error estimate is nan or
 infinite and repeats it with a tenth of the step; before, the step was accepted and the solution became nan (#3640).
+A stage whose coordinates are no longer finite rejects the step as well, instead of stopping with a singular mass
+matrix (#3641).
 
 **`exudyn.diagnostics` counts what happened in a run** (#3638): events that do not stop a simulation but explain its
 result, in the categories `localIterations` (a local iteration of an item that did not converge), `itemWarnings`

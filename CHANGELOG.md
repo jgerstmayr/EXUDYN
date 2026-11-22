@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 754 | 1.13.822 |
+| 1.13 | Newborn | 755 | 1.13.823 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.823** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` DOPRI5: a stage with nan coordinates stops with 'mass matrix singular' instead of rejecting the step (#3641)
+  - description: With automatic step size, a step beyond the stability limit can make the coordinates nan within its stages; with a mass matrix that depends on the coordinates (Euler parameters) its factorization then fails and the solver stops with 'System mass matrix seems to be singular' (rollingCoinPenaltyTest.py with DOPRI5). If the coordinates of the stage are not finite, the accelerations are set to nan, so that the error estimate rejects the step (\#3640); a mass matrix that is singular at finite coordinates still raises. Found in RG4.45.3.
+  - **notes:** With automatic step size, a failed factorization of the mass matrix at coordinates that are no longer finite gives nan accelerations, so that the error estimate rejects the step; DOPRI5 passes the impact of rollingCoinPenaltyTest.py with small steps (0.0346918, the implicit value). Test model explicitRollingDiscTest.py.
+  - date resolved: **2026-11-22 17:02**, date raised: 2026-11-22
 - **1.13.822** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Automatic step size: an error estimate of nan is taken as the smallest error and the step accepted (#3640)
   - description: StepSizeController::Control takes the maximum of the error and 1e-12, which for nan is 1e-12: a step whose solution became nan - an explicit step beyond the stability limit - is accepted and the step size increased, so DOPRI5 returns nan at once instead of reducing the step (ANCFcontactFrictionTest.py with DOPRI5). A non-finite error rejects the step and reduces the step size by a factor of 10; found in RG4.45.2.
   - **notes:** StepSizeController::Control and the Python controller of exudyn.symbolics.advancedSolvers reject a step whose error estimate is nan or infinite and repeat it with a tenth of the step size. Pytest test\_stepSizeController.py.

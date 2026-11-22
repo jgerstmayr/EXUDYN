@@ -107,6 +107,7 @@ explicitEulerParametersTest
 explicitLieGroupIntegratorPythonTest
 explicitLieGroupIntegratorTest
 explicitLieGroupMBSTest
+explicitRollingDiscTest
 explicitSolversPostNewtonTest
 explicitStepSizeControlTest
 fileHeaderThreadsTest

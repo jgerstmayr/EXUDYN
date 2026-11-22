@@ -7226,6 +7226,27 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-45-3"></a>
+### RG4.45.3 — ObjectConnectorRollingDiscPenalty with the explicit solvers: the impact of the model (2026-11-22)
+
+- The item is right: the coin of `rollingCoinPenaltyTest.py` started on the ground instead of 1 cm above it gives the
+  contact position 0.0373623 after 0.5 s with the implicit solver at 1 to 30 times the steps, with RK44 at 1 to 10 times
+  and with DOPRI5, to 7 digits.
+- The failures come from the drop of the model: at the impact the contact damping $10^4$ gives a normal force of about
+  4400 N, and the friction of the proportional zone acts as a damper of $\mu F_N / v_{zone} \approx 3.5 \cdot 10^5$
+  N s/m at the contact point, which on the rotation of the coin is an eigenvalue of about $1.4 \cdot 10^6$/s: far beyond
+  the stability limit of the steps $10^{-4}$ and $10^{-5}$. RK44 explodes in the step after the first contact (an
+  angular velocity of $10^{12}$ rad/s), at 1 times the steps it survived by chance (0.0306).
+- DOPRI5 stopped with "mass matrix singular": the nan coordinates of a stage make the mass matrix of the Euler
+  parameters nan before the error estimate could reject the step (#3641). Now a failed factorization at non-finite
+  coordinates gives nan accelerations, the error estimate rejects the step (#3640), and DOPRI5 passes the impact with
+  small steps: 0.0346918, the value of the implicit solver at 10 and 30 times the steps.
+- After the impact the result depends on how the impact is resolved: the implicit solver gives 0.03469 at 1, 10, 20, 30
+  times the steps but 0.0326 to 0.0379 at 2 to 7 times (Newmark, spectral radius 0.5). Not changed here; the test model
+  keeps its reference at its step.
+- Test model `explicitRollingDiscTest.py`: the coin on the ground with RK44 and DOPRI5 against the implicit solver
+  within $10^{-5}$, the dropped coin with DOPRI5 finite and within 5 % of the implicit one.
+
 <a id="rg4-45-2"></a>
 ### RG4.45.2 — ObjectContactFrictionCircleCable2D with the explicit solvers: two solver bugs, not the item (2026-11-22)
 
