@@ -1,0 +1,15 @@
+{
+  "number": 3627,
+  "title": "exudyn.special.solver: the multithreading settings in a substructure",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The settings of the worker threads (pinThreadsToCores, workersIdleSpinTime, suspendWorkersDuringFactorization, suspendWorkersMinimumSize, the persistent threads) and of EigenSparse (parallelSubstitution, its pivot threshold, sparseSolveByRows) are flat members of special.solver; multiThreadingLoadBalancing is overwritten by simulationSettings.parallel.useLoadBalancing at every solve. A proposal of substructures, and of the counters, is in the plan step. [2026-11-22, Claude-JG]: Decided: special.solver.multithreading with pinThreadsToCores, workersIdleSpinTime and the persistent threads (global, as the threads outlive a simulation); special.solver.eigenSparse with parallelSubstitution, parallelSubstitutionPivotThreshold and solveByRows (experimental); parallelSubstitutionSerial becomes a key of the statistics of the linear solver; multiThreadingLoadBalancing is deprecated (simulationSettings.parallel.useLoadBalancing); the suspension of the workers goes to simulationSettings.parallel (#3633); timeout, throwErrorWithCtrlC and initialConstraintsViolations stay.",
+  "dateRaised": "2026-11-21",
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-22 01:04",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.special.solver gets the substructures multithreading (pinThreadsToCores, workersIdleSpinTime, StartPersistentThreads, StopPersistentThreads, PersistentThreads) and eigenSparse (parallelSubstitution, parallelSubstitutionPivotThreshold, solveByRows, before sparseSolveByRows); the counter parallelSubstitutionSerial is a key of solver.GetLinearSolverInfo() per simulation; multiThreadingLoadBalancing is deprecated, as every solve sets it from simulationSettings.parallel.useLoadBalancing.",
+  "resolvedInVersion": "1.13.812"
+}

@@ -379,6 +379,7 @@ void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const Simul
 		data.SetLinearSolverType(linearSolverType, simulationSettings.linearSolver.reuseAnalyzedPattern, 
             simulationSettings.linearSolver.ignoreSingularJacobian);
 		data.systemJacobian->SetDropThreshold(simulationSettings.linearSolver.dropThreshold); //only the Newton Jacobian (#3448)
+		data.SetSparseSolverSettings(&simulationSettings.linearSolver, &simulationSettings.parallel); //read during the simulation (#3633)
 	}
 	//else if (simulationSettings.linearSolver.solverType == LinearSolverType::EigenSparse)
 	//{
@@ -410,7 +411,7 @@ void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const Simul
 	data.systemMassMatrix->SetNumberOfRowsAndColumns(data.nODE2, data.nODE2);
 	data.systemJacobian->SetNumberOfRowsAndColumns(data.nSys, data.nSys);
 	data.jacobianAE->SetNumberOfRowsAndColumns(data.nODE2, data.nAE);
-	if (pySpecial.solver.parallelSubstitution) //the coordinates of each object may be coupled: the structural pattern (#3432)
+	if (pySpecial.solver.eigenSparse.parallelSubstitution) //the coordinates of each object may be coupled: the structural pattern (#3432)
 	{
 		const CSystemData& systemData = computationalSystem.GetSystemData();
 		std::vector<std::vector<int>> groups;
@@ -467,13 +468,13 @@ void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const Simul
 	output.multiThreadingMode = 0; //no multithreading
 	output.numberOfThreadsUsed = 1;
 
-	//the threads: the persistent workers of exudyn.special.solver.StartPersistentThreads if their number agrees,
+	//the threads: the persistent workers of exudyn.special.solver.multithreading.StartPersistentThreads if their number agrees,
 	//otherwise a task manager of this solver; parallel.numberOfThreads wins (#3437)
 	Index nThreads = simulationSettings.parallel.numberOfThreads;
 	pySpecial.solver.multiThreadingLoadBalancing = simulationSettings.parallel.useLoadBalancing;
 	//a model in which no parallel loop would run: the threads would only start, wait and stop (#3494); the linear
 	//solvers that use the threads themselves keep them
-	if (nThreads > 1 && !computationalSystem.HasParallelWork() && !pySpecial.solver.parallelSubstitution &&
+	if (nThreads > 1 && !computationalSystem.HasParallelWork() && !pySpecial.solver.eigenSparse.parallelSubstitution &&
 		simulationSettings.linearSolver.solverType != LinearSolverType::PardisoMKL)
 	{
 		VerboseWrite(1, "parallel.numberOfThreads = " + EXUstd::ToString(nThreads) + ": the model has too few items for parallel loops, the solver runs serially\n");

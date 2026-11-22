@@ -52,7 +52,7 @@ scalarRangeForms = {'bool': None, 'float': None, 'Real': None, 'Index': None, 'I
 
 #further member types with a FromPython overload and a context; vectors and index
 #arrays are returned as lists through EPyUtils::ToPythonMember
-convertedMemberTypes = list(scalarRangeForms) + ['String', 'FileName', 'Float2', 'Float3', 'Float4', 'Index2', 'ArrayIndex', 'MatrixI',
+convertedMemberTypes = list(scalarRangeForms) + ['String', 'FileName', 'Float2', 'Float3', 'Float4', 'Index2', 'ArrayIndex', 'MatrixI', 'IndexMap',
                                                  'LinearSolverType', 'DynamicSolverType', 'OutputVariableType',
                                                  'ItemType', 'CrossSectionType']
 listMemberTypes = ['Float2', 'Float3', 'Float4', 'Index2', 'ArrayIndex', 'MatrixI']
@@ -150,7 +150,8 @@ def RenamedSettings(rootClassName):
 forwardSettingsHelper = r'''
 //! AUTO: a settings dictionary written onto the current settings (#2813): a key that is not given keeps its current value,
 //! a key of an earlier Exudyn - a renamed or moved setting, renames is [(old path, new path)] - goes to its new place,
-//! and a key that is neither is ignored, as SetDictionary always did
+//! and a key that is neither is ignored, as SetDictionary always did; a dict is walked into, except where the current
+//! settings have a value that is a dict (an IndexMap, #3633), which is set as a whole
 inline py::dict ForwardSettingsDictionary(const py::dict& current, const py::dict& given,
     const std::vector<std::pair<std::string, std::string>>& renames)
 {
@@ -172,6 +173,24 @@ inline py::dict ForwardSettingsDictionary(const py::dict& current, const py::dic
         std::string key = path.substr(start);
         if (level.contains(key)) { level[key.c_str()] = value; }
     };
+    auto IsDictValue = [&result](const std::string& path) //a setting whose value is a dict; a structure is a dict of named members, never empty
+    {
+        py::object level = result;
+        size_t start = 0;
+        while (true)
+        {
+            size_t dot = path.find('.', start);
+            std::string key = path.substr(start, dot == std::string::npos ? std::string::npos : dot - start);
+            if (!py::isinstance<py::dict>(level) || !py::cast<py::dict>(level).contains(key)) { return false; }
+            level = py::cast<py::dict>(level)[key.c_str()];
+            if (dot == std::string::npos) { break; }
+            start = dot + 1;
+        }
+        if (!py::isinstance<py::dict>(level)) { return false; }
+        if (py::len(level) == 0) { return true; }
+        for (auto item : py::cast<py::dict>(level)) { return !py::isinstance<py::str>(item.first); }
+        return false;
+    };
     std::function<void(const py::dict&, const std::string&)> Walk = [&](const py::dict& level, const std::string& prefix)
     {
         for (auto item : level)
@@ -179,7 +198,7 @@ inline py::dict ForwardSettingsDictionary(const py::dict& current, const py::dic
             std::string path = prefix + py::cast<std::string>(item.first);
             auto rename = renameMap.find(path);
             if (rename != renameMap.end()) { SetPath(rename->second, item.second); }
-            else if (py::isinstance<py::dict>(item.second)) { Walk(py::cast<py::dict>(item.second), path + "."); }
+            else if (py::isinstance<py::dict>(item.second) && !IsDictValue(path)) { Walk(py::cast<py::dict>(item.second), path + "."); }
             else { SetPath(path, item.second); }
         }
     };

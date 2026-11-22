@@ -76,7 +76,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG5.5 Record symbolic user functions of specific objects in Python and evaluate them on a GPU
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
-  - RG5.17 exudyn.special.solver in substructures: PARDISO, the threads, EigenSparse (1 open sub-step)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -122,7 +121,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
-| RG5 | OPEN | 6 | Performance |
+| RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -1512,9 +1511,11 @@ CLOSED 2026-11-14 (#3503): ported and run on the idle Ryzen 9 9950X (threads 1-3
 
 CLOSED 2026-11-14 (#3505): the scripts as examples in python/Examples/publications/MSD2024Gerstmayr with measuredResults.json and plotPerformance.py; the manual section sec-overview-basics-performancepaper with the table, the changes since the paper and two figures. [log](exudynRevisionLog2026c.md#rg5-16)
 
-### **OPEN_RG5.17** exudyn.special.solver in substructures: PARDISO, the threads, EigenSparse
+### **CLOSED_RG5.17** exudyn.special.solver in substructures: PARDISO, the threads, EigenSparse
 
 Maintainer 2026-11-21: the PARDISO settings definitely need a substructure (introduced recently, no deprecation); the multithreading settings likewise ("multithreading", with the persistent threads and so on) - check and make a proposal in this step.
+
+CLOSED 2026-11-22: RG5.17.1-RG5.17.3.
 
 #### **CLOSED_RG5.17.1** exudyn.special.solver.pardiso
 
@@ -1522,7 +1523,7 @@ Maintainer 2026-11-21: the PARDISO settings definitely need a substructure (intr
 
 CLOSED 2026-11-21 (#3626): numberOfThreads, checkPeriod, residualTolerance, refinementSteps, maximumFallbacks, fallback, parameters, numberOfFallbacks and Info() in special.solver.pardiso. [log](exudynRevisionLog2026c.md#rg5-17-1)
 
-#### **OPEN_RG5.17.2** The threads and EigenSparse in substructures of exudyn.special.solver: the proposal
+#### **CLOSED_RG5.17.2** The threads and EigenSparse in substructures of exudyn.special.solver: the proposal
 
 #3627. Found: special.solver has 21 flat members and 3 functions; multiThreadingLoadBalancing (existed in 1.11.0) is overwritten by simulationSettings.parallel.useLoadBalancing at the start of every solve (CSolverBase.cpp), so writing it acts only on a computation before the first solve - an internal transfer, not a setting; the raytracer has threads of its own (RaytracerParallelFor), not the TaskManager.
 
@@ -1532,6 +1533,16 @@ Proposed:
 - special.solver.eigenSparse: parallelSubstitution, parallelSubstitutionPivotThreshold, solveByRows (before sparseSolveByRows); experimental, no deprecation.
 - In special.solver remain timeout and throwErrorWithCtrlC (RG4.44); the counters initialConstraintsViolations, eigenSparse.parallelSubstitutionSerial and pardiso.numberOfFallbacks move to exu.diagnostics if that is decided (curveMarkers.md, the recording of local iterations), otherwise they stay.
 Waits for the maintainer.
+
+CLOSED 2026-11-22: maintainer 2026-11-22 - the proposal accepted, with the settings per simulation in simulationSettings (#3633): linearSolver.numberOfThreads, residualCheckPeriod, residualTolerance, refinementSteps (general names, used by PardisoMKL so far), linearSolver.pardiso (fallback, maximumFallbacks, parameters as a dict), parallel.suspendWorkersDuringFactorization and suspendWorkersMinimumSize; timeout stays in special.solver, as the tests set it globally; simulationSettings are read during a simulation, so a change acts at once. Done in RG5.17.3.
+
+#### **CLOSED_RG5.17.3** Move the settings per simulation into simulationSettings and the rest of special.solver into substructures
+
+#3627, #3633. RG5.17.2 as decided; each moved setting checked through an output it changes (the statistics of the linear solver), as the tests cannot see most of them otherwise.
+
+[log](exudynRevisionLog2026c.md#rg5-17-3)
+
+CLOSED 2026-11-22 (#3627, #3633): the settings per simulation in linearSolver, linearSolver.pardiso and parallel, read during the simulation; special.solver.multithreading and .eigenSparse; PardisoInfo(); a settings type IndexMap; each setting of PARDISO checked through the statistics in pardisoSolverTest.py.
 
 ## **CLOSED_RG6** Graphics and rendering
 

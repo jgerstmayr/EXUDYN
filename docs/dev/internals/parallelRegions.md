@@ -19,7 +19,7 @@ each), Windows, MSVC, Python 3.13, regular module; the models are those of `pyth
   thread on, else one per thread. Without it each thread takes a fixed range.
 - **The workers of a computation.** `AcquireWorkers` at the start of a solver and `ReleaseWorkers` at its end, both
   under `poolMutex`; outside a computation `num_threads` is 1, so code there runs serially. The persistent workers of
-  `special.solver.StartPersistentThreads` (#3437) are a task manager parked between computations and attached to one
+  `special.solver.multithreading.StartPersistentThreads` (#3437) are a task manager parked between computations and attached to one
   with the same number of threads; a computation with another number starts its own and warns.
 - **Exceptions** of a worker are copied under a mutex; the main thread waits for all workers, then rethrows (#3229).
   A region inside a region is not supported (`TaskManager::JobIsRunning()`). The flags are stored `seq_cst` and
@@ -119,18 +119,18 @@ A worker spinning on the second logical processor of the main thread's core slow
 factorization, the Newton update, the merges, the user functions -, depending on where the operating system puts the
 threads; the same run gave 70 or 105 ms. Two remedies in `Threading.cpp` (#3494):
 
-- **Placement** (`special.solver.pinThreadsToCores`, True): `AcquireWorkers` pins the main thread to the physical
+- **Placement** (`special.solver.multithreading.pinThreadsToCores`, True): `AcquireWorkers` pins the main thread to the physical
   core it is on and orders the other cores - those sharing its L3 cache first, then the rest; worker `i` takes core
   `i` at its next task (`pinGeneration`); `ReleaseWorkers` restores the main thread's affinity. The topology is read
   once per process: Windows `GetLogicalProcessorInformationEx`, processor group 0 and the process affinity; Linux
   sysfs `topology/` and `cache/index3/id` of the allowed processors. No placement on macOS (Apple silicon has no SMT)
   nor with more threads than cores. Several processes with threads at the same time are placed on the same cores;
   then `pinThreadsToCores = False`.
-- **Waiting** (`special.solver.workersIdleSpinTime`, 1 ms; < 0: never sleep): a worker without a task for that time
+- **Waiting** (`special.solver.multithreading.workersIdleSpinTime`, 1 ms; < 0: never sleep): a worker without a task for that time
   sleeps on the condition variable; `CreateJob` wakes it if `sleepingWorkers` > 0. The worker counts itself before it
   checks its flag again, both `seq_cst`, so no wake-up is lost. A pause instruction in the spin instead of `yield` did
   not help (100-10 000 pauses per yield, medians unchanged): any running thread on the sibling logical processor takes
-  half the core. `special.solver.suspendWorkersDuringFactorization` (#3428) lets them sleep during a factorization.
+  half the core. `parallel.suspendWorkersDuringFactorization` (#3428) lets them sleep during a factorization.
 
 [ms], all regions / every lower limit at 1e9 (the workers run, no region starts):
 

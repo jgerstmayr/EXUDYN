@@ -468,6 +468,16 @@ namespace EPyUtils {
 		}
 	}
 
+	//! a dict of integers to integers (IndexMap), e.g. {60: 1}
+	inline void FromPython(const py::object& value, std::map<Index, Index>& destination, const char* context)
+	{
+		if (!py::isinstance<py::dict>(value))
+		{
+			PyError(STDstring("parameter ") + context + " expects a dict of integers to integers, e.g. {60: 1}, but received " + EXUstd::ToString(value), PyErrorType::typeError);
+		}
+		destination = Conversion::CastOrRaise<std::map<Index, Index>>(value, "a dict of integers to integers", context);
+	}
+
 	//! a list, tuple or 1D numpy array of any length (Vector)
 	template<class T>
 	inline void FromPython(const py::object& value, VectorBase<T>& destination, const char* context)

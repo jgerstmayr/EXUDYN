@@ -51,6 +51,7 @@ exudyn.Parallel.multithreadedLLimitJacobians
 exudyn.Parallel.multithreadedLLimitLoads
 exudyn.Parallel.multithreadedLLimitMassMatrices
 exudyn.Parallel.multithreadedLLimitResiduals
+exudyn.PardisoSettings
 exudyn.RealtimeSettings
 exudyn.Renderer
 exudyn.RendererScopes
@@ -107,7 +108,8 @@ exudyn.SpecialBeams
 exudyn.SpecialDeprecations
 exudyn.SpecialExceptions
 exudyn.SpecialSolver
-exudyn.SpecialSolverPardiso
+exudyn.SpecialSolverEigenSparse
+exudyn.SpecialSolverMultithreading
 exudyn.SpecialUserInterface
 exudyn.SpecialUserTypes
 exudyn.StaticSolverSettings

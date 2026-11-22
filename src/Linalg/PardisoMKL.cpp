@@ -300,7 +300,7 @@ int PardisoSolver::Factorize(int nInit, const int* matrixColumnStarts, const int
 		iparm[23] = 0;	//one-level factorization
 		for (const auto& item : parameters)
 		{
-			if (item.first < 0 || item.first >= 64) { PyError("exudyn.special.solver.pardiso.parameters: the index must be in 0 ... 63, got " + std::to_string(item.first), PyErrorType::valueError); }
+			if (item.first < 0 || item.first >= 64) { PyError("simulationSettings.linearSolver.pardiso.parameters: the index must be in 0 ... 63, got " + std::to_string(item.first), PyErrorType::valueError); }
 			iparm[item.first] = (int)item.second;
 		}
 		iparm[11] = 2;	//the compressed columns of A are the compressed rows of A^T: solve with the transposed

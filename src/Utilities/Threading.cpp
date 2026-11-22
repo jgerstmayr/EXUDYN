@@ -110,13 +110,13 @@ namespace ExuThreading {
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//the placement of the threads and the waiting of the workers (#3494, docs/dev/internals/parallelRegions.md section 6):
 	//- a worker spinning on the second logical processor of the main thread's core slows the main thread by up to 50 %,
-	//  and threads on different dies pay more for every parallel task; with special.solver.pinThreadsToCores, the main
+	//  and threads on different dies pay more for every parallel task; with special.solver.multithreading.pinThreadsToCores, the main
 	//  thread and the workers of a computation each get a physical core of their own, those sharing the L3 cache of the
 	//  main thread first; AcquireWorkers pins the main thread to its current core and ReleaseWorkers restores its
 	//  previous affinity; a worker takes its core at its next task (pinGeneration);
-	//- a worker without a task for special.solver.workersIdleSpinTime sleeps until the next task wakes it
+	//- a worker without a task for special.solver.multithreading.workersIdleSpinTime sleeps until the next task wakes it
 	static std::atomic<Index> sleepingWorkers{ 0 };		//!< workers sleeping on suspendCondition until the next task
-	static std::atomic<double> idleSpinTime{ -1. };		//!< copy of special.solver.workersIdleSpinTime, read by the workers
+	static std::atomic<double> idleSpinTime{ -1. };		//!< copy of special.solver.multithreading.workersIdleSpinTime, read by the workers
 	static std::vector<std::vector<Index>> topologyCores; //!< the logical processors of each core allowed for the process
 	static std::vector<Index> topologyL3;				//!< the L3 cache of each core of topologyCores; -1: unknown
 	static std::vector<std::vector<Index>> coreOrder;	//!< the cores in the order of use; [0]: the main thread's core
@@ -292,8 +292,8 @@ namespace ExuThreading {
 	//poolMutex is locked, no task runs: the placement of a computation with numberOfThreads threads, main thread included
 	static void PlaceThreads(Index numberOfThreads)
 	{
-		idleSpinTime.store(pySpecial.solver.workersIdleSpinTime, std::memory_order_relaxed);
-		bool pin = pySpecial.solver.pinThreadsToCores && numberOfThreads > 1 && ComputeCoreOrder() &&
+		idleSpinTime.store(pySpecial.solver.multithreading.workersIdleSpinTime, std::memory_order_relaxed);
+		bool pin = pySpecial.solver.multithreading.pinThreadsToCores && numberOfThreads > 1 && ComputeCoreOrder() &&
 			(Index)coreOrder.size() >= numberOfThreads;
 		if (pin) { PinMainThread(); }
 		if (pin || threadsPinned) { pinGeneration.fetch_add(1, std::memory_order_relaxed); } //the workers follow at their next task
@@ -402,7 +402,7 @@ namespace ExuThreading {
 			}
 			if (message.size()) { message += "; "; }
 			message += "numberOfThreads = " + std::to_string(numberOfThreads) + " differs from the " +
-				std::to_string(persistentNumberOfThreads) + " persistent threads of exudyn.special.solver.StartPersistentThreads; " +
+				std::to_string(persistentNumberOfThreads) + " persistent threads of exudyn.special.solver.multithreading.StartPersistentThreads; " +
 				"this computation uses " + std::to_string(numberOfThreads) + " thread(s), and the persistent threads start again after it";
 			StopParkedLocked();
 		}

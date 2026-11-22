@@ -63,51 +63,65 @@ public:
 
 };
 
-//!the settings and the counter of MKL PARDISO, LinearSolverType.PardisoMKL: exudyn.special.solver.pardiso
-class PySpecialSolverPardiso
+//!the threads of the TaskManager, which outlive a simulation: exudyn.special.solver.multithreading
+class PySpecialSolverMultithreading
 {
 public:
-    Index numberOfThreads;                  //!< threads of MKL PARDISO; 0: the threads of the TaskManager
-    Index checkPeriod;                      //!< the residual is checked after every n-th factorization; 0: never
-    Real residualTolerance;                 //!< relative residual above which a solve is refined, then falls back to SparseLU
-    Index refinementSteps;                  //!< steps of iterative refinement on the factorization before a fallback
-    Index maximumFallbacks;                 //!< fallbacks of single matrices to SparseLU before the simulation stays with SparseLU
-    bool fallback;                          //!< false: an error instead of the fallback
-    std::map<Index, Index> parameters;      //!< iparm entries written after pardisoinit and Exudyn's defaults
-    Index numberOfFallbacks;                //!< number of fallbacks to SparseLU since the import
+    bool pinThreadsToCores;                 //!< the threads of a multithreaded computation each on a physical core of their own (#3494)
+    Real workersIdleSpinTime;               //!< seconds a worker waits spinning for the next task before it sleeps; < 0: never sleeps (#3494)
 
-    PySpecialSolverPardiso()
+    PySpecialSolverMultithreading()
     {
         Initialize();
     }
 
     void Initialize()
     {
-        numberOfThreads = 0;
-        checkPeriod = 1;
-        residualTolerance = 1e-6;
-        refinementSteps = 3;
-        maximumFallbacks = 10;
-        fallback = true;
-        parameters.clear();
-        numberOfFallbacks = 0;
+        pinThreadsToCores = true;
+        workersIdleSpinTime = 1e-3;
     }
 
     virtual void Print(std::ostream& os) const
     {
-        os << "  numberOfThreads = " << numberOfThreads << "\n";
-        os << "  checkPeriod = " << checkPeriod << "\n";
-        os << "  residualTolerance = " << residualTolerance << "\n";
-        os << "  refinementSteps = " << refinementSteps << "\n";
-        os << "  maximumFallbacks = " << maximumFallbacks << "\n";
-        os << "  fallback = " << fallback << "\n";
-        os << "  parameters = {";
-        for (const auto& item : parameters) { os << item.first << ": " << item.second << ", "; }
-        os << "}\n";
-        os << "  numberOfFallbacks = " << numberOfFallbacks << "\n";
+        os << "  pinThreadsToCores = " << pinThreadsToCores << "\n";
+        os << "  workersIdleSpinTime = " << workersIdleSpinTime << "\n";
     }
 
-    friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverPardiso& item)
+    friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverMultithreading& item)
+    {
+        item.Print(os);
+        return os;
+    }
+};
+
+//!experimental variants of the solver of EigenSparse: exudyn.special.solver.eigenSparse
+class PySpecialSolverEigenSparse
+{
+public:
+    bool parallelSubstitution;              //!< a nested-dissection ordering and the substitution on the threads (#3432)
+    Real parallelSubstitutionPivotThreshold; //!< the diagonal pivot threshold of that factorization (#3432)
+    bool solveByRows;                       //!< solve with the rows of the factors instead of Eigen's supernodal solve (#3441)
+
+    PySpecialSolverEigenSparse()
+    {
+        Initialize();
+    }
+
+    void Initialize()
+    {
+        parallelSubstitution = false;
+        parallelSubstitutionPivotThreshold = 1e-3;
+        solveByRows = true;
+    }
+
+    virtual void Print(std::ostream& os) const
+    {
+        os << "  parallelSubstitution = " << parallelSubstitution << "\n";
+        os << "  parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
+        os << "  solveByRows = " << solveByRows << "\n";
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverEigenSparse& item)
     {
         item.Print(os);
         return os;
@@ -122,17 +136,10 @@ public:
 
     Real timeout;                           //!< specific timeout used if >= 0
     bool throwErrorWithCtrlC;               //!< switches behavior for CTRL-C; both works in console, but not in Spyder's iPython
-    bool multiThreadingLoadBalancing;       //!< true=use load balancing
+    bool multiThreadingLoadBalancing;       //!< internal: simulationSettings.parallel.useLoadBalancing of the last solve; the Python attribute is deprecated (#3627)
     Index initialConstraintsViolations;     //!< number of time integrations whose initial conditions did not fulfill the constraints (#2234)
-    bool suspendWorkersDuringFactorization; //!< the workers of the TaskManager sleep during a sparse factorization (#3428)
-    Index suspendWorkersMinimumSize;        //!< ... of at least this number of unknowns (#3428)
-    PySpecialSolverPardiso pardiso;         //!< the settings of MKL PARDISO (#3431, #3538)
-    bool parallelSubstitution;              //!< EigenSparse with a nested-dissection ordering and the substitution on the threads (#3432)
-    Real parallelSubstitutionPivotThreshold; //!< the diagonal pivot threshold of that factorization (#3432)
-    Index parallelSubstitutionSerial;       //!< factorizations solved serially: a pivot coupled the subtrees, or the factorization failed (#3432)
-    bool sparseSolveByRows;                 //!< EigenSparse solves with the rows of its factors instead of Eigen's supernodal solve (#3441)
-    bool pinThreadsToCores;                 //!< the threads of a multithreaded computation each on a physical core of their own (#3494)
-    Real workersIdleSpinTime;               //!< seconds a worker waits spinning for the next task before it sleeps; < 0: never sleeps (#3494)
+    PySpecialSolverMultithreading multithreading; //!< the threads of the TaskManager (#3627)
+    PySpecialSolverEigenSparse eigenSparse; //!< experimental variants of EigenSparse (#3627)
 
     PySpecialSolver()
     {
@@ -145,15 +152,8 @@ public:
         initialConstraintsViolations = 0;
         timeout = -1.; //means no timeout
         throwErrorWithCtrlC = false; //false works cleaner in Windows-console
-        suspendWorkersDuringFactorization = false;
-        suspendWorkersMinimumSize = 1000;
-        pardiso.Initialize();
-        parallelSubstitution = false;
-        parallelSubstitutionPivotThreshold = 1e-3;
-        parallelSubstitutionSerial = 0;
-        sparseSolveByRows = true;
-        pinThreadsToCores = true;
-        workersIdleSpinTime = 1e-3;
+        multithreading.Initialize();
+        eigenSparse.Initialize();
     }
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -165,15 +165,8 @@ public:
         os << "  throwErrorWithCtrlC = " << throwErrorWithCtrlC << "\n";
         os << "  multiThreadingLoadBalancing = " << multiThreadingLoadBalancing << "\n";
         os << "  initialConstraintsViolations = " << initialConstraintsViolations << "\n";
-        os << "  suspendWorkersDuringFactorization = " << suspendWorkersDuringFactorization << "\n";
-        os << "  suspendWorkersMinimumSize = " << suspendWorkersMinimumSize << "\n";
-        os << "  pardiso:\n" << pardiso;
-        os << "  parallelSubstitution = " << parallelSubstitution << "\n";
-        os << "  parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
-        os << "  parallelSubstitutionSerial = " << parallelSubstitutionSerial << "\n";
-        os << "  sparseSolveByRows = " << sparseSolveByRows << "\n";
-        os << "  pinThreadsToCores = " << pinThreadsToCores << "\n";
-        os << "  workersIdleSpinTime = " << workersIdleSpinTime << "\n";
+        os << "  multithreading:\n" << multithreading;
+        os << "  eigenSparse:\n" << eigenSparse;
 
         os << "\n";
     }

@@ -145,6 +145,7 @@ emptyContainerValues = {
     'ArrayFloat':           ('[]', '[]'),
     'Matrix':               ('[]', '[]'),
     'MatrixI':              ('[]', '[]'),
+    'IndexMap':             ('{}', '{}'),
     'ResizableVector':      ('[]', '[]'),
     'ResizableMatrix':      ('[]', '[]'),
     'JointTypeList':        ('[]', '[]'),
@@ -1158,6 +1159,7 @@ class Deprecated:
 TFloat2                            = TypeSpec('Float2')
 TFloat3                            = TypeSpec('Float3')
 TMatrixI                           = TypeSpec('MatrixI')       #a matrix of integers, a list of lists in Python (#3237)
+TIndexMap                          = TypeSpec('IndexMap')      #integers to integers, a dict in Python (#3633)
 TResizableVectorParallel           = TypeSpec('ResizableVectorParallel')
 TFileName                          = TypeSpec('FileName')
 TInt                               = TypeSpec('Int')

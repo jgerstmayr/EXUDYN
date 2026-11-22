@@ -405,7 +405,7 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #include "Main/Experimental.h"
-#include "Linalg/PardisoMKL.h"	//exudyn.special.solver.pardiso.Info (#3431)
+#include "Linalg/PardisoMKL.h"	//exudyn.special.solver.PardisoInfo (#3431)
 #include "Utilities/MathFunctions.h"	//exudyn.experimental.EvaluateMathFunction (#2947)
 #include "Pymodules/PyCUtilities.h"	//exudyn.cUtilities (#2960)
 #include "Pymodules/PyKinematicChain.h"	//exudyn.cUtilities.KinematicChain (#3259)
@@ -642,18 +642,58 @@ void Init_Pybind_manual_classes(py::module& m) {
 			}, "return the string representation of Experimental class")
 		;
 
-	//Python version of SpecialSolverPardiso class
-	py::class_<PySpecialSolverPardiso>(m, "SpecialSolverPardiso", "the settings of MKL PARDISO, LinearSolverType.PardisoMKL")
+	//Python version of SpecialSolverMultithreading class
+	py::class_<PySpecialSolverMultithreading>(m, "SpecialSolverMultithreading", "the threads of the solvers, which outlive a simulation")
 		.def(py::init<>())
-		.def_readwrite("numberOfThreads", &PySpecialSolverPardiso::numberOfThreads)
-		.def_readwrite("checkPeriod", &PySpecialSolverPardiso::checkPeriod)
-		.def_readwrite("residualTolerance", &PySpecialSolverPardiso::residualTolerance)
-		.def_readwrite("refinementSteps", &PySpecialSolverPardiso::refinementSteps)
-		.def_readwrite("maximumFallbacks", &PySpecialSolverPardiso::maximumFallbacks)
-		.def_readwrite("fallback", &PySpecialSolverPardiso::fallback)
-		.def_readwrite("parameters", &PySpecialSolverPardiso::parameters)
-		.def_readwrite("numberOfFallbacks", &PySpecialSolverPardiso::numberOfFallbacks)
-		.def_static("Info", []() {
+		.def_readwrite("pinThreadsToCores", &PySpecialSolverMultithreading::pinThreadsToCores)
+		.def_readwrite("workersIdleSpinTime", &PySpecialSolverMultithreading::workersIdleSpinTime)
+		.def_static("StartPersistentThreads", [](Index numberOfThreads) {
+			if (numberOfThreads < 2) { PyError("exudyn.special.solver.multithreading.StartPersistentThreads: numberOfThreads must be at least 2, got " + EXUstd::ToString(numberOfThreads) + "; StopPersistentThreads() stops them", PyErrorType::valueError); }
+			if (!ExuThreading::TaskManager::SetPersistentWorkers(numberOfThreads)) { PyError("exudyn.special.solver.multithreading.StartPersistentThreads: not possible while a solver uses threads"); }
+			static bool stopAtExit = false; //the workers wait on a condition variable, which must not die with them at exit
+			if (!stopAtExit)
+			{
+				py::module_::import("atexit").attr("register")(py::cpp_function([]() { ExuThreading::TaskManager::SetPersistentWorkers(0); }));
+				stopAtExit = true;
+			}
+			}, "start numberOfThreads persistent threads (main thread included) for the solvers (#3437)", py::arg("numberOfThreads"))
+		.def_static("StopPersistentThreads", []() {
+			if (!ExuThreading::TaskManager::SetPersistentWorkers(0)) { PyError("exudyn.special.solver.multithreading.StopPersistentThreads: not possible while a solver uses threads"); }
+			}, "stop the persistent threads of StartPersistentThreads (#3437)")
+		.def_static("PersistentThreads", []() { return ExuThreading::TaskManager::PersistentWorkers(); },
+			"the number of persistent threads, main thread included; 0: none (#3437)")
+		.def("__repr__", [](const PySpecialSolverMultithreading& item) {
+		return STDstring(EXUstd::ToString(item));
+			}, "return the string representation of SpecialSolverMultithreading class")
+		;
+
+	//Python version of SpecialSolverEigenSparse class
+	py::class_<PySpecialSolverEigenSparse>(m, "SpecialSolverEigenSparse", "experimental variants of the solver of EigenSparse")
+		.def(py::init<>())
+		.def_readwrite("parallelSubstitution", &PySpecialSolverEigenSparse::parallelSubstitution)
+		.def_readwrite("parallelSubstitutionPivotThreshold", &PySpecialSolverEigenSparse::parallelSubstitutionPivotThreshold)
+		.def_readwrite("solveByRows", &PySpecialSolverEigenSparse::solveByRows)
+		.def("__repr__", [](const PySpecialSolverEigenSparse& item) {
+		return STDstring(EXUstd::ToString(item));
+			}, "return the string representation of SpecialSolverEigenSparse class")
+		;
+
+	//Python version of SpecialSolver class
+	py::class_<PySpecialSolver>(m, "SpecialSolver", "SpecialSolver features, to be handled with care")
+		.def(py::init<>())
+		.def_readwrite("timeout", &PySpecialSolver::timeout)
+		.def_readwrite("throwErrorWithCtrlC", &PySpecialSolver::throwErrorWithCtrlC)
+		.def_property("multiThreadingLoadBalancing", //deprecated: simulationSettings.parallel.useLoadBalancing sets it at every solve (#3627)
+			[](const PySpecialSolver& item) {
+				PyDeprecated("settings", "special.solver.multiThreadingLoadBalancing", "exudyn.special.solver.multiThreadingLoadBalancing is deprecated and removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting");
+				return item.multiThreadingLoadBalancing; },
+			[](PySpecialSolver& item, bool value) {
+				PyDeprecated("settings", "special.solver.multiThreadingLoadBalancing", "exudyn.special.solver.multiThreadingLoadBalancing is deprecated and removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting");
+				item.multiThreadingLoadBalancing = value; })
+		.def_readwrite("initialConstraintsViolations", &PySpecialSolver::initialConstraintsViolations)
+		.def_readwrite("multithreading", &PySpecialSolver::multithreading)
+		.def_readwrite("eigenSparse", &PySpecialSolver::eigenSparse)
+		.def_static("PardisoInfo", []() {
 			std::string message;
 			bool available = PardisoLibrary::Load(message);
 			py::dict d;
@@ -663,44 +703,6 @@ void Init_Pybind_manual_classes(py::module& m) {
 			d["message"] = message;
 			return d;
 			}, "whether Intel MKL PARDISO (LinearSolverType.PardisoMKL) is available: a dict with available, library, version and message")
-		.def("__repr__", [](const PySpecialSolverPardiso& item) {
-		return STDstring(EXUstd::ToString(item));
-			}, "return the string representation of SpecialSolverPardiso class")
-		;
-
-	//Python version of SpecialSolver class
-	py::class_<PySpecialSolver>(m, "SpecialSolver", "SpecialSolver features, to be handled with care")
-		.def(py::init<>())
-		//+++++++++++++++++++++++++++++++++++++++++++
-		//multiThreadingType = MultiThreadingType::LoadBalancing;
-		.def_readwrite("timeout", &PySpecialSolver::timeout)
-		.def_readwrite("throwErrorWithCtrlC", &PySpecialSolver::throwErrorWithCtrlC)
-		.def_readwrite("multiThreadingLoadBalancing", &PySpecialSolver::multiThreadingLoadBalancing)
-		.def_readwrite("initialConstraintsViolations", &PySpecialSolver::initialConstraintsViolations)
-		.def_readwrite("suspendWorkersDuringFactorization", &PySpecialSolver::suspendWorkersDuringFactorization)
-		.def_readwrite("suspendWorkersMinimumSize", &PySpecialSolver::suspendWorkersMinimumSize)
-		.def_readwrite("pinThreadsToCores", &PySpecialSolver::pinThreadsToCores)
-		.def_readwrite("workersIdleSpinTime", &PySpecialSolver::workersIdleSpinTime)
-		.def_readwrite("pardiso", &PySpecialSolver::pardiso)
-		.def_readwrite("parallelSubstitution", &PySpecialSolver::parallelSubstitution)
-		.def_readwrite("parallelSubstitutionPivotThreshold", &PySpecialSolver::parallelSubstitutionPivotThreshold)
-		.def_readwrite("parallelSubstitutionSerial", &PySpecialSolver::parallelSubstitutionSerial)
-		.def_readwrite("sparseSolveByRows", &PySpecialSolver::sparseSolveByRows)
-		.def_static("StartPersistentThreads", [](Index numberOfThreads) {
-			if (numberOfThreads < 2) { PyError("exudyn.special.solver.StartPersistentThreads: numberOfThreads must be at least 2, got " + EXUstd::ToString(numberOfThreads) + "; StopPersistentThreads() stops them", PyErrorType::valueError); }
-			if (!ExuThreading::TaskManager::SetPersistentWorkers(numberOfThreads)) { PyError("exudyn.special.solver.StartPersistentThreads: not possible while a solver uses threads"); }
-			static bool stopAtExit = false; //the workers wait on a condition variable, which must not die with them at exit
-			if (!stopAtExit)
-			{
-				py::module_::import("atexit").attr("register")(py::cpp_function([]() { ExuThreading::TaskManager::SetPersistentWorkers(0); }));
-				stopAtExit = true;
-			}
-			}, "start numberOfThreads persistent threads (main thread included) for the solvers (#3437)", py::arg("numberOfThreads"))
-		.def_static("StopPersistentThreads", []() {
-			if (!ExuThreading::TaskManager::SetPersistentWorkers(0)) { PyError("exudyn.special.solver.StopPersistentThreads: not possible while a solver uses threads"); }
-			}, "stop the persistent threads of StartPersistentThreads (#3437)")
-		.def_static("PersistentThreads", []() { return ExuThreading::TaskManager::PersistentWorkers(); },
-			"the number of persistent threads, main thread included; 0: none (#3437)")
 
 		//representation:
 		.def("__repr__", [](const PySpecialSolver& item) {

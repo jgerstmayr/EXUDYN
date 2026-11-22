@@ -136,6 +136,9 @@ def ConvertString2Value(value, vType, vSize, dictionaryTypesT):
                 
         return [intValue, errorMsg]
 
+    if vType == 'IndexMap': #a dict of integers to integers, e.g. {60: 1}
+        return [ast.literal_eval(value), errorMsg]
+
 #    print('vType=',vType)
 #    print('value=',value)
     
@@ -229,6 +232,13 @@ def CheckType(valueStr, vType, vSize, dictionaryTypesT=None):
         return [False, 'invalid array or matrix: check brackets and types']
 
     
+    if vType == 'IndexMap':
+        if not isinstance(x, dict) or not all(isinstance(key, int) and isinstance(value, int)
+                                              and not isinstance(key, bool) and not isinstance(value, bool)
+                                              for (key, value) in x.items()):
+            return [False, 'a dict of integers to integers is expected, e.g. {60: 1}']
+        return [True, '']
+
     #A LIST OR A MATRIX IS CHECKED BY ITS ELEMENTS TOO (#3249): one of open size, or with a
     #string or a float where an integer belongs, passed here and was refused by the settings
     #structure in the callback of the dialog, as an exception instead of this message

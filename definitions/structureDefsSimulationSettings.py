@@ -993,6 +993,33 @@ definitions.append(StructureDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   PardisoSettings   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(StructureDefinition(
+    className='PardisoSettings',
+    writeFile='SimulationSettings.h',
+    addDictionaryAccess=False,
+    appendToFile=True,
+    classDescription=r'The settings of Intel MKL PARDISO, linearSolver.solverType = exu.LinearSolverType.PardisoMKL: its fallback to SparseLU and its parameters; whether PARDISO is available: exudyn.special.solver.PardisoInfo().',
+    typicalPaths='simulationSettings.linearSolver',
+    writePybindIncludes=True,
+    members=[
+        StructureParameter(type=Tbool,
+            pythonName='fallback',
+            defaultValue=True,
+            description=r'if True, a failed factorization or residual check of PARDISO falls back to SparseLU, for this matrix or, after maximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='maximumFallbacks',
+            defaultValue=10,
+            description=r'the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; the solver statistics count them as pardisoMatrixFallbacks'),
+        StructureParameter(type=TIndexMap,
+            pythonName='parameters',
+            defaultValue='IndexMap()',
+            description=r'for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); assign a whole dict, as a change of a returned dict is lost'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   LinearSolverSettings   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(StructureDefinition(
@@ -1028,6 +1055,26 @@ definitions.append(StructureDefinition(
             pythonName='showCausingItems',
             defaultValue=True,
             description=r'False: no output, if solver fails; True: if redundant equations appear, they are resolved such that according solution variables are set to zero; in case of redundant constraints, this may help, but it may lead to erroneous behaviour; for static problems, this may suppress static motion or resolve problems in case of instabilities, but should in general be considered with care!'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='numberOfThreads',
+            defaultValue=0,
+            description=r'[ONLY used by PardisoMKL so far] the threads of the factorization and the solves of the linear solver; 0: parallel.numberOfThreads'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='residualCheckPeriod',
+            defaultValue=1,
+            description=r'[ONLY used by PardisoMKL so far] the residual of a solve is checked after the first factorization of a pattern and after every residualCheckPeriod-th factorization; 0: never; 1: every factorization'),
+        StructureParameter(type=TReal(minimum=0),
+            pythonName='residualTolerance',
+            defaultValue=1e-6,
+            description=r'[ONLY used by PardisoMKL so far] the relative residual |A x - b| / |b| of a checked solve above which it is refined (refinementSteps); a solve still above it falls back to SparseLU (pardiso.maximumFallbacks)'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='refinementSteps',
+            defaultValue=3,
+            description=r'[ONLY used by PardisoMKL so far] the steps of iterative refinement on the factorization (a solve with the residual each) when a checked solve is above residualTolerance; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none'),
+        StructureParameter(type='PardisoSettings',
+            pythonName='pardiso',
+            defaultValue=NoDefaultValue,
+            description=r'the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL'),
         ],
     ))
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1074,7 +1121,7 @@ definitions.append(StructureDefinition(
     writeFile='SimulationSettings.h',
     addDictionaryAccess=False,
     appendToFile=True,
-    classDescription=r'Settings for linear solver, both dense and sparse (Eigen).',
+    classDescription=r'Settings for multithreaded computation: the number of threads, the limits from which the solver computes in parallel, and what the threads do during a factorization.',
     typicalPaths='simulationSettings',
     writePybindIncludes=True,
     members=[
@@ -1085,7 +1132,15 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool,
             pythonName='useLoadBalancing',
             defaultValue=True,
-            description=r'if True, parallel computation uses load balancing, which may give better performance in case of non-equilibrated loads; (mobile) Intel CPUs may perform better without load balancing; this flag is coupled to exudyn.special.solver.multiThreadingLoadBalancing (overwritten when solver starts with multithreading)'),
+            description=r'if True, parallel computation uses load balancing, which may give better performance in case of non-equilibrated loads; (mobile) Intel CPUs may perform better without load balancing'),
+        StructureParameter(type=Tbool,
+            pythonName='suspendWorkersDuringFactorization',
+            defaultValue=False,
+            description=r'if True, the worker threads of a multithreaded simulation (numberOfThreads > 1) sleep on a condition variable while a sparse matrix of at least suspendWorkersMinimumSize unknowns is factorized, instead of spinning; this frees the cores for the threads of MKL PARDISO and for other processes, and the first parallel task after the factorization pays the wake-up of the threads'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='suspendWorkersMinimumSize',
+            defaultValue=1000,
+            description=r'the number of unknowns from which suspendWorkersDuringFactorization lets the workers sleep'),
         StructureParameter(type=TIndex(greaterThan=0),
             pythonName='multithreadedLowerLimitLoads',
             defaultValue=20,

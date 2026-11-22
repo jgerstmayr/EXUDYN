@@ -183,3 +183,22 @@ def testTheShortAndTheLongNameAreBothAccepted():
     (isValid, message) = CheckType('Nonsense', 'OutputVariableType', [1], types)
     assert not isValid and 'Displacement' in message, 'the message lists the short names'
     assert 'OutputVariableType.Displacement' not in message
+
+
+def testADictOfIntegersIsOneSettingThatTheCodeReproduces():
+    """linearSolver.pardiso.parameters is a dict {index: value}, a value of its own and not a structure (#3633)"""
+    types = GetComboBoxListsDict(exudyn)
+    assert CheckType('{60: 1, 1: 2}', 'IndexMap', [1], types) == [True, '']
+    assert ConvertString2Value('{60: 1}', 'IndexMap', [1], types)[0] == {60: 1}
+    assert not CheckType('[60, 1]', 'IndexMap', [1], types)[0]
+    assert not CheckType("{60: 'a'}", 'IndexMap', [1], types)[0]
+
+    settings = exudyn.SimulationSettings()
+    settings.linearSolver.pardiso.parameters = {60: 1}
+    changes = ChangedSettings(settings)
+    assert [line for (_, line) in changes] == ['simulationSettings.linearSolver.pardiso.parameters = {60: 1}']
+    rebuilt = exudyn.SimulationSettings()
+    rebuilt.SetDictionary(settings.GetDictionary())
+    assert rebuilt.linearSolver.pardiso.parameters == {60: 1}
+    rebuilt.SetDictionary({'linearSolver': {'pardiso': {'parameters': {}}}})
+    assert rebuilt.linearSolver.pardiso.parameters == {}, 'an empty dict is set, not walked into'

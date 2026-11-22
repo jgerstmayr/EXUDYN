@@ -16,14 +16,15 @@ the Newton loop that calls the solver [solvers.md](solvers.md).
 | `src/Solver/CSolver.cpp` | `SolverLocalData::SetLinearSolverType`: `UsePardiso` for the Jacobian, the mass matrix and the AE Jacobian |
 | `src/Solver/CSolverBase.cpp` | the structural groups for the parallel substitution, `AcquireWorkers` / `ReleaseWorkers` |
 | `src/Utilities/Threading.h/.cpp` | `TaskManager::SuspendWorkers`, `ResumeWorkers`, the persistent workers |
-| `src/Main/Experimental.h` | the settings of `exudyn.special.solver` |
+| `src/Main/Experimental.h` | the settings of `exudyn.special.solver` (`multithreading`, `eigenSparse`) |
+| `definitions/structureDefsSimulationSettings.py` | `linearSolver`, `linearSolver.pardiso`, `parallel`; the sparse matrices read them through `SetSparseSolverSettings` at each factorization and solve, so a change during a simulation acts |
 
 `FactorizeNew` of `GeneralMatrixEigenSparse` takes the first that applies:
 
 ```
 PardisoActive() (PardisoMKL, not fallen back, not symmetric)  ->  PardisoSolver::Factorize; failed: fallback, SparseLU
-special.solver.parallelSubstitution, not symmetric            ->  SparseLUParallel; failed: SparseLU
-not symmetric                                                 ->  SparseLURows<COLAMDOrdering>, ExtractRows if sparseSolveByRows
+special.solver.eigenSparse.parallelSubstitution, not symm.    ->  SparseLUParallel; failed: SparseLU
+not symmetric                                                 ->  SparseLURows<COLAMDOrdering>, ExtractRows if solveByRows
 symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 ```
 
@@ -32,24 +33,26 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | `linearSolver.solverType` | `EXUdense` | `EigenSparse`, `PardisoMKL` (experimental), `EigenSparseSymmetric`; `PardisoMKL` assembles as `EigenSparse` |
 | `linearSolver.reuseAnalyzedPattern` | False | SparseLU keeps its analysis while the number of nonzeros is the same |
 | `linearSolver.dropThreshold` | 0 | entries left out relative to the largest of their row and column (#3448) |
-| `special.solver.sparseSolveByRows` | True | the substitution by rows (section 4.1) |
-| `special.solver.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
-| `special.solver.parallelSubstitutionPivotThreshold` | 1e-3 | diagonal pivot threshold of that factorization |
-| `special.solver.pardiso.numberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
-| `special.solver.pardiso.checkPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
-| `special.solver.pardiso.residualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |
-| `special.solver.pardiso.refinementSteps` | 3 | steps of iterative refinement on the factorization before a fallback |
-| `special.solver.pardiso.maximumFallbacks` | 10 | matrices that may fall back to SparseLU before the simulation stays with SparseLU |
-| `special.solver.pardiso.fallback` | True | False: an error instead of the fallback |
-| `special.solver.pardiso.parameters` | `{}` | expert: `{index: value}` written into `iparm` after Exudyn's defaults |
-| `special.solver.pardiso.numberOfFallbacks` | 0 | counter: fallbacks since the import |
+| `special.solver.eigenSparse.solveByRows` | True | the substitution by rows (section 4.1) |
+| `special.solver.eigenSparse.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
+| `special.solver.eigenSparse.parallelSubstitutionPivotThreshold` | 1e-3 | diagonal pivot threshold of that factorization |
+| `linearSolver.numberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
+| `linearSolver.residualCheckPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
+| `linearSolver.residualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |
+| `linearSolver.refinementSteps` | 3 | steps of iterative refinement on the factorization before a fallback |
+| `linearSolver.pardiso.maximumFallbacks` | 10 | matrices that may fall back to SparseLU before the simulation stays with SparseLU |
+| `linearSolver.pardiso.fallback` | True | False: an error instead of the fallback |
+| `linearSolver.pardiso.parameters` | `{}` | expert: `{index: value}` written into `iparm` after Exudyn's defaults |
+
+The four general settings of `linearSolver` are read only by PardisoMKL so far; their names leave them open for the
+other sparse solvers.
 
 The counters of one simulation, per system matrix (`LinearSolverStatistics` of `GeneralMatrix`, reset by
 `SetLinearSolverType`), are returned by `solver.GetLinearSolverInfo()` as a dict; the mass matrix under `massMatrix`
 where it was factorized (#3542).
-| `special.solver.suspendWorkersDuringFactorization` | False | the workers sleep during a factorization of at least `suspendWorkersMinimumSize` (1000) unknowns |
+| `parallel.suspendWorkersDuringFactorization` | False | the workers sleep during a factorization of at least `suspendWorkersMinimumSize` (1000) unknowns |
 
-The PARDISO settings are in `exudyn.special` while the type is experimental. Tests in `python/TestModels`:
+Tests in `python/TestModels`:
 `pardisoSolverTest.py`, `parallelSubstitutionTest.py`, `persistentThreadsTest.py`.
 
 ## 2. Where the time is
@@ -84,7 +87,7 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
   search path. `pardisoinit`, `pardiso`, `MKL_Set_Num_Threads` and `MKL_Get_Version_String` are taken by name with the
   C signatures of the LP64 interface (Exudyn's sparse indices are `int`); no MKL header. Eigen's `PardisoSupport` is not
   used: it includes `mkl.h` and links `mkl_rt`. Without MKL, selecting the type raises a `ValueError` that says how to
-  install it. `exu.special.solver.pardiso.Info()` returns `{'available', 'library', 'version', 'message'}`.
+  install it. `exu.special.solver.PardisoInfo()` returns `{'available', 'library', 'version', 'message'}`.
 - **Every call of MKL runs on a thread of its own** (`PardisoLibrary::RunOnThread`, a persistent thread, the caller
   waits). Called on the solver's thread, PARDISO of MKL 2025.0 on Windows changed values the caller kept in registers:
   Newton lost its initial residual (75 instead of 40 iterations on 10 mass points, 1103 instead of 198 on 1000 bodies)
@@ -168,7 +171,7 @@ chains from 1000-4500 to 40-100 at about twice the fill, a speedup bound of 18-6
   it is kept while every entry joins related tree nodes, and only Eigen's analysis is renewed. Keeping the zeros in the
   Jacobian instead made the factorization 1.8 times slower.
 - A factor that still couples two subtrees is solved serially by rows and ordered anew next time; a failed
-  factorization goes to SparseLU. Both count in `parallelSubstitutionSerial`.
+  factorization goes to SparseLU. Both count in `parallelSubstitutionSerial` of the solver statistics.
 
 Measured (best of three, seconds: total (factorization, solve); the results agree to 1e-9):
 
@@ -193,7 +196,7 @@ resumes first) or the end of the TaskManager - exactly as long as the factorizat
 EigenSparse: spring chain 2.14 s (CPU 17 s) -> 1.89 s (CPU 6.9 s), revolute chain of 1000 bodies 1.52 s (12 s) -> 1.31 s
 (4.3 s); modified Newton within the scatter. Off by default: very small parallel tasks pay the wake-up.
 
-`exu.special.solver.StartPersistentThreads(n)` keeps workers between simulations; `AcquireWorkers` gives them to a
+`exu.special.solver.multithreading.StartPersistentThreads(n)` keeps workers between simulations; `AcquireWorkers` gives them to a
 solver whose `parallel.numberOfThreads` is `n` and otherwise starts a task manager of its own for that run;
 `ReleaseWorkers` parks them again, by a ticket that leaves alone threads another computation took over. It saves
 0.2-0.8 ms per solver run (a chain of 200 mass points, one step: 0.63 ms with threads of its own on 8 threads,

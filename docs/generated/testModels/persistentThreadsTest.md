@@ -10,7 +10,7 @@ You can view and download this file on Github: [persistentThreadsTest.py](https:
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Persistent threads (#3437): exu.special.solver.StartPersistentThreads(4) starts 4 threads, which sleep
+# Details:  Persistent threads (#3437): exu.special.solver.multithreading.StartPersistentThreads(4) starts 4 threads, which sleep
 #           between the runs; a chain of mass points on springs is solved several times with
 #           parallel.numberOfThreads = 4, which uses them, and once with 2 and once with 1 thread, which use their own
 #           number with a warning, after which the persistent threads are there again. Every run gives the result of
@@ -65,7 +65,7 @@ def Solve(numberOfThreads, show=False):
         mbs.SolutionViewer()
     return np.array(mbs.GetSensorValues(sensor))
 
-special = exu.special.solver
+special = exu.special.solver.multithreading
 reference = Solve(1)
 exu.Print('persistentThreadsTest: reference position', reference)
 

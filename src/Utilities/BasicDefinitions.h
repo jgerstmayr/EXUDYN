@@ -169,6 +169,7 @@
 
 //#define __STDC_WANT_LIB_EXT1__ 1 //==> according to cppreference this shall enable strcpy_s, but does not work in gcc
 #include <string> //std::string
+#include <map>    //std::map, IndexMap
 #include <cstdint> //for uint32_t
 #include <limits>  //not tested if works with MAC or linux
 
@@ -211,6 +212,15 @@ typedef std::string STDstring;	//!< decouple std::string for future extensions, 
 
 
 typedef uint32_t UInt;          //!< explicitly used for smaller indices
+typedef std::map<Index, Index> IndexMap; //!< integers to integers, a dict in Python (settings)
+//! an IndexMap as {key: value, ...}
+inline std::ostream& operator<<(std::ostream& os, const IndexMap& map)
+{
+	os << "{";
+	const char* separator = "";
+	for (const auto& item : map) { os << separator << item.first << ": " << item.second; separator = ", "; }
+	return os << "}";
+}
 
 #define EXUINLINE inline // flag is compatible with netgen, see ngs_core.hpp
 

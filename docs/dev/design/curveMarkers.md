@@ -319,8 +319,8 @@ happened.
 
 **The other counters** that are diagnostics, not settings, move there as well:
 
-- now in `exu.special`: `special.solver.initialConstraintsViolations`, `special.solver.pardiso.numberOfFallbacks`,
-  `special.solver.parallelSubstitutionSerial`;
+- now in `exu.special`: `special.solver.initialConstraintsViolations` (the counters of PARDISO and of the parallel
+  substitution are in the statistics of the linear solver, per simulation);
 - the use of deprecated names, today in `exu.sys['deprecationUse']`;
 - the warnings that are now given once per session, such as the end of the sliding range or the cable contact
   eigenvalues: counted per item.

@@ -127,6 +127,9 @@ namespace EXUmath {
 //! container for storage of different system matrix formats; this shall grant storage-independent access and manipulation; do not access individual entries of matrix directly (may be slow)
 //! counters of the factorizations and solves of a system matrix since the solver was initialized, and the outputs of
 //! the sparse solvers; MainSolver.GetLinearSolverInfo() (#3542)
+class LinearSolverSettings; //simulationSettings.linearSolver, read by the sparse solvers (#3633)
+class Parallel;             //simulationSettings.parallel
+
 struct LinearSolverStatistics
 {
 	Index factorizations = 0;           //!< all factorizations
@@ -147,6 +150,7 @@ struct LinearSolverStatistics
 	Index pardisoFallenBack = 0;        //!< 1: the simulation continued with SparseLU
 	Index pardisoNonzerosInFactors = 0; //!< nonzeros in the factors of the last factorization (iparm[17])
 	Index pardisoPeakMemoryKB = 0;      //!< largest memory of PARDISO in KB (iparm[14], iparm[15] + iparm[16])
+	Index parallelSubstitutionSerial = 0; //!< factorizations of special.solver.eigenSparse.parallelSubstitution solved serially (#3432)
 	void Reset() { *this = LinearSolverStatistics(); }
 };
 
@@ -516,7 +520,9 @@ private:
 	bool pardisoCheckNextSolve;     //!< true: the next Solve checks the residual of PARDISO (#3431)
 	Index pardisoFactorizations;    //!< factorizations by PARDISO since its last analysis (#3431)
 	std::shared_ptr<PardisoSolver> pardisoSolver; //!< created at the first factorization with PARDISO (#3431)
-	std::shared_ptr<SparseLUParallel> solverParallel; //!< SparseLU with nested dissection, special.solver.parallelSubstitution (#3432)
+	std::shared_ptr<SparseLUParallel> solverParallel; //!< SparseLU with nested dissection, special.solver.eigenSparse.parallelSubstitution (#3432)
+	const LinearSolverSettings* linearSolverSettings = nullptr; //!< the settings of the solve, set by the solver; nullptr: the defaults (#3633)
+	const Parallel* parallelSettings = nullptr; //!< the same for simulationSettings.parallel (#3633)
 	bool parallelSubstitutionActive = false; //!< the last factorization is the one of solverParallel (#3432)
 	Real dropThreshold = 0.;        //!< relative threshold of FinalizeMatrix for entries left out, 0: none (#3448)
 	ResizableVector rowMaximum;     //!< the largest magnitude per row, for dropThreshold (#3448)
@@ -579,6 +585,9 @@ public:
 	//! reuse pattern for faster computation [experimental]
 	virtual void SetReuseAnalyzedPattern(bool flag) override { reuseAnalyzedPattern = flag; }
 	virtual void SetDropThreshold(Real threshold) override { dropThreshold = threshold; }
+	//! the settings read at each factorization and solve, so that a change during the simulation acts; they must live
+	//! while the matrix is factorized or solved; nullptr: the defaults (#3633)
+	void SetSettings(const LinearSolverSettings* linearSolver, const Parallel* parallel) { linearSolverSettings = linearSolver; parallelSettings = parallel; }
 	virtual void SetStructuralGroups(const std::vector<std::vector<int>>& groups) override;
 	virtual bool GetReuseAnalyzedPattern() const override { return reuseAnalyzedPattern; }
 
@@ -668,8 +677,8 @@ public:
 private:
 	//! factorize with PARDISO; true on success, false after a fallback to SparseLU (#3431)
 	bool FactorizePardiso();
-	//! switch to SparseLU for the current matrix, or after special.solver.pardiso.maximumFallbacks for the rest of the simulation,
-	//! with a warning, or raise if special.solver.pardiso.fallback is False (#3431, #3538)
+	//! switch to SparseLU for the current matrix, or after linearSolver.pardiso.maximumFallbacks for the rest of the simulation,
+	//! with a warning, or raise if linearSolver.pardiso.fallback is False (#3431, #3538)
 	void PardisoFallBack(const std::string& reason);
 public:
 

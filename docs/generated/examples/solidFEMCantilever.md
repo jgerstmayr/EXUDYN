@@ -40,7 +40,7 @@ numberOfThreads = 8
 #the sparse factorization dominates the static solve of a fine mesh: EigenSparse factorizes on one thread whatever
 #numberOfThreads is, PardisoMKL (where MKL is installed) on all of them; it is faster for the static solve from
 #meshRefinement = 2 on and slower for the dynamic one, which back-substitutes far more often than it factorizes
-usePardiso = meshRefinement >= 2 and exu.special.solver.pardiso.Info()['available']
+usePardiso = meshRefinement >= 2 and exu.special.solver.PardisoInfo()['available']
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the bar of tetrahedra

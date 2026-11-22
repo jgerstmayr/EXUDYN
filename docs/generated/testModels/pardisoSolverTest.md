@@ -12,14 +12,18 @@ You can view and download this file on Github: [pardisoSolverTest.py](https://gi
 #
 # Details:  LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428). A chain of
 #           mass points on springs (an ODE system) and a chain of rigid bodies on revolute joints (index 3) are solved
-#           with EigenSparse as the reference. Where MKL is installed (exu.special.solver.pardiso.Info()), both are
-#           solved with PardisoMKL and compared with the reference; a residual tolerance of 0 forces the fallback to
-#           SparseLU, which gives the reference and counts in special.solver.pardiso.numberOfFallbacks - one per matrix up to
-#           special.solver.pardiso.maximumFallbacks, then one for the rest of the simulation (#3538) - and
-#           pardiso.fallback=False raises instead. Without MKL, selecting PardisoMKL raises a ValueError that says how to install it. In any
-#           case, the revolute chain is solved on 4 threads with the workers sleeping during each factorization
-#           (special.solver.suspendWorkersDuringFactorization), which gives the reference. The test result is the
-#           same with and without MKL. Run alone, it shows the revolute chain in the SolutionViewer.
+#           with EigenSparse as the reference. Where MKL is installed (exu.special.solver.PardisoInfo()), both are
+#           solved with PardisoMKL and compared with the reference, and each setting of simulationSettings.linearSolver
+#           that PARDISO reads is checked through what it changes in the statistics of the linear solver (#3633):
+#           residualCheckPeriod (the checks), residualTolerance = 0 (the fallback to SparseLU, which gives the
+#           reference), refinementSteps, pardiso.maximumFallbacks (one fallback per matrix up to it, then one for the rest
+#           of the simulation, #3538), pardiso.fallback = False (an error instead), pardiso.parameters (an ordering
+#           changes the nonzeros of the factors; an invalid index raises), numberOfThreads (the reference on 2 threads),
+#           and a change of residualTolerance during the simulation, in a PreStepUserFunction. Without MKL, selecting
+#           PardisoMKL raises a ValueError that says how to install it. In any case, the revolute chain is solved on 4
+#           threads with the workers sleeping during each factorization (simulationSettings.parallel.
+#           suspendWorkersDuringFactorization), which gives the reference. The test result is the same with and without
+#           MKL. Run alone, it shows the revolute chain in the SolutionViewer.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-11
@@ -66,8 +70,9 @@ def Model(kind, n=10):
     mbs.Assemble()
     return SC, mbs, sensor
 
-def Solve(kind, solverType, numberOfThreads=1, show=False):
-    """the position of the last body after 0.5 s, full Newton"""
+def Solve(kind, solverType, numberOfThreads=1, show=False, Settings=None, preStep=None):
+    """the position of the last body after 0.5 s, full Newton; Settings(simulationSettings) changes the settings,
+    preStep(mbs, t, simulationSettings) is called before each step"""
     SC, mbs, sensor = Model(kind)
     simulationSettings = exu.SimulationSettings()
     simulationSettings.timeIntegration.numberOfSteps = 500
@@ -78,6 +83,10 @@ def Solve(kind, solverType, numberOfThreads=1, show=False):
     simulationSettings.parallel.numberOfThreads = numberOfThreads
     simulationSettings.solution.file.write = show
     simulationSettings.solution.sensors.writePeriod = 0.5
+    if Settings is not None:
+        Settings(simulationSettings)
+    if preStep is not None:
+        mbs.SetPreStepUserFunction(lambda mbs, t: preStep(mbs, t, simulationSettings))
     mbs.SolveDynamic(simulationSettings)
     global linearSolverInfo
     linearSolverInfo = mbs.sys['dynamicSolver'].GetLinearSolverInfo() #the counters of the linear solver (#3542)
@@ -85,64 +94,102 @@ def Solve(kind, solverType, numberOfThreads=1, show=False):
         mbs.SolutionViewer()
     return np.array(mbs.GetSensorValues(sensor))
 
-special = exu.special.solver
-settingsBefore = (special.pardiso.residualTolerance, special.pardiso.fallback, special.suspendWorkersDuringFactorization,
-                  special.suspendWorkersMinimumSize)
-
 reference = {kind: Solve(kind, exu.LinearSolverType.EigenSparse) for kind in ['springs', 'revolute']}
 Check(linearSolverInfo['factorizations'] > 0 and linearSolverInfo['sparseLUFactorizations'] == linearSolverInfo['factorizations']
       and linearSolverInfo['pardisoFactorizations'] == 0 and linearSolverInfo['solves'] >= linearSolverInfo['factorizations'],
       'GetLinearSolverInfo of EigenSparse')
 exu.Print('pardisoSolverTest: reference positions', reference)
 
+def Near(position, kind='revolute'):
+    return cMath.norm(position - reference[kind]) < 1e-10
+
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #PARDISO where MKL is installed, the refusal otherwise
-info = special.pardiso.Info()
-exu.Print('pardisoSolverTest: pardiso.Info', info)
+info = exu.special.solver.PardisoInfo()
+exu.Print('pardisoSolverTest: PardisoInfo', info)
+PARDISO = exu.LinearSolverType.PardisoMKL
 if info['available']:
     for kind in ['springs', 'revolute']:
-        position = Solve(kind, exu.LinearSolverType.PardisoMKL)
-        Check(cMath.norm(position - reference[kind]) < 1e-10, kind + ': PardisoMKL against EigenSparse')
+        position = Solve(kind, PARDISO)
+        Check(Near(position, kind), kind + ': PardisoMKL against EigenSparse')
+    factorizations = linearSolverInfo['pardisoFactorizations']
+    Check(factorizations > 0 and linearSolverInfo['pardisoChecks'] == factorizations and linearSolverInfo['pardisoMatrixFallbacks'] == 0,
+          'residualCheckPeriod = 1: every factorization checked')
+    nonzerosDefault = linearSolverInfo['pardisoNonzerosInFactors']
 
-    fallbacksBefore = special.pardiso.numberOfFallbacks
-    special.pardiso.residualTolerance = 0. #every check fails: the fallback to SparseLU
-    position = Solve('revolute', exu.LinearSolverType.PardisoMKL)
-    Check(special.pardiso.numberOfFallbacks > fallbacksBefore, 'the fallback is counted')
-    Check(cMath.norm(position - reference['revolute']) < 1e-10, 'the fallback gives the reference')
-    for maximumFallbacks in [0, 3]: #single matrices fall back, then the simulation stays with SparseLU (#3538)
-        maximumBefore = special.pardiso.maximumFallbacks
-        special.pardiso.maximumFallbacks = maximumFallbacks
-        fallbacksBefore = special.pardiso.numberOfFallbacks
-        position = Solve('revolute', exu.LinearSolverType.PardisoMKL)
-        Check(special.pardiso.numberOfFallbacks - fallbacksBefore == maximumFallbacks + 1, 'pardiso.maximumFallbacks ' + str(maximumFallbacks))
+    #residualCheckPeriod: 0 never, 2 every other factorization since the analysis
+    Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver, 'residualCheckPeriod', 0))
+    Check(linearSolverInfo['pardisoChecks'] == 0, 'residualCheckPeriod = 0: no check')
+    Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver, 'residualCheckPeriod', 2))
+    Check(0 < linearSolverInfo['pardisoChecks'] < factorizations, 'residualCheckPeriod = 2: fewer checks')
+
+    #numberOfThreads of PARDISO: the same result
+    Check(Near(Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver, 'numberOfThreads', 2))),
+          'numberOfThreads = 2 gives the reference')
+
+    #residualTolerance = 0: every check fails, the fallback to SparseLU
+    def Tolerance0(s, maximumFallbacks=None, refinementSteps=None):
+        s.linearSolver.residualTolerance = 0.
+        if maximumFallbacks is not None:
+            s.linearSolver.pardiso.maximumFallbacks = maximumFallbacks
+        if refinementSteps is not None:
+            s.linearSolver.refinementSteps = refinementSteps
+    position = Solve('revolute', PARDISO, Settings=Tolerance0)
+    Check(linearSolverInfo['pardisoMatrixFallbacks'] > 0, 'the fallback is counted')
+    Check(Near(position), 'the fallback gives the reference')
+    for (maximumFallbacks, refinementSteps) in [(0, None), (3, None), (3, 1)]: #single matrices fall back, then the simulation stays with SparseLU (#3538)
+        position = Solve('revolute', PARDISO, Settings=lambda s: Tolerance0(s, maximumFallbacks, refinementSteps))
+        steps = 3 if refinementSteps is None else refinementSteps
         Check(linearSolverInfo['pardisoMatrixFallbacks'] == maximumFallbacks + 1 and linearSolverInfo['pardisoFallenBack'] == 1
               and linearSolverInfo['pardisoFactorizations'] == maximumFallbacks + 1
-              and linearSolverInfo['pardisoRefinementSteps'] == 3*(maximumFallbacks + 1), 'GetLinearSolverInfo of the fallbacks')
-        Check(cMath.norm(position - reference['revolute']) < 1e-10, 'the single fallbacks give the reference')
-        special.pardiso.maximumFallbacks = maximumBefore
+              and linearSolverInfo['pardisoRefinementSteps'] == steps*(maximumFallbacks + 1),
+              'pardiso.maximumFallbacks ' + str(maximumFallbacks) + ', refinementSteps ' + str(steps))
+        Check(Near(position), 'the single fallbacks give the reference')
 
-    special.pardiso.fallback = False #an error instead of the fallback
+    #a change during the simulation acts at once: residualTolerance = 0 from t = 0.25 on
+    def PreStep(mbs, t, simulationSettings):
+        if t > 0.25:
+            simulationSettings.linearSolver.residualTolerance = 0.
+        return True
+    position = Solve('revolute', PARDISO, preStep=PreStep)
+    Check(linearSolverInfo['pardisoMatrixFallbacks'] > 0 and linearSolverInfo['pardisoFactorizations'] > linearSolverInfo['pardisoMatrixFallbacks'],
+          'residualTolerance changed during the simulation')
+    Check(Near(position), 'the change during the simulation gives the reference')
+
+    #pardiso.fallback = False: an error instead of the fallback
+    def NoFallback(s):
+        Tolerance0(s)
+        s.linearSolver.pardiso.fallback = False
     try:
-        Solve('revolute', exu.LinearSolverType.PardisoMKL)
+        Solve('revolute', PARDISO, Settings=NoFallback)
         Check(False, 'pardiso.fallback=False raises')
     except Exception as e:
-        Check('pardiso.fallback is False' in str(e), 'the error names special.solver.pardiso.fallback')
-    special.pardiso.residualTolerance, special.pardiso.fallback = settingsBefore[0], settingsBefore[1]
+        Check('pardiso.fallback is False' in str(e), 'the error names linearSolver.pardiso.fallback')
+
+    #pardiso.parameters: iparm[1] = 2, the nested-dissection ordering of METIS, changes the factors; an invalid index raises
+    position = Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver.pardiso, 'parameters', {1: 2}))
+    Check(Near(position) and linearSolverInfo['pardisoNonzerosInFactors'] != nonzerosDefault,
+          'pardiso.parameters reach PARDISO')
+    try:
+        Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver.pardiso, 'parameters', {64: 1}))
+        Check(False, 'an invalid index of pardiso.parameters raises')
+    except Exception as e:
+        Check('linearSolver.pardiso.parameters' in str(e), 'the error names linearSolver.pardiso.parameters')
 else:
     try:
-        Solve('springs', exu.LinearSolverType.PardisoMKL)
+        Solve('springs', PARDISO)
         Check(False, 'PardisoMKL without MKL raises')
     except ValueError as e:
         Check('pip install mkl' in str(e), 'the error says how to install MKL')
-    Check(len(info['message']) > 0, 'pardiso.Info gives the reason')
+    Check(len(info['message']) > 0, 'PardisoInfo gives the reason')
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the workers sleep during each factorization
-special.suspendWorkersDuringFactorization = True
-special.suspendWorkersMinimumSize = 0
-position = Solve('revolute', exu.LinearSolverType.EigenSparse, numberOfThreads=4)
+def SuspendWorkers(s):
+    s.parallel.suspendWorkersDuringFactorization = True
+    s.parallel.suspendWorkersMinimumSize = 0
+position = Solve('revolute', exu.LinearSolverType.EigenSparse, numberOfThreads=4, Settings=SuspendWorkers)
 Check(cMath.norm(position - reference['revolute']) < 1e-12, 'sleeping workers give the reference')
-special.suspendWorkersDuringFactorization, special.suspendWorkersMinimumSize = settingsBefore[2], settingsBefore[3]
 
 if not testIsActive:
     Solve('revolute', exu.LinearSolverType.PardisoMKL if info['available'] else exu.LinearSolverType.EigenSparse, show=True)

@@ -10,12 +10,12 @@ You can view and download this file on Github: [parallelSubstitutionTest.py](htt
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exu.special.solver.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the
+# Details:  exu.special.solver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the
 #           forward and backward substitution by the subtrees of the ordering on the threads. A chain of 40 rigid
 #           bodies on revolute joints (index 3, with zero diagonals of the multipliers and of an Euler parameter) and
 #           a chain of 200 mass points on springs (an ODE system) are solved with modified and with full Newton on 1
-#           and 4 threads and compared with EigenSparse; special.solver.parallelSubstitutionSerial counts the
-#           factorizations whose substitution could not run by subtrees, which must stay 0 here. Run alone, it shows
+#           and 4 threads and compared with EigenSparse; parallelSubstitutionSerial of the statistics of the linear
+#           solver counts the factorizations whose substitution could not run by subtrees, which must stay 0 here. Run alone, it shows
 #           the chain of rigid bodies in the SolutionViewer.
 #
 # Author:   Johannes Gerstmayr
@@ -71,17 +71,18 @@ def Solve(kind, parallel, numberOfThreads=1, modifiedNewton=True, show=False):
     simulationSettings.parallel.numberOfThreads = numberOfThreads
     simulationSettings.solution.file.write = show
     simulationSettings.solution.sensors.writePeriod = 0.2
-    exu.special.solver.parallelSubstitution = parallel
+    exu.special.solver.eigenSparse.parallelSubstitution = parallel
     try:
         mbs.SolveDynamic(simulationSettings)
     finally:
-        exu.special.solver.parallelSubstitution = False
+        exu.special.solver.eigenSparse.parallelSubstitution = False
+    global serial
+    serial += mbs.sys['dynamicSolver'].GetLinearSolverInfo()['parallelSubstitutionSerial']
     if show:
         mbs.SolutionViewer()
     return np.array(mbs.GetSensorValues(sensor))
 
-special = exu.special.solver
-serialBefore = special.parallelSubstitutionSerial
+serial = 0 #the factorizations whose substitution ran serially, over all solves
 reference = {}
 for kind in ['revolute', 'springs']:
     for modifiedNewton in [True, False]:
@@ -90,7 +91,7 @@ for kind in ['revolute', 'springs']:
             position = Solve(kind, True, numberOfThreads, modifiedNewton)
             Check(cMath.norm(position - reference[kind]) < 1e-10, kind + ', modified Newton ' + str(modifiedNewton) + ', ' +
                   str(numberOfThreads) + ' threads: parallelSubstitution against EigenSparse')
-Check(special.parallelSubstitutionSerial == serialBefore, 'all substitutions by subtrees')
+Check(serial == 0, 'all substitutions by subtrees')
 exu.Print('parallelSubstitutionTest: reference positions', reference)
 
 if not testIsActive:

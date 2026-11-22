@@ -7174,6 +7174,39 @@ right away.)*
 - Documentation: the description of `throwErrorWithCtrlC`, performanceErrors.md (stopping a sweep: CTRL-C twice, or the
   flag), revisions.md.
 
+<a id="rg5-17-3"></a>
+### RG5.17.3 — the settings per simulation in simulationSettings, special.solver in substructures (2026-11-22, #3627, #3633)
+
+- Maintainer 2026-11-22: the proposal of RG5.17.2 accepted; simulationSettings are read during a simulation, only some
+  are copied, so a change acts at once; `special.solver.timeout` stays, as the tests set it globally.
+- `simulationSettings.linearSolver`: `numberOfThreads` (0: `parallel.numberOfThreads`), `residualCheckPeriod` (before
+  `checkPeriod`), `residualTolerance`, `refinementSteps` - general names, read by PardisoMKL so far, with the defaults
+  of PARDISO; `linearSolver.pardiso` (new structure `PardisoSettings`): `fallback`, `maximumFallbacks`, `parameters`.
+  `simulationSettings.parallel`: `suspendWorkersDuringFactorization`, `suspendWorkersMinimumSize`. The sparse matrices
+  keep pointers to `linearSolver` and `parallel`, set in `InitializeSolverData` (`SolverLocalData::SetSparseSolverSettings`),
+  and read them at each factorization and solve; without them the defaults.
+- A settings type `IndexMap` (a dict of integers to integers; `std::map<Index, Index>`, `EPyUtils::FromPython`, the
+  stub `Dict[int,int]`, the settings dialog). `ForwardSettingsDictionary` walked into every dict of a given settings
+  dictionary and failed on the integer keys of `parameters`; it now walks only where the current settings have a
+  structure (a non-empty dict of names), so a dict setting is set as a whole, also to `{}`.
+- `exudyn.special.solver.multithreading`: `pinThreadsToCores`, `workersIdleSpinTime`, `StartPersistentThreads`,
+  `StopPersistentThreads`, `PersistentThreads`; `exudyn.special.solver.eigenSparse`: `parallelSubstitution`,
+  `parallelSubstitutionPivotThreshold`, `solveByRows` (before `sparseSolveByRows`); `exudyn.special.solver.PardisoInfo()`
+  (before `pardiso.Info()`). `pardiso.numberOfFallbacks` removed (the statistics count `pardisoMatrixFallbacks` per
+  simulation); `parallelSubstitutionSerial` is a key of `GetLinearSolverInfo()`. `multiThreadingLoadBalancing` deprecated
+  (until 2031), the C++ member stays as the internal copy of `parallel.useLoadBalancing`. No deprecation for the rest
+  (all after 1.11.0).
+- The extra check of the move: each setting of PARDISO checked through what it changes in the statistics, in
+  `pardisoSolverTest.py`: `residualCheckPeriod` 1/0/2 (checks = factorizations, none, fewer), `numberOfThreads` 2 (the
+  reference), `residualTolerance` 0 (fallbacks), `maximumFallbacks` 0 and 3 and `refinementSteps` 1 (the counts of
+  fallbacks and refinement steps), `residualTolerance` set to 0 at t = 0.25 in a PreStepUserFunction (fallbacks after
+  PARDISO factorizations: the change acts during the simulation), `fallback = False` (the error names the setting),
+  `parameters = {1: 2}` (other nonzeros in the factors, the same result) and `{64: 1}` (the error names the setting),
+  `parallel.suspendWorkersDuringFactorization` (the reference on 4 threads); 0 failed checks with MKL 2025.0, result
+  unchanged. The dictionary round trip of `parameters`, the type errors and the deprecation warning checked by hand.
+  A search finds no use of the old names outside the logs and the history comments of the references.
+- Documentation: the descriptions, sparseSolvers.md, parallelRegions.md, performanceErrors.md, revisions.md.
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

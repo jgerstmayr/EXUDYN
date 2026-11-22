@@ -1,0 +1,15 @@
+{
+  "number": 3633,
+  "title": "The settings of the linear solvers and of the workers per simulation in simulationSettings",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The settings of MKL PARDISO (exudyn.special.solver.pardiso) and the suspension of the workers during a factorization act per simulation, so they belong in simulationSettings: the general ones in linearSolver (numberOfThreads, residualCheckPeriod, residualTolerance, refinementSteps; used by PardisoMKL so far), the ones of PARDISO in linearSolver.pardiso (fallback, maximumFallbacks, parameters as a dict of integers), suspendWorkersDuringFactorization and suspendWorkersMinimumSize in parallel. The counter numberOfFallbacks since the import is removed, as the statistics of the linear solver count the fallbacks per simulation; Info() becomes exudyn.special.solver.PardisoInfo(). The settings structures get a type for a dict of integers to integers.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 01:04",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The settings of MKL PARDISO are in simulationSettings and act also when changed during a simulation: linearSolver.numberOfThreads, residualCheckPeriod (before checkPeriod), residualTolerance and refinementSteps (general names, used by PardisoMKL so far), linearSolver.pardiso.fallback, maximumFallbacks and parameters (a dict of integers); parallel.suspendWorkersDuringFactorization and suspendWorkersMinimumSize; exudyn.special.solver.PardisoInfo() replaces pardiso.Info(); the counter pardiso.numberOfFallbacks is removed, as GetLinearSolverInfo() counts the fallbacks per simulation. SetDictionary of the settings sets a dict-valued setting as a whole.",
+  "resolvedInVersion": "1.13.813"
+}

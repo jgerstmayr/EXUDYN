@@ -35,16 +35,20 @@ PARDISO when MKL is installed in the Python environment (`pip install mkl`); Exu
 changes without it. The residual is checked after the factorizations; above the tolerance the solve is refined on the
 factorization (`refinementSteps`, 3), and a matrix that still fails is solved with `EigenSparse`'s SparseLU, the
 next one with PARDISO again, up to `maximumFallbacks` (10) times, after which the simulation continues with
-SparseLU, with a warning; the settings are in `exu.special.solver.pardiso` (#3431, #3538). `solver.GetLinearSolverInfo()`
+SparseLU, with a warning; the settings are in `simulationSettings.linearSolver` (`numberOfThreads`,
+`residualCheckPeriod`, `residualTolerance`, `refinementSteps`) and `simulationSettings.linearSolver.pardiso`
+(`fallback`, `maximumFallbacks`, `parameters`), and `exu.special.solver.PardisoInfo()` tells whether MKL is found
+(#3431, #3538, #3633). `solver.GetLinearSolverInfo()`
 of the solver classes, for example `mbs.sys['dynamicSolver'].GetLinearSolverInfo()`, gives the counters of the linear
 solver of the last simulation as a dict: the factorizations and solves, those of SparseLU and of PARDISO, the checks,
 refinement steps, perturbed pivots, fallbacks, the nonzeros in the factors and the memory of PARDISO (#3542). With several threads,
-`exu.special.solver.suspendWorkersDuringFactorization` lets the worker threads sleep during a factorization (#3428).
-`exu.special.solver.StartPersistentThreads(n)` keeps `n` threads for all solvers with `parallel.numberOfThreads = n`,
-sleeping between the runs (#3437). `exu.special.solver.parallelSubstitution` (experimental) solves the factors of
-`EigenSparse` by the subtrees of a nested-dissection ordering on the threads (#3432). `EigenSparse` solves with the
-rows of its factors, about twice as fast as the solve of Eigen (#3441); `exu.special.solver.sparseSolveByRows = False`
-switches back. `view0.scene.hideMbs` ... `view3.scene.hideMbs` leave the graphics of chosen systems out of a view
+`simulationSettings.parallel.suspendWorkersDuringFactorization` lets the worker threads sleep during a factorization (#3428).
+`exu.special.solver.multithreading.StartPersistentThreads(n)` keeps `n` threads for all solvers with
+`parallel.numberOfThreads = n`, sleeping between the runs (#3437). `exu.special.solver.eigenSparse.parallelSubstitution`
+(experimental) solves the factors of `EigenSparse` by the subtrees of a nested-dissection ordering on the threads
+(#3432). `EigenSparse` solves with the rows of its factors, about twice as fast as the solve of Eigen (#3441);
+`exu.special.solver.eigenSparse.solveByRows = False` switches back. `exu.special.solver.multiThreadingLoadBalancing` is
+deprecated: every solve sets it from `simulationSettings.parallel.useLoadBalancing` (#3627). `view0.scene.hideMbs` ... `view3.scene.hideMbs` leave the graphics of chosen systems out of a view
 (#3442). The raytracer always balances its tiles dynamically over its threads, so it reaches its
 best time with `raytracer.numberOfThreads` near the number of logical processors (#3439); `raytracer.numberOfThreads = 0`,
 the new default, selects that number (#3445). The raytracer has threads of its own, so it renders in parallel also while a
@@ -1097,7 +1101,7 @@ rendering as well (#3003).
 **`SystemContainer(attachToRenderer=False)`** creates a container only to compute, which leaves the render window with
 the container of the model; `InverseKinematicsNumerical` uses it (#2259).
 
-**Multithreading pays for medium-sized models** (`parallel.numberOfThreads > 1`): the objects, loads, constraints and, for a mass matrix that changes, the product of mass matrix and accelerations of a residual run in one parallel region, so that 5 rigid bodies with 5 connectors already run about 25 % faster on 4 threads; a model with too few items in every list runs serially, whatever `numberOfThreads` is, and `parallel.multithreadedLowerLimitResiduals` is 10 instead of 20 (#3494, #3500). The threads of a computation run each on a physical core of their own (`exu.special.solver.pinThreadsToCores`, True by default; set it False if several processes compute with threads at the same time), and a waiting thread sleeps after `exu.special.solver.workersIdleSpinTime` (1 ms) (#3494). Results of implicit solvers with bodies whose mass matrix changes differ in the last bits, as the sums are taken in another order; sensitive models, such as contacts, may differ more.
+**Multithreading pays for medium-sized models** (`parallel.numberOfThreads > 1`): the objects, loads, constraints and, for a mass matrix that changes, the product of mass matrix and accelerations of a residual run in one parallel region, so that 5 rigid bodies with 5 connectors already run about 25 % faster on 4 threads; a model with too few items in every list runs serially, whatever `numberOfThreads` is, and `parallel.multithreadedLowerLimitResiduals` is 10 instead of 20 (#3494, #3500). The threads of a computation run each on a physical core of their own (`exu.special.solver.multithreading.pinThreadsToCores`, True by default; set it False if several processes compute with threads at the same time), and a waiting thread sleeps after `exu.special.solver.multithreading.workersIdleSpinTime` (1 ms) (#3494). Results of implicit solvers with bodies whose mass matrix changes differ in the last bits, as the sums are taken in another order; sensitive models, such as contacts, may differ more.
 
 (sec-revisions-1-13)=
 (sec-revisions-1-12)=

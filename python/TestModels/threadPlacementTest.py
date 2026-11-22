@@ -2,8 +2,8 @@
 # This is an EXUDYN example
 #
 # Details:  The placement and the waiting of the threads of a multithreaded simulation (#3494):
-#           exu.special.solver.pinThreadsToCores places the main thread and the workers on cores of their own (True by
-#           default), exu.special.solver.workersIdleSpinTime is the time a worker spins for its next task before it
+#           exu.special.solver.multithreading.pinThreadsToCores places the main thread and the workers on cores of their own (True by
+#           default), exu.special.solver.multithreading.workersIdleSpinTime is the time a worker spins for its next task before it
 #           sleeps (1e-3 s by default; 0: it sleeps after every task, < 0: never). A chain of 30 mass points on springs
 #           is solved with 4 threads for every combination of the two; each run gives the result of the run with one
 #           thread, the persistent threads included. The settings are restored at the end. Run alone, it shows the
@@ -58,7 +58,7 @@ def Solve(numberOfThreads, show=False):
         mbs.SolutionViewer()
     return np.array(mbs.systemData.GetODE2Coordinates())
 
-special = exu.special.solver
+special = exu.special.solver.multithreading
 Check(special.pinThreadsToCores == True, 'pinThreadsToCores is True by default')
 Check(special.workersIdleSpinTime == 1e-3, 'workersIdleSpinTime is 1e-3 by default')
 (storedPin, storedIdle) = (special.pinThreadsToCores, special.workersIdleSpinTime)

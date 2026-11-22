@@ -97,7 +97,7 @@ def Machine(exu):
         info['exudyn'] = exu.__version__
     info['exudynFastModule'] = bool(getattr(sys, 'exudynFast', False))
     try:
-        info['pinThreadsToCores'] = exu.special.solver.pinThreadsToCores
+        info['pinThreadsToCores'] = exu.special.solver.multithreading.pinThreadsToCores
     except Exception:
         pass
     return info
