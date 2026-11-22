@@ -2,10 +2,14 @@
   "number": 3631,
   "title": "Roller chain drives: RollerChain, RollerChainSprocket and RollerChainDrive in exudyn.machines, with graphics",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "machines.RollerChain (dimensions from an ISO chain number or given), machines.RollerChainSprocket (the tooth form after DIN 8196: pitch, root, tip and relief diameters, seating and flank radii, seating angle; outline and contact segments, also polynomial), graphics.RollerChainSprocket and graphics.RollerChainLink, machines.RollerChainDrive (tight spans by the phases of the sprockets, the slack span on an arc of equal chords, or the centre distance or a tensioner; CreateItems with ObjectContactCurveCircles), the chain example rebuilt and a test of the polygon effect. Design: docs/dev/design/contactCurveCircles.md section 4.",
   "dateRaised": "2026-11-21",
-  "deadline": "2027-05-20"
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-22 11:55",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.machines: rollerChainDimensions, RollerChain (FromStandard), RollerChainSprocket (tooth form of DIN 8196, outline, polynomial contact segments), RollerChainDrive (rollers in the seats, the phases of the sprockets, a slack span on an arc, CenterDistance, CreateItems with ObjectContactCurveCircles); graphics.RollerChainSprocket and RollerChainLink; chainDriveExample.py rebuilt with a tensioner; rollerChainDriveTest.py. The polygon effect is #3636.",
+  "resolvedInVersion": "1.13.817"
 }

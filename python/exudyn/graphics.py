@@ -38,7 +38,7 @@ __all__ = [
     'colorList', 'Sphere', 'Spheres', 'Triangles6ToTriangles', 'SpheresToTriangleList', 'Lines',
     'Circle', 'Text', 'Cuboid', 'BrickXYZ', 'Brick', 'Cylinder', 'Tube', 'Torus', 'RigidLink', 'Capsule',
     'SolidOfRevolution', 'Arrow', 'Basis', 'Frame', 'Quad', 'CheckerBoard', 'SolidExtrusion',
-    'LinkedCylinders', 'BallBearingRings', 'InvoluteGear', 'ToothedRack',
+    'LinkedCylinders', 'BallBearingRings', 'InvoluteGear', 'RollerChainSprocket', 'RollerChainLink', 'ToothedRack',
     'ScrewThread', 'HexagonPrism', 'Bolt', 'Nut', 'BoundingBoxSingle',
     'BoundingBox', 'FromPointsAndTrigs', 'ToPointsAndTrigs', 'Transform', 'Move',
     'MergeTriangleLists', 'InvertTriangles', 'InconsistentTriangles', 'OrientTriangles', 'CheckTriangleOrientation',
@@ -2304,6 +2304,107 @@ def InvoluteGear(involuteGear, width,
     
 
 
+
+
+@_ReturnsRows
+def RollerChainSprocket(sprocket, width=None, centerPoint=np.zeros(3), rotationMatrix=np.eye(3), boreRadius=0,
+                        color=[0.7,0.7,0.7,1], pointsPerArc=8, nTilesBore=32, smoothNormals=False, addEdges=False,
+                        edgeColor=color.black, addFaces=True):
+    """create graphics for a chain wheel, using the outline of machines.RollerChainSprocket
+
+    Args:
+        sprocket: an instance of the class machines.RollerChainSprocket
+        width: the width of the wheel; default the tooth width of its chain
+        centerPoint: the center of the wheel, in the middle of its width
+        rotationMatrix: the wheel is constructed in the x-y plane, with the axis [0,0,1], gap 0 on the x-axis; to get
+            any other axis or angle, provide the rotation matrix
+        boreRadius: the radius of the bore; 0: none
+        color: provided as list of 4 RGBA values
+        pointsPerArc: the points of each arc of the outline (seat, flanks, tip)
+        nTilesBore: the number of segments of the bore
+        smoothNormals: if True, algorithm tries to smoothen normals at vertices and normals are added; creates more
+            points; if False, triangle normals are used internally
+        addEdges: if True or 1, edges at bottom/top are included in the GraphicsData dictionary; if 2, also mantle
+            edges are included
+        edgeColor: optional color for edges
+        addFaces: if False, no faces are added (only edges)
+
+    Returns:
+        single graphics data for the wheel
+    """
+    if width is None:
+        width = sprocket.chain.toothWidth
+    profile = sprocket.GenerateProfile(pointsPerArc)
+    points = profile.tolist()
+    segments = gdu.SegmentsFromPoints(profile).tolist()
+    if boreRadius != 0:
+        [pointsCircle, segmentsCircle] = gdu.CirclePointsAndSegments(radius=boreRadius, invert=False, nTiles=nTilesBore)
+        nPointsOff = len(points)
+        points += pointsCircle
+        for seg in segmentsCircle:
+            segments.append([seg[0]+nPointsOff, seg[1]+nPointsOff])
+    return SolidExtrusion(points, segments, width, color=color, pOff=np.array(centerPoint)+[0,0,-0.5*width],
+                          rot=rotationMatrix, smoothNormals=smoothNormals, addEdges=addEdges, edgeColor=edgeColor,
+                          addFaces=addFaces)
+
+
+def _RollerChainPlate(length, height, thickness, radius, zOffset, color, nTiles, addEdges, addFaces):
+    """a plate of a chain link: two arcs of radius about the pins at 0 and at length along x, joined by straight edges
+    at the height; its thickness along z about zOffset"""
+    phiStart = asin(min(0.5*height/radius, 1.))
+    if length - 2*cos(phiStart)*radius < 0: #the arcs overlap: no straight part
+        phiStart = 0.5*pi
+    phiRange = 2*pi - 2*phiStart
+    vertices = []
+    for i in range(nTiles+1):
+        phi = i/nTiles*phiRange + phiStart
+        vertices.append([radius*cos(phi), radius*sin(phi)])
+    for i in range(nTiles+1):
+        phi = i/nTiles*phiRange + pi + phiStart
+        vertices.append([radius*cos(phi) + length, radius*sin(phi)])
+    segments = gdu.SegmentsFromPoints(vertices).tolist()
+    return SolidExtrusion(vertices, segments, thickness, pOff=[0, 0, zOffset - 0.5*thickness], color=color,
+                          addEdges=addEdges, addFaces=addFaces)
+
+
+def RollerChainLink(chain, inner=True, color=[0.5,0.5,0.5,1], colorRoller=[0.7,0.7,0.8,1],
+                    colorPin=[0.3,0.3,0.3,1], nTiles=16, addEdges=False, addFaces=True):
+    """create graphics for a link of a machines.RollerChain, its first pin at the origin, the second at [pitch,0,0],
+    the plates in planes normal to z: an inner link with its two inner plates and the rollers on the bushes, or an
+    outer link with its two outer plates and the pins
+
+    Args:
+        chain: an instance of the class machines.RollerChain
+        inner: True: an inner link; False: an outer link
+        color: the color of the plates, as list of 4 RGBA values
+        colorRoller: the color of the rollers
+        colorPin: the color of the pins
+        nTiles: the number of segments of the arcs and cylinders
+        addEdges: if True, edges are included in the graphics data
+        addFaces: if False, no faces are added (only edges)
+
+    Returns:
+        list of graphics data of the plates, and the rollers or pins
+    """
+    p = chain.pitch
+    t = chain.plateThickness
+    b = chain.innerWidth
+    radius = 0.5*chain.plateDepth
+    height = 0.8*chain.plateDepth #the waist of the plates
+    graphicsList = []
+    if inner:
+        z = 0.5*(b + t)
+        for pin in [0, p]:
+            graphicsList += [Cylinder([pin, 0, -0.5*b], [0, 0, b], radius=0.5*chain.rollerDiameter, color=colorRoller,
+                                      nTiles=nTiles, addEdges=addEdges, addFaces=addFaces)]
+    else:
+        z = 0.5*b + 1.5*t
+        for pin in [0, p]:
+            graphicsList += [Cylinder([pin, 0, -0.5*b - 2.5*t], [0, 0, b + 5*t], radius=0.5*chain.pinDiameter,
+                                      color=colorPin, nTiles=nTiles, addEdges=addEdges, addFaces=addFaces)]
+    for zOffset in [z, -z]:
+        graphicsList += [_RollerChainPlate(p, height, t, radius, zOffset, color, nTiles, addEdges, addFaces)]
+    return graphicsList
 
 
 @_ReturnsRows

@@ -368,6 +368,13 @@ are needed.
 - the phases are needed for the sprocket bodies before `CreateItems`, and the poses for sensors and drawings after it,
   which is why it is a class.
 
+Implemented in RG9.16.3 (#3631) with these differences: the sprocket after the slack span gets the phase given
+(`phase`), the others follow; a tight span ends at the first point of the next pitch circle at a whole number of links
+from the departing pin, at or after the tangent point, and this point is a seat - so the polygon effect is in the
+initial poses; the alternative 4 is `RollerChainDrive.CenterDistance` (the taut length on the pitch circles equal to
+the chain length), a tensioner is a sprocket of the path on a body of its own (as in the example). The axial chamfer of
+the drawing is not done.
+
 ### 4.4 The chain example and the test
 
 - `chainDriveExample.py` rebuilt on these functions: two or three sprockets, a tensioner, the ISO profile, drawn.

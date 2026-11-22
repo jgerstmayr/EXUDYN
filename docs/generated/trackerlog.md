@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.816.dev1
+- Exudyn version = 1.13.817.dev1
 - last change = 2026-11-22
-- Number of issues = 3636
-- Number of resolved issues = 3593 (816 in current version)
+- Number of issues = 3637
+- Number of resolved issues = 3594 (817 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,11 +9039,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` A test model of the polygon effect of a roller chain drive (#3636)
+  - description: A driver at constant speed and a short tight span: the speed of the span varies between omega r cos(pi/z) and omega r with the tooth frequency. With RollerChainDrive and ObjectContactCurveCircles the speed of a link in the tight span scatters by about 10 percent (contact stiffness 1e7 to 1e8 per length, damping, full and modified Newton, sprocket inertia and the minimumGap seat tried), more than the 3.4 percent of z = 12; the cause - the rattling of the rollers in the seats, the vibration of the spans - and a setting or a measure (filtering, a stiffer chain, fewer teeth) that shows the effect are to be found.
+  - date raised: 2026-11-22
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
-  - date raised: 2026-11-21
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Roller chain drives: RollerChain, RollerChainSprocket and RollerChainDrive in exudyn.machines, with graphics (#3631)
-  - description: machines.RollerChain (dimensions from an ISO chain number or given), machines.RollerChainSprocket (the tooth form after DIN 8196: pitch, root, tip and relief diameters, seating and flank radii, seating angle; outline and contact segments, also polynomial), graphics.RollerChainSprocket and graphics.RollerChainLink, machines.RollerChainDrive (tight spans by the phases of the sprockets, the slack span on an arc of equal chords, or the centre distance or a tensioner; CreateItems with ObjectContactCurveCircles), the chain example rebuilt and a test of the polygon effect. Design: docs/dev/design/contactCurveCircles.md section 4.
   - date raised: 2026-11-21
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Curve markers: the evaluation continued - continuity on flexible carriers, the marker kinds, exu.diagnostics (#3629)
   - description: docs/dev/design/curveMarkers.md converges before steps are planned: the continuity of curves on ANCF elements and meshes without stiffening them (quintic corrections with averaged nodal second derivatives on beams, displacement B-splines over embedded sample points on meshes), the marker kinds (rigid bodies; beams and plates; superelements and meshes), exu.diagnostics for the records of local iterations and the other counters, the screw splines as a later segment type, the literature to build on.

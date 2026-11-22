@@ -7226,6 +7226,52 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg9-16-2"></a>
+### RG9.16.2 to RG9.16.4 — Roller chain drives: the chain, the sprocket, the drive, the example (2026-11-22, #3631)
+
+- `machines.rollerChainDimensions` (ISO 606 Table 1, series B 05B to 32B, and B1, F of DIN 8196, in mm),
+  `machines.RollerChain` (metres; the dimensions not given by ratios to the pitch of 08B; `FromStandard`).
+- `machines.RollerChainSprocket`: the limits of DIN 8196 (Schlecht eq. 22.85 to 22.95; the term $0.069\,d_1^{1/3}$ in
+  mm), `profile` 'mean', 'minimumGap', 'maximumGap' or the values; gap 0 on the local x-axis; per gap the seating arc
+  about the pitch point, the convex flank arcs tangent to it up to the tip circle (or to the middle of the tooth), the
+  tip arc. 08B, z = 17: $d = 69.12$, $d_f = 60.61$, $72.11 \le d_a \le 76.48$, $4.30 \le r_1 \le 4.44$,
+  $19.4 \le r_2 \le 31.9$, $114.7^\circ \le \chi \le 134.7^\circ$, as in the design note; the drawing checked by eye
+  (seat, flanks, tip, the roller in the seat). `GenerateProfile`, `GenerateSegments` (counterclockwise, exterior on the
+  right; each arc in quintic segments of at most 30 degrees with the exact end slopes $\pm\tan(h)$ and second
+  derivatives $\mp 1/(r\cos^3 h)$, or straight ones of 5 degrees; the deviation from the arcs about 1e-3 of $d_1$, set by
+  the reference outline), `SeatAngles`.
+- `graphics.RollerChainSprocket` (SolidExtrusion of the outline, with a bore), `graphics.RollerChainLink` (inner link:
+  inner plates and rollers; outer link: outer plates and pins; the plates of `chainDriveExample.py`).
+- `machines.RollerChainDrive`: the tangents of the pitch circles (side 'L'/'R' as in `CreateReevingCurve`) for the taut
+  length; the walk starts on the sprocket after the slack span at `phase`: the seats of the wrap, then each tight span of
+  $m$ whole links from the departing pin to the first point of the next pitch circle at the distance $m p$ at or after
+  the tangent point, which becomes a seat (the phase of that sprocket); the slack span from the last pin to the first
+  of $N$ links on an arc of equal chords ($p \sin(N\gamma/2)/\sin(\gamma/2) = d$ by bisection), to `slackSide` (default
+  away from the centers); `nLinks` default the taut length rounded up to even, longer if the slack span would be
+  shorter than its chord; a warning if a pin lies inside a sprocket. `CenterDistance` (two sprockets, the taut length
+  equal to the chain length; 17/25 teeth, 80 links: 0.37379 m, the chain length formula gives 79.92 links there).
+  `CreateItems`: 2D rigid links with the reference point at the first pin and the center of mass at $p/2$, revolute
+  joints, per sprocket an ObjectContactCurveCircles of all rollers with the polynomial segments.
+- Found: with `slackSide` down for an upper slack span the chain goes through the sprockets (the warning shows it),
+  which made the first dynamic runs rattle.
+- `chainDriveExample.py` rebuilt: 08B, driver 17 teeth, driven 25 teeth with a viscous load, a tensioner of 12 teeth on
+  a spring-loaded arm inside the lower span, 72 links, friction 0.1; contact stiffness $10^8$ per length with a step of
+  5e-5 (with $10^7$ the rollers sink into the teeth and the chain is thrown off within 0.4 s); 2 s in 60 s, the mean
+  speed ratio 0.6796 against 17/25 = 0.68. Checked by raytraced images at the start and the end (maintainer
+  2026-11-22, after seeing the chain wrapped a full turn around the tensioner): a seat after the arrival on a sprocket
+  of small wrap lay beyond the departure and the wrap counted a full turn - fixed, with a check in the test; the
+  driver turned the wrong way (the velocity constraint gives the negative offset to the coordinate) and pulled the
+  lower span tight through the tensioner. The maintainer set the spring of the tensioner (stiffness 40, offset $-\pi/4$) and asked for
+  less slack at the start: the tensioner starts as low on its arm as the chain of its upper position allows (17.5
+  degrees, the slack span 13 links for 12.997 pitches) - no swinging at the start, the speed ratio 0.6800.
+- Test model `rollerChainDriveTest.py`: the DIN 8196 values of 08B, z = 17; the outline closed and counterclockwise;
+  a drive of three sprockets (17, 12, 21): every link one pitch to 1e-12, the rollers on the pitch circles in the seats,
+  even, the slack longer than the chord; a drive of 12 and 18 teeth simulated for 0.5 s (3 s): the angle ratio of the
+  second half 0.6648 against 2/3 (2 % allowed).
+- Not reached - the polygon effect (RG9.16.5): with a driver at constant speed, the speed of a link in the tight span
+  scatters by about 10 % (contact stiffness $10^7$ to $10^8$, damping, full and modified Newton, the sprocket inertia, the
+  'minimumGap' seat tried), more than the 3.4 % of the polygon effect of $z = 12$.
+
 <a id="rg9-15-4"></a>
 ### RG9.15.4 — ObjectContactCurveCircles: the analytic Jacobian and the bounding circle of the curve (2026-11-22, #3635)
 

@@ -1,0 +1,11 @@
+{
+  "number": 3636,
+  "title": "A test model of the polygon effect of a roller chain drive",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "A driver at constant speed and a short tight span: the speed of the span varies between omega r cos(pi/z) and omega r with the tooth frequency. With RollerChainDrive and ObjectContactCurveCircles the speed of a link in the tight span scatters by about 10 percent (contact stiffness 1e7 to 1e8 per length, damping, full and modified Newton, sprocket inertia and the minimumGap seat tried), more than the 3.4 percent of z = 12; the cause - the rattling of the rollers in the seats, the vibration of the spans - and a setting or a measure (filtering, a stiffer chain, fewer teeth) that shows the effect are to be found.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21"
+}

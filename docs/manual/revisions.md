@@ -28,6 +28,14 @@ Results of models with the item change. Each circle gets the generalized forces 
 on bodies of different kinds (#3625). The item has an analytic Jacobian (#3635): Newton converges at the default
 tolerances also for circles at rest, and a chain drive is computed several times faster.
 
+**Roller chain drives** (#3631): `exudyn.machines` has `RollerChain` (from its dimensions, or
+`RollerChain.FromStandard('08B')` for the chains of series B of ISO 606), `RollerChainSprocket` (the tooth form of
+DIN 8196, its outline and its polynomial contact segments for ObjectContactCurveCircles) and `RollerChainDrive`, which
+places the links around the sprockets with the rollers in the seats, the sprockets turned to match, and the remaining
+links in a slack span, and creates the links, joints and contacts (`CreateItems`); `RollerChainDrive.CenterDistance`
+gives the distance of two sprockets for a chain length. `graphics.RollerChainSprocket` and `graphics.RollerChainLink`
+draw them. `chainDriveExample.py` is a drive of three sprockets with a tensioner built on them.
+
 **CTRL-C stops a simulation cleanly**, in a console and with the interrupt of Spyder's kernel: the solver finishes the
 current step, closes its files and prints `SIMULATION STOPPED BY USER (CTRL-C)`; a running Python user function
 completes. With `exu.special.solver.throwErrorWithCtrlC = False` (the default) the solve returns normally, with `True`

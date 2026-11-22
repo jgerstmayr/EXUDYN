@@ -260,6 +260,7 @@ robotNavigationTest
 robotPathPlanningTest
 robotTrajectoryProfilesTest
 robotUserKinematicTreeTest
+rollerChainDriveTest
 rollingCoinPenaltyTest
 rollingCoinTest
 rollingDiscRollingFrictionTest

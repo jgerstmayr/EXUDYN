@@ -90,7 +90,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
-  - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain (3 open sub-steps)
+  - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain (1 open sub-step)
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -125,7 +125,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 5 | Structural core improvements |
+| RG9 | OPEN | 3 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -3154,17 +3154,27 @@ CLOSED 2026-11-21 (#3624): contactCurveCircles.md section 4 - the ISO 606 tooth 
 
 Revised 2026-11-21 (maintainer: the class, a sprocket on its own, the arc; #2106 closed): RollerChain, RollerChainSprocket and RollerChainDrive; the tooth form after DIN 8196 from Schlecht, Maschinenelemente 2, chapter 22, checked against the first version; the chain dimensions of the ISO 606 preview; questions 2-4 of section 6 wait for the maintainer.
 
-#### **OPEN_RG9.16.2** machines.RollerChain, machines.RollerChainSprocket, graphics.RollerChainSprocket and graphics.RollerChainLink
+#### **CLOSED_RG9.16.2** machines.RollerChain, machines.RollerChainSprocket, graphics.RollerChainSprocket and graphics.RollerChainLink
 
 #3631. contactCurveCircles.md section 4.1; the tooth form checked against ISO 606.
 
-#### **OPEN_RG9.16.3** machines.RollerChainDrive: the poses of the links, the phases of the sprockets, the slack span; the items created
+CLOSED 2026-11-22 (#3631): rollerChainDimensions (05B to 32B), RollerChain with FromStandard, RollerChainSprocket with the limits of DIN 8196 and the profiles mean/minimumGap/maximumGap, its outline and polynomial contact segments; graphics.RollerChainSprocket and RollerChainLink; the 08B z = 17 values of the design note reproduced. [log](exudynRevisionLog2026c.md#rg9-16-2)
+
+#### **CLOSED_RG9.16.3** machines.RollerChainDrive: the poses of the links, the phases of the sprockets, the slack span; the items created
 
 #3631. contactCurveCircles.md section 4.2.
 
-#### **OPEN_RG9.16.4** The chain example rebuilt, and a test model of the polygon effect
+CLOSED 2026-11-22 (#3631): RollerChainDrive - the tight spans of whole links ending in a seat (the phases), the slack span on an arc of equal chords, slackSpan, slackSide, nLinks; CenterDistance for two sprockets; CreateItems with the links, joints and one ObjectContactCurveCircles per sprocket; a tensioner is a sprocket of the path on its own body. [log](exudynRevisionLog2026c.md#rg9-16-2)
+
+#### **CLOSED_RG9.16.4** The chain example rebuilt, and a test model of the polygon effect
 
 #3631. contactCurveCircles.md section 4.3.
+
+CLOSED 2026-11-22 (#3631): chainDriveExample.py rebuilt (17/25 teeth and a tensioner of 12 on a spring-loaded arm); rollerChainDriveTest.py: the sprocket values, the drive geometry, the transmission ratio of a simulated 12/18 drive. The polygon effect was not reached and is RG9.16.5. [log](exudynRevisionLog2026c.md#rg9-16-2)
+
+#### **OPEN_RG9.16.5** A test model of the polygon effect of a roller chain drive
+
+#3636. Not reached in RG9.16.4: the speed of a link in the tight span scatters by about 10 %, more than the 3.4 % of the polygon effect of z = 12 (contactCurveCircles.md section 4.4, the log of RG9.16.2).
 
 ## **CLOSED_RG10** Tooling and process
 

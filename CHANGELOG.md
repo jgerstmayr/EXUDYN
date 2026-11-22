@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 748 | 1.13.816 |
+| 1.13 | Newborn | 749 | 1.13.817 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.817** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Roller chain drives: RollerChain, RollerChainSprocket and RollerChainDrive in exudyn.machines, with graphics (#3631)
+  - description: machines.RollerChain (dimensions from an ISO chain number or given), machines.RollerChainSprocket (the tooth form after DIN 8196: pitch, root, tip and relief diameters, seating and flank radii, seating angle; outline and contact segments, also polynomial), graphics.RollerChainSprocket and graphics.RollerChainLink, machines.RollerChainDrive (tight spans by the phases of the sprockets, the slack span on an arc of equal chords, or the centre distance or a tensioner; CreateItems with ObjectContactCurveCircles), the chain example rebuilt and a test of the polygon effect. Design: docs/dev/design/contactCurveCircles.md section 4.
+  - **notes:** exudyn.machines: rollerChainDimensions, RollerChain (FromStandard), RollerChainSprocket (tooth form of DIN 8196, outline, polynomial contact segments), RollerChainDrive (rollers in the seats, the phases of the sprockets, a slack span on an arc, CenterDistance, CreateItems with ObjectContactCurveCircles); graphics.RollerChainSprocket and RollerChainLink; chainDriveExample.py rebuilt with a tensioner; rollerChainDriveTest.py. The polygon effect is \#3636.
+  - date resolved: **2026-11-22 11:55**, date raised: 2026-11-21
 - **1.13.816** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCircles: an analytic Jacobian and a bounding circle of the curve (#3635)
   - description: ObjectContactCurveCircles was differentiated numerically: every column of its Jacobian recomputed the marker data of all circle markers and the forces of all circles, which made the Jacobian of a chain drive cost about 2 ms and stalled Newton near a residual of 1e-9 for a circle at rest. The Jacobian is now analytic: the forces of each circle on its kept contact regions are differentiated by automatic differentiation by the 8 local inputs (position and velocity of the center, angular velocity of the circle body, velocity and angular velocity of marker 0), and brought to the coordinates by the marker Jacobians, the turning of the frame of marker 0, the derivatives of the velocities by the coordinates and the derivatives of the marker Jacobians; only circles with a region contribute, as sparse triplets. In the point model the deepest point moves with the circle by the curvature of the curve; the closest point is finished by Newton steps, as the golden section found it only to about 1e-8. The contact regions are found for all circles at once, with the segments made once and a bounding circle of the curve. Without the derivative of a marker Jacobian or velocity the item is differentiated numerically as before.
   - **notes:** The Jacobian of ObjectContactCurveCircles is analytic: automatic differentiation of the forces of each circle by its 8 local inputs and the chain rule through the markers; the closest point of the point model finished by Newton steps; the regions of all circles with a bounding circle of the curve; no allocations per step. The chain example's Jacobian 70 times faster; the contact tests run at the default Newton tolerance.
