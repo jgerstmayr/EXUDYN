@@ -265,11 +265,12 @@ void CObjectContactCurveCircles::ComputeODE2LHS(Vector& ode2Lhs, const MarkerDat
 		gapPerSegment, gapPerSegment_t, segmentsForceLocalX, segmentsForceLocalY);
 
 
-	//link separate vectors to result (ode2Lhs) vector
+	//link separate vectors to result (ode2Lhs) vector: the coordinates of marker 0, then those of each circle marker,
+	//which may belong to bodies of different kinds (#3625)
 	Index nODE2 = markerData.GetMarkerData(0).positionJacobian.NumberOfColumns();
-	for (Index iCircle = 0; iCircle < GetNumberOfCircles(); iCircle++) 
+	for (Index iCircle = 0; iCircle < GetNumberOfCircles(); iCircle++)
 	{
-		nODE2 += markerData.GetMarkerData(1).positionJacobian.NumberOfColumns();
+		nODE2 += markerData.GetMarkerData(1 + iCircle).positionJacobian.NumberOfColumns();
 	}
 
 	//ode2Lhs.SetNumberOfItems(markerData.GetMarkerData(0).positionJacobian.NumberOfColumns() + markerData.GetMarkerData(1).positionJacobian.NumberOfColumns());
@@ -285,22 +286,21 @@ void CObjectContactCurveCircles::ComputeODE2LHS(Vector& ode2Lhs, const MarkerDat
 		//marker 1+iCircle / J (positive):    (according to computation of relative position)
 		//now link ode2Lhs Vector to partial result using the two jacobians
 
-		Index colOff = markerData.GetMarkerData(0).positionJacobian.NumberOfColumns();
-		Index colsPerCircleMarker = markerData.GetMarkerData(1).positionJacobian.NumberOfColumns(); //must all be the same size!
 		for (Index jSeg = 0; jSeg < GetNumberOfSegments(); jSeg++)
 		{
 			Index iCircle = (Index)data[jSeg * nDataVariablesPerSegment + dataIndexCircle];
 			if (iCircle >= 0)
 			{
-				Index colsMarker = markerData.GetMarkerData(1+iCircle).positionJacobian.NumberOfColumns();
-				CHECKandTHROW(colsPerCircleMarker == colsMarker, "CObjectContactCurveCircles::ComputeODE2LHS: circle markers must all have the same type and dimension!", ExudynModelError);
+				const MarkerData& markerCircle = markerData.GetMarkerData(1 + iCircle);
+				Index colOff = markerData.GetMarkerData(0).positionJacobian.NumberOfColumns(); //the columns of circle iCircle
+				for (Index i = 0; i < iCircle; i++) { colOff += markerData.GetMarkerData(1 + i).positionJacobian.NumberOfColumns(); }
 
 				Vector3D fVec3D({ segmentsForceLocalX[jSeg], segmentsForceLocalY[jSeg], 0. });
 				fVec3D = A0 * fVec3D;
 
-				LinkedDataVector ldv1(ode2Lhs, colOff + iCircle * colsPerCircleMarker, colsMarker);
+				LinkedDataVector ldv1(ode2Lhs, colOff, markerCircle.positionJacobian.NumberOfColumns());
 				//add forces, as there may be several forces per circle!
-				EXUmath::MultMatrixTransposedVectorAdd(markerData.GetMarkerData(1).positionJacobian, fVec3D, ldv1);
+				EXUmath::MultMatrixTransposedVectorAdd(markerCircle.positionJacobian, fVec3D, ldv1);
 
 
 				//if (frictionCoeff != 0)

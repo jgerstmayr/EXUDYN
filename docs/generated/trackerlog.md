@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.813.dev1
+- Exudyn version = 1.13.814.dev1
 - last change = 2026-11-22
 - Number of issues = 3634
-- Number of resolved issues = 3590 (813 in current version)
+- Number of resolved issues = 3591 (814 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9198,6 +9198,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectContactCurveCircles applies the forces of all circles with the position Jacobian of the first circle marker (#3625)
-  - description: ComputeODE2LHS projects the force of circle i with GetMarkerData(1).positionJacobian instead of GetMarkerData(1+i).positionJacobian. Right only while all circle markers have equal Jacobians (markers at the reference points of bodies of the same type); a circle marker with a local position on a rotating body, or on a flexible body, gets wrong generalized forces. Fix, with a test of circles on offset markers.
-  - date raised: 2026-11-21

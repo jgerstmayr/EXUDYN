@@ -7207,6 +7207,25 @@ right away.)*
   A search finds no use of the old names outside the logs and the history comments of the references.
 - Documentation: the descriptions, sparseSolvers.md, parallelRegions.md, performanceErrors.md, revisions.md.
 
+<a id="rg9-15-2"></a>
+### RG9.15.2 — ObjectContactCurveCircles: the Jacobian of the circle markers (2026-11-22, #3625)
+
+- `ComputeODE2LHS` projected the force on every circle with the position Jacobian of marker 1, at columns computed
+  from the size of marker 1: right only while all circle markers had equal Jacobians. Now the force on circle $i$ goes
+  through the Jacobian of marker $1+i$, at the columns after those of the markers before it; the check that all circle
+  markers have the same size is gone, so circles on bodies of different kinds work (the pre-assemble check still asks
+  for rigid markers).
+- The contact side was described alike in substance (right of $p_0 \to p_1$, and left of $1 \to 0$); the MiniExample now
+  says it as the parameter does.
+- Test model `contactCurveCirclesMarkersTest.py`: a bar with two circles at its ends on two segments, pressed down at
+  one end for 0.05 s - it tilts by 5e-5 and is level again at t = 1 with the static gap $m g / (2 k l)$; before the fix
+  it flew off (y = 13). A planar and a 3D rigid body (3 and 7 coordinates) on one segment each, at the static gap
+  $m g / (k l)$; before the fix: "circle markers must all have the same type and dimension".
+- Found: a circle at rest with the numerical Jacobian stalls Newton at a residual near 1e-9, above the default
+  `newton.absoluteTolerance` 1e-10, and the discontinuous iteration fails - also `contactCurveCirclesFrictionTest.py`
+  with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
+- The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

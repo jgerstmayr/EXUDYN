@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 745 | 1.13.813 |
+| 1.13 | Newborn | 746 | 1.13.814 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.814** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCircles applies the forces of all circles with the position Jacobian of the first circle marker (#3625)
+  - description: ComputeODE2LHS projects the force of circle i with GetMarkerData(1).positionJacobian instead of GetMarkerData(1+i).positionJacobian. Right only while all circle markers have equal Jacobians (markers at the reference points of bodies of the same type); a circle marker with a local position on a rotating body, or on a flexible body, gets wrong generalized forces. Fix, with a test of circles on offset markers.
+  - **notes:** ObjectContactCurveCircles applies the force on each circle through the Jacobian of its own marker, so circles at an offset on a body, several circles on one body and circles on bodies of different kinds get the right generalized forces; before, all circles used the Jacobian of the first circle marker, and circle markers of different sizes were refused.
+  - date resolved: **2026-11-22 01:31**, date raised: 2026-11-21
 - **1.13.813** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The settings of the linear solvers and of the workers per simulation in simulationSettings (#3633)
   - description: The settings of MKL PARDISO (exudyn.special.solver.pardiso) and the suspension of the workers during a factorization act per simulation, so they belong in simulationSettings: the general ones in linearSolver (numberOfThreads, residualCheckPeriod, residualTolerance, refinementSteps; used by PardisoMKL so far), the ones of PARDISO in linearSolver.pardiso (fallback, maximumFallbacks, parameters as a dict of integers), suspendWorkersDuringFactorization and suspendWorkersMinimumSize in parallel. The counter numberOfFallbacks since the import is removed, as the statistics of the linear solver count the fallbacks per simulation; Info() becomes exudyn.special.solver.PardisoInfo(). The settings structures get a type for a dict of integers to integers.
   - **notes:** The settings of MKL PARDISO are in simulationSettings and act also when changed during a simulation: linearSolver.numberOfThreads, residualCheckPeriod (before checkPeriod), residualTolerance and refinementSteps (general names, used by PardisoMKL so far), linearSolver.pardiso.fallback, maximumFallbacks and parameters (a dict of integers); parallel.suspendWorkersDuringFactorization and suspendWorkersMinimumSize; exudyn.special.solver.PardisoInfo() replaces pardiso.Info(); the counter pardiso.numberOfFallbacks is removed, as GetLinearSolverInfo() counts the fallbacks per simulation. SetDictionary of the settings sets a dict-valued setting as a whole.

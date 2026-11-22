@@ -89,7 +89,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
-  - RG9.15 ObjectContactCurveCircles finalized: the polynomial segments, the fixes, representative tests (3 open sub-steps)
+  - RG9.15 ObjectContactCurveCircles finalized: the polynomial segments, the fixes, representative tests (2 open sub-steps)
   - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain (3 open sub-steps)
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
@@ -125,7 +125,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 9 | Structural core improvements |
+| RG9 | OPEN | 8 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -3100,13 +3100,19 @@ Revised 2026-11-21 (maintainer: a point contact is too rough, e.g. a roller in a
 
 Revised again 2026-11-21 (maintainer: the integral and the point model and contactModel 0 as integral decided; the data node stays, as Newton alternates between a soft state without contact and a stiff one with it): contactCurveCircles.md section 3.4 - the active set frozen during Newton as in the other contact items, the state up to maximumContactRegions intervals of the curve parameter per circle, the forces on the frozen regions with their sign (pulling within an iteration), the error of the discontinuous iteration from the gained or lost regions; questions 1-2 of section 6 wait for the maintainer.
 
-#### **OPEN_RG9.15.2** The fixes: the Jacobian of the circle markers, the contact side, the friction torque; tests of offset circle markers and of the Jacobian
+#### **CLOSED_RG9.15.2** The fixes: the Jacobian of the circle markers, the contact side; tests of offset circle markers
 
 #3625. contactCurveCircles.md section 2.1.
+
+[log](exudynRevisionLog2026c.md#rg9-15-2)
+
+CLOSED 2026-11-22 (#3625): the force of circle i through the Jacobian of marker 1+i at its own columns, circles on bodies of different kinds; the contact side said alike; contactCurveCirclesMarkersTest.py.
 
 #### **OPEN_RG9.15.3** One contact model for all segments: the penetration integral of a bedding along the curve, with polynomial segments
 
 contactCurveCircles.md section 3; the pre-assemble check accepts polynomialData; the tests of section 5 (polynomial bowl, cubic bump, cam follower).
+
+The friction torque on the circle body moved here from RG9.15.2 (2026-11-22), as it belongs to the friction of the new model (section 3.3). Found in RG9.15.2: a circle at rest on the curve with the numerical Jacobian stalls Newton at a residual near 1e-9, above the default newton.absoluteTolerance 1e-10, so that the discontinuous iteration fails (also contactCurveCirclesFrictionTest.py with v0 = 0); to be checked again with the new model and the analytic Jacobian (RG9.15.4).
 
 #### **OPEN_RG9.15.4** The analytic Jacobian and a box filter, measured on the chain
 

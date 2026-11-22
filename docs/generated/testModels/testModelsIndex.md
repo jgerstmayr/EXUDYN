@@ -54,6 +54,7 @@ constraintDriftTest
 contactComparisonTest
 contactCoordinateTest
 contactCurveCirclesFrictionTest
+contactCurveCirclesMarkersTest
 contactCurveExample
 contactCylinderCylinderRollingTest
 contactCylinderTriangleRollingTest

@@ -17266,7 +17266,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
     mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=body)), loadVector=[0,-10,0]))
     mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
     mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
-    segments = np.array([[1,0, -1,0]]) #one segment [x0,y0, x1,y1]; the contact side is to the left of 1->0
+    segments = np.array([[1,0, -1,0]]) #one segment [x0,y0, x1,y1]; the contact side (y > 0) is on the right of p0 -> p1
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[-1,0,0]))
     mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mCurve, mCircle], nodeNumber=nData, circlesRadii=[0.1],
                                             segmentsData=exu.MatrixContainer(segments),

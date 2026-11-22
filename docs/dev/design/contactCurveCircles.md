@@ -48,8 +48,8 @@ polynomial data commented out).
    right only while all circle markers have equal Jacobians - markers at the reference point of bodies of the same type,
    as in the chain example. A circle marker with a local position on a rotating body, or on a flexible body, gets wrong
    generalized forces. A bug, to be fixed first, with a test of circles at offset markers.
-2. The contact side is described twice, differently: the parameter says the exterior is on the right of the segment,
-   the MiniExample "to the left of 1->0".
+2. The contact side is described twice in different words: the parameter says the exterior is on the right of
+   $\mathbf{p}_0 \to \mathbf{p}_1$, the MiniExample "to the left of 1->0" - the same side, now said alike.
 3. The friction force gives no torque on the body of the circle (commented out); for rollers turning on their pins
    this does not matter, for a wheel sliding on a curve it does.
 4. Cost: the double loop over circles and segments is inside every evaluation of the numerical Jacobian, whose columns
@@ -382,7 +382,7 @@ RG9.15 (`ObjectContactCurveCircles` finalized):
 | step | content |
 |---|---|
 | RG9.15.1 | this evaluation |
-| RG9.15.2 | the fixes: the Jacobian of the circle markers, the contact side in the description, the friction torque on the circle body; tests of offset circle markers and of the Jacobian |
+| RG9.15.2 | the fixes: the Jacobian of the circle markers (also on bodies of different kinds), the contact side in the description; tests of offset circle markers |
 | RG9.15.3 | the polynomial segments and the contact models of sections 3.2 and 3.3 for all segments (the integral model from a potential and the point model, the interval ends by polynomial roots, Gauss points, friction with the torque on the circle body), the contact regions per circle in the data coordinates with the discontinuous iteration (section 3.4), the outputs per circle and on the curve body, the pre-assemble check; the tests of section 5 |
 | RG9.15.4 | the analytic local Jacobian and the filter by bounding circles, measured on the chain; the remark "requires further testing" removed when the tests pass |
 
