@@ -1,0 +1,16 @@
+{
+  "number": 3650,
+  "title": "ObjectJointCurve: a point or a frame of a body guided along the curve of a curve marker, with locked rotations about the curve frame",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A joint that keeps the point of a position or rigid marker on the curve of a curve marker (MarkerRigidCurve), with the curve parameter as a coordinate of the joint (its change in the step algebraic, the start-of-step value and the active segment in a data node, the segment switched after the step), the rotations about tangent, normal and binormal lockable, a tangential driving force, analytic Jacobians and the reaction forces of the constraints only. A curve marker gives the coordinates and the frame of its carrier marker to the connectors on it. Test model against the analytic helix, against ObjectJointSliding on fixed ANCF cables, with locked rotations and on a moving carrier.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-23 00:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectJointCurve.cpp",
+  "releaseNotes": "ObjectJointCurve guides a point or a rigid body along the curve of a curve marker: the curve parameter is a coordinate of the joint, the rotations about the tangent, normal and binormal can be locked, a force along the curve drives it, and the segments of the curve are switched after the steps. A connector on MarkerRigidCurve gets the coordinates of the marker that carries the curve.",
+  "resolvedInVersion": "1.13.833"
+}

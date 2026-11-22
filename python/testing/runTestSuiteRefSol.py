@@ -272,6 +272,7 @@ def TestExamplesReferenceSolution():
         'convexDistanceTest.py':15.364213562373093, #2026-11-18: two checks of the resting shapes (#3578)
         'newtonRoundOffTest.py':7.00981, #new 2026-11-22: the Newton iteration accepted at the round-off level of its residual, a mass on stiff springs at 100 m, static and dynamic (#3643)
         'massPointNodesTest.py':177.223954, #new 2026-11-22: mass points on slope and rigid-body nodes, rigid bodies and beams refused on slope nodes (#3649)
+        'jointCurveTest.py':14.40943972, #new 2026-11-22: ObjectJointCurve on MarkerRigidCurve: helix (analytic), against ObjectJointSliding on fixed ANCF cables, a rigid body with locked rotations on a looping, a point on a turning disc (energy, momentum) (#3650)
         'markerRigidCurveTest.py':10.55039127, #new 2026-11-22: MarkerRigidCurve on a rigid body, a rigid node and a kinematic-tree link against the curve moved by hand, the Jacobians, mbs.GetMarkerCurveOutput (#3647)
         'curvesTest.py':31.000064349372842, #new 2026-11-22: exudyn.cUtilities.Curve and exudyn.curves, screws, splines, transitions, boxes, the closest point, the switch of the segment (#3646)
         'convexConvexContactTest.py':9.948739074122265, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 9.948739073691192;2026-11-07: an icosahedron dropped flat, the points in contact in the first blocks (#3349), before 8.769306311053006; 2026-11-07: the resting icosahedron, EPA refined (#3346), before 7.769306311053007; 2026-11-07: the resting cube, EPA (#3338), before 6.769306311053007; new 2026-11-07: ObjectContactConvexConvex, Distance, the contact points of faces, friction, the user function (#3331)
@@ -733,6 +734,7 @@ def MiniExamplesReferenceSolution():
         'ObjectJointPrismatic2D.py':0.24999999999999895,
         'ObjectJointSliding2D.py':1.0999999999999979,
         'ObjectJointSliding.py':1.0999999999999979,
+        'ObjectJointCurve.py':0.6250000000000014,
         'ObjectConnectorReevingSystemSprings.py':-0.9999999999998965,
         'ObjectConnectorUser.py':0.07074575611653322, #new 2026-10-23 (#2975)
         'ObjectJointUser.py':1.0, #new 2026-10-24 (#2976)

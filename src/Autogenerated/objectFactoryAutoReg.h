@@ -946,6 +946,17 @@ bool MainObjectJointSlidingIsRegistered = ClassFactoryItemsSystemData<MainObject
 		return object;
 	});
 
+bool MainObjectJointCurveIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("JointCurve", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectJointCurve();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectJointCurve(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectJointCurve* vObject = new VisualizationObjectJointCurve();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectJointSliding2DIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("JointSliding2D", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectJointSliding2D();

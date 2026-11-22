@@ -17,6 +17,7 @@ ObjectJointRollingDisc
 ObjectJointRevolute2D
 ObjectJointPrismatic2D
 ObjectJointSliding
+ObjectJointCurve
 ObjectJointSliding2D
 ObjectJointALEMoving2D
 ```

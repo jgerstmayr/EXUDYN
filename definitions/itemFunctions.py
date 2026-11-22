@@ -880,6 +880,18 @@ markerFunctions = [
         args='Real s',
         description='the segment of the curve of a curve marker that contains s'),
 
+    ItemFunctionLib(classType='Marker', pythonName='SwitchCurveSegment',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        args='Index segment, Real s, Real hysteresis, Index& jumps',
+        description='the active segment of a curve marker after a converged step: the segment that contains s if s has left segment by more than hysteresis, else segment; jumps is the number of segments passed'),
+
+    ItemFunctionLib(classType='Marker', pythonName='GetCarrierMarkerNumber',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        args='',
+        description='the marker whose coordinates and frame this marker uses, or invalid: a curve marker on a rigid marker'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetRadialKinematics',
         type=TBool, destination=DestComp,
         cFlags=CFConst,

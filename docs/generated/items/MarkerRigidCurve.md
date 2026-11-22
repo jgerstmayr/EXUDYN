@@ -56,9 +56,9 @@ $\LU{m}{\tkappa}(s)$ in the marker frame (exudyn.cUtilities.Curve):
 A user that moves along the curve with $\dot s$ adds $\LU{0m}{\Rot}\, \LU{m}{\rv}' \dot s$ to the velocity. The
 marker evaluates the segment it is given, also beyond the ends of the segment; the user keeps the segment and
 switches it after a step, never inside the Newton iterations. The marker underneath must provide position and
-orientation and must not be a curve marker; this is checked at Assemble. The objects and coordinates are those of
-the marker underneath, which the user of the curve takes. The curve is drawn with pointsPerSegment points per
-segment.
+orientation and must not be a curve marker; this is checked at Assemble. A connector on the curve marker, as
+ObjectJointCurve, has the coordinates of the marker underneath, and its marker data are those of that marker. The
+curve is drawn with pointsPerSegment points per segment.
 
 (miniexample-markerrigidcurve)=
 ## Mini example
@@ -80,4 +80,4 @@ exu.sys['testResult'] = curve['position'][0][0] #0.5
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)

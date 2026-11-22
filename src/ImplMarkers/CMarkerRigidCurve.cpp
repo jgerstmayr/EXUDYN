@@ -30,6 +30,13 @@ void CMarkerRigidCurve::AssembleCoordinates(const CSystemData& cSystemData)
 	if (error.size()) { PyError("MarkerRigidCurve: segments: " + error, PyErrorType::valueError); }
 }
 
+//! the data of the carrier marker: the frame that carries the curve, with the Jacobians in the columns of the
+//! coordinates of the carrier, which are the coordinates of a connector on this marker
+void CMarkerRigidCurve::ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const
+{
+	cSystemData.GetCMarkers()[parameters.markerNumber]->ComputeMarkerData(cSystemData, computeJacobian, markerData);
+}
+
 void CMarkerRigidCurve::ComputeCurveData(const CSystemData& cSystemData, Index segment, Real s, bool computeJacobian,
 	CurveMarkerData& curveData, ConfigurationType configuration) const
 {
@@ -56,7 +63,7 @@ void CMarkerRigidCurve::ComputeCurveData(const CSystemData& cSystemData, Index s
 	if (computeJacobian)
 	{
 		CHECKandTHROW(configuration == ConfigurationType::Current, "CMarkerRigidCurve::ComputeCurveData: the Jacobians only for the current configuration");
-		MarkerData markerData;
+		static thread_local MarkerData markerData; //kept, so that its Jacobians are not allocated in every call
 		marker.ComputeMarkerData(cSystemData, true, markerData);
 		const ResizableMatrix& Jpos = markerData.positionJacobian;
 		const ResizableMatrix& Jrot = markerData.rotationJacobian;

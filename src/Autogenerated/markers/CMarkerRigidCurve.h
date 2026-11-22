@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  21:39:49 (last modified)
+* @date         2026-11-22  23:31:30 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -100,6 +100,21 @@ public: // AUTO:
     {
         return curve.FindSegment(s);
     }
+
+    //! AUTO:  the active segment of a curve marker after a converged step: the segment that contains s if s has left segment by more than hysteresis, else segment; jumps is the number of segments passed
+    virtual Index SwitchCurveSegment(Index segment, Real s, Real hysteresis, Index& jumps) const override
+    {
+        return curve.SwitchSegment(segment, s, hysteresis, jumps);
+    }
+
+    //! AUTO:  the marker whose coordinates and frame this marker uses, or invalid: a curve marker on a rigid marker
+    virtual Index GetCarrierMarkerNumber() const override
+    {
+        return parameters.markerNumber;
+    }
+
+    //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker
+    virtual void ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const override;
 
     //! AUTO:  return marker type
     virtual Marker::Type GetType() const override

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 763 | 1.13.832 |
+| 1.13 | Newborn | 764 | 1.13.833 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.833** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJointCurve: a point or a frame of a body guided along the curve of a curve marker, with locked rotations about the curve frame (#3650)
+  - description: A joint that keeps the point of a position or rigid marker on the curve of a curve marker (MarkerRigidCurve), with the curve parameter as a coordinate of the joint (its change in the step algebraic, the start-of-step value and the active segment in a data node, the segment switched after the step), the rotations about tangent, normal and binormal lockable, a tangential driving force, analytic Jacobians and the reaction forces of the constraints only. A curve marker gives the coordinates and the frame of its carrier marker to the connectors on it. Test model against the analytic helix, against ObjectJointSliding on fixed ANCF cables, with locked rotations and on a moving carrier.
+  - **notes:** ObjectJointCurve guides a point or a rigid body along the curve of a curve marker: the curve parameter is a coordinate of the joint, the rotations about the tangent, normal and binormal can be locked, a force along the curve drives it, and the segments of the curve are switched after the steps. A connector on MarkerRigidCurve gets the coordinates of the marker that carries the curve.
+  - date resolved: **2026-11-23 00:17**, date raised: 2026-11-22
 - **1.13.832** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectRigidBody2D and the geometrically exact beams accept slope nodes and read a slope coordinate as rotation (#3649)
   - description: ObjectRigidBody2D and ObjectBeamGeometricallyExact2D request a node of the types Position2D and Orientation2D, which NodePoint2DSlope1 also has, and ObjectBeamGeometricallyExact requests Position and Orientation, which NodePointSlope12, NodePointSlope23 and NodeUser have: such a model is accepted at Assemble, and the body or beam reads the first slope coordinate as its rotation, which gives a singular system or wrong results. The mass points are correct on every node they accept (MassPoint2D on Position2D nodes, MassPoint on Position nodes: the first two or three coordinates are the position, the others get no mass) and are checked for it. The rigid bodies and these beams are restricted to the rigid-body nodes (type RigidBody).
   - **notes:** ObjectRigidBody2D, ObjectBeamGeometricallyExact2D and ObjectBeamGeometricallyExact accept only rigid-body nodes; before, a slope node was accepted and its slope read as the rotation. The mass points were checked on all nodes they accept - slope nodes, rigid-body nodes, the node of a cable - and give the motion of the mass point on a plain point node.

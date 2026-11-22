@@ -2558,9 +2558,9 @@ definitions.append(ItemDefinition(
     A user that moves along the curve with $\dot s$ adds $\LU{0m}{\Rot}\, \LU{m}{\rv}' \dot s$ to the velocity. The
     marker evaluates the segment it is given, also beyond the ends of the segment; the user keeps the segment and
     switches it after a step, never inside the Newton iterations. The marker underneath must provide position and
-    orientation and must not be a curve marker; this is checked at Assemble. The objects and coordinates are those of
-    the marker underneath, which the user of the curve takes. The curve is drawn with pointsPerSegment points per
-    segment.
+    orientation and must not be a curve marker; this is checked at Assemble. A connector on the curve marker, as
+    ObjectJointCurve, has the coordinates of the marker underneath, and its marker data are those of that marker. The
+    curve is drawn with pointsPerSegment points per segment.
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
@@ -2588,6 +2588,11 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('ComputeCurveData'),
         ItemFunctionDef('FindCurveSegment',
             implementation='return curve.FindSegment(s);'),
+        ItemFunctionDef('SwitchCurveSegment',
+            implementation='return curve.SwitchSegment(segment, s, hysteresis, jumps);'),
+        ItemFunctionDef('GetCarrierMarkerNumber',
+            implementation='return parameters.markerNumber;'),
+        ItemFunctionDef('ComputeMarkerData'),
         ItemTypes('Marker', ['Curve'],
             description=r'return marker type'),
         ItemFunctionDef('GetDimension',

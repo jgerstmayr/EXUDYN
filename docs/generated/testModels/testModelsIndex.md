@@ -169,6 +169,7 @@ inspectTest
 itemParameterRenamesTest
 itemVisualizationArgumentTest
 jointArgsTest
+jointCurveTest
 jointForce3DTest
 jointForceBasicTest
 journalBearingTest

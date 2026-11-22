@@ -19496,6 +19496,209 @@ definitions.append(ItemDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectJointCurve   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectJointCurve',
+    drawing=r'A sphere of diameter `drawSize` at the point of marker m0 and a smaller one at the point on the curve.',
+    addPublicC=r"""    static constexpr Index curveCoordinateIndex = 0; //!< index of the algebraic coordinate of the change of s in the step
+    static constexpr Index forcesStartIndex = 1; //!< first algebraic coordinate of the forces
+    static constexpr Index torquesStartIndex = 4; //!< first algebraic coordinate of the torques (with rotation constraints)
+""",
+    cParentClass=ParentClassCObjectConstraint,
+    overallDescription=r'A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.',
+    classType=ClassTypeObject,
+    miniExample=r"""    #a mass point slides under gravity on a straight line, inclined by 30 degrees, on the ground
+    import exudyn.curves as curves
+    ground = mbs.CreateGround()
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground))
+    direction = [0.5*np.sqrt(3), -0.5, 0] #30 degrees down
+    segments = curves.CurveMatrix([curves.LineSegment([0, 0, 0], 2*np.array(direction))])
+    mCurve = mbs.AddMarker(MarkerRigidCurve(markerNumber=mGround, segments=segments))
+    mass = mbs.CreateMassPoint(referencePosition=[0, 0, 0], mass=1, gravity=[0, -10, 0],
+                               graphicsDataList=[graphics.Sphere(radius=0.05, color=graphics.color.red)])
+    mMass = mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass))
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0])) #segment 0, s = 0
+    joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mMass, mCurve], nodeNumber=nData))
+
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.endTime = 0.5
+    mbs.SolveDynamic(simulationSettings)
+    #s = g sin(30 deg) t^2/2 = 0.625
+    exu.sys['testResult'] = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)
+""",
+    detailedDescription=r"""    #### Definition of quantities
+
+    | intermediate variables | symbol | description |
+    |---|---|---|
+    | marker m0 position | $\LU{0}{\pv}_{m0}$ | the point that is kept on the curve |
+    | marker m0 orientation | $\LU{0,m0}{\Rot} = [\av_0,\, \av_1,\, \av_2]$ | the axes of marker m0, for the locked rotations |
+    | curve parameter | $s = x_{data1} + \Delta s$ | the start-of-step value $x_{data1}$ of the data node and the change $\Delta s$ in the step, the algebraic coordinate 0 |
+    | curve | $\LU{0}{\rv}(s)$, $\LU{0}{\rv}'$, $\LU{0}{\rv}''$ | position of the curve of marker m1 at $s$ in its active segment $x_{data0}$, and its derivatives by $s$ |
+    | curve frame | $\LU{0}{\Cm}(s) = [\cv_0,\, \cv_1,\, \cv_2]$ | tangent, normal and binormal of the curve, with $\cv_i' = \LU{0}{\tkappa} \times \cv_i$ |
+    | curvature vector | $\LU{0}{\tkappa}$, $\LU{0}{\tkappa}'$ | the rotation of the frame along $s$, and its derivative |
+    | forces | $\tlambda = [\lambda_1,\, \lambda_2,\, \lambda_3]\tp$ | the algebraic coordinates 1-3, the force on marker m0 |
+    | torque multipliers | $\mu_0, \mu_1, \mu_2$ | the algebraic coordinates 4-6, with rotation constraints |
+
+    #### Algebraic equations
+
+    The point of marker m0 is on the curve,
+
+    $$
+    \gv = \LU{0}{\rv}(s) - \LU{0}{\pv}_{m0} = \Null ,
+    $$
+
+    and a locked rotation $k$ of marker m0 about the axis $\cv_k$ keeps two axes perpendicular, as in ObjectJointGeneric:
+
+    $$
+    h_0 = \av_1 \tp \cv_2 = 0, \quad h_1 = \av_2 \tp \cv_0 = 0, \quad h_2 = \av_0 \tp \cv_1 = 0 ,
+    $$
+
+    so that with all three locked the axes of marker m0 follow the frame of the curve, if they agree initially. The
+    equation of $s$ is the derivative of the constraints, weighted with their multipliers, by $s$, and with the
+    tangential force $f_{ax}$ on marker m0,
+
+    $$
+    \LU{0}{\rv}' \tp \tlambda + \sum_k \mu_k \frac{\partial h_k}{\partial s} - |\LU{0}{\rv}'|\, f_{ax} = 0 ,
+    $$
+
+    the terms of $\mu_k$ only for locked rotations; for an unlocked one, $\mu_k = 0$. The reaction forces on the
+    coordinates are those of $\gv$ and $h_k$, $\Cm_\qv\tp [\tlambda;\, \mu]$; the equation of $s$ adds none.
+    The Jacobian is analytic, from the Jacobians of the curve marker at fixed $s$ and their derivatives by $s$.
+
+    #### The active segment
+
+    The equations use the active segment $x_{data0}$ during the Newton iterations, also beyond its ends, where the
+    segment is continued smoothly. After the Newton iteration has converged, the PostNewtonStep stores
+    $x_{data1} \leftarrow s$ for the output and, when $s$ has left the segment by more than `segmentHysteresis`, sets
+    the segment that contains $s$ and returns the distance to the segment as error, so that the discontinuous iteration
+    repeats the step with the new segment when the error is larger than `discontinuous.iterationTolerance`. The curve
+    parameter at the start of the step is that of the data node at the start of the step, so a repeated step starts from
+    the same $s$.
+
+    The joint is an algebraic constraint and needs an implicit solver or the static solver.
+""",
+    mainParentClass=MainParentClassMainObjectConnector,
+    objectType=ObjectTypeJoint,
+    outputVariables=[
+        ItemOutputVariable(OVPosition, 'the position of the point on the curve'),
+        ItemOutputVariable(OVVelocity, 'the velocity of marker m0'),
+        ItemOutputVariable(OVSlidingCoordinate, r'the curve parameter $s$'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = \tlambda$the joint force on marker m0, global; the curve gets the negative at the point on the curve'),
+        ItemOutputVariable(OVTorque, r'the torque of the locked rotations on marker m0, global, $-\sum_k \mu_k\, \av_i \times \cv_j$ of the axes of $h_k$'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$the residual of the position constraints $\gv$ and, with rotation constraints, of $h_k$, the drift'),
+        ],
+    pythonShortName='CurveJoint',
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"constraints's unique name"),
+        ItemParameter(type=TArrayIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m0,m1]\tp$marker m0: position or rigid marker of the guided point; marker m1: the curve marker"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_{GD}$a NodeGenericData with 2 data coordinates: the active segment of the curve (initially -1 for the segment that contains $s$) and the curve parameter $s$, given initially and stored after each step'),
+        ItemParameter(type=TArrayIndex(size=3), destination=DestComp+DestParam,
+            pythonName='constrainRotations',
+            defaultValue='ArrayIndex({0,0,0})',
+            description=r'flags for the locked rotations of marker m0 about the tangent, the normal and the binormal of the curve: flag=1 locks the rotation; a lock needs a rigid marker m0'),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='axialForce',
+            defaultValue=0,
+            description=r"""$f_{ax}$a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='segmentHysteresis',
+            defaultValue=0,
+            description=r"""the distance in $s$ beyond the end of the active segment, from which on the segment is switched after a step"""),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;"""),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetDataVariablesSize',
+            implementation='return 2;',
+            description='data variables: [0] the active segment of the curve, [1] the curve parameter at the start of the step'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return false;'),
+        ItemFunctionDef('ComputeAlgebraicEquations',
+            args='Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel = false'),
+        ItemFunctionDef('ComputeJacobianAE'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::AE_ODE2 + JacobianType::AE_ODE2_function + JacobianType::AE_AE + JacobianType::AE_AE_function);'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='ComputeReactionForcesConnector',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const Vector& reactionForces, Vector& localODE2',
+            description=r'the reaction forces of the constraints g and h, without the equation of s'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return true;'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', [],
+            description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
+        ItemRequestedTypes('Node', ['GenericData']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector + (Index)CObjectType::Constraint);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunctionDef('GetAlgebraicEquationsSize',
+            implementation='return 4 + 3*HasRotationConstraints();',
+            description='the change of the curve parameter, 3 positions, optionally 3 rotations'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "JointCurve";',
+            description=r"Get type name of object (without keyword 'Object'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='HasRotationConstraints',
+            implementation='return !(parameters.constrainRotations==0);',
+            description=r'add 3 rotation constraints if any is non-zero'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='CurveCoordinate',
+            args='ConfigurationType configuration = ConfigurationType::Current',
+            description=r'the curve parameter s: the start-of-step value of the data node plus the change in the step; the stored value for the visualization'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ActiveSegment',
+            args='ConfigurationType configuration = ConfigurationType::Current',
+            description=r'the active segment of the curve, from the data node'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=Tfloat, destination=DestVisu,
+            pythonName='drawSize',
+            defaultValue=-1.,
+            description=r'drawing size = diameter of the sphere at marker m0; size == -1.f means that default connector size is used'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA connector color; if R==-1, use default color'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   ObjectJointSliding2D   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(

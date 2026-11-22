@@ -7226,6 +7226,40 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-4"></a>
+### RG23.4 — ObjectJointCurve on the curve marker (2026-11-22)
+
+- #3650; the formulation of ObjectJointSliding as the maintainer allowed, with one change. The curve parameter
+  $s = x_{data1}^{start} + \Delta s$: the change $\Delta s$ is the algebraic coordinate 0 (the solver sets the algebraic
+  coordinates to 0 at the start of each Newton iteration of a step), the start-of-step value is read from the data node
+  at the start of the step (`ConfigurationType::StartOfStep`), so a step repeated by the discontinuous iteration starts
+  from the same $s$; PostNewtonStep writes $x_{data1} = s$ (output, visualization, next step) and the segment.
+  Equations: $\gv = \rv(s) - \pv_{m0}$, $h_k = \av_i \cdot \cv_j$ for the locked rotations (as ObjectJointGeneric), and
+  for $s$ the derivative of $\lambda \cdot \gv + \sum \mu_k h_k$ by $s$ minus $|\rv'| f_{ax}$; analytic Jacobians from the
+  curve marker ($J$ at fixed $s$, $J_s$, the rotation Jacobian; $\cv_j' = \tkappa \times \cv_j$).
+- **The change against ObjectJointSliding**: the system forms the reaction forces as $\sum_r z_r \partial e_r/\partial \qv$
+  over all algebraic equations $e$ with their coordinates $z$ - for the sliding joint this includes the equation of $s$
+  times its coordinate $\Delta s$, a spurious generalized force $\Delta s\, \partial(\lambda \cdot \rv')/\partial \qv$ that
+  vanishes only on a carrier that does not move. ObjectJointCurve overrides `ComputeReactionForcesConnector` with the
+  rows of $\gv$ and $h_k$ only; the ODE2-AE block of the Jacobian (the transposed rows) keeps the column of $s$, which is
+  the derivative of $\Cm_\qv\tp\lambda$ by $s$. ObjectJointSliding also adds $\Delta s$ to its data coordinate in
+  PostNewtonStep while its algebraic coordinate still holds $\Delta s$, so its output $s$ counts the last change twice
+  until the next step starts. Not changed there (an issue if the maintainer wants it).
+- A curve marker gives the coordinates and the frame of its carrier marker to a connector on it:
+  `CMarker::GetCarrierMarkerNumber` (MarkerRigidCurve: `markerNumber`) in `ComputeMarkerODE2LTGarray`,
+  `ComputeMarkerODE1DataLTGarray` and the main-thread lists; `ComputeMarkerData` of the curve marker is that of the
+  carrier. `SwitchCurveSegment` on the marker interface.
+- Velocity level (the check of the initial velocities): the normal part of the relative velocity, with $\dot s$ from
+  the tangential part; the equation of $s$ gives 0 there.
+- Test model `jointCurveTest.py` (14.40943972): (a) helix of two segments, $s = g \sin\alpha\, t^2/2$ to 1.7e-6 with 2000
+  steps (second order: 2.7e-5, 1.7e-6, 1.0e-7 with 500, 2000, 8000 steps), on the helix to 1e-16, the segment switched;
+  (b) quarter circle of 4 cubic Hermite segments against ObjectJointSliding on 4 ANCF cables with all coordinates fixed:
+  equal to 9e-12; (c) a rigid body with all rotations locked through a looping: $|A - C| = 3.5\cdot10^{-14}$, the
+  energy to 1.2e-5; (d) a point on an off-centre circle on a disc turning freely: energy to 7e-7, angular momentum to
+  1.4e-7; (e) refused by RK44 and with a marker m1 that is no curve marker. Mini example `ObjectJointCurve.py`.
+- Open (RG23.4.1): the closed tracks of C1, C2 and C3 with the jumps measured, a prescribed $s$, the screw option, the
+  roller-coaster example.
+
 <a id="rg4-46"></a>
 ### RG4.46 — Mass points, rigid bodies and beams on nodes with more coordinates (2026-11-22)
 

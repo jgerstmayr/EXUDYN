@@ -1009,6 +1009,11 @@ static void ComputeMainThreadItems(const CSystemData& data, std::vector<bool>& m
 			mainThreadMarkers[i] = (nodeNumber >= 0 && nodeNumber < nNodes && mainThreadNodes[nodeNumber]);
 		}
 	}
+	for (Index i = 0; i < nMarkers; i++) //a curve on a marker: as its carrier
+	{
+		Index carrier = data.GetCMarkers()[i]->GetCarrierMarkerNumber();
+		if (carrier >= 0 && carrier < nMarkers && mainThreadMarkers[carrier]) { mainThreadMarkers[i] = true; }
+	}
 	for (Index i = 0; i < nObjects; i++) //the connectors and joints on these markers
 	{
 		const CObject* object = data.GetCObjects()[i];

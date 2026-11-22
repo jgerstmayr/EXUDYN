@@ -279,6 +279,12 @@ public: //
 	}
 	//! the segment that contains s, of a curve marker
 	virtual Index FindCurveSegment(Real s) const { CHECKandTHROWstring("Invalid call to CMarker::FindCurveSegment"); return 0; }
+	//! the active segment of a curve marker after a converged step: the segment that contains s if s has left segment
+	//! by more than hysteresis, else segment; jumps is the number of segments passed
+	virtual Index SwitchCurveSegment(Index segment, Real s, Real hysteresis, Index& jumps) const { CHECKandTHROWstring("Invalid call to CMarker::SwitchCurveSegment"); return 0; }
+	//! the marker whose coordinates and frame this marker uses (a curve on a rigid marker), or invalid: the lists of
+	//! the coordinates of a connector take those of that marker
+	virtual Index GetCarrierMarkerNumber() const { return EXUstd::InvalidIndex; }
 
 	//! GetOutputVariable with type; writes values into value and returns true, if successful
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;

@@ -1935,6 +1935,27 @@ items = {
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA connector color; if R==-1, use default color'},
     },
   },
+  'ObjectJointCurve': {
+    'kind': 'Object',
+    'types': ['Connector', 'Constraint'],
+    'requestedNodeTypes': ['GenericData'],
+    'requestedMarkerTypes': [],
+    'outputVariables': ['Position', 'Velocity', 'SlidingCoordinate', 'Force', 'Torque', 'ConstraintEquation'],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "constraints's unique name"},
+      'markerNumbers': {'type': 'ArrayMarkerIndex', 'size': '', 'range': '', 'default': '[ exudyn.InvalidIndex(), exudyn.InvalidIndex() ]', 'mustBeGiven': False, 'description': 'marker m0: position or rigid marker of the guided point; marker m1: the curve marker'},
+      'nodeNumber': {'type': 'NodeIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'a NodeGenericData with 2 data coordinates: the active segment of the curve (initially -1 for the segment that contains :math:`s`) and the curve parameter :math:`s`, given initially and stored after each step'},
+      'constrainRotations': {'type': 'ArrayIndex', 'size': '3', 'range': '', 'default': '[0,0,0]', 'mustBeGiven': False, 'description': 'flags for the locked rotations of marker m0 about the tangent, the normal and the binormal of the curve: flag=1 locks the rotation; a lock needs a rigid marker m0'},
+      'axialForce': {'type': 'Real', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative'},
+      'segmentHysteresis': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0', 'mustBeGiven': False, 'description': 'the distance in :math:`s` beyond the end of the active segment, from which on the segment is switched after a step'},
+      'activeConnector': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'drawSize': {'type': 'float', 'size': '', 'range': '', 'default': '-1.', 'mustBeGiven': False, 'description': 'drawing size = diameter of the sphere at marker m0; size == -1.f means that default connector size is used'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA connector color; if R==-1, use default color'},
+    },
+  },
   'ObjectJointSliding2D': {
     'kind': 'Object',
     'types': ['Connector', 'Constraint'],

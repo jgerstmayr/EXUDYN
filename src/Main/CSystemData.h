@@ -401,6 +401,8 @@ inline void CSystemData::ComputeMarkerODE2LTGarray(Index markerNumber, ArrayInde
 
 	//pout << "build LTG for " << objectIndex << " (=connector), marker " << markerNumber << "\n";
 	CMarker* marker = GetCMarkers()[markerNumber];
+	Index carrier = marker->GetCarrierMarkerNumber(); //a curve on a rigid marker: the coordinates of that marker
+	if (carrier != EXUstd::InvalidIndex) { ComputeMarkerODE2LTGarray(carrier, ltgListODE2, false); return; }
 	if (const ArrayIndex* subset = marker->GetODE2CoordinateSubset()) //a part of the coordinates of the object
 	{
 		ltgListODE2.AppendArray(*subset);
@@ -459,7 +461,9 @@ inline void CSystemData::ComputeMarkerODE2LTGarray(Index markerNumber, ArrayInde
 inline void CSystemData::ComputeMarkerODE1DataLTGarray(Index markerNumber, ArrayIndex& ltgListODE1, ArrayIndex& ltgListData, bool resetFlag) const
 {
 	CMarker* marker = GetCMarkers()[markerNumber];
-	if (marker->GetType() & Marker::Object) 
+	Index carrier = marker->GetCarrierMarkerNumber(); //a curve on a rigid marker: the coordinates of that marker
+	if (carrier != EXUstd::InvalidIndex) { ComputeMarkerODE1DataLTGarray(carrier, ltgListODE1, ltgListData, false); return; }
+	if (marker->GetType() & Marker::Object)
 	{
 		for (Index iLocal = 0; iLocal < marker->GetNumberOfObjects(); iLocal++)
 		{
