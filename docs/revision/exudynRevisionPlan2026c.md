@@ -91,6 +91,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
   - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain (1 open sub-step)
+  - RG9.17 exu.diagnostics: the counts and records of what happened in a run
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -125,7 +126,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 3 | Structural core improvements |
+| RG9 | OPEN | 4 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -3176,6 +3177,23 @@ CLOSED 2026-11-22 (#3631): chainDriveExample.py rebuilt (17/25 teeth and a tensi
 
 #3636. Not reached in RG9.16.4: the speed of a link in the tight span scatters by about 10 %, more than the 3.4 % of the polygon effect of z = 12 (contactCurveCircles.md section 4.4, the log of RG9.16.2).
 
+### **OPEN_RG9.17** exu.diagnostics: the counts and records of what happened in a run
+
+Maintainer 2026-11-22, on curveMarkers.md section 5: a general `exu.diagnostics` for what a run counts and records to explain itself, the counters of `exu.special` moved there as well; clearer names than `localIterationLevel` and `maxRecords`; local iterations and warnings may be kept apart, but one general report and counter, which tells whether anything happened at all, is valuable.
+
+Today: the failures of local iterations are one-time warnings through global flags that are not thread-safe (`CObjectContactConvexRoll` RootOfPolynomial, the ends of `ObjectJointSliding`, the eigenvalues of the cable contact) or are not reported (`CommonTangentOf2Circles`, GJK/EPA); the counters `special.solver.initialConstraintsViolations` and the fallbacks of PARDISO and of the parallel substitution (RG5.17.2) are in `exu.special`; the uses of deprecated names in `exu.sys['deprecationUse']`.
+
+Proposal:
+- `exu.diagnostics`, a module object next to `exu.special`, for counts and records only, never for switches; outside the simulation settings, as the item functions do not see those and the recording acts outside the solver routines.
+- Categories as substructures with the same fields, so that each is explained on its own and the fields are general: `localIterations` (iterations that an item runs inside its own evaluation - the closest point on a curve, the contact point of two convex bodies, the roots of a polynomial; a failure does not stop the solver, but the force of the item is wrong in that evaluation), `itemWarnings` (an item leaves its valid range: the end of a sliding joint, an indefinite contact; today warned once per session), `solver` (the counters now in `exu.special.solver`), `deprecation` (the uses of deprecated names).
+- Fields of each category: `counts` (read only: a dict of event name to count, always kept - an atomic increment on the rare path, no setting needed), `reportLevel` (0: count only, the default; 1: also store a record per event; 2: also print one line per event, the first `maxPrintedEvents` per item and event), `maxReportedRecords` (default 100000: records beyond are counted, not stored), `maxPrintedEvents` (default 10), `GetRecords()` (a list of dicts: event, item type and number, system number, simulation time, and the values of the category, for local iterations the iterations and the last residual), `Reset()`.
+- Overall: `exu.diagnostics.Summary()` (the non-zero counts of all categories, as a dict and as text), `HasEvents()`, `Reset()`; the solver prints the summary line at the end of a simulation when a count is non-zero (verbose mode 1 and above, so that it is seen without a setting).
+- Thread-safe without a lock: a preallocated array of records per category, a slot claimed by an atomic `fetch_add`, the counts atomic.
+- The existing one-time warnings and counters move onto it; the counters from `exu.special` and `exu.sys['deprecationUse']` move without deprecation, as they came after 1.11.0.
+- Tests: a test model that provokes an event per category (a convex roll contact without root, a sliding joint at its end, a deprecated name) and checks counts, records and the summary; a pytest of the thread safety with the parallel solver.
+
+The curve and surface items of RG23 and RG24 report their local iterations through it (curveMarkers.md section 5). No issue and no sub-steps yet; waits for the maintainer.
+
 ## **CLOSED_RG10** Tooling and process
 
 exudev, the issue tracker, the generators, the checks of the commit gate, CI. Open without a step: #2541 (`exudyn.config`
@@ -6043,6 +6061,8 @@ CLOSED 2026-11-21 (#3622): docs/dev/design/curveMarkers.md - a curve as referenc
 Reopened 2026-11-21 (maintainer): the concept and the bounding boxes agreed; the sub-steps removed - the design note converges first, the steps are added when it is known that they will be made, and the proposals stay in the note. Open in the evaluation: the continuity on ANCF elements and meshes (which may stiffen the curve; independent higher-order terms?), the marker kinds (rigid bodies, superelements and meshes, beams and plates), exu.diagnostics instead of exu.special.diagnostics, also for other counters, the higher-order screw splines as a later addition without a restart (possibly rigid bodies only, separate markers), the literature to build on. Decided: the frame of the tangent and a director (no Frenet frame); the screw splines later.
 
 #3629: the note revised 2026-11-21 - sections 3.1 (what to build on), 4.5 (three marker kinds), 4.6 (continuity on flexible carriers: quintic corrections on beams, displacement B-splines on meshes, no stiffening), 5 (exu.diagnostics with the counters), 6 (proposed steps); open questions in section 6.
+
+Maintainer 2026-11-22: the three marker kinds with their names; the displacement B-spline on flexible carriers, its cost against the quintic correction explained in section 4.6 (a quasi-interpolant for O(h^4), 5 elements per segment for C2); ObjectANCFBeam later, after a cubic extension of the element; the diagnostics moved to RG9.17. Open: a beam marker per element or one over the chain with the coordinate subset of the segment (section 4.5).
 
 ## **OPEN_RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
 
