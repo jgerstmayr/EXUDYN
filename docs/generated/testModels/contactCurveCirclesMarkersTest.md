@@ -95,8 +95,6 @@ def Model(case):
     simulationSettings.timeIntegration.numberOfSteps = 1000
     simulationSettings.timeIntegration.endTime = 1
     simulationSettings.timeIntegration.verboseMode = 0
-    #at rest the residual of the numerical Jacobian stays near 1e-9, above the default absolute tolerance of 1e-10
-    simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-8
     simulationSettings.solution.file.write = not testIsActive
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and case == 'bar':

@@ -9201,7 +9201,7 @@ class VObjectContactCurveCircles:
 class ObjectContactCurveCircles:
     r"""A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region.
     
-    The curve moves with marker 0 and defines the plane of action of the circles. [REQUIRES FURTHER TESTING]
+    The curve moves with marker 0 and defines the plane of action of the circles.
     
     Args:
         name: constraints's unique name

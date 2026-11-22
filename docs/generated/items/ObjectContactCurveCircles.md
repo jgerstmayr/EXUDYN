@@ -6,7 +6,7 @@
 (sec-item-objectcontactcurvecircles)=
 # ObjectContactCurveCircles
 
-A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles. [REQUIRES FURTHER TESTING]
+A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles.
 
 ## Interface
 
@@ -70,8 +70,6 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 (description-objectcontactcurvecircles)=
 ## Detailed description
-
-**Further testing is required**, as the class description says.
 
 ### Definition of quantities
 
@@ -143,6 +141,15 @@ the current configuration replace them, and the change of the contact forces thi
 discontinuous iteration, which is repeated while it is larger than `discontinuous.iterationTolerance`. The data
 node is a `NodeGenericData` with $2 \cdot$ `maximumContactRegions` coordinates per circle, initialized with -1. The
 explicit solvers do not update the state.
+
+### The Jacobian
+
+The Jacobian is analytic. The forces of each circle on its kept regions are differentiated, by automatic
+differentiation, by the position and the velocity of its center, the angular velocity of its body and the motion
+of m0, and brought to the coordinates by the Jacobians of the markers, with the turning of the frame of m0 and the
+derivatives of the marker Jacobians; only the circles with a contact region contribute. In the point model the
+deepest point moves along the curve with the circle, by the curvature of the curve there. Where a marker lacks the
+derivative of its Jacobian or of its velocity, the item is differentiated numerically.
 
 (miniexample-objectcontactcurvecircles)=
 ## Mini example

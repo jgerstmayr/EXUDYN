@@ -50,7 +50,6 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 3000
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 0
-simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-8 #the numerical Jacobian of the contact
 simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 if not testIsActive:

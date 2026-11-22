@@ -56,7 +56,16 @@ polynomial data commented out).
    are the coordinates of all circle bodies: a chain of 60 links against a sprocket of 64 segments evaluates
    $60 \cdot 64$ distances for each of about $3 \cdot 60$ columns per Jacobian. An analytic Jacobian (the force of a
    segment depends on one circle's position and velocity, and on the curve's frame) and a box filter (the bounding
-   circle of the curve, and of each segment) are the remedies, to be measured on the chain.
+   circle of the curve, and of each segment) are the remedies, to be measured on the chain. Done in RG9.15.4 (#3635):
+   the forces of each circle on its kept regions by automatic differentiation by its 8 local inputs (centre position
+   and velocity, angular velocity of the circle body, velocity and angular velocity of marker 0), the chain rule through
+   the markers, with the turning of the frame of marker 0, $\partial \mathbf{v} / \partial \mathbf{q}$ and the derivatives of the
+   marker Jacobians, as triplets of the circles in contact; in the point model the deepest point moves with the circle,
+   $\partial \mathbf{r} / \partial \mathbf{p}_c = \mathbf{t}\mathbf{t}^T / (1 - d\,\kappa)$, $\kappa$ the curvature towards the centre. Measured
+   on `chainDriveExample.py`, 1 s (10000 steps): a Jacobian 2.1 ms before, 29 $\mu$s after; modified Newton 4.62 s to
+   2.71 s; full Newton 16 times faster; the post Newton step 0.80 s to 0.18 s by the bounding circle of the curve and the
+   segments made once. The Newton iterations per step do not change (5.6 with modified Newton); the stall near 1e-9 at
+   rest is gone, the tests run at the default tolerance.
 5. The flag `UpdateJacobian` of `PostNewtonStep` is read by no solver (#3574).
 
 ## 3. The polynomial segments and one contact model for all segments

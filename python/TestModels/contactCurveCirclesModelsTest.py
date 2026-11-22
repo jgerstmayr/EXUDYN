@@ -71,7 +71,6 @@ def Model(segments, contactModel=1, k=1e6, damping=None, polynomials=None, posit
     simulationSettings.timeIntegration.numberOfSteps = numberOfSteps
     simulationSettings.timeIntegration.endTime = endTime
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-8 #the numerical Jacobian at rest
     if trapezoidal:
         simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
     simulationSettings.solution.file.write = show

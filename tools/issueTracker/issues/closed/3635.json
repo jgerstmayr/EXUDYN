@@ -1,0 +1,15 @@
+{
+  "number": 3635,
+  "title": "ObjectContactCurveCircles: an analytic Jacobian and a bounding circle of the curve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "ObjectContactCurveCircles was differentiated numerically: every column of its Jacobian recomputed the marker data of all circle markers and the forces of all circles, which made the Jacobian of a chain drive cost about 2 ms and stalled Newton near a residual of 1e-9 for a circle at rest. The Jacobian is now analytic: the forces of each circle on its kept contact regions are differentiated by automatic differentiation by the 8 local inputs (position and velocity of the center, angular velocity of the circle body, velocity and angular velocity of marker 0), and brought to the coordinates by the marker Jacobians, the turning of the frame of marker 0, the derivatives of the velocities by the coordinates and the derivatives of the marker Jacobians; only circles with a region contribute, as sparse triplets. In the point model the deepest point moves with the circle by the curvature of the curve; the closest point is finished by Newton steps, as the golden section found it only to about 1e-8. The contact regions are found for all circles at once, with the segments made once and a bounding circle of the curve. Without the derivative of a marker Jacobian or velocity the item is differentiated numerically as before.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 10:56",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The Jacobian of ObjectContactCurveCircles is analytic: automatic differentiation of the forces of each circle by its 8 local inputs and the chain rule through the markers; the closest point of the point model finished by Newton steps; the regions of all circles with a bounding circle of the curve; no allocations per step. The chain example's Jacobian 70 times faster; the contact tests run at the default Newton tolerance.",
+  "resolvedInVersion": "1.13.816"
+}

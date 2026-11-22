@@ -219,6 +219,30 @@ def FreeBodies(mbs):
                                         centerOfMass=[0.05, -0.03*(i + 1)]))
 
 
+def ContactCurveCircles(mbs, contactModel=1):
+    """ObjectContactCurveCircles on a 2D curve body, a straight and a cubic segment, its marker off the node, and two 2D
+    rigid bodies as circles, one on a marker off its node, with damping and friction: the Jacobian by automatic
+    differentiation of the forces on the regions of the data node, through the markers"""
+    def Body(position, mass=1.):
+        node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=position))
+        return mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=mass, inertia=0.01))
+    curve = Body([0, 0, 0.05], mass=5.)
+    circles = [Body([0.25, 0.07, 0.]), Body([-0.3, 0.07, 0.2])]
+    mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=curve, localPosition=[0.02, 0.01, 0]))
+    mCircles = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=circles[0])),
+                mbs.AddMarker(MarkerBodyRigid(bodyNumber=circles[1], localPosition=[0.05, 0, 0]))]
+    #the exterior above: the segments from right to left; the second one cubic
+    segments = exu.MatrixContainer(np.array([[0.48, -0.01, -0.02, -0.01], [-0.02, -0.01, -0.52, -0.01]]))
+    slopes = exu.MatrixContainer(np.array([[0., 0.], [0.1, -0.1]]))
+    #the regions of the data node, frozen as during a Newton iteration: [ua, ub] per region, 2 regions per circle
+    regions = [0.3, 0.7, -1, -1, 1.35, 1.75, -1, -1]
+    node = mbs.AddNode(NodeGenericData(initialCoordinates=regions, numberOfDataCoordinates=len(regions)))
+    mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mCurve] + mCircles, nodeNumber=node, circlesRadii=[0.1, 0.1],
+                                            segmentsData=segments, polynomialData=slopes, contactStiffness=1e4,
+                                            contactDamping=10, dynamicFriction=0.3, frictionProportionalZone=0.1,
+                                            contactModel=contactModel))
+
+
 def ODE1Loads(mbs):
     """a load on an ODE1 coordinate and one on an ODE2 coordinate, both by user functions that read ODE1 coordinates,
     ODE2 coordinates and velocities, declared by AddODE1LoadDependencies and AddODE2LoadDependencies: the load
@@ -264,7 +288,8 @@ models = {'RigidBodies': RigidBodies, 'PointsAndContact': PointsAndContact, 'Cab
           'ContactsEP': lambda mbs: Contacts(mbs, eulerParameters), 'Hydraulic': Hydraulic, 'FreeBodies': FreeBodies,
           'ODE1Loads': ODE1Loads, 'KinematicTree': KinematicTree, 'FFRFreducedOrder': FFRFreducedOrder,
           'FFRFreducedOrderRxyz': lambda mbs: FFRFreducedOrder(mbs, exu.NodeType.RotationRxyz),
-          'FreeBodiesLieGroup': FreeBodiesLieGroup, 'ContactsLieGroup': lambda mbs: Contacts(mbs, exu.NodeType.RotationRotationVector)}
+          'FreeBodiesLieGroup': FreeBodiesLieGroup, 'ContactsLieGroup': lambda mbs: Contacts(mbs, exu.NodeType.RotationRotationVector),
+          'ContactCurveCircles': ContactCurveCircles, 'ContactCurveCirclesPoint': lambda mbs: ContactCurveCircles(mbs, contactModel=2)}
 
 
 def Build(model):
@@ -350,7 +375,8 @@ def test_theLocalODE2JacobianIsTheSystemWideOne(model, factors):
 
 
 @pytest.mark.parametrize('model', ['Contacts', 'ContactsEP', 'FreeBodies', 'KinematicTree', 'FFRFreducedOrder',
-                                   'FFRFreducedOrderRxyz', 'FreeBodiesLieGroup', 'ContactsLieGroup'])
+                                   'FFRFreducedOrderRxyz', 'FreeBodiesLieGroup', 'ContactsLieGroup', 'ContactCurveCircles',
+                                   'ContactCurveCirclesPoint'])
 @pytest.mark.parametrize('factors', [(1., 0., 0.), (0., 1., 0.)])
 def test_theContactJacobiansAreTheSystemWideOneAlsoAtVelocities(model, factors):
     local = Jacobian(model, ODE2(factors), velocities=True)

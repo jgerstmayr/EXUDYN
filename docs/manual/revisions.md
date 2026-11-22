@@ -25,7 +25,8 @@ circle give smooth forces; `contactModel = 0` is deprecated and computed as 1. T
 segment, is refused with the size it must have. Friction gives a torque on the circle body. The output variables are per
 circle (`ForceLocal`, `DisplacementLocal`, `VelocityLocal`), and `Force` and `Torque` give the load on the curve body.
 Results of models with the item change. Each circle gets the generalized forces of its own marker, also at an offset or
-on bodies of different kinds (#3625).
+on bodies of different kinds (#3625). The item has an analytic Jacobian (#3635): Newton converges at the default
+tolerances also for circles at rest, and a chain drive is computed several times faster.
 
 **CTRL-C stops a simulation cleanly**, in a console and with the interrupt of Spyder's kernel: the solver finishes the
 current step, closes its files and prints `SIMULATION STOPPED BY USER (CTRL-C)`; a running Python user function

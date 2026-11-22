@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  01:40:35 (last modified)
+* @date         2026-11-22  10:11:42 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -64,7 +64,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectContactCurveCircles
-* @brief        A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles. [REQUIRES FURTHER TESTING]
+* @brief        A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -187,8 +187,11 @@ public: // AUTO:
     //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
     virtual JacobianType::Type GetAvailableJacobians() const override
     {
-        return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);
+        return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);
     }
+
+    //! AUTO:  the Jacobian by automatic differentiation of the forces of each circle and the chain rule through the markers; false if a marker lacks the derivative of its Jacobian or of its velocity
+    virtual bool ComputeLocalJacobianODE2(const CSystemData& systemData, TemporaryComputationData& temp, const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2) const override;
 
     //! AUTO:  provide according output variable in 'value'
     virtual void GetOutputVariableConnector(OutputVariableType variableType, const MarkerDataStructure& markerData, Vector& value) const override;
@@ -208,8 +211,8 @@ public: // AUTO:
     //! AUTO:  the contact forces and torques on the circles and on the curve body, on the given contact regions
     void ComputeConnectorProperties(const MarkerDataStructure& markerData, const VectorBase<Real>& regions, Vector2D& forceCurve, Real& torqueCurve, Vector& circlesForceLocal, Vector& circlesTorqueLocal) const;
 
-    //! AUTO:  the contact regions of circle iCircle in the current configuration
-    void ComputeContactRegions(const MarkerDataStructure& markerData, Index iCircle, Real* regions) const;
+    //! AUTO:  the contact regions of all circles in the current configuration
+    void ComputeContactRegions(const MarkerDataStructure& markerData, Vector& allRegions) const;
 
     //! AUTO:  the smallest gap of each circle to the curve and its rate
     void ComputeGaps(const MarkerDataStructure& markerData, Vector& gaps, Vector& gaps_t) const;

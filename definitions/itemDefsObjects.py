@@ -17256,7 +17256,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
     mutable bool warnedRegions = false; //!< the warning on more contact regions than maximumContactRegions was shown
 """,
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles. [REQUIRES FURTHER TESTING]',
+    overallDescription=r'A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles.',
     classType=ClassTypeObject,
     miniExample=r"""    #a planar body with a circle of radius 0.1 resting on a curve of line segments (the ground line y=0)
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0,0.1,0]))
@@ -17278,9 +17278,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
     exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[1] #0.0993
     """,
     miniExamplePerformanceTest={'numberOfSteps': 514120},
-    detailedDescription=r"""    **Further testing is required**, as the class description says.
-
-    #### Definition of quantities
+    detailedDescription=r"""    #### Definition of quantities
 
     | intermediate variables | symbol | description |
     |---|---|---|
@@ -17350,6 +17348,15 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
     discontinuous iteration, which is repeated while it is larger than `discontinuous.iterationTolerance`. The data
     node is a `NodeGenericData` with $2 \cdot$ `maximumContactRegions` coordinates per circle, initialized with -1. The
     explicit solvers do not update the state.
+
+    #### The Jacobian
+
+    The Jacobian is analytic. The forces of each circle on its kept regions are differentiated, by automatic
+    differentiation, by the position and the velocity of its center, the angular velocity of its body and the motion
+    of m0, and brought to the coordinates by the Jacobians of the markers, with the turning of the frame of m0 and the
+    derivatives of the marker Jacobians; only the circles with a contact region contribute. In the point model the
+    deepest point moves along the curve with the circle, by the curvature of the curve there. Where a marker lacks the
+    derivative of its Jacobian or of its velocity, the item is differentiated numerically.
     """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeContact,
@@ -17454,7 +17461,10 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
             implementation='return true;'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',
-            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='ComputeLocalJacobianODE2',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2',
+            description=r'the Jacobian by automatic differentiation of the forces of each circle and the chain rule through the markers; false if a marker lacks the derivative of its Jacobian or of its velocity'),
         ItemFunctionDef('GetOutputVariableConnector'),
         ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GetNumberOfCircles',
@@ -17470,8 +17480,8 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
             description=r'the contact forces and torques on the circles and on the curve body, on the given contact regions'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeContactRegions',
-            args='const MarkerDataStructure& markerData, Index iCircle, Real* regions',
-            description=r'the contact regions of circle iCircle in the current configuration'),
+            args='const MarkerDataStructure& markerData, Vector& allRegions',
+            description=r'the contact regions of all circles in the current configuration'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeGaps',
             args='const MarkerDataStructure& markerData, Vector& gaps, Vector& gaps_t',

@@ -7226,6 +7226,42 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg9-15-4"></a>
+### RG9.15.4 — ObjectContactCurveCircles: the analytic Jacobian and the bounding circle of the curve (2026-11-22, #3635)
+
+- Measured first, `chainDriveExample.py` for 1 s (10000 steps, modified Newton): 4.62 s, the Jacobian 28 % (602
+  Jacobians, 2.1 ms each), the post Newton step 17 %; with full Newton 3809 Jacobians, 91 % of the time. Every column of
+  the numerical Jacobian recomputed the marker data of all circle markers and the forces of all circles.
+- `CObjectContactCurveCircles::ComputeLocalJacobianODE2` (declared in the definition, with the flags
+  `ODE2_ODE2_function`, `ODE2_ODE2_t_function`): the forces of a circle on its frozen regions are a function of 8 local
+  inputs (centre position and velocity, angular velocity of the circle body, velocity and angular velocity of marker 0,
+  `ContactInput`), templated (`ContactAt`, `CircleContact`) and differentiated with `AutoDiff<8>`; the chain rule
+  through the markers: the position and rotation Jacobians, the turning of the frame of marker 0 ($[\mathbf{p}_c]_\times$,
+  $[\mathbf{f}]_\times$ terms), $\partial \mathbf{v}/\partial \mathbf{q}$ (`GetVelocity_q`) and the derivatives of the
+  marker Jacobians (`ComputeMarkerDataJacobianDerivative` at the force of each marker); only circles with a region,
+  as sparse triplets. false (numerical) where a marker lacks the derivative of its Jacobian or of its velocity.
+- Point model: the deepest point moves with the circle, $\partial \mathbf{r}/\partial \mathbf{p}_c = \mathbf{t}\mathbf{t}^T/(1 - d\kappa)$,
+  $\kappa$ the curvature towards the centre (bounded at $1 - d\kappa \geq 0.05$ for a conformal seat), fixed at the end of a
+  piece. Found with the test: the golden section found the closest point only to about 1e-8 (the distance is flat at
+  its minimum), which made the numerical reference noisy by 10 % - `ClosestPoint` now ends with Newton steps on
+  $(\mathbf{p}_c - \mathbf{r})\cdot\mathbf{r}' = 0$.
+- `ComputeContactRegions` for all circles at once: the segments in chain order made once, a bounding circle of the
+  curve skips circles far from it.
+- No allocations per step (the solver warned of millions in the chain): the Jacobian works in `temp.markerTemp` and
+  `temp.jacobianTemp`, the segments, the regions and the kept forces of the post Newton step are `thread_local`.
+- Test: `test_systemJacobians.py` models `ContactCurveCircles` and `ContactCurveCirclesPoint` (a 2D curve body with a
+  straight and a cubic segment on an offset marker, two 2D rigid bodies as circles, one offset, damping and friction,
+  regions set in the data node): local against the system-wide numerical Jacobian, by positions, velocities and at
+  velocities - 14 cases pass (< 1e-4).
+- Measured after: a Jacobian 29 $\mu$s (70 times faster); 1 s of the chain 2.71 s with modified Newton (5.6 iterations per
+  step, unchanged), 3.04 s with full Newton (before 16 times as long); the post Newton step 0.80 s to 0.18 s.
+- The Newton stall near 1e-9 at rest (found in RG9.15.2) is gone: `newton.absoluteTolerance = 1e-8` removed from
+  `contactCurveCirclesFrictionTest.py`, `contactCurveCirclesMarkersTest.py`, `contactCurveCirclesModelsTest.py`;
+  references: contactCurveExample 0.30944656756039723 to 0.3094465675604919, the friction test 8.600000000000378 to
+  8.600000000000129, the models test 0.781792783412401 to 0.7817927834294425.
+- The remark "[REQUIRES FURTHER TESTING]" removed from the item; its description has a section on the Jacobian;
+  revisions.md, design note section 2.1 point 4.
+
 <a id="rg9-15-3"></a>
 ### RG9.15.3 — ObjectContactCurveCircles: one contact model for all segments, the regions as its state (2026-11-22, #3634)
 
