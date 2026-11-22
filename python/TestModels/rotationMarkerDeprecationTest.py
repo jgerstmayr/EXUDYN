@@ -7,7 +7,7 @@
 #           RigidBodySpringDamper applies rotationMarker0 on the same side as all joints (#2801).
 #           rotationMarker0/1 are deprecated: setting one other than the unit matrix warns where it is
 #           added, once per session and name - every time with exu.special.deprecations.warnOnce = False -
-#           and every use is counted in exu.sys['deprecationUse']['items'] (#2804, #2806). GetJointArgs
+#           and every use is counted in exu.diagnostics.deprecation as 'items.name' (#2804, #2806). GetJointArgs
 #           with a rotation for an existing marker uses no deprecated parameter.
 #
 # Author:   Johannes Gerstmayr
@@ -33,7 +33,7 @@ pb = -Ab @ np.array([-0.2, 0, 0]) #and its marker at the origin
 
 def ItemUses():
     """all recorded uses of deprecated item parameters"""
-    return sum(exu.sys.get('deprecationUse', {}).get('items', {}).values())
+    return sum(count for (name, count) in exu.diagnostics.deprecation.counts.items() if name.startswith('items.'))
 
 def Model(mbs):
     oGround = mbs.AddObject(ObjectGround())

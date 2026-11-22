@@ -12,7 +12,7 @@ You can view and download this file on Github: [simulationSettingsRenamesTest.py
 #
 # Details:  The simulation settings renamed and restructured in Exudyn 1.13 (#2813): every old name still works,
 #           with a DeprecationWarning, and reaches its new place - written under the old name, read under the
-#           new one, and the other way round; every use is counted in exu.sys['deprecationUse']; the old keys of
+#           new one, and the other way round; every use is counted in exu.diagnostics.deprecation; the old keys of
 #           a dictionary given to SetDictionary reach their new place too. The list of
 #           names is checked against the declarations by python/testing/test_checkDeprecations.py, so that it
 #           cannot miss one.
@@ -110,7 +110,7 @@ def Other(value):
     raise ValueError('no other value for ' + str(value))
 
 def Uses():
-    return sum(exu.sys.get('deprecationUse', {}).get('simulationSettings', {}).values())
+    return sum(count for (name, count) in exu.diagnostics.deprecation.counts.items() if name.startswith('simulationSettings.'))
 
 errors = 0
 used = Uses()

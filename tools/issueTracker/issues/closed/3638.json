@@ -1,0 +1,15 @@
+{
+  "number": 3638,
+  "title": "exudyn.diagnostics: the counts and records of what happened in a run",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "A module object exudyn.diagnostics with the categories localIterations, itemWarnings, solver and deprecation, each with counts (always kept), reportLevel (0 count, 1 records, 2 print), maxReportedRecords, maxPrintedEvents, GetRecords() and Reset(); Summary(), HasEvents() and Reset() over all; the records carry the item, the system and the time of the step; events from worker threads are counted under a mutex and printed by the main thread after the step; the solver prints the summary at its end with verboseMode >= 1 when the run added events. The one-time warnings of the sliding joints, the ALE joint, ObjectContactCurveCircles and ObjectContactConvexRoll move onto it, special.solver.initialConstraintsViolations becomes diagnostics.solver, exudyn.sys['deprecationUse'] and special.deprecations.recordUse become diagnostics.deprecation (names after 1.11.0, removed without deprecation); the fallback of PARDISO is counted.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 16:05",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.diagnostics with the categories localIterations, itemWarnings, solver and deprecation (counts, reportLevel, records with item, system and time, Summary, HasEvents, Reset); events from worker threads under a mutex, printed by the main thread after the step; the solver prints the counts at its end with verboseMode >= 1. The one-time warnings of the sliding joints, the ALE joint, ObjectContactCurveCircles and ObjectContactConvexRoll moved onto it; special.solver.initialConstraintsViolations, exu.sys['deprecationUse'] and special.deprecations.recordUse replaced by diagnostics.solver and diagnostics.deprecation; PARDISO fallbacks counted. Test model diagnosticsTest.py; solver.md section Diagnostics.",
+  "resolvedInVersion": "1.13.820"
+}

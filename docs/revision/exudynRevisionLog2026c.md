@@ -7226,6 +7226,32 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg9-17"></a>
+### RG9.17 — exudyn.diagnostics: the counts and records of what happened in a run (2026-11-22)
+
+- #3638, approved as proposed by the maintainer 2026-11-22. `src/Main/Diagnostics.h/.cpp`: `PyDiagnostics` with the
+  categories `localIterations`, `itemWarnings`, `solver`, `deprecation`, each a `DiagnosticsCategory` with the counts by
+  event name, the records (event, item, item number, system number, time of the step, two values named per category,
+  message), `reportLevel`, `maxReportedRecords`, `maxPrintedEvents`; bound by hand as `exu.diagnostics`
+  (`Summary(asText)`, `HasEvents()`, `Reset()`).
+- Deviation from the proposal: a mutex instead of a lock-free slot array - only the path of an event takes it, and the
+  records hold strings. The lines to print wait in the category and are printed by the main thread in `FinishStep` and
+  `FinalizeSolver`, as `pout` calls Python; the old one-time warnings printed from `ComputeODE2LHS` could run in worker
+  threads. Defaults: `itemWarnings` reportLevel 2 with maxPrintedEvents 1 (as the one-time warnings before), the others 0.
+- The solver sets the system number (`MainSolverBase::SolveSystem`) and the time of each step (after `InitializeStep`),
+  and with `verboseMode` >= 1 prints the counts at its end when the run added events.
+- Moved: the one-time warnings of `ObjectJointSliding`, `ObjectJointSliding2D`, `ObjectJointALEMoving2D` (`startOfChain`,
+  `endOfChain`), `ObjectContactCurveCircles` (`tooManyContactRegions`, its member `warnedRegions` removed), the
+  iterations of `ObjectContactConvexRoll` (`localIterations.maximumIterations`, with the residual);
+  `special.solver.initialConstraintsViolations` to `solver.counts['initialConstraintsViolations']` (the test suite resets
+  the category per model); `exu.sys['deprecationUse']` to `deprecation.counts['source.name']`, `recordUse` removed;
+  the PARDISO fallback counted as `solver.pardisoFallback`. Six test models, `test_exceptions.py` and the runners follow.
+- Test model `diagnosticsTest.py`: a mass point leaves the end of a sliding joint on a fixed cable (151 events, the first
+  record at t = 0.25 with the item, the system and the sliding coordinate), a distance constraint violated at the start
+  (a record with time nan), a deprecated name, the summary, reportLevel 0 and `Reset()`. Not done: a pytest of the
+  thread safety with the parallel solver - no item reports from the worker threads yet; RG23.7 will.
+- Manual: `solver.md` section *Diagnostics: what happened in a run*; `revisions.md`.
+
 <a id="rg9-16-6"></a>
 ### RG9.16.6 — rollerChainPolygonEffectTest.py: the scopes of the polygon effect (2026-11-22)
 

@@ -369,12 +369,11 @@ if TSScope.runTestExamples:
         exu.sys['testResult'] = TSScope.invalidResult
         exu.sys.pop('testTolerance', None)
         TSScope.testTimeStart = time.perf_counter()
-        exu.special.solver.initialConstraintsViolations = 0 #counted per model (#2234)
+        exu.diagnostics.solver.Reset() #counted per model (#2234)
         try:
             if TSScope.parallel:
                 #already run in its own interpreter; reproduce its output in the log here
                 TSScope.modelRun = TSScope.parallelResults[TSScope.file]
-                exu.special.solver.initialConstraintsViolations = TSScope.modelRun.get('initialConstraintsViolations', 0)
                 exu.Print(TSScope.modelRun['output'])
                 TSScope.testResult = TSScope.modelRun['result']
                 #the model ran in another interpreter, so its tolerance comes back with it
@@ -400,8 +399,10 @@ if TSScope.runTestExamples:
             if exu.sys.get('testResult', TSScope.invalidResult) != TSScope.invalidResult:
                 TSScope.testResult = exu.sys['testResult']
             exu.sys['testIsActive'] = False
-            if exu.special.solver.initialConstraintsViolations > 0:
-                TSScope.initialConstraintsViolations[TSScope.name] = exu.special.solver.initialConstraintsViolations
+            violations = (TSScope.modelRun.get('initialConstraintsViolations', 0) if TSScope.parallel else
+                          exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0))
+            if violations > 0:
+                TSScope.initialConstraintsViolations[TSScope.name] = violations
 
             TSScope.examplesTestErrorList[TSScope.name] = TSScope.testError
             TSScope.examplesTestSolList[TSScope.name] = TSScope.testResult
@@ -508,7 +509,7 @@ if TSScope.runMiniExamples:
         exu.config.outputDirectory = TSScope.solutionDirectory + '/MiniExamples/' + file[:-3] #(#2418)
         fileDir = '../MiniExamples/'+file
         miniTimeStart = time.perf_counter()
-        exu.special.solver.initialConstraintsViolations = 0 #counted per model (#2234)
+        exu.diagnostics.solver.Reset() #counted per model (#2234)
         try:
             testRunnerTools.ExecModel(fileDir, quiet=not writeToConsole) #as when it runs alone (#2875)
         except Exception as e:
@@ -517,8 +518,9 @@ if TSScope.runMiniExamples:
         finally:
             TSScope.testResult = exu.sys.get('testResult', TSScope.invalidResult)
             exu.sys['testIsActive'] = False
-            if exu.special.solver.initialConstraintsViolations > 0:
-                TSScope.initialConstraintsViolations['MiniExamples/' + name] = exu.special.solver.initialConstraintsViolations
+            violations = exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0)
+            if violations > 0:
+                TSScope.initialConstraintsViolations['MiniExamples/' + name] = violations
             TSScope.testError = TSScope.testResult-miniExamplesRefSol[name]
             if abs(TSScope.testError) < TSScope.testTolerance:
                 exu.Print('  MINI EXAMPLE ' + str(testExamplesCnt) + ' ("' + file + '") FINISHED SUCCESSFUL')

@@ -4,7 +4,7 @@
 # Details:  The check of the initial conditions against the constraints (#2234): a mass point on a distance
 #           constraint, a pendulum of length 1. The solver of SolveDynamic evaluates the constraints with the initial
 #           positions and velocities and warns when they are violated; the largest residuals are in the output of the
-#           solver, exu.special.solver.initialConstraintsViolations counts such time integrations.
+#           solver, exu.diagnostics.solver.counts['initialConstraintsViolations'] counts such time integrations.
 #           (1) a tangential initial velocity fulfills the constraint; (2) a radial component violates it, and the
 #           constraint force of the first step jumps; (3) with projectInitialVelocities the radial component is
 #           removed and the solution is that of (1); (4) a wrong initial distance violates the position level, which
@@ -65,19 +65,19 @@ def Pendulum(initialVelocity, distance=L, check=True, project=False, show=False)
             'maxForceStart': max(abs(f) for f in forces[1:11, 1])}
 
 checks = []
-counter0 = exu.special.solver.initialConstraintsViolations
+counter0 = exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0)
 
 #(1) consistent
 consistent = Pendulum([0, vTangential, 0])
 checks += [consistent['residualPosition'] < 1e-14, consistent['residualVelocity'] < 1e-14,
-           exu.special.solver.initialConstraintsViolations == counter0]
+           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0) == counter0]
 exu.Print('(1) consistent: residuals', consistent['residualPosition'], consistent['residualVelocity'],
           ', largest force of the first steps', consistent['maxForceStart'])
 
 #(2) a radial component of 0.5: the velocity-level residual of the distance constraint is 0.5
 radial = Pendulum([0.5, vTangential, 0], show=True)
 checks += [abs(radial['residualVelocity'] - 0.5) < 1e-14, not radial['projected'],
-           exu.special.solver.initialConstraintsViolations == counter0 + 1,
+           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0) == counter0 + 1,
            radial['maxForceStart'] > 10*consistent['maxForceStart']]
 exu.Print('(2) radial component: residual', radial['residualVelocity'], ', largest force of the first steps',
           radial['maxForceStart'])
@@ -86,19 +86,19 @@ exu.Print('(2) radial component: residual', radial['residualVelocity'], ', large
 projected = Pendulum([0.5, vTangential, 0], project=True)
 difference = cMath.norm(projected['position'] - consistent['position']) + cMath.norm(projected['velocity'] - consistent['velocity'])
 checks += [projected['projected'], projected['residualVelocity'] < 1e-14, difference < 1e-12,
-           exu.special.solver.initialConstraintsViolations == counter0 + 2]
+           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0) == counter0 + 2]
 exu.Print('(3) projected: residual after', projected['residualVelocity'], ', difference to (1)', difference)
 
 #(4) the mass 1% too far out: the position level is violated by 0.01
 position = Pendulum([0, vTangential, 0], distance=1.01*L)
 checks += [abs(position['residualPosition'] - 0.01) < 1e-12,
-           exu.special.solver.initialConstraintsViolations == counter0 + 3]
+           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0) == counter0 + 3]
 exu.Print('(4) wrong distance: residual', position['residualPosition'])
 
 #(5) no check
 unchecked = Pendulum([0.5, vTangential, 0], check=False)
 checks += [unchecked['residualPosition'] == -1, unchecked['residualVelocity'] == -1,
-           exu.special.solver.initialConstraintsViolations == counter0 + 3]
+           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0) == counter0 + 3]
 
 exu.Print('checks:', checks)
 u = sum(checks) - len(checks) + consistent['position'][0] + projected['position'][0] + radial['position'][0]

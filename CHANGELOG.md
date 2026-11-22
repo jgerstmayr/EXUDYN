@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 751 | 1.13.819 |
+| 1.13 | Newborn | 752 | 1.13.820 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.820** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.diagnostics: the counts and records of what happened in a run (#3638)
+  - description: A module object exudyn.diagnostics with the categories localIterations, itemWarnings, solver and deprecation, each with counts (always kept), reportLevel (0 count, 1 records, 2 print), maxReportedRecords, maxPrintedEvents, GetRecords() and Reset(); Summary(), HasEvents() and Reset() over all; the records carry the item, the system and the time of the step; events from worker threads are counted under a mutex and printed by the main thread after the step; the solver prints the summary at its end with verboseMode \>= 1 when the run added events. The one-time warnings of the sliding joints, the ALE joint, ObjectContactCurveCircles and ObjectContactConvexRoll move onto it, special.solver.initialConstraintsViolations becomes diagnostics.solver, exudyn.sys\['deprecationUse'\] and special.deprecations.recordUse become diagnostics.deprecation (names after 1.11.0, removed without deprecation); the fallback of PARDISO is counted.
+  - **notes:** exudyn.diagnostics with the categories localIterations, itemWarnings, solver and deprecation (counts, reportLevel, records with item, system and time, Summary, HasEvents, Reset); events from worker threads under a mutex, printed by the main thread after the step; the solver prints the counts at its end with verboseMode \>= 1. The one-time warnings of the sliding joints, the ALE joint, ObjectContactCurveCircles and ObjectContactConvexRoll moved onto it; special.solver.initialConstraintsViolations, exu.sys\['deprecationUse'\] and special.deprecations.recordUse replaced by diagnostics.solver and diagnostics.deprecation; PARDISO fallbacks counted. Test model diagnosticsTest.py; solver.md section Diagnostics.
+  - date resolved: **2026-11-22 16:05**, date raised: 2026-11-22
 - **1.13.819** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` rollerChainPolygonEffectTest.py: scopes of the polygon effect and a longer run outside the test suite (#3637)
   - description: Run outside the test suite, the polygon effect test shows the effect: 10 links on the sprocket, 0.8 s instead of 0.4 s, the scopes below the model with the speed and the acceleration of the slider against the exact ones (with the bounds omega r and omega r cos(pi/z)) and the vertical speed of a link of the strand; a guide for the slider; the checks stay on the window 0.15 s to 0.4 s.
   - **notes:** rollerChainPolygonEffectTest.py runs 0.8 s outside the test suite with 10 links on the sprocket and shows the scopes of the slider speed and acceleration against the exact ones and of the vertical speed of the strand below the model; the checks stay on 0.15 s to 0.4 s; test result 0.964597.

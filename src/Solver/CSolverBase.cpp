@@ -52,6 +52,7 @@ static STDstring FileHeaderVersionString(const SimulationSettings& simulationSet
 
 #include "Main/Experimental.h"
 extern PySpecial pySpecial;			//! special features; affects exudyn globally; treat with care
+#include "Main/Diagnostics.h"		//the time of the step for the records, the lines printed after a step (#3638)
 
 namespace py = pybind11;	//for py::object
 
@@ -89,6 +90,7 @@ bool CSolverBase::InitializeSolver(CSystem& computationalSystem, const Simulatio
 	//keep the following order!
     //output.initializationSuccessful set in InitCSolverBase
 	InitCSolverBase(); //reset all data in structure output, such that multiple calls to SolveSystem give same results
+	pyDiagnostics.eventsAtStartOfSolve = pyDiagnostics.NumberOfEvents();
 
 	//start timers at the very beginning to see all contributions to cpuStartTime
 	output.cpuStartTime = EXUstd::GetTimeInSeconds();
@@ -738,6 +740,16 @@ void CSolverBase::FinalizeSolver(CSystem& computationalSystem, const SimulationS
 {
 	output.simulationStoppedByUser = SimulationStoppedByUser(computationalSystem);
 
+	//the events of this run: the waiting lines, and the counts of all categories if there were new events
+	pyDiagnostics.FlushMessages();
+	if (output.verboseMode >= 1 && pyDiagnostics.NumberOfEvents() > pyDiagnostics.eventsAtStartOfSolve)
+	{
+		pout << "exudyn.diagnostics: " << pyDiagnostics.NumberOfEvents() - pyDiagnostics.eventsAtStartOfSolve
+			<< " event(s) in this run; the counts since the import of exudyn or exudyn.diagnostics.Reset():\n" << pyDiagnostics.SummaryString();
+	}
+	pyDiagnostics.contextSystemNumber = -1;
+	pyDiagnostics.contextTime = std::numeric_limits<Real>::quiet_NaN();
+
 	//the state at the end - also when stopped by the user, a user function or the timeout -, before the footers, which a
 	//continued run removes with the rest after the restart state (#2850); not after a failed step
 	if (simulationSettings.solution.restart.write && !IsStaticSolver() && output.finishedSuccessfully &&
@@ -1013,6 +1025,7 @@ bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSetti
 
 			//python linking, visualization, output, ... for every step
 			InitializeStep(computationalSystem, simulationSettings);
+			pyDiagnostics.contextTime = computationalSystem.GetSystemData().GetCData().currentState.time; //for the records of the events
 
 			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 			//Post Newton iteration for one time step
@@ -1168,6 +1181,7 @@ STDstring SolverTimeToString(double timeInSeconds)
 //! finish static step / time step; write output of results to file; writeSolution will switch on/off writing solution and sensor outputs
 void CSolverBase::FinishStep(CSystem& computationalSystem, const SimulationSettings& simulationSettings, bool writeSolution)
 {
+	pyDiagnostics.FlushMessages(); //the events of worker threads are printed here, as pout calls Python
 	Real t = computationalSystem.GetSystemData().GetCData().GetCurrent().GetTime();
 	Real tCPU = EXUstd::GetTimeInSeconds();
 	Real timeDelay = 2.; //print output every 2 seconds

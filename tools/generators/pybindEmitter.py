@@ -56,7 +56,9 @@ def ModuleObjectStubs(entries):
         if call == 'DefDataAccess':
             name = args[0]
             dataType = kwargs.get('dataType', '')
+            #a class held by several objects (the categories of exudyn.diagnostics) is opened by the first (#3638)
             if dataType != '' and dataType[0].isupper() and dataType not in ['SystemContainer', 'Any'] \
+                    and dataType not in classOf.values() \
                     and (name.count('.') == 0 or name.rsplit('.', 1)[0] in classOf):
                 classOf[name] = dataType
                 descriptionOf[name] = args[1]

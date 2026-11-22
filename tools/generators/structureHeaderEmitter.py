@@ -441,7 +441,7 @@ def StructureCppHeader(parseInfo):
                 #a real Python DeprecationWarning, not a printed line (#2522): the user can filter
                 #it, promote it with -W error::DeprecationWarning, and
                 #sees it once per source location instead of on every read of the setting
-                #source and name for exudyn.special.deprecations and exudyn.sys['deprecationUse'] (#2804, #2806)
+                #source and name for exudyn.special.deprecations and exudyn.diagnostics.deprecation (#2804, #2806, #3638)
                 topClass = TopClassName(Header(parseInfo, 'class')) or Header(parseInfo, 'class')
                 isTopClass = (TopClassName(Header(parseInfo, 'class')) == Header(parseInfo, 'class'))
                 deprecatedPath = ('' if isTopClass else ConvertClassName2member(Header(parseInfo, 'class'))+'.')+parameter['pythonName']

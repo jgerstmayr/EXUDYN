@@ -95,6 +95,7 @@ ctrlCStopTest
 cUtilitiesTest
 cylinderContactTest
 deleteItemsTest
+diagnosticsTest
 distanceSensor
 driveTrainTest
 emptySystemTest

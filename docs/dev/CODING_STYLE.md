@@ -337,7 +337,7 @@ Use `PyDeprecated(source, name, message)`, never `PyWarning`; from Python, `exu.
 name, message)`. `source` is `simulationSettings`, `visualizationSettings`, `items` or `functions`, `name` the deprecated
 name. It raises a real Python `DeprecationWarning`, so `-W error::DeprecationWarning` finds every use before a release
 removes the old name; each name warns once per session (`exu.special.deprecations.warnOnce = False`: on every use), and
-every use is counted in `exu.sys['deprecationUse'][source][name]` (`recordUse`), which is what a test reads (#2804,
+every use is counted in `exu.diagnostics.deprecation.counts['source.name']`, which is what a test reads (#2804,
 #2806). The warning is raised where the user's script calls into Exudyn - `mbs.AddObject(...)`, the setter of a setting -
 so it names the line that wrote the name.
 

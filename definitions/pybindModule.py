@@ -345,8 +345,6 @@ pb.DefDataAccess('special.solver.timeout','if >= 0, the solver stops after reach
                         dataType='float', isTopLevel = True)
 pb.DefDataAccess('special.solver.throwErrorWithCtrlC','CTRL-C in a console, or the interrupt of an IPython kernel (Spyder), during a simulation: the solver stops after the current step, closes its files and prints SIMULATION STOPPED BY USER (CTRL-C); a running Python user function completes; if False (default), the solve returns normally, if True, it then raises KeyboardInterrupt; a second CTRL-C during the same simulation raises KeyboardInterrupt at once, also inside a user function; this holds in the main thread of Python, elsewhere CTRL-C raises KeyboardInterrupt as Python does',
                         dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.solver.initialConstraintsViolations','the number of time integrations, since the import of exudyn, whose initial positions or velocities did not fulfill the constraints (timeIntegration.generalizedAlpha.checkInitialConstraints); it can be set to 0; the test suite reports it per test model (#2234)',
-                        dataType='int', isTopLevel = True)
 pb.DefDataAccess('special.solver.multiThreadingLoadBalancing','deprecated, removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.solver.multithreading','the threads of the solvers, which outlive a simulation: where they run, how they wait, and the persistent threads; the number of threads of a simulation is simulationSettings.parallel.numberOfThreads',
@@ -436,11 +434,9 @@ pb.DefPyFunctionAccess(cClass='', pyName='special.userInterface.SuppressAll', cN
 pb.EndCppWrittenByHand()
 
 pb.AddDocu('', section='exudyn.special.deprecations', sectionLevel=2, sectionLabel='sec-exudyn-special-deprecations')
-pb.DefDataAccess('special.deprecations','how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use, and a count of every use in the dictionary exudyn.sys[deprecationUse], by source (simulationSettings, visualizationSettings, items, functions) and name; see the C++ code class PySpecialDeprecations',
+pb.DefDataAccess('special.deprecations','how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations',
                         dataType='SpecialDeprecations', isTopLevel = True)
 pb.DefDataAccess('special.deprecations.warnOnce','if True (=default), each deprecated name warns once per session; if False, every use warns, e.g. to find all places in a script that use it',
-                        dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.deprecations.recordUse','if True (=default), every use of a deprecated name is counted in exudyn.sys[deprecationUse], by source and name, also when no warning is shown; a test reads it instead of catching warnings',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.deprecations.userFunctionListArguments','if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them; deprecated, removed in 2031 (#3008)',
                         dataType='bool', isTopLevel = True)
@@ -456,7 +452,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='special.deprecations.Reset', cName='un
                         returnType='None',
                         )
 pb.DefPyFunctionAccess(cClass='', pyName='special.deprecations.Warn', cName='unused',
-                        description='report the use of a deprecated name from Python, as the C++ side does: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.sys[deprecationUse]; stackLevel=2 attributes the warning to the caller of the function that calls Warn',
+                        description='report the use of a deprecated name from Python, as the C++ side does: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.diagnostics.deprecation; stackLevel=2 attributes the warning to the caller of the function that calls Warn',
                         argList=['source', 'name', 'message', 'stackLevel'],
                         defaultArgs=['', '', '', '2'],
                         argTypes=['str', 'str', 'str', 'int'],
@@ -495,6 +491,75 @@ pb.EndCppWrittenByHand()
 
 #the submodules exudyn.cMath and exudyn.cUtilities (definitions/pybindCMath.py, pybindCUtilities.py; #2958, #2960)
 pb.CSubmodulesHere()
+
+pb.AddDocu('', section='exudyn.diagnostics', sectionLevel=1, sectionLabel='sec-exudyn-diagnostics')
+pb.CppCode('        m.attr("diagnostics") = py::cast(&pyDiagnostics, py::return_value_policy::reference);\n')
+pb.DefDataAccess('diagnostics',r'the counts and records of what happened in a run, by category: events that do not stop a simulation but explain its result. Every event is counted by its name, always; `reportLevel` of a category decides whether it is also stored as a record (1) and printed (2). The solver prints the counts at the end of a run with new events, if `verboseMode` >= 1. See [](#sec-solver-diagnostics)',
+                        dataType='Diagnostics', isTopLevel = True)
+pb.DefDataAccess('diagnostics.localIterations',r'a category: iterations that an item runs inside its own evaluation - the contact point on the hull of `ObjectContactConvexRoll`, later the closest point on a curve - and that did not converge; the solver continues, the force of the item is wrong in that evaluation; the records carry `iterations` and `residual`; reportLevel 0 by default',
+                        dataType='DiagnosticsCategory', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.localIterations.name','the name of the category; the members below are those of every category',
+                        dataType='str', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.localIterations.description','what the category counts',
+                        dataType='str', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.localIterations.counts','a dict of the event name to the number of its events since the import of exudyn or the last Reset(); always kept',
+                        dataType='dict', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.localIterations.numberOfEvents','the number of all events of the category',
+                        dataType='int', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.localIterations.droppedRecords','the events that were counted but not stored, as maxReportedRecords was reached',
+                        dataType='int', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.localIterations.reportLevel','0: count only; 1: also store a record per event; 2: also print the first maxPrintedEvents events of each name, one line each, after the step in which they happened',
+                        dataType='int', isTopLevel = True)
+pb.DefDataAccess('diagnostics.localIterations.maxReportedRecords','the records stored at most (default 100000); further events are counted only',
+                        dataType='int', isTopLevel = True)
+pb.DefDataAccess('diagnostics.localIterations.maxPrintedEvents','with reportLevel 2, the lines printed per event name (default 10, 1 for itemWarnings)',
+                        dataType='int', isTopLevel = True)
+pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
+pb.DefPyFunctionAccess(cClass='', pyName='diagnostics.localIterations.GetRecords', cName='unused',
+                        description='the stored records (reportLevel >= 1) as a list of dicts: event, item (the type of the item, or the source of a deprecated name), itemNumber (-1 if none), systemNumber and time of the step that was solved (-1 and nan outside a solver and before the first step), the values of the category and the message',
+                        argList=[],
+                        defaultArgs=[],
+                        argTypes=[],
+                        returnType='List[dict]',
+                        )
+pb.DefPyFunctionAccess(cClass='', pyName='diagnostics.localIterations.Reset', cName='unused',
+                        description='clear the counts and the records of the category; the report settings stay',
+                        argList=[],
+                        defaultArgs=[],
+                        argTypes=[],
+                        returnType='None',
+                        )
+pb.EndCppWrittenByHand()
+pb.DefDataAccess('diagnostics.itemWarnings',r'a category: an item left its valid range - a sliding joint before the start or beyond the end of its chain (`startOfChain`, `endOfChain`), more contact regions of `ObjectContactCurveCircles` than `maximumContactRegions` (`tooManyContactRegions`); the records carry `value`; reportLevel 2 and maxPrintedEvents 1 by default, so that each event is printed once',
+                        dataType='DiagnosticsCategory', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.solver',r'a category: events of the solvers - `initialConstraintsViolations`, the time integrations whose initial positions or velocities do not fulfill the constraints (`timeIntegration.generalizedAlpha.checkInitialConstraints`), and `pardisoFallback`, a matrix that PARDISO failed to solve and SparseLU solved; the test suite reports them per test model; reportLevel 0 by default',
+                        dataType='DiagnosticsCategory', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('diagnostics.deprecation',r'a category: the uses of deprecated names, counted by `source.name`, the source being `simulationSettings`, `visualizationSettings`, `settings`, `items`, `functions` or `library`, e.g. `settings.special.solver.multiThreadingLoadBalancing`; counted also when the warning is not shown, so that a test reads it instead of catching warnings; reportLevel 0 by default',
+                        dataType='DiagnosticsCategory', isTopLevel = True, readOnly = True)
+
+pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
+pb.DefPyFunctionAccess(cClass='', pyName='diagnostics.Summary', cName='unused',
+                        description='the non-zero counts of all categories: a dict of the category name to its dict of counts, or with asText=True a text with one line per category',
+                        argList=['asText'],
+                        defaultArgs=['False'],
+                        argTypes=['bool'],
+                        returnType='Union[dict, str]',
+                        )
+pb.DefPyFunctionAccess(cClass='', pyName='diagnostics.HasEvents', cName='unused',
+                        description='True if any category has counted an event since the import of exudyn or the last Reset()',
+                        argList=[],
+                        defaultArgs=[],
+                        argTypes=[],
+                        returnType='bool',
+                        )
+pb.DefPyFunctionAccess(cClass='', pyName='diagnostics.Reset', cName='unused',
+                        description='clear the counts and the records of all categories; the report settings stay',
+                        argList=[],
+                        defaultArgs=[],
+                        argTypes=[],
+                        returnType='None',
+                        )
+pb.EndCppWrittenByHand()
 
 pb.AddDocu('', section='exudyn.experimental', sectionLevel=1, sectionLabel='sec-exudyn-experimental')
 #++++++++++

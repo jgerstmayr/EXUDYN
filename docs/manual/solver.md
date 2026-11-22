@@ -343,6 +343,48 @@ Runge-Kutta solvers) the rows are at the multiples of the period, not at the var
 step. The static solver writes at its load steps, without interpolation. The solvers of `exudyn.symbolics` follow the
 same rule (#3241), see {ref}`sec-symbolicsolvers`.
 
+(sec-solver-diagnostics)=
+### Diagnostics: what happened in a run
+
+Some events do not stop a simulation but explain its result: a local iteration of an item that did not converge, an
+item outside its valid range, a fallback of the linear solver, the use of a deprecated name. `exudyn.diagnostics`
+counts them, by category and event name, from the import of exudyn on:
+
+| category | what it counts | default |
+|---|---|---|
+| `localIterations` | iterations that an item runs inside its own evaluation and that did not converge - the contact point on the hull of `ObjectContactConvexRoll`; the solver continues, the force of the item is wrong in that evaluation | count only |
+| `itemWarnings` | an item outside its valid range: a sliding joint before the start or beyond the end of its chain (`startOfChain`, `endOfChain`), more contact regions of `ObjectContactCurveCircles` than `maximumContactRegions` (`tooManyContactRegions`) | printed once per event name |
+| `solver` | `initialConstraintsViolations`, the time integrations that start from inconsistent initial conditions ({ref}`sec-solver-initialconstraints`), and `pardisoFallback`, a matrix that PARDISO failed to solve | count only |
+| `deprecation` | the uses of deprecated names as `source.name`, also when the warning is not shown | count only |
+
+Each category has the same fields:
+
+- `counts`: a dict of the event name to its count, always kept;
+- `reportLevel`: 0 counts only, 1 also stores a record per event, 2 also prints the first `maxPrintedEvents` events of
+  each name, one line each, after the step in which they happened;
+- `maxReportedRecords` (100000) and `maxPrintedEvents` (10, for `itemWarnings` 1); `droppedRecords` counts the events
+  beyond `maxReportedRecords`;
+- `GetRecords()`: a list of dicts with `event`, `item` (the type of the item, or the source of a deprecated name),
+  `itemNumber`, `systemNumber` and `time` of the step that was solved (-1 and nan before the first step and outside a
+  solver), the values of the category (`iterations` and `residual` for `localIterations`, `value` for
+  `itemWarnings`) and the `message`;
+- `Reset()` clears the counts and records; the settings stay.
+
+`exu.diagnostics.Summary()` gives the non-zero counts of all categories as a dict, `Summary(asText=True)` as text,
+`HasEvents()` whether there is any, and `Reset()` clears all. With `verboseMode` >= 1, a solver prints the summary at
+its end when the run added an event. An item evaluated by a worker thread counts and stores its event at once; its
+line is printed by the main thread after the step.
+
+```python
+exu.diagnostics.Reset()
+exu.diagnostics.localIterations.reportLevel = 1 #store the records
+mbs.SolveDynamic(simulationSettings)
+if exu.diagnostics.HasEvents():
+    print(exu.diagnostics.Summary(asText=True))
+    for record in exu.diagnostics.localIterations.GetRecords()[:5]:
+        print(record['item'], record['itemNumber'], record['time'], record['iterations'], record['residual'])
+```
+
 (sec-explicitsolver)=
 ## Explicit solvers
 
@@ -813,8 +855,8 @@ exceeds the tolerance, naming the item:
 
 The residuals are in the output of the solver, `initialConstraintsResidualPosition` and
 `initialConstraintsResidualVelocity` (-1 if not computed), see `mbs.sys['dynamicSolver'].output` after
-`mbs.SolveDynamic(..., storeSolver=True)`; `exudyn.special.solver.initialConstraintsViolations` counts the time
-integrations that started from inconsistent initial conditions. If a constraint does not provide its velocity-level
+`mbs.SolveDynamic(..., storeSolver=True)`; `exudyn.diagnostics.solver.counts['initialConstraintsViolations']` counts the
+time integrations that started from inconsistent initial conditions, see {ref}`sec-solver-diagnostics`. If a constraint does not provide its velocity-level
 equations, the check says so and the simulation continues.
 
 With

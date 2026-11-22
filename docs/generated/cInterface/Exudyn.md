@@ -106,7 +106,6 @@ The class **exudyn** has the following **functions and structures**:
 - **`special.solver`**: special solver attributes and functions; not intended for regular users; for available features, see the C++ code class PySpecialSolver
 - **`special.solver.timeout`**: if >= 0, the solver stops after reaching accoring CPU time specified with timeout; makes sense for parameter variation, automatic testing or for long-running simulations; default=-1 (no timeout)
 - **`special.solver.throwErrorWithCtrlC`**: CTRL-C in a console, or the interrupt of an IPython kernel (Spyder), during a simulation: the solver stops after the current step, closes its files and prints SIMULATION STOPPED BY USER (CTRL-C); a running Python user function completes; if False (default), the solve returns normally, if True, it then raises KeyboardInterrupt; a second CTRL-C during the same simulation raises KeyboardInterrupt at once, also inside a user function; this holds in the main thread of Python, elsewhere CTRL-C raises KeyboardInterrupt as Python does
-- **`special.solver.initialConstraintsViolations`**: the number of time integrations, since the import of exudyn, whose initial positions or velocities did not fulfill the constraints (timeIntegration.generalizedAlpha.checkInitialConstraints); it can be set to 0; the test suite reports it per test model (#2234)
 - **`special.solver.multiThreadingLoadBalancing`**: deprecated, removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting
 - **`special.solver.multithreading`**: the threads of the solvers, which outlive a simulation: where they run, how they wait, and the persistent threads; the number of threads of a simulation is simulationSettings.parallel.numberOfThreads
 - **`special.solver.multithreading.pinThreadsToCores`**: if True (=default), the threads of a multithreaded simulation (parallel.numberOfThreads > 1) run each on a physical core of their own while it computes, the cores sharing the L3 cache of the main thread first; the main thread keeps its core and gets its previous affinity back at the end; a thread on the second logical processor of the main thread's core would slow the main thread by up to half; only on Windows (processor group 0) and Linux, and only if there are at least as many cores as threads; set False if several processes compute with threads at the same time
@@ -156,13 +155,12 @@ The class **exudyn** has the following **functions and structures**:
 (sec-exudyn-special-deprecations)=
 ### exudyn.special.deprecations
 
-- **`special.deprecations`**: how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use, and a count of every use in the dictionary exudyn.sys[deprecationUse], by source (simulationSettings, visualizationSettings, items, functions) and name; see the C++ code class PySpecialDeprecations
+- **`special.deprecations`**: how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations
 - **`special.deprecations.warnOnce`**: if True (=default), each deprecated name warns once per session; if False, every use warns, e.g. to find all places in a script that use it
-- **`special.deprecations.recordUse`**: if True (=default), every use of a deprecated name is counted in exudyn.sys[deprecationUse], by source and name, also when no warning is shown; a test reads it instead of catching warnings
 - **`special.deprecations.userFunctionListArguments`**: if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them; deprecated, removed in 2031 (#3008)
 - **`special.deprecations.symbolicStarProduct`**: if True, * of two exudyn.symbolic vectors is their scalar product and * with a symbolic matrix the matrix product, as before version 1.13.115; False (=default): it raises a TypeError, because numpy multiplies the components - dot() or @ give the products and multiply() the product of the components, alike for numpy arrays and symbolic vectors; deprecated, removed when * becomes the product of the components, as in numpy (#3015, #3016)
 - **`special.deprecations.Reset()`**: forget which names were warned about in this session, so that each one warns once more
-- **`special.deprecations.Warn(source, name, message, stackLevel = 2)`**: report the use of a deprecated name from Python, as the C++ side does: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.sys[deprecationUse]; stackLevel=2 attributes the warning to the caller of the function that calls Warn
+- **`special.deprecations.Warn(source, name, message, stackLevel = 2)`**: report the use of a deprecated name from Python, as the C++ side does: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.diagnostics.deprecation; stackLevel=2 attributes the warning to the caller of the function that calls Warn
 
 (sec-exudyn-special-usertypes)=
 ### exudyn.special.userTypes
@@ -316,6 +314,28 @@ The class **CollisionModel** has the following **functions and structures**:
 
 
 - **`Distance(shape0, HT0, shape1, HT1, analytic = True)`**: the signed distance of two ConvexShape in the frames HT0 and HT1 (exu.HT or 4x4 matrix) as a tuple (distance, point0, point1, normal): distance negative for a penetration (minus the penetration depth), point0 and point1 the closest points of the shapes (the deepest points of a penetration), normal the unit vector from shape 0 to shape 1, all global; by GJK on the cores (the sphere a point, the capsule a segment, their radii subtracted) and EPA where the cores overlap, to the rounding for spheres, capsules, boxes, triangles and points; a cylinder, whose curved side GJK and EPA approach slowly, is refined by alternating projections of the closest points (separated) and by moving shape 1 out along the normal (penetrating), to about 1e-12 of the size of the shapes when they are apart and 1e-7 within about 1e-6 of contact; with analytic=True a sphere and a cylinder by the closed formula
+
+(sec-exudyn-diagnostics)=
+## exudyn.diagnostics
+
+- **`diagnostics`**: the counts and records of what happened in a run, by category: events that do not stop a simulation but explain its result. Every event is counted by its name, always; `reportLevel` of a category decides whether it is also stored as a record (1) and printed (2). The solver prints the counts at the end of a run with new events, if `verboseMode` >= 1. See [](#sec-solver-diagnostics)
+- **`diagnostics.localIterations`**: a category: iterations that an item runs inside its own evaluation - the contact point on the hull of `ObjectContactConvexRoll`, later the closest point on a curve - and that did not converge; the solver continues, the force of the item is wrong in that evaluation; the records carry `iterations` and `residual`; reportLevel 0 by default
+- **`diagnostics.localIterations.name`**: the name of the category; the members below are those of every category
+- **`diagnostics.localIterations.description`**: what the category counts
+- **`diagnostics.localIterations.counts`**: a dict of the event name to the number of its events since the import of exudyn or the last Reset(); always kept
+- **`diagnostics.localIterations.numberOfEvents`**: the number of all events of the category
+- **`diagnostics.localIterations.droppedRecords`**: the events that were counted but not stored, as maxReportedRecords was reached
+- **`diagnostics.localIterations.reportLevel`**: 0: count only; 1: also store a record per event; 2: also print the first maxPrintedEvents events of each name, one line each, after the step in which they happened
+- **`diagnostics.localIterations.maxReportedRecords`**: the records stored at most (default 100000); further events are counted only
+- **`diagnostics.localIterations.maxPrintedEvents`**: with reportLevel 2, the lines printed per event name (default 10, 1 for itemWarnings)
+- **`diagnostics.localIterations.GetRecords()`**: the stored records (reportLevel >= 1) as a list of dicts: event, item (the type of the item, or the source of a deprecated name), itemNumber (-1 if none), systemNumber and time of the step that was solved (-1 and nan outside a solver and before the first step), the values of the category and the message
+- **`diagnostics.localIterations.Reset()`**: clear the counts and the records of the category; the report settings stay
+- **`diagnostics.itemWarnings`**: a category: an item left its valid range - a sliding joint before the start or beyond the end of its chain (`startOfChain`, `endOfChain`), more contact regions of `ObjectContactCurveCircles` than `maximumContactRegions` (`tooManyContactRegions`); the records carry `value`; reportLevel 2 and maxPrintedEvents 1 by default, so that each event is printed once
+- **`diagnostics.solver`**: a category: events of the solvers - `initialConstraintsViolations`, the time integrations whose initial positions or velocities do not fulfill the constraints (`timeIntegration.generalizedAlpha.checkInitialConstraints`), and `pardisoFallback`, a matrix that PARDISO failed to solve and SparseLU solved; the test suite reports them per test model; reportLevel 0 by default
+- **`diagnostics.deprecation`**: a category: the uses of deprecated names, counted by `source.name`, the source being `simulationSettings`, `visualizationSettings`, `settings`, `items`, `functions` or `library`, e.g. `settings.special.solver.multiThreadingLoadBalancing`; counted also when the warning is not shown, so that a test reads it instead of catching warnings; reportLevel 0 by default
+- **`diagnostics.Summary(asText = False)`**: the non-zero counts of all categories: a dict of the category name to its dict of counts, or with asText=True a text with one line per category
+- **`diagnostics.HasEvents()`**: True if any category has counted an event since the import of exudyn or the last Reset()
+- **`diagnostics.Reset()`**: clear the counts and the records of all categories; the report settings stay
 
 (sec-exudyn-experimental)=
 ## exudyn.experimental

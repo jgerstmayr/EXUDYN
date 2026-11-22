@@ -43,7 +43,7 @@ with warnings.catch_warnings():
     withFunctions = NumberOfLoads(createJointTorqueLoads=False, jointLoadUserFunctionList=[lambda mbs, t, load: load]*6)
     exu.special.deprecations.warnOnce = True
 
-uses = exu.sys['deprecationUse']['library']
+uses = [name for name in exu.diagnostics.deprecation.counts if name.startswith('library.')]
 names = [name for name in uses if 'CreateRedundantCoordinateMBS' in name]
 checks = [withLoads - without == 12, withFunctions - without == 12, len(names) == 2]
 

@@ -150,6 +150,8 @@ sys:dict
 """this dictionary is used and reserved by the system, e.g., for testsuite, graphics or system function to store module-wide data in order to avoid global Python variables; the variable exu.sys['renderState'] contains the last render state after SC.renderer.Stop() and can be used for subsequent simulations."""
 special:Special
 """special attributes and functions, such as global (solver) flags or helper functions; not intended for regular users; for available features, see the C++ code class PySpecial"""
+diagnostics:Diagnostics
+"""the counts and records of what happened in a run, by category: events that do not stop a simulation but explain its result. Every event is counted by its name, always; `reportLevel` of a category decides whether it is also stored as a record (1) and printed (2). The solver prints the counts at the end of a run with new events, if `verboseMode` >= 1. See [](#sec-solver-diagnostics)"""
 experimental:Experimental
 """Experimental features, not intended for regular users; for available features, see the C++ code class PyExperimental"""
 from exudyn.interactive import SolutionViewer as _SolutionViewer
@@ -5022,8 +5024,6 @@ class SpecialSolver:
     """if >= 0, the solver stops after reaching accoring CPU time specified with timeout; makes sense for parameter variation, automatic testing or for long-running simulations; default=-1 (no timeout)."""
     throwErrorWithCtrlC:bool
     """CTRL-C in a console, or the interrupt of an IPython kernel (Spyder), during a simulation: the solver stops after the current step, closes its files and prints SIMULATION STOPPED BY USER (CTRL-C); a running Python user function completes; if False (default), the solve returns normally, if True, it then raises KeyboardInterrupt; a second CTRL-C during the same simulation raises KeyboardInterrupt at once, also inside a user function; this holds in the main thread of Python, elsewhere CTRL-C raises KeyboardInterrupt as Python does."""
-    initialConstraintsViolations:int
-    """the number of time integrations, since the import of exudyn, whose initial positions or velocities did not fulfill the constraints (timeIntegration.generalizedAlpha.checkInitialConstraints); it can be set to 0; the test suite reports it per test model (#2234)."""
     multiThreadingLoadBalancing:bool
     """deprecated, removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting."""
     multithreading:SpecialSolverMultithreading
@@ -5067,11 +5067,9 @@ class SpecialUserInterface:
         ...
 
 class SpecialDeprecations:
-    """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use, and a count of every use in the dictionary exudyn.sys[deprecationUse], by source (simulationSettings, visualizationSettings, items, functions) and name; see the C++ code class PySpecialDeprecations"""
+    """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations"""
     warnOnce:bool
     """if True (=default), each deprecated name warns once per session; if False, every use warns, e.g. to find all places in a script that use it."""
-    recordUse:bool
-    """if True (=default), every use of a deprecated name is counted in exudyn.sys[deprecationUse], by source and name, also when no warning is shown; a test reads it instead of catching warnings."""
     userFunctionListArguments:bool
     """if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them; deprecated, removed in 2031 (#3008)."""
     symbolicStarProduct:bool
@@ -5082,7 +5080,7 @@ class SpecialDeprecations:
         ...
     @overload
     def Warn(self, source: str, name: str, message: str, stackLevel: int=2) -> None: 
-        """Report the use of a deprecated name from Python, as the C++ side does: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.sys[deprecationUse]; stackLevel=2 attributes the warning to the caller of the function that calls Warn."""
+        """Report the use of a deprecated name from Python, as the C++ side does: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.diagnostics.deprecation; stackLevel=2 attributes the warning to the caller of the function that calls Warn."""
         ...
 
 class SpecialUserTypes:
@@ -5103,6 +5101,43 @@ class SpecialUserTypes:
     @overload
     def Reset(self) -> None: 
         """Remove all names of the user types and their aliases."""
+        ...
+
+class DiagnosticsCategory:
+    """a category: iterations that an item runs inside its own evaluation - the contact point on the hull of `ObjectContactConvexRoll`, later the closest point on a curve - and that did not converge; the solver continues, the force of the item is wrong in that evaluation; the records carry `iterations` and `residual`; reportLevel 0 by default"""
+    @property
+    def name(self) -> str:
+        """the name of the category; the members below are those of every category."""
+        ...
+    @property
+    def description(self) -> str:
+        """what the category counts."""
+        ...
+    @property
+    def counts(self) -> dict:
+        """a dict of the event name to the number of its events since the import of exudyn or the last Reset(); always kept."""
+        ...
+    @property
+    def numberOfEvents(self) -> int:
+        """the number of all events of the category."""
+        ...
+    @property
+    def droppedRecords(self) -> int:
+        """the events that were counted but not stored, as maxReportedRecords was reached."""
+        ...
+    reportLevel:int
+    """0: count only; 1: also store a record per event; 2: also print the first maxPrintedEvents events of each name, one line each, after the step in which they happened."""
+    maxReportedRecords:int
+    """the records stored at most (default 100000); further events are counted only."""
+    maxPrintedEvents:int
+    """with reportLevel 2, the lines printed per event name (default 10, 1 for itemWarnings)."""
+    @overload
+    def GetRecords(self) -> List[dict]: 
+        """The stored records (reportLevel >= 1) as a list of dicts: event, item (the type of the item, or the source of a deprecated name), itemNumber (-1 if none), systemNumber and time of the step that was solved (-1 and nan outside a solver and before the first step), the values of the category and the message."""
+        ...
+    @overload
+    def Reset(self) -> None: 
+        """Clear the counts and the records of the category; the report settings stay."""
         ...
 
 class Special:
@@ -5132,9 +5167,40 @@ class Special:
     userInterface:SpecialUserInterface
     """flags that stop Exudyn from opening windows; meant for automated runs (test runners, CI, AI-assisted development), where a window that waits for a human stops everything; not intended for regular users; for available features, see the C++ code class PySpecialUserInterface."""
     deprecations:SpecialDeprecations
-    """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use, and a count of every use in the dictionary exudyn.sys[deprecationUse], by source (simulationSettings, visualizationSettings, items, functions) and name; see the C++ code class PySpecialDeprecations."""
+    """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations."""
     userTypes:SpecialUserTypes
     """the names of the user types: OutputVariableType, NodeType and MarkerType have the values UserType0 to UserType3 for user items, e.g. a strain of a user element; a name set here is written wherever Exudyn writes the type - the header of a sensor file and so the labels of PlotSensor, messages, str() - and becomes an alias of the value, e.g. exudyn.OutputVariableType.BendingStrain; the name property of the value stays UserType0; see the C++ code class PySpecialUserTypes."""
+
+class Diagnostics:
+    """the counts and records of what happened in a run, by category: events that do not stop a simulation but explain its result. Every event is counted by its name, always; `reportLevel` of a category decides whether it is also stored as a record (1) and printed (2). The solver prints the counts at the end of a run with new events, if `verboseMode` >= 1. See [](#sec-solver-diagnostics)"""
+    @property
+    def localIterations(self) -> DiagnosticsCategory:
+        """a category: iterations that an item runs inside its own evaluation - the contact point on the hull of ``ObjectContactConvexRoll``, later the closest point on a curve - and that did not converge; the solver continues, the force of the item is wrong in that evaluation; the records carry ``iterations`` and ``residual``; reportLevel 0 by default."""
+        ...
+    @property
+    def itemWarnings(self) -> DiagnosticsCategory:
+        """a category: an item left its valid range - a sliding joint before the start or beyond the end of its chain (``startOfChain``, ``endOfChain``), more contact regions of ``ObjectContactCurveCircles`` than ``maximumContactRegions`` (``tooManyContactRegions``); the records carry ``value``; reportLevel 2 and maxPrintedEvents 1 by default, so that each event is printed once."""
+        ...
+    @property
+    def solver(self) -> DiagnosticsCategory:
+        """a category: events of the solvers - ``initialConstraintsViolations``, the time integrations whose initial positions or velocities do not fulfill the constraints (``timeIntegration.generalizedAlpha.checkInitialConstraints``), and ``pardisoFallback``, a matrix that PARDISO failed to solve and SparseLU solved; the test suite reports them per test model; reportLevel 0 by default."""
+        ...
+    @property
+    def deprecation(self) -> DiagnosticsCategory:
+        """a category: the uses of deprecated names, counted by ``source.name``, the source being ``simulationSettings``, ``visualizationSettings``, ``settings``, ``items``, ``functions`` or ``library``, e.g. ``settings.special.solver.multiThreadingLoadBalancing``; counted also when the warning is not shown, so that a test reads it instead of catching warnings; reportLevel 0 by default."""
+        ...
+    @overload
+    def Summary(self, asText: bool=False) -> Union[dict, str]: 
+        """The non-zero counts of all categories: a dict of the category name to its dict of counts, or with asText=True a text with one line per category."""
+        ...
+    @overload
+    def HasEvents(self) -> bool: 
+        """True if any category has counted an event since the import of exudyn or the last Reset()."""
+        ...
+    @overload
+    def Reset(self) -> None: 
+        """Clear the counts and the records of all categories; the report settings stay."""
+        ...
 
 class Experimental:
     """Experimental features, not intended for regular users; for available features, see the C++ code class PyExperimental"""

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  10:11:42 (last modified)
+* @date         2026-11-22  15:24:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -92,7 +92,6 @@ protected: // AUTO:
 
 public: // AUTO:
     static constexpr Index nDataVariablesPerRegion = 2; //!< a contact region in the data node: its start and end in the curve parameter
-    mutable bool warnedRegions = false; //!< the warning on more contact regions than maximumContactRegions was shown
     //! AUTO: default constructor with parameter initialization
     CObjectContactCurveCircles()
     {

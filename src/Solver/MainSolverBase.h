@@ -20,6 +20,7 @@
 #include "Utilities/ReleaseAssert.h"
 #include "Utilities/BasicDefinitions.h"
 #include "Main/OutputVariable.h"
+#include "Main/Diagnostics.h"
 #include "Linalg/BasicLinalg.h"
 
 #include <pybind11/pybind11.h> //for integrated python connectivity (==>put functionality into separate file ...!!!)
@@ -214,6 +215,7 @@ public: //
 	virtual bool SolveSystem(MainSystem& mainSystem, const SimulationSettings& simulationSettings) 
 	{
 		InitializeCheckInitialized(mainSystem); //needs to be called, as otherwise, user functions will fail!
+		pyDiagnostics.contextSystemNumber = mainSystem.GetMainSystemIndex(); //for the records of the events (#3638)
 		return GetCSolver().SolveSystem(mainSystem.cSystem, simulationSettings);
 	}
 

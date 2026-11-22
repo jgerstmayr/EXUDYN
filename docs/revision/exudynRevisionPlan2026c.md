@@ -61,8 +61,9 @@ The title of each says what it does; the sentence after it, why it comes now.
    plastic strain, temperature and the initial stress as output, contour and parameter, and the distributed loads of
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
-   after ObjectContactCurveCircles and the roller chain drives were finished; the curve note converges (one question
-   open), and the diagnostics they report to are proposed (RG9.17).
+   after ObjectContactCurveCircles and the roller chain drives were finished; the curve note has converged, the curve
+   class (RG23.2) is next; exudyn.diagnostics, which they report to, exists; the failures of the explicit solvers with
+   items of a PostNewton step (RG4.45).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -91,7 +92,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
   - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
-  - RG9.17 exu.diagnostics: the counts and records of what happened in a run
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -135,7 +135,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 3 | Structural core improvements |
+| RG9 | OPEN | 2 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -3224,7 +3224,7 @@ CLOSED 2026-11-22 (#3636): rollerChainPolygonEffectTest.py - a winch (sprocket z
 
 CLOSED 2026-11-22. [log](exudynRevisionLog2026c.md#rg9-16-6)
 
-### **OPEN_RG9.17** exu.diagnostics: the counts and records of what happened in a run
+### **CLOSED_RG9.17** exu.diagnostics: the counts and records of what happened in a run
 
 Maintainer 2026-11-22, on curveMarkers.md section 5: a general `exu.diagnostics` for what a run counts and records to explain itself, the counters of `exu.special` moved there as well; clearer names than `localIterationLevel` and `maxRecords`; local iterations and warnings may be kept apart, but one general report and counter, which tells whether anything happened at all, is valuable.
 
@@ -3240,6 +3240,8 @@ Proposal:
 - Tests: a test model that provokes an event per category (a convex roll contact without root, a sliding joint at its end, a deprecated name) and checks counts, records and the summary; a pytest of the thread safety with the parallel solver.
 
 The curve and surface items of RG23 and RG24 report their local iterations through it (curveMarkers.md section 5). No issue and no sub-steps yet; waits for the maintainer.
+
+#3638, approved by the maintainer 2026-11-22 as proposed. CLOSED 2026-11-22: exudyn.diagnostics with the four categories, the one-time warnings and the counters moved onto it, a mutex on the path of an event and the lines printed by the main thread after a step; test model diagnosticsTest.py, solver.md. [log](exudynRevisionLog2026c.md#rg9-17)
 
 ## **CLOSED_RG10** Tooling and process
 

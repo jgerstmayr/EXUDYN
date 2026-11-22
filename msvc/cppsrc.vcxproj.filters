@@ -66,6 +66,9 @@
     <ClCompile Include="..\src\Main\Stdoutput.cpp">
       <Filter>Quelldateien</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\Main\Diagnostics.cpp">
+      <Filter>Quelldateien</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\System\CSensor.cpp">
       <Filter>Quelldateien</Filter>
     </ClCompile>
@@ -708,6 +711,9 @@
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Main\Stdoutput.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Main\Diagnostics.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Main\CData.h">

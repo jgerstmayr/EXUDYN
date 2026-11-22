@@ -11,6 +11,8 @@ exudyn.CSolverTimer
 exudyn.ComputeODE2Eigenvalues
 exudyn.Config
 exudyn.ConnectorMarker
+exudyn.Diagnostics
+exudyn.DiagnosticsCategory
 exudyn.DiscontinuousSettings
 exudyn.Experimental
 exudyn.ExplicitIntegrationSettings

@@ -322,9 +322,9 @@
    "fingerprint": "607bbd25112f"
   },
   "ObjectContactConvexRoll": {
-   "checked": "2026-11-08",
+   "checked": "2026-11-22",
    "by": "Claude-JG",
-   "fingerprint": "860473766dca"
+   "fingerprint": "0da20207dcb2"
   },
   "ObjectContactCoordinate": {
    "checked": "2026-11-08",
@@ -334,7 +334,7 @@
   "ObjectContactCurveCircles": {
    "checked": "2026-11-22",
    "by": "Claude-JG",
-   "fingerprint": "f6e65f036bc7"
+   "fingerprint": "bd93da9df8d8"
   },
   "ObjectContactCylinderCylinder": {
    "checked": "2026-11-18",
@@ -397,9 +397,9 @@
    "fingerprint": "1fd834d1cdd0"
   },
   "ObjectJointALEMoving2D": {
-   "checked": "2026-10-17",
+   "checked": "2026-11-22",
    "by": "Claude-JG",
-   "fingerprint": "b53d16e676ed"
+   "fingerprint": "7f12371c2f1e"
   },
   "ObjectJointGeneric": {
    "checked": "2026-11-18",
@@ -432,14 +432,14 @@
    "fingerprint": "40c59e202d26"
   },
   "ObjectJointSliding": {
-   "checked": "2026-11-13",
+   "checked": "2026-11-22",
    "by": "Claude-JG",
-   "fingerprint": "cb6b492222d7"
+   "fingerprint": "6299c6c0816f"
   },
   "ObjectJointSliding2D": {
-   "checked": "2026-11-19",
+   "checked": "2026-11-22",
    "by": "Claude-JG",
-   "fingerprint": "7cd3bb2840be"
+   "fingerprint": "e2cc4597cff0"
   },
   "ObjectJointSpherical": {
    "checked": "2026-11-08",

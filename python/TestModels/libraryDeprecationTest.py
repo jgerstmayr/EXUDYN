@@ -4,7 +4,7 @@
 # Details:  A deprecated function or argument of the Python library warns like the deprecations of the C++
 #           side (#2807): a DeprecationWarning at the line of the script that uses it, once per session
 #           and name - every time with exu.special.deprecations.warnOnce = False -, and each use counted
-#           in exu.sys['deprecationUse']['library']. graphics.BrickXYZ is a deprecated function,
+#           in exu.diagnostics.deprecation as 'library.name'. graphics.BrickXYZ is a deprecated function,
 #           bodyNumbers of the Create functions a deprecated argument (#2863), and bodyOrNodeList is not
 #           accepted; graphics.Brick, which uses BrickXYZ inside, is not deprecated and records nothing.
 #
@@ -25,7 +25,7 @@ import os
 testIsActive = exu.sys.get('testIsActive', False)
 
 def Uses(name):
-    return exu.sys.get('deprecationUse', {}).get('library', {}).get(name, 0)
+    return exu.diagnostics.deprecation.counts.get('library.' + name, 0)
 
 def FromThisScript(caught):
     """the warnings point at this script, not into the package"""

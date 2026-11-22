@@ -1039,7 +1039,7 @@ finally:
     #a model may state a tolerance of its own; 0 means it did not; the last number counts the time integrations whose
     #initial conditions did not fulfill the constraints (#2234)
     print({resultMarker!r}, repr(_testResult), repr(time.perf_counter()-start),
-          repr(float(exu.sys.get('testTolerance', 0.))), repr(exu.special.solver.initialConstraintsViolations))
+          repr(float(exu.sys.get('testTolerance', 0.))), repr(exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0)))
 """
 
 

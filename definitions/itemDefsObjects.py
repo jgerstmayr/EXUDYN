@@ -17253,7 +17253,6 @@ definitions.append(ItemDefinition(
 constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number of markers upon which arrays do not require memory allocation
 """,
     addPublicC=r"""    static constexpr Index nDataVariablesPerRegion = 2; //!< a contact region in the data node: its start and end in the curve parameter
-    mutable bool warnedRegions = false; //!< the warning on more contact regions than maximumContactRegions was shown
 """,
     cParentClass=ParentClassCObjectConnector,
     overallDescription=r'A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles.',

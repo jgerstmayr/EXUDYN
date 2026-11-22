@@ -231,7 +231,7 @@ def test_deprecationIsReportedOncePerLocation():
     systemContainer = exu.SystemContainer()
     exu.special.deprecations.Reset()
     def Uses():
-        return exu.sys.get('deprecationUse', {}).get('visualizationSettings', {}).get('general.drawWorldBasis', 0)
+        return exu.diagnostics.deprecation.counts.get('visualizationSettings.general.drawWorldBasis', 0)
     used = Uses()
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always')

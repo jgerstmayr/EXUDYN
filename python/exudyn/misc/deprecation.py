@@ -5,7 +5,7 @@
 #           decorated with Deprecated(since, expires, use), an argument reported with
 #           DeprecatedArgument(name, since, expires, use) where the function sees it. Both report
 #           through exudyn.special.deprecations - a DeprecationWarning once per session and name,
-#           counted in exudyn.sys['deprecationUse']['library'] - as the deprecations of the C++ side
+#           counted in exudyn.diagnostics.deprecation as 'library.name' - as the deprecations of the C++ side
 #           do. Every deprecation of Exudyn carries the version it was deprecated in and the year it
 #           is removed; tools/checkDeprecations.py lists them all and fails for one whose year has come.
 #

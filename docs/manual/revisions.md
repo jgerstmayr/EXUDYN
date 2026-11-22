@@ -16,6 +16,18 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**`exudyn.diagnostics` counts what happened in a run** (#3638): events that do not stop a simulation but explain its
+result, in the categories `localIterations` (a local iteration of an item that did not converge), `itemWarnings`
+(an item outside its valid range, e.g. a sliding joint at the end of its chain), `solver` and `deprecation`. Each has
+`counts`, `reportLevel` (0 counts, 1 also stores records with the item, the system and the time, 2 also prints),
+`GetRecords()` and `Reset()`; `exu.diagnostics.Summary()` and `HasEvents()` cover all, and a solver with
+`verboseMode` >= 1 prints the counts at its end. What changes for a script: `exu.sys['deprecationUse']` is replaced
+by `exu.diagnostics.deprecation.counts`, keyed `'source.name'`; `exu.special.solver.initialConstraintsViolations` by
+`exu.diagnostics.solver.counts['initialConstraintsViolations']`; `exu.special.deprecations.recordUse` is removed, as
+the uses are always counted. The one-time warnings of the sliding joints, of `ObjectJointALEMoving2D` and of
+`ObjectContactCurveCircles` are printed once per event name and counted; that of `ObjectContactConvexRoll` is
+counted only. See {ref}`sec-solver-diagnostics`.
+
 **ObjectContactCurveCircles has a new contact model** (#3634): the segments are straight, cubic or quintic
 (`polynomialData` with 0, 2 or 4 columns, used by the contact), and the penetration, radial to the circle, is integrated
 along the parts of the curve inside the circle (`contactModel = 1`, the default) or taken at the deepest point of each

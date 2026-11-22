@@ -405,6 +405,7 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #include "Main/Experimental.h"
+#include "Main/Diagnostics.h"	//exudyn.diagnostics (#3638)
 #include "Linalg/PardisoMKL.h"	//exudyn.special.solver.PardisoInfo (#3431)
 #include "Utilities/MathFunctions.h"	//exudyn.experimental.EvaluateMathFunction (#2947)
 #include "Pymodules/PyCUtilities.h"	//exudyn.cUtilities (#2960)
@@ -690,7 +691,6 @@ void Init_Pybind_manual_classes(py::module& m) {
 			[](PySpecialSolver& item, bool value) {
 				PyDeprecated("settings", "special.solver.multiThreadingLoadBalancing", "exudyn.special.solver.multiThreadingLoadBalancing is deprecated and removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting");
 				item.multiThreadingLoadBalancing = value; })
-		.def_readwrite("initialConstraintsViolations", &PySpecialSolver::initialConstraintsViolations)
 		.def_readwrite("multithreading", &PySpecialSolver::multithreading)
 		.def_readwrite("eigenSparse", &PySpecialSolver::eigenSparse)
 		.def_static("PardisoInfo", []() {
@@ -752,10 +752,9 @@ void Init_Pybind_manual_classes(py::module& m) {
 		;
 
 	//Python version of SpecialDeprecations class
-	py::class_<PySpecialDeprecations>(m, "SpecialDeprecations", "how a deprecated name is reported: once per session or on every use, and recorded in exudyn.sys['deprecationUse']")
+	py::class_<PySpecialDeprecations>(m, "SpecialDeprecations", "how a deprecated name is reported: once per session or on every use; every use is counted in exudyn.diagnostics.deprecation")
 		.def(py::init<>())
 		.def_readwrite("warnOnce", &PySpecialDeprecations::warnOnce)
-		.def_readwrite("recordUse", &PySpecialDeprecations::recordUse)
 		.def_readwrite("userFunctionListArguments", &PySpecialDeprecations::userFunctionListArguments,
 			"if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; deprecated, removed in 2031 (#3008)")
 		.def_readwrite("symbolicStarProduct", &PySpecialDeprecations::symbolicStarProduct,
@@ -763,7 +762,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def("Reset", &PySpecialDeprecations::Reset, "forget which names were warned about in this session, so that each one warns once more")
 		.def("Warn", [](const PySpecialDeprecations&, const STDstring& source, const STDstring& name, const STDstring& message, int stackLevel) {
 			PyDeprecated(source, name, message, stackLevel);
-			}, "report the use of a deprecated name from Python: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.sys['deprecationUse'][source][name]; stackLevel=2 attributes it to the caller of the function that calls Warn",
+			}, "report the use of a deprecated name from Python: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.diagnostics.deprecation as 'source.name'; stackLevel=2 attributes it to the caller of the function that calls Warn",
 			py::arg("source"), py::arg("name"), py::arg("message"), py::arg("stackLevel") = 2)
 		.def("__repr__", [](const PySpecialDeprecations& item) {
 		return STDstring(EXUstd::ToString(item));
@@ -814,6 +813,83 @@ void Init_Pybind_manual_classes(py::module& m) {
 		}
 		return result;
 		}, "internal: the images of the icons of the icon bar");
+
+	//exudyn.diagnostics (#3638): the categories are members of the one global object, so they are returned by reference
+	py::class_<DiagnosticsCategory>(m, "DiagnosticsCategory", "one category of exudyn.diagnostics: the counts of its events by name, the records and how they are reported")
+		.def_readonly("name", &DiagnosticsCategory::name)
+		.def_readonly("description", &DiagnosticsCategory::description)
+		.def_property_readonly("counts", [](const DiagnosticsCategory& item) {
+			py::dict d;
+			for (const auto& count : item.GetCounts()) { d[count.first.c_str()] = count.second; }
+			return d; }, "the number of events by name since the import of exudyn or the last Reset(); always counted")
+		.def_property_readonly("numberOfEvents", &DiagnosticsCategory::NumberOfEvents, "the number of all events of the category")
+		.def_property_readonly("droppedRecords", &DiagnosticsCategory::NumberOfDroppedRecords, "the events that were counted but not stored, as maxReportedRecords was reached")
+		.def_property("reportLevel", [](const DiagnosticsCategory& item) { return item.reportLevel; },
+			[](DiagnosticsCategory& item, Index value) {
+				if (value < 0 || value > 2) { PyError("exudyn.diagnostics: reportLevel must be 0, 1 or 2, but got " + EXUstd::ToString(value)); }
+				item.reportLevel = value; },
+			"0: count only; 1: also store a record per event; 2: also print the first maxPrintedEvents of each event")
+		.def_property("maxReportedRecords", [](const DiagnosticsCategory& item) { return item.maxReportedRecords; },
+			[](DiagnosticsCategory& item, Index value) {
+				if (value < 0) { PyError("exudyn.diagnostics: maxReportedRecords must be >= 0, but got " + EXUstd::ToString(value)); }
+				item.maxReportedRecords = value; },
+			"the records stored at most; further events are counted only")
+		.def_property("maxPrintedEvents", [](const DiagnosticsCategory& item) { return item.maxPrintedEvents; },
+			[](DiagnosticsCategory& item, Index value) {
+				if (value < 0) { PyError("exudyn.diagnostics: maxPrintedEvents must be >= 0, but got " + EXUstd::ToString(value)); }
+				item.maxPrintedEvents = value; },
+			"with reportLevel 2, the lines printed per event name")
+		.def("GetRecords", [](const DiagnosticsCategory& item) {
+			py::list list;
+			for (const DiagnosticsRecord& r : item.GetRecords())
+			{
+				py::dict d;
+				d["event"] = r.event;
+				d["item"] = r.item;
+				d["itemNumber"] = r.itemNumber;
+				d["systemNumber"] = r.systemNumber;
+				d["time"] = r.time;
+				if (item.value0Name.size()) { d[item.value0Name.c_str()] = r.value0; }
+				if (item.value1Name.size()) { d[item.value1Name.c_str()] = r.value1; }
+				d["message"] = r.message;
+				list.append(d);
+			}
+			return list; }, "the stored records (reportLevel >= 1) as a list of dicts: event, item (the type of the item or the source), itemNumber (-1 if none), systemNumber and time of the step being solved (-1 and nan outside a solver), the values of the category and the message")
+		.def("Reset", &DiagnosticsCategory::Reset, "clear the counts and the records of the category")
+		.def("__repr__", [](const DiagnosticsCategory& item) {
+			std::string counts = item.CountsString();
+			return item.name + ": " + (counts.size() ? counts : std::string("no events")) + " (reportLevel = " + EXUstd::ToString(item.reportLevel) + ")";
+			})
+		;
+
+	py::class_<PyDiagnostics>(m, "Diagnostics", "exudyn.diagnostics: the counts and records of what happened in a run")
+		.def_property_readonly("localIterations", [](PyDiagnostics& item) { return &item.localIterations; }, py::return_value_policy::reference,
+			"iterations that an item runs inside its own evaluation - the closest point on a curve, the contact point of two convex bodies, the roots of a polynomial - and that did not converge; the solver continues, the force of the item is wrong in that evaluation; records carry the iterations and the residual")
+		.def_property_readonly("itemWarnings", [](PyDiagnostics& item) { return &item.itemWarnings; }, py::return_value_policy::reference,
+			"an item left its valid range - a sliding joint at the end of its chain, more contact regions than allowed; printed once per event by default (reportLevel 2, maxPrintedEvents 1)")
+		.def_property_readonly("solver", [](PyDiagnostics& item) { return &item.solver; }, py::return_value_policy::reference,
+			"events of the solvers: initial conditions that violate the constraints, the fallback of PARDISO to SparseLU")
+		.def_property_readonly("deprecation", [](PyDiagnostics& item) { return &item.deprecation; }, py::return_value_policy::reference,
+			"the uses of deprecated names, counted by 'source.name', e.g. 'simulationSettings.parallel.numberOfThreadsMax', also when no warning is shown")
+		.def("Summary", [](PyDiagnostics& item, bool asText) -> py::object {
+			if (asText) { return py::str(item.SummaryString()); }
+			py::dict d;
+			for (DiagnosticsCategory* category : item.Categories())
+			{
+				if (category->NumberOfEvents() == 0) { continue; }
+				py::dict counts;
+				for (const auto& count : category->GetCounts()) { counts[count.first.c_str()] = count.second; }
+				d[category->name.c_str()] = counts;
+			}
+			return d; }, "the non-zero counts of all categories, as a dict of category to the dict of counts, or as text with one line per category",
+			py::arg("asText") = false)
+		.def("HasEvents", [](PyDiagnostics& item) { return item.NumberOfEvents() != 0; }, "True if any category has counted an event")
+		.def("Reset", [](PyDiagnostics& item) { item.Reset(); }, "clear the counts and the records of all categories")
+		.def("__repr__", [](PyDiagnostics& item) {
+			std::string s = item.SummaryString();
+			return std::string("exudyn.diagnostics:") + (s.size() ? "\n" + s : std::string(" no events"));
+			})
+		;
 
 	//Python version of Special class
 	py::class_<PySpecial>(m, "Special", "Special features, to be handled with care")

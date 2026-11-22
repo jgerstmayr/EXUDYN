@@ -14,7 +14,7 @@ You can view and download this file on Github: [simulationSettingsDeprecationTes
 #           the new one (#2588): parallel.multithreadedLLimitLoads (and ...Residuals, ...Jacobians,
 #           ...MassMatrices) is parallel.multithreadedLowerLimitLoads now. Writing the old name writes the new one,
 #           reading it reads the new one - also in a copy of the settings and in settings constructed on their own.
-#           Every use is counted in exu.sys['deprecationUse']; with exu.special.deprecations.warnOnce = False, every
+#           Every use is counted in exu.diagnostics.deprecation; with exu.special.deprecations.warnOnce = False, every
 #           use also warns, not only the first one of the session (#2804, #2806).
 #
 # Author:   Johannes Gerstmayr
@@ -31,7 +31,7 @@ import warnings
 testIsActive = exu.sys.get('testIsActive', False)
 
 def UseCount(name):
-    return exu.sys.get('deprecationUse', {}).get('simulationSettings', {}).get('parallel.' + name, 0)
+    return exu.diagnostics.deprecation.counts.get('simulationSettings.parallel.' + name, 0)
 
 deprecations = exu.special.deprecations
 warnOnceStored = deprecations.warnOnce

@@ -137,7 +137,6 @@ public:
     Real timeout;                           //!< specific timeout used if >= 0
     bool throwErrorWithCtrlC;               //!< switches behavior for CTRL-C; both works in console, but not in Spyder's iPython
     bool multiThreadingLoadBalancing;       //!< internal: simulationSettings.parallel.useLoadBalancing of the last solve; the Python attribute is deprecated (#3627)
-    Index initialConstraintsViolations;     //!< number of time integrations whose initial conditions did not fulfill the constraints (#2234)
     PySpecialSolverMultithreading multithreading; //!< the threads of the TaskManager (#3627)
     PySpecialSolverEigenSparse eigenSparse; //!< experimental variants of EigenSparse (#3627)
 
@@ -149,7 +148,6 @@ public:
     void Initialize()
     {
         multiThreadingLoadBalancing = true;
-        initialConstraintsViolations = 0;
         timeout = -1.; //means no timeout
         throwErrorWithCtrlC = false; //false works cleaner in Windows-console
         multithreading.Initialize();
@@ -164,7 +162,6 @@ public:
         os << "  timeout = " << timeout << "\n";
         os << "  throwErrorWithCtrlC = " << throwErrorWithCtrlC << "\n";
         os << "  multiThreadingLoadBalancing = " << multiThreadingLoadBalancing << "\n";
-        os << "  initialConstraintsViolations = " << initialConstraintsViolations << "\n";
         os << "  multithreading:\n" << multithreading;
         os << "  eigenSparse:\n" << eigenSparse;
 
@@ -311,7 +308,6 @@ class PySpecialDeprecations
 {
 public:
     bool warnOnce;      //!< true: each deprecated name warns once per session; false: every use warns, for debugging a script
-    bool recordUse;     //!< true: every use is counted in exudyn.sys['deprecationUse'][source][name], also when no warning is shown
     bool userFunctionListArguments; //!< true: Python user functions get lists instead of numpy arrays, as before #3008
     bool userFunctionListArgumentsReported; //!< its use was reported in this session; not exposed to Python
     bool symbolicStarProduct; //!< true: * of two symbolic vectors or with a symbolic matrix is the scalar or matrix product, as before #3015
@@ -327,7 +323,6 @@ public:
     void Initialize()
     {
         warnOnce = true;
-        recordUse = true;
         userFunctionListArguments = false;
         userFunctionListArgumentsReported = false;
         symbolicStarProduct = false;
@@ -342,7 +337,6 @@ public:
     virtual void Print(std::ostream& os) const
     {
         os << "  warnOnce = " << warnOnce << "\n";
-        os << "  recordUse = " << recordUse << "\n";
         os << "  userFunctionListArguments = " << userFunctionListArguments << "\n";
         os << "  symbolicStarProduct = " << symbolicStarProduct << "\n";
         os << "  names warned about = " << warned.size() << "\n";

@@ -29,7 +29,7 @@
 #include "Pymodules/PyMatrixContainer.h" //for Python user functions
 #include "Main/Experimental.h"
 
-extern PySpecial pySpecial; //special.solver counts the initial conditions that violate the constraints (#2234)
+#include "Main/Diagnostics.h" //diagnostics.solver counts the initial conditions that violate the constraints (#2234, #3638)
 
 namespace py = pybind11;	//for py::object
 
@@ -285,7 +285,12 @@ bool CSolverImplicitSecondOrderTimeInt::CheckInitialConstraints(CSystem& computa
 
 	const bool positionViolated = output.initialConstraintsResidualPosition > limitPosition;
 	bool velocityViolated = output.initialConstraintsResidualVelocity > limitVelocity;
-	if (positionViolated || velocityViolated) { pySpecial.solver.initialConstraintsViolations++; }
+	if (positionViolated || velocityViolated)
+	{
+		pyDiagnostics.solver.Event("initialConstraintsViolations", "SolveDynamic", -1, "the initial positions or velocities do not fulfill the constraints, residual "
+			+ EXUstd::ToString(output.initialConstraintsResidualPosition) + " (positions), " + EXUstd::ToString(output.initialConstraintsResidualVelocity) + " (velocities)",
+			output.initialConstraintsResidualPosition, output.initialConstraintsResidualVelocity);
+	}
 
 	STDstring projection;
 	bool factorized = false;

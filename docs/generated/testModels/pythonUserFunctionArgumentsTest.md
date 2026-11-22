@@ -132,7 +132,7 @@ checks += ['forceUserFunction returned a vector of size 2, but 4 is needed' in w
 exu.special.deprecations.userFunctionListArguments = True
 qOld = Solve(ForceList, massUserFunction=True)
 exu.special.deprecations.userFunctionListArguments = False
-used = exu.sys.get('deprecationUse', {}).get('settings', {}).get('special.deprecations.userFunctionListArguments', 0)
+used = exu.diagnostics.deprecation.counts.get('settings.special.deprecations.userFunctionListArguments', 0)
 exu.Print('userFunctionListArguments: mass matrix gets', seen['mass'], ', reported', used > 0)
 checks += [seen['mass'] == 'list', used > 0, max(abs(qOld - qNumpy)) < 1e-14]
 
