@@ -1,0 +1,16 @@
+{
+  "number": 3637,
+  "title": "rollerChainPolygonEffectTest.py: scopes of the polygon effect and a longer run outside the test suite",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Run outside the test suite, the polygon effect test shows the effect: 10 links on the sprocket, 0.8 s instead of 0.4 s, the scopes below the model with the speed and the acceleration of the slider against the exact ones (with the bounds omega r and omega r cos(pi/z)) and the vertical speed of a link of the strand; a guide for the slider; the checks stay on the window 0.15 s to 0.4 s.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 15:24",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/rollerChainPolygonEffectTest.py",
+  "releaseNotes": "rollerChainPolygonEffectTest.py runs 0.8 s outside the test suite with 10 links on the sprocket and shows the scopes of the slider speed and acceleration against the exact ones and of the vertical speed of the strand below the model; the checks stay on 0.15 s to 0.4 s; test result 0.964597.",
+  "resolvedInVersion": "1.13.819"
+}

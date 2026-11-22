@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 750 | 1.13.818 |
+| 1.13 | Newborn | 751 | 1.13.819 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.819** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` rollerChainPolygonEffectTest.py: scopes of the polygon effect and a longer run outside the test suite (#3637)
+  - description: Run outside the test suite, the polygon effect test shows the effect: 10 links on the sprocket, 0.8 s instead of 0.4 s, the scopes below the model with the speed and the acceleration of the slider against the exact ones (with the bounds omega r and omega r cos(pi/z)) and the vertical speed of a link of the strand; a guide for the slider; the checks stay on the window 0.15 s to 0.4 s.
+  - **notes:** rollerChainPolygonEffectTest.py runs 0.8 s outside the test suite with 10 links on the sprocket and shows the scopes of the slider speed and acceleration against the exact ones and of the vertical speed of the strand below the model; the checks stay on 0.15 s to 0.4 s; test result 0.964597.
+  - date resolved: **2026-11-22 15:24**, date raised: 2026-11-22
 - **1.13.818** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A test model of the polygon effect of a roller chain drive (#3636)
   - description: A driver at constant speed and a short tight span: the speed of the span varies between omega r cos(pi/z) and omega r with the tooth frequency. With RollerChainDrive and ObjectContactCurveCircles the speed of a link in the tight span scatters by about 10 percent (contact stiffness 1e7 to 1e8 per length, damping, full and modified Newton, sprocket inertia and the minimumGap seat tried), more than the 3.4 percent of z = 12; the cause - the rattling of the rollers in the seats, the vibration of the spans - and a setting or a measure (filtering, a stiffer chain, fewer teeth) that shows the effect are to be found.
   - **notes:** rollerChainPolygonEffectTest.py: a sprocket with 12 teeth at constant speed pays out a chain, pinned on it, to a slider pulled by a force; the speed of the slider against the exact kinematics from the angle of the sprocket (ratio min/max 0.96425 against 0.96349, RMS error 0.29 % of omega r). A closed drive of rigid links does not show the effect cleanly, as both sprockets fix the tight span and the contacts rattle.

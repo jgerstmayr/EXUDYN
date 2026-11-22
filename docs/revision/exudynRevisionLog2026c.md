@@ -7226,6 +7226,17 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg9-16-6"></a>
+### RG9.16.6 — rollerChainPolygonEffectTest.py: the scopes of the polygon effect (2026-11-22)
+
+- #3637: run alone, the test runs 0.8 s with 10 links on the sprocket and shows three scopes below the model: the
+  speed of the slider against the exact one and the bounds $\omega r$, $\omega r \cos(\pi/z)$; its acceleration
+  against the derivative of the exact speed (the sawtooth with the jumps at the seating of a roller, under the noise of
+  the contacts); the vertical speed of the third link of the strand. The checks stay on 0.15 s to 0.4 s: after about
+  0.5 s the transverse vibration of the longer strand grows (to 0.15 m/s) and the speed ratio of the whole run drops
+  to 0.954.
+- Test result 0.964597 (10 instead of 8 links on the sprocket).
+
 <a id="rg4-45-1"></a>
 ### RG4.45.1 — The items with a PostNewton step under the explicit solvers: the evaluation (2026-11-22)
 

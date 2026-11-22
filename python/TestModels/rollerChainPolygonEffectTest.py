@@ -8,7 +8,8 @@
 #           sprocket: the slider is at the smallest distance that one of the seated rollers allows, through the
 #           links between them. The rollers are in ObjectContactCurveCircles on the polynomial outline of
 #           RollerChainSprocket.
-#           Run alone, it shows the model in the SolutionViewer.
+#           Run alone, it runs longer and shows the model in the SolutionViewer, with scopes of the speed and the
+#           acceleration of the slider against the exact ones and of the vertical speed of the strand.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-22
@@ -40,12 +41,14 @@ p = chain.pitch
 rp = sprocket.pitchRadius
 omega = -2*pi #clockwise: the upper strand runs to the right
 force = 100 #the pull on the slider
-nWrap = 8   #the links on the sprocket
+nWrap = 10  #the links on the sprocket: the first one leaves it after about 0.9 s
 nStrand = 6 #the links of the strand
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0.04, 0, -0.02], size=0.25)])
+ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[x, 0, -0.02], size=0.09, nTiles=9) for x in [-0.005, 0.085, 0.175]]
+                                           + [graphics.Brick(centerPoint=[0.13, rp - 0.008, 0], size=[0.18, 0.004, 0.012],
+                                                           color=graphics.color.lightgrey)]) #the guide of the slider
 
 #the pins: the first on the sprocket, the last of the wrap at its top (the angle pi/2), then the strand to the right
 pins = [np.array([rp*cos(0.5*pi + 2*pi*(nWrap - i)/z), rp*sin(0.5*pi + 2*pi*(nWrap - i)/z)]) for i in range(nWrap + 1)]
@@ -68,6 +71,7 @@ mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordi
 linkMass = 7850*(2*p*chain.plateDepth*chain.plateThickness + 0.25*pi*chain.rollerDiameter**2*chain.innerWidth)
 inertiaAtPin = linkMass*(p**2 + chain.plateDepth**2)/12 + linkMass*(0.5*p)**2
 graphicsLinks = [graphics.RollerChainLink(chain, inner=True), graphics.RollerChainLink(chain, inner=False)]
+links = []
 firstPins = []
 endPins = []
 for i in range(len(pins) - 1):
@@ -75,6 +79,7 @@ for i in range(len(pins) - 1):
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[pins[i][0], pins[i][1], angle]))
     link = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=linkMass, inertia=inertiaAtPin, centerOfMass=[0.5*p, 0],
                          visualization=VObjectRigidBody2D(graphicsData=graphicsLinks[i % 2])))
+    links.append(link)
     firstPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link)))
     endPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link, localPosition=[p, 0, 0])))
 for i in range(len(firstPins) - 1):
@@ -85,7 +90,7 @@ mbs.AddObject(RevoluteJoint2D(markerNumbers=[markerAnchor, firstPins[0]], visual
 #the slider on a horizontal line, pulled to the right
 nodeSlider = mbs.AddNode(NodePoint2D(referenceCoordinates=list(pins[-1])))
 slider = mbs.AddObject(MassPoint2D(nodeNumber=nodeSlider, mass=0.05,
-                       visualization=VMassPoint2D(graphicsData=[graphics.Brick(size=[0.02, 0.012, 0.012], color=graphics.color.grey)])))
+                       visualization=VMassPoint2D(graphicsData=[graphics.Brick(size=[0.02, 0.012, 0.012], color=graphics.color.orange)])))
 markerSlider = mbs.AddMarker(MarkerBodyPosition(bodyNumber=slider))
 mbs.AddObject(RevoluteJoint2D(markerNumbers=[endPins[-1], markerSlider], visualization=VRevoluteJoint2D(show=False)))
 mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0)),
@@ -104,11 +109,17 @@ mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[markerSprocket] + firstPi
               visualization=VObjectContactCurveCircles(show=False)))
 
 sensorAngle = mbs.AddSensor(SensorNode(nodeNumber=nodeSprocket, storeInternal=True, outputVariableType=exu.OutputVariableType.Coordinates))
-sensorVelocity = mbs.AddSensor(SensorNode(nodeNumber=nodeSlider, storeInternal=True, outputVariableType=exu.OutputVariableType.Velocity))
+sensorVelocity = mbs.AddSensor(SensorNode(name='slider.Vel', nodeNumber=nodeSlider, storeInternal=True,
+                                          outputVariableType=exu.OutputVariableType.Velocity))
+sensorAcceleration = mbs.AddSensor(SensorNode(name='slider.Acc', nodeNumber=nodeSlider, storeInternal=True,
+                                              outputVariableType=exu.OutputVariableType.Acceleration))
+#the middle of the third link of the strand, which moves up and down with the roller leaving the sprocket
+sensorStrand = mbs.AddSensor(SensorBody(name='strand.Vel', bodyNumber=links[nWrap + 2], localPosition=[0.5*p, 0, 0],
+                                        storeInternal=True, outputVariableType=exu.OutputVariableType.Velocity))
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-tEnd = 0.4
+tEnd = 0.4 if testIsActive else 0.8
 stepSize = 2e-4
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
 simulationSettings.timeIntegration.endTime = tEnd
@@ -139,7 +150,8 @@ for j in range(len(t)):
         if rp*cos(alpha) + root < xMin:
             xMin = rp*cos(alpha) + root
             vExact[j] = (-rp*sin(alpha) - dy*rp*cos(alpha)/root)*psiDot[j]
-window = t > 0.15 #three tooth periods after the ramp
+aExact = np.gradient(vExact, t) #with the jumps at the seating of a roller
+window = (t > 0.15) & (t <= 0.4) #three tooth periods after the ramp; the same in the longer run outside the test suite
 vNominal = abs(omega)*rp
 ratio = np.min(v[window])/np.max(v[window])
 ratioExact = np.min(vExact[window])/np.max(vExact[window])
@@ -151,8 +163,33 @@ exu.Print('rollerChainPolygonEffectTest: errors', errors, ', speed ratio', ratio
           ', cos(pi/z)', cos(pi/z), ', speed error', errorRMS)
 
 if not testIsActive:
-    SC.visualizationSettings.openGL.light0.shadow = 0.3
-    SC.visualizationSettings.view0.scene.drawWorldBasis = False
+    vs = SC.visualizationSettings
+    vs.openGL.light0.shadow = 0.3
+    vs.view0.scene.drawWorldBasis = False
+    vs.general.autoFitScene = False
+    vs.openGL.advanced.initialCenterPoint = [0.085, -0.054, 0] #the model in the upper half, the scopes below
+    vs.openGL.advanced.initialMaxSceneSize = 0.3
+    vs.openGL.advanced.initialZoom = 0.12
+    viewWindow = vs.view0.window
+    viewWindow.showScopes = True
+    for (i, scope) in enumerate([viewWindow.scope0, viewWindow.scope1, viewWindow.scope2]):
+        scope.location = [[i/3, 0.55], [(i + 1)/3, 1]]
+    viewWindow.scope0.sensors = [[sensorVelocity, 0]] #the x-component
+    viewWindow.scope0.yLabel = 'slider speed (m/s)'
+    viewWindow.scope0.minMaxY = [0.96*vNominal*cos(pi/z), 1.04*vNominal]
+    viewWindow.scope1.sensors = [[sensorAcceleration, 0]]
+    viewWindow.scope1.yLabel = 'slider acceleration (m/s^2)'
+    viewWindow.scope1.minMaxY = [-2.5, 2.5]
+    viewWindow.scope2.sensors = [[sensorStrand, 1]] #the y-component
+    viewWindow.scope2.yLabel = 'vertical speed of the strand (m/s)'
+    #the exact speed and acceleration, and the bounds omega r cos(pi/z) and omega r of the speed
+    tEndLine = [[0, vNominal], [tEnd, vNominal]]
+    SC.renderer.scopes.SetGraphics([
+        {'type': 'Line', 'scope': 0, 'points': np.column_stack([t, vExact]).tolist(), 'color': [0, 0, 0, 1], 'width': 2, 'front': True, 'name': 'exact'},
+        {'type': 'Line', 'scope': 0, 'points': tEndLine, 'color': [0.8, 0, 0, 0.6], 'width': 1, 'name': 'omega r'},
+        {'type': 'Line', 'scope': 0, 'points': [[x, y*cos(pi/z)] for (x, y) in tEndLine], 'color': [0, 0, 0.8, 0.6], 'width': 1,
+         'name': 'omega r cos(pi/z)'},
+        {'type': 'Line', 'scope': 1, 'points': np.column_stack([t, aExact]).tolist(), 'color': [0, 0, 0, 1], 'width': 2, 'front': True, 'name': 'exact'}])
     mbs.SolutionViewer()
 
 #the failed checks and the speed ratio to 6 digits: the minimum of the sampled speed differs by 4e-12 between builds
