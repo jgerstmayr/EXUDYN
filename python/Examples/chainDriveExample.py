@@ -286,15 +286,15 @@ if False: #put one link to ground:
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[prevMarker, mGround2],
                                   visualization=VRevoluteJoint2D(drawSize=rRoller)) )
 
-nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1,0,0]*nSprocket,
-                                           numberOfDataCoordinates=3*nSprocket))
+nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*len(mLinksList), #2 contact regions per circle
+                                           numberOfDataCoordinates=4*len(mLinksList)))
 mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mSprocket]+mLinksList, nodeNumber=nGenericData,
                                         circlesRadii=[rRoller]*len(mLinksList), segmentsData=exu.MatrixContainer(segmentsData), 
                                         contactStiffness=contactStiffness, contactDamping=contactDamping))
 
 if addSecondWheel:
-    nGenericData2 = mbs.AddNode(NodeGenericData(initialCoordinates=[-1,0,0]*nSprocket,
-                                               numberOfDataCoordinates=3*nSprocket))
+    nGenericData2 = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*len(mLinksList), #2 contact regions per circle
+                                               numberOfDataCoordinates=4*len(mLinksList)))
     mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mSprocket2]+mLinksList, nodeNumber=nGenericData2,
                                             circlesRadii=[rRoller]*len(mLinksList), segmentsData=exu.MatrixContainer(segmentsData), 
                                             contactStiffness=contactStiffness, contactDamping=contactDamping))

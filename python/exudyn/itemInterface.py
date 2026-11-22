@@ -9199,32 +9199,36 @@ class VObjectContactCurveCircles:
         return str(dict(self))
 
 class ObjectContactCurveCircles:
-    r"""A contact model between a curve defined by piecewise segments and a set of circles.
+    r"""A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region.
     
-    The 2D curve may corotate in 3D with the underlying marker and also defines the plane of action for the circles. [REQUIRES FURTHER TESTING]
+    The curve moves with marker 0 and defines the plane of action of the circles. [REQUIRES FURTHER TESTING]
     
     Args:
         name: constraints's unique name
 
         markerNumbers: list of :math:`n_c+1` markers; marker :math:`m0` represents the marker carrying the curve; all other markers represent centers of :math:`n_c` circles, used in connector; type: ArrayMarkerIndex
 
-        nodeNumber: node number of a NodeGenericData with nDataVariablesPerSegment dataCoordinates per segment, needed for discontinuous iteration; data variables contain values from last PostNewton iteration: data[0+3*i] is the circle number, data[1+3*i] is the gap, data[2+3*i] is the tangential velocity (and thus contains information if it is stick or slip); type: NodeIndex
+        nodeNumber: node number of a NodeGenericData with :math:`2 \cdot` maximumContactRegions data coordinates per circle, initialized with -1, for the discontinuous iteration: the contact regions :math:`[u_a, u_b]` of each circle in the curve parameter, :math:`u_a = -1` for none, from the last post Newton step; type: NodeIndex
 
         circlesRadii: Vector containing radii of :math:`n_c` circles [SI:m]; number according to size of markerNumbers-1; type: array_like
 
         segmentsData: matrix containing a set of two planar point coordinates in each row, representing segments attached to marker :math:`m0` and undergoing contact with the circles; for segment :math:`s0` row 0 reads :math:`[p_{0x,s0},\,p_{0y,s0},\,p_{1x,s0},\,p_{1y,s0}]`; note that the segments must be ordered such that going from :math:`\mathbf{p}_0` to :math:`\mathbf{p}_1`, the exterior lies on the right (positive) side. MatrixContainer has to be provided in dense mode!; type: PyMatrixContainer
 
-        polynomialData: matrix containing coefficients for special polynomial enhancements of the linear segments; each row contains coefficients for polynomials for the according segment, prescribing slopes at beginning and end of segment as well as curvature at beginning and end of segment; slopes and curvatures are defined in a local x/y coordinate system where x is the segment axis (start: x=0; x-axis points towards end point) and the segment normal is in y-direction; MatrixContainer has to be provided in dense mode!; type: PyMatrixContainer
+        polynomialData: the normal deflection of the segments, one row per segment: :math:`n_p = 0`, straight segments; :math:`n_p = 2`, the slopes :math:`[\alpha_0, \alpha_1]` at the start and the end of the segment, a cubic deflection; :math:`n_p = 4`, the slopes and the second derivatives :math:`[\alpha_0, \alpha_1, \beta_0, \beta_1]`, a quintic deflection; slopes and second derivatives are along the chord, x from the start point to the end point and the deflection towards the exterior (the right of the chord); MatrixContainer has to be provided in dense mode; type: PyMatrixContainer
 
         dynamicFriction: dynamic friction coefficient: the friction force is :math:`\mu_d |f_N|`, regularized below frictionProportionalZone, see the equation; 0: no friction; type: float
 
         frictionProportionalZone: limit velocity [SI:m/s] up to which the friction force is proportional to the tangential velocity (regularization, against numerical oscillations); 0: no regularization; type: float
 
-        contactStiffness: normal contact stiffness [SI:N/(m*m)]; type: float
+        contactStiffness: normal contact stiffness: per length of the curve [SI:N/(m*m)] for the integral model, of the point [SI:N/m] for the point model; type: float
 
-        contactDamping: linear normal contact damping [SI:N/(m s)]; this damping is a simplification of real contact dissipation and should be used with care; the contact switches off where its force pulls, see sec-contact-damping; type: float
+        contactDamping: linear normal contact damping, per length of the curve [SI:N s/(m*m)] or of the point [SI:N s/m] as contactStiffness; this damping is a simplification of real contact dissipation and should be used with care; it does not pull, see sec-contact-damping; type: float
 
-        contactModel: number of contact model: 0) linear model for stiffness and damping, only proportional to penetration; contact force is computed from :math:`l_\mathrm{seg}\left(p \cdot  \cdot k_c + \dot p \cdot d_c \right)` as long as :math:`p>0`; while this is numerically more stable, it gives jumps in forces when sliding over contact geometry 1) contact force proportional to integral over penetration area of circle with segments, giving a smoother contact force when sliding over geometry;
+        contactModel: the contact model: 1, the integral model, the penetration integrated along the curve, :math:`\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s`; 2, the point model, :math:`(k_c \delta + d_c \dot\delta) \ev` at the deepest point of each contact region; 0 is deprecated and computed as 1
+
+        numberOfIntegrationPoints: the Gauss points of the integral model per contact region and segment, 1 to 5
+
+        maximumContactRegions: the contact regions kept per circle in the data coordinates; a roller in a seat has one, a roller touching both flanks of a tooth gap two; if a circle has more, the deepest are kept, with a warning; type: int
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -9238,7 +9242,7 @@ class ObjectContactCurveCircles:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), circlesRadii = [], segmentsData = None, polynomialData = None, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactModel = 0, activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), circlesRadii = [], segmentsData = None, polynomialData = None, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactModel = 1, numberOfIntegrationPoints = 4, maximumContactRegions = 2, activeConnector = True, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -9250,6 +9254,8 @@ class ObjectContactCurveCircles:
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
         self.contactModel = contactModel
+        self.numberOfIntegrationPoints = numberOfIntegrationPoints
+        self.maximumContactRegions = maximumContactRegions
         self.activeConnector = activeConnector
         self.visualization = _ItemVisualization(visualization, VObjectContactCurveCircles)
 
@@ -9266,6 +9272,8 @@ class ObjectContactCurveCircles:
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping
         yield 'contactModel', self.contactModel
+        yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
+        yield 'maximumContactRegions', self.maximumContactRegions
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]

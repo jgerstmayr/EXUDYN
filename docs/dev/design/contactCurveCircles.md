@@ -172,7 +172,9 @@ does not work even for smaller time steps.
 
 **What the state is.** The data coordinates hold, per circle, up to $n_R$ contact regions, each as the interval
 $[u_a, u_b]$ of the curve parameter $u = j + x/c_j$ (segment $j$, local coordinate $x$), so that a region may extend over
-several segments.
+several segments. $j$ is the place of the segment in the chain: the order of `segmentsData`, or the reverse order where
+the segments are listed against their direction (the end of each the start of the one before, as in the chain and cam
+examples); a closed curve continues a region over its last joint, $u_b > n_s$.
 
 - $2\,n_R$ data coordinates per circle; $u_a < 0$ marks an unused region.
 - $n_R$ = `maximumContactRegions`, default 2: a roller in the seat of a tooth gap has one region, a roller touching both
@@ -192,14 +194,15 @@ several segments.
 
 **In `PostNewtonStep`**, steps 1 and 2 of section 3.2 find the regions of the current positions.
 
-- The error of the discontinuous iteration is the contact force that the change of the regions would add or remove:
-  for each region, $k$ times the integral of $|\delta|$ over the parts gained or lost (integral model), or
-  $k\,|\delta_{\max}|$ of a region that appeared or vanished (point model). Below
-  `discontinuous.iterationTolerance` the step is accepted.
+- The error of the discontinuous iteration is the change of the contact forces that the new regions make: the sum
+  over the circles of $|\fv_i^{\mathrm{new}} - \fv_i^{\mathrm{kept}}|$, both at the current positions. It is small
+  where only the ends of a region move (the integrand vanishes there) and the whole force where a region appears or
+  vanishes. Below `discontinuous.iterationTolerance` the step is accepted. (Implemented this way in RG9.15.3, instead of
+  the integrals over the gained or lost parts: the same in effect and one function for both models.)
 - So, at convergence, a pulling force remains only within that tolerance.
 - The flag `UpdateJacobian` is read by no solver (#3574); the Jacobian is recomputed by the solver's own rules.
-- The behaviour with the explicit solvers, which do no discontinuous iteration, is checked in RG9.15.3 (the regions
-  updated after each step).
+- The explicit solvers do no post Newton step (`doPostNewtonIteration` is false), so the regions are never found
+  there; the item works with the implicit and the static solvers, as the other contact items with data coordinates.
 
 **The node.** `nodeNumber` stays required, a `NodeGenericData` of $2\,n_R\,n_c$ coordinates (initial values $-1$: no
 contact; the first `PostNewtonStep` or the initial state finds the regions).

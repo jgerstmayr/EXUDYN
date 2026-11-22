@@ -12,13 +12,13 @@ You can view and download this file on Github: [contactCurveCirclesMarkersTest.p
 #
 # Details:  ObjectContactCurveCircles with circle markers that are not at the reference point of their body, and with
 #           circle markers on bodies of different kinds (#3625). The curve is a straight line of two segments of
-#           length 2 on the ground, the contact side y > 0.
+#           length 2 on the ground, the contact side y > 0, with the point model (contactModel 2).
 #           - A bar of mass 2 and length 2 carries two circles of radius 0.1 at its ends (MarkerBodyRigid with a local
 #             position); it settles under gravity with damping and stays level, each circle pressed in by
-#             m g / (2 k l) for the penalty force k gap l of the default contact model; the force of each circle acts
-#             through the Jacobian of its own marker, so the bar has no torque.
+#             m g / (2 k); the force of each circle acts through the Jacobian of its own marker, so the bar has no
+#             torque.
 #           - A planar rigid body (3 coordinates) and a rigid body in 3D (7 coordinates, Euler parameters) rest each on
-#             one segment, with the gap m g / (k l) of each.
+#             one segment, with the gap m g / k of each.
 #           Run alone, it shows the bar in the SolutionViewer.
 #
 # Author:   Johannes Gerstmayr
@@ -42,7 +42,7 @@ def Check(condition, text):
         errors += 1
         exu.Print('contactCurveCirclesMarkersTest: FAILED:', text)
 
-g, k, d, radius, lSegment = 10., 1e5, 400., 0.1, 2.
+g, k, d, radius = 10., 1e5, 400., 0.1
 segments = np.array([[0,0, -2,0], [2,0, 0,0]]) #two segments of length 2 along x; the contact side is y > 0
 
 def Model(case):
@@ -56,7 +56,7 @@ def Model(case):
     bodies = []
     if case == 'bar':
         mass = 2.
-        gap = mass*g/(2*k*lSegment)
+        gap = mass*g/(2*k)
         node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0, radius - gap, 0]))
         oBar = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=mass, inertia=mass*2**2/12,
                                                visualization=VObjectRigidBody2D(graphicsData=[
@@ -68,7 +68,7 @@ def Model(case):
         bodies = [(node, gap)]
     else:
         mass = 1.
-        gap = mass*g/(k*lSegment)
+        gap = mass*g/k
         node2D = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[-1, radius - gap, 0]))
         oBody2D = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node2D, mass=mass, inertia=0.01,
                                                   visualization=VObjectRigidBody2D(graphicsData=[
@@ -81,11 +81,11 @@ def Model(case):
             mbs.AddLoad(LoadForceVector(markerNumber=marker, loadVector=[0, -mass*g, 0]))
             circleMarkers += [marker]
         bodies = [(node2D, gap), (node3D, gap)]
-    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3*len(segments), initialCoordinates=[-1,0,0]*len(segments)))
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4*len(circleMarkers), initialCoordinates=[-1]*4*len(circleMarkers)))
     mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mCurve] + circleMarkers, nodeNumber=nData,
                                             circlesRadii=[radius]*len(circleMarkers),
                                             segmentsData=exu.MatrixContainer(segments),
-                                            contactStiffness=k, contactDamping=d))
+                                            contactStiffness=k, contactDamping=d, contactModel=2))
     if case == 'bar': #a disturbance: one end pressed down at the start, the bar levels again
         mbs.AddLoad(LoadForceVector(markerNumber=circleMarkers[0], loadVector=[0, 0, 0],
                                     loadVectorUserFunction=lambda mbs, t, loadVector: [0, -20*(t < 0.05), 0]))
@@ -111,7 +111,7 @@ y = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[1]
 angle = mbs.GetNodeOutput(node, exu.OutputVariableType.Coordinates)[2] #the rotation of the bar
 exu.Print('bar: y', y, ', expected', radius - gap, '; angle', angle)
 Check(abs(angle) < 1e-6, 'the bar stays level')
-Check(abs(y - (radius - gap)) < 1e-6, 'the gap of each circle is m g / (2 k l)')
+Check(abs(y - (radius - gap)) < 1e-6, 'the gap of each circle is m g / (2 k)')
 u += y + angle
 
 mbs, bodies = Model('bodies')

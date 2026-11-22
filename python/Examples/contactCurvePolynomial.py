@@ -80,20 +80,20 @@ segmentsData[:,2:4] = np.roll(pList,2) #roll is element wise on rows and columns
 segmentsData = segmentsData[1:,:]
 nSeg = len(segmentsData)
 
-polynomialData = exu.MatrixContainer(pData)
+polynomialData = exu.MatrixContainer(pData[1:,:]) #the slopes at the ends of the segments, one row per segment
 
 mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,-b], size=3*L)])
 
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
 
-nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1,0,0]*nSeg,
-                                           numberOfDataCoordinates=3*nSeg))
+nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
+                                           numberOfDataCoordinates=4*1))
 
 mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mGround]+[mBody], 
                                         nodeNumber=nGenericData,
                                         circlesRadii=[rPin], 
                                         segmentsData=exu.MatrixContainer(segmentsData), 
-                                        #polynomialData=polynomialData,
+                                        polynomialData=polynomialData,
                                         contactStiffness=contactStiffness, contactDamping=contactDamping,
                                         visualization=VObjectContactCurveCircles(show=True, color=graphics.color.blue)
                                         ))

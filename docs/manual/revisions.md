@@ -16,6 +16,17 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**ObjectContactCurveCircles has a new contact model** (#3634): the segments are straight, cubic or quintic
+(`polynomialData` with 0, 2 or 4 columns, used by the contact), and the penetration, radial to the circle, is integrated
+along the parts of the curve inside the circle (`contactModel = 1`, the default) or taken at the deepest point of each
+contact region (`contactModel = 2`), so that conformal contacts, joints and corners of segments and several contacts of a
+circle give smooth forces; `contactModel = 0` is deprecated and computed as 1. The data node holds the contact regions,
+2 values for each of `maximumContactRegions` (2) per circle, initialized with -1 - a node of the earlier size, 3 per
+segment, is refused with the size it must have. Friction gives a torque on the circle body. The output variables are per
+circle (`ForceLocal`, `DisplacementLocal`, `VelocityLocal`), and `Force` and `Torque` give the load on the curve body.
+Results of models with the item change. Each circle gets the generalized forces of its own marker, also at an offset or
+on bodies of different kinds (#3625).
+
 **CTRL-C stops a simulation cleanly**, in a console and with the interrupt of Spyder's kernel: the solver finishes the
 current step, closes its files and prints `SIMULATION STOPPED BY USER (CTRL-C)`; a running Python user function
 completes. With `exu.special.solver.throwErrorWithCtrlC = False` (the default) the solve returns normally, with `True`

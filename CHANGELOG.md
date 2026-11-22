@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 746 | 1.13.814 |
+| 1.13 | Newborn | 747 | 1.13.815 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.815** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCircles: one contact model for straight, cubic and quintic segments, with the contact regions per circle as its state (#3634)
+  - description: The item computes the contact of each segment with one circle by a penalty force times the segment length or along the segment normal, refuses polynomialData and keeps a state per segment. Revised as in docs/dev/design/contactCurveCircles.md section 3: the segments straight, cubic or quintic (polynomialData with 0, 2 or 4 columns); the penetration radial to the circle, integrated over the parts of the curve inside the circle (contactModel 1, the default) or taken at the deepest point of each contact region (2); contactModel 0 deprecated and treated as 1; the contact regions of each circle as intervals of the curve parameter in the data coordinates, frozen during the Newton iteration and updated in the post Newton step; friction with its torque on the circle body; the outputs per circle and the force and torque on the curve body.
+  - **notes:** ObjectContactCurveCircles has one contact model for straight, cubic and quintic segments (polynomialData with 0, 2 or 4 columns): the penetration radial to the circle integrated along the curve inside the circle (contactModel 1, the default) or at the deepest point of each contact region (2), smooth over joints and corners and for conformal and multiple contacts; contactModel 0 is deprecated and computed as 1; the data node holds the contact regions of each circle (2 values for each of maximumContactRegions, initialized with -1), kept during the Newton iteration; friction gives a torque on the circle body; the outputs are per circle, and Force and Torque give the load on the curve body.
+  - date resolved: **2026-11-22 02:22**, date raised: 2026-11-22
 - **1.13.814** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCircles applies the forces of all circles with the position Jacobian of the first circle marker (#3625)
   - description: ComputeODE2LHS projects the force of circle i with GetMarkerData(1).positionJacobian instead of GetMarkerData(1+i).positionJacobian. Right only while all circle markers have equal Jacobians (markers at the reference points of bodies of the same type); a circle marker with a local position on a rotating body, or on a flexible body, gets wrong generalized forces. Fix, with a test of circles on offset markers.
   - **notes:** ObjectContactCurveCircles applies the force on each circle through the Jacobian of its own marker, so circles at an offset on a body, several circles on one body and circles on bodies of different kinds get the right generalized forces; before, all circles used the Jacobian of the first circle marker, and circle markers of different sizes were refused.

@@ -125,8 +125,8 @@ mbs.CreateSpringDamper(itemNumbers=[oGround, oFollower],
 
 
 #++++++++++++++++++++++++++++++++
-nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1,0,0]*nPoints,
-                                           numberOfDataCoordinates=3*nPoints))
+nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*len(circleMarkers), #2 contact regions per circle
+                                           numberOfDataCoordinates=4*len(circleMarkers)))
 
 mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mFollower]+circleMarkers, 
                                         nodeNumber=nGenericData,

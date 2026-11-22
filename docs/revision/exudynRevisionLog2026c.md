@@ -7226,6 +7226,45 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg9-15-3"></a>
+### RG9.15.3 — ObjectContactCurveCircles: one contact model for all segments, the regions as its state (2026-11-22, #3634)
+
+- Maintainer 2026-11-21/22: the integral (default) and the point model, contactModel 0 deprecated as integral; the data
+  node stays (Newton fails without it); the state and the refusal of a node of the old size as proposed.
+- `CObjectContactCurveCircles.cpp` rewritten (design section 3): a segment $r(\xi) = p_0 + c\xi t + w(\xi) n$ with the
+  cubic or quintic Hermite deflection of `polynomialData` (0, 2, 4 columns); the intervals inside a circle by the roots
+  of a quadratic (straight) or by 16 samples and bisection (polynomial), behind a bounding circle per segment; intervals
+  of connected segments joined into regions $[u_a, u_b]$ of the chain parameter, also over the last joint of a closed
+  curve and for segments listed against their direction (the chain and cam examples are); more regions than
+  `maximumContactRegions` keep the deepest, with one warning.
+- Forces: integral model $\int (k\delta + d\dot\delta) e\,ds$ by `numberOfIntegrationPoints` (4) Gauss points per region
+  and segment, point model at the deepest point of each region (the closest point by 8 samples and a golden section);
+  the damping does not pull; on the kept regions $\delta < 0$ pulls with $k$; regularized friction at the same points
+  against the velocity of the circle's surface point, with its torque on the circle body (rotation Jacobian of the circle
+  marker); the opposite forces on the curve body with their torque about marker 0.
+- State: $2 n_R$ data coordinates per circle; `PostNewtonStep` finds the regions of the current configuration, returns
+  $\sum_i |f_i^{new} - f_i^{kept}|$ and writes them; `UpdateJacobian` where a region appears or vanishes. The explicit
+  solvers do no post Newton step, so the item works with the implicit and static solvers only (as the other contact
+  items with data coordinates).
+- Outputs per circle: `ForceLocal`, `DisplacementLocal` (the smallest gap, also without contact), `VelocityLocal`; new
+  `Force` and `Torque` on the curve body in global coordinates. Pre-assemble: polynomialData 0/2/4 columns and one row per
+  segment, contactModel 1 or 2 (0 warns), numberOfIntegrationPoints 1-5, the size of the node named.
+- Test model `contactCurveCirclesModelsTest.py`: integral model on a line against $mg = k(aR - h^2\ln((R+a)/h))$
+  (penetration within 0.1 %); point model $h = R - mg/k$ to 1e-9 with `Force` = [0, -mg, 0] and `Torque` = -0.5 mg about
+  the origin; the circle across a joint and across the closing joint of a closed box at the height of one segment
+  (5e-12), one region over the closing joint; a V-groove of 30 degrees with two regions at $h = (R-\delta)/\cos 30°$ to
+  1e-9; rolling with friction at $v = 2/3 v_0$ ($v = 0.66663$, $\omega R = 0.66600$); a disc in a parabolic bowl of
+  10 quintic segments, without friction and damping, trapezoidal rule: from x = 0.4 to -0.398.
+- Updated: `contactCurveCirclesFrictionTest.py` (point model, the friction torque turns the disc up to $\omega R = 0.4$ at
+  t = 0.2, as expected), `contactCurveCirclesMarkersTest.py` (point model), `contactCurveExample.py` (0.30961 ->
+  0.30945), the MiniExample (k = 1e6 per length: 0.09934), the examples chainDriveExample, camFollowerExample,
+  contactCurveWithLongCurve and contactCurvePolynomial (the data node; the last with its polynomialData, which it had
+  commented out) - all run; chainDriveExample takes 52 s (the numerical Jacobian over all circles, RG9.15.4).
+- Found (RG9.15.2): at rest with the numerical Jacobian, Newton stalls near a residual of 1e-9; the tests set
+  `newton.absoluteTolerance` 1e-8 - for RG9.15.4 with the analytic Jacobian.
+- Documentation: the item description (geometry, the two models, friction, the contact state), revisions.md,
+  contactCurveCircles.md section 3.4 (the error as the change of the forces, the chain order, the explicit solvers).
+
 <a id="rg22-1-25"></a>
 ### RG22.1.25 — ObjectSolidFEM: surface pressure (2026-11-19, #3599)
 

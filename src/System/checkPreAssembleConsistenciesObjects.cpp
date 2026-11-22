@@ -1316,12 +1316,30 @@ bool MainObjectContactCurveCircles::CheckPreAssembleConsistency(const MainSystem
 		return false;
 	}
 
+	const auto& parameters = cObject->GetParameters();
+	if (parameters.contactModel > 2)
+	{
+		errorString = "CObjectContactCurveCircles: contactModel must be 1 (integral model) or 2 (point model), got " + EXUstd::ToString(parameters.contactModel);
+		return false;
+	}
+	if (parameters.contactModel == 0) //deprecated, computed as the integral model (#3634)
+	{
+		PyWarning("ObjectContactCurveCircles: contactModel 0 is deprecated and computed as contactModel 1, the integral model; "
+			"set contactModel = 1 (or 2, the point model)");
+	}
+	if (parameters.numberOfIntegrationPoints < 1 || parameters.numberOfIntegrationPoints > 5)
+	{
+		errorString = "CObjectContactCurveCircles: numberOfIntegrationPoints must be 1 to 5, got " + EXUstd::ToString(parameters.numberOfIntegrationPoints);
+		return false;
+	}
+
 	Index nc = ((const CNodeGenericData&)(cObject->GetCSystemData()->GetCNode(node))).GetNumberOfDataCoordinates();
 	if (nc != cObject->GetDataVariablesSize())
 	{
 		errorString = STDstring("CObjectContactCurveCircles: NodeGenericData (Node ") +
 			EXUstd::ToString(node) + ") must have " + EXUstd::ToString(cObject->GetDataVariablesSize())
-			+ " coordinates, being 3 coordinates per contact circle; (found: " + EXUstd::ToString(nc) + ")";
+			+ " coordinates, 2*maximumContactRegions = " + EXUstd::ToString(2 * parameters.maximumContactRegions) +
+			" per circle, initialized with -1; found: " + EXUstd::ToString(nc);
 		return false;
 	}
 
@@ -1352,13 +1370,17 @@ bool MainObjectContactCurveCircles::CheckPreAssembleConsistency(const MainSystem
 
 
 	
-	if (cObject->GetParameters().polynomialData.NumberOfColumns() != 0)
+	Index nPolynomial = cObject->GetParameters().polynomialData.NumberOfColumns();
+	if (nPolynomial != 0 && nPolynomial != 2 && nPolynomial != 4)
 	{
-		errorString = STDstring("CObjectContactCurveCircles: polynomialData must have zero size, as it is not implemented yet");
+		errorString = STDstring("CObjectContactCurveCircles: polynomialData must have 0, 2 (the slopes at the ends: cubic segments) or 4 columns (and the second derivatives: quintic segments), got ") + EXUstd::ToString(nPolynomial);
 		return false;
 	}
-
-	//add check for polynomialData having same rows as cObject->GetNumberOfSegments()
+	if (nPolynomial != 0 && cObject->GetParameters().polynomialData.NumberOfRows() != cObject->GetParameters().segmentsData.NumberOfRows())
+	{
+		errorString = STDstring("CObjectContactCurveCircles: polynomialData must have one row per segment, as segmentsData");
+		return false;
+	}
 
 	//segment data structure (rows is used to define the number of segments)
 	if (cObject->GetParameters().segmentsData.NumberOfColumns() != 4)

@@ -17252,13 +17252,11 @@ definitions.append(ItemDefinition(
     addIncludesC=r"""#include "Pymodules/PyMatrixContainer.h"//for data matrices
 constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number of markers upon which arrays do not require memory allocation
 """,
-    addPublicC=r"""    static constexpr Index nDataVariablesPerSegment = 3; //number of data variables per circle marker
-    static constexpr Index dataIndexCircle = 0; //!< index in data node (per segment) representing circle number
-    static constexpr Index dataIndexGap = 1; //!< index in data node (per segment) representing gap
-    static constexpr Index dataIndexVtangent = 2; //!< index in data node (per segment) representing tangent velocity
+    addPublicC=r"""    static constexpr Index nDataVariablesPerRegion = 2; //!< a contact region in the data node: its start and end in the curve parameter
+    mutable bool warnedRegions = false; //!< the warning on more contact regions than maximumContactRegions was shown
 """,
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A contact model between a curve defined by piecewise segments and a set of circles. The 2D curve may corotate in 3D with the underlying marker and also defines the plane of action for the circles. [REQUIRES FURTHER TESTING]',
+    overallDescription=r'A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles. [REQUIRES FURTHER TESTING]',
     classType=ClassTypeObject,
     miniExample=r"""    #a planar body with a circle of radius 0.1 resting on a curve of line segments (the ground line y=0)
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0,0.1,0]))
@@ -17267,16 +17265,17 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
     mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
     mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
     segments = np.array([[1,0, -1,0]]) #one segment [x0,y0, x1,y1]; the contact side (y > 0) is on the right of p0 -> p1
-    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[-1,0,0]))
+    #the contact regions of the circle: 2 regions of 2 values each, -1: no contact
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[-1]*4))
     mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mCurve, mCircle], nodeNumber=nData, circlesRadii=[0.1],
                                             segmentsData=exu.MatrixContainer(segments),
-                                            contactStiffness=1e4, contactDamping=100))
+                                            contactStiffness=1e6, contactDamping=1e3))
 
     mbs.Assemble()
     mbs.SolveDynamic()
 
-    #at rest: 0.1 - F/k
-    exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[1] #0.099
+    #at rest: the penetration delta of the circle with k*int(delta)ds = 10, about (4/3)*sqrt(2*R)*k*delta^1.5
+    exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[1] #0.0993
     """,
     miniExamplePerformanceTest={'numberOfSteps': 514120},
     detailedDescription=r"""    **Further testing is required**, as the class description says.
@@ -17286,42 +17285,80 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
     | intermediate variables | symbol | description |
     |---|---|---|
     | marker m0 position, orientation | $\LU{0}{\pv}_{m0}$, $\LU{0,m0}{\Rot}$ | the frame carrying the curve, which lies in its $x$-$y$ plane; a rotation of it is given to the marker as its `localHT` |
-    | circle markers | $\LU{0}{\pv}_{c_i}$ | centers of the $n_c$ circles with radii `circlesRadii` |
-    | segments | $\Dm$ | `segmentsData`: one straight segment per row, two planar points in the curve frame |
-    | polynomials | $\Pm$ | `polynomialData`: optional coefficients that bend each segment in the drawing only; the contact does not use them, it uses the straight segments |
-    | data coordinates | $\xv$ | per segment, the state of the last post Newton step |
+    | circle markers | $\LU{0}{\pv}_{c_i}$ | centers of the $n_c$ circles with radii $R_i$ = `circlesRadii`, in the frame of m0 $\pv_{c_i}$ |
+    | segment $j$ | $\pv_{0,j}$, $\pv_{1,j}$ | a row of `segmentsData`: the chord of the segment, of length $c_j$, with the tangent $\tv_j$ and the normal $\nv_j$ to the exterior, on the right of $\pv_{0,j} \to \pv_{1,j}$ |
+    | deflection | $w_j(\xi)$ | the normal deflection of segment $j$ along its chord, $\xi \in [0,1]$, from the row of `polynomialData` |
+    | curve point | $\rv_j(\xi)$ | $\rv_j(\xi) = \pv_{0,j} + c_j \xi \tv_j + w_j(\xi) \nv_j$ |
+    | curve parameter | $u$ | $u = j + \xi$ on segment $j$ |
+    | contact region | $[u_a, u_b]$ | a connected part of the curve inside circle $i$, which may extend over connected segments |
+    | data coordinates | $\xv$ | per circle, `maximumContactRegions` regions $[u_a, u_b]$, $u_a = -1$ for none |
 
-    #### Geometric relations
+    #### Geometry
 
-    The circle centers are transformed into the frame of the curve and projected into its plane. For each
-    segment and each circle, the gap is the distance of the circle center from the segment minus the
-    radius; a segment takes the circle with the largest penetration. The penetration is integrated along
-    the part of the segment in contact, so that the contact stiffness does not depend on how finely the
-    curve is divided.
+    A segment is straight without `polynomialData`. With 2 columns $[\alpha_0, \alpha_1]$, the deflection is the cubic
+    Hermite polynomial with $w(0) = w(1) = 0$ and the slopes $w'(0) = \alpha_0$, $w'(c_j) = \alpha_1$ along the chord;
+    with 4 columns $[\alpha_0, \alpha_1, \beta_0, \beta_1]$, it is the quintic one with, in addition, the second
+    derivatives $w''(0) = \beta_0$, $w''(c_j) = \beta_1$ - for small slopes the curvatures at the ends. A curve is
+    $C^1$ where the slopes of adjacent segments agree, and nearly $C^2$ with the quintic deflection.
 
-    #### Connector forces
+    A point of the curve is inside circle $i$ where $|\rv_j(\xi) - \pv_{c_i}| < R_i$. The ends of the intervals of
+    $\xi$ inside the circle are the roots of $|\rv_j(\xi) - \pv_{c_i}|^2 - R_i^2$, a polynomial in $\xi$; intervals of
+    connected segments that meet form one contact region. The penetration of a curve point and its direction, which
+    pushes the circle out, are
 
-    Per segment in contact, the normal force follows from `contactStiffness`, `contactDamping` and the
-    integrated penetration, as `contactModel` selects; it acts in the plane of the curve on the circle
-    center and, with opposite sign, on marker 0 with the torque of its lever arm. A segment must be short
-    enough that only one circle touches it at a time, which the connector warns about.
+    $$
+    \delta = R_i - |\rv - \pv_{c_i}|, \quad \ev = \frac{\pv_{c_i} - \rv}{|\pv_{c_i} - \rv|},
+    $$
 
-    With `dynamicFriction` $\mu_d > 0$, a friction force acts in the tangential direction $\tv$ of the contact,
-    against the tangential relative velocity $v_t$ of the circle center against the curve,
+    and $\dot \delta = -\ev\tp (\vv_{c_i} - \vv_r)$ with the velocity $\vv_r$ of the curve point, which moves with m0.
+
+    #### Contact forces
+
+    With `contactModel` 1 (the integral model), the force on circle $i$ is the integral over its contact regions,
+
+    $$
+    \fv_i = \int (k_c\,\delta + d_c\,\dot\delta)\, \ev\, \mathrm{d}s ,
+    $$
+
+    the force of a bedding of springs along the curve, of the potential $\frac{k_c}{2}\int \delta^2\, \mathrm{d}s$; it
+    is integrated by Gauss points, `numberOfIntegrationPoints` per region and segment. The force rises from zero when
+    contact starts, as $\delta$ vanishes at the ends of a region, and a roller in a seat of a slightly larger radius
+    gets the force of the arc it touches. With `contactModel` 2 (the point model), each contact region gives the force
+    $(k_c\,\delta + d_c\,\dot\delta)\, \ev$ at its deepest point. `contactModel` 0 is deprecated and computed as 1.
+    The damping does not pull: the pressure $k_c\,\delta + d_c\,\dot\delta$ is at least 0.
+
+    With `dynamicFriction` $\mu_d > 0$, a friction force acts at the same points in the tangential direction
+    $\tv_c = [-e_y,\, e_x]\tp$, against the tangential velocity $v_t$ of the surface point $\pv_{c_i} - R_i \ev$ of the
+    circle, which includes the rotation of the circle body, relative to the curve point,
 
     $$
     f_t = -\mu_d\, |f_N|\, \frac{v_t}{v_{reg}} \;\; \mathrm{for} \;\; |v_t| < v_{reg}, \quad
     f_t = -\mu_d\, |f_N|\, \mathrm{sign}(v_t) \;\; \mathrm{otherwise},
     $$
 
-    with `frictionProportionalZone` $v_{reg}$ (0: no regularization); there is no sticking state.
+    with `frictionProportionalZone` $v_{reg}$ (0: no regularization); there is no sticking state. The friction force
+    gives a torque on the circle body. The opposite forces act on the curve body at the curve points, with their torque
+    about the origin of m0.
+
+    #### The contact state
+
+    The contact regions are kept in the data coordinates during the Newton iteration of a step, as a contact found
+    anew in every iteration lets Newton alternate between the soft state without and the stiff state with contact.
+    During the iteration, the forces are integrated over the kept regions with $\delta$ of either sign, so a circle
+    that leaves the curve in an iteration is pulled with the same stiffness. After the Newton iteration, the regions of
+    the current configuration replace them, and the change of the contact forces this makes is the error of the
+    discontinuous iteration, which is repeated while it is larger than `discontinuous.iterationTolerance`. The data
+    node is a `NodeGenericData` with $2 \cdot$ `maximumContactRegions` coordinates per circle, initialized with -1. The
+    explicit solvers do not update the state.
     """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeContact,
     outputVariables=[
-        ItemOutputVariable(OVDisplacementLocal, r'$[g_0,\,g_1,\,\ldots]\tp$per segment, the gap of the circle closest to it (< 0: penetration), from the current configuration; the largest float if there is no circle'),
-        ItemOutputVariable(OVVelocityLocal, r'$[\dot g_0,\,\dot g_1,\,\ldots]\tp$per segment, the normal relative velocity of that circle'),
-        ItemOutputVariable(OVForceLocal, r'$[f_{x,0},\,f_{y,0},\,f_{x,1},\,\ldots]\tp$per segment, the contact force - normal and friction - on the circle in contact with it, in the frame of marker m0, with the contact states of the data node; zero without contact'),
+        ItemOutputVariable(OVDisplacementLocal, r'$[g_0,\,g_1,\,\ldots]\tp$per circle, its smallest gap to the curve (< 0: penetration), from the current configuration, also without contact'),
+        ItemOutputVariable(OVVelocityLocal, r'$[\dot g_0,\,\dot g_1,\,\ldots]\tp$per circle, the rate of that gap'),
+        ItemOutputVariable(OVForceLocal, r'$[f_{x,0},\,f_{y,0},\,f_{x,1},\,\ldots]\tp$per circle, the contact force - normal and friction - on it, in the frame of marker m0, on the contact regions of the data node; zero without contact'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv}$the sum of the contact forces on the curve body (marker m0), in global coordinates - the load on a sprocket or a cam'),
+        ItemOutputVariable(OVTorque, r'$\LU{0}{\mv}$the torque of the contact forces on the curve body about the origin of marker m0, in global coordinates'),
         ],
     pythonShortName='CamFollowerContactPlanar',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -17337,7 +17374,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'$n_d$node number of a NodeGenericData with nDataVariablesPerSegment dataCoordinates per segment, needed for discontinuous iteration; data variables contain values from last PostNewton iteration: data[0+3*i] is the circle number, data[1+3*i] is the gap, data[2+3*i] is the tangential velocity (and thus contains information if it is stick or slip)'),
+            description=r'$n_d$node number of a NodeGenericData with $2 \cdot$ maximumContactRegions data coordinates per circle, initialized with -1, for the discontinuous iteration: the contact regions $[u_a, u_b]$ of each circle in the curve parameter, $u_a = -1$ for none, from the last post Newton step'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='circlesRadii',
             defaultValue='Vector()',
@@ -17349,7 +17386,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
         ItemParameter(type=TPyMatrixContainer, destination=DestComp+DestParam,
             pythonName='polynomialData',
             defaultValue='PyMatrixContainer()',
-            description=r"""$\Pm \in \Rcal^{n_s \times n_p}$matrix containing coefficients for special polynomial enhancements of the linear segments; each row contains coefficients for polynomials for the according segment, prescribing slopes at beginning and end of segment as well as curvature at beginning and end of segment; slopes and curvatures are defined in a local x/y coordinate system where x is the segment axis (start: x=0; x-axis points towards end point) and the segment normal is in y-direction; MatrixContainer has to be provided in dense mode!"""),
+            description=r"""$\Pm \in \Rcal^{n_s \times n_p}$the normal deflection of the segments, one row per segment: $n_p = 0$, straight segments; $n_p = 2$, the slopes $[\alpha_0, \alpha_1]$ at the start and the end of the segment, a cubic deflection; $n_p = 4$, the slopes and the second derivatives $[\alpha_0, \alpha_1, \beta_0, \beta_1]$, a quintic deflection; slopes and second derivatives are along the chord, x from the start point to the end point and the deflection towards the exterior (the right of the chord); MatrixContainer has to be provided in dense mode"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='dynamicFriction',
             defaultValue=0.,
@@ -17361,35 +17398,35 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='contactStiffness',
             defaultValue=0.,
-            description=r'$k_c$normal contact stiffness [SI:N/(m*m)]'),
+            description=r'$k_c$normal contact stiffness: per length of the curve [SI:N/(m*m)] for the integral model, of the point [SI:N/m] for the point model'),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='contactDamping',
             defaultValue=0.,
-            description=r'$d_c$linear normal contact damping [SI:N/(m s)]; this damping is a simplification of real contact dissipation and should be used with care; the contact switches off where its force pulls, see [](#sec-contact-damping)'),
+            description=r'$d_c$linear normal contact damping, per length of the curve [SI:N s/(m*m)] or of the point [SI:N s/m] as contactStiffness; this damping is a simplification of real contact dissipation and should be used with care; it does not pull, see [](#sec-contact-damping)'),
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='contactModel',
-            defaultValue=0,
-            description=r"""$m_\mathrm{contact}$number of contact model: 0) linear model for stiffness and damping, only proportional to penetration; contact force is computed from $l_\mathrm{seg}\left(p \cdot  \cdot k_c + \dot p \cdot d_c \right)$ as long as $p>0$; while this is numerically more stable, it gives jumps in forces when sliding over contact geometry 1) contact force proportional to integral over penetration area of circle with segments, giving a smoother contact force when sliding over geometry;"""),
+            defaultValue=1,
+            description=r"""$m_\mathrm{contact}$the contact model: 1, the integral model, the penetration integrated along the curve, $\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s$; 2, the point model, $(k_c \delta + d_c \dot\delta) \ev$ at the deepest point of each contact region; 0 is deprecated and computed as 1"""),
+        ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
+            pythonName='numberOfIntegrationPoints',
+            defaultValue=4,
+            description=r'$n_g$the Gauss points of the integral model per contact region and segment, 1 to 5'),
+        ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
+            pythonName='maximumContactRegions',
+            defaultValue=2,
+            description=r'$n_R$the contact regions kept per circle in the data coordinates; a roller in a seat has one, a roller touching both flanks of a tooth gap two; if a circle has more, the deepest are kept, with a warning'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
             description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
         ItemParameter(type=TNumpyVector, destination=DestComp, cFlags=CFMutable+CFReadOnly,
-            pythonName='gapPerSegment',
+            pythonName='circlesForceLocal',
             defaultValue='Vector()',
-            description=r'temporary vector for computed gap'),
+            description=r'temporary vector: the contact force on each circle in the frame of marker 0'),
         ItemParameter(type=TNumpyVector, destination=DestComp, cFlags=CFMutable+CFReadOnly,
-            pythonName='gapPerSegment_t',
+            pythonName='circlesTorqueLocal',
             defaultValue='Vector()',
-            description=r'temporary vector for computed gap velocity'),
-        ItemParameter(type=TNumpyVector, destination=DestComp, cFlags=CFMutable+CFReadOnly,
-            pythonName='segmentsForceLocalX',
-            defaultValue='Vector()',
-            description=r'temporary vector for contact force per segment in local X-direction'),
-        ItemParameter(type=TNumpyVector, destination=DestComp, cFlags=CFMutable+CFReadOnly,
-            pythonName='segmentsForceLocalY',
-            defaultValue='Vector()',
-            description=r'temporary vector for contact force per segment in local Y-direction'),
+            description=r'temporary vector: the friction torque on each circle'),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
             implementation='return parameters.markerNumbers;'),
@@ -17407,7 +17444,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
         ItemFunctionDef('GetNumberOfNodes',
             implementation='return 1;'),
         ItemFunctionDef('GetDataVariablesSize',
-            implementation='return nDataVariablesPerSegment*GetNumberOfSegments();',
+            implementation='return nDataVariablesPerRegion*parameters.maximumContactRegions*GetNumberOfCircles();',
             description='data variables in total'),
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
@@ -17429,12 +17466,16 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
             description=r'number of segments determined by segmentsData'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeConnectorProperties',
-            args='const MarkerDataStructure& markerData, LinkedDataVector& data, bool useDataStates, Vector2D& forceMarker0, Real& torqueMarker0, Vector& gapPerSegment, Vector& gapPerSegment_t, Vector& segmentsForceLocalX, Vector& segmentsForceLocalY',
-            description=r'main function to compute contact kinematics and forces'),
-        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputePolynomials',
-            args='Real x, Real c, Index segNum, const ResizableMatrix& polyCoeffs',
-            description=r'compute sum of polynomials at x, with segment length c, segment number and polyCoeffs; implemented for 0, 2 or 4 coefficients'),
+            args='const MarkerDataStructure& markerData, const VectorBase<Real>& regions, Vector2D& forceCurve, Real& torqueCurve, Vector& circlesForceLocal, Vector& circlesTorqueLocal',
+            description=r'the contact forces and torques on the circles and on the curve body, on the given contact regions'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeContactRegions',
+            args='const MarkerDataStructure& markerData, Index iCircle, Real* regions',
+            description=r'the contact regions of circle iCircle in the current configuration'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeGaps',
+            args='const MarkerDataStructure& markerData, Vector& gaps, Vector& gaps_t',
+            description=r'the smallest gap of each circle to the curve and its rate'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemRequestedTypes('Marker', ['Position', 'Orientation']),
         ItemRequestedTypes('Node', ['GenericData']),

@@ -90,7 +90,7 @@ def TestExamplesReferenceSolution():
         'connectorOutputVariablesTest.py':-1.557855069028514, #new 2026-10-01: output variables of connectors and joints (#2735), from python/testing/test_connectorOutputVariables.py
         'connectorRigidBodySpringDamperTest.py':0.18276224743194636, #new 2022-07-11 (CState Parallel); 
         'contactCoordinateTest.py':0.0553131995062827,
-        'contactCurveExample.py':0.30961432795188126, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.3096143279690792;2026-11-06: the initial accelerations: the differences of fourth order in another order of summation (#303), before 0.30961432796813537; new 2025-05-11
+        'contactCurveExample.py':0.30944656756039723, #2026-11-22: the integral contact model with its regions in the data node (#3634), before 0.30961432795188126; 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.3096143279690792;2026-11-06: the initial accelerations: the differences of fourth order in another order of summation (#303), before 0.30961432796813537; new 2025-05-11
         'contactSphereSphereTest.py':0.4113733606870714, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.4416615668422053;2026-09-30: step size recommended also where a contact ends (#2109); before 0.5348463502652304;           #new 2025-02-03
         'contactSphereSphereTestEAPM.py': 0.20000219249662216,      #new 2025-02-03
         'ConvexContactTest.py':0.011770267407335158, #2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.011770267407519278; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.011770267735619335; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.011770267410491468; new 2022-07-11 (CState Parallel); #before 2022-01-25?: 0.05737886603111926,
@@ -256,7 +256,7 @@ def TestExamplesReferenceSolution():
         'rotationMarkerDeprecationTest.py':-0.1340286192730491, #2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before -0.1340286194620787; new 2026-10-03: rotationMarker0/1 against localHT of the markers, the deprecation warning once per session (#2745, #2801)
         'contactFrictionCircleCable2DnoFrictionTest.py':0.8052196344904814, #new 2026-10-05: no tangential force without a friction model, whatever the slip state (#1290); 1000 steps 2026-10-09 (#2912)
         'systemContainerLifetimeTest.py':-3.809999999999995, #new 2026-10-05: the MainSystem of AddSystem and GetSystem keeps its SystemContainer alive (#2851)
-        'contactCurveCirclesFrictionTest.py':8.399999999953684, #new 2026-10-07: friction and output variables of ObjectContactCurveCircles (#2867)
+        'contactCurveCirclesFrictionTest.py':8.600000000000378, #2026-11-22: the point model, the friction torque on the circle, t = 0.2 (#3634), before 8.399999999953684; new 2026-10-07: friction and output variables of ObjectContactCurveCircles (#2867)
         'coordinateSpringDamperExtVelocityOffsetTest.py':0.6999999999999977, #new 2026-10-07: velocityOffset in the damper force (#2867)
         'fileHeaderThreadsTest.py':33,                                #new 2026-10-07: the threads in the version line of the file headers (#1450)
         'connectorFrameOutputsTest.py':26, #2026-10-06: SlidingCoordinate of JointSliding2D counted once (#2872), before 25; new 2026-10-06: the frame outputs of joints and connectors, HomogeneousTransformation(Local), Displacement, the 2D joints (#2870)
@@ -370,7 +370,8 @@ def TestExamplesReferenceSolution():
         'markerSuperElementRigidSolidTest.py':2.196495842736616, #new 2026-11-20: MarkerSuperElementRigid on ObjectSolidFEM, the end moment against the elastica: BestFit for superelements without a frame (#3613)
         'markerSuperElementCoordinatesTest.py':0.9982883335246264, #new 2026-11-21: MarkerSuperElementRigid/Position on ObjectSolidFEM depend on the coordinates of their mesh nodes only (#3614)
         'ctrlCStopTest.py':2.500000000000001, #new 2026-11-21: CTRL-C stops a simulation cleanly (#3628)
-        'contactCurveCirclesMarkersTest.py':0.2998500000000006, #new 2026-11-22: ObjectContactCurveCircles with circle markers at offsets and on bodies of different kinds (#3625)
+        'contactCurveCirclesMarkersTest.py':0.2997, #2026-11-22: the point model (#3634), before 0.2998500000000006; new 2026-11-22: ObjectContactCurveCircles with circle markers at offsets and on bodies of different kinds (#3625)
+        'contactCurveCirclesModelsTest.py':0.781792783412401, #new 2026-11-22: the integral and the point model of ObjectContactCurveCircles against analytic results (#3634)
         'solidPlasticStrainNodesTest.py':0.01318538, #new 2026-11-18: the plastic strain at the nodes from the field of the integration points (#3596)
         'contactSphereTorusRollingTest.py':7.500477418240217, #new 2026-11-18: rolling resistance of ContactSphereTorus, the angular velocity after 0.5 s (#3547)
         'raytracerNOGLFWtest.py':0.28115557230831,                  #2026-11-12: soft shadows sampled on a rotated spiral, adaptive, depth-aware filtering, transparent occluders, relative shadow-ray offset (#3470-#3477); before 0.28013531271596; 2026-10-10: the edges of the bricks in front of the focal plane are drawn (#2951); before 0.28161678591179; 2026-10-01: the node of the rigid body is raytraced as a sphere (#2709); new 2026-01-03
@@ -712,7 +713,7 @@ def MiniExamplesReferenceSolution():
         'ObjectJournalBearing.py':-7.819684920461297e-05, #new 2026-11-07 (#3335)
         'ObjectContactSphereTriangle.py':0.09990189999999996,
         'ObjectContactSphereTorus.py':0.10101,
-        'ObjectContactCurveCircles.py':0.09949999999999998,
+        'ObjectContactCurveCircles.py':0.09934293899304791, #2026-11-22: the integral model (#3634), before 0.09949999999999998
         'ObjectConnectorRollingDiscPenalty.py':-1.9999976933948558, #2026-11-02: the contacts on the connector interface with dv/dq (#3201); before -1.999997689449951
         'ObjectJointRollingDisc.py':-1.9999976540123938,
         'ObjectJointGeneric.py':-3.134020197069104, #2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before -3.134020196852591
@@ -907,7 +908,6 @@ def AVX2ReferenceSolutionUpdate():
         'contactPlasticityTest.py':                5.400193744425376,         #drift 2.8e-14 (#3574)
         'createItemNumbersTest.py':                10.515707884915434,        #drift 3.6e-15 (#3574)
         'contactSphereSphereTest.py':              0.4113703289637088,        #drift 3.0e-06 (#3574)
-        'contactCurveExample.py':                  0.30961432795188104,       #drift 2.2e-16 (#3574)
         'journalBearingTest.py':                   8.789028381051283,         #drift 1.2e-05 (#3482)
         'sliderCrank3Dbenchmark.py':               5.791191499298896,         #drift 7.1e-10 (#3482)
         'generalContactFrictionTests.py':          12.022115875486731,        #drift 4.8e-03

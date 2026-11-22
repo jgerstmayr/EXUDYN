@@ -27,16 +27,17 @@ mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNu
 mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
 mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
 segments = np.array([[1,0, -1,0]]) #one segment [x0,y0, x1,y1]; the contact side (y > 0) is on the right of p0 -> p1
-nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[-1,0,0]))
+#the contact regions of the circle: 2 regions of 2 values each, -1: no contact
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[-1]*4))
 mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mCurve, mCircle], nodeNumber=nData, circlesRadii=[0.1],
                                         segmentsData=exu.MatrixContainer(segments),
-                                        contactStiffness=1e4, contactDamping=100))
+                                        contactStiffness=1e6, contactDamping=1e3))
 
 mbs.Assemble()
 mbs.SolveDynamic()
 
-#at rest: 0.1 - F/k
-exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[1] #0.099
+#at rest: the penetration delta of the circle with k*int(delta)ds = 10, about (4/3)*sqrt(2*R)*k*delta^1.5
+exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[1] #0.0993
 
 exu.Print("example for ObjectContactCurveCircles completed, test result =", exu.sys['testResult'])
 

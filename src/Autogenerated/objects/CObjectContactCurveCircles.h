@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-22  01:40:35 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -30,15 +30,17 @@ class CObjectContactCurveCirclesParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of \f$n_c+1\f$ markers; marker \f$m0\f$ represents the marker carrying the curve; all other markers represent centers of \f$n_c\f$ circles, used in connector
-    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with nDataVariablesPerSegment dataCoordinates per segment, needed for discontinuous iteration; data variables contain values from last PostNewton iteration: data[0+3*i] is the circle number, data[1+3*i] is the gap, data[2+3*i] is the tangential velocity (and thus contains information if it is stick or slip)
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with \f$2 \cdot\f$ maximumContactRegions data coordinates per circle, initialized with -1, for the discontinuous iteration: the contact regions \f$[u_a, u_b]\f$ of each circle in the curve parameter, \f$u_a = -1\f$ for none, from the last post Newton step
     Vector circlesRadii;                          //!< AUTO: Vector containing radii of \f$n_c\f$ circles [SI:m]; number according to size of markerNumbers-1
     PyMatrixContainer segmentsData;               //!< AUTO: matrix containing a set of two planar point coordinates in each row, representing segments attached to marker \f$m0\f$ and undergoing contact with the circles; for segment \f$s0\f$ row 0 reads \f$[p_{0x,s0},\,p_{0y,s0},\,p_{1x,s0},\,p_{1y,s0}]\f$; note that the segments must be ordered such that going from \f$\pv_0\f$ to \f$\pv_1\f$, the exterior lies on the right (positive) side. MatrixContainer has to be provided in dense mode!
-    PyMatrixContainer polynomialData;             //!< AUTO: matrix containing coefficients for special polynomial enhancements of the linear segments; each row contains coefficients for polynomials for the according segment, prescribing slopes at beginning and end of segment as well as curvature at beginning and end of segment; slopes and curvatures are defined in a local x/y coordinate system where x is the segment axis (start: x=0; x-axis points towards end point) and the segment normal is in y-direction; MatrixContainer has to be provided in dense mode!
+    PyMatrixContainer polynomialData;             //!< AUTO: the normal deflection of the segments, one row per segment: \f$n_p = 0\f$, straight segments; \f$n_p = 2\f$, the slopes \f$[\alpha_0, \alpha_1]\f$ at the start and the end of the segment, a cubic deflection; \f$n_p = 4\f$, the slopes and the second derivatives \f$[\alpha_0, \alpha_1, \f[ta_0, \f[ta_1]\f$, a quintic deflection; slopes and second derivatives are along the chord, x from the start point to the end point and the deflection towards the exterior (the right of the chord); MatrixContainer has to be provided in dense mode
     Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient: the friction force is \f$\mu_d |f_N|\f$, regularized below frictionProportionalZone, see the equation; 0: no friction
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [SI:m/s] up to which the friction force is proportional to the tangential velocity (regularization, against numerical oscillations); 0: no regularization
-    Real contactStiffness;                        //!< AUTO: normal contact stiffness [SI:N/(m*m)]
-    Real contactDamping;                          //!< AUTO: linear normal contact damping [SI:N/(m s)]; this damping is a simplification of real contact dissipation and should be used with care; the contact switches off where its force pulls, see [](#sec-contact-damping)
-    Index contactModel;                           //!< AUTO: must be >= 0; number of contact model: 0) linear model for stiffness and damping, only proportional to penetration; contact force is computed from \f$l_\mathrm{seg}\left(p \cdot  \cdot k_c + \dot p \cdot d_c \right)\f$ as long as \f$p>0\f$; while this is numerically more stable, it gives jumps in forces when sliding over contact geometry 1) contact force proportional to integral over penetration area of circle with segments, giving a smoother contact force when sliding over geometry;
+    Real contactStiffness;                        //!< AUTO: normal contact stiffness: per length of the curve [SI:N/(m*m)] for the integral model, of the point [SI:N/m] for the point model
+    Real contactDamping;                          //!< AUTO: linear normal contact damping, per length of the curve [SI:N s/(m*m)] or of the point [SI:N s/m] as contactStiffness; this damping is a simplification of real contact dissipation and should be used with care; it does not pull, see [](#sec-contact-damping)
+    Index contactModel;                           //!< AUTO: must be >= 0; the contact model: 1, the integral model, the penetration integrated along the curve, \f$\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s\f$; 2, the point model, \f$(k_c \delta + d_c \dot\delta) \ev\f$ at the deepest point of each contact region; 0 is deprecated and computed as 1
+    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the Gauss points of the integral model per contact region and segment, 1 to 5
+    Index maximumContactRegions;                  //!< AUTO: must be >= 0; the contact regions kept per circle in the data coordinates; a roller in a seat has one, a roller touching both flanks of a tooth gap two; if a circle has more, the deepest are kept, with a warning
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     //! AUTO: default constructor with parameter initialization
     CObjectContactCurveCirclesParameters()
@@ -52,7 +54,9 @@ public: // AUTO:
         frictionProportionalZone = 0.001;
         contactStiffness = 0.;
         contactDamping = 0.;
-        contactModel = 0;
+        contactModel = 1;
+        numberOfIntegrationPoints = 4;
+        maximumContactRegions = 2;
         activeConnector = true;
     };
 };
@@ -60,7 +64,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectContactCurveCircles
-* @brief        A contact model between a curve defined by piecewise segments and a set of circles. The 2D curve may corotate in 3D with the underlying marker and also defines the plane of action for the circles. [REQUIRES FURTHER TESTING]
+* @brief        A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles. [REQUIRES FURTHER TESTING]
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -83,23 +87,17 @@ class CObjectContactCurveCircles: public CObjectConnector // AUTO:
 {
 protected: // AUTO:
     CObjectContactCurveCirclesParameters parameters; //! AUTO: contains all parameters for CObjectContactCurveCircles
-    mutable Vector gapPerSegment;                 //!< AUTO: temporary vector for computed gap
-    mutable Vector gapPerSegment_t;               //!< AUTO: temporary vector for computed gap velocity
-    mutable Vector segmentsForceLocalX;           //!< AUTO: temporary vector for contact force per segment in local X-direction
-    mutable Vector segmentsForceLocalY;           //!< AUTO: temporary vector for contact force per segment in local Y-direction
+    mutable Vector circlesForceLocal;             //!< AUTO: temporary vector: the contact force on each circle in the frame of marker 0
+    mutable Vector circlesTorqueLocal;            //!< AUTO: temporary vector: the friction torque on each circle
 
 public: // AUTO:
-    static constexpr Index nDataVariablesPerSegment = 3; //number of data variables per circle marker
-    static constexpr Index dataIndexCircle = 0; //!< index in data node (per segment) representing circle number
-    static constexpr Index dataIndexGap = 1; //!< index in data node (per segment) representing gap
-    static constexpr Index dataIndexVtangent = 2; //!< index in data node (per segment) representing tangent velocity
+    static constexpr Index nDataVariablesPerRegion = 2; //!< a contact region in the data node: its start and end in the curve parameter
+    mutable bool warnedRegions = false; //!< the warning on more contact regions than maximumContactRegions was shown
     //! AUTO: default constructor with parameter initialization
     CObjectContactCurveCircles()
     {
-        gapPerSegment = Vector();
-        gapPerSegment_t = Vector();
-        segmentsForceLocalX = Vector();
-        segmentsForceLocalY = Vector();
+        circlesForceLocal = Vector();
+        circlesTorqueLocal = Vector();
     };
 
     // AUTO: access functions
@@ -108,33 +106,19 @@ public: // AUTO:
     //! AUTO: Read access to parameters
     virtual const CObjectContactCurveCirclesParameters& GetParameters() const { return parameters; }
 
-    //! AUTO:  Write (Reference) access to:temporary vector for computed gap
-    void SetGapPerSegment(const Vector& value) { gapPerSegment = value; }
-    //! AUTO:  Read (Reference) access to:temporary vector for computed gap
-    const Vector& GetGapPerSegment() const { return gapPerSegment; }
-    //! AUTO:  Read (Reference) access to:temporary vector for computed gap
-    Vector& GetGapPerSegment() { return gapPerSegment; }
+    //! AUTO:  Write (Reference) access to:temporary vector: the contact force on each circle in the frame of marker 0
+    void SetCirclesForceLocal(const Vector& value) { circlesForceLocal = value; }
+    //! AUTO:  Read (Reference) access to:temporary vector: the contact force on each circle in the frame of marker 0
+    const Vector& GetCirclesForceLocal() const { return circlesForceLocal; }
+    //! AUTO:  Read (Reference) access to:temporary vector: the contact force on each circle in the frame of marker 0
+    Vector& GetCirclesForceLocal() { return circlesForceLocal; }
 
-    //! AUTO:  Write (Reference) access to:temporary vector for computed gap velocity
-    void SetGapPerSegment_t(const Vector& value) { gapPerSegment_t = value; }
-    //! AUTO:  Read (Reference) access to:temporary vector for computed gap velocity
-    const Vector& GetGapPerSegment_t() const { return gapPerSegment_t; }
-    //! AUTO:  Read (Reference) access to:temporary vector for computed gap velocity
-    Vector& GetGapPerSegment_t() { return gapPerSegment_t; }
-
-    //! AUTO:  Write (Reference) access to:temporary vector for contact force per segment in local X-direction
-    void SetSegmentsForceLocalX(const Vector& value) { segmentsForceLocalX = value; }
-    //! AUTO:  Read (Reference) access to:temporary vector for contact force per segment in local X-direction
-    const Vector& GetSegmentsForceLocalX() const { return segmentsForceLocalX; }
-    //! AUTO:  Read (Reference) access to:temporary vector for contact force per segment in local X-direction
-    Vector& GetSegmentsForceLocalX() { return segmentsForceLocalX; }
-
-    //! AUTO:  Write (Reference) access to:temporary vector for contact force per segment in local Y-direction
-    void SetSegmentsForceLocalY(const Vector& value) { segmentsForceLocalY = value; }
-    //! AUTO:  Read (Reference) access to:temporary vector for contact force per segment in local Y-direction
-    const Vector& GetSegmentsForceLocalY() const { return segmentsForceLocalY; }
-    //! AUTO:  Read (Reference) access to:temporary vector for contact force per segment in local Y-direction
-    Vector& GetSegmentsForceLocalY() { return segmentsForceLocalY; }
+    //! AUTO:  Write (Reference) access to:temporary vector: the friction torque on each circle
+    void SetCirclesTorqueLocal(const Vector& value) { circlesTorqueLocal = value; }
+    //! AUTO:  Read (Reference) access to:temporary vector: the friction torque on each circle
+    const Vector& GetCirclesTorqueLocal() const { return circlesTorqueLocal; }
+    //! AUTO:  Read (Reference) access to:temporary vector: the friction torque on each circle
+    Vector& GetCirclesTorqueLocal() { return circlesTorqueLocal; }
 
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override
@@ -176,7 +160,7 @@ public: // AUTO:
     //! AUTO:  data variables in total
     virtual Index GetDataVariablesSize() const override
     {
-        return nDataVariablesPerSegment*GetNumberOfSegments();
+        return nDataVariablesPerRegion*parameters.maximumContactRegions*GetNumberOfCircles();
     }
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration
@@ -221,11 +205,14 @@ public: // AUTO:
         return parameters.segmentsData.NumberOfRows();
     }
 
-    //! AUTO:  main function to compute contact kinematics and forces
-    void ComputeConnectorProperties(const MarkerDataStructure& markerData, LinkedDataVector& data, bool useDataStates, Vector2D& forceMarker0, Real& torqueMarker0, Vector& gapPerSegment, Vector& gapPerSegment_t, Vector& segmentsForceLocalX, Vector& segmentsForceLocalY) const;
+    //! AUTO:  the contact forces and torques on the circles and on the curve body, on the given contact regions
+    void ComputeConnectorProperties(const MarkerDataStructure& markerData, const VectorBase<Real>& regions, Vector2D& forceCurve, Real& torqueCurve, Vector& circlesForceLocal, Vector& circlesTorqueLocal) const;
 
-    //! AUTO:  compute sum of polynomials at x, with segment length c, segment number and polyCoeffs; implemented for 0, 2 or 4 coefficients
-    Real ComputePolynomials(Real x, Real c, Index segNum, const ResizableMatrix& polyCoeffs) const;
+    //! AUTO:  the contact regions of circle iCircle in the current configuration
+    void ComputeContactRegions(const MarkerDataStructure& markerData, Index iCircle, Real* regions) const;
+
+    //! AUTO:  the smallest gap of each circle to the curve and its rate
+    void ComputeGaps(const MarkerDataStructure& markerData, Vector& gaps, Vector& gaps_t) const;
 
     //! AUTO:  provide requested markerType for connector
     virtual Marker::Type GetRequestedMarkerType() const override
@@ -250,7 +237,9 @@ public: // AUTO:
         return (OutputVariableType)(
             (Index64)OutputVariableType::DisplacementLocal +
             (Index64)OutputVariableType::VelocityLocal +
-            (Index64)OutputVariableType::ForceLocal );
+            (Index64)OutputVariableType::ForceLocal +
+            (Index64)OutputVariableType::Force +
+            (Index64)OutputVariableType::Torque );
     }
 
 };

@@ -81,8 +81,8 @@ if True:
     nSeg = len(segmentsData)
             
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pOff+[0,0,0]))
-    nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1,0,0]*nSeg,
-                                               numberOfDataCoordinates=3*nSeg))
+    nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
+                                               numberOfDataCoordinates=4*1))
 
     mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mGround]+[mBody], 
                                             nodeNumber=nGenericData,
@@ -139,8 +139,8 @@ if True:
     nSeg = len(segmentsData)
             
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pOff+[0,0,0]))
-    nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1,0,0]*nSeg,
-                                               numberOfDataCoordinates=3*nSeg))
+    nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
+                                               numberOfDataCoordinates=4*1))
 
     mbs.AddObject(ObjectContactCurveCircles(markerNumbers=[mGround]+[mBody], 
                                             nodeNumber=nGenericData,
