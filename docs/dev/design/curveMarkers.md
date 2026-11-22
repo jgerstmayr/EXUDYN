@@ -367,7 +367,7 @@ silent "no contact". The mechanism is general and is not part of this note: `exu
 
 ## 6. Proposed steps
 
-The note has converged (maintainer 2026-11-22); the proposals are the sub-steps RG23.2 to RG23.9 of the plan.
+The note has converged (maintainer 2026-11-22); the proposals are the sub-steps RG23.2 to RG23.11 of the plan.
 
 | proposal | content |
 |---|---|
@@ -379,6 +379,7 @@ The note has converged (maintainer 2026-11-22); the proposals are the sub-steps 
 | tube contact | a tube against spheres and circles, and two tubes (point and line contact); tests: crossing and parallel cylinders, a wire on a cylinder |
 | documentation | the theory section of the manual (curves, frames, continuity), examples (a roller coaster, a sleeve on a beam), what remains of RG9.7 (#2980) |
 | screw splines | later: a segment type of exact screws with continuous curvature, for rigid curves |
+| existing beam markers | evaluated once the curve markers work: `MarkerBodyBeamShape` with the 3D sliding joints (to move to the curve markers), and the 2D cable markers `MarkerBodyCable2DShape`, `MarkerBodyCable2DCoordinates` (whether and how far to adapt them) |
 
 Decided (maintainer 2026-11-21): the frame of the tangent and a director; the screw splines later, as a further segment
 type. Decided (maintainer 2026-11-22): the three marker kinds of section 4.5 with their names; the displacement B-spline
@@ -387,3 +388,7 @@ step RG9.17 (section 5).
 
 Decided (maintainer 2026-11-22): one beam curve marker over the chain of elements, with the coordinate subset of the
 active segment, and no switch of the segment during the Newton iterations (section 4.5).
+
+The beam and mesh markers fit the future contact module (maintainer 2026-11-22): the curve, the coordinate subsets of
+the segments and the boxes are readable from the marker, so that the module takes them over without a second
+representation.
