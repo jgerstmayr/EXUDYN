@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.830.dev1
+- Exudyn version = 1.13.831.dev1
 - last change = 2026-11-22
 - Number of issues = 3649
-- Number of resolved issues = 3607 (830 in current version)
+- Number of resolved issues = 3608 (831 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9090,9 +9090,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Evaluate a symbolic system by uniform array operations with numpy on the CPU, for one state and for ensembles (#3137)
   - description: The forces and the mass matrices of the bodies of a SymbolicSystem as a graph of scalar operations, scheduled in levels and evaluated per level and kind of operation by numpy ufuncs on arrays of nodes x states; first as an experiment in docs/dev/design on an example system, then in exudyn.misc once the form is chosen, with ensembles of states in the explicit solver. Design docs/dev/design/uniformEvaluation.md.
   - date raised: 2026-10-28
-- `TESTING` `HIGH EFF` `raised by: Claude-JG` record symbolic user functions of specific objects in Python and evaluate them on a GPU (#3055)
-  - description: The C++ recording of the items is not started now; it is easier to implement symbolic user functions in Python for specific objects (as the user rigid body), record them and test with the GPU whether the approach works - the list of operations of the flat evaluation (GetFlatProgram, \#3053, \#3054) is the input. Done by someone else.
-  - date raised: 2026-10-21
 - `CHANGE` `LOW EFF` `raised by: Claude-JG` Make \* of symbolic vectors and matrices the product of the components, as numpy, and remove special.deprecations.symbolicStarProduct (#3016)
   - description: \* of two symbolic vectors (or with a matrix) raises a TypeError since the issue before, so that scripts change to dot(), @ and multiply(); in about two to three years, when the problems have shown up, \* becomes the component-wise product as in numpy, and the deprecation flag symbolicStarProduct is removed.
   - **remarks:** Delayed on purpose: the plan step RG12.6 is closed, the issue waits for its deadline 2029-01-01.; deferred until 2029-01-01 (Claude-JG, 2026-10-17): \* of symbolic vectors becomes the product of the components once the scripts that used it for the scalar product have shown up through the TypeError of \#3015

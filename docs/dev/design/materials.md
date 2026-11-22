@@ -285,7 +285,7 @@ by hand; `materialItemsTest.py` compares the classes with the C++ defaults.
 |---|---|
 | RG22.3.1 | the category: `MaterialIndex`, the MainSystem functions, `CMaterial`/`MainMaterial` replacing the stubs, the change counter, the activation rule, `definitions/itemDefsMaterials.py` and the generator (the Python classes, the parameters of `CMaterial` and their conversion), the manual page; the material types `MaterialSolidBasic`, `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin`, the group `damping` (`LawDampingRayleigh`) |
 | RG22.3.2 | `thermalExpansion` for the prescribed temperature of the solid; `thermalConduction` and `thermalCapacity` with the heat equation |
-| RG22.3.3 | `MaterialSolidUser` (symbolic), the Python law for experiments |
+| RG22.1.7 (with the former RG22.3.3) | `MaterialSolidUser` (symbolic), the Python law for experiments |
 | RG22.3.4 | `plasticity` (J2) and `viscoelasticity` (Maxwell) with the history variables of the elements; `damage` later |
 | RG22.3.5 | `beamSection` as `BeamSection`, `PlateSection` and `plateSection`; `exudyn.materials` with `BeamSectionFromMaterial`, `PlateSectionFromMaterial` and the helpers filling the beams' and the plate's parameters |
 | RG22.3.6 | `FEMinterface` taking a material; `KirchhoffMaterial` renamed `NGSolveKirchhoffMaterial`, the old name kept (Section 5) |
