@@ -132,18 +132,6 @@ void CObjectContactConvexRoll::InitializeObject(const CObjectContactConvexRollPa
 		PyWarning("The given polynomial of ContactConvexRoll seems not to be convex. Check the coefficients of the Hull.");
 	}
 	SetRBoundingSphere(ExuMath::Polyval(parameters.coefficientsHull, 0));
-	/*
-	Vector3D p1; // position of roller in ground frame
-	Vector3D pC; // global position of contact point
-	Matrix3D Rotm; 
-	Real& dataGap= ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[2];
-	GetCSystemData()->GetCMarker(0).GetRotationMatrix(*this->GetCSystemData(), Rotm, ConfigurationType::Initial); 
-	GetCSystemData()->GetCMarker(1).GetPosition(*this->GetCSystemData(), p1, ConfigurationType::Initial); 
-	Vector3D pContactLocal = FindContactPoint(Rotm, parameters.coefficientsHull, parameters.rollLength);
-	pC = Rotm * pContactLocal + p1;
-	dataGap = pC[2]; 
-	pout << "Initialized DataGap =" << EXUstd::ToString(dataGap) << std::endl; 
-	*/
 
 	objectIsInitialized = true;
 }
@@ -166,17 +154,8 @@ bool CObjectContactConvexRoll::PreContactCheckRoller(const Matrix3D& Rotm, const
 	}
 	else
 	{ // ground outside bounding sphere, no contact possible
-		if (rx1[2] < rx2[2]){
-			pC = rx1;  // return point closest to ground for possible postNewtonStep
-		}
-		else if (rx2[2] < rx1[2])
-		{
-			pC = rx2; 
-		}
-		else
-		{
-			pC = rx; // in the center
-		}
+		//the end closest to the ground, for the gap of the post-Newton step; a horizontal roll gave its axis vector, a gap of 0 (#3642)
+		pC = (rx1[2] <= rx2[2]) ? rx1 : rx2;
 		return false;
 	}
 
@@ -311,9 +290,10 @@ Real CObjectContactConvexRoll::PostNewtonStep(const MarkerDataStructure& markerD
 	Real currentGap = pC[2]; //  z-coordinate as ground is flat in x-y plane; negative z-coord is contact!
 	if ((currentGap > 0 && dataGapStart <= 0) || (currentGap <= 0 && dataGapStart > 0)) { //action: state1=dataGapState, error = |currentGap*k|
 		discontinuousError += fabs(currentGap * parameters.contactStiffness); // error because of wrong assumption of contact#
-		// ToDo: only print if Verbosemode >= 1 
-		pout << "PostNewton Connector " << EXUstd::ToString(GetObjectNumber()) << ": " << markerDataCurrent.GetTime() << ": changed from gap " << dataGapStart << " to " << currentGap << "\n";
-		recommendedStepSize = fabs(pC[2]/vC[2]);  // moment in which contact should switch 
+		//the step to the switch of the contact: the gap at the start of the step over the rate of the gap, the velocity
+		//of the contact point normal to the ground, as for the sphere contacts (#3642)
+		Real gapRate = markerDataCurrent.GetMarkerData(1).velocity[2] + vC[2];
+		if (gapRate != 0. && dataGapStart != 0.) { recommendedStepSize = fabs(dataGapStart / gapRate); }
 	}
 	else if (currentGap < 0) { //both states are the same, only interesting if gap is negative
 		// error due to changing slip velocity slip velocity ?? 

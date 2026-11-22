@@ -12628,7 +12628,7 @@ constexpr Index CObjectContactConvexRollNEvalConvexityCheck = 1000; // number of
     | Contact position | $\LU{0}{\pv}_{C}$ | Position of the Contact point C in the global frame 0 |
     | Position marker m1 to contact | $\LU{0}{\pv}_{\mathrm{m1, C}}$ | Position of the contact point C relative to the marker m1 in global frame |
     | marker m1 orientation | $\LU{0,m1}{\Rot}$ | current rotation matrix provided by marker m1 |
-    | data coordinates | $\xv=[x_0,\,x_1,\,x_2]\tp$ | data coordinates for $[x_0,\,x_1]$: hold the sliding velocity in lateral and longitudinal direction of last discontinuous iteration; $x_2$: represents gap of last discontinuous iteration (in contact normal direction) |
+    | data coordinates | $\xv=[x_0,\,x_1,\,x_2]\tp$ | $x_0$: the gap of the last discontinuous iteration (in contact normal direction), which decides whether the contact force acts; $x_1$, $x_2$ are not used |
     | marker m1 velocity | $\LU{0}{\vv}_{m1}$ | current global velocity which is provided by marker m1 |
     | marker m1 angular velocity | $\LU{0}{\tomega}_{m1}$ | current angular velocity vector provided by marker m1 |
     | ground normal vector | $\LU{0}{\nv}$ | normalized normal vector to the (moving, but not rotating) ground, by default [0,0,1] |

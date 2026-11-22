@@ -1,0 +1,16 @@
+{
+  "number": 3642,
+  "title": "ObjectContactConvexRoll: the recommended step size, the output at each switch, the gap of a horizontal roll",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "At a switch of the contact the post-Newton step recommends the step as the gap over the normal velocity of the contact point relative to the roll center (zero for a roll without rotation, then infinite), instead of over the rate of the gap, and prints a line at every switch; with both ends of the roll at the same height, the pre-check returns the axis vector instead of a point, a gap of 0, which counts as contact. Now: the gap at the start of the step over the normal velocity of the contact point (as the sphere contacts), no output, the lower end of the roll; the commented initialization removed. Found in RG4.45.1, done in RG4.45.4.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 18:57",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactConvexRoll.cpp",
+  "releaseNotes": "ObjectContactConvexRoll recommends the step to a switch of contact as the gap at the start of the step over the normal velocity of the contact point, prints nothing at a switch, takes the lower end of a horizontal roll in the pre-check; the description of the data coordinates corrected (x0 is the gap). Test model explicitSolversPostNewton2Test.py.",
+  "resolvedInVersion": "1.13.824"
+}

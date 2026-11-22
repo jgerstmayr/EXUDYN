@@ -7226,6 +7226,59 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-45-7"></a>
+### RG4.45.7 — The manual: the items with a state under the explicit solvers (2026-11-22)
+
+- `solver.md`, section *Items with a state with explicit solvers*: the discontinuous iteration after each explicit
+  step, the repetition above `discontinuous.iterationTolerance`, the recommended step with automatic step size;
+  GeneralContact deciding in every stage; the first order of states integrated once per step (bristles, stick
+  positions); the stability limits of stiff contacts, of the proportional zone of friction and of impacts; the
+  refused constraints. The elimination of `CoordinateConstraint` from the mass matrix is in *Constraints with explicit
+  solvers* (RG4.45.2).
+
+<a id="rg4-45-6"></a>
+### RG4.45.6 — A test model of the items with a PostNewton step under the explicit solvers: the first part (2026-11-22)
+
+- `explicitSolversPostNewton2Test.py`: (a) `ObjectContactConvexRoll`, the spinning roll of `ConvexContactTest.py`
+  dropped onto the ground, RK44 and DOPRI5 against the implicit solver at $5 \cdot 10^{-6}$ s, within $10^{-3}$;
+  (b) `ObjectContactFrictionCircleCable2D` on the clamped cable of `ANCFcontactFrictionTest.py` without its axial
+  damping, the roll with a torque, within $10^{-3}$; (c) the refusal of `ObjectJointSliding2D`. 3.8 s.
+- With `explicitEliminatedCoordinatesTest.py` (RG4.45.2) and `explicitRollingDiscTest.py` (RG4.45.3) the cable
+  contacts, the rolling disc and the elimination are covered.
+- Measured, not yet in a test: `contactCurveCirclesFrictionTest.py` and `convexConvexContactTest.py` (bristle) give the
+  same results with RK44 and DOPRI5 as with the implicit solver. Open: the solids with plasticity and viscoelasticity
+  (`solidFEMPlasticityTest.py`, `solidViscoelasticMaxwellTest.py` count failed checks under the explicit solvers; their
+  checks combine static and dynamic solves and are to be read first) and the rotation counter of
+  `MarkerBodiesRelativeRotationCoordinate` with a spring.
+
+<a id="rg4-45-5"></a>
+### RG4.45.5 — contactSphereTorusRollingTest.py: not a contact state, the round-off floor of Newton (2026-11-22)
+
+- The failing solve is case (4), the disc held by three bristle contacts at 0.4 of the friction limit. The contact
+  states do not oscillate: every discontinuous iteration ends with error 0. The Newton iteration of a step at rest
+  stalls at a residual of about $2 \cdot 10^{-10}$ (contraction 1.0000 over 25 iterations, also with full Newton) - the
+  round-off of a contact of stiffness $10^6$ at positions of 0.5 m - above `newton.absoluteTolerance` $= 10^{-10}$,
+  while the initial residual of the step is of the same size; the steps are reduced to the minimum. With 1 times the
+  steps it passes by chance; with `absoluteTolerance` $10^{-8}$ it passes at 2 and 10 times the steps and converges to
+  the analytic displacement ($1.81984 \cdot 10^{-4}$). A solver-wide criterion for the stagnation at the round-off
+  floor is proposed as #3643, plan step RG4.45.8, for the maintainer.
+- DOPRI5 fails the 1 % check of the displacement (1.4 %): the bristle is updated once per step with the velocity at
+  its end, first order in the step size; RK44 and DOPRI5 converge with 10 and 100 times the steps
+  ($1.81998 \cdot 10^{-4}$, $1.81984 \cdot 10^{-4}$). Not a fault of the explicit solvers; stated in the manual
+  (RG4.45.7).
+
+<a id="rg4-45-4"></a>
+### RG4.45.4 — ObjectContactConvexRoll: the recommended step, the output, the gap of a horizontal roll (2026-11-22)
+
+- #3642: the recommended step at a switch of the contact was the gap over the normal velocity of the contact point
+  relative to the roll center (zero without rotation); now the gap at the start of the step over the rate of the gap,
+  the normal velocity of the contact point, as `ObjectContactSphereSphere`. The line printed at every switch is
+  removed - a switch of contact is no event for `exu.diagnostics`. The pre-check returned, for a roll with both ends at
+  the same height, its axis vector instead of the lower end, a gap of 0 that counts as contact. The commented
+  initialization is removed.
+- `ConvexContactTest.py` unchanged (the recommendation is used with automatic step size only); RK44 and DOPRI5 agree
+  with the implicit solver, covered by `explicitSolversPostNewton2Test.py` (RG4.45.6).
+
 <a id="rg4-45-3"></a>
 ### RG4.45.3 — ObjectConnectorRollingDiscPenalty with the explicit solvers: the impact of the model (2026-11-22)
 

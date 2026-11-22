@@ -108,6 +108,7 @@ explicitLieGroupIntegratorPythonTest
 explicitLieGroupIntegratorTest
 explicitLieGroupMBSTest
 explicitRollingDiscTest
+explicitSolversPostNewton2Test
 explicitSolversPostNewtonTest
 explicitStepSizeControlTest
 fileHeaderThreadsTest

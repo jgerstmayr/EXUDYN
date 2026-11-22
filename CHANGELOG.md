@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 755 | 1.13.823 |
+| 1.13 | Newborn | 756 | 1.13.824 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.824** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactConvexRoll: the recommended step size, the output at each switch, the gap of a horizontal roll (#3642)
+  - description: At a switch of the contact the post-Newton step recommends the step as the gap over the normal velocity of the contact point relative to the roll center (zero for a roll without rotation, then infinite), instead of over the rate of the gap, and prints a line at every switch; with both ends of the roll at the same height, the pre-check returns the axis vector instead of a point, a gap of 0, which counts as contact. Now: the gap at the start of the step over the normal velocity of the contact point (as the sphere contacts), no output, the lower end of the roll; the commented initialization removed. Found in RG4.45.1, done in RG4.45.4.
+  - **notes:** ObjectContactConvexRoll recommends the step to a switch of contact as the gap at the start of the step over the normal velocity of the contact point, prints nothing at a switch, takes the lower end of a horizontal roll in the pre-check; the description of the data coordinates corrected (x0 is the gap). Test model explicitSolversPostNewton2Test.py.
+  - date resolved: **2026-11-22 18:57**, date raised: 2026-11-22
 - **1.13.823** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` DOPRI5: a stage with nan coordinates stops with 'mass matrix singular' instead of rejecting the step (#3641)
   - description: With automatic step size, a step beyond the stability limit can make the coordinates nan within its stages; with a mass matrix that depends on the coordinates (Euler parameters) its factorization then fails and the solver stops with 'System mass matrix seems to be singular' (rollingCoinPenaltyTest.py with DOPRI5). If the coordinates of the stage are not finite, the accelerations are set to nan, so that the error estimate rejects the step (\#3640); a mass matrix that is singular at finite coordinates still raises. Found in RG4.45.3.
   - **notes:** With automatic step size, a failed factorization of the mass matrix at coordinates that are no longer finite gives nan accelerations, so that the error estimate rejects the step; DOPRI5 passes the impact of rollingCoinPenaltyTest.py with small steps (0.0346918, the implicit value). Test model explicitRollingDiscTest.py.

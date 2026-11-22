@@ -544,6 +544,30 @@ consistent mass matrix of a beam or a finite element does. A
 NOTE that, if `explicit.eliminateConstraints == False`, constraints are ignored by the explicit solver (and all algebraic variables are set to zero). This may be wanted (e.g. to investigate the free motion of bodies), but in general leads to wrong and meaningless solution.
 The constraint of the Euler parameters is not affected by this setting.
 
+(sec-explicitsolver-poststep)=
+### Items with a state with explicit solvers
+
+Contacts, friction, plasticity and the other items with data coordinates update their state in their post-Newton
+step. The explicit solvers run the same discontinuous iteration as the implicit ones, see
+{numref}`fig-solver-discontinuous-iteration`, with one explicit step in place of the Newton iteration: after each step
+the post-Newton step of every item updates its state - the contact gap, the stick or slip regime, the bristle, the
+plastic strain -; if the error it returns is above `discontinuous.iterationTolerance`, the step is repeated from its
+start with the new state, at most `discontinuous.maxIterations` times. With automatic step size (`DOPRI5`, `ODE23`) the
+step size that an item recommends - the time to the switch of a contact - reduces the step, as with the implicit
+solvers. The stages of a step evaluate the items with the state of the last post-Newton step.
+
+- `GeneralContact` decides contact from the positions in every stage with the explicit solvers and does nothing in its
+  post-Newton step.
+- A state that the post-Newton step integrates over the step - the bristle of the contact primitives, the stick
+  position of a friction contact - is updated once per step with the velocity at its end, which is of first order in
+  the step size, whatever the order of the solver.
+- Stiff contacts and friction in the proportional zone limit the explicit step: a contact of damping $d$ on a mass $m$
+  has the eigenvalue $d/m$, the friction of the proportional zone acts as a damper $\mu F_N / v_{zone}$ at the contact
+  point, and an impact makes $F_N$ large. A step beyond the stability limit gives nan within a few steps; `DOPRI5`
+  rejects such a step and repeats it with a tenth of the step size.
+- Constraints other than `CoordinateConstraint` to the ground - sliding joints, ALE joints, the joints of the rigid
+  bodies - cannot be eliminated and are refused, see {ref}`sec-explicitsolver` (*Constraints with explicit solvers*).
+
 (sec-explicitsolver-eulerparameters)=
 ### Euler parameters with explicit solvers
 
