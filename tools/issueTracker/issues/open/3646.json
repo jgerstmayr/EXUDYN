@@ -1,0 +1,12 @@
+{
+  "number": 3646,
+  "title": "curves in 3D of polynomial and screw segments: exudyn.cUtilities.Curve and the constructors of exudyn.curves",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The curve of the curve markers (docs/dev/design/curveMarkers.md, sections 4.1 to 4.3 and 4.5), in C++ (EGeometry::Curve): cubic and quintic segments in Bernstein form and screw segments (lines, arcs, helices, exact), given by a matrix with one row per segment; the position and its derivatives by the curve parameter up to the third, the frame of the tangent and a director with its derivative, the curvature vector and its derivative, at any parameter also beyond the ends of a segment; the boxes of the segments; the closest point of a point by a guarded Newton iteration with a fallback to sampling; the switch of the active segment with hysteresis. Bound as exudyn.cUtilities.Curve. In Python, exudyn.curves: the segments of screws and Hermite data, quintic transitions, C2 cubic and C4 quintic splines through points (open with natural ends, or closed), the rotation-minimizing director by double reflection with the end twist distributed. Test model curvesTest.py.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "file": "src/Linalg/GeometryCurve.h"
+}

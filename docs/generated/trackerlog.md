@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.824.dev1
+- Exudyn version = 1.13.826.dev1
 - last change = 2026-11-22
-- Number of issues = 3644
-- Number of resolved issues = 3601 (824 in current version)
+- Number of issues = 3647
+- Number of resolved issues = 3603 (826 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` curves in 3D of polynomial and screw segments: exudyn.cUtilities.Curve and the constructors of exudyn.curves (#3646)
+  - description: The curve of the curve markers (docs/dev/design/curveMarkers.md, sections 4.1 to 4.3 and 4.5), in C++ (EGeometry::Curve): cubic and quintic segments in Bernstein form and screw segments (lines, arcs, helices, exact), given by a matrix with one row per segment; the position and its derivatives by the curve parameter up to the third, the frame of the tangent and a director with its derivative, the curvature vector and its derivative, at any parameter also beyond the ends of a segment; the boxes of the segments; the closest point of a point by a guarded Newton iteration with a fallback to sampling; the switch of the active segment with hysteresis. Bound as exudyn.cUtilities.Curve. In Python, exudyn.curves: the segments of screws and Hermite data, quintic transitions, C2 cubic and C4 quintic splines through points (open with natural ends, or closed), the rotation-minimizing director by double reflection with the end twist distributed. Test model curvesTest.py.
+  - date raised: 2026-11-22
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21

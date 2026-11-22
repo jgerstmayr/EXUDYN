@@ -25,6 +25,10 @@ models with the explicit solvers change. The automatic step size rejects a step 
 infinite and repeats it with a tenth of the step; before, the step was accepted and the solution became nan (#3640).
 A stage whose coordinates are no longer finite rejects the step as well, instead of stopping with a singular mass
 matrix (#3641).
+A coordinate prescribed by `offsetUserFunction_t` gets its acceleration, by a difference in time, and its inertia
+acts on the free coordinates coupled with it; before, its acceleration was taken as 0, and a finite element pulled by
+prescribed coordinates moved differently than with the implicit solvers (#3645). The reaction force of an eliminated
+`CoordinateConstraint` is computed; before, its `Force` was 0 under the explicit solvers (#3644).
 `ObjectContactConvexRoll` recommends the step to a switch of the contact from the rate of the gap and no longer prints
 a line at each switch (#3642).
 

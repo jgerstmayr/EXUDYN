@@ -73,6 +73,20 @@ public: //made public for access via pybind
 		Real reference;		//!< the reference value in the value of the marker of the node
 	};
 	ResizableArray<EliminatedCoordinate> eliminatedCoordinates;
+	//! an entry M_jk of the row of an eliminated coordinate j, kept when the row is taken out of the mass matrix: with a
+	//! free k for the inertia of the prescribed motion in the free equations (#3645), with any k for the reaction force
+	//! of the constraint (#3644)
+	class EliminatedRowEntry
+	{
+	public:
+		Index eliminated;		//!< the index in eliminatedCoordinates
+		Index column;			//!< the coordinate k
+		Real value;				//!< M_jk
+		bool columnEliminated;	//!< k is an eliminated coordinate
+	};
+	ResizableArray<EliminatedRowEntry> eliminatedRowEntries;
+	Vector eliminatedRhs;			//!< the right-hand side f_j of the eliminated coordinates in the last evaluation of the accelerations
+	Vector eliminatedAcceleration;	//!< the accelerations of the eliminated coordinates in the last evaluation of the accelerations
 
 	//! a node with Euler parameters and their constraint (#3507): the constraint on the acceleration level as the term
 	//! s theta theta^T in the mass matrix and -s theta (theta_t^T theta_t) in the right-hand side, the parameters
@@ -182,12 +196,22 @@ public:
 	void PrecomputeConstraintElimination(CSystem& computationalSystem, const SimulationSettings& simulationSettings);
 
 	//! the eliminated coordinates at time t (#3240): in q the value of their constraint equation, in q_t its time
-	//! derivative (by offsetUserFunction_t, else 0), in q_tt 0; nullptr leaves a vector unchanged
+	//! derivative (by offsetUserFunction_t, else 0), in q_tt its second derivative (EliminatedAcceleration); nullptr
+	//! leaves a vector unchanged
 	void FixEliminatedCoordinates(CSystem& computationalSystem, Real t, Vector* q, Vector* q_t, Vector* q_tt);
 
+	//! the acceleration of an eliminated coordinate at time t, by a central difference of offsetUserFunction_t; 0
+	//! without it or for an inactive constraint (#3645)
+	Real EliminatedAcceleration(CSystem& computationalSystem, const EliminatedCoordinate& eliminated, Real t) const;
+
 	//! the rows and columns of the eliminated coordinates in the mass matrix replaced by those of the unit matrix, before
-	//! its factorization, so that the accelerations of the free coordinates follow from their own mass matrix (#3639)
-	void EliminateCoordinatesInMassMatrix(CSystem& computationalSystem, GeneralMatrix& massMatrix) const;
+	//! its factorization, so that the accelerations of the free coordinates follow from their own mass matrix (#3639);
+	//! the entries of the rows with the free coordinates go into eliminatedRowEntries
+	void EliminateCoordinatesInMassMatrix(CSystem& computationalSystem, GeneralMatrix& massMatrix);
+
+	//! the Lagrange multipliers of the eliminated constraints from the rows of their coordinates,
+	//! lambda = (f_j - sum_k M_jk a_k) / (dg/dq_j), with the accelerations a of the free coordinates (#3644)
+	void ComputeEliminatedReactionForces(CSystem& computationalSystem, const Vector& ode2Acceleration);
 
 	//! the nodes with Euler parameters and their constraint, and the factor s of each (#3507)
 	void PrecomputeEulerParameterNodes(CSystem& computationalSystem);

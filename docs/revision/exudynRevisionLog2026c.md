@@ -7226,6 +7226,47 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-45-9"></a>
+### RG4.45.9 — Explicit solvers: the prescribed acceleration and the reaction force of an eliminated coordinate (2026-11-22)
+
+- Found with RG4.45.6, a cube of TET4 pulled by `CoordinateConstraint`s with `offsetUserFunction` along a smooth ramp:
+  RK44 and DOPRI5 agreed with each other, not with the implicit solver (the plastic strain 7 % off, with a four times
+  slower ramp 3 %), and the reactions were 0.
+- #3645: the eliminated coordinate had the acceleration 0. With the consistent mass matrix the free coordinates are
+  coupled with it, $M_{ff} \ddot q_f = f_f - M_{fe} \ddot q_e$, and the inertia of the prescribed motion was lost. Now
+  `EliminatedAcceleration`: the central difference of `offsetUserFunction_t` with the step $10^{-5} \max(1, |t|)$,
+  one-sided at $t < \delta$ (no negative time); 0 without it or for an inactive constraint. The entries of the
+  eliminated rows are kept when `EliminateCoordinatesInMassMatrix` takes them out (`eliminatedRowEntries`, dense and
+  sparse); $M_{kj} \ddot q_j$ ($M$ symmetric) goes into the right-hand side of the free coordinates, and the unit row
+  gets $\ddot q_j$ as its right-hand side, so the solved accelerations hold it. With
+  `computeMassMatrixInversePerBody` `FixEliminatedCoordinates` sets it. The history of the cube now agrees with the
+  implicit solver to 8 digits (RK44, 2000 steps).
+- #3644: the Lagrange multiplier of the eliminated constraint was never computed, `Force` was 0. Now
+  `ComputeEliminatedReactionForces` after each solve of the accelerations: $\lambda = (f_j - \sum_k M_{jk} \ddot q_k) /
+  (\partial g / \partial q_j)$, $\partial g / \partial q_j$ = `factor1` at marker 1, $-1$ at marker 0; 0 for an
+  inactive constraint; not with `computeMassMatrixInversePerBody` (the rows are not available; stays 0, documented).
+  Checked in Python against $f_j - M_j \ddot q$ from `ComputeODE2RHS` and `ComputeMassMatrix` at the final state.
+- The implicit reference: with `spectralRadius` 1 the multipliers of the generalized-$\alpha$ solver carry an undamped
+  oscillation of the prescribed coordinates (the reaction 6.36 against 0.883 at 2000 and 8000 steps, the motion the
+  same); with 0.8 and 0.5 they give 0.8827, as the explicit solvers. The test uses 0.8.
+- `solver.md`, *Constraints with explicit solvers*; `revisions.md`. Changed results: models with the explicit solvers,
+  prescribed coordinates with `offsetUserFunction_t` and a consistent mass matrix.
+
+<a id="rg4-45-6-2"></a>
+### RG4.45.6 — The items with a state under the explicit solvers: the solids and the rotation counter (2026-11-22)
+
+- `explicitSolversPostNewton2Test.py` (d): the cube of TET4 of `solidFEMPlasticityTest.py` with J2 plasticity, and
+  with the Maxwell branches of `solidViscoelasticMaxwellTest.py`, pulled by the face $x = 1$ along a smooth ramp
+  (zero velocity at both ends), with `offsetUserFunction_t`; the reaction force and the history of the first element
+  with RK44 (2000 steps, within $2 \cdot 10^{-3}$) and DOPRI5 (within $2 \cdot 10^{-2}$: the history is updated once
+  per step, with the step size of the automatic control) against the implicit solver. It found #3644 and #3645
+  (RG4.45.9). The test models themselves are not run with the explicit solvers: their checks are static solves and
+  exact backward-Euler relaxations at all nodes prescribed (which RK44 reproduces to 15 digits now).
+- (e): `MarkerBodiesRelativeRotationCoordinate` with a `CoordinateSpringDamper`, a body spinning at 20 rad/s
+  against the torsional spring, $\varphi = \omega_0 / \Omega \sin(\Omega t)$, 9.97 rad (1.6 turns) at the end, the
+  data node of the counter within $10^{-6}$ of it with RK44 and DOPRI5.
+- `contactCurveCirclesFrictionTest.py` and `convexConvexContactTest.py` were measured equal under the explicit solvers
+  (first part) and stay out of the test, which runs 6 s.
 <a id="rg4-45-7"></a>
 ### RG4.45.7 — The manual: the items with a state under the explicit solvers (2026-11-22)
 

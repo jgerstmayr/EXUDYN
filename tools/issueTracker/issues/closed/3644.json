@@ -1,0 +1,16 @@
+{
+  "number": 3644,
+  "title": "explicit solvers: the reaction force of an eliminated CoordinateConstraint is zero",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The explicit solvers eliminate a CoordinateConstraint to the ground and never compute its Lagrange multiplier, so the output Force of the constraint (and a sensor on it) is 0 under RK44, DOPRI5 and the other explicit solvers, without a message; the relaxation of solidViscoelasticMaxwellTest.py gives the reaction 14.30 with the implicit solver and 0 with RK44. Fix: the multiplier from the row of the eliminated coordinate, lambda = (f_j - sum_k M_jk a_k)/(dg/dq_j), with the coupling of the mass matrix kept when the row is taken out, in each evaluation of the accelerations; with computeMassMatrixInversePerBody the row is not available, which is documented.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 20:02",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverExplicit.cpp",
+  "releaseNotes": "The explicit solvers compute the Lagrange multiplier of an eliminated CoordinateConstraint from the row of its coordinate, lambda = (f_j - sum_k M_jk a_k)/(dg/dq_j), with the row kept when it is taken out of the mass matrix; its output Force is the reaction force, as with the implicit solvers; with computeMassMatrixInversePerBody it stays 0 (documented). Test: explicitSolversPostNewton2Test.py.",
+  "resolvedInVersion": "1.13.825"
+}

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 756 | 1.13.824 |
+| 1.13 | Newborn | 758 | 1.13.826 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.826** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` explicit solvers: a prescribed coordinate is taken with zero acceleration, wrong with a consistent mass matrix (#3645)
+  - description: The explicit solvers set the acceleration of a coordinate eliminated by a CoordinateConstraint with offsetUserFunction to 0. With a consistent mass matrix (finite elements, beams) the free coordinates are coupled with it, M\_ff a\_f = f\_f - M\_fe a\_e, and the inertia of the prescribed motion is lost: a cube of TET4 pulled by a smooth ramp of the face gives the reaction 1.92 with RK44 and DOPRI5 and 6.36 with the implicit solver (converged), the plastic strain 7 % off; with a four times slower ramp 3 %. Fix: the acceleration of the eliminated coordinate from offsetUserFunction\_t by a central difference in time, in the right-hand side of the free coordinates through the coupling of the mass matrix and in the unit row of the eliminated one; without offsetUserFunction\_t the velocity and the acceleration stay 0.
+  - **notes:** The explicit solvers take the acceleration of a coordinate prescribed by offsetUserFunction\_t from a central difference in time; with a consistent mass matrix its inertia enters the equations of the free coordinates. A TET4 cube pulled by prescribed coordinates now moves as with the implicit solvers (the history to 8 digits). Results change for models with explicit solvers, prescribed coordinates with offsetUserFunction\_t and a consistent mass matrix. Test: explicitSolversPostNewton2Test.py.
+  - date resolved: **2026-11-22 20:02**, date raised: 2026-11-22
+- **1.13.825** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` explicit solvers: the reaction force of an eliminated CoordinateConstraint is zero (#3644)
+  - description: The explicit solvers eliminate a CoordinateConstraint to the ground and never compute its Lagrange multiplier, so the output Force of the constraint (and a sensor on it) is 0 under RK44, DOPRI5 and the other explicit solvers, without a message; the relaxation of solidViscoelasticMaxwellTest.py gives the reaction 14.30 with the implicit solver and 0 with RK44. Fix: the multiplier from the row of the eliminated coordinate, lambda = (f\_j - sum\_k M\_jk a\_k)/(dg/dq\_j), with the coupling of the mass matrix kept when the row is taken out, in each evaluation of the accelerations; with computeMassMatrixInversePerBody the row is not available, which is documented.
+  - **notes:** The explicit solvers compute the Lagrange multiplier of an eliminated CoordinateConstraint from the row of its coordinate, lambda = (f\_j - sum\_k M\_jk a\_k)/(dg/dq\_j), with the row kept when it is taken out of the mass matrix; its output Force is the reaction force, as with the implicit solvers; with computeMassMatrixInversePerBody it stays 0 (documented). Test: explicitSolversPostNewton2Test.py.
+  - date resolved: **2026-11-22 20:02**, date raised: 2026-11-22
 - **1.13.824** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactConvexRoll: the recommended step size, the output at each switch, the gap of a horizontal roll (#3642)
   - description: At a switch of the contact the post-Newton step recommends the step as the gap over the normal velocity of the contact point relative to the roll center (zero for a roll without rotation, then infinite), instead of over the rate of the gap, and prints a line at every switch; with both ends of the roll at the same height, the pre-check returns the axis vector instead of a point, a gap of 0, which counts as contact. Now: the gap at the start of the step over the normal velocity of the contact point (as the sphere contacts), no output, the lower end of the roll; the commented initialization removed. Found in RG4.45.1, done in RG4.45.4.
   - **notes:** ObjectContactConvexRoll recommends the step to a switch of contact as the gap at the start of the step over the normal velocity of the contact point, prints nothing at a switch, takes the lower end of a horizontal roll in the pre-check; the description of the data coordinates corrected (x0 is the gap). Test model explicitSolversPostNewton2Test.py.

@@ -1,0 +1,16 @@
+{
+  "number": 3645,
+  "title": "explicit solvers: a prescribed coordinate is taken with zero acceleration, wrong with a consistent mass matrix",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The explicit solvers set the acceleration of a coordinate eliminated by a CoordinateConstraint with offsetUserFunction to 0. With a consistent mass matrix (finite elements, beams) the free coordinates are coupled with it, M_ff a_f = f_f - M_fe a_e, and the inertia of the prescribed motion is lost: a cube of TET4 pulled by a smooth ramp of the face gives the reaction 1.92 with RK44 and DOPRI5 and 6.36 with the implicit solver (converged), the plastic strain 7 % off; with a four times slower ramp 3 %. Fix: the acceleration of the eliminated coordinate from offsetUserFunction_t by a central difference in time, in the right-hand side of the free coordinates through the coupling of the mass matrix and in the unit row of the eliminated one; without offsetUserFunction_t the velocity and the acceleration stay 0.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 20:02",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverExplicit.cpp",
+  "releaseNotes": "The explicit solvers take the acceleration of a coordinate prescribed by offsetUserFunction_t from a central difference in time; with a consistent mass matrix its inertia enters the equations of the free coordinates. A TET4 cube pulled by prescribed coordinates now moves as with the implicit solvers (the history to 8 digits). Results change for models with explicit solvers, prescribed coordinates with offsetUserFunction_t and a consistent mass matrix. Test: explicitSolversPostNewton2Test.py.",
+  "resolvedInVersion": "1.13.826"
+}

@@ -535,11 +535,16 @@ $$
 $$
 with $\bar q_j$ the value its equation `factor1*value1 - value0 - offset = 0` gives - 0 without an offset -, which the
 explicit solvers set in every stage and at the end of every step, its time derivative, by `offsetUserFunction_t`, as
-$\dot q_j$, and $\ddot q_j = 0$ (#3240). So the Runge-Kutta methods keep their order with eliminated coordinates. The
-row and the column of $q_j$ in the mass matrix are replaced by those of the unit matrix, so that the accelerations of
-the free coordinates follow from their own mass matrix, also where the mass matrix couples them with $q_j$, as the
-consistent mass matrix of a beam or a finite element does. A
-`CoordinateConstraint` with `velocityLevel=True` is not eliminated and raises.
+$\dot q_j$, and its second time derivative, by a central difference of `offsetUserFunction_t` in time, as $\ddot q_j$
+($\dot q_j = \ddot q_j = 0$ without `offsetUserFunction_t`). So the Runge-Kutta methods keep their order with
+eliminated coordinates. The row and the column of $q_j$ in the mass matrix are replaced by those of the unit matrix, so
+that the accelerations of the free coordinates follow from their own mass matrix; where the mass matrix couples them
+with $q_j$, as the consistent mass matrix of a beam or a finite element does, the inertia $M_{kj} \ddot q_j$ of the
+prescribed motion goes into their right-hand side. The reaction force of the constraint, its output `Force`, follows
+from the row of $q_j$, $\lambda = (f_j - \sum_k M_{jk} \ddot q_k) / (\partial g_j / \partial q_j)$, at each evaluation
+of the accelerations - at the end of the step with `explicit.computeEndOfStepAccelerations`, the default; with
+`explicit.computeMassMatrixInversePerBody` it is not computed and stays 0. A `CoordinateConstraint` with
+`velocityLevel=True` is not eliminated and raises.
 
 NOTE that, if `explicit.eliminateConstraints == False`, constraints are ignored by the explicit solver (and all algebraic variables are set to zero). This may be wanted (e.g. to investigate the free motion of bodies), but in general leads to wrong and meaningless solution.
 The constraint of the Euler parameters is not affected by this setting.

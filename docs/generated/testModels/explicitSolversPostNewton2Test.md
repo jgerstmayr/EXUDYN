@@ -17,7 +17,12 @@ You can view and download this file on Github: [explicitSolversPostNewton2Test.p
 #           (a) ObjectContactConvexRoll, a spinning roll dropped onto the ground (ConvexContactTest.py);
 #           (b) ObjectContactFrictionCircleCable2D, a roll with a torque on a clamped cable (ANCFcontactFrictionTest.py,
 #               without the axial damping, whose stability limit is far below any useful explicit step);
-#           (c) a sliding joint, an algebraic constraint, is refused.
+#           (c) a sliding joint, an algebraic constraint, is refused;
+#           (d) the history of the solids, J2 plasticity and Maxwell viscoelasticity, in a cube of TET4 pulled by
+#               prescribed coordinates (solidFEMPlasticityTest.py, solidViscoelasticMaxwellTest.py): the history and the
+#               reaction force of the eliminated constraints;
+#           (e) the rotation counter of MarkerBodiesRelativeRotationCoordinate on a body spinning against a torsional
+#               spring over more than a turn, against the exact angle.
 #           Run alone, it shows model (a) of the DOPRI5 run in the SolutionViewer.
 #
 # Author:   Johannes Gerstmayr
@@ -31,6 +36,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn.FEM import FEMinterface
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -153,6 +159,80 @@ except exu.ModelError as e:
     refused = 'cannot be solved' in str(e)
 Check(refused, '(c) the sliding joint is refused by the explicit solvers')
 
+#(d) the history of the solid elements, J2 plasticity and Maxwell viscoelasticity (solidFEMPlasticityTest.py,
+#solidViscoelasticMaxwellTest.py): a cube of TET4 on symmetry conditions, its face x = 1 pulled by CoordinateConstraints
+#along a smooth ramp; the free nodes are coupled with the prescribed ones by the consistent mass matrix, so that the
+#prescribed acceleration enters their equations, and the reaction force follows from the rows of the prescribed ones
+def Ramp(t, T):
+    """a ramp from 0 to 1 in [0, T] with zero velocity at both ends, and its derivative"""
+    if t >= T:
+        return 1., 0.
+    return t/T - cMath.sin(2*np.pi*t/T)/(2*np.pi), (1 - cMath.cos(2*np.pi*t/T))/T
+
+def Cube(solverType, numberOfSteps, plastic):
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    if plastic:
+        law = {'plasticity': LawPlasticityJ2(yieldStress=10., hardeningModulus=100.)}
+        strain, T = 0.03, 1. #pulled until the end
+    else:
+        law = {'viscoelasticity': LawViscoelasticMaxwell(shearModuli=[200., 100.], relaxationTimes=[0.1, 1.])}
+        strain, T = 0.01, 0.2 #pulled, then held and relaxing
+    material = mbs.AddMaterial(MaterialSolidBasic(density=100., youngsModulus=1000., poissonsRatio=0.3, **law))
+    fem = FEMinterface()
+    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=1, position=[0, 0, 0])
+    [oMesh, nodes] = fem.CreateSolidFEM(mbs, material, linearKinematics=True)
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    for k in range(3):
+        for i in fem.GetNodesInPlane([0, 0, 0], list(np.eye(3)[k])):
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[i], coordinate=k))]))
+    loaded = [mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[i], coordinate=0))],
+                                                 offsetUserFunction=lambda mbs, t, itemNumber, offset: strain*Ramp(t, T)[0],
+                                                 offsetUserFunction_t=lambda mbs, t, itemNumber, offset: strain*Ramp(t, T)[1]))
+              for i in fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])]
+    mbs.Assemble()
+    #the multipliers of the implicit solver need some numerical damping: with spectralRadius 1 they carry an undamped
+    #oscillation of the prescribed coordinates
+    Solve(mbs, solverType, 1., numberOfSteps, spectralRadius=0.8)
+    force = -sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in loaded) #Force acts on the ground (marker 0)
+    history = mbs.GetNodeOutput(mbs.GetObject(oMesh)['dataNodeNumbers'][0], exu.OutputVariableType.Coordinates)
+    return force, history
+
+cubeImplicit = []
+for plastic in [True, False]:
+    (fImplicit, hImplicit) = Cube(implicit, 2000, plastic)
+    cubeImplicit.append(fImplicit)
+    for (solverType, n, tolerance) in [(RK44, 2000, 2e-3), (DOPRI5, 100, 2e-2)]: #the history is updated once per step, of first order
+        (f, h) = Cube(solverType, n, plastic)
+        text = '(d) ' + ('plasticity ' if plastic else 'viscoelasticity ') + str(solverType)
+        Check(abs(f - fImplicit) < tolerance*abs(fImplicit), text + ': the reaction ' + str(f) + ' against ' + str(fImplicit))
+        Check(cMath.norm(h - hImplicit) < tolerance*cMath.norm(hImplicit), text + ': the history ' + str(h) + ' against ' + str(hImplicit))
+    exu.Print('(d)', 'plasticity' if plastic else 'viscoelasticity', ': the reaction, implicit', fImplicit, ', DOPRI5', f)
+
+#(e) the rotation counter of MarkerBodiesRelativeRotationCoordinate continues the angle beyond +-pi in its data node;
+#a body spinning about z against a torsional spring, phi = omega0/Omega sin(Omega t), over more than one turn
+J, kSpring, omega0, tCounter = 0.5, 2., 20., 0.75
+Omega = np.sqrt(kSpring/J)
+phiExact = omega0/Omega*cMath.sin(Omega*tCounter)
+def Counter(solverType, numberOfSteps):
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    oGround = mbs.CreateGround()
+    body = mbs.CreateRigidBody(inertia=RigidBodyInertia(mass=1, inertiaTensor=np.diag([J, J, J])), initialAngularVelocity=[0, 0, omega0])
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=1, initialCoordinates=[0]))
+    mRelative = mbs.AddMarker(MarkerBodiesRelativeRotationCoordinate(bodyNumbers=[oGround, body], axis0=[0, 0, 1], nodeNumber=nData))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    mbs.AddObject(CoordinateSpringDamper(markerNumbers=[mGround, mRelative], stiffness=kSpring))
+    mbs.Assemble()
+    Solve(mbs, solverType, tCounter, numberOfSteps)
+    return mbs.GetNodeOutput(nData, exu.OutputVariableType.Coordinates) #one coordinate: a float
+
+for (solverType, n) in [(RK44, 1000), (DOPRI5, 20)]:
+    phi = Counter(solverType, n)
+    Check(abs(phi - phiExact) < 1e-6*phiExact, '(e) ' + str(solverType) + ': the angle ' + str(phi) + ' against ' + str(phiExact))
+exu.Print('(e) the rotation counter: DOPRI5', phi, ', exact', phiExact)
+
 exu.Print('explicitSolversPostNewton2Test: errors', errors)
-exu.sys['testResult'] = errors + round(float(np.sum(xImplicit)), 8) + round(float(np.sum(qImplicit)), 8)
+exu.sys['testResult'] = (errors + round(float(np.sum(xImplicit)), 8) + round(float(np.sum(qImplicit)), 8)
+                         + round(float(sum(cubeImplicit)), 6))
 ```

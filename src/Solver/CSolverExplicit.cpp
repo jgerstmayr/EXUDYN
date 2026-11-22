@@ -90,7 +90,7 @@ void CSolverExplicitTimeInt::PostInitializeSolverSpecific(CSystem& computational
 	//initialize accelerations and ODE1 velocities; simply set to zero, but more accurate would be an evaluation at time=0
 	computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords_tt.SetAll(0.);
 	computationalSystem.GetSystemData().GetCData().currentState.ODE1Coords_t.SetAll(0.);
-	computationalSystem.GetSystemData().GetCData().currentState.AECoords.SetAll(0.);		//use zero Lagrange multipliers; for constraint elimination, they are not computed
+	computationalSystem.GetSystemData().GetCData().currentState.AECoords.SetAll(0.); //the multipliers of the eliminated constraints follow from the accelerations, except with computeMassMatrixInversePerBody (#3644)
 
 	//++++++++++++++++++++++++++++++++++++++
 	//initialize special for Explicit solver:
@@ -770,11 +770,26 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 		STARTTIMER(timer.newtonIncrement);
 		if (!computeMassMatrixInversePerBody)
 		{
-			if (eliminateConstraints) //the unit rows of the eliminated coordinates: their acceleration 0 (#3639)
+			const bool eliminated = eliminateConstraints && eliminatedCoordinates.NumberOfItems() != 0;
+			if (eliminated) //the unit rows of the eliminated coordinates with their prescribed acceleration (#3639, #3645)
 			{
-				for (const EliminatedCoordinate& eliminated : eliminatedCoordinates) { ode2Rhs[eliminated.coordinate] = 0.; }
+				const Real t = computationalSystem.GetSystemData().GetCData().currentState.GetTime();
+				const Index nEliminated = eliminatedCoordinates.NumberOfItems();
+				eliminatedRhs.SetNumberOfItems(nEliminated);
+				eliminatedAcceleration.SetNumberOfItems(nEliminated);
+				for (Index i = 0; i < nEliminated; i++)
+				{
+					eliminatedAcceleration[i] = EliminatedAcceleration(computationalSystem, eliminatedCoordinates[i], t);
+					eliminatedRhs[i] = ode2Rhs[eliminatedCoordinates[i].coordinate];
+				}
+				for (const EliminatedRowEntry& entry : eliminatedRowEntries) //the inertia of the prescribed motion, M_kj a_j with M symmetric
+				{
+					if (!entry.columnEliminated) { ode2Rhs[entry.column] -= entry.value * eliminatedAcceleration[entry.eliminated]; }
+				}
+				for (Index i = 0; i < nEliminated; i++) { ode2Rhs[eliminatedCoordinates[i].coordinate] = eliminatedAcceleration[i]; }
 			}
 			data.systemMassMatrix->Solve(ode2Rhs, ode2Acceleration);
+			if (eliminated) { ComputeEliminatedReactionForces(computationalSystem, ode2Acceleration); }
 		}
 		else
 		{
@@ -1159,26 +1174,53 @@ void CSolverExplicitTimeInt::FixEliminatedCoordinates(CSystem& computationalSyst
 			}
 			(*q_t)[eliminated.coordinate] = eliminated.atMarker1 ? offset_t / parameters.factor1 : -offset_t;
 		}
-		if (q_tt) { (*q_tt)[eliminated.coordinate] = 0.; }
+		if (q_tt && computeMassMatrixInversePerBody) //else the unit row of the mass matrix gave it already
+		{
+			(*q_tt)[eliminated.coordinate] = EliminatedAcceleration(computationalSystem, eliminated, t);
+		}
 	}
 }
 
+//! the step of the difference relative to the time, with a one-sided difference near t = 0
+Real CSolverExplicitTimeInt::EliminatedAcceleration(CSystem& computationalSystem, const EliminatedCoordinate& eliminated, Real t) const
+{
+	const CObjectConnectorCoordinate& constraint = (const CObjectConnectorCoordinate&)*computationalSystem.GetSystemData().GetCObjects()[eliminated.object];
+	const CObjectConnectorCoordinateParameters& parameters = constraint.GetParameters();
+	if (!parameters.activeConnector || !parameters.offsetUserFunction_t) { return 0.; }
+	const Real delta = 1e-5 * EXUstd::Maximum(1., fabs(t));
+	const Real t0 = (t >= 0. && t < delta) ? 0. : t - delta; //no negative time for a run that starts at 0
+	Real offset0_t, offset1_t;
+	constraint.EvaluateUserFunctionOffset_t(offset0_t, computationalSystem.GetSystemData().GetMainSystemBacklink(), t0);
+	constraint.EvaluateUserFunctionOffset_t(offset1_t, computationalSystem.GetSystemData().GetMainSystemBacklink(), t + delta);
+	const Real offset_tt = (offset1_t - offset0_t) / (t + delta - t0);
+	return eliminated.atMarker1 ? offset_tt / parameters.factor1 : -offset_tt;
+}
+
 //! an eliminated coordinate is no unknown of the accelerations: its row and column in the mass matrix become those of
-//! the unit matrix, and its right-hand side 0 (ComputeODE2Acceleration); a mass matrix that couples it with the free
+//! the unit matrix, and its right-hand side its prescribed acceleration (ComputeODE2Acceleration); a mass matrix that couples it with the free
 //! coordinates - the consistent mass matrix of a beam or a finite element - gave wrong accelerations of the free ones
 //! when the full matrix was solved and the eliminated acceleration set to 0 afterwards (#3639); all eliminated
 //! coordinates are taken out, also those of an inactive constraint, as the mass matrix may be constant over the run;
 //! with computeMassMatrixInversePerBody the inverse of each body is used as it is
-void CSolverExplicitTimeInt::EliminateCoordinatesInMassMatrix(CSystem& computationalSystem, GeneralMatrix& massMatrix) const
+void CSolverExplicitTimeInt::EliminateCoordinatesInMassMatrix(CSystem& computationalSystem, GeneralMatrix& massMatrix)
 {
 	if (!eliminateConstraints || eliminatedCoordinates.NumberOfItems() == 0 || computeMassMatrixInversePerBody) { return; }
 	const Index n = massMatrix.NumberOfRows();
-	std::vector<bool> isEliminated(n, false);
-	for (const EliminatedCoordinate& eliminated : eliminatedCoordinates) { isEliminated[eliminated.coordinate] = true; }
+	std::vector<Index> eliminatedIndex(n, -1); //the index in eliminatedCoordinates, -1 for a free coordinate
+	for (Index i = 0; i < eliminatedCoordinates.NumberOfItems(); i++) { eliminatedIndex[eliminatedCoordinates[i].coordinate] = i; }
+	eliminatedRowEntries.SetNumberOfItems(0);
 
 	if (GeneralMatrixEXUdense* dense = dynamic_cast<GeneralMatrixEXUdense*>(&massMatrix))
 	{
 		ResizableMatrix& m = dense->GetMatrixEXUdense();
+		for (Index i = 0; i < eliminatedCoordinates.NumberOfItems(); i++)
+		{
+			const Index e = eliminatedCoordinates[i].coordinate;
+			for (Index j = 0; j < n; j++)
+			{
+				if (m(e, j) != 0.) { eliminatedRowEntries.Append({ i, j, m(e, j), eliminatedIndex[j] != -1 }); }
+			}
+		}
 		for (const EliminatedCoordinate& eliminated : eliminatedCoordinates)
 		{
 			const Index e = eliminated.coordinate;
@@ -1189,9 +1231,14 @@ void CSolverExplicitTimeInt::EliminateCoordinatesInMassMatrix(CSystem& computati
 	else if (GeneralMatrixEigenSparse* sparse = dynamic_cast<GeneralMatrixEigenSparse*>(&massMatrix))
 	{
 		SparseTripletVector& triplets = sparse->GetSparseTriplets();
-		for (SparseTriplet& triplet : triplets)
+		for (SparseTriplet& triplet : triplets) //triplets of the same entry add up, also in the product of the row
 		{
-			if (isEliminated[triplet.row()] || isEliminated[triplet.col()]) { triplet.value() = 0.; }
+			const Index i = eliminatedIndex[triplet.row()];
+			if (i != -1 && triplet.value() != 0.)
+			{
+				eliminatedRowEntries.Append({ i, triplet.col(), triplet.value(), eliminatedIndex[triplet.col()] != -1 });
+			}
+			if (i != -1 || eliminatedIndex[triplet.col()] != -1) { triplet.value() = 0.; }
 		}
 		for (const EliminatedCoordinate& eliminated : eliminatedCoordinates)
 		{
@@ -1201,6 +1248,23 @@ void CSolverExplicitTimeInt::EliminateCoordinatesInMassMatrix(CSystem& computati
 	else
 	{
 		SysError("CSolverExplicitTimeInt::EliminateCoordinatesInMassMatrix: unknown type of the mass matrix");
+	}
+}
+
+//! the multiplier of an inactive constraint is 0, as with the implicit solvers
+void CSolverExplicitTimeInt::ComputeEliminatedReactionForces(CSystem& computationalSystem, const Vector& ode2Acceleration)
+{
+	for (const EliminatedRowEntry& entry : eliminatedRowEntries)
+	{
+		eliminatedRhs[entry.eliminated] -= entry.value * ode2Acceleration[entry.column];
+	}
+	Vector& lambda = computationalSystem.GetSystemData().GetCData().currentState.AECoords;
+	for (Index i = 0; i < eliminatedCoordinates.NumberOfItems(); i++)
+	{
+		const EliminatedCoordinate& eliminated = eliminatedCoordinates[i];
+		const CObjectConnectorCoordinate& constraint = (const CObjectConnectorCoordinate&)*computationalSystem.GetSystemData().GetCObjects()[eliminated.object];
+		const Real derivative = eliminated.atMarker1 ? constraint.GetParameters().factor1 : -1.; //dg/dq_j of factor1 value1 - value0 - offset
+		lambda[constraint.GetGlobalAECoordinateIndex()] = constraint.IsActive() ? eliminatedRhs[i] / derivative : 0.;
 	}
 }
 
