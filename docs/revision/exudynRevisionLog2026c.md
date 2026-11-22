@@ -7226,6 +7226,34 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-3"></a>
+### RG23.3 — MarkerRigidCurve: a rigid curve on any rigid marker (2026-11-22)
+
+- #3647; the design as in the step, `mbs.GetMarkerCurveOutput` accepted by the maintainer 2026-11-22. A new bit
+  `Marker::Curve` (22) and the marker functions `ComputeCurveData(cSystemData, segment, s, computeJacobian,
+  CurveMarkerData&, configuration)` and `FindCurveSegment(s)` (`CMarker.h`, `itemFunctions.py`); `CurveMarkerData` in
+  `MarkerData.h` (position and its derivatives, frame, curvature vector and derivative, velocity and angular velocity at
+  fixed s, `frameValid`, the position and rotation Jacobians and the derivative of the position Jacobian by s).
+- `MarkerRigidCurve(markerNumber, segments)`: the curve (`EGeometry::Curve`, a mutable member, type `TCurve`) is built
+  in `AssembleCoordinates` and reset by `ParametersHaveChanged`; `CheckPreAssembleConsistency`: `markerNumber` a
+  marker of the system with `Position` and `Orientation`, not `Curve`, and segments the curve accepts.
+  `ComputeCurveData` takes position, rotation, velocity and angular velocity of the marker underneath in the
+  requested configuration, the Jacobians from its `ComputeMarkerData` (current configuration only): $J_p -
+  \widetilde{A r}\, J_\omega$ and $-\widetilde{A r'}\, J_\omega$. Drawn as a polyline of `pointsPerSegment` points per
+  segment (configuration Visualization).
+- The objects and coordinates are not forwarded through `GetObjectNumber`: the type of a marker is static per class,
+  so a curve marker cannot say Body or Node as the marker underneath does; its users (RG23.4, RG23.7) take the
+  objects, nodes and the coordinate subset of the marker underneath through `markerNumber`. The derivative of the
+  Jacobian ($\partial (J^T f)/\partial q$) is not provided yet; RG23.4 decides whether it needs it or takes the
+  numerical Jacobian.
+- `mbs.GetMarkerCurveOutput(markerNumber, s, segment=-1, configuration, jacobians=False)` (`MainSystem.cpp`) returns
+  the dict.
+- Test model `markerRigidCurveTest.py`: a helix, a quintic transition and a quintic spline on a rotating rigid body
+  (`MarkerBodyRigid` with a rotated `localHT`), on `NodeRigidBodyEP` with a mass (`MarkerNodeRigid`) and on the second
+  link of an `ObjectKinematicTree` (`MarkerKinematicTreeRigid`), after a dynamic run: the outputs against the curve of
+  `exudyn.cUtilities.Curve` moved by hand within $10^{-12}$ (also beyond the ends of the curve); $J q_t$ against the
+  velocity and the angular velocity, the derivative of the position Jacobian by s against a difference; refused: a
+  curve marker on a curve marker, on a coordinate marker, wrong segments. Mini example `MarkerRigidCurve.py`.
 <a id="rg4-45-8"></a>
 ### RG4.45.8 — Newton: the stagnation at the round-off level of the residual (2026-11-22)
 

@@ -703,6 +703,15 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarkerOutput', cName='PyGetMa
                                 returnType=returnedArray,
                                 )
 
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarkerCurveOutput', cName='PyGetMarkerCurveOutput',
+                                description="the curve of a curve marker (MarkerRigidCurve) at the curve parameter s, evaluated with segment (-1: the segment that contains s; a user of the curve passes its own segment), as a dict: 'segment', 'position' (the 4 x 3 array of the position and its derivatives by s), 'frame' (the rotation matrix of the columns tangent, normal, binormal), 'curvature' and 'curvature_s' (the curvature vector and its derivative by s), 'velocity' and 'angularVelocity' (of the curve point at fixed s), 'frameValid'; with jacobians=True also 'positionJacobian', 'positionJacobian_s' (its derivative by s) and 'rotationJacobian', by the velocity coordinates of the marker underneath, for the current configuration only; all global",
+                                argList=['markerNumber','s','segment','configuration','jacobians'],
+                                defaultArgs=['','','-1','exu.ConfigurationType::Current','false'],
+                                example = "mbs.GetMarkerCurveOutput(markerNumber=1, s=0.5)['position'][0]",
+                                argTypes=['MarkerIndex','float','int','ConfigurationType','bool'],
+                                returnType='dict',
+                                )
+
 
 pb.DefFinishTable()
 

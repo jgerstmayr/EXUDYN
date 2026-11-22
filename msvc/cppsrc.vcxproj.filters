@@ -93,6 +93,9 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerBodyRigid.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\ImplMarkers\CMarkerRigidCurve.cpp">
+      <Filter>CPPitems</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\ImplMarkers\CMarkerNodeCoordinate.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>

@@ -58,6 +58,25 @@ public:
 	ResizableMatrix& GetHelperMatrix() { return jacobianDerivative; }
 };
 
+//! the data of a curve marker at a curve parameter s, all global (curveMarkers.md section 4.5): the position r and its
+//! derivatives by s, the frame [t, n, b] and the curvature vector with its derivative, the velocity and the angular
+//! velocity of the curve point at fixed s, and with the Jacobians their derivatives by the velocity coordinates of the
+//! marker and the derivative of the position Jacobian by s; a user that moves along the curve adds r' s_t
+class CurveMarkerData
+{
+public:
+	Vector3D position[4];			//!< r, r', r'', r''' by s
+	Matrix3D frame;					//!< the columns t, n, b
+	Vector3D curvature;				//!< kappa, frame' = kappa~ frame
+	Vector3D curvature_s;			//!< the derivative of kappa by s
+	Vector3D velocity;				//!< the velocity of the point at fixed s
+	Vector3D angularVelocity;		//!< the angular velocity of the frame at fixed s
+	bool frameValid;				//!< false where the director of the curve is parallel to the tangent
+	ResizableMatrix positionJacobian;	//!< d(velocity)/d(q_t), at fixed s
+	ResizableMatrix rotationJacobian;	//!< d(angularVelocity)/d(q_t)
+	ResizableMatrix positionJacobian_s;	//!< the derivative of positionJacobian by s
+};
+
 //this class contains several MarkerData structures ==> derive from this class for special connectors
 class MarkerDataStructure
 {

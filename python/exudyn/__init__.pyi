@@ -524,6 +524,8 @@ class MarkerType(Enum):
     """access to 2D beam shape"""
     Beam3DShape = int
     """access to 3D beam shape"""
+    Curve = int
+    """a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)"""
     UserType0 = int
     """a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value"""
     UserType1 = int
@@ -4309,6 +4311,14 @@ class MainSystem:
         
         Examples:
             mbs.GetMarkerOutput(markerNumber=0, variableType=exu.OutputVariableType.Position)
+        """
+        ...
+    @overload
+    def GetMarkerCurveOutput(self, markerNumber: MarkerIndex, s: float, segment: int=-1, configuration: ConfigurationType=ConfigurationType.Current, jacobians: bool=False) -> dict: 
+        """The curve of a curve marker (MarkerRigidCurve) at the curve parameter s, evaluated with segment (-1: the segment that contains s; a user of the curve passes its own segment), as a dict: 'segment', 'position' (the 4 x 3 array of the position and its derivatives by s), 'frame' (the rotation matrix of the columns tangent, normal, binormal), 'curvature' and 'curvature_s' (the curvature vector and its derivative by s), 'velocity' and 'angularVelocity' (of the curve point at fixed s), 'frameValid'; with jacobians=True also 'positionJacobian', 'positionJacobian_s' (its derivative by s) and 'rotationJacobian', by the velocity coordinates of the marker underneath, for the current configuration only; all global.
+        
+        Examples:
+            mbs.GetMarkerCurveOutput(markerNumber=1, s=0.5)['position'][0]
         """
         ...
     @overload

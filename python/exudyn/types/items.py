@@ -2263,6 +2263,21 @@ items = {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; the marker has no position and draws nothing'},
     },
   },
+  'MarkerRigidCurve': {
+    'kind': 'Marker',
+    'types': ['Curve'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'markerNumber': {'type': 'MarkerIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the rigid marker (position and orientation) whose frame carries the curve'},
+      'segments': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the segments of the curve in the frame of the marker markerNumber, one row per segment, as exudyn.cUtilities.Curve takes them and the functions of exudyn.curves write them'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'pointsPerSegment': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '16', 'mustBeGiven': False, 'description': 'the number of points per segment of the drawn curve'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the curve; R=-1.f means, that the default color of the markers is used'},
+    },
+  },
   'LoadForceVector': {
     'kind': 'Load',
     'types': ['Force'],

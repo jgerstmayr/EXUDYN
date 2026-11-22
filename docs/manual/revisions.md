@@ -38,6 +38,11 @@ prescribed coordinates moved differently than with the implicit solvers (#3645).
 `ObjectContactConvexRoll` recommends the step to a switch of the contact from the rate of the gap and no longer prints
 a line at each switch (#3642).
 
+**`MarkerRigidCurve`, the first curve marker** (#3647): a curve of `exudyn.curves` in the frame of any rigid marker
+(rigid bodies, rigid nodes, kinematic-tree links, superelement frames), evaluated at a curve parameter with its
+position, frame, curvature, velocities and Jacobians; `mbs.GetMarkerCurveOutput` reads it from Python. The joints and
+contacts that use it follow.
+
 **Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
 cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of
 the tangent and a director and their derivatives, boxes and the closest point; `exudyn.curves` builds it from screws,

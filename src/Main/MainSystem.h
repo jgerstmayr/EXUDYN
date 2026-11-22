@@ -323,6 +323,8 @@ public:
 
 	//! Get specific output variable with variable type
 	virtual py::object PyGetMarkerOutputVariable(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration = ConfigurationType::Current) const;
+	//! the curve of a curve marker at s (MarkerRigidCurve), as a dict
+	virtual py::dict PyGetMarkerCurveOutput(const py::object& itemIndex, Real s, Index segment, ConfigurationType configuration, bool jacobians) const;
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//   LOAD

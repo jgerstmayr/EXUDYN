@@ -2045,6 +2045,52 @@ py::object MainSystem::PyGetMarkerOutputVariable(const py::object& itemIndex, Ou
 	}
 }
 
+//! the curve of a curve marker at s, evaluated with segment (-1: the segment that contains s), as a dict; with
+//! jacobians also the Jacobians, for the current configuration only
+py::dict MainSystem::PyGetMarkerCurveOutput(const py::object& itemIndex, Real s, Index segment, ConfigurationType configuration, bool jacobians) const
+{
+	Index itemNumber = EPyUtils::ItemIndexFromPython<MarkerIndex>(itemIndex);
+	if (!EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainMarkers().NumberOfItems()))
+	{
+		PyError(STDstring("MainSystem::GetMarkerCurveOutput: access to invalid marker number ") + EXUstd::ToString(itemNumber), PyErrorType::indexError);
+	}
+	GetMainSystemData().RaiseIfNotConsistentNorReference("GetMarkerCurveOutput", configuration, itemNumber, ItemType::Marker);
+	const CMarker& marker = *GetCSystem().GetSystemData().GetCMarkers()[itemNumber];
+	if (!EXUstd::IsOfType(marker.GetType(), Marker::Curve))
+	{
+		PyError("MainSystem::GetMarkerCurveOutput: marker " + EXUstd::ToString(itemNumber) + " is no curve marker", PyErrorType::typeError);
+	}
+	if (jacobians && configuration != ConfigurationType::Current)
+	{
+		PyError("MainSystem::GetMarkerCurveOutput: the Jacobians are available for the current configuration only", PyErrorType::valueError);
+	}
+	if (segment == -1) { segment = marker.FindCurveSegment(s); }
+	CurveMarkerData data;
+	marker.ComputeCurveData(GetCSystem().GetSystemData(), segment, s, jacobians, data, configuration);
+
+	auto Vector = [](const Vector3D& v) { return py::array_t<Real>(3, v.GetDataPointer()); };
+	auto Matrix = [](const ResizableMatrix& m) {
+		return py::array_t<Real>(std::vector<py::ssize_t>({ m.NumberOfRows(), m.NumberOfColumns() }), m.GetDataPointer()); };
+	py::dict d;
+	d["segment"] = segment;
+	py::array_t<Real> positions({ (py::ssize_t)4, (py::ssize_t)3 });
+	for (Index i = 0; i < 4; i++) { for (Index k = 0; k < 3; k++) { positions.mutable_at(i, k) = data.position[i][k]; } }
+	d["position"] = positions;
+	d["frame"] = py::array_t<Real>(std::vector<py::ssize_t>({ 3, 3 }), data.frame.GetDataPointer());
+	d["curvature"] = Vector(data.curvature);
+	d["curvature_s"] = Vector(data.curvature_s);
+	d["velocity"] = Vector(data.velocity);
+	d["angularVelocity"] = Vector(data.angularVelocity);
+	d["frameValid"] = data.frameValid;
+	if (jacobians)
+	{
+		d["positionJacobian"] = Matrix(data.positionJacobian);
+		d["positionJacobian_s"] = Matrix(data.positionJacobian_s);
+		d["rotationJacobian"] = Matrix(data.rotationJacobian);
+	}
+	return d;
+}
+
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

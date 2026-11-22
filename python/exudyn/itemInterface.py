@@ -148,15 +148,15 @@ __all__ = [
     'MarkerObjectODE2Coordinates', 'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape',
     'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates', 'VMarkerBodyBeamShape',
     'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser',
-    'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
-    'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
-    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed',
-    'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody',
-    'SensorBody', 'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree',
-    'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
-    'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
-    'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
-    'MaterialSolidMooneyRivlin',
+    'VMarkerRigidCurve', 'MarkerRigidCurve', 'VLoadForceVector', 'LoadForceVector', 'Force',
+    'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional',
+    'LoadMassProportional', 'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate',
+    'VLoadDistributed', 'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject',
+    'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement', 'SensorSuperElement',
+    'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad',
+    'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh',
+    'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic',
+    'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin',
     ]
 
 
@@ -11243,6 +11243,63 @@ class MarkerNodeUser:
         yield 'coordinateUserFunction', self.coordinateUserFunction
         yield 'coordinateJacobianUserFunction', self.coordinateJacobianUserFunction
         yield 'Vshow', dict(self.visualization)["show"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VMarkerRigidCurve:
+    """Visualization data for MarkerRigidCurve.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerSegment: the number of points per segment of the drawn curve
+
+        color: RGBA color of the curve; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerSegment = 16, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerSegment = pointsPerSegment
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerSegment', self.pointsPerSegment
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MarkerRigidCurve:
+    """A curve in 3D on a rigid marker: the curve, of polynomial and screw segments as exudyn.cUtilities.Curve and the functions of exudyn.curves give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it.
+    
+    The marker is evaluated at a curve parameter s and a segment, which its user gives: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the joints and contacts on curves. From Python, mbs.GetMarkerCurveOutput evaluates it.
+    
+    Args:
+        name: marker's unique name; type: str
+
+        markerNumber: the rigid marker (position and orientation) whose frame carries the curve; type: MarkerIndex
+
+        segments: the segments of the curve in the frame of the marker markerNumber, one row per segment, as exudyn.cUtilities.Curve takes them and the functions of exudyn.curves write them; type: array_like
+
+        visualization: visualization data, see VMarkerRigidCurve
+
+    """
+    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), segments = [], visualization = None):
+        self.name = name
+        self.markerNumber = markerNumber
+        self.segments = CheckForValidNumpyArray(segments)
+        self.visualization = _ItemVisualization(visualization, VMarkerRigidCurve)
+
+    def __iter__(self):
+        yield 'markerType', 'RigidCurve'
+        yield 'name', self.name
+        yield 'markerNumber', self.markerNumber
+        yield 'segments', self.segments
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
+        yield 'Vcolor', dict(self.visualization)["color"]
 
     def __repr__(self):
         return str(dict(self))

@@ -1,0 +1,120 @@
+/** ***********************************************************************************************
+* @class        CMarkerRigidCurveParameters
+* @brief        Parameter class for CMarkerRigidCurve
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+* @date         2026-11-22  21:39:49 (last modified)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#ifndef CMARKERRIGIDCURVEPARAMETERS__H
+#define CMARKERRIGIDCURVEPARAMETERS__H
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+#include "Linalg/GeometryCurve.h" //the curve of the marker
+
+//! AUTO: Parameters for class CMarkerRigidCurveParameters
+class CMarkerRigidCurveParameters // AUTO:
+{
+public: // AUTO:
+    Index markerNumber;                           //!< AUTO: the rigid marker (position and orientation) whose frame carries the curve
+    Matrix segments;                              //!< AUTO: the segments of the curve in the frame of the marker markerNumber, one row per segment, as exudyn.cUtilities.Curve takes them and the functions of exudyn.curves write them
+    //! AUTO: default constructor with parameter initialization
+    CMarkerRigidCurveParameters()
+    {
+        markerNumber = EXUstd::InvalidIndex;
+        segments = Matrix();
+    };
+};
+
+
+/** ***********************************************************************************************
+* @class        CMarkerRigidCurve
+* @brief        A curve in 3D on a rigid marker: the curve, of polynomial and screw segments as exudyn.cUtilities.Curve and the functions of exudyn.curves give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at a curve parameter s and a segment, which its user gives: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the joints and contacts on curves. From Python, mbs.GetMarkerCurveOutput evaluates it.
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+//! AUTO: CMarkerRigidCurve
+class CMarkerRigidCurve: public CMarker // AUTO:
+{
+protected: // AUTO:
+    CMarkerRigidCurveParameters parameters; //! AUTO: contains all parameters for CMarkerRigidCurve
+    mutable EGeometry::Curve curve;               //!< AUTO: the curve of the segments, built when the parameters change
+
+public: // AUTO:
+    //! AUTO: default constructor with parameter initialization
+    CMarkerRigidCurve()
+    {
+        curve = EGeometry::Curve();
+    };
+
+    // AUTO: access functions
+    //! AUTO: Write (Reference) access to parameters
+    virtual CMarkerRigidCurveParameters& GetParameters() { return parameters; }
+    //! AUTO: Read access to parameters
+    virtual const CMarkerRigidCurveParameters& GetParameters() const { return parameters; }
+
+    //! AUTO:  Write (Reference) access to:the curve of the segments, built when the parameters change
+    void SetCurve(const EGeometry::Curve& value) { curve = value; }
+    //! AUTO:  Read (Reference) access to:the curve of the segments, built when the parameters change
+    const EGeometry::Curve& GetCurve() const { return curve; }
+    //! AUTO:  Read (Reference) access to:the curve of the segments, built when the parameters change
+    EGeometry::Curve& GetCurve() { return curve; }
+
+    //! AUTO:  a parameter of the marker was changed, so what it computed at Assemble is computed again (#3450)
+    virtual void ParametersHaveChanged() override;
+
+    //! AUTO:  operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors and loads
+    virtual void AssembleCoordinates(const CSystemData& cSystemData) override;
+
+    //! AUTO:  the curve of a curve marker at segment and s: position and its derivatives by s, frame, curvature vector, velocities, and with computeJacobian the Jacobians (current configuration only)
+    virtual void ComputeCurveData(const CSystemData& cSystemData, Index segment, Real s, bool computeJacobian, CurveMarkerData& curveData, ConfigurationType configuration) const override;
+
+    //! AUTO:  the segment of the curve of a curve marker that contains s
+    virtual Index FindCurveSegment(Real s) const override
+    {
+        return curve.FindSegment(s);
+    }
+
+    //! AUTO:  return marker type
+    virtual Marker::Type GetType() const override
+    {
+        return Marker::Curve;
+    }
+
+    //! AUTO:  return dimension of connector, which an attached connector would have; for coordinate markers, it gives the number of coordinates used by the marker
+    virtual Index GetDimension(const CSystemData& cSystemData) const override
+    {
+        return 3;
+    }
+
+};
+
+
+
+#endif //#ifdef include once...

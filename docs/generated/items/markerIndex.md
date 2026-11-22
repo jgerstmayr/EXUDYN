@@ -27,4 +27,5 @@ MarkerBodyCable2DCoordinates
 MarkerBodyBeamShape
 MarkerBodyUser
 MarkerNodeUser
+MarkerRigidCurve
 ```

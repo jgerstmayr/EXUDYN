@@ -868,6 +868,18 @@ markerFunctions = [
         args='const CSystemData& cSystemData',
         description='true if ComputeMarkerDataJacobianDerivative gives the derivative, as the type says unless the marker knows better from the system (#1549)'),
 
+    ItemFunctionLib(classType='Marker', pythonName='ComputeCurveData',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, Index segment, Real s, bool computeJacobian, CurveMarkerData& curveData, ConfigurationType configuration',
+        description='the curve of a curve marker at segment and s: position and its derivatives by s, frame, curvature vector, velocities, and with computeJacobian the Jacobians (current configuration only)'),
+
+    ItemFunctionLib(classType='Marker', pythonName='FindCurveSegment',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        args='Real s',
+        description='the segment of the curve of a curve marker that contains s'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetRadialKinematics',
         type=TBool, destination=DestComp,
         cFlags=CFConst,

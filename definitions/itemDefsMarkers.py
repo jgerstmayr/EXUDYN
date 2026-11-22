@@ -2515,3 +2515,95 @@ definitions.append(ItemDefinition(
             implementation=';'),
         ],
     ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerRigidCurve   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerRigidCurve',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r"""A curve in 3D on a rigid marker: the curve, of polynomial and screw segments as exudyn.cUtilities.Curve and the functions of exudyn.curves give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at a curve parameter s and a segment, which its user gives: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the joints and contacts on curves. From Python, mbs.GetMarkerCurveOutput evaluates it.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #a circle of radius 0.5 in the frame of a rigid body, which is turned by 90 degrees about z
+    import exudyn.curves as curves
+    body = mbs.CreateRigidBody(inertia=InertiaSphere(mass=1, radius=0.1), referencePosition=[1, 0, 0],
+                               referenceRotationMatrix=RotationMatrixZ(np.pi/2), gravity=[0, 0, 0])
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
+    segments = curves.CurveMatrix([curves.ArcSegment([0.5, 0, 0], [0, 1, 0], [-1, 0, 0], 0.5, 2*np.pi)])
+    mCurve = mbs.AddMarker(MarkerRigidCurve(markerNumber=mBody, segments=segments))
+
+    mbs.Assemble()
+    #the point at a quarter of the circle: local [0, 0.5, 0], global [1, 0, 0] + RotationMatrixZ(pi/2) @ [0, 0.5, 0]
+    curve = mbs.GetMarkerCurveOutput(mCurve, s=0.25*np.pi)
+    exu.sys['testResult'] = curve['position'][0][0] #0.5
+    """,
+    detailedDescription=r"""    #### The curve on the marker
+
+    With the position $\LU{0}{\pv}_m$, the rotation matrix $\LU{0m}{\Rot}$, the velocity $\LU{0}{\vv}_m$, the
+    angular velocity $\LU{0}{\tomega}_m$ and the Jacobians $\LU{0}{\Jm_{pos}}$, $\LU{0}{\Jm_{rot}}$ of the marker
+    `markerNumber`, and the curve $\LU{m}{\rv}(s)$ with its frame $\LU{m}{\Rot}_c(s)$ and curvature vector
+    $\LU{m}{\tkappa}(s)$ in the marker frame (exudyn.cUtilities.Curve):
+
+    | quantity | as computed |
+    |---|---|
+    | position and its derivatives by $s$ | $\LU{0}{\pv}_m + \LU{0m}{\Rot}\, \LU{m}{\rv}(s)$, $\LU{0m}{\Rot}\, \LU{m}{\rv}'$, $\LU{0m}{\Rot}\, \LU{m}{\rv}''$, $\LU{0m}{\Rot}\, \LU{m}{\rv}'''$ |
+    | frame | $\LU{0m}{\Rot}\, \LU{m}{\Rot}_c(s)$, the columns tangent, normal and binormal |
+    | curvature vector and its derivative by $s$ | $\LU{0m}{\Rot}\, \LU{m}{\tkappa}$, $\LU{0m}{\Rot}\, \LU{m}{\tkappa}'$ |
+    | velocity at fixed $s$ | $\LU{0}{\vv}_m + \LU{0}{\tomega}_m \times \LU{0m}{\Rot}\, \LU{m}{\rv}$ |
+    | angular velocity | $\LU{0}{\tomega}_m$ |
+    | position Jacobian at fixed $s$ | $\LU{0}{\Jm_{pos}} - \widetilde{(\LU{0m}{\Rot}\, \LU{m}{\rv})}\, \LU{0}{\Jm_{rot}}$ |
+    | its derivative by $s$ | $-\widetilde{(\LU{0m}{\Rot}\, \LU{m}{\rv}')}\, \LU{0}{\Jm_{rot}}$ |
+    | rotation Jacobian | $\LU{0}{\Jm_{rot}}$ |
+
+    A user that moves along the curve with $\dot s$ adds $\LU{0m}{\Rot}\, \LU{m}{\rv}' \dot s$ to the velocity. The
+    marker evaluates the segment it is given, also beyond the ends of the segment; the user keeps the segment and
+    switches it after a step, never inside the Newton iterations. The marker underneath must provide position and
+    orientation and must not be a curve marker; this is checked at Assemble. The objects and coordinates are those of
+    the marker underneath, which the user of the curve takes. The curve is drawn with pointsPerSegment points per
+    segment.
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    addIncludesC='#include "Linalg/GeometryCurve.h" //the curve of the marker\n',
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'the rigid marker (position and orientation) whose frame carries the curve'),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='segments',
+            defaultValue='Matrix()',
+            description=r"""the segments of the curve in the frame of the marker markerNumber, one row per segment, as exudyn.cUtilities.Curve takes them and the functions of exudyn.curves write them"""),
+        ItemParameter(type=TCurve, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='curve',
+            defaultValue=CppValue('EGeometry::Curve()', 'None', 'None (built at Assemble)'),
+            description=r'the curve of the segments, built when the parameters change'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ParametersHaveChanged'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('ComputeCurveData'),
+        ItemFunctionDef('FindCurveSegment',
+            implementation='return curve.FindSegment(s);'),
+        ItemTypes('Marker', ['Curve'],
+            description=r'return marker type'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 3;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerSegment',
+            defaultValue=16,
+            description=r'the number of points per segment of the drawn curve'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the curve; R=-1.f means, that the default color of the markers is used'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))

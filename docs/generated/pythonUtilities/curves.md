@@ -22,7 +22,7 @@ through points, with a rotation-minimizing director.
 - **output**: the numpy array with one row per segment
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
 
 
 (sec-curves-curvestate)=
@@ -34,27 +34,29 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 - **input**:
   - `segments`: the matrix of the curve (CurveMatrix), or the row of one segment
   - `s`: the curve parameter, None for the end of the curve
+- **output**: the dict of the curve at s
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
 
 
 (sec-curves-polynomialsegment)=
 ## Function: PolynomialSegment
 
-[`PolynomialSegment(controlPoints, directorPoints, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L89)
+[`PolynomialSegment(controlPoints, directorPoints, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L91)
 
 - **function description**: the row of a polynomial segment in Bernstein form, cubic or quintic
 - **input**:
   - `controlPoints`: the 4 (cubic) or 6 (quintic) control points of the position, as rows of 3 coordinates
   - `directorPoints`: the control points of the director, as many as controlPoints
   - `length`: the range of the curve parameter s of the segment
+- **output**: the row of the segment, for CurveMatrix
 
 
 (sec-curves-screwsegment)=
 ## Function: ScrewSegment
 
-[`ScrewSegment(position, rotationMatrix, curvature, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L108)
+[`ScrewSegment(position, rotationMatrix, curvature, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L112)
 
 - **function description**: the row of a screw segment: the frame R(s) = R0 exp(s omega~) along the unit tangent R(s) e_x, exact in position, frame, curvature and torsion
 - **input**:
@@ -62,15 +64,20 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
   - `rotationMatrix`: R0, the frame at the start; its first column is the tangent
   - `curvature`: omega, the curvature vector in the frame: [torsion, 0, curvature] gives a helix with the normal in the second column of the frame, [0, 0, 1/radius] a circular arc, zeros a line
   - `length`: the arc length of the segment
+- **output**: the row of the segment, for CurveMatrix
 
 
 (sec-curves-linesegment)=
 ## Function: LineSegment
 
-[`LineSegment(start, end, normal = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L128)
+[`LineSegment(start, end, normal = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L134)
 
 - **function description**: the row of a straight segment from start to end, a screw segment without curvature
-- **input**: start, end: the points at the ends normal: a vector not parallel to the line, whose part normal to it is the normal of the frame; None for any
+- **input**:
+  - `start`: the point at the start
+  - `end`: the point at the end
+  - `normal`: a vector not parallel to the line, whose part normal to it is the normal of the frame; None for any
+- **output**: the row of the segment, for CurveMatrix
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
@@ -79,7 +86,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 (sec-curves-arcsegment)=
 ## Function: ArcSegment
 
-[`ArcSegment(start, tangent, normal, radius, angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L140)
+[`ArcSegment(start, tangent, normal, radius, angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L149)
 
 - **function description**: the row of a circular arc, a screw segment
 - **input**:
@@ -88,6 +95,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
   - `normal`: the direction from the start towards the center (its part normal to tangent)
   - `radius`: the radius
   - `angle`: the angle of the arc in radians
+- **output**: the row of the segment, for CurveMatrix
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
@@ -96,7 +104,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 (sec-curves-helixsegment)=
 ## Function: HelixSegment
 
-[`HelixSegment(start, tangent, normal, curvature, torsion, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L155)
+[`HelixSegment(start, tangent, normal, curvature, torsion, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L166)
 
 - **function description**: the row of a helix, a screw segment with constant curvature and torsion
 - **input**:
@@ -106,36 +114,51 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
   - `curvature`: the curvature, 1/radius of the osculating circle
   - `torsion`: the torsion; a helix of radius a and pitch 2 pi c has curvature a/(a^2+c^2) and torsion c/(a^2+c^2)
   - `length`: the arc length
+- **output**: the row of the segment, for CurveMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
 
 
 (sec-curves-hermitesegment)=
 ## Function: HermiteSegment
 
-[`HermiteSegment(position0, position1, tangent0, tangent1, length = None, secondDerivative0 = None, secondDerivative1 = None, director0 = None, director1 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L177)
+[`HermiteSegment(position0, position1, tangent0, tangent1, length = None, secondDerivative0 = None, secondDerivative1 = None, director0 = None, director1 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L190)
 
 - **function description**: the row of a polynomial segment from Hermite data at its ends: cubic from the positions and the first derivatives by s, quintic with the second derivatives as well; the director interpolated linearly between director0 and director1
-- **input**: position0, position1: the positions at the ends tangent0, tangent1: the first derivatives by the curve parameter s at the ends (unit vectors for s the arc length) length: the range of s; None for the distance of the ends secondDerivative0, secondDerivative1: the second derivatives by s at the ends, both or none director0, director1: the directors at the ends; None for a normal of tangent0, and director1 = director0
+- **input**:
+  - `position0`: the position at the start
+  - `position1`: the position at the end
+  - `tangent0`: the first derivative by the curve parameter s at the start (a unit vector for s the arc length)
+  - `tangent1`: the first derivative by s at the end
+  - `length`: the range of s; None for the distance of the ends
+  - `secondDerivative0`: the second derivative by s at the start; give both or none
+  - `secondDerivative1`: the second derivative by s at the end
+  - `director0`: the director at the start; None for a normal of tangent0
+  - `director1`: the director at the end; None for director0
+- **output**: the row of the segment, for CurveMatrix
 
 
 (sec-curves-transitionsegment)=
 ## Function: TransitionSegment
 
-[`TransitionSegment(state0, state1, length = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L208)
+[`TransitionSegment(state0, state1, length = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L227)
 
 - **function description**: the row of a quintic segment from the end of one curve to the start of another with the same position, tangent and curvature at both ends (the role of the clothoid in track design), so that the curve stays C2 from a line into an arc; the director from the normals of the frames
-- **input**: state0, state1: the curves at the ends, as CurveState returns them (CurveState(curve0), CurveState(curve1, 0)) length: the range of s; None for the distance of the ends
+- **input**:
+  - `state0`: the curve at the start, as CurveState returns it, e.g. CurveState(curve0)
+  - `state1`: the curve at the end, e.g. CurveState(curve1, 0)
+  - `length`: the range of s; None for the distance of the ends
+- **output**: the row of the segment, for CurveMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
 
 
 (sec-curves-rotationminimizingdirectors)=
 ## Function: RotationMinimizingDirectors
 
-[`RotationMinimizingDirectors(positions, tangents, normal0 = None, closed = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L222)
+[`RotationMinimizingDirectors(positions, tangents, normal0 = None, closed = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L244)
 
 - **function description**: the rotation-minimizing frame along points of a curve by the double reflection of Wang et al. (2008): the normal of each point from the previous one, without rotation about the tangent
 - **input**:
@@ -149,7 +172,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 (sec-curves-splinecurve)=
 ## Function: SplineCurve
 
-[`SplineCurve(points, degree = 3, closed = False, directors = None, normal0 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L304)
+[`SplineCurve(points, degree = 3, closed = False, directors = None, normal0 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L326)
 
 - **function description**: the matrix of a spline through points: cubic (degree=3), C2, or quintic (degree=5), C4, with the curve parameter s the length of the chords between the points (close to the arc length); an open curve with the natural ends (the derivatives from (degree+1)/2 to degree-1 zero at both ends), a closed curve periodic
 - **input**:
@@ -161,4 +184,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 - **output**: the matrix of the segments, one per pair of neighbouring points
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)

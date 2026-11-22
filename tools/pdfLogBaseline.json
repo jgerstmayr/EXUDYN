@@ -1289,6 +1289,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "\\sphinxstylestrong{pointsPerSegment}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "\\sphinxstylestrong{providedMarkerType}",
    "count": 2
   },
@@ -1755,6 +1760,11 @@
   {
    "kind": "line too wide",
    "key": "set locally stored system residual; must have size nODE2+nODE1+nAE",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "set true, if item is shown in visualization and false if it is not shown",
    "count": 1
   },
   {

@@ -671,6 +671,7 @@ TBodyGraphicsDataList              = TypeSpec('BodyGraphicsDataList')
 TCNodeGroup                        = TypeSpec('CNodeGroup')
 TJointTypeList                     = TypeSpec('JointTypeList')
 TSuperElementMarkerInterface       = TypeSpec('SuperElementMarkerInterface') #the interface of the superelement markers, C++ only (#3450)
+TCurve                             = TypeSpec('EGeometry::Curve') #the curve of the curve markers, C++ only
 TSTDstring                         = TypeSpec('STDstring')
 
 #--------------------------------------------------------------------- user-function signatures

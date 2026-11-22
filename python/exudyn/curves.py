@@ -79,6 +79,8 @@ def CurveState(segments, s=None):
     Args:
         segments: the matrix of the curve (CurveMatrix), or the row of one segment
         s: the curve parameter, None for the end of the curve
+    Returns:
+        the dict of the curve at s
     """
     curve = Curve(CurveMatrix([segments]))
     if s is None:
@@ -93,6 +95,8 @@ def PolynomialSegment(controlPoints, directorPoints, length):
         controlPoints: the 4 (cubic) or 6 (quintic) control points of the position, as rows of 3 coordinates
         directorPoints: the control points of the director, as many as controlPoints
         length: the range of the curve parameter s of the segment
+    Returns:
+        the row of the segment, for CurveMatrix
     """
     points = np.array(controlPoints, dtype=float)
     directors = np.array(directorPoints, dtype=float)
@@ -115,6 +119,8 @@ def ScrewSegment(position, rotationMatrix, curvature, length):
         curvature: omega, the curvature vector in the frame: [torsion, 0, curvature] gives a helix with the normal
             in the second column of the frame, [0, 0, 1/radius] a circular arc, zeros a line
         length: the arc length of the segment
+    Returns:
+        the row of the segment, for CurveMatrix
     """
     R0 = np.array(rotationMatrix, dtype=float)
     if R0.shape != (3, 3):
@@ -129,8 +135,11 @@ def LineSegment(start, end, normal=None):
     """
     the row of a straight segment from start to end, a screw segment without curvature
     Args:
-        start, end: the points at the ends
+        start: the point at the start
+        end: the point at the end
         normal: a vector not parallel to the line, whose part normal to it is the normal of the frame; None for any
+    Returns:
+        the row of the segment, for CurveMatrix
     """
     start, end = _Vector(start, 'LineSegment: start'), _Vector(end, 'LineSegment: end')
     length = cMath.norm(end - start)
@@ -146,6 +155,8 @@ def ArcSegment(start, tangent, normal, radius, angle):
         normal: the direction from the start towards the center (its part normal to tangent)
         radius: the radius
         angle: the angle of the arc in radians
+    Returns:
+        the row of the segment, for CurveMatrix
     """
     if not (radius > 0 and angle > 0):
         raise ValueError('ArcSegment: radius and angle must be positive')
@@ -162,6 +173,8 @@ def HelixSegment(start, tangent, normal, curvature, torsion, length):
         curvature: the curvature, 1/radius of the osculating circle
         torsion: the torsion; a helix of radius a and pitch 2 pi c has curvature a/(a^2+c^2) and torsion c/(a^2+c^2)
         length: the arc length
+    Returns:
+        the row of the segment, for CurveMatrix
     """
     return ScrewSegment(start, _Frame(tangent, normal, 'HelixSegment'), [torsion, 0, curvature], length)
 
@@ -181,11 +194,17 @@ def HermiteSegment(position0, position1, tangent0, tangent1, length=None, second
     by s, quintic with the second derivatives as well; the director interpolated linearly between director0 and
     director1
     Args:
-        position0, position1: the positions at the ends
-        tangent0, tangent1: the first derivatives by the curve parameter s at the ends (unit vectors for s the arc length)
+        position0: the position at the start
+        position1: the position at the end
+        tangent0: the first derivative by the curve parameter s at the start (a unit vector for s the arc length)
+        tangent1: the first derivative by s at the end
         length: the range of s; None for the distance of the ends
-        secondDerivative0, secondDerivative1: the second derivatives by s at the ends, both or none
-        director0, director1: the directors at the ends; None for a normal of tangent0, and director1 = director0
+        secondDerivative0: the second derivative by s at the start; give both or none
+        secondDerivative1: the second derivative by s at the end
+        director0: the director at the start; None for a normal of tangent0
+        director1: the director at the end; None for director0
+    Returns:
+        the row of the segment, for CurveMatrix
     """
     p0, p1 = _Vector(position0, 'HermiteSegment: position0'), _Vector(position1, 'HermiteSegment: position1')
     r0, r1 = _Vector(tangent0, 'HermiteSegment: tangent0'), _Vector(tangent1, 'HermiteSegment: tangent1')
@@ -211,8 +230,11 @@ def TransitionSegment(state0, state1, length=None):
     and curvature at both ends (the role of the clothoid in track design), so that the curve stays C2 from a line
     into an arc; the director from the normals of the frames
     Args:
-        state0, state1: the curves at the ends, as CurveState returns them (CurveState(curve0), CurveState(curve1, 0))
+        state0: the curve at the start, as CurveState returns it, e.g. CurveState(curve0)
+        state1: the curve at the end, e.g. CurveState(curve1, 0)
         length: the range of s; None for the distance of the ends
+    Returns:
+        the row of the segment, for CurveMatrix
     """
     r0, r1 = np.array(state0['position']), np.array(state1['position'])
     return HermiteSegment(r0[0], r1[0], r0[1], r1[1], length, r0[2], r1[2],

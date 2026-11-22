@@ -1,0 +1,16 @@
+{
+  "number": 3647,
+  "title": "MarkerRigidCurve: a curve on a rigid marker, and mbs.GetMarkerCurveOutput",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The first curve marker (docs/dev/design/curveMarkers.md, section 4.5; revision2026c step RG23.3): MarkerRigidCurve(markerNumber, segments) carries a curve of exudyn.cUtilities.Curve in the frame of any rigid marker - rigid bodies, rigid nodes, links of ObjectKinematicTree, superelement frames - and evaluates it at a segment and a curve parameter s given by its user: position and its derivatives by s, frame, curvature vector and its derivative, the velocity and angular velocity at fixed s, the position and rotation Jacobians and the derivative of the position Jacobian by s, all from the marker underneath. A new marker type Curve and the marker function ComputeCurveData; the marker underneath is checked at Assemble (rigid, no curve marker); the curve is drawn. mbs.GetMarkerCurveOutput(markerNumber, s, segment=-1, configuration, jacobians=False) returns it as a dict. Test model markerRigidCurveTest.py.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 21:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsMarkers.py",
+  "releaseNotes": "New: MarkerRigidCurve(markerNumber, segments), a curve of exudyn.cUtilities.Curve (built with exudyn.curves) in the frame of any rigid marker - rigid bodies, rigid nodes, links of ObjectKinematicTree, superelement frames -, evaluated at a segment and a curve parameter s: position and its derivatives by s, frame, curvature vector and its derivative, velocity and angular velocity at fixed s, the Jacobians and the derivative of the position Jacobian by s; the marker underneath is checked at Assemble; the curve is drawn. New marker type Curve. mbs.GetMarkerCurveOutput(markerNumber, s, segment=-1, configuration, jacobians=False) returns the curve at s as a dict. Test model markerRigidCurveTest.py.",
+  "resolvedInVersion": "1.13.829"
+}

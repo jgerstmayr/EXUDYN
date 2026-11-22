@@ -176,6 +176,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectConnectorRigidBodySpringDamper: damping(class,dict,set) stiffness(class,dict,set)
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynValueError list4=[1.0,2.0,3.0,4.0] !ExudynValueError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynTypeError
+  MarkerRigidCurve: Vcolor(class,dict,set)
   NodePoint: Vcolor(class,dict,set)
   NodePoint2D: Vcolor(class,dict,set)
   NodePoint2DSlope1: Vcolor(class,dict,set)
@@ -564,6 +565,7 @@ outcome: !ExudynValueError !ExudynValueError float=2.0 float=2.5 !ExudynTypeErro
 
 outcome: !ExudynValueError !ExudynValueError int=2.0 !ExudynTypeError !ExudynTypeError int=1.0 !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynValueError !ExudynTypeError !ExudynTypeError
   MarkerBodyCable2DShape: numberOfSegments(class,dict,set)
+  MarkerRigidCurve: VpointsPerSegment(class,dict,set)
   NodeGenericAE: numberOfAECoordinates(class,dict,set)
   NodeGenericODE1: numberOfODE1Coordinates(class,dict,set)
   NodeGenericODE2: numberOfODE2Coordinates(class,dict,set)
@@ -850,6 +852,7 @@ outcome: MarkerIndex MarkerIndex
   MarkerNodeRigid: (defaults)
   MarkerNodeUser: (defaults)
   MarkerObjectODE2Coordinates: (defaults)
+  MarkerRigidCurve: (defaults)
   MarkerSuperElementPosition: (defaults)
   MarkerSuperElementRigid: (defaults)
 
@@ -859,6 +862,7 @@ outcome: MarkerIndex MarkerIndex MarkerIndex !ExudynTypeError !ExudynTypeError M
   LoadForceVector: markerNumber(class,dict,set)
   LoadMassProportional: markerNumber(class,dict,set)
   LoadTorqueVector: markerNumber(class,dict,set)
+  MarkerRigidCurve: markerNumber(class,dict,set)
   SensorMarker: markerNumber(class,dict,set)
 
 outcome: MarkerRotationMode MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError MarkerRotationMode !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError
@@ -1035,6 +1039,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   MarkerNodePosition: Vshow(class,dict,set)
   MarkerNodeRigid: Vshow(class,dict,set)
   MarkerNodeUser: Vshow(class,dict,set)
+  MarkerRigidCurve: Vshow(class,dict,set)
   MarkerSuperElementPosition: Vshow(class,dict,set) VshowMarkerNodes(class,dict,set)
   MarkerSuperElementRigid: Vshow(class,dict,set) VshowMarkerNodes(class,dict,set)
   NodePoint: Vshow(class,dict,set)
@@ -1399,6 +1404,7 @@ outcome: numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !RuntimeError n
   ObjectANCFThinPlate: thickness(class,dict)
 
 outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !RuntimeError numpy1x1f=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2f=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !InternalError
+  MarkerRigidCurve: segments(class,dict)
   ObjectConnectorCoordinateVector: quadraticTermMarker0(class,dict) quadraticTermMarker1(class,dict) scalingMarker0(class,dict) scalingMarker1(class,dict)
   ObjectContactConvexConvex: points0(class,dict) points1(class,dict)
   ObjectContactPrimitiveConvex: points1(class,dict)
@@ -1408,6 +1414,7 @@ outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !Runti
   ObjectSolidFEM: initialStress(class,dict)
 
 outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !ValueError numpy1x1f=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2f=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !InternalError
+  MarkerRigidCurve: segments(set)
   ObjectConnectorCoordinateVector: quadraticTermMarker0(set) quadraticTermMarker1(set) scalingMarker0(set) scalingMarker1(set)
   ObjectContactConvexConvex: points0(set) points1(set)
   ObjectContactPrimitiveConvex: points1(set)
@@ -1459,6 +1466,7 @@ outcome: str=default
   MarkerNodeRotationCoordinate: nodeNumber(omit)
   MarkerNodeUser: Vshow(omit) coordinateJacobianUserFunction(omit) coordinateUserFunction(omit) nodeNumbers(omit) parameters(omit)
   MarkerObjectODE2Coordinates: objectNumber(omit)
+  MarkerRigidCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) markerNumber(omit) segments(omit)
   MarkerSuperElementPosition: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) meshNodeNumbers(omit) weightingFactors(omit)
   MarkerSuperElementRigid: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) localHT(omit) meshNodeNumbers(omit) offset(omit) rotationMode(omit) rotationsExponentialMap(omit) useAlternativeApproach(omit) weightingFactors(omit)
   Node1D: initialCoordinates(omit) initialVelocities(omit) referenceCoordinates(omit)

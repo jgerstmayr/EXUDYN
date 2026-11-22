@@ -271,6 +271,15 @@ public: //
 	//! the marker has no such direction
 	virtual bool GetRadialKinematics(const CSystemData& cSystemData, Vector3D& position_r, Matrix3D& rotation_r, Vector& radial_q) const { return false; }
 
+	//! the curve of a curve marker (type Curve) at segment and s, curveMarkers.md section 4.5; the Jacobians only for
+	//! the current configuration
+	virtual void ComputeCurveData(const CSystemData& cSystemData, Index segment, Real s, bool computeJacobian, CurveMarkerData& curveData,
+		ConfigurationType configuration) const {
+		CHECKandTHROWstring("Invalid call to CMarker::ComputeCurveData");
+	}
+	//! the segment that contains s, of a curve marker
+	virtual Index FindCurveSegment(Real s) const { CHECKandTHROWstring("Invalid call to CMarker::FindCurveSegment"); return 0; }
+
 	//! GetOutputVariable with type; writes values into value and returns true, if successful
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;
 

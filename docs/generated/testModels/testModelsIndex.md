@@ -193,6 +193,7 @@ mainSystemExtensionsTests
 mainSystemUserFunctionsTest
 manualExplicitIntegrator
 markerNodeCoordinateReferenceTest
+markerRigidCurveTest
 markerSuperElementCoordinatesTest
 markerSuperElementRigidBeamTest
 markerSuperElementRigidSolidTest

@@ -173,6 +173,7 @@ enumTypes = [
               EnumValue('HasPostNewton', 19, 'the PostNewton function has to be called', stringText=''),
               EnumValue('Beam2DShape', 20, 'access to 2D beam shape'),
               EnumValue('Beam3DShape', 21, 'access to 3D beam shape'),
+              EnumValue('Curve', 22, 'a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)'),
               ] + UserTypeValues(23) + [
               EnumValue('EndOfEnumList', 27, 'the (2^i) maximum of the list', python=False, stringText=''),
               ],

@@ -105,6 +105,7 @@ namespace Marker {
         HasPostNewton = 1 << 19,               //!< the PostNewton function has to be called
         Beam2DShape = 1 << 20,                 //!< access to 2D beam shape
         Beam3DShape = 1 << 21,                 //!< access to 3D beam shape
+        Curve = 1 << 22,                       //!< a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)
         UserType0 = 1 << 23,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
         UserType1 = 1 << 24,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
         UserType2 = 1 << 25,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
@@ -136,6 +137,7 @@ namespace Marker {
         if (var & ODE1) { t += "ODE1"; }
         if (var & Beam2DShape) { t += "Beam2DShape"; }
         if (var & Beam3DShape) { t += "Beam3DShape"; }
+        if (var & Curve) { t += "Curve"; }
         if (var & UserType0) { t += UserTypes::Name(UserTypes::Marker, 0); }
         if (var & UserType1) { t += UserTypes::Name(UserTypes::Marker, 1); }
         if (var & UserType2) { t += UserTypes::Name(UserTypes::Marker, 2); }
