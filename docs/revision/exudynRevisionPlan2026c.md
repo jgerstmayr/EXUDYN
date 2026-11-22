@@ -1004,9 +1004,28 @@ solver.md: that every solver runs the discontinuous iteration after a step - for
 
 CLOSED 2026-11-22: solver.md, Items with a state with explicit solvers. [log](exudynRevisionLog2026c.md#rg4-45-7)
 
-#### **OPEN_RG4.45.8** Newton: the stagnation at the round-off floor of the residual (proposal)
+#### **OPEN_RG4.45.8** Newton: the stagnation at the round-off level of the residual (proposal, to decide)
 
-#3643, from RG4.45.5: a stiff model at rest (three bristle contacts of stiffness 1e6) stalls at a residual of 2e-10, above newton.absoluteTolerance 1e-10, and the step is reduced to the minimum. Proposed: accept a Newton iteration that stagnates (contraction about 1 over several iterations) below a round-off floor estimated from the stiffness and the size of the coordinates, or scale absoluteTolerance. Solver-wide; waits for the maintainer. Test: contactSphereTorusRollingTest.py with 2 and 10 times the steps.
+#3643, from RG4.45.5. **Proposal, waits for the maintainer's decision.**
+
+**The observation.** `contactSphereTorusRollingTest.py`, case (4), with 2 times the steps: the disc at rest on three bristle contacts of stiffness $10^6$. the Newton iteration fails in 1222 steps (with the repetitions of reduced steps); scanned with `verboseMode=3` over all of them: the residual stays at $1.7$ to $2.0 \cdot 10^{-10}$ (above `absoluteTolerance` $10^{-10}$), the contraction of the last two iterations is $1.0000$ ($\geq 0.99998$) with full Newton, the increments alternate in sign, and the largest increment of the coordinates is $1.1 \cdot 10^{-16}$ - half an ulp of the Euler parameter $p_0 \approx 1$. In half of the failed steps the initial residual is already at this level (relative error 1.0 after 25 iterations), so a relative criterion does not help. The cause: the correction that would remove the residual, $\Delta q = J^{-1} r \approx 2 \cdot 10^{-10} / 10^6$, is below the resolution of the coordinates; the residual is the round-off of $k\,(x_1 - x_2)$ at positions of 0.5 m.
+
+**Question: estimate the stiffness at the first step?** Not needed, and not reliable: the Newton increment $\Delta q = J^{-1} r$ already divides the residual by the current stiffness. An estimate from the Jacobian would need $K$ alone, but the solver assembles $K + \gamma' D$ in one call and adds $\beta' M$ (a separate call doubles the Jacobian cost, and $\beta' M$, $\gamma' D$ overestimate the floor at small steps); an estimate at the first step misses contacts that close later.
+
+**Proposed criterion (A, recommended): the stagnation below the resolution of the coordinates.** In `CSolverBase::Newton`, after the residual of an iteration, accept the iteration as converged if all three hold:
+1. the Jacobian is fresh in this iteration (full Newton, or modified Newton in the iteration right after a Jacobian update) - an old Jacobian that is too stiff also gives small increments and a contraction near 1;
+2. the iteration stagnates: the contraction $r_k / r_{k-1} \geq 0.5$ in this and in the previous iteration;
+3. the increment cannot be resolved by the coordinates: $\|\Delta q\|_\infty \leq c_{ro}\, \varepsilon\, \|q_{ref} + q\|_\infty$ over the ODE2 and ODE1 coordinates ($\varepsilon$ the machine epsilon, $c_{ro} = 10$; the algebraic variables excluded).
+
+Why it is safe: with a small step the increment is also small, but then the update acts on velocities and accelerations ($a \mathrel{-}= \beta' \Delta q$) and the residual decreases - no stagnation, condition 2 fails. A stagnation with a fresh Jacobian and an unresolvable increment has nothing left to improve in double precision. In the scan above all 1222 failed steps fulfil 1-3 ($1.1 \cdot 10^{-16} \leq 2.2 \cdot 10^{-15}$). Static solver: the same Newton, $\Delta q$ directly; Lie group nodes: their increments are rotation vectors, the same scale. `residualMode=1` (the increment is the residual) is not affected.
+
+Visible: a `solver` event `newtonRoundOff` in `exu.diagnostics` (value: the residual, the time), counted per run; with `verboseMode >= 2` a line "Newton converged at the round-off level". Setting: `newton.acceptRoundOffStagnation` (default True) - a run that converges today is not changed, except a step that stagnates for two iterations with a fresh Jacobian and recovers later (none expected; the full test suite shows it).
+
+**Alternative (B): a looser tolerance for a stagnating full Newton.** Conditions 1 and 2, and $r \leq$ `newton.stagnationTolerance` (e.g. $10^3 \cdot$ `absoluteTolerance`). Simpler, but in the units of the residual like `absoluteTolerance` (a model in mm or with large masses needs another value), and it also accepts a stagnation that is not round-off - a wrong Jacobian of a user item, a switching nonsmooth state - silently, below the tolerance. (A) tests the cause and has no unit; (B) could be added as an upper bound to (A) if wanted.
+
+**Tests.** `contactSphereTorusRollingTest.py` with 2 and 10 times the steps (now: stops at the minimum step) passes and gives the analytic displacement $1.81984 \cdot 10^{-4}$; a small test model of a stiff spring ($10^8$) holding a mass at a position of 100 m, static and dynamic, which fails today and converges with the event counted; the full suite unchanged (a changed result is a stagnation that recovered - to be looked at). Manual: `solver.md`, the Newton section, one paragraph.
+
+**Decide:** (A), (B), or (A) with (B) as a cap; the default of the setting; $c_{ro}$.
 
 ## **OPEN_RG5** Performance
 
