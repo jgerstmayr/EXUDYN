@@ -1,0 +1,16 @@
+{
+  "number": 3648,
+  "title": "The Newton iteration of the implicit solvers described as text: Jacobian updates of the modified Newton method, restarts, divergence, the flow chart corrected",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The manual describes the convergence criteria of the Newton iteration, but the modified Newton method - when the Jacobian is computed, kept, updated, when the iteration is restarted from the start of the step and when it switches to full Newton (modifiedNewtonContractivity, maxModifiedNewtonIterations, maxModifiedNewtonRestartIterations, modifiedNewtonJacUpdatePerStep), the divergence check (maximumSolutionNorm), adaptInitialResidual and the extra iteration after a restart - only by the flow chart solverNewton, which does not show the round-off criterion and says that the iteration restarts after maxModifiedNewtonIterations, which it does not. Write it as text with the settings, as CSolverBase::Newton does it, and correct the chart.",
+  "dateRaised": "2026-11-22",
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 22:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/manual/solver.md",
+  "releaseNotes": "The manual describes the Newton iteration of the static and implicit dynamic solvers step by step: when the modified Newton method computes, keeps and updates the Jacobian, when it restarts a step and switches to full Newton, the divergence check and the failure of a step; the flow chart is corrected and shows the round-off criterion.",
+  "resolvedInVersion": "1.13.830"
+}

@@ -7226,6 +7226,25 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-45-10"></a>
+### RG4.45.10 — The Newton iteration in the manual (2026-11-22)
+
+- #3648. `solver.md`, new section *The Newton iteration of a step* (`sec-solver-newton-iteration`), read from
+  `CSolverBase::Newton`: start (predictor, multipliers 0, $r_0 \geq 2\,$absTol), Jacobian and factorization (singular:
+  reduced with adaptiveStep, else error), update and `adaptInitialResidual` (first iteration only), convergence, the
+  extra iteration after a restart (only when the first iteration after the restart converges - the flag is cleared
+  otherwise), divergence (squared norms of $q$, $\dot q$ against `maximumSolutionNorm`, NaN also of $\lambda$), the
+  Jacobian requests of the modified method (first step of a solve, per step, `mbs.solverSignalJacobianUpdate`,
+  `updateJacobianAfterSwitch`, every iteration beyond maxModifiedNewtonIterations, contraction above
+  modifiedNewtonContractivity from the third iteration or divergence; restart for contraction > 2, divergence or full
+  Newton; full Newton at the second bad contraction after a restart and beyond 8 + 7 iterations, counted in
+  `rejectedModifiedNewtonSteps`), failure. A step size change does not request a Jacobian (`ReduceStepSize`,
+  `IncreaseStepSize` do not touch the flag). The convergence section got `active = False` and `residualMode = 1`.
+- The chart `solverNewton` corrected: it said that the iteration restarts after maxModifiedNewtonIterations (it only
+  requests the Jacobian; the switch to full Newton by the count does not restart either, the condition of the restart
+  block excludes it), that the state is reset at the start (it is predicted), and divided the residual by the number
+  of coordinates; the round-off criterion added.
+
 <a id="rg23-3"></a>
 ### RG23.3 — MarkerRigidCurve: a rigid curve on any rigid marker (2026-11-22)
 

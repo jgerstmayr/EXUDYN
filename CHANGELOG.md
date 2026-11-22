@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 761 | 1.13.829 |
+| 1.13 | Newborn | 762 | 1.13.830 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.830** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Newton iteration of the implicit solvers described as text: Jacobian updates of the modified Newton method, restarts, divergence, the flow chart corrected (#3648)
+  - description: The manual describes the convergence criteria of the Newton iteration, but the modified Newton method - when the Jacobian is computed, kept, updated, when the iteration is restarted from the start of the step and when it switches to full Newton (modifiedNewtonContractivity, maxModifiedNewtonIterations, maxModifiedNewtonRestartIterations, modifiedNewtonJacUpdatePerStep), the divergence check (maximumSolutionNorm), adaptInitialResidual and the extra iteration after a restart - only by the flow chart solverNewton, which does not show the round-off criterion and says that the iteration restarts after maxModifiedNewtonIterations, which it does not. Write it as text with the settings, as CSolverBase::Newton does it, and correct the chart.
+  - **notes:** The manual describes the Newton iteration of the static and implicit dynamic solvers step by step: when the modified Newton method computes, keeps and updates the Jacobian, when it restarts a step and switches to full Newton, the divergence check and the failure of a step; the flow chart is corrected and shows the round-off criterion.
+  - date resolved: **2026-11-22 22:39**, date raised: 2026-11-22
 - **1.13.829** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerRigidCurve: a curve on a rigid marker, and mbs.GetMarkerCurveOutput (#3647)
   - description: The first curve marker (docs/dev/design/curveMarkers.md, section 4.5; revision2026c step RG23.3): MarkerRigidCurve(markerNumber, segments) carries a curve of exudyn.cUtilities.Curve in the frame of any rigid marker - rigid bodies, rigid nodes, links of ObjectKinematicTree, superelement frames - and evaluates it at a segment and a curve parameter s given by its user: position and its derivatives by s, frame, curvature vector and its derivative, the velocity and angular velocity at fixed s, the position and rotation Jacobians and the derivative of the position Jacobian by s, all from the marker underneath. A new marker type Curve and the marker function ComputeCurveData; the marker underneath is checked at Assemble (rigid, no curve marker); the curve is drawn. mbs.GetMarkerCurveOutput(markerNumber, s, segment=-1, configuration, jacobians=False) returns it as a dict. Test model markerRigidCurveTest.py.
   - **notes:** New: MarkerRigidCurve(markerNumber, segments), a curve of exudyn.cUtilities.Curve (built with exudyn.curves) in the frame of any rigid marker - rigid bodies, rigid nodes, links of ObjectKinematicTree, superelement frames -, evaluated at a segment and a curve parameter s: position and its derivatives by s, frame, curvature vector and its derivative, velocity and angular velocity at fixed s, the Jacobians and the derivative of the position Jacobian by s; the marker underneath is checked at Assemble; the curve is drawn. New marker type Curve. mbs.GetMarkerCurveOutput(markerNumber, s, segment=-1, configuration, jacobians=False) returns the curve at s as a dict. Test model markerRigidCurveTest.py.

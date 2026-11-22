@@ -302,7 +302,7 @@ Solver flow chart for DiscontinuousIteration(), which is run for every solved st
 ```{figure} /docs/figures/solverNewton.*
 :height: 880
 
-Solver flow chart for Newton(), which is run inside the DiscontinuousIteration(). The shown case is valid for residualMode = 0.
+Solver flow chart for Newton(), which is run inside the DiscontinuousIteration(), for residualMode = 0; the steps are described in {ref}`sec-solver-newton-iteration`.
 ```
 
 (sec-solver-newton-convergence)=
@@ -332,11 +332,56 @@ number of equations with `weightTolerancePerCoordinate`):
   counted as the event `newtonRoundOff` of `exudyn.diagnostics.solver`, see {ref}`sec-solver-diagnostics`;
   `roundOffFactor = 0` switches the criterion off.
 
-Otherwise the iteration stops after `maxIterations`, or when the solution exceeds `maximumSolutionNorm`, and the
-solver reduces the step (with `adaptiveStep`) or stops. With `useModifiedNewton` the Jacobian is kept over the
-iterations and steps and is updated when the residual is reduced by less than `modifiedNewtonContractivity` or after
-`maxModifiedNewtonIterations`; the flow chart {numref}`fig-solver-newton-iteration` shows the restarts and the switch
-to full Newton.
+With `active = False` the step is taken as linear and accepted after one iteration. With `residualMode = 1` the
+measure $r_k$ is the norm of the Newton increment of the ODE2 and ODE1 coordinates instead of the residual, for systems
+whose residual is zero, as in a kinematic analysis; the relative tolerance then refers to $r_0 = 2\,$`relativeTolerance`
+and the round-off criterion is not applied.
+
+(sec-solver-newton-iteration)=
+### The Newton iteration of a step
+
+{numref}`fig-solver-newton-iteration` shows the iteration as a chart; `CSolverBase::Newton` runs it for the static
+solver and for the implicit time integration, with the settings `newton` of `staticSolver` or `timeIntegration`:
+
+1. **Start.** The coordinates of the step are predicted from the start of the step (the accelerations of the start of
+   the step for the dynamic solvers), the Lagrange multipliers are set to 0, and the residual $r_0$ is computed. If
+   $r_0 \leq$ `absoluteTolerance`, it is set to $2\,$`absoluteTolerance`, so that at least one iteration is made.
+2. **Jacobian.** If one is requested (see below), the Jacobian is computed and factorized. A singular Jacobian stops
+   the iteration: with `adaptiveStep` the step is reduced, otherwise the solver stops with an error that names the
+   equation.
+3. **Update.** The Newton increment is solved with the factorized Jacobian, the coordinates are updated and the residual
+   $r_k$ is computed. With `adaptInitialResidual`, the residual of the first iteration replaces $r_0$ if it is larger:
+   a step that starts at a residual close to zero, as at rest, then reaches the relative tolerance.
+4. **Convergence**, as in {ref}`sec-solver-newton-convergence`. After a restart (6.), one more iteration is made when the
+   first iteration after it converges.
+5. **Divergence.** If $\|\qv\|^2$ or $\|\dot \qv\|^2$ reaches `maximumSolutionNorm`, or $\qv$, $\dot \qv$ or the
+   Lagrange multipliers are not a number, the iteration stops with full Newton, and is restarted with the modified
+   Newton method.
+6. **Modified Newton.** With `useModifiedNewton` (the default of `timeIntegration`, not of `staticSolver`), the
+   Jacobian is kept over the iterations and over the steps; it is computed
+   - in the first iteration of a solve, and of every step with `modifiedNewtonJacUpdatePerStep`;
+   - when the user sets `mbs.solverSignalJacobianUpdate`, and after a switch of a state in the discontinuous iteration
+     with `discontinuous.updateJacobianAfterSwitch`;
+   - in every iteration after `maxModifiedNewtonIterations` (8) iterations of the step;
+   - when the contraction $r_k / r_{k-1}$ exceeds `modifiedNewtonContractivity` (0.5) from the third iteration on,
+     or the solution diverged (5.). If the contraction exceeds 2 or the solution diverged, the step is also
+     **restarted**: the coordinates, velocities and accelerations of the start of the step, the Lagrange multipliers 0
+     and the residual $r_0$. When this happens again after a restart, the rest of the step uses full Newton.
+
+   After `maxModifiedNewtonIterations` + `maxModifiedNewtonRestartIterations` (8 + 7) iterations, or
+   `maxModifiedNewtonIterations` with `modifiedNewtonJacUpdatePerStep`, the step continues with full Newton, a
+   Jacobian in every iteration; each switch is counted in `rejectedModifiedNewtonSteps` of the solver iteration data,
+   {ref}`sec-solveriterationdata`.
+   A step size changed by the solver does not request a Jacobian; the contraction does when the Jacobian no longer
+   fits.
+7. **Failure.** After `maxIterations` (25, including those after restarts), or when the iteration was stopped, the
+   step has failed: with `adaptiveStep` the solver repeats it with a smaller step size, down to `minimumStepSize`,
+   otherwise it stops.
+
+Full Newton (`useModifiedNewton = False`) computes the Jacobian in every iteration and needs fewer iterations; the
+modified method saves the factorizations, which are the main cost of large systems. The counts of a run,
+`newtonStepsCount` and `newtonJacobiCount`, are in the same data, e.g. `mbs.sys['dynamicSolver'].it` after
+`mbs.SolveDynamic`, and in the last line of the solver output.
 
 (sec-solver-output)=
 ### Output of the solution and the sensors

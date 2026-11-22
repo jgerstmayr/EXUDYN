@@ -4,9 +4,9 @@
 \begin{document}
 \begin{tikzpicture}[node distance = 2cm, auto, thick, scale=0.6, every node/.style={scale=0.6}]
     \node [cloud] (newtonIteration) {Newton()};
-    \node [wideblock, text width=4.2cm, below of=newtonIteration] (initNewton) {state.current = state.startOfStep\\current.AEcoords = 0};
-    \node [wideblock, text width=4.2cm, below of=initNewton] (residual) {R = ComputeResidual()\\res = $|$R$|$ / nCoords};
-    \node [wideblock, below of=residual] (initResidual) {initRes = res};
+    \node [wideblock, text width=4.2cm, below of=newtonIteration] (initNewton) {predict the step from its start\\current.AEcoords = 0};
+    \node [wideblock, text width=4.2cm, below of=initNewton] (residual) {R = ComputeResidual()\\res = $|$R$|$};
+    \node [wideblock, below of=residual] (initResidual) {initRes = max(res, 2 absTol)};
     \node [decision, aspect=2.5, text width=4cm, below of=initResidual, yshift = -0.25cm] (newtonLoop) {converged, failed,\\or iteration count at the maximum?};
     \node [wideblock, left of=newtonLoop, node distance=6cm, xshift=-1cm] (newtonTerminate) {return True if successful, otherwise False};
     \node [block, right of=newtonLoop, node distance=6cm] (continueNewton) {continue Newton};
@@ -16,14 +16,14 @@
     \node [wideblock, below of=factorizeJacobian, yshift = -1.0cm] (jacFactorizeFailed) {return False};
     \node [wideblock, text width=4.2cm, below of=jacUpdate, yshift = -0.5cm] (jacobianSolve) {sol = jacobian.Solve(res)};
     \node [wideblock, below of=jacobianSolve, text width=4.5cm] (newtonUpdate) {ComputeNewtonUpdate() with sol};
-    \node [wideblock, text width=4.2cm, below of=newtonUpdate] (residual2) {R = ComputeResidual()\\res = $|$R$|$ / nCoords};
-    \node [decision, text width=4.5cm, below of=residual2] (evalTolerances) {res $\le$ absTol,\\or res / initRes $\le$ relTol?};
+    \node [wideblock, text width=4.2cm, below of=newtonUpdate] (residual2) {R = ComputeResidual()\\res = $|$R$|$};
+    \node [decision, aspect=2.5, text width=4.5cm, below of=residual2, yshift=-0.3cm] (evalTolerances) {res / initRes $\le$ relTol,\\res $\le$ absTol,\\or round-off stagnation?};
     \node [wideblock, left of=evalTolerances, node distance=6.5cm] (newtonConverged) {newtonSuccess = True;\\continue Newton};
-    \node [wideblock, text width=4.2cm, below of=evalTolerances, yshift=-1cm] (checkDivergence) {if the coordinates are NaN:\\restart or stop Newton};
-    \node [wideblock, text width=4.2cm, below of=checkDivergence, yshift=-0.25cm] (checkIterations) {beyond maxModNewtonIt:\\update the jacobian and restart};
+    \node [wideblock, text width=4.2cm, below of=evalTolerances, yshift=-1cm] (checkDivergence) {diverged (maximumSolutionNorm, NaN):\\stop with full Newton};
+    \node [wideblock, text width=4.2cm, below of=checkDivergence, yshift=-0.25cm] (checkIterations) {beyond maxModNewtonIt:\\request the jacobian};
     \node [wideblock, text width=4.2cm, below of=checkIterations, yshift=-0.25cm] (checkIterations2) {beyond maxModNewtonIt + maxModRestartIt:\\full Newton};
-    \node [wideblock, text width=4.2cm, below of=checkIterations2] (checkContractivity) {contractivity = res / lastRes\\lastRes = res};
-    \node [decision, text width=4.5cm, below of=checkContractivity, yshift=-0.5cm] (restartNewton) {contractivity, diverged or restart flag?};
+    \node [wideblock, text width=5.2cm, below of=checkIterations2, yshift=-0.25cm] (checkContractivity) {contractivity = res / lastRes\\above modNewtonContractivity\\or diverged: request the jacobian\\(full Newton after a restart)};
+    \node [decision, text width=4.5cm, below of=checkContractivity, yshift=-0.9cm] (restartNewton) {contractivity $>$ 2, diverged,\\or full Newton requested?};
     \node [wideblock, text width=4.2cm, below of=restartNewton, yshift=-1.25cm] (restartNewtonIteration) {state.current = state.startOfStep\\state.AEcoords = 0\\ComputeResidual()};
 
     \path [arrow] (newtonIteration) -- (initNewton);
