@@ -760,6 +760,22 @@ inline py::dict GetDictionaryWithTypeInfo(const NewtonSettings& data) {
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.roundOffFactor;
+    d["type"] = "UReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the ABRV:ODE2 and ABRV:ODE1 coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver";
+    structureDict["roundOffFactor"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.stagnationContraction;
+    d["type"] = "PReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "the ratio of the residuals of two Newton iterations at and above which an iteration stagnates, for roundOffFactor";
+    structureDict["stagnationContraction"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.useModifiedNewton;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
@@ -792,6 +808,8 @@ inline py::dict GetDictionary(const NewtonSettings& data) {
     structureDict["modifiedNewtonJacUpdatePerStep"] = data.modifiedNewtonJacUpdatePerStep;
     structureDict["relativeTolerance"] = data.relativeTolerance;
     structureDict["residualMode"] = data.residualMode;
+    structureDict["roundOffFactor"] = data.roundOffFactor;
+    structureDict["stagnationContraction"] = data.stagnationContraction;
     structureDict["useModifiedNewton"] = data.useModifiedNewton;
     structureDict["weightTolerancePerCoordinate"] = data.weightTolerancePerCoordinate;
     return structureDict;
@@ -811,6 +829,8 @@ inline void SetDictionary(NewtonSettings& data, const py::dict& d) {
     EPyUtils::FromPython(d["modifiedNewtonJacUpdatePerStep"], data.modifiedNewtonJacUpdatePerStep, "NewtonSettings.modifiedNewtonJacUpdatePerStep");
     EPyUtils::FromPython(d["relativeTolerance"], data.relativeTolerance, EPyUtils::RangeCheck::nonNegative, "NewtonSettings.relativeTolerance");
     EPyUtils::FromPython(d["residualMode"], data.residualMode, EPyUtils::RangeCheck::nonNegative, "NewtonSettings.residualMode");
+    EPyUtils::FromPython(d["roundOffFactor"], data.roundOffFactor, EPyUtils::RangeCheck::nonNegative, "NewtonSettings.roundOffFactor");
+    EPyUtils::FromPython(d["stagnationContraction"], data.stagnationContraction, EPyUtils::RangeCheck::positive, "NewtonSettings.stagnationContraction");
     EPyUtils::FromPython(d["useModifiedNewton"], data.useModifiedNewton, "NewtonSettings.useModifiedNewton");
     EPyUtils::FromPython(d["weightTolerancePerCoordinate"], data.weightTolerancePerCoordinate, "NewtonSettings.weightTolerancePerCoordinate");
 }

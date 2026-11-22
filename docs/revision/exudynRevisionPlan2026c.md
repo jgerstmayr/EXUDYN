@@ -62,8 +62,8 @@ The title of each says what it does; the sentence after it, why it comes now.
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve (RG23.3) is next; exudyn.diagnostics, which they report to, exists; the Newton criterion at the
-   round-off level (RG4.45.8) waits for the maintainer.
+   MarkerRigidCurve (RG23.3) is next; exudyn.diagnostics, which they report to, exists; the Newton iteration in the
+   manual (RG4.45.10).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -1005,34 +1005,21 @@ solver.md: that every solver runs the discontinuous iteration after a step - for
 
 CLOSED 2026-11-22: solver.md, Items with a state with explicit solvers. [log](exudynRevisionLog2026c.md#rg4-45-7)
 
-#### **OPEN_RG4.45.8** Newton: the stagnation at the round-off level of the residual (proposal, to decide)
+#### **CLOSED_RG4.45.8** Newton: the stagnation at the round-off level of the residual
 
-#3643, from RG4.45.5. **Proposal, waits for the maintainer's decision.**
+#3643, from RG4.45.5: a stiff model at rest stalls in Newton at the round-off level of its residual, above newton.absoluteTolerance, and its steps are reduced to the minimum. Maintainer 2026-11-22: proposal A accepted (an iteration with its own Jacobian, stagnating in two iterations, with an increment below the resolution of the coordinates), with parameters for both constants; 0 switches it off.
 
-**The observation.** `contactSphereTorusRollingTest.py`, case (4), with 2 times the steps: the disc at rest on three bristle contacts of stiffness $10^6$. the Newton iteration fails in 1222 steps (with the repetitions of reduced steps); scanned with `verboseMode=3` over all of them: the residual stays at $1.7$ to $2.0 \cdot 10^{-10}$ (above `absoluteTolerance` $10^{-10}$), the contraction of the last two iterations is $1.0000$ ($\geq 0.99998$) with full Newton, the increments alternate in sign, and the largest increment of the coordinates is $1.1 \cdot 10^{-16}$ - half an ulp of the Euler parameter $p_0 \approx 1$. In half of the failed steps the initial residual is already at this level (relative error 1.0 after 25 iterations), so a relative criterion does not help. The cause: the correction that would remove the residual, $\Delta q = J^{-1} r \approx 2 \cdot 10^{-10} / 10^6$, is below the resolution of the coordinates; the residual is the round-off of $k\,(x_1 - x_2)$ at positions of 0.5 m.
-
-**Question: estimate the stiffness at the first step?** Not needed, and not reliable: the Newton increment $\Delta q = J^{-1} r$ already divides the residual by the current stiffness. An estimate from the Jacobian would need $K$ alone, but the solver assembles $K + \gamma' D$ in one call and adds $\beta' M$ (a separate call doubles the Jacobian cost, and $\beta' M$, $\gamma' D$ overestimate the floor at small steps); an estimate at the first step misses contacts that close later.
-
-**Proposed criterion (A, recommended): the stagnation below the resolution of the coordinates.** In `CSolverBase::Newton`, after the residual of an iteration, accept the iteration as converged if all three hold:
-1. the Jacobian is fresh in this iteration (full Newton, or modified Newton in the iteration right after a Jacobian update) - an old Jacobian that is too stiff also gives small increments and a contraction near 1;
-2. the iteration stagnates: the contraction $r_k / r_{k-1} \geq 0.5$ in this and in the previous iteration;
-3. the increment cannot be resolved by the coordinates: $\|\Delta q\|_\infty \leq c_{ro}\, \varepsilon\, \|q_{ref} + q\|_\infty$ over the ODE2 and ODE1 coordinates ($\varepsilon$ the machine epsilon, $c_{ro} = 10$; the algebraic variables excluded).
-
-Why it is safe: with a small step the increment is also small, but then the update acts on velocities and accelerations ($a \mathrel{-}= \beta' \Delta q$) and the residual decreases - no stagnation, condition 2 fails. A stagnation with a fresh Jacobian and an unresolvable increment has nothing left to improve in double precision. In the scan above all 1222 failed steps fulfil 1-3 ($1.1 \cdot 10^{-16} \leq 2.2 \cdot 10^{-15}$). Static solver: the same Newton, $\Delta q$ directly; Lie group nodes: their increments are rotation vectors, the same scale. `residualMode=1` (the increment is the residual) is not affected.
-
-Visible: a `solver` event `newtonRoundOff` in `exu.diagnostics` (value: the residual, the time), counted per run; with `verboseMode >= 2` a line "Newton converged at the round-off level". Setting: `newton.acceptRoundOffStagnation` (default True) - a run that converges today is not changed, except a step that stagnates for two iterations with a fresh Jacobian and recovers later (none expected; the full test suite shows it).
-
-**Alternative (B): a looser tolerance for a stagnating full Newton.** Conditions 1 and 2, and $r \leq$ `newton.stagnationTolerance` (e.g. $10^3 \cdot$ `absoluteTolerance`). Simpler, but in the units of the residual like `absoluteTolerance` (a model in mm or with large masses needs another value), and it also accepts a stagnation that is not round-off - a wrong Jacobian of a user item, a switching nonsmooth state - silently, below the tolerance. (A) tests the cause and has no unit; (B) could be added as an upper bound to (A) if wanted.
-
-**Tests.** `contactSphereTorusRollingTest.py` with 2 and 10 times the steps (now: stops at the minimum step) passes and gives the analytic displacement $1.81984 \cdot 10^{-4}$; a small test model of a stiff spring ($10^8$) holding a mass at a position of 100 m, static and dynamic, which fails today and converges with the event counted; the full suite unchanged (a changed result is a stagnation that recovered - to be looked at). Manual: `solver.md`, the Newton section, one paragraph.
-
-**Decide:** (A), (B), or (A) with (B) as a cap; the default of the setting; $c_{ro}$.
+CLOSED 2026-11-22 (#3643): newton.roundOffFactor (10) and newton.stagnationContraction (0.5), the event newtonRoundOff of exu.diagnostics.solver; of the 405 test models two accept steps so: contactSphereTorusRollingTest.py, its result unchanged, and journalBearingTest.py, its results closer to the closed form; test model newtonRoundOffTest.py; solver.md, Convergence of the Newton iteration; the rest of the Newton iteration in the manual: RG4.45.10. [log](exudynRevisionLog2026c.md#rg4-45-8)
 
 #### **CLOSED_RG4.45.9** Explicit solvers: the prescribed acceleration and the reaction force of an eliminated CoordinateConstraint
 
 #3644, from RG4.45.6: the output `Force` of a `CoordinateConstraint` eliminated by the explicit solvers is 0 (the relaxation of solidViscoelasticMaxwellTest.py: 14.30 implicit, 0 with RK44). The multiplier from the row of the eliminated coordinate, $\lambda = (f_j - \sum_k M_{jk} \ddot q_k) / (\partial g / \partial q_j)$, the coupling of the row kept when it is taken out of the mass matrix, in each evaluation of the accelerations (the end of the step with `computeEndOfStepAccelerations`); with `computeMassMatrixInversePerBody` not available (documented). Test: the reaction forces in explicitSolversPostNewton2Test.py (the solids) against the implicit solver; solver.md.
 
 CLOSED 2026-11-22 (#3644, #3645): the prescribed acceleration from a difference of offsetUserFunction_t in the free equations through the coupling of the mass matrix, the reaction force from the row of the eliminated coordinate; the implicit reference needs spectralRadius < 1 for its multipliers. [log](exudynRevisionLog2026c.md#rg4-45-9)
+
+#### **OPEN_RG4.45.10** The Newton iteration in the manual: modified Newton, restarts, the flow chart
+
+From RG4.45.8: the Newton iteration in the manual. solver.md describes the criteria of convergence (section Convergence of the Newton iteration) and the residuals and updates of the implicit solvers, but the modified Newton iteration - when the Jacobian is kept, updated, the iteration restarted from the start of the step, switched to full Newton (modifiedNewtonContractivity, maxModifiedNewtonIterations, maxModifiedNewtonRestartIterations, modifiedNewtonJacUpdatePerStep), the divergence check (maximumSolutionNorm), adaptInitialResidual, the extra iteration after a restart - only by the flow chart solverNewton, which does not show the round-off criterion. To write as text with the settings, read from CSolverBase::Newton, and the chart updated or replaced by the text.
 
 ## **OPEN_RG5** Performance
 

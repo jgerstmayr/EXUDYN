@@ -16,6 +16,12 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**The Newton iteration accepts a stagnation at the round-off level** (#3643): a step whose residual cannot be reduced
+any more because the Newton increment is below the resolution of the coordinates - a body at rest on stiff contacts,
+whose residual stays at about $10^{-10}$ - counts as converged instead of reducing the step to the minimum
+(`newton.roundOffFactor`, `newton.stagnationContraction`, the event `newtonRoundOff` of `exudyn.diagnostics`).
+Results of models that stagnated in some steps change slightly; `roundOffFactor = 0` gives the former behaviour.
+
 **The explicit solvers take an eliminated coordinate out of the mass matrix** (#3639): a coordinate fixed by
 `CoordinateConstraint` to the ground has its row and column of the mass matrix replaced by those of the unit matrix.
 Before, the full mass matrix was solved and the acceleration of the coordinate set to 0 afterwards, which gave wrong

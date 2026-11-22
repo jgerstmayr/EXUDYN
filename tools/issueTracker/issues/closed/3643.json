@@ -2,11 +2,15 @@
   "number": 3643,
   "title": "Newton: a stiff model at rest stalls at the round-off floor of its residual above newton.absoluteTolerance",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "MEDIUM",
   "description": "contactSphereTorusRollingTest.py, the disc held by three bristle contacts of stiffness 1e6 at rest, fails with 2 and 10 times the steps of the model: the residual stalls at about 2e-10 (k times the round-off of positions of 0.5 m), above absoluteTolerance 1e-10, while the initial residual of the step is of the same size, so neither criterion is met; the step is reduced to the minimum and the solve stops ('discontinuous iteration was not successful'). Full Newton stalls alike; with absoluteTolerance 1e-8 it converges to the analytic result. Proposed: accept a Newton iteration that stagnates (contraction about 1 over several iterations) at a residual below a round-off floor estimated from the stiffness and the size of the coordinates, or scale absoluteTolerance; a solver-wide change that waits for the maintainer. Found in RG4.45.5.",
   "dateRaised": "2026-11-22",
   "deadline": "2027-05-21",
-  "file": "src/Solver/CSolverBase.cpp"
+  "dateResolved": "2026-11-22 21:04",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverBase.cpp",
+  "releaseNotes": "The Newton iteration accepts a stagnation at the round-off level of its residual as converged: with a Jacobian computed in the iteration, the residual reduced by no more than newton.stagnationContraction (0.5) in two iterations, and the largest increment of the coordinates below newton.roundOffFactor (10) times the machine epsilon times the largest coordinate; then the residual is the round-off of its evaluation, e.g. of stiff contacts far from the origin, which stopped the steps at the minimum step size. roundOffFactor = 0 switches it off. Counted as the event newtonRoundOff of exudyn.diagnostics.solver. Of the test models only contactSphereTorusRollingTest.py accepts steps so, its result unchanged. Test model newtonRoundOffTest.py; solver.md, Convergence of the Newton iteration.",
+  "resolvedInVersion": "1.13.828"
 }

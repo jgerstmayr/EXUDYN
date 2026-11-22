@@ -203,6 +203,7 @@ mecanumWheelRollingDiscTest
 modelLibraryTest
 movingGroundRobotTest
 multithreadingUserFunctionTest
+newtonRoundOffTest
 NGsolveCMStest
 NGsolveTetrahedraImportTest
 numericalInverseKinematicsTest

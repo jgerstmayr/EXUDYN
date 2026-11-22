@@ -305,6 +305,39 @@ Solver flow chart for DiscontinuousIteration(), which is run for every solved st
 Solver flow chart for Newton(), which is run inside the DiscontinuousIteration(). The shown case is valid for residualMode = 0.
 ```
 
+(sec-solver-newton-convergence)=
+### Convergence of the Newton iteration
+
+The Newton iteration of a step (`newton` of `staticSolver` or `timeIntegration`) has converged when one of these holds
+for the residual $r_k$ of iteration $k$, the norm of {eq}`eq-generalizedalphares` (divided by the square root of the
+number of equations with `weightTolerancePerCoordinate`):
+
+- $r_k \leq$ `relativeTolerance` $\cdot\, r_0$, the residual reduced relative to the residual at the start of the step
+  $r_0$ (with `adaptInitialResidual`, $r_0$ is raised to the residual of the first iteration if that is larger);
+- $r_k \leq$ `absoluteTolerance`, for a step that starts close to the solution;
+- the iteration **stagnates at the round-off level**: the Jacobian was computed in this iteration, the residual is
+  reduced by no more than `stagnationContraction` (0.5) in this and in the previous iteration,
+  $r_k \geq 0.5 r_{k-1}$, and the largest Newton increment of the coordinates is below the resolution of the coordinates,
+
+  $$
+  \max_i |\Delta q_i| \leq c_{ro}\, \varepsilon \max_i |q_{ref,i} + q_i|
+  $$
+
+  with $c_{ro}$ = `roundOffFactor` (10), $\varepsilon$ the machine precision and the maximum over the ODE2 and ODE1
+  coordinates. Then the correction cannot change the coordinates any more and the residual is the round-off of its
+  evaluation: a contact of stiffness $10^6$ at positions of 0.5 m evaluates its force to about
+  $10^6 \cdot 0.5 \varepsilon \approx 10^{-10}$, so that a body at rest on stiff contacts does not reach `absoluteTolerance` $=10^{-10}$
+  and its steps would be reduced to the minimum. With a small step size the increment is small as well, but then the
+  update of the accelerations still reduces the residual, so the iteration does not stagnate. Each such step is
+  counted as the event `newtonRoundOff` of `exudyn.diagnostics.solver`, see {ref}`sec-solver-diagnostics`;
+  `roundOffFactor = 0` switches the criterion off.
+
+Otherwise the iteration stops after `maxIterations`, or when the solution exceeds `maximumSolutionNorm`, and the
+solver reduces the step (with `adaptiveStep`) or stops. With `useModifiedNewton` the Jacobian is kept over the
+iterations and steps and is updated when the residual is reduced by less than `modifiedNewtonContractivity` or after
+`maxModifiedNewtonIterations`; the flow chart {numref}`fig-solver-newton-iteration` shows the restarts and the switch
+to full Newton.
+
 (sec-solver-output)=
 ### Output of the solution and the sensors
 

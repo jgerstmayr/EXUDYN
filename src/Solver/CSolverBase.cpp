@@ -1556,15 +1556,18 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 
 
 	bool addRestartNewtonStep = false; //request additional Newton step after restart (reduces disturbances due to algorithmic accelerations)
+	bool jacobianOfThisIteration = false; //the Jacobian was computed in this iteration
+	bool stagnatedBefore = false; //the previous iteration stagnated with its own Jacobian
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//Newton iterations
-	while (!conv.linearSolverFailed && !conv.newtonConverged && 
+	while (!conv.linearSolverFailed && !conv.newtonConverged &&
 		!conv.stopNewton && it.newtonSteps < newton.maxIterations)
 	{
 		if (data.nSys > 200) { 	DoIdleOperations(computationalSystem); } //do this task regularly, specifically in large scale systems
 
 		it.newtonSteps++; it.newtonStepsCount++;
+		jacobianOfThisIteration = false;
 		if (IsVerbose(3)) { Verbose(3, "  Newton: STEP "  + EXUstd::ToString(it.newtonSteps) + ":\n"); }
 		if (IsVerbose(3)) { Verbose(3, "    systemResidual = " + EXUstd::ToString(data.systemResidual) + "\n"); }
 
@@ -1580,6 +1583,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 				Verbose(2, str);
 			}
 			ComputeNewtonJacobian(computationalSystem, simulationSettings);
+			jacobianOfThisIteration = true;
 
 			STARTTIMER(timer.factorization);
 
@@ -1697,6 +1701,37 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 			{
 				conv.newtonConverged = true;
 				if (IsVerbose(2)) { Verbose(2, "  Newton convergence reached with absolute error = " + EXUstd::ToString(conv.residual) + "\n"); }
+			}
+			else if (newton.roundOffFactor > 0. && newton.residualMode == 0)
+			{
+				//the stagnation at the round-off level (#3643): with its own Jacobian, the residual not reduced in this and
+				//the previous iteration, and an increment the coordinates cannot resolve - the residual is the round-off
+				//of its evaluation; with a small step the increment is small as well, but then the accelerations still
+				//reduce the residual, so it does not stagnate
+				bool stagnates = jacobianOfThisIteration && conv.residual >= newton.stagnationContraction * conv.lastResidual;
+				if (stagnates && stagnatedBefore)
+				{
+					const CSystemState& reference = computationalSystem.GetSystemData().GetCData().referenceState;
+					Real maxIncrement = 0., maxCoordinate = 0.;
+					for (Index i = 0; i < data.nODE2; i++)
+					{
+						maxIncrement = EXUstd::Maximum(maxIncrement, fabs(data.newtonSolution[i]));
+						maxCoordinate = EXUstd::Maximum(maxCoordinate, fabs(reference.ODE2Coords[i] + solutionODE2[i]));
+					}
+					for (Index i = 0; i < data.nODE1; i++)
+					{
+						maxIncrement = EXUstd::Maximum(maxIncrement, fabs(data.newtonSolution[data.nODE2 + i]));
+						maxCoordinate = EXUstd::Maximum(maxCoordinate, fabs(reference.ODE1Coords[i] + solutionODE1[i]));
+					}
+					if (maxIncrement <= newton.roundOffFactor * EXUstd::EPSILONREAL * maxCoordinate)
+					{
+						conv.newtonConverged = true;
+						pyDiagnostics.solver.Event("newtonRoundOff", IsStaticSolver() ? "SolveStatic" : "SolveDynamic", -1,
+							"Newton accepted at the round-off level of the residual", conv.residual);
+						if (IsVerbose(2)) { Verbose(2, "  Newton converged at the round-off level, residual = " + EXUstd::ToString(conv.residual) + "\n"); }
+					}
+				}
+				stagnatedBefore = stagnates;
 			}
 
 			if (addRestartNewtonStep && conv.newtonConverged)

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.827.dev1
+- Exudyn version = 1.13.828.dev1
 - last change = 2026-11-22
 - Number of issues = 3647
-- Number of resolved issues = 3604 (827 in current version)
+- Number of resolved issues = 3605 (828 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9195,6 +9195,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Newton: a stiff model at rest stalls at the round-off floor of its residual above newton.absoluteTolerance (#3643)
-  - description: contactSphereTorusRollingTest.py, the disc held by three bristle contacts of stiffness 1e6 at rest, fails with 2 and 10 times the steps of the model: the residual stalls at about 2e-10 (k times the round-off of positions of 0.5 m), above absoluteTolerance 1e-10, while the initial residual of the step is of the same size, so neither criterion is met; the step is reduced to the minimum and the solve stops ('discontinuous iteration was not successful'). Full Newton stalls alike; with absoluteTolerance 1e-8 it converges to the analytic result. Proposed: accept a Newton iteration that stagnates (contraction about 1 over several iterations) at a residual below a round-off floor estimated from the stiffness and the size of the coordinates, or scale absoluteTolerance; a solver-wide change that waits for the maintainer. Found in RG4.45.5.
-  - date raised: 2026-11-22

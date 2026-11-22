@@ -724,6 +724,8 @@ public: // AUTO:
   bool modifiedNewtonJacUpdatePerStep;            //!< AUTO: True: compute Jacobian at every time step (or static step), but not in every Newton iteration (except for bad convergence ==> switch to full Newton)
   Real relativeTolerance;                         //!< AUTO: must be >= 0; relative tolerance of residual for Newton (general goal of Newton is to decrease the residual by this factor)
   Index residualMode;                             //!< AUTO: must be >= 0; 0 ... use residual for computation of error (standard); 1 ... use ABRV:ODE2 and ABRV:ODE1 newton increment for error (set relTol and absTol to same values!) ==> may be advantageous if residual is zero, e.g., in kinematic analysis; TAKE CARE with this flag
+  Real roundOffFactor;                            //!< AUTO: must be >= 0; a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the ABRV:ODE2 and ABRV:ODE1 coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver
+  Real stagnationContraction;                     //!< AUTO: must be > 0; the ratio of the residuals of two Newton iterations at and above which an iteration stagnates, for roundOffFactor
   bool useModifiedNewton;                         //!< AUTO: True: compute Jacobian only at first call to solver; the Jacobian (and its factorizations) is not computed in each Newton iteration, even not in every (time integration) step; False: Jacobian (and factorization) is computed in every Newton iteration, which may be costly; the default is True for timeIntegration.newton and False for staticSolver.newton
   bool weightTolerancePerCoordinate;              //!< AUTO: flag (true/false); false = compute error as L2-Norm of residual; true = compute error as (L2-Norm of residual) / (sqrt(number of coordinates)), which can help to use common tolerance independent of system size
 
@@ -747,6 +749,8 @@ public: // AUTO:
     modifiedNewtonJacUpdatePerStep = false;
     relativeTolerance = 1e-8;
     residualMode = 0;
+    roundOffFactor = 10.;
+    stagnationContraction = 0.5;
     useModifiedNewton = false;
     weightTolerancePerCoordinate = false;
   };
@@ -783,6 +787,8 @@ public: // AUTO:
     os << "  modifiedNewtonJacUpdatePerStep = " << modifiedNewtonJacUpdatePerStep << "\n";
     os << "  relativeTolerance = " << relativeTolerance << "\n";
     os << "  residualMode = " << residualMode << "\n";
+    os << "  roundOffFactor = " << roundOffFactor << "\n";
+    os << "  stagnationContraction = " << stagnationContraction << "\n";
     os << "  useModifiedNewton = " << useModifiedNewton << "\n";
     os << "  weightTolerancePerCoordinate = " << weightTolerancePerCoordinate << "\n";
     os << "\n";

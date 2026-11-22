@@ -7226,6 +7226,32 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-45-8"></a>
+### RG4.45.8 — Newton: the stagnation at the round-off level of the residual (2026-11-22)
+
+- #3643, proposal A accepted by the maintainer 2026-11-22, with parameters for both constants. `CSolverBase::Newton`:
+  after the relative and the absolute criterion, an iteration is converged if its Jacobian was computed in this
+  iteration, $r_k \geq$ `stagnationContraction` $r_{k-1}$ in this and the previous such iteration, and
+  $\max |\Delta q_i| \leq$ `roundOffFactor` $\varepsilon \max |q_{ref,i} + q_i|$ over the ODE2 and ODE1 coordinates;
+  not with `residualMode = 1`. New settings of `newton`: `roundOffFactor` (10, 0 switches it off),
+  `stagnationContraction` (0.5). Each acceptance is the event `newtonRoundOff` of `exu.diagnostics.solver`, with
+  the residual as value.
+- Which test models move: every test model of the suite (405) run in its own interpreter, the count of the event read
+  after it (scratch script): two accept steps this way. `contactSphereTorusRollingTest.py` (127 steps), its result
+  unchanged to the last digit; `journalBearingTest.py` (1038 steps), whose results move towards the closed form - the
+  eccentricity of the short bearing 0.8612737 instead of 0.8612915 (closed form 0.8612733), its load capacity
+  98.1007 instead of 98.1267, the force of the long bearing 98.100007 instead of 98.10025 (m g = 98.1); reference
+  8.7890035111785, before 8.789021494752873, and its AVX2 entry recorded again. All other results are untouched, as
+  their iterations converge by the relative or the absolute criterion before stagnating. With 2 and 10 times its steps, the case (4) that stopped at the minimum step
+  size now runs through and gives $1.81981 \cdot 10^{-4}$ and $1.81984 \cdot 10^{-4}$ (analytic
+  $1.81984 \cdot 10^{-4}$).
+- New test model `newtonRoundOffTest.py`: a mass on three inclined orthogonal springs of $10^9$ N/m at 100 m: with
+  `roundOffFactor = 0` the static solve does not converge and the dynamic one stops at the minimum step size; with
+  the default both give the sag $m g / k$ within $3 \cdot 10^{-7}$, with the event counted. The springs are inclined:
+  along the axes the positions of the equilibrium are representable and the residual vanishes.
+- `solver.md`: the new section *Convergence of the Newton iteration* (`sec-solver-newton-convergence`) with the three
+  criteria and the stop; the flow chart of `Newton()` does not show the new criterion, and the modified Newton
+  iteration is described only by the chart - RG4.45.10.
 <a id="rg23-2"></a>
 ### RG23.2 — The curve class: polynomial and screw segments, the frame, boxes, the closest point (2026-11-22)
 

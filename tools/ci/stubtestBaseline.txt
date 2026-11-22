@@ -269,6 +269,7 @@ exudyn.VisualizationSettings.window
 exudyn.artificialIntelligence
 exudyn.cUtilities.CollisionModel
 exudyn.cUtilities.ConvexShape
+exudyn.cUtilities.Curve
 exudyn.cUtilities.KinematicChain
 exudyn.machines.i
 exudyn.machines.x
