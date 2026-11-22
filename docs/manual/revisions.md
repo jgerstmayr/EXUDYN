@@ -32,6 +32,11 @@ prescribed coordinates moved differently than with the implicit solvers (#3645).
 `ObjectContactConvexRoll` recommends the step to a switch of the contact from the rate of the gap and no longer prints
 a line at each switch (#3642).
 
+**Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
+cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of
+the tangent and a director and their derivatives, boxes and the closest point; `exudyn.curves` builds it from screws,
+Hermite data, quintic transitions and C2 or C4 splines through points with a rotation-minimizing director.
+
 **`exudyn.diagnostics` counts what happened in a run** (#3638): events that do not stop a simulation but explain its
 result, in the categories `localIterations` (a local iteration of an item that did not converge), `itemWarnings`
 (an item outside its valid range, e.g. a sliding joint at the end of its chain), `solver` and `deprecation`. Each has

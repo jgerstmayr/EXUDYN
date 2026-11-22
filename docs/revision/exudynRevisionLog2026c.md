@@ -7226,6 +7226,41 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-2"></a>
+### RG23.2 — The curve class: polynomial and screw segments, the frame, boxes, the closest point (2026-11-22)
+
+- #3646. `src/Linalg/GeometryCurve.h`, `EGeometry::Curve`, header only: a matrix with one row per segment,
+  `[type, length, data...]`, padded with zeros - type 3 or 5 the Bernstein control points of the position and then of
+  the director, type 1 a screw segment (p0, R0 by rows, the curvature vector omega in the frame). The polynomials are
+  converted to powers of $u = (s - s_i)/L_i$ once and evaluated by Horner, also beyond the ends; the screw position
+  $\int_0^s \exp(\sigma \tilde\omega) e_x d\sigma$ in closed form, by its series for $|\omega| s < 10^{-3}$.
+- `Evaluate(segment, s, point)`: $r$ to $r'''$; the frame $[t, n, b]$, $t$ and $n$ (the part of the director normal to
+  $t$) normalized with their first and second derivatives ($u' = (a' - u \rho')/\rho$, $u'' = (a'' - 2 u' \rho' - u
+  \rho'')/\rho$); the curvature vector $\kappa = \frac12 \sum e_i \times e_i'$ and $\kappa' = \frac12 \sum e_i \times
+  e_i''$, exact for an orthonormal frame. A director parallel to the tangent returns false and a basis of $t$ (no
+  exception: `CHECKandTHROW` is compiled out in the fast module). For a screw segment the frame is $R(s)$, $\kappa = R
+  \omega$ constant.
+- `BoundingBox` (the control points; the cube of edge $L$ about the middle of a screw segment, which unit speed
+  bounds), `JointJump`, `FindSegment`, `SwitchSegment` (hysteresis; the number of segments passed),
+  `ClosestPoint` (Newton on $(r - x) \cdot r'$, the step limited to a quarter of the segment, continued into the
+  neighbours, stopped at the ends; the fallback from the closest of 9 samples of the segment and its neighbours).
+  The closest point is local: from a start farther away it ends in another local minimum (a turn of a helix before);
+  the users start from the result of the last step. The roots of a polynomial for the planar case of the design note
+  are not used: the guarded Newton with the fallback covers it.
+- Bound as `exudyn.cUtilities.Curve` (`src/Pymodules/PyCurve.h`, `definitions/pybindCUtilities.py`).
+- `python/exudyn/curves.py`: `ScrewSegment`, `LineSegment`, `ArcSegment`, `HelixSegment`, `PolynomialSegment`,
+  `HermiteSegment` (cubic, or quintic with the second derivatives; the director linear), `TransitionSegment` (the
+  quintic Hermite segment between the states of two curves, C2), `SplineCurve` (one linear system for all
+  coefficients in powers of $u$: interpolation, continuity of the derivatives 1 to $p-1$, the natural ends or the
+  closing joint; the parameter the chord length; the directors by the same spline), `RotationMinimizingDirectors`
+  (double reflection of Wang et al., 8 points per segment, the end twist of a closed curve distributed by the arc
+  length), `CurveMatrix`, `CurveState`.
+- Test model `curvesTest.py` (29 checks, 0.8 s): the helix, arc and line exact to $10^{-13}$; the derivatives of the
+  splines against central differences within $10^{-7}$; the cubic spline C2 with a jump of $r'''$, the quintic C3 to
+  $10^{-11}$; 16 points of a circle: the cubic within $6.4 \cdot 10^{-5}$, the quintic $2.6 \cdot 10^{-7}$; the
+  director of a plane curve the plane normal; a closed curve out of the plane closes its frames; a transition from a
+  line into an arc C2, without it the curvature jumps by $1/R$; the boxes; the closest point against 8001 samples;
+  the switch; refused data.
 <a id="rg4-45-9"></a>
 ### RG4.45.9 — Explicit solvers: the prescribed acceleration and the reaction force of an eliminated coordinate (2026-11-22)
 

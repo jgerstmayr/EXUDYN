@@ -193,6 +193,36 @@ module.DefPyFunctionAccess(cClass=classStr, pyName='__repr__', cName='[](const P
                            description='the string representation of the CollisionModel', returnType='str', isLambdaFunction=True)
 module.DefPyFinishClass('CollisionModel')
 
+#the curve of the curve markers (curveMarkers.md); exudyn.curves writes the matrix of its segments
+classStr = 'PyCurve'
+module.DefPyStartClass(classStr, 'Curve', 'A Curve is a curve in 3D of polynomial and screw segments, the curve of the curve markers in C++: segment i covers the curve parameter s in [sStart_i, sStart_i + length_i], from s = 0. It is given by a matrix with one row per segment, [type, length, data...] (rows padded with zeros): type 3 or 5 a cubic or quintic polynomial in Bernstein form, the n+1 control points of the position (3 values each), then the n+1 control points of the director; type 1 a screw segment, the position p0 (3 values), the rotation matrix R0 of its frame at the start (9 values, by rows) and the curvature vector omega in that frame (3 values), with the frame R(s) = R0 exp(s omega~) and the unit tangent R(s) e_x: a line for omega = 0, a circular arc for omega normal to e_x, a helix otherwise, exact. The frame is [t, n, b]: the unit tangent t, the unit part n of the director normal to t, and b = t x n; for a screw segment R(s). The functions of exudyn.curves write the matrix. A segment is evaluated at any s, also beyond its ends, where its polynomial or screw continues; the user of a curve keeps the segment and switches it with SwitchSegment.',
+                       subSection=True, labelName='sec:cutilities-curve', forbidPythonConstructor=True)
+module.DefStartTable('Curve')
+module.CppCode('        .def(py::init<const py::object&>(), py::arg("segments"))\n')
+module.AddDocuList(['Curve(segments): the curve of the matrix segments, one row per segment as above; a wrong type, a length that is not positive, too few columns, a non-zero padding or a frame R0 that is no rotation matrix raises a ValueError'])
+for (name, cName, argList, defaultArgs, argTypes, curveReturnType, description) in [
+    ('NumberOfSegments', 'NumberOfSegments', [], [], [], 'int', 'the number of segments'),
+    ('Length', 'Length', [], [], [], 'float', 'the curve parameter at the end of the curve, the sum of the lengths of the segments'),
+    ('SegmentRange', 'SegmentRange', ['segment'], [], ['int'], 'tuple[float, float]', 'the curve parameters (sStart, sEnd) of the start and the end of a segment'),
+    ('FindSegment', 'FindSegment', ['s'], [], ['float'], 'int', 'the segment that contains the curve parameter s; the first or the last for s outside the curve'),
+    ('SwitchSegment', 'SwitchSegmentPy', ['segment', 's', 'hysteresis'], ['', '', '0.'], ['int', 'float', 'float'], 'tuple[int, int]',
+     'the active segment after a converged step, as a joint or a contact switches it: the segment that contains s if s has left the segment by more than hysteresis, else segment; returns (segment, jumps), jumps the number of segments passed, 0 if it stays'),
+    ('Evaluate', 'EvaluatePy', ['segment', 's'], [], ['int', 'float'], 'dict',
+     "the curve at s, evaluated with the given segment, also beyond its ends, as a dict: 'position' the 4 x 3 array of the position r and its derivatives r', r'', r''' by s, 'frame' the 3 x 3 rotation matrix of the columns t, n, b, 'frame_s' the 3 x 3 array of their derivatives by s (as columns), 'curvature' the curvature vector kappa with frame_s = Skew(kappa) frame, 'curvature_s' its derivative by s; a director parallel to the tangent raises a ValueError"),
+    ('Position', 'PositionPy', ['segment', 's'], [], ['int', 'float'], 'NDArray', 'the position at s, evaluated with the given segment, without the frame'),
+    ('BoundingBox', 'BoundingBoxPy', ['segment'], [], ['int'], 'tuple[NDArray, NDArray]',
+     'the corners (pMin, pMax) of an axis-aligned box that contains the segment on its range: of a polynomial the box of its Bernstein control points, whose convex hull contains it; of a screw segment the cube with the edge length of the segment about its middle'),
+    ('JointJump', 'JointJumpPy', ['segment', 'derivative'], [], ['int', 'int'], 'float',
+     'the norm of the difference of the derivative of order derivative (0 to 3) of the position by s at the end of segment and the start of segment+1, which tells the continuity of the curve at their joint'),
+    ('ClosestPoint', 'ClosestPointPy', ['point', 'segment', 's', 'tolerance', 'maxIterations'], ['', '', '', '1e-12', '20'], [vector, 'int', 'float', 'float', 'int'], 'tuple[int, float, int]',
+     'the point of the curve closest to point, started at segment and s (the result of the last call, for a point that moves): a Newton iteration on (r - point) . r\' = 0, the step limited to a quarter of the segment, continued into the neighbouring segment and stopped at the ends of the curve, converged when the step is below tolerance times the length of the segment; if it fails (the second derivative of the squared distance not positive, or not converged in maxIterations), it starts again from the closest of 9 points of the segment and of its neighbours; returns (segment, s, iterations), iterations -1 if it did not converge'),
+    ]:
+    module.DefPyFunctionAccess(cClass=classStr, pyName=name, cName=cName, description=description,
+                               argList=argList, defaultArgs=defaultArgs, argTypes=argTypes, returnType=curveReturnType)
+module.DefPyFunctionAccess(cClass=classStr, pyName='__repr__', cName='[](const PyCurve &item) {\n            return item.ToString(); }',
+                           description='the string representation of the Curve', returnType='str', isLambdaFunction=True)
+module.DefPyFinishClass('Curve')
+
 module.DefPyFunctionAccess(cClass='', pyName='Distance', cName='PyCUtilities::Distance',
                            description='the signed distance of two ConvexShape in the frames HT0 and HT1 (exu.HT or 4x4 matrix) as a tuple (distance, point0, point1, normal): distance negative for a penetration (minus the penetration depth), point0 and point1 the closest points of the shapes (the deepest points of a penetration), normal the unit vector from shape 0 to shape 1, all global; by GJK on the cores (the sphere a point, the capsule a segment, their radii subtracted) and EPA where the cores overlap, to the rounding for spheres, capsules, boxes, triangles and points; a cylinder, whose curved side GJK and EPA approach slowly, is refined by alternating projections of the closest points (separated) and by moving shape 1 out along the normal (penetrating), to about 1e-12 of the size of the shapes when they are apart and 1e-7 within about 1e-6 of contact; with analytic=True a sphere and a cylinder by the closed formula',
                            argList=['shape0', 'HT0', 'shape1', 'HT1', 'analytic'], defaultArgs=['', '', '', '', 'true'],

@@ -100,6 +100,7 @@ filesParsed=[
              'artificialIntelligence.py',
              'basicUtilities.py',
              'beams.py',
+             'curves.py',
              'demos.py',
              'FEM.py',
              'graphics.py',

@@ -92,6 +92,7 @@ createSphereQuadContact
 createSphereQuadContact2
 createSphereTriangleContact
 ctrlCStopTest
+curvesTest
 cUtilitiesTest
 cylinderContactTest
 deleteItemsTest

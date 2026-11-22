@@ -456,6 +456,24 @@
             return item.ToString(); }, "the string representation of the CollisionModel")
         ; // end of CollisionModel pybind definitions
 
+
+    py::class_<PyCurve>(m, "Curve")
+        .def(py::init(&PyCurve::ForbidConstructor))
+        .def(py::init<const py::object&>(), py::arg("segments"))
+        .def("NumberOfSegments", &PyCurve::NumberOfSegments, "the number of segments")
+        .def("Length", &PyCurve::Length, "the curve parameter at the end of the curve, the sum of the lengths of the segments")
+        .def("SegmentRange", &PyCurve::SegmentRange, "the curve parameters (sStart, sEnd) of the start and the end of a segment", py::arg("segment"))
+        .def("FindSegment", &PyCurve::FindSegment, "the segment that contains the curve parameter s; the first or the last for s outside the curve", py::arg("s"))
+        .def("SwitchSegment", &PyCurve::SwitchSegmentPy, "the active segment after a converged step, as a joint or a contact switches it: the segment that contains s if s has left the segment by more than hysteresis, else segment; returns (segment, jumps), jumps the number of segments passed, 0 if it stays", py::arg("segment"), py::arg("s"), py::arg("hysteresis") = 0.)
+        .def("Evaluate", &PyCurve::EvaluatePy, "the curve at s, evaluated with the given segment, also beyond its ends, as a dict: 'position' the 4 x 3 array of the position r and its derivatives r', r'', r''' by s, 'frame' the 3 x 3 rotation matrix of the columns t, n, b, 'frame_s' the 3 x 3 array of their derivatives by s (as columns), 'curvature' the curvature vector kappa with frame_s = Skew(kappa) frame, 'curvature_s' its derivative by s; a director parallel to the tangent raises a ValueError", py::arg("segment"), py::arg("s"))
+        .def("Position", &PyCurve::PositionPy, "the position at s, evaluated with the given segment, without the frame", py::arg("segment"), py::arg("s"))
+        .def("BoundingBox", &PyCurve::BoundingBoxPy, "the corners (pMin, pMax) of an axis-aligned box that contains the segment on its range: of a polynomial the box of its Bernstein control points, whose convex hull contains it; of a screw segment the cube with the edge length of the segment about its middle", py::arg("segment"))
+        .def("JointJump", &PyCurve::JointJumpPy, "the norm of the difference of the derivative of order derivative (0 to 3) of the position by s at the end of segment and the start of segment+1, which tells the continuity of the curve at their joint", py::arg("segment"), py::arg("derivative"))
+        .def("ClosestPoint", &PyCurve::ClosestPointPy, "the point of the curve closest to point, started at segment and s (the result of the last call, for a point that moves): a Newton iteration on (r - point) . r' = 0, the step limited to a quarter of the segment, continued into the neighbouring segment and stopped at the ends of the curve, converged when the step is below tolerance times the length of the segment; if it fails (the second derivative of the squared distance not positive, or not converged in maxIterations), it starts again from the closest of 9 points of the segment and of its neighbours; returns (segment, s, iterations), iterations -1 if it did not converge", py::arg("point"), py::arg("segment"), py::arg("s"), py::arg("tolerance") = 1e-12, py::arg("maxIterations") = 20)
+        .def("__repr__", [](const PyCurve &item) {
+            return item.ToString(); }, "the string representation of the Curve")
+        ; // end of Curve pybind definitions
+
         m.def("Distance", &PyCUtilities::Distance, "the signed distance of two ConvexShape in the frames HT0 and HT1 (exu.HT or 4x4 matrix) as a tuple (distance, point0, point1, normal): distance negative for a penetration (minus the penetration depth), point0 and point1 the closest points of the shapes (the deepest points of a penetration), normal the unit vector from shape 0 to shape 1, all global; by GJK on the cores (the sphere a point, the capsule a segment, their radii subtracted) and EPA where the cores overlap, to the rounding for spheres, capsules, boxes, triangles and points; a cylinder, whose curved side GJK and EPA approach slowly, is refined by alternating projections of the closest points (separated) and by moving shape 1 out along the normal (penetrating), to about 1e-12 of the size of the shapes when they are apart and 1e-7 within about 1e-6 of contact; with analytic=True a sphere and a cylinder by the closed formula", py::arg("shape0"), py::arg("HT0"), py::arg("shape1"), py::arg("HT1"), py::arg("analytic") = true);
         }
         }

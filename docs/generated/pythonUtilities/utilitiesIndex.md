@@ -25,6 +25,7 @@ advancedUtilities
 artificialIntelligence
 basicUtilities
 beams
+curves
 demos
 FEM
 graphics
