@@ -109,7 +109,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG22.3 Materials as items: the sixth item category, with groups by physics (5 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.2 The curve class: polynomial and screw segments, the director frame, boxes, the closest point
-  - RG23.3 MarkerBodyCurve: a rigid curve on any body with a rigid marker
+  - RG23.3 MarkerRigidCurve: a rigid curve on any rigid marker
   - RG23.4 ObjectJointCurve: a point or a frame of a body on a curve marker
   - RG23.5 MarkerBeamCurve on ObjectANCFCable: the displacement B-spline over the chain of elements
   - RG23.6 MarkerSuperElementCurve on FFRF bodies and meshes
@@ -6125,9 +6125,9 @@ CLOSED 2026-11-22: the note has converged - one beam curve marker over the chain
 
 curveMarkers.md sections 4.1 to 4.3. In C++: polynomial segments in Bernstein form (cubic and quintic) and screw segments, evaluated by segment index and parameter, also beyond the segment ends; position, director frame and their derivatives by s up to the third; the boxes from the control points (and the cylinder of a screw); the closest point of a point by polynomial roots (planar) and by a guarded local Newton (step limit, clamping, the Hessian checked, the sampling fallback); the switching helper of the active segment with hysteresis (section 4.5). In Python: the constructors - C2 cubic and quintic splines through points, Hermite data, screws (lines, arcs, helices), quintic transitions, the rotation-minimizing director by double reflection with an end twist. Tests: cUtilities (derivatives against differences, continuity at the joints of segments, the box contains the segment, the closest point against sampling) and a pytest of the constructors (a circle and a helix against the exact curve, the C2 of a spline).
 
-### **OPEN_RG23.3** MarkerBodyCurve: a rigid curve on any body with a rigid marker
+### **OPEN_RG23.3** MarkerRigidCurve: a rigid curve on any rigid marker
 
-curveMarkers.md section 4.5. The marker interface for a varying s, the segment given by the user: position, frame and their derivatives by s, the velocities, the Jacobians by the body coordinates; the drawing of the curve. Test model: a rigid curve on a rotating body, the marker outputs against the curve transformed by hand.
+curveMarkers.md section 4.5; maintainer 2026-11-22: the rigid curve sits on any rigid marker (markerNumber) instead of switches for bodies, nodes and kinematic trees. The marker interface for a varying s, the segment given by the user: position, frame and their derivatives by s, the velocities, the Jacobians and the derivative of the Jacobian, all from the underlying marker; its objects and coordinate subset; the check at assembly (only rigid marker types underneath, no curve marker); the drawing of the curve. Test models: a rigid curve on a rotating rigid body, on a node (NodeRigidBodyEP with a mass) and on a link of ObjectKinematicTree, the marker outputs against the curve transformed by hand.
 
 ### **OPEN_RG23.4** ObjectJointCurve: a point or a frame of a body on a curve marker
 

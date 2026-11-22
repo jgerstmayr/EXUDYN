@@ -237,7 +237,7 @@ Three kinds, on one curve class (segments, evaluation, boxes, closest point) - a
 
 | marker | carrier | the curve is given | the coordinates of a segment | cost |
 |---|---|---|---|---|
-| `MarkerBodyCurve` | every body with a rigid marker (rigid bodies, the frame of a superelement, a node frame) | in the body frame, fixed | those of the body | lowest: the curve is evaluated once in the body frame and moved by the frame; screw segments exact |
+| `MarkerRigidCurve` | any rigid marker (`markerNumber`): rigid bodies and nodes, the links of `ObjectKinematicTree`, `MarkerSuperElementRigid` | in the frame of that marker, fixed | those of that marker | lowest: the curve is evaluated once in the marker frame and moved by the frame; screw segments exact |
 | `MarkerBeamCurve` (beams and plates) | `ObjectANCFCable`, `ObjectANCFBeam`, later `ObjectBeamGeometricallyExact`, `ObjectANCFThinPlate` | in the local coordinates of the elements: for a beam the axis coordinate and an offset in the cross-section (a rail on the beam), for a plate a curve $(\xi(s), \eta(s))$ on the mid surface (a groove); over a chain of elements, like `slidingMarkerNumbers` | those of the element of the segment and of its neighbours (section 4.6) | the shape functions per evaluation |
 | `MarkerSuperElementCurve` | `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` | a reference curve (any of the segment types) with sample points embedded in the mesh | the frame and the mesh nodes (or modes) of the samples near the segment | a constant sparse map per sample; on FFRF the modes at the samples, independent of the mesh size |
 
@@ -246,6 +246,14 @@ depends on the shape functions, so they share the marker with each other and not
 its cheap evaluation (one rotation and translation per call) and its exact screw segments. A joint or contact accepts
 all three through the same marker interface (position, frame and their derivatives by $s$, Jacobians, the coordinate
 subset), as the contact primitives accept any rigid marker.
+
+**The rigid curve sits on a rigid marker** (maintainer 2026-11-22): `MarkerRigidCurve` takes position, orientation,
+velocities, Jacobians and the derivative of the Jacobian from the rigid marker `markerNumber` and adds the curve, given
+in the frame of that marker; its objects and coordinates are those of that marker. So rigid bodies, rigid nodes, the
+links of a kinematic tree and the frame of a superelement need no switches of their own, and the local position and
+rotation of the underlying marker are the offset of the curve. Only rigid marker types are accepted underneath, checked
+at the assembly; a curve marker on a curve marker is refused. Beams and superelements keep their own markers, as their
+curve depends on the deformation.
 
 **One marker per element, or one over the chain (open).** A segment of a C2 curve on a beam depends on several
 elements (section 4.6: 3 to 5), so a marker per element alone does not carry the curve.
@@ -372,7 +380,7 @@ The note has converged (maintainer 2026-11-22); the proposals are the sub-steps 
 | proposal | content |
 |---|---|
 | curve geometry | the curve class in C++ (polynomial segments in Bernstein form, cubic and quintic; screw segments; the director frame; derivatives up to the third; boxes; the closest point by roots and by local Newton) and its Python constructors (C2 cubic and quintic splines through points, from screws, Hermite data, a rotation-minimizing director); tests in `cUtilities` |
-| rigid curves | `MarkerBodyCurve`, with the marker interface for a varying $s$ (position, frame, derivatives by $s$, Jacobians, the coordinate subset of a segment) |
+| rigid curves | `MarkerRigidCurve` on any rigid marker, with the marker interface for a varying $s$ (position, frame, derivatives by $s$, Jacobians, the coordinate subset of a segment) |
 | curve joint | `ObjectJointCurve`: the point and the frame on a curve, the locks, the screw option; tests: a point on a helix (analytic), a body on closed tracks of C1, C2 and C3 (the jumps of the angular velocity and acceleration measured), a guide example |
 | beam curves | `MarkerBeamCurve` on `ObjectANCFCable` by the displacement B-spline (quasi-interpolant), plates later, `ObjectANCFBeam` after a cubic extension of the element; tests against `ObjectJointSliding` on the cable, the C2 measured at element boundaries |
 | mesh curves | `MarkerSuperElementCurve` on `ObjectFFRFreducedOrder`, `ObjectSolidFEM`, `ObjectGenericODE2` by the same B-spline over sample points, with the constructors in `FEMinterface`; a curve on a bending solid against the analytic deflection |
