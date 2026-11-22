@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 762 | 1.13.830 |
+| 1.13 | Newborn | 763 | 1.13.832 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.832** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectRigidBody2D and the geometrically exact beams accept slope nodes and read a slope coordinate as rotation (#3649)
+  - description: ObjectRigidBody2D and ObjectBeamGeometricallyExact2D request a node of the types Position2D and Orientation2D, which NodePoint2DSlope1 also has, and ObjectBeamGeometricallyExact requests Position and Orientation, which NodePointSlope12, NodePointSlope23 and NodeUser have: such a model is accepted at Assemble, and the body or beam reads the first slope coordinate as its rotation, which gives a singular system or wrong results. The mass points are correct on every node they accept (MassPoint2D on Position2D nodes, MassPoint on Position nodes: the first two or three coordinates are the position, the others get no mass) and are checked for it. The rigid bodies and these beams are restricted to the rigid-body nodes (type RigidBody).
+  - **notes:** ObjectRigidBody2D, ObjectBeamGeometricallyExact2D and ObjectBeamGeometricallyExact accept only rigid-body nodes; before, a slope node was accepted and its slope read as the rotation. The mass points were checked on all nodes they accept - slope nodes, rigid-body nodes, the node of a cable - and give the motion of the mass point on a plain point node.
+  - date resolved: **2026-11-22 23:02**, date raised: 2026-11-22
 - **1.13.830** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Newton iteration of the implicit solvers described as text: Jacobian updates of the modified Newton method, restarts, divergence, the flow chart corrected (#3648)
   - description: The manual describes the convergence criteria of the Newton iteration, but the modified Newton method - when the Jacobian is computed, kept, updated, when the iteration is restarted from the start of the step and when it switches to full Newton (modifiedNewtonContractivity, maxModifiedNewtonIterations, maxModifiedNewtonRestartIterations, modifiedNewtonJacUpdatePerStep), the divergence check (maximumSolutionNorm), adaptInitialResidual and the extra iteration after a restart - only by the flow chart solverNewton, which does not show the round-off criterion and says that the iteration restarts after maxModifiedNewtonIterations, which it does not. Write it as text with the settings, as CSolverBase::Newton does it, and correct the chart.
   - **notes:** The manual describes the Newton iteration of the static and implicit dynamic solvers step by step: when the modified Newton method computes, keeps and updates the Jacobian, when it restarts a step and switches to full Newton, the divergence check and the failure of a step; the flow chart is corrected and shows the round-off criterion.

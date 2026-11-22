@@ -1018,6 +1018,10 @@ CLOSED 2026-11-22 (#3644, #3645): the prescribed acceleration from a difference 
 
 #3648: the steps of the Newton iteration as text in solver.md (section The Newton iteration of a step), the chart solverNewton corrected; see the log.
 
+### **CLOSED_RG4.46** Mass points, rigid bodies and beams on nodes with more coordinates than they use
+
+#3649 (maintainer 2026-11-22): the mass points are correct on every node they accept; ObjectRigidBody2D and the geometrically exact beams now request rigid-body nodes. Test model massPointNodesTest.py; see the log.
+
 ## **OPEN_RG5** Performance
 
 Measurement first, then the code that is actually hot.

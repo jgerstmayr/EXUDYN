@@ -12,7 +12,7 @@ A 3D point/slope vector node for thin ANCF (absolute nodal coordinate formulatio
 
 - Provides: `Position`, `Orientation`, `PointSlope12`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectancfthinplate)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfthinplate)
 
 ## Parameters
 
@@ -140,3 +140,6 @@ mbs.SolveStatic()
 corner = plate.vertexNodeNumbers[1]
 exu.sys['testResult'] = mbs.GetNodeOutput(corner, exu.OutputVariableType.Displacement)[2]
 ```
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massPointNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/massPointNodesTest.py) (TM)

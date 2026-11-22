@@ -197,6 +197,7 @@ markerRigidCurveTest
 markerSuperElementCoordinatesTest
 markerSuperElementRigidBeamTest
 markerSuperElementRigidSolidTest
+massPointNodesTest
 materialItemsTest
 MathematicalPendulumTest
 matrixContainerTest

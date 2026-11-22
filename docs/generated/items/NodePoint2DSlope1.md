@@ -13,7 +13,7 @@ A 2D point/slope vector node for planar Bernoulli-Euler ANCF (absolute nodal coo
 - Python names: `NodePoint2DSlope1` or `Point2DS1`, and `VPoint2DS1` for its visualization
 - Provides: `Position2D`, `Orientation2D`, `Point2DSlope1`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid)
-- Objects that take this node: [](#sec-item-objectmasspoint2d), [](#sec-item-objectrigidbody2d), [](#sec-item-objectancfcable2d), [](#sec-item-objectbeamgeometricallyexact2d)
+- Objects that take this node: [](#sec-item-objectmasspoint2d), [](#sec-item-objectancfcable2d)
 
 ## Parameters
 

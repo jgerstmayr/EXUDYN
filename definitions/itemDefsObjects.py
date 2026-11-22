@@ -262,6 +262,12 @@ definitions.append(ItemDefinition(
 
     A `LoadCoordinate` on coordinate 1 of the node adds to $f_1$.
 
+    #### Nodes with more coordinates
+
+    On a node whose first three coordinates are the position and which has more - NodePointSlope1, the rigid-body
+    nodes -, $q_0, q_1, q_2$ are these first three, and the mass acts on them only; the other coordinates get their
+    mass from the items they belong to, e.g. a point mass at a node of a cable or of a rigid body.
+
     #### Marker interfaces
 
     The position of a local point is $\LU{0}{\pv}\cConfig + \pLocB$, as the body frame is the global
@@ -408,6 +414,12 @@ definitions.append(ItemDefinition(
     $$
     \mp{m}{0} {0}{m} \vp{\ddot q_0}{\ddot q_1} = \vp{f_0}{f_1} .
     $$
+
+    #### Nodes with more coordinates
+
+    On a 2D node with more coordinates - NodePoint2DSlope1, NodeRigidBody2D -, $q_0, q_1$ are its first two, the
+    position, and the mass acts on them only; the slopes or the rotation get their mass from the items they belong to,
+    e.g. a point mass at a node of an ANCFCable2D.
 
     #### Marker interfaces
 
@@ -1395,7 +1407,7 @@ definitions.append(ItemDefinition(
             implementation='return 1;'),
         ItemFunctionDef('GetODE2Size',
             implementation='return nODE2coordinates;'),
-        ItemRequestedTypes('Node', ['Position2D', 'Orientation2D']),
+        ItemRequestedTypes('Node', ['Position2D', 'Orientation2D', 'RigidBody']),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::SingleNoded);',
@@ -6612,7 +6624,7 @@ definitions.append(ItemDefinition(
             pythonName='IsLinear',
             implementation='return parameters.nodeNumbers.NumberOfItems() == 2;',
             description=r'Linear=2 node element, Quadratic (!Linear)=3 node element'),
-        ItemRequestedTypes('Node', ['Position2D', 'Orientation2D']),
+        ItemRequestedTypes('Node', ['Position2D', 'Orientation2D', 'RigidBody']),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded);',
@@ -6862,7 +6874,7 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('GetNumberOfNodes',
             implementation='return 2;'),
         ItemFunctionDef('GetODE2Size'),
-        ItemRequestedTypes('Node', ['Position', 'Orientation']),
+        ItemRequestedTypes('Node', ['Position', 'Orientation', 'RigidBody']),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded);',

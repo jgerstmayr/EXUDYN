@@ -16,6 +16,11 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**Rigid bodies and geometrically exact beams only on rigid-body nodes** (#3649): `ObjectRigidBody2D` and
+`ObjectBeamGeometricallyExact` accepted nodes of slopes (NodePoint2DSlope1, NodePointSlope12, NodePointSlope23) and
+NodeUser and read a slope as the rotation; such a model is now refused at Assemble. The mass points are correct on
+every node they accept, also at the node of a cable.
+
 **The Newton iteration accepts a stagnation at the round-off level** (#3643): a step whose residual cannot be reduced
 any more because the Newton increment is below the resolution of the coordinates - a body at rest on stiff contacts,
 whose residual stays at about $10^{-10}$ - counts as converged instead of reducing the step to the minimum

@@ -89,6 +89,12 @@ $$
 
 A `LoadCoordinate` on coordinate 1 of the node adds to $f_1$.
 
+### Nodes with more coordinates
+
+On a node whose first three coordinates are the position and which has more - NodePointSlope1, the rigid-body
+nodes -, $q_0, q_1, q_2$ are these first three, and the mass acts on them only; the other coordinates get their
+mass from the items they belong to, e.g. a point mass at a node of a cable or of a rigid body.
+
 ### Marker interfaces
 
 The position of a local point is $\LU{0}{\pv}\cConfig + \pLocB$, as the body frame is the global

@@ -7226,6 +7226,25 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-46"></a>
+### RG4.46 — Mass points, rigid bodies and beams on nodes with more coordinates (2026-11-22)
+
+- #3649, from the maintainer's report that a mass point on NodePoint2DSlope1 may use wrong coordinates. Checked: the
+  node type check of Assemble requires all flags of `GetRequestedNodeType` (`EXUstd::IsOfType`); MassPoint2D requests
+  Position2D, MassPoint Position, and on every node with these flags the first two or three coordinates are the
+  position: a pendulum on a spring with gravity on MarkerBodyMass and a force on MarkerNodePosition moves identically
+  (to the last digit, implicit and RK44) on NodePoint2D, NodePoint2DSlope1, NodeRigidBody2D, and on NodePoint,
+  NodePointSlope1, NodePointSlope12, NodeRigidBodyRxyz; the LTG of the object has all node coordinates, its mass
+  matrix, Jacobians and LHS act on the first ones. A tip mass on an ANCFCable2D bends it as the force m g.
+- The bug is elsewhere: ObjectRigidBody2D requested Position2D + Orientation2D, which NodePoint2DSlope1 has, and read
+  the slope as the angle (a singular system without a cable, wrong results with one); ObjectBeamGeometricallyExact
+  requested Position + Orientation, which NodePointSlope12/23 and NodeUser have. Both, and
+  ObjectBeamGeometricallyExact2D (which refused it already in its CheckPreAssembleConsistency), now request RigidBody
+  as well, so the generated node lists of the pages are right. NodePointSlope12/23 stay excluded for rigid bodies as
+  the maintainer asked; MassPoint on them stays allowed (correct). MassPoint2D on a 3D node is not accepted (z without
+  mass), as before. The descriptions of both mass points say what happens on a node with more coordinates.
+- Test model `massPointNodesTest.py` (177.223954).
+
 <a id="rg4-45-10"></a>
 ### RG4.45.10 — The Newton iteration in the manual (2026-11-22)
 

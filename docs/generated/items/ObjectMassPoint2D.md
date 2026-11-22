@@ -82,6 +82,12 @@ $$
 \mp{m}{0} {0}{m} \vp{\ddot q_0}{\ddot q_1} = \vp{f_0}{f_1} .
 $$
 
+### Nodes with more coordinates
+
+On a 2D node with more coordinates - NodePoint2DSlope1, NodeRigidBody2D -, $q_0, q_1$ are its first two, the
+position, and the mass acts on them only; the slopes or the rotation get their mass from the items they belong to,
+e.g. a point mass at a node of an ANCFCable2D.
+
 ### Marker interfaces
 
 The position Jacobian takes the $x$ and $y$ components of a global force,

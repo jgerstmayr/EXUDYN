@@ -390,7 +390,7 @@ items = {
   'ObjectRigidBody2D': {
     'kind': 'Object',
     'types': ['Body', 'SingleNoded'],
-    'requestedNodeTypes': ['Position2D', 'Orientation2D'],
+    'requestedNodeTypes': ['Position2D', 'Orientation2D', 'RigidBody'],
     'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'JacobianTtimesVector_q', 'DisplacementMassIntegral_q'],
     'outputVariables': ['Position', 'Displacement', 'Velocity', 'VelocityLocal', 'RotationMatrix', 'HomogeneousTransformation', 'Rotation', 'AngularVelocity', 'AngularVelocityLocal', 'Acceleration', 'AccelerationLocal', 'AngularAcceleration', 'AngularAccelerationLocal', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
@@ -726,7 +726,7 @@ items = {
   'ObjectBeamGeometricallyExact2D': {
     'kind': 'Object',
     'types': ['Body', 'MultiNoded'],
-    'requestedNodeTypes': ['Position2D', 'Orientation2D'],
+    'requestedNodeTypes': ['Position2D', 'Orientation2D', 'RigidBody'],
     'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'JacobianTtimesVector_q', 'DisplacementMassIntegral_q'],
     'outputVariables': ['Position', 'Displacement', 'Velocity', 'Rotation', 'StrainLocal', 'CurvatureLocal', 'ForceLocal', 'TorqueLocal', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
@@ -754,7 +754,7 @@ items = {
   'ObjectBeamGeometricallyExact': {
     'kind': 'Object',
     'types': ['Body', 'MultiNoded'],
-    'requestedNodeTypes': ['Position', 'Orientation'],
+    'requestedNodeTypes': ['Position', 'Orientation', 'RigidBody'],
     'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'JacobianTtimesVector_q', 'DisplacementMassIntegral_q'],
     'outputVariables': ['Position', 'Displacement', 'Velocity', 'Rotation', 'RotationMatrix', 'HomogeneousTransformation', 'AngularVelocity', 'AngularVelocityLocal', 'StrainLocal', 'CurvatureLocal', 'ForceLocal', 'TorqueLocal', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {

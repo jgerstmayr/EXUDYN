@@ -3794,7 +3794,7 @@ class ObjectRigidBody2D:
     Notes:
         Object has/provides the following types: ``Body``, ``SingleNoded``
 
-        Requested Node type: ``Position2D`` + ``Orientation2D`` + ``Position`` + ``Orientation``
+        Requested Node type: ``Position2D`` + ``Orientation2D`` + ``Position`` + ``Orientation`` + ``RigidBody``
 
     """
     def __init__(self, name = '', mass = 0., inertia = 0., centerOfMass = [0.,0.], nodeNumber = exudyn.InvalidIndex(), physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, visualization = None):
@@ -5249,7 +5249,7 @@ class ObjectBeamGeometricallyExact2D:
     Notes:
         Object has/provides the following types: ``Body``, ``MultiNoded``
 
-        Requested Node type: ``Position2D`` + ``Orientation2D`` + ``Position`` + ``Orientation``
+        Requested Node type: ``Position2D`` + ``Orientation2D`` + ``Position`` + ``Orientation`` + ``RigidBody``
 
     """
     def __init__(self, name = '', nodeNumbers = [], length = 0., massPerLength = 0., crossSectionInertia = 0., bendingStiffness = 0., axialStiffness = 0., shearStiffness = 0., bendingDamping = 0., axialDamping = 0., shearDamping = 0., referenceCurvature = 0., includeReferenceRotations = False, physicsLength = None, physicsMassPerLength = None, physicsCrossSectionInertia = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsShearStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsShearDamping = None, physicsReferenceCurvature = None, visualization = None):
@@ -5369,7 +5369,7 @@ class ObjectBeamGeometricallyExact:
     Notes:
         Object has/provides the following types: ``Body``, ``MultiNoded``
 
-        Requested Node type: ``Position`` + ``Orientation``
+        Requested Node type: ``Position`` + ``Orientation`` + ``RigidBody``
 
     """
     def __init__(self, name = '', nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], length = 0., sectionData = exudyn.BeamSection(), physicsLength = None, visualization = None):
