@@ -28,7 +28,7 @@ if exu.special.userInterface.suppressPlots: import matplotlib; matplotlib.use('A
 from exudyn.utilities import *
 import exudyn.graphics as graphics
 from exudyn.machines import RollerChain, RollerChainSprocket, RollerChainDrive
-from exudyn.cMath import norm, atan2, pi, cos, sin
+from exudyn.cMath import norm, pi, cos, sin
 import numpy as np
 
 SC = exu.SystemContainer()
@@ -138,7 +138,7 @@ SC.visualizationSettings.window.renderWindowSize = [1600, 1000]
 SC.visualizationSettings.openGL.multiSampling = 4
 SC.visualizationSettings.openGL.light0.shadow = 0.3
 SC.visualizationSettings.loads.show = False
-SC.visualizationSettings.general.drawWorldBasis = False
+SC.visualizationSettings.view0.scene.drawWorldBasis = False
 
 SC.renderer.Start()
 SC.renderer.DoIdleTasks()

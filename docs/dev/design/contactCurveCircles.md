@@ -382,6 +382,12 @@ the drawing is not done.
   span varies between $\omega r_p \cos(\pi/z)$ and $\omega r_p$ with the tooth frequency $z \omega / 2\pi$ - analytic, checked
   with stiff contacts; the mean transmission ratio $z_2 / z_1$.
 
+Implemented in RG9.16.5 (#3636) as a winch, `rollerChainPolygonEffectTest.py`: the sprocket pays out a strand to a
+slider pulled by a force, against the exact speed of the slider from the angle of the sprocket. In a closed drive of
+rigid links both sprockets fix the tight span, so the contacts alone take up the speed variation and the span rattles
+(about 10 % of scatter, more than the effect); the free end of the strand removes this. The mean transmission ratio
+is checked in `rollerChainDriveTest.py`.
+
 ## 5. Representative tests of the item
 
 | test | checks |

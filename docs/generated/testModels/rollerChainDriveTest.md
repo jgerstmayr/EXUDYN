@@ -32,7 +32,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.machines import RollerChain, RollerChainSprocket, RollerChainDrive
-from exudyn.cMath import cos, sin, atan2, pi, norm
+from exudyn.cMath import atan2, pi, norm
 import numpy as np
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -151,7 +151,7 @@ exu.Print('rollerChainDriveTest: errors', errors, ', ratio', ratio, ', z1/z2', z
 
 if not testIsActive:
     SC.visualizationSettings.openGL.light0.shadow = 0.3
-    SC.visualizationSettings.general.drawWorldBasis = False
+    SC.visualizationSettings.view0.scene.drawWorldBasis = False
     mbs.SolutionViewer()
 
 #the failed checks and the numbers of links; the transmission ratio is checked above

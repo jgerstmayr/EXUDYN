@@ -630,7 +630,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`involuteGea
 - **output**: single graphics data for the wheel
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py) (TM)
 
 
 (sec-graphics-rollerchainlink)=
@@ -649,6 +649,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveE
   - `addEdges`: if True, edges are included in the graphics data
   - `addFaces`: if False, no faces are added (only edges)
 - **output**: list of graphics data of the plates, and the rollers or pins
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py) (TM)
 
 
 (sec-graphics-toothedrack)=

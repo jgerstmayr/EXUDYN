@@ -2,10 +2,14 @@
   "number": 3636,
   "title": "A test model of the polygon effect of a roller chain drive",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "A driver at constant speed and a short tight span: the speed of the span varies between omega r cos(pi/z) and omega r with the tooth frequency. With RollerChainDrive and ObjectContactCurveCircles the speed of a link in the tight span scatters by about 10 percent (contact stiffness 1e7 to 1e8 per length, damping, full and modified Newton, sprocket inertia and the minimumGap seat tried), more than the 3.4 percent of z = 12; the cause - the rattling of the rollers in the seats, the vibration of the spans - and a setting or a measure (filtering, a stiffer chain, fewer teeth) that shows the effect are to be found.",
   "dateRaised": "2026-11-22",
-  "deadline": "2027-05-21"
+  "deadline": "2027-05-21",
+  "dateResolved": "2026-11-22 12:50",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "rollerChainPolygonEffectTest.py: a sprocket with 12 teeth at constant speed pays out a chain, pinned on it, to a slider pulled by a force; the speed of the slider against the exact kinematics from the angle of the sprocket (ratio min/max 0.96425 against 0.96349, RMS error 0.29 % of omega r). A closed drive of rigid links does not show the effect cleanly, as both sprockets fix the tight span and the contacts rattle.",
+  "resolvedInVersion": "1.13.818"
 }

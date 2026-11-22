@@ -61,8 +61,8 @@ The title of each says what it does; the sentence after it, why it comes now.
    plastic strain, temperature and the initial stress as output, contour and parameter, and the distributed loads of
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
-   roller chain drives (RG9.16), after ObjectContactCurveCircles was finalized; evaluated, the questions of the design
-   notes wait for the maintainer.
+   after ObjectContactCurveCircles and the roller chain drives were finished; the curve note converges (one question
+   open), and the diagnostics they report to are proposed (RG9.17).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -90,7 +90,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
-  - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain (1 open sub-step)
   - RG9.17 exu.diagnostics: the counts and records of what happened in a run
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
@@ -126,7 +125,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 4 | Structural core improvements |
+| RG9 | OPEN | 2 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -3143,9 +3142,11 @@ contactCurveCircles.md section 2.1, point 4; the remark that the item requires f
 
 CLOSED 2026-11-22 (#3635): the Jacobian by automatic differentiation of the forces of each circle by its 8 local inputs and the chain rule through the markers, the closest point of the point model finished by Newton steps, the regions of all circles with a bounding circle of the curve; the Jacobian of the chain 70 times faster, full Newton 16 times; test_systemJacobians.py; the tests at the default Newton tolerance; [REQUIRES FURTHER TESTING] removed. [log](exudynRevisionLog2026c.md#rg9-15-4)
 
-### **OPEN_RG9.16** Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
+### **CLOSED_RG9.16** Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
 
 #3631 (#2106 closed as superseded). Maintainer 2026-11-21: as the test case of ObjectContactCurveCircles, a machines function or class for the geometry of a roller chain sprocket (the circular seating and the outer profile) with a graphics function, as for the involute gears; the chain example adapted; a function or class to initialize chain drives, like the reeving system but with a slack section, as a chain cannot be pretensioned to its length; a recommendation first. Design: docs/dev/design/contactCurveCircles.md section 4.
+
+CLOSED 2026-11-22: all sub-steps closed; the axial chamfer of graphics.RollerChainSprocket is not done (the drawing is a plain extrusion).
 
 #### **CLOSED_RG9.16.1** Recommend the sprocket, the chain links and the initialization of chain drives
 
@@ -3173,9 +3174,11 @@ CLOSED 2026-11-22 (#3631): RollerChainDrive - the tight spans of whole links end
 
 CLOSED 2026-11-22 (#3631): chainDriveExample.py rebuilt (17/25 teeth and a tensioner of 12 on a spring-loaded arm); rollerChainDriveTest.py: the sprocket values, the drive geometry, the transmission ratio of a simulated 12/18 drive. The polygon effect was not reached and is RG9.16.5. [log](exudynRevisionLog2026c.md#rg9-16-2)
 
-#### **OPEN_RG9.16.5** A test model of the polygon effect of a roller chain drive
+#### **CLOSED_RG9.16.5** A test model of the polygon effect of a roller chain drive
 
 #3636. Not reached in RG9.16.4: the speed of a link in the tight span scatters by about 10 %, more than the 3.4 % of the polygon effect of z = 12 (contactCurveCircles.md section 4.4, the log of RG9.16.2).
+
+CLOSED 2026-11-22 (#3636): rollerChainPolygonEffectTest.py - a winch (sprocket z = 12 at constant speed, the chain end pinned on it, the strand to a slider pulled by a force), the speed of the slider against the exact kinematics: ratio min/max 0.96425 against 0.96349, RMS error 0.29 % of omega r. The closed drive of RG9.16.4 rattles because both sprockets fix the tight span. [log](exudynRevisionLog2026c.md#rg9-16-5)
 
 ### **OPEN_RG9.17** exu.diagnostics: the counts and records of what happened in a run
 

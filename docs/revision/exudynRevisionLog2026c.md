@@ -7226,6 +7226,24 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg9-16-5"></a>
+### RG9.16.5 — A test model of the polygon effect of a roller chain (2026-11-22, #3636)
+
+- The cause of the scatter of RG9.16.4: in a closed drive of rigid links both sprockets fix the tight span, so the
+  speed variation of the polygon effect has to be taken up by the contacts alone; the span rattles at the contact
+  frequencies, and the speed of a link scatters by about 10 %, more than the effect.
+- The test is therefore a winch: a sprocket of 08B with 12 teeth at a constant speed (a ramp of 0.1 s), the end of the
+  chain pinned to the sprocket, 8 links on it, a strand of 6 links to a slider on a horizontal line pulled by 100 N.
+  The strand is free at its end, so its speed follows the kinematics.
+- The exact speed from the measured angle of the sprocket: the slider is at the smallest of
+  $x_i + \sqrt{((m + i) p)^2 - \Delta y_i^2}$ over the seated rollers $i$ not yet past the departure angle
+  $\pi/2 - \pi/z$, differentiated by the angle (a numerical gradient of the position has spikes at the switches).
+- Results (contact stiffness $10^8$, damping $10^4$, 'minimumGap', step $2 \cdot 10^{-4}$, three tooth periods after
+  the ramp): the speed ratio min/max 0.96425, exact 0.96349 ($\cos(\pi/z) = 0.96593$; the strand tilts a little), the
+  RMS error of the speed 0.29 % of $\omega r$; the same with steps of $5 \cdot 10^{-5}$ and $10^{-4}$, with friction 0.1
+  and with the point model ($10^6$); with a contact stiffness of $10^7$ the error is 2 %. 0.6 s.
+- `rollerChainPolygonEffectTest.py`; the deprecated `general.drawWorldBasis` replaced in the chain models.
+
 <a id="rg9-16-2"></a>
 ### RG9.16.2 to RG9.16.4 — Roller chain drives: the chain, the sprocket, the drive, the example (2026-11-22, #3631)
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 749 | 1.13.817 |
+| 1.13 | Newborn | 750 | 1.13.818 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.818** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A test model of the polygon effect of a roller chain drive (#3636)
+  - description: A driver at constant speed and a short tight span: the speed of the span varies between omega r cos(pi/z) and omega r with the tooth frequency. With RollerChainDrive and ObjectContactCurveCircles the speed of a link in the tight span scatters by about 10 percent (contact stiffness 1e7 to 1e8 per length, damping, full and modified Newton, sprocket inertia and the minimumGap seat tried), more than the 3.4 percent of z = 12; the cause - the rattling of the rollers in the seats, the vibration of the spans - and a setting or a measure (filtering, a stiffer chain, fewer teeth) that shows the effect are to be found.
+  - **notes:** rollerChainPolygonEffectTest.py: a sprocket with 12 teeth at constant speed pays out a chain, pinned on it, to a slider pulled by a force; the speed of the slider against the exact kinematics from the angle of the sprocket (ratio min/max 0.96425 against 0.96349, RMS error 0.29 % of omega r). A closed drive of rigid links does not show the effect cleanly, as both sprockets fix the tight span and the contacts rattle.
+  - date resolved: **2026-11-22 12:50**, date raised: 2026-11-22
 - **1.13.817** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Roller chain drives: RollerChain, RollerChainSprocket and RollerChainDrive in exudyn.machines, with graphics (#3631)
   - description: machines.RollerChain (dimensions from an ISO chain number or given), machines.RollerChainSprocket (the tooth form after DIN 8196: pitch, root, tip and relief diameters, seating and flank radii, seating angle; outline and contact segments, also polynomial), graphics.RollerChainSprocket and graphics.RollerChainLink, machines.RollerChainDrive (tight spans by the phases of the sprockets, the slack span on an arc of equal chords, or the centre distance or a tensioner; CreateItems with ObjectContactCurveCircles), the chain example rebuilt and a test of the polygon effect. Design: docs/dev/design/contactCurveCircles.md section 4.
   - **notes:** exudyn.machines: rollerChainDimensions, RollerChain (FromStandard), RollerChainSprocket (tooth form of DIN 8196, outline, polynomial contact segments), RollerChainDrive (rollers in the seats, the phases of the sprockets, a slack span on an arc, CenterDistance, CreateItems with ObjectContactCurveCircles); graphics.RollerChainSprocket and RollerChainLink; chainDriveExample.py rebuilt with a tensioner; rollerChainDriveTest.py. The polygon effect is \#3636.
