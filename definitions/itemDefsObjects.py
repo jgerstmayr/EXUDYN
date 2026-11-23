@@ -6130,9 +6130,21 @@ definitions.append(ItemDefinition(
     | twist and curvature | $\kv = \Am\tp \Gm \left[ \rv_y';\, \rv_z' \right]$, the derivative of the frame by $x$, with the rotation Jacobian $\Gm$ of the frame | $[GJ_x,\; EI_y,\; EI_z]$ = `torsionalBendingStiffness` |
     | cross section deformation | $\frac{1}{2}(\rv_y\tp\rv_y - 1)$, $\frac{1}{2}(\rv_z\tp\rv_z - 1)$, $\frac{1}{2}\rv_y\tp\rv_z$ | penalty $[f_{yy} EA,\; f_{zz} EA,\; f_{yz}(GA_y+GA_z)]$ with `crossSectionPenaltyFactor` |
 
-    each with a viscous damping of the same form. The strains are measured against a **straight,
-    undeformed** reference: there are no reference strains or curvatures, so a curved reference
-    configuration is not stress-free.
+    each with a viscous damping of the same form. The stress-free state is set by `strainIsRelativeToReference`
+    $f\cRef$ and the reference strains: the elastic forces act on
+
+    $$
+    \tgamma - \tgamma_0 - f\cRef\, \tgamma\cRef(x), \quad \kv - \kv_0 - f\cRef\, \kv\cRef(x),
+    $$
+
+    and the cross section deformation on its value minus $f\cRef$ times its value in the reference configuration, with
+    the strains $\tgamma\cRef(x)$, $\kv\cRef(x)$ of the reference configuration of the nodes at the integration points.
+    With $f\cRef = 0$, the default, the straight beam with unit, orthogonal cross section vectors is stress-free, so a
+    curved reference configuration is stressed; with $f\cRef = 1$ a curved or twisted reference configuration is
+    stress-free. `referenceAxialShearStrain` $\tgamma_0$ and `referenceTwistCurvature` $\kv_0$ add constant strains
+    without stress: a beam with $\kv_0 = [0,\, 0,\, \kappa_0]$ bends into a circle of radius $1/\kappa_0$ without loads,
+    as a heated bimetal strip, whose curvature follows from the thermal strains of its layers, or a beam with a piezo
+    layer.
 
     #### Mass matrix and integration
 
@@ -6244,6 +6256,18 @@ definitions.append(ItemDefinition(
             pythonName='crossSectionDamping',
             defaultValue=DVZeroVector3D,
             description=r"""$d_{cs} = [d_{fyy},\,d_{fzz},\,d_{fyz}]\tp$ [SI:1] viscous damping according to penalty factors for cross section deformation; the damping is relative to the stiffness and should be thus usually much smaller than 1; the viscous damping factors read  $d_{cs} = [d_{fyy}\cdot EA,\, d_{fzz}\cdot EA,\, d_{fyz}\cdot (GA_y+GA_z)]\tp$"""),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='referenceAxialShearStrain',
+            defaultValue=DVZeroVector3D,
+            description=r"""$\tgamma_0 = [\varepsilon_0,\, \gamma_{y0},\, \gamma_{z0}]\tp$ [SI:1] reference axial and shear strains, constant in the element: the strains without stress, which the beam keeps without loads; e.g. a thermal or piezoelectric elongation"""),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='referenceTwistCurvature',
+            defaultValue=DVZeroVector3D,
+            description=r"""$\kv_0 = [\kappa_{x0},\, \kappa_{y0},\, \kappa_{z0}]\tp$ [SI:1/m] reference twist and curvatures, constant in the element: a precurved or pretwisted beam, or the curvature of a heated bimetal or of a piezo layer"""),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='strainIsRelativeToReference',
+            defaultValue=0.,
+            description=r"""$f\cRef$ 1: the reference configuration of the nodes is the stress-free state (to which the reference strains and curvatures add); 0: the straight beam with unit cross section vectors is; values between 0 and 1 blend the two"""),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',

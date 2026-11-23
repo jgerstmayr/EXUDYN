@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 781 | 1.13.850 |
+| 1.13 | Newborn | 782 | 1.13.851 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.851** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam: a stress-free reference configuration, reference strains and curvatures (#3668)
+  - description: ObjectANCFBeam with 2 or 3 nodes gets, as ObjectANCFCable2D, strainIsRelativeToReference (1: the reference configuration of the nodes is stress-free, 0: the straight beam, the default) and the constant referenceAxialShearStrain and referenceTwistCurvature, for precurved and pretwisted beams and for simplified thermal (bimetal) or piezoelectric strains; the cross-section deformation relative to the reference configuration as well.
+  - **notes:** ObjectANCFBeam with 2 or 3 nodes has strainIsRelativeToReference (1: the reference configuration of the nodes is stress-free, 0: the straight beam, the default) and the constant referenceAxialShearStrain and referenceTwistCurvature, for precurved and pretwisted beams and simplified thermal (bimetal) or piezoelectric strains.
+  - date resolved: **2026-11-23 19:02**, date raised: 2026-11-23
 - **1.13.850** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve on ObjectBeamGeometricallyExact (#3667)
   - description: MarkerBeamCurve takes chains of ObjectBeamGeometricallyExact: the B-spline of the positions of the rigid-body nodes, the frame from the B-spline of the y-axes of the nodal rotations, sectionOffset as on ObjectANCFBeam; the Jacobians of these vectors through the rotation Jacobians G of the nodes, d(R v) = -(R v)~ G dq.
   - **notes:** MarkerBeamCurve takes chains of ObjectBeamGeometricallyExact: the B-spline of the node positions, the frame from the y-axes of the nodal rotations, sectionOffset as on ObjectANCFBeam.

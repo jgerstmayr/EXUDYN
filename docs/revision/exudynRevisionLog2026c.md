@@ -7226,6 +7226,22 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-5-3-3"></a>
+### RG23.5.3.3 — ObjectANCFBeam: the stress-free reference, reference strains and curvatures (2026-11-23)
+
+- #3668, after D5, as ObjectANCFCable2D: `strainIsRelativeToReference` f_ref (0 the default, the straight beam
+  stress-free; 1 the reference configuration of the nodes; values between blend), `referenceAxialShearStrain` and
+  `referenceTwistCurvature`, constant in the element. In the kernel the axial-shear and twist-curvature deformations at
+  each integration point minus the constants plus f_ref times the same deformation of the reference coordinates, the
+  cross-section penalty minus f_ref times its reference value; with the defaults the subtraction of zeros keeps the
+  results bit-identical (the suite unchanged). The ODE2 Jacobian is numerical, the energy goes through the same kernel.
+- **ANCFBeamReferenceStrainsTest.py** (16.531369): (a) a quarter circle as reference configuration, 8 elements of 2 or
+  4 of 3 nodes: with f_ref = 1 no energy and no displacement after a static solve; with 0 the energy 98.97 and 98.18
+  against EI L kappa^2/2 = 98.17 (a static solve back to straight fails in one load step - load steps do not scale the
+  reference strains - so the test takes the energy); (b) a cantilever with kappa_z0 = 1.2: the circle of radius 1/kappa,
+  tip 3.8e-4 (2 nodes, 16 elements) and 1.1e-6 (3 nodes, 8 elements) from it, energy 1e-26; (c) eps0 = 0.002 and
+  kappa_x0 = 0.3: the elongation exact, the twist 4.7e-4 (2 nodes) and 7e-7 (3 nodes) from kappa L. Raytraced image of
+  the bent strip looked at.
 <a id="rg23-5-3-2"></a>
 ### RG23.5.3.2, RG23.12.1 — MarkerBeamCurve on ObjectANCFBeam and ObjectBeamGeometricallyExact (2026-11-23)
 

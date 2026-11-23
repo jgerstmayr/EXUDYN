@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  17:36:56 (last modified)
+* @date         2026-11-23  18:24:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -39,6 +39,9 @@ public: // AUTO:
     Vector3D torsionalBendingDamping;             //!< AUTO:  [SI:Nm\f$^2\f$] viscous damping of bending and torsional deformation, according to \f$k_\kappa\f$
     Vector3D axialShearDamping;                   //!< AUTO:  [SI:N] viscous damping of axial and shear deformation, according to \f$k_{as}\f$
     Vector3D crossSectionDamping;                 //!< AUTO:  [SI:1] viscous damping according to penalty factors for cross section deformation; the damping is relative to the stiffness and should be thus usually much smaller than 1; the viscous damping factors read  \f$d_{cs} = [d_{fyy}\cdot EA,\, d_{fzz}\cdot EA,\, d_{fyz}\cdot (GA_y+GA_z)]\tp\f$
+    Vector3D referenceAxialShearStrain;           //!< AUTO:  [SI:1] reference axial and shear strains, constant in the element: the strains without stress, which the beam keeps without loads; e.g. a thermal or piezoelectric elongation
+    Vector3D referenceTwistCurvature;             //!< AUTO:  [SI:1/m] reference twist and curvatures, constant in the element: a precurved or pretwisted beam, or the curvature of a heated bimetal or of a piezo layer
+    Real strainIsRelativeToReference;             //!< AUTO:  1: the reference configuration of the nodes is the stress-free state (to which the reference strains and curvatures add); 0: the straight beam with unit cross section vectors is; values between 0 and 1 blend the two
     //! AUTO: default constructor with parameter initialization
     CObjectANCFBeamParameters()
     {
@@ -52,6 +55,9 @@ public: // AUTO:
         torsionalBendingDamping = Vector3D({0.,0.,0.});
         axialShearDamping = Vector3D({0.,0.,0.});
         crossSectionDamping = Vector3D({0.,0.,0.});
+        referenceAxialShearStrain = Vector3D({0.,0.,0.});
+        referenceTwistCurvature = Vector3D({0.,0.,0.});
+        strainIsRelativeToReference = 0.;
     };
 };
 

@@ -1,0 +1,15 @@
+{
+  "number": 3668,
+  "title": "ObjectANCFBeam: a stress-free reference configuration, reference strains and curvatures",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "ObjectANCFBeam with 2 or 3 nodes gets, as ObjectANCFCable2D, strainIsRelativeToReference (1: the reference configuration of the nodes is stress-free, 0: the straight beam, the default) and the constant referenceAxialShearStrain and referenceTwistCurvature, for precurved and pretwisted beams and for simplified thermal (bimetal) or piezoelectric strains; the cross-section deformation relative to the reference configuration as well.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 19:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectANCFBeam with 2 or 3 nodes has strainIsRelativeToReference (1: the reference configuration of the nodes is stress-free, 0: the straight beam, the default) and the constant referenceAxialShearStrain and referenceTwistCurvature, for precurved and pretwisted beams and simplified thermal (bimetal) or piezoelectric strains.",
+  "resolvedInVersion": "1.13.851"
+}

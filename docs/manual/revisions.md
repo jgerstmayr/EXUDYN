@@ -29,6 +29,11 @@ nodes or of `ObjectBeamGeometricallyExact` elements, its frame from the cross se
 locked rotations turns with the twist of the beam; `sectionOffset` puts the curve on a point of the cross section, a
 rail on the surface of the beam.
 
+**Precurved `ObjectANCFBeam`** (#3668): with `strainIsRelativeToReference` = 1 the reference configuration of the
+nodes is stress-free, a curved or twisted beam keeps its shape without loads; `referenceAxialShearStrain` and
+`referenceTwistCurvature` add constant strains without stress, e.g. the curvature of a heated bimetal strip or of a
+piezo layer. The default, the straight beam stress-free, is unchanged.
+
 **Images of a stored solution without a window** (#3661): `SC.renderer.RedrawAndGetImage(useRaytracer=True)`,
 `GetGraphicsData`, `ZoomAll` and `ZoomToItem` drew the current state also after `SetSolutionState(...,
 exu.ConfigurationType.Visualization)`, so every image of a solution showed its last step. A state written into the

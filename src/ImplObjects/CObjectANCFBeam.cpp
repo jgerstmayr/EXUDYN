@@ -376,9 +376,14 @@ namespace ANCFBeamKernel {
 	{
 		const Index nc = 9 * NN;
 		const CObjectANCFBeamParameters& parameters = beam.GetParameters();
-		ConstSizeVector<nc> q, q_t;
+		ConstSizeVector<nc> q, q_t, qRef;
 		ElementCoordinates<NN>(beam, ConfigurationType::Current, 0, q);
 		ElementCoordinates<NN>(beam, ConfigurationType::Current, 1, q_t);
+		//the stress-free state: the reference strains, and with strainIsRelativeToReference the strains of the
+		//reference configuration of the nodes
+		const Real fRef = parameters.strainIsRelativeToReference;
+		if (fRef != 0.) { ElementCoordinates<NN>(beam, ConfigurationType::Reference, 0, qRef); }
+		ConstSizeVector<3> deformationRef;
 		const Real L = parameters.length;
 		const Real a = -0.5 * L; //integration interval [a,b]
 		const Real b = 0.5 * L;
@@ -399,15 +404,26 @@ namespace ANCFBeamKernel {
 			const Vector3D& stiffness = (term == 0) ? parameters.torsionalBendingStiffness : parameters.axialShearStiffness;
 			const Vector3D& damping = (term == 0) ? parameters.torsionalBendingDamping : parameters.axialShearDamping;
 			const bool hasDamping = !(damping == 0);
+			const Vector3D& strain0 = (term == 0) ? parameters.referenceTwistCurvature : parameters.referenceAxialShearStrain;
 			EXUmath::SetGaussIntegrationRule((term == 0) ? OrderCurvature<NN>() : OrderAxialShear<NN>(), points, weights);
 			for (Index ip = 0; ip < points.NumberOfItems(); ip++)
 			{
 				Real factInt = weights[ip] * 0.5 * (b - a);
 				Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+				//the deformation of the stress-free state at x
+				for (Index k = 0; k < 3; k++) { deformationRef[k] = strain0[k]; }
+				if (fRef != 0.)
+				{
+					ConstSizeVector<3> strainReference;
+					if (term == 0) { TwistAndCurvature<Real, NN>(qRef, strainReference, L, x); }
+					else { AxialShearDeformation<Real, NN>(qRef, strainReference, L, x); }
+					for (Index k = 0; k < 3; k++) { deformationRef[k] += fRef * strainReference[k]; }
+				}
 				if (energy)
 				{
 					if (term == 0) { TwistAndCurvature<Real, NN>(q, deformation, L, x); }
 					else { AxialShearDeformation<Real, NN>(q, deformation, L, x); }
+					deformation -= deformationRef;
 					for (Index k = 0; k < 3; k++) { *energy += factInt * 0.5 * stiffness[k] * deformation[k] * deformation[k]; }
 					continue;
 				}
@@ -421,6 +437,7 @@ namespace ANCFBeamKernel {
 					EXUmath::AutoDiffVectors<3, nc>(AxialShearDeformation<EXUmath::AutoDiff<nc, Real>, NN>, q, delta, L, x);
 					AxialShearDeformation<Real, NN>(q, deformation, L, x);
 				}
+				deformation -= deformationRef;
 				deformation.MultComponentWise(factInt * stiffness);
 				EXUmath::MultMatrixTransposedVectorAdd(delta, deformation, ode2Lhs);
 				if (hasDamping)
@@ -447,6 +464,13 @@ namespace ANCFBeamKernel {
 			Real factInt = weights[ip] * 0.5 * (b - a);
 			Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
 			CrossSectionDeformation<NN>(q, L, x, delta, deformation);
+			if (fRef != 0.)
+			{
+				ConstSizeMatrix<3 * nc> deltaReference(3, nc);
+				CrossSectionDeformation<NN>(qRef, L, x, deltaReference, deformationRef);
+				deformationRef *= fRef;
+				deformation -= deformationRef;
+			}
 			if (energy)
 			{
 				for (Index k = 0; k < 3; k++) { *energy += factInt * 0.5 * kCS[k] * deformation[k] * deformation[k]; }

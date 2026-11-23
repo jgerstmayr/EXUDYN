@@ -5152,6 +5152,12 @@ class ObjectANCFBeam:
 
         crossSectionDamping: [SI:1] viscous damping according to penalty factors for cross section deformation; the damping is relative to the stiffness and should be thus usually much smaller than 1; the viscous damping factors read  :math:`d_{cs} = [d_{fyy}\cdot EA,\, d_{fzz}\cdot EA,\, d_{fyz}\cdot (GA_y+GA_z)]\tp`; type: [float,float,float]
 
+        referenceAxialShearStrain: [SI:1] reference axial and shear strains, constant in the element: the strains without stress, which the beam keeps without loads; e.g. a thermal or piezoelectric elongation; type: [float,float,float]
+
+        referenceTwistCurvature: [SI:1/m] reference twist and curvatures, constant in the element: a precurved or pretwisted beam, or the curvature of a heated bimetal or of a piezo layer; type: [float,float,float]
+
+        strainIsRelativeToReference: 1: the reference configuration of the nodes is the stress-free state (to which the reference strains and curvatures add); 0: the straight beam with unit cross section vectors is; values between 0 and 1 blend the two; type: float
+
         physicsLength: deprecated since 1.12.258, removed in 2031: use length
 
         visualization: visualization data, see VObjectANCFBeam
@@ -5162,13 +5168,16 @@ class ObjectANCFBeam:
         Requested Node type: ``Position`` + ``Orientation``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], length = 0., sectionData = exudyn.BeamSection(), crossSectionPenaltyFactor = [1.,1.,1.], crossSectionDamping = [0.,0.,0.], physicsLength = None, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], length = 0., sectionData = exudyn.BeamSection(), crossSectionPenaltyFactor = [1.,1.,1.], crossSectionDamping = [0.,0.,0.], referenceAxialShearStrain = [0.,0.,0.], referenceTwistCurvature = [0.,0.,0.], strainIsRelativeToReference = 0., physicsLength = None, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.length = length
         self.sectionData = sectionData
         self.crossSectionPenaltyFactor = np.array(crossSectionPenaltyFactor)
         self.crossSectionDamping = np.array(crossSectionDamping)
+        self.referenceAxialShearStrain = np.array(referenceAxialShearStrain)
+        self.referenceTwistCurvature = np.array(referenceTwistCurvature)
+        self.strainIsRelativeToReference = strainIsRelativeToReference
         self.physicsLength = physicsLength
         self.visualization = _ItemVisualization(visualization, VObjectANCFBeam)
 
@@ -5180,6 +5189,9 @@ class ObjectANCFBeam:
         yield 'sectionData', self.sectionData
         yield 'crossSectionPenaltyFactor', self.crossSectionPenaltyFactor
         yield 'crossSectionDamping', self.crossSectionDamping
+        yield 'referenceAxialShearStrain', self.referenceAxialShearStrain
+        yield 'referenceTwistCurvature', self.referenceTwistCurvature
+        yield 'strainIsRelativeToReference', self.strainIsRelativeToReference
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VsectionGeometry', dict(self.visualization)["sectionGeometry"]
         yield 'Vcolor', dict(self.visualization)["color"]
