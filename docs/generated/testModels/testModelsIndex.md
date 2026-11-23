@@ -170,6 +170,7 @@ itemParameterRenamesTest
 itemVisualizationArgumentTest
 jointArgsTest
 jointCurveTest
+jointCurveTracksTest
 jointForce3DTest
 jointForceBasicTest
 journalBearingTest

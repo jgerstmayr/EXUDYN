@@ -40,6 +40,7 @@ public:
     std::function<StdVector3D(const MainSystem&,Real,Index,Real,Real,StdVector3D,StdVector3D,Real)> objectContactSphereTriangleContactForceUserFunction;
     std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,Real,StdVector3D)> objectJournalBearingForceUserFunction;
     std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> objectJointGenericOffsetUserFunction;
+    std::function<Real(const MainSystem&,Real,Index)> objectJointCurveCurveCoordinateUserFunction;
     std::function<Real(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> markerNodeUserCoordinateUserFunction;
     std::function<StdVector3D(const MainSystem&,Real,StdVector3D)> loadForceVectorLoadVectorUserFunction;
     std::function<Real(const MainSystem&,Real,Real)> loadCoordinateLoadUserFunction;
@@ -476,6 +477,13 @@ public:
                     return this->EvaluateStdVector6D(mainSystem, arg0, arg1, arg2);
                 };
         }
+        else if (itemTypeName == "ObjectJointCurve" && userFunctionName == "curveCoordinateUserFunction")
+        {            //define the user function as lambda function of this
+            objectJointCurveCurveCoordinateUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1)
+                {
+                    return this->EvaluateReal(mainSystem, arg0, arg1);
+                };
+        }
         else if (itemTypeName == "MarkerBodyUser" && userFunctionName == "positionUserFunction")
         {            //define the user function as lambda function of this
             nodeUserPositionUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, const StdVector& arg2, const StdVector& arg3, const StdVector& arg4, const StdVector& arg5)
@@ -710,6 +718,10 @@ public:
         else if constexpr (std::is_same_v<UFT, std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)>>)
 		{
 			return objectJointGenericOffsetUserFunction;
+		}
+        else if constexpr (std::is_same_v<UFT, std::function<Real(const MainSystem&,Real,Index)>>)
+		{
+			return objectJointCurveCurveCoordinateUserFunction;
 		}
         else if constexpr (std::is_same_v<UFT, std::function<Real(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&)>>)
 		{

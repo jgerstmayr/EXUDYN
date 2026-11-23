@@ -229,14 +229,22 @@ void VisualizationSensorObject::UpdateGraphics(const VisualizationSettings& visu
 
 		if (cConnector.GetMarkerNumbers().NumberOfItems() == 2)
 		{
-			const CMarker& cMarker0 = vSystem->systemData->GetCMarker(cConnector.GetMarkerNumbers()[0]);
-			const CMarker& cMarker1 = vSystem->systemData->GetCMarker(cConnector.GetMarkerNumbers()[1]);
-
-			Vector3D pos0, pos1;
-			cMarker0.GetPosition(*(vSystem->systemData), pos0, ConfigurationType::Visualization);
-			cMarker1.GetPosition(*(vSystem->systemData), pos1, ConfigurationType::Visualization);
-
-			Vector3D pos = 0.5*(pos0 + pos1);
+			//between the markers that have a position; a curve marker has none
+			Vector3D pos(0.);
+			Index count = 0;
+			for (Index i = 0; i < 2; i++)
+			{
+				const CMarker& cMarker = vSystem->systemData->GetCMarker(cConnector.GetMarkerNumbers()[i]);
+				if (EXUstd::IsOfType(cMarker.GetType(), Marker::Position))
+				{
+					Vector3D position;
+					cMarker.GetPosition(*(vSystem->systemData), position, ConfigurationType::Visualization);
+					pos += position;
+					count++;
+				}
+			}
+			if (count == 0) { return; }
+			pos *= 1. / (Real)count;
 			EXUvis::DrawSensor(pos, radius, currentColor, vSystem->graphicsData, itemID, !visualizationSettings.sensors.drawSimplified && drawNodesMarkersLoadsWithFaces);
 			if (visualizationSettings.sensors.showNumbers) { EXUvis::DrawItemNumber(pos, vSystem, itemID, "S", currentColor); }
 		}

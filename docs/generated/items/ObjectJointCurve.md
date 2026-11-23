@@ -23,7 +23,9 @@ The parameters of the item; in a dictionary, its type is 'JointCurve':
 | **markerNumbers** | ArrayMarkerIndex |  | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) marker m0: position or rigid marker of the guided point; marker m1: the curve marker |
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_{GD}$) a NodeGenericData with 2 data coordinates: the active segment of the curve (initially -1 for the segment that contains $s$) and the curve parameter $s$, given initially and stored after each step |
 | **constrainRotations** | ArrayIndex | 3 | [0,0,0] | flags for the locked rotations of marker m0 about the tangent, the normal and the binormal of the curve: flag=1 locks the rotation; a lock needs a rigid marker m0 |
-| **axialForce** | Real |  | 0 | (symbol: $f_{ax}$) a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative |
+| **axialForce** | Real |  | 0 | (symbol: $f_{ax}$) a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative; not used with curveCoordinateUserFunction |
+| **twist** | Real |  | 0 | (symbol: $\tau$) the rotation of the locked axes about the tangent per unit of $s$, in rad: the axes of the curve frame are turned about the tangent by the angle $\tau s$ before they are locked, a screw along the curve; 0 for none |
+| **curveCoordinateUserFunction** | ObjectJointCurveCurveCoordinateUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal$) a Python function, which prescribes the curve parameter $s$ as a function of time; 0 for a free $s$ |
 | **segmentHysteresis** | UReal |  | 0 | the distance in $s$ beyond the end of the active segment, from which on the segment is switched after a step |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **visualization** | VObjectJointCurve |  |  | parameters for visualization of item |
@@ -96,9 +98,27 @@ $$
 \LU{0}{\rv}' \tp \tlambda + \sum_k \mu_k \frac{\partial h_k}{\partial s} - |\LU{0}{\rv}'|\, f_{ax} = 0 ,
 $$
 
-the terms of $\mu_k$ only for locked rotations; for an unlocked one, $\mu_k = 0$. The reaction forces on the
+the terms of $\mu_k$ only for locked rotations; for an unlocked one, $\mu_k = 0$.
+
+With `twist` $\tau \neq 0$, the axes $\cv_1$ and $\cv_2$ are turned about the tangent $\cv_0$ by the angle $\tau s$
+before they enter $h_k$, and the curvature vector of the turned frame is $\LU{0}{\tkappa} + \tau \cv_0$: a body
+whose rotation about the tangent is locked turns by $\tau$ per unit of $s$ as it moves along the curve, a nut on a
+threaded rod that follows the curve.
+
+With a `curveCoordinateUserFunction` $s_p(t)$, the equation of $s$ is
+
+$$
+s - s_p(t) = 0 ,
+$$
+
+the 3 position equations act at the prescribed point of the curve, and the part of $\tlambda$ along the tangent is
+the force that drives marker m0 along it; `axialForce` is not used.
+
+The reaction forces on the
 coordinates are those of $\gv$ and $h_k$, $\Cm_\qv\tp [\tlambda;\, \mu]$; the equation of $s$ adds none.
-The Jacobian is analytic, from the Jacobians of the curve marker at fixed $s$ and their derivatives by $s$.
+The Jacobian is analytic, from the Jacobians of the curve marker at fixed $s$ and their derivatives by $s$. The
+equation of a free $s$ is no constraint: the checks of the initial conditions and of the drift leave it out, and the
+initial accelerations take its residual, so that `axialForce` acts from the start.
 
 ### The active segment
 
@@ -112,6 +132,36 @@ parameter at the start of the step is that of the data node at the start of the 
 the same $s$.
 
 The joint is an algebraic constraint and needs an implicit solver or the static solver.
+
+**Userfunction**: `curveCoordinateUserFunction(mbs, t, itemNumber)`
+A user function, which prescribes the curve parameter $s$ as a function of time: the joint keeps the point of
+marker m0 at the point $s$ of the curve with its 3 position equations, and the part of its force along the tangent
+drives marker m0 along the curve.
+
+The function must be smooth and agree with the initial position of marker m0 on the curve; the initial velocity
+of marker m0 must agree with its time derivative.
+
+| arguments / return | type or size | description |
+|---|---|---|
+| `mbs` | MainSystem | provides MainSystem mbs in which underlying item is defined |
+| `t` | Real | current time in mbs |
+| `itemNumber` | Index | integer number of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...) |
+| **return value** | Real | the curve parameter $s$ |
+
+*Example*:
+
+```python
+#a mass point driven along a circle of radius 1 with the angular velocity 2
+def UFcurveCoordinate(mbs, t, itemNumber):
+    return 2*t
+
+segments = curves.CurveMatrix([curves.ArcSegment([1, 0, 0], [0, 1, 0], [-1, 0, 0], 1, 2*np.pi)])
+mCircle = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)), segments=segments))
+mass = mbs.CreateMassPoint(referencePosition=[1, 0, 0], initialVelocity=[0, 2, 0], mass=1)
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCircle], nodeNumber=nData,
+                               curveCoordinateUserFunction=UFcurveCoordinate))
+```
 
 (miniexample-objectjointcurve)=
 ## Mini example
@@ -140,4 +190,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(joint, exu.OutputVariableType.Slidin
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)

@@ -125,9 +125,12 @@ Real CSolverImplicitSecondOrderTimeInt::ConstraintResidual(CSystem& computationa
 		for (Index j : systemData.objectsWithAlgebraicEquations)
 		{
 			const CObject& object = *(systemData.GetCObjects()[j]);
-			if (((Index)object.GetType() & (Index)CObjectType::Constraint) && ((const CObjectConstraint&)object).UsesVelocityLevel())
+			if (!((Index)object.GetType() & (Index)CObjectType::Constraint)) { continue; }
+			const CObjectConstraint& constraint = (const CObjectConstraint&)object;
+			const ArrayIndex& ltgAE = systemData.GetLocalToGlobalAE()[j];
+			for (Index k = 0; k < ltgAE.NumberOfItems(); k++)
 			{
-				for (Index k : systemData.GetLocalToGlobalAE()[j]) { residual[k] = 0.; }
+				if (constraint.UsesVelocityLevel() || !constraint.IsConstraintEquation(k)) { residual[ltgAE[k]] = 0.; }
 			}
 		}
 	}
@@ -418,6 +421,7 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 		computationalSystem.ComputeSystemODE2RHS(data.tempCompDataArray, ode2RHS);
 		ode1RHS.SetAll(0); //nothing to be computed for ODE1
 		aeRHS.SetAll(0);
+		ArrayIndex coordinatesNoMultipliers; //the algebraic coordinates of the equations that are no constraints
 
 		{
 			Vector& vInitial = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords_t; //=initialState! for consistency here, only currentState is used
@@ -427,6 +431,31 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 			computationalSystem.ComputeConstraintVelocityTerm(data.tempCompDataArray, newton.numericalDifferentiation, vInitial,
 				timeStep > 0. ? timeStep : 1e-3, constraintTerms);
 			aeRHS -= constraintTerms;
+
+			//an equation that is no constraint, the equation of the sliding coordinate of a joint, holds the multipliers
+			//and loads such as an axial force: its residual at the initial state, not an acceleration term; its coordinate,
+			//the change of the sliding coordinate, is no multiplier and stays zero
+			const CSystemData& systemData = computationalSystem.GetSystemData();
+			Vector residual(data.nAE);
+			bool residualComputed = false;
+			for (Index j : systemData.objectsWithAlgebraicEquations)
+			{
+				const CObject& object = *(systemData.GetCObjects()[j]);
+				if (!((Index)object.GetType() & (Index)CObjectType::Constraint)) { continue; }
+				const CObjectConstraint& constraint = (const CObjectConstraint&)object;
+				const ArrayIndex& ltgAE = systemData.GetLocalToGlobalAE()[j];
+				for (Index k = 0; k < ltgAE.NumberOfItems(); k++)
+				{
+					if (constraint.IsConstraintEquation(k)) { continue; }
+					if (!residualComputed)
+					{
+						computationalSystem.ComputeAlgebraicEquations(data.tempCompDataArray, residual, false);
+						residualComputed = true;
+					}
+					aeRHS[ltgAE[k]] = -residual[ltgAE[k]];
+					coordinatesNoMultipliers.Append(ltgAE[k]);
+				}
+			}
 
 			if (IsVerbose(3)) { Verbose(3, STDstring("    vInitial = ") + EXUstd::ToString(vInitial) + "\n"); }
 			if (IsVerbose(3)) { Verbose(3, STDstring("    constraint terms = ") + EXUstd::ToString(constraintTerms) + "\n"); }
@@ -455,10 +484,10 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 			LinkedDataVector ode2InitialValues(systemInitialValues, 0, data.nODE2);
 			solutionODE2_tt.CopyFrom(ode2InitialValues);
 			initialMultipliers.CopyFrom(LinkedDataVector(systemInitialValues, data.startAE, data.nAE));
+			for (Index k : coordinatesNoMultipliers) { initialMultipliers[k] = 0.; }
 			if (simulationSettings.timeIntegration.generalizedAlpha.storeInitialAlgebraicCoordinates)
 			{
-				LinkedDataVector ae2InitialValues(systemInitialValues, data.startAE, data.nAE);
-				solutionAE.CopyFrom(ae2InitialValues);
+				solutionAE.CopyFrom(initialMultipliers);
 			}
 			else
 			{

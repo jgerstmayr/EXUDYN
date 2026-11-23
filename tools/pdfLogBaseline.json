@@ -39,6 +39,11 @@
   },
   {
    "kind": "box too high",
+   "key": "\\PYG{n}{nTiles} \\PYG{o}{=} \\PYG{l+m+mi}{64}\\PYG{p}{,} \\PYG{n}{smoothContour}\\PYG{o}{=}\\PYG{k+kc}{Tru",
+   "count": 1
+  },
+  {
+   "kind": "box too high",
    "key": "\\PYG{n}{visualization}\\PYG{o}{=}\\PYG{n}{vGround}\\PYG{p}{)}\\PYG{p}{)}",
    "count": 1
   },

@@ -401,6 +401,11 @@
    "by": "Claude-JG",
    "fingerprint": "7f12371c2f1e"
   },
+  "ObjectJointCurve": {
+   "checked": "2026-11-23",
+   "by": "Claude-JG",
+   "fingerprint": "69aac11f2d61"
+  },
   "ObjectJointGeneric": {
    "checked": "2026-11-18",
    "by": "Claude-JG",
@@ -434,12 +439,12 @@
   "ObjectJointSliding": {
    "checked": "2026-11-23",
    "by": "Claude-JG",
-   "fingerprint": "020100678dba"
+   "fingerprint": "48619882761f"
   },
   "ObjectJointSliding2D": {
    "checked": "2026-11-23",
    "by": "Claude-JG",
-   "fingerprint": "4f0586a478f4"
+   "fingerprint": "89aaf359a04f"
   },
   "ObjectJointSpherical": {
    "checked": "2026-11-08",

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  00:35:11 (last modified)
+* @date         2026-11-23  07:43:44 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,6 +22,9 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
+#include <functional> //! AUTO: needed for std::function
+#include "Pymodules/PythonUserFunctions.h" //! AUTO: needed for user functions, without pybind11
+namespace py = pybind11;            //! AUTO: "py" used throughout in code
 
 //! AUTO: Parameters for class CObjectJointCurveParameters
 class CObjectJointCurveParameters // AUTO:
@@ -30,7 +33,9 @@ public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: marker m0: position or rigid marker of the guided point; marker m1: the curve marker
     Index nodeNumber;                             //!< AUTO: a NodeGenericData with 2 data coordinates: the active segment of the curve (initially -1 for the segment that contains \f$s\f$) and the curve parameter \f$s\f$, given initially and stored after each step
     ArrayIndex constrainRotations;                //!< AUTO: flags for the locked rotations of marker m0 about the tangent, the normal and the binormal of the curve: flag=1 locks the rotation; a lock needs a rigid marker m0
-    Real axialForce;                              //!< AUTO: a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative
+    Real axialForce;                              //!< AUTO: a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative; not used with curveCoordinateUserFunction
+    Real twist;                                   //!< AUTO: the rotation of the locked axes about the tangent per unit of \f$s\f$, in rad: the axes of the curve frame are turned about the tangent by the angle \f$\tau s\f$ before they are locked, a screw along the curve; 0 for none
+    PythonUserFunctionBase< std::function<Real(const MainSystem&,Real,Index)> > curveCoordinateUserFunction;//!< AUTO: a Python function, which prescribes the curve parameter \f$s\f$ as a function of time; 0 for a free \f$s\f$
     Real segmentHysteresis;                       //!< AUTO: must be >= 0; the distance in \f$s\f$ beyond the end of the active segment, from which on the segment is switched after a step
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     //! AUTO: default constructor with parameter initialization
@@ -40,6 +45,8 @@ public: // AUTO:
         nodeNumber = EXUstd::InvalidIndex;
         constrainRotations = ArrayIndex({0,0,0});
         axialForce = 0;
+        twist = 0;
+        curveCoordinateUserFunction = 0;
         segmentHysteresis = 0;
         activeConnector = true;
     };
@@ -90,6 +97,12 @@ public: // AUTO:
     virtual CObjectJointCurveParameters& GetParameters() { return parameters; }
     //! AUTO: Read access to parameters
     virtual const CObjectJointCurveParameters& GetParameters() const { return parameters; }
+
+    //! AUTO: the user functions of the item, for the parallel computation (#2978)
+    virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override
+    {
+        list.Append(&parameters.curveCoordinateUserFunction);
+    }
 
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override
@@ -163,6 +176,9 @@ public: // AUTO:
     //! AUTO:  Read (Reference) access to:the initial curve parameter, from the data node at Assemble, for an initial segment -1
     Real& GetInitialCurveCoordinate() { return initialCurveCoordinate; }
 
+    //! AUTO:  call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places
+    void EvaluateUserFunctionCurveCoordinate(Real& curveCoordinate, const MainSystemBase& mainSystem, Real t) const;
+
     //! AUTO:  the segment of the curve marker m1, which selects its coordinates
     virtual Index GetCurveSegment(Index localMarker) const override
     {
@@ -180,6 +196,12 @@ public: // AUTO:
 
     //! AUTO:  provide according output variable in 'value'
     virtual void GetOutputVariableConnector(OutputVariableType variableType, const MarkerDataStructure& markerData, Vector& value) const override;
+
+    //! AUTO:  the equation of s is no constraint, unless s is prescribed
+    virtual bool IsConstraintEquation(Index localIndex) const override
+    {
+        return localIndex != curveCoordinateIndex || parameters.curveCoordinateUserFunction;
+    }
 
     //! AUTO:  provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::_None
     virtual Marker::Type GetRequestedMarkerType() const override

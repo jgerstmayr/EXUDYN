@@ -80,4 +80,4 @@ exu.sys['testResult'] = curve['position'][0][0] #0.5
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)

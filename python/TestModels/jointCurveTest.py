@@ -10,7 +10,12 @@
 #           (c) a rigid body with all rotations locked on a circle in a vertical plane: its frame follows the frame
 #               of the curve, the energy is kept;
 #           (d) a mass point on a circle on a rigid disc that turns freely about a vertical axis, without gravity:
-#               the energy and the angular momentum of the two bodies are kept, a check of the forces on the carrier.
+#               the energy and the angular momentum of the two bodies are kept, a check of the forces on the carrier;
+#           (f) a prescribed curve parameter, s = a t^2/2, of a mass point on a horizontal circle: the point is at the
+#               prescribed point of the circle, and the joint force is its mass times its acceleration;
+#           (g) the twist: a rigid body with all rotations locked, driven along a straight line by the axial force,
+#               turns by the twist per unit of s, s'' = F/(m + Jx twist^2);
+#           (e) refused: an explicit solver, and a marker m1 that is no curve marker.
 #           The result is the number of passed checks plus the curve parameter of (a) at the end.
 #
 # Author:   Johannes Gerstmayr
@@ -39,8 +44,8 @@ def Settings(endTime, steps):
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
-    settings.solutionSettings.writeSolutionToFile = not testIsActive
-    settings.solutionSettings.solutionWritePeriod = endTime/200
+    settings.solution.file.write = not testIsActive
+    settings.solution.file.writePeriod = endTime/200
     return settings
 
 def CheckerBoard(point, normal=[0, 0, 1], size=4):
@@ -192,6 +197,64 @@ exu.Print('(d) energy', energy, energy0, ', angular momentum', momentum, momentu
 checks += [abs(energy - energy0) < 1e-3*energy0, abs(momentum - momentum0) < 1e-6*abs(momentum0)]
 SCd, mbsD = SC, mbs
 
+#(f) a prescribed curve parameter: a mass point driven around a horizontal circle with s = a t^2/2, no gravity; the
+#    joint force is the mass times the acceleration of the point, a along the tangent and v^2/R to the centre
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+R, aS, mF = 0.8, 1.5, 0.5
+ground = mbs.CreateGround(graphicsDataList=CheckerBoard([0, 0, -0.1], size=2.5))
+circleF = curves.CurveMatrix([curves.ArcSegment([R, 0, 0], [0, 1, 0], [-1, 0, 0], R, np.pi),
+                              curves.ArcSegment([-R, 0, 0], [0, -1, 0], [1, 0, 0], R, np.pi)])
+mCircleF = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)), segments=circleF))
+pointF = mbs.CreateMassPoint(referencePosition=[R, 0, 0], mass=mF, gravity=[0, 0, 0],
+                             graphicsDataList=[graphics.Sphere(radius=0.04, color=graphics.color.red)])
+def UFcurveCoordinate(mbs, t, itemNumber):
+    return 0.5*aS*t**2
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+jointF = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=pointF)), mCircleF], nodeNumber=nData,
+                                        curveCoordinateUserFunction=UFcurveCoordinate))
+mbs.Assemble()
+tEndF = 1.5
+mbs.SolveDynamic(Settings(tEndF, 1500))
+sF = mbs.GetObjectOutput(jointF, exu.OutputVariableType.SlidingCoordinate)
+phi = sF/R
+pExact = np.array([R*cMath.cos(phi), R*cMath.sin(phi), 0])
+v = aS*tEndF
+accelerationExact = aS*np.array([-cMath.sin(phi), cMath.cos(phi), 0]) - v**2/R*np.array([cMath.cos(phi), cMath.sin(phi), 0])
+forceF = mbs.GetObjectOutput(jointF, exu.OutputVariableType.Force)
+positionF = mbs.GetObjectOutputBody(pointF, exu.OutputVariableType.Position)
+exu.Print('(f) s =', sF, ', prescribed', UFcurveCoordinate(mbs, tEndF, 0), ', |position error|', cMath.norm(positionF - pExact),
+          ', force', forceF, ', m a', mF*accelerationExact)
+checks += [abs(sF - UFcurveCoordinate(mbs, tEndF, 0)) < 1e-12, cMath.norm(positionF - pExact) < 1e-10,
+           cMath.norm(forceF - mF*accelerationExact) < 1e-3*cMath.norm(mF*accelerationExact)]
+SCf, mbsF = SC, mbs
+
+#(g) the twist: a rigid body with all rotations locked on a straight line along x, driven by the axial force F; it
+#    turns by tau per unit of s, so s'' = F/(m + Jx tau^2), and the rotation about x is tau s
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+ground = mbs.CreateGround(graphicsDataList=CheckerBoard([1, 0, -0.2], size=3))
+line = curves.CurveMatrix([curves.LineSegment([0, 0, 0], [2, 0, 0], normal=[0, 1, 0])])
+mLine = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)), segments=line))
+inertiaG = InertiaCuboid(density=1000, sideLengths=[0.2, 0.1, 0.1])
+bodyG = mbs.CreateRigidBody(inertia=inertiaG, referencePosition=[0, 0, 0], gravity=[0, 0, 0],
+                            graphicsDataList=[graphics.Brick(size=[0.2, 0.1, 0.1], color=graphics.color.orange),
+                                              graphics.Brick(centerPoint=[0, 0.06, 0], size=[0.05, 0.02, 0.05], color=graphics.color.blue)])
+tau, F = 10., 1.
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+jointG = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyG)), mLine], nodeNumber=nData,
+                                        constrainRotations=[1, 1, 1], twist=tau, axialForce=F))
+mbs.Assemble()
+tEndG = 1.
+mbs.SolveDynamic(Settings(tEndG, 1000))
+sG = mbs.GetObjectOutput(jointG, exu.OutputVariableType.SlidingCoordinate)
+Jx = inertiaG.InertiaCOM()[0, 0]
+sExactG = 0.5*F/(inertiaG.Mass() + Jx*tau**2)*tEndG**2
+AG = mbs.GetObjectOutputBody(bodyG, exu.OutputVariableType.RotationMatrix).reshape((3, 3))
+exu.Print('(g) s =', sG, ', exact', sExactG, ', |A - Rx(tau s)|', np.max(np.abs(AG - RotationMatrixX(tau*sG))))
+checks += [abs(sG - sExactG) < 1e-5*sExactG, np.max(np.abs(AG - RotationMatrixX(tau*sG))) < 1e-10]
+SCg, mbsG = SC, mbs
+
 #(e) refused: an explicit solver, which cannot eliminate the constraint, and a marker m1 that is no curve marker
 try:
     mbsA.SolveDynamic(Settings(0.01, 10), solverType=exu.DynamicSolverType.RK44)
@@ -212,7 +275,7 @@ except exu.ExudynError:
     checks += [True]
 
 if not testIsActive:
-    for (SCv, mbsv) in [(SCa, mbsA), (SCc, mbsC), (SCd, mbsD)]:
+    for (SCv, mbsv) in [(SCa, mbsA), (SCc, mbsC), (SCd, mbsD), (SCf, mbsF), (SCg, mbsG)]:
         SCv.visualizationSettings.markers.show = True
         SCv.visualizationSettings.openGL.light0.shadow = 0.3
         SCv.visualizationSettings.nodes.show = False

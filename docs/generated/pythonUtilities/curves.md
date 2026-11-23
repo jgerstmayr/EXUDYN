@@ -22,7 +22,7 @@ through points, with a rotation-minimizing director.
 - **output**: the numpy array with one row per segment
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
 
 
 (sec-curves-curvestate)=
@@ -80,7 +80,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 - **output**: the row of the segment, for CurveMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM)
 
 
 (sec-curves-arcsegment)=
@@ -98,7 +98,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 - **output**: the row of the segment, for CurveMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM)
 
 
 (sec-curves-helixsegment)=
@@ -187,4 +187,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 - **output**: the matrix of the segments, one per pair of neighbouring points
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex), [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM)

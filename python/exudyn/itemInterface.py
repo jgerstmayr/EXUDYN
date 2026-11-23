@@ -58,31 +58,31 @@ __all__ = [
     'ObjectContactPrimitiveConvexContactForceUserFunction',
     'ObjectContactCylinderTriangleContactForceUserFunction',
     'ObjectJournalBearingForceUserFunction', 'ObjectJointGenericOffsetUserFunction',
-    'ObjectJointGenericOffsetUserFunction_t', 'MarkerBodyUserPositionUserFunction',
-    'MarkerBodyUserPositionJacobianUserFunction', 'MarkerBodyUserRotationMatrixUserFunction',
-    'MarkerBodyUserRotationJacobianUserFunction', 'MarkerNodeUserCoordinateUserFunction',
-    'MarkerNodeUserCoordinateJacobianUserFunction', 'LoadForceVectorLoadVectorUserFunction',
-    'LoadTorqueVectorLoadVectorUserFunction', 'LoadMassProportionalLoadVectorUserFunction',
-    'LoadCoordinateLoadUserFunction', 'LoadDistributedLoadUserFunction',
-    'SensorUserFunctionSensorUserFunction', 'VNodePoint', 'NodePoint', 'Point', 'VPoint',
-    'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D', 'VNodeRigidBodyEP', 'NodeRigidBodyEP',
-    'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz', 'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz',
-    'VNodeRigidBodyRotVecLG', 'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG',
-    'VNodeRigidBody2D', 'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D',
-    'VNodePoint2DSlope1', 'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1',
-    'NodePointSlope1', 'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23',
-    'NodePointSlope23', 'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1',
-    'NodeGenericODE1', 'VNodeGenericAE', 'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData',
-    'VNodePointGround', 'NodePointGround', 'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser',
-    'VObjectGround', 'ObjectGround', 'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint',
-    'VMassPoint', 'VObjectMassPoint2D', 'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D',
-    'VObjectMass1D', 'ObjectMass1D', 'Mass1D', 'VMass1D', 'VObjectRotationalMass1D',
-    'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D', 'VObjectRigidBody', 'ObjectRigidBody',
-    'RigidBody', 'VRigidBody', 'VObjectRigidBody2D', 'ObjectRigidBody2D', 'RigidBody2D',
-    'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2', 'VObjectGenericODE1',
-    'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE', 'VObjectUserBody',
-    'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree', 'KinematicTree',
-    'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
+    'ObjectJointGenericOffsetUserFunction_t', 'ObjectJointCurveCurveCoordinateUserFunction',
+    'MarkerBodyUserPositionUserFunction', 'MarkerBodyUserPositionJacobianUserFunction',
+    'MarkerBodyUserRotationMatrixUserFunction', 'MarkerBodyUserRotationJacobianUserFunction',
+    'MarkerNodeUserCoordinateUserFunction', 'MarkerNodeUserCoordinateJacobianUserFunction',
+    'LoadForceVectorLoadVectorUserFunction', 'LoadTorqueVectorLoadVectorUserFunction',
+    'LoadMassProportionalLoadVectorUserFunction', 'LoadCoordinateLoadUserFunction',
+    'LoadDistributedLoadUserFunction', 'SensorUserFunctionSensorUserFunction', 'VNodePoint',
+    'NodePoint', 'Point', 'VPoint', 'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D',
+    'VNodeRigidBodyEP', 'NodeRigidBodyEP', 'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz',
+    'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz', 'VNodeRigidBodyRotVecLG',
+    'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG', 'VNodeRigidBody2D',
+    'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D', 'VNodePoint2DSlope1',
+    'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1', 'NodePointSlope1',
+    'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23', 'NodePointSlope23',
+    'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1', 'NodeGenericODE1', 'VNodeGenericAE',
+    'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData', 'VNodePointGround', 'NodePointGround',
+    'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser', 'VObjectGround', 'ObjectGround',
+    'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint', 'VMassPoint', 'VObjectMassPoint2D',
+    'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D', 'VObjectMass1D', 'ObjectMass1D', 'Mass1D',
+    'VMass1D', 'VObjectRotationalMass1D', 'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D',
+    'VObjectRigidBody', 'ObjectRigidBody', 'RigidBody', 'VRigidBody', 'VObjectRigidBody2D',
+    'ObjectRigidBody2D', 'RigidBody2D', 'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2',
+    'VObjectGenericODE1', 'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE',
+    'VObjectUserBody', 'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree',
+    'KinematicTree', 'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
     'ObjectFFRFreducedOrder', 'CMSobject', 'VCMSobject', 'VObjectANCFCable', 'ObjectANCFCable',
     'Cable', 'VCable', 'VObjectANCFCable2D', 'ObjectANCFCable2D', 'Cable2D', 'VCable2D',
     'VObjectALEANCFCable2D', 'ObjectALEANCFCable2D', 'ALECable2D', 'VALECable2D', 'VObjectANCFBeam',
@@ -295,6 +295,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'ObjectJournalBearing,forceUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'Real', 'StdVector3D'], ['mbs', 't', 'itemNumber', 'eccentricity', 'eccentricity_t', 'angularVelocity', 'axis'], ['StdVector3D'], ['ObjectJournalBearingForceUserFunction']],
         'ObjectJointGeneric,offsetUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'offsetUserFunctionParameters'], ['StdVector6D'], ['ObjectJointGenericOffsetUserFunction']],
         'ObjectJointGeneric,offsetUserFunction_t': [['MainSystem', 'Real', 'Index', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'offsetUserFunctionParameters'], ['StdVector6D'], ['ObjectJointGenericOffsetUserFunction_t']],
+        'ObjectJointCurve,curveCoordinateUserFunction': [['MainSystem', 'Real', 'Index'], ['mbs', 't', 'itemNumber'], ['Real'], ['ObjectJointCurveCurveCoordinateUserFunction']],
         'MarkerBodyUser,positionUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['StdVector3D'], ['MarkerBodyUserPositionUserFunction']],
         'MarkerBodyUser,positionJacobianUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['py::object'], ['MarkerBodyUserPositionJacobianUserFunction']],
         'MarkerBodyUser,rotationMatrixUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['py::object'], ['MarkerBodyUserRotationMatrixUserFunction']],
@@ -2010,6 +2011,27 @@ class ObjectJointGenericOffsetUserFunction_t(Protocol):
         np.ndarray: computed offset velocity vector for given time
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, offsetUserFunctionParameters: np.ndarray) -> np.ndarray: ...
+
+class ObjectJointCurveCurveCoordinateUserFunction(Protocol):
+    """A user function, which prescribes the curve parameter :math:`s` as a function of time: the joint keeps the point of.
+    
+    marker m0 at the point :math:`s` of the curve with its 3 position equations, and the part of its force along the tangent
+    drives marker m0 along the curve.
+    
+    The function must be smooth and agree with the initial position of marker m0 on the curve; the initial velocity
+    of marker m0 must agree with its time derivative.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+
+    Returns:
+        float: the curve parameter :math:`s`
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int) -> float: ...
 
 class MarkerBodyUserPositionUserFunction(Protocol):
     """A user function, which computes the global position of the marker from the coordinates of its bodies.
@@ -10027,7 +10049,7 @@ class VObjectJointCurve:
         return str(dict(self))
 
 class ObjectJointCurve:
-    """A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter :math:`s`, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked.
+    r"""A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter :math:`s`, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked.
     
     The data node holds the active segment of the curve and :math:`s` at the start of the step.
     
@@ -10040,7 +10062,11 @@ class ObjectJointCurve:
 
         constrainRotations: flags for the locked rotations of marker m0 about the tangent, the normal and the binormal of the curve: flag=1 locks the rotation; a lock needs a rigid marker m0; type: array_like
 
-        axialForce: a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative; type: float
+        axialForce: a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative; not used with curveCoordinateUserFunction; type: float
+
+        twist: the rotation of the locked axes about the tangent per unit of :math:`s`, in rad: the axes of the curve frame are turned about the tangent by the angle :math:`\tau s` before they are locked, a screw along the curve; 0 for none; type: float
+
+        curveCoordinateUserFunction: a Python function, which prescribes the curve parameter :math:`s` as a function of time; 0 for a free :math:`s`; type: ObjectJointCurveCurveCoordinateUserFunction
 
         segmentHysteresis: the distance in :math:`s` beyond the end of the active segment, from which on the segment is switched after a step; type: float
 
@@ -10056,12 +10082,14 @@ class ObjectJointCurve:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), constrainRotations = [0,0,0], axialForce = 0, segmentHysteresis = 0, activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), constrainRotations = [0,0,0], axialForce = 0, twist = 0, curveCoordinateUserFunction: Union[ObjectJointCurveCurveCoordinateUserFunction, int] = 0, segmentHysteresis = 0, activeConnector = True, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
         self.constrainRotations = copy.copy(constrainRotations)
         self.axialForce = axialForce
+        self.twist = twist
+        self.curveCoordinateUserFunction = curveCoordinateUserFunction
         self.segmentHysteresis = segmentHysteresis
         self.activeConnector = activeConnector
         self.visualization = _ItemVisualization(visualization, VObjectJointCurve)
@@ -10073,6 +10101,8 @@ class ObjectJointCurve:
         yield 'nodeNumber', self.nodeNumber
         yield 'constrainRotations', self.constrainRotations
         yield 'axialForce', self.axialForce
+        yield 'twist', self.twist
+        yield 'curveCoordinateUserFunction', self.curveCoordinateUserFunction
         yield 'segmentHysteresis', self.segmentHysteresis
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]

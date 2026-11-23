@@ -1,0 +1,17 @@
+{
+  "number": 3653,
+  "title": "ObjectJointCurve: the twist (a screw along the curve), a prescribed curve parameter; closed tracks of C1, C2 and C4 measured, the roller-coaster example",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "The rest of ObjectJointCurve (curveMarkers.md section 4.4): the parameter twist turns the locked axes of the curve frame about the tangent by twist*s, so that a body with the rotation about the tangent locked turns along the curve like a nut on a curved threaded rod; curveCoordinateUserFunction prescribes s(t), the equation of s then is s - s_p(t) = 0 and the force along the tangent drives the body. A test model of a rigid body with all rotations locked on closed tracks - lines and arcs (C1), the cubic spline (C2), the quintic spline (C4) - measures the jumps of the angular velocity and acceleration at the joints of the segments; an example of a roller coaster. A sensor on a joint on a curve marker failed to draw (CMarker::GetPosition of the curve marker): it is drawn between the markers that have a position. [2026-11-23, Claude-JG]: Found with the twist test: the equation of the sliding coordinate (ObjectJointCurve, ObjectJointSliding, ObjectJointSliding2D classical) holds the multipliers and the axial force, but the solver treated it as a constraint: the initial accelerations took an acceleration term instead of its residual, so axialForce acted only from the first step on (an error of the order of the step size in s), the check of the initial conditions reported the axial force as a violation, and the change of s, no multiplier, was stored from the initial system as s''. Decided: CObjectConstraint::IsConstraintEquation(localIndex); the initial accelerations take the residual of such an equation and leave its coordinate zero, the checks of the initial conditions and of the drift leave it out.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 08:31",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectJointCurve.cpp",
+  "releaseNotes": "ObjectJointCurve: twist turns the locked axes about the tangent with the curve parameter (a nut on a curved threaded rod), curveCoordinateUserFunction prescribes the curve parameter; the equation of the sliding coordinate of ObjectJointCurve and the sliding joints is no constraint for the solver - the initial accelerations take the axial force, the initial check no longer reports it; example rollerCoaster.py; a sensor on a joint on a curve marker is drawn.",
+  "resolvedInVersion": "1.13.836"
+}

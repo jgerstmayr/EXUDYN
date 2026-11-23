@@ -72,10 +72,35 @@ static void ComputeJointCurveKinematics(const CObjectJointCurve& joint, const CS
 		k.mu[i] = joint.HasRotationConstraints() ? joint.GetCurrentAEcoordinate(CObjectJointCurve::torquesStartIndex + i) : 0.;
 		k.a[i] = markerData.GetMarkerData(0).orientation.GetColumnVector<3>(i);
 		k.c[i] = k.curve.frame.GetColumnVector<3>(i);
-		const Vector3D& kappa = k.curve.curvature;
-		k.c_s[i] = kappa.CrossProduct(k.c[i]);
-		k.c_ss[i] = k.curve.curvature_s.CrossProduct(k.c[i]) + kappa.CrossProduct(k.c_s[i]);
 	}
+	//the twist: the axes 1 and 2 turned about the tangent by twist*s; the curvature vector of the turned frame
+	//kappa + twist c0, its derivative kappa_s + twist kappa x c0
+	Vector3D kappa = k.curve.curvature;
+	Vector3D kappa_s = k.curve.curvature_s;
+	const Real twist = joint.GetParameters().twist;
+	if (twist != 0.)
+	{
+		Real cosPhi = EM::Cos(twist * k.s);
+		Real sinPhi = EM::Sin(twist * k.s);
+		Vector3D c1 = cosPhi * k.c[1] + sinPhi * k.c[2];
+		k.c[2] = -sinPhi * k.c[1] + cosPhi * k.c[2];
+		k.c[1] = c1;
+		kappa_s += twist * kappa.CrossProduct(k.c[0]);
+		kappa += twist * k.c[0];
+	}
+	for (Index i = 0; i < 3; i++)
+	{
+		k.c_s[i] = kappa.CrossProduct(k.c[i]);
+		k.c_ss[i] = kappa_s.CrossProduct(k.c[i]) + kappa.CrossProduct(k.c_s[i]);
+	}
+}
+
+//! the prescribed curve parameter of curveCoordinateUserFunction at time t
+static Real PrescribedCurveCoordinate(const CObjectJointCurve& joint, const CSystemData& cSystemData, Real t)
+{
+	Real s = 0.;
+	joint.EvaluateUserFunctionCurveCoordinate(s, cSystemData.GetMainSystemBacklink(), t);
+	return s;
 }
 
 void CObjectJointCurve::ComputeAlgebraicEquations(Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel) const
@@ -133,6 +158,7 @@ void CObjectJointCurve::ComputeAlgebraicEquations(Vector& algebraicEquations, co
 			}
 		}
 	}
+	if (parameters.curveCoordinateUserFunction) { e0 = k.s - PrescribedCurveCoordinate(*this, *cSystemData, t); }
 	algebraicEquations[curveCoordinateIndex] = e0;
 }
 
@@ -215,6 +241,15 @@ void CObjectJointCurve::ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, Resiza
 				jacobian_ODE2(curveCoordinateIndex, n0 + col) += k.mu[m] * (k.a[i] * omega.CrossProduct(k.c_s[j]));
 			}
 		}
+	}
+
+	//the prescribed s: the equation s - s_p(t) depends on s only; the row of s in the ODE2 part, transposed the derivative
+	//of the reaction forces by s, is left out of the Newton matrix, where it acts only while s changes (the first iteration)
+	if (parameters.curveCoordinateUserFunction)
+	{
+		for (Index col = 0; col < jacobian_ODE2.NumberOfColumns(); col++) { jacobian_ODE2(curveCoordinateIndex, col) = 0.; }
+		for (Index col = 0; col < nAE; col++) { jacobian_AE(curveCoordinateIndex, col) = 0.; }
+		jacobian_AE(curveCoordinateIndex, curveCoordinateIndex) = 1.;
 	}
 }
 

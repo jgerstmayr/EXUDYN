@@ -238,6 +238,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex)
+
+
 (sec-graphics-torus)=
 ## Function: Torus
 

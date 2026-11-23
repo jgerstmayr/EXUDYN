@@ -57,6 +57,11 @@ curve parameter as a coordinate of the joint, the rotations about the curve fram
 the curve. **`MarkerBeamCurve`** (#3651) is the curve along a chain of ANCF cables, open or closed (a belt), continuous
 with its curvature across the elements, which deforms with the cable; `ObjectJointCurve` on it guides a body along a
 flexible beam.
+`ObjectJointCurve` turns a body about the tangent with the curve parameter by `twist` (a nut on a curved threaded
+rod) and prescribes the curve parameter by `curveCoordinateUserFunction` (#3653); the example `rollerCoaster.py` runs a
+car around a track with a loop and banked turns. The equation of the sliding coordinate of `ObjectJointCurve` and the
+sliding joints is no constraint for the solver: the initial accelerations take the axial force, which acted only from
+the first step on, and the check of the initial conditions no longer reports it (#3653).
 
 **Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
 cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of

@@ -19484,6 +19484,11 @@ definitions.append(ItemDefinition(
             pythonName='GlobalSlidingCoordinate',
             description=r'the sliding coordinate along the chain: the start-of-step value of the data node plus the change in the step'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='IsConstraintEquation',
+            args='Index localIndex',
+            implementation='return localIndex != slidingCoordinateIndex;',
+            description=r'the sliding equation is no constraint'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='ComputeReactionForcesConnector',
             args='const CSystemData& systemData, TemporaryComputationData& temp, const Vector& reactionForces, Vector& localODE2',
             description=r'the reaction forces of the position and rotation constraints, without the sliding equation'),
@@ -19507,6 +19512,24 @@ definitions.append(ItemDefinition(
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   ObjectJointCurve   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+def ObjectJointCurve_curveCoordinateUserFunction(mbs: MainSystem, t: Real, itemNumber: Index) -> Real:
+    r"""A user function, which prescribes the curve parameter $s$ as a function of time: the joint keeps the point of
+    marker m0 at the point $s$ of the curve with its 3 position equations, and the part of its force along the tangent
+    drives marker m0 along the curve.
+
+    The function must be smooth and agree with the initial position of marker m0 on the curve; the initial velocity
+    of marker m0 must agree with its time derivative.
+
+    Args:
+        mbs: provides MainSystem mbs in which underlying item is defined
+        t: current time in mbs
+        itemNumber: integer number of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+    Returns:
+        the curve parameter $s$
+    """
+
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectJointCurve',
@@ -19573,9 +19596,27 @@ definitions.append(ItemDefinition(
     \LU{0}{\rv}' \tp \tlambda + \sum_k \mu_k \frac{\partial h_k}{\partial s} - |\LU{0}{\rv}'|\, f_{ax} = 0 ,
     $$
 
-    the terms of $\mu_k$ only for locked rotations; for an unlocked one, $\mu_k = 0$. The reaction forces on the
+    the terms of $\mu_k$ only for locked rotations; for an unlocked one, $\mu_k = 0$.
+
+    With `twist` $\tau \neq 0$, the axes $\cv_1$ and $\cv_2$ are turned about the tangent $\cv_0$ by the angle $\tau s$
+    before they enter $h_k$, and the curvature vector of the turned frame is $\LU{0}{\tkappa} + \tau \cv_0$: a body
+    whose rotation about the tangent is locked turns by $\tau$ per unit of $s$ as it moves along the curve, a nut on a
+    threaded rod that follows the curve.
+
+    With a `curveCoordinateUserFunction` $s_p(t)$, the equation of $s$ is
+
+    $$
+    s - s_p(t) = 0 ,
+    $$
+
+    the 3 position equations act at the prescribed point of the curve, and the part of $\tlambda$ along the tangent is
+    the force that drives marker m0 along it; `axialForce` is not used.
+
+    The reaction forces on the
     coordinates are those of $\gv$ and $h_k$, $\Cm_\qv\tp [\tlambda;\, \mu]$; the equation of $s$ adds none.
-    The Jacobian is analytic, from the Jacobians of the curve marker at fixed $s$ and their derivatives by $s$.
+    The Jacobian is analytic, from the Jacobians of the curve marker at fixed $s$ and their derivatives by $s$. The
+    equation of a free $s$ is no constraint: the checks of the initial conditions and of the drift leave it out, and the
+    initial accelerations take its residual, so that `axialForce` acts from the start.
 
     #### The active segment
 
@@ -19622,7 +19663,28 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='axialForce',
             defaultValue=0,
-            description=r"""$f_{ax}$a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative"""),
+            description=r"""$f_{ax}$a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative; not used with curveCoordinateUserFunction"""),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='twist',
+            defaultValue=0,
+            description=r"""$\tau$the rotation of the locked axes about the tangent per unit of $s$, in rad: the axes of the curve frame are turned about the tangent by the angle $\tau s$ before they are locked, a screw along the curve; 0 for none"""),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='curveCoordinateUserFunction',
+            defaultValue=0,
+            description=r"""$\mathrm{UF} \in \Rcal$a Python function, which prescribes the curve parameter $s$ as a function of time; 0 for a free $s$""",
+            userFunction=ObjectJointCurve_curveCoordinateUserFunction,
+            userFunctionExample=r'''
+#a mass point driven along a circle of radius 1 with the angular velocity 2
+def UFcurveCoordinate(mbs, t, itemNumber):
+    return 2*t
+
+segments = curves.CurveMatrix([curves.ArcSegment([1, 0, 0], [0, 1, 0], [-1, 0, 0], 1, 2*np.pi)])
+mCircle = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)), segments=segments))
+mass = mbs.CreateMassPoint(referencePosition=[1, 0, 0], initialVelocity=[0, 2, 0], mass=1)
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCircle], nodeNumber=nData,
+                               curveCoordinateUserFunction=UFcurveCoordinate))
+'''),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='segmentHysteresis',
             defaultValue=0,
@@ -19667,6 +19729,10 @@ definitions.append(ItemDefinition(
             pythonName='initialCurveCoordinate',
             defaultValue=0.,
             description=r'the initial curve parameter, from the data node at Assemble, for an initial segment -1'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateUserFunctionCurveCoordinate',
+            args='Real& curveCoordinate, const MainSystemBase& mainSystem, Real t',
+            description=r'call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places'),
         ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
             pythonName='GetCurveSegment',
             args='Index localMarker',
@@ -19676,6 +19742,11 @@ definitions.append(ItemDefinition(
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
         ItemFunctionDef('GetOutputVariableConnector'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='IsConstraintEquation',
+            args='Index localIndex',
+            implementation='return localIndex != curveCoordinateIndex || parameters.curveCoordinateUserFunction;',
+            description=r'the equation of s is no constraint, unless s is prescribed'),
         ItemRequestedTypes('Marker', [],
             description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
         ItemRequestedTypes('Node', ['GenericData']),
@@ -20053,6 +20124,11 @@ definitions.append(ItemDefinition(
         ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GlobalSlidingCoordinate',
             description=r'the sliding coordinate along the chain: the start-of-step value of the data node plus the change in the step'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='IsConstraintEquation',
+            args='Index localIndex',
+            implementation='return localIndex != 2 || !parameters.useClassicalFormulation;',
+            description=r'the sliding equation of the classical formulation is no constraint'),
         ItemFunctionDef('UpdateGraphics'),
         ItemFunctionDef('IsConnector',
             implementation='return true;'),

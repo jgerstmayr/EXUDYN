@@ -269,6 +269,10 @@ public:
 	//! Return true, if constraint currently is formulated at velocity level (e.g. coordinate constraint ==> this information is needed for correct jacobian computation)
 	virtual bool UsesVelocityLevel() const { return false; }
 
+	//! false for an algebraic equation that is no constraint but the equation of a coordinate of the joint (the sliding
+	//! coordinate), which holds the multipliers: it is not checked against the initial conditions and the drift
+	virtual bool IsConstraintEquation(Index localIndex) const { return true; }
+
 	//! true if a constraint that implements the connector interface computes on it now: active and at position level;
 	//! otherwise it takes the path of the marker data (#2745)
 	bool OnConnectorInterface() const { return IsActive() && !UsesVelocityLevel(); }

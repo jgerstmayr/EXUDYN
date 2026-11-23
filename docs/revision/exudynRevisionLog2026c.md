@@ -7226,6 +7226,43 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-4-2"></a>
+### RG23.4.2 — ObjectJointCurve: twist, prescribed curve parameter, closed tracks, roller coaster (2026-11-23)
+
+- #3653. **The twist** $\tau$: the axes $\cv_1, \cv_2$ of the curve frame turned about the tangent by $\tau s$ before
+  the locks, the curvature vector of the turned frame $\tkappa + \tau \cv_0$ and its derivative $\tkappa' + \tau\,
+  \tkappa \times \cv_0$ - all in the kinematics of the joint, so the equations, the Jacobian and the velocity level
+  needed nothing else. Test (g) of `jointCurveTest.py`: a box with all rotations locked, driven along a straight line
+  by `axialForce`, $\ddot s = F/(m + J_x \tau^2)$ to 1.1e-7 relative, its rotation $R_x(\tau s)$ to 5e-12.
+- **The prescribed curve parameter**: `curveCoordinateUserFunction(mbs, t, itemNumber)`, a new signature (Python and
+  symbolic through the generated tables); the equation of $s$ becomes $s - s_p(t) = 0$, the part of $\tlambda$ along
+  the tangent drives the point; in its Jacobian the row of $s$ is $[0 \ldots 1 \ldots 0]$ and its ODE2 part zero (the
+  derivative of the reaction forces by $s$, transposed, leaves the Newton matrix; it acts only in the first iteration,
+  where $s$ jumps to $s_p$). Test (f): $s = a t^2/2$ on a circle, the position on the circle to 2e-16, the joint force
+  $m \av$ to 2e-6 relative.
+- **Found with (g): the equation of $s$ is no constraint.** It holds the multipliers and the axial force, but the solver
+  treated it as one: the initial accelerations took an acceleration term ($\approx 0$) instead of its residual, so the
+  axial force acted from the first step only - $s$ was $a t (t - h)/2$, first order (also in ObjectJointSliding); the
+  initial check reported the axial force as a violation of 1; and the initial system stored its solution in the column
+  of $\Delta s$ ($\ddot s$, no multiplier) as the coordinate, so the output $s$ at $t = 0$ was $\ddot s$ (seen in the
+  roller coaster: $-0.32$). `CObjectConstraint::IsConstraintEquation(localIndex)` (ObjectJointCurve: not for a free $s$;
+  ObjectJointSliding: the sliding equation; ObjectJointSliding2D: that of the classical formulation, the new one has
+  the geometric $\gv \cdot \rv' = 0$); the initial accelerations take its residual and keep its coordinate zero,
+  `ConstraintResidual` (initial check, drift) leaves it out. $s$ then exact to 1e-14 with a constant axial force. The
+  normal acceleration of the initial state lacks the terms of $\dot s$ ($\dot s^2 \rv''$; $\dot s$ is no state), which
+  the position constraint corrects: a point on a circle at 3 m/s converges with $h^2$ (s to 6e-7 with 4000 steps).
+- **Closed tracks**, `jointCurveTracksTest.py` (18.3517442143): a box with all rotations locked once around three
+  horizontal tracks at 2 m/s, the jumps as the largest difference of the means over 10 steps after and before a step,
+  about the vertical: lines and arcs (C1) $\Delta\omega$ 2.14 against $v/R = 2$, the speed 0.8 % lost in the impacts;
+  the cubic spline (C2) $\Delta\omega$ 0.056 (the smooth change of 10 steps), $\Delta\alpha$ 18 - $v^2 \Delta\kappa'
+  = 7.9$ plus the ringing of generalized-alpha, which alternates at a jump and decays with $\rho_\infty = 0.8$; the
+  quintic spline (C4) $\Delta\alpha$ 0.49. A single step shows the ringing only ($\pm 4.5$ rad/s at a C1 joint).
+- **Example `rollerCoaster.py`**: a closed quintic spline through 19 points, the directors up, to the centre of the
+  loop and tilted in the turns; the car (500 kg) with all rotations locked, 20 s with $h$ = 2 ms in 0.13 s, the energy
+  to 4e-7, the largest load factor 6.1; rails (`graphics.Tube` along the curve), sleepers and posts from the curve.
+  Raytraced at the start, in the loop (upside down, the cabin to the centre) and at the end.
+- A sensor on a connector with a curve marker failed to draw (`CMarker::GetPosition` of the curve marker): drawn between
+  the markers that have a position.
 <a id="rg4-47"></a>
 ### RG4.47 — ObjectJointSliding: the sliding coordinate no multiplier (2026-11-23)
 
