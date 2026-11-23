@@ -40,6 +40,10 @@ void MainObjectBeamGeometricallyExact::SetInternalBeamSection(const py::object& 
 			Vector3D({ bs.stiffnessMatrix(0,0),bs.stiffnessMatrix(1,1),bs.stiffnessMatrix(2,2) });
 		GetCObjectBeamGeometricallyExact()->GetParameters().torsionalBendingStiffness =
 			Vector3D({ bs.stiffnessMatrix(3,3),bs.stiffnessMatrix(4,4),bs.stiffnessMatrix(5,5) });
+		GetCObjectBeamGeometricallyExact()->GetParameters().axialShearDamping =
+			Vector3D({ bs.dampingMatrix(0,0),bs.dampingMatrix(1,1),bs.dampingMatrix(2,2) });
+		GetCObjectBeamGeometricallyExact()->GetParameters().torsionalBendingDamping =
+			Vector3D({ bs.dampingMatrix(3,3),bs.dampingMatrix(4,4),bs.dampingMatrix(5,5) });
 
 		GetCObjectBeamGeometricallyExact()->GetParameters().crossSectionInertia = bs.inertia;
 		GetCObjectBeamGeometricallyExact()->GetParameters().massPerLength = bs.massPerLength;
@@ -54,6 +58,10 @@ void MainObjectBeamGeometricallyExact::SetInternalBeamSection(const py::object& 
 		if (!(bs.inertia == bsCheck.inertia))
 		{
 			PyError("ObjectBeamGeometricallyExact: BeamSection inertia contains values which can not be used", PyErrorType::valueError);
+		}
+		if (!(bs.dampingMatrix == bsCheck.dampingMatrix))
+		{
+			PyError("ObjectBeamGeometricallyExact: BeamSection dampingMatrix contains values which can not be used; only its diagonal is used", PyErrorType::valueError);
 		}
 	}
 	else
@@ -75,6 +83,14 @@ PyBeamSection MainObjectBeamGeometricallyExact::GetInternalBeamSection() const
 	bs.stiffnessMatrix(3, 3) = kKappa[0];
 	bs.stiffnessMatrix(4, 4) = kKappa[1];
 	bs.stiffnessMatrix(5, 5) = kKappa[2];
+
+	const Vector3D& dAS = GetCObjectBeamGeometricallyExact()->GetParameters().axialShearDamping;
+	const Vector3D& dKappa = GetCObjectBeamGeometricallyExact()->GetParameters().torsionalBendingDamping;
+	for (Index k = 0; k < 3; k++)
+	{
+		bs.dampingMatrix(k, k) = dAS[k];
+		bs.dampingMatrix(k + 3, k + 3) = dKappa[k];
+	}
 
 	bs.inertia = GetCObjectBeamGeometricallyExact()->GetParameters().crossSectionInertia;
 	bs.massPerLength = GetCObjectBeamGeometricallyExact()->GetParameters().massPerLength;
@@ -235,6 +251,30 @@ void CObjectBeamGeometricallyExact::ComputeMassMatrix(EXUmath::MatrixContainer& 
 
 //#define useAverageRotation
 //! Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to 'ode2Lhs'
+//! the damping section forces D h_t/L, with the rate of the relative motion h_t = sum_i TexpInv_i [A_i^T v_i; omegaLocal_i];
+//! false (and zero) without damping
+bool CObjectBeamGeometricallyExact::ComputeDampingSectionForces(const Matrix6D TexpInv[2], Vector6D& dampingForces) const
+{
+	dampingForces.SetAll(0.);
+	if (parameters.axialShearDamping == 0 && parameters.torsionalBendingDamping == 0) { return false; }
+	Vector6D h_t(0.);
+	for (Index i = 0; i < 2; i++)
+	{
+		const CNodeRigidBody* node = (const CNodeRigidBody*)GetCNode(i);
+		Vector3D vLocal = node->GetRotationMatrix().GetTransposed() * node->GetVelocity();
+		Vector3D omegaLocal = node->GetAngularVelocityLocal();
+		Vector6D bq({ vLocal[0], vLocal[1], vLocal[2], omegaLocal[0], omegaLocal[1], omegaLocal[2] });
+		for (Index k = 0; k < 6; k++) { for (Index m = 0; m < 6; m++) { h_t[k] += TexpInv[i](k, m) * bq[m]; } }
+	}
+	const Real L = parameters.length;
+	for (Index k = 0; k < 3; k++)
+	{
+		dampingForces[k] = parameters.axialShearDamping[k] / L * h_t[k];
+		dampingForces[k + 3] = parameters.torsionalBendingDamping[k] / L * h_t[k + 3];
+	}
+	return true;
+}
+
 void CObjectBeamGeometricallyExact::ComputeODE2LHS(Vector& ode2Lhs) const
 {
 	ode2Lhs.SetNumberOfItems(GetODE2Size());
@@ -273,6 +313,8 @@ void CObjectBeamGeometricallyExact::ComputeODE2LHS(Vector& ode2Lhs) const
 		parameters.torsionalBendingStiffness[2]});
 
 	Vector6D eps = 1. / L * (h - h0); //deformation as incremental motion
+	Vector6D dampingForces;
+	ComputeDampingSectionForces(TexpInv, dampingForces);
 
 	ConstSizeVector<CNodeRigidBody::maxRotationCoordinates + nDim3D> res(nNode0);
 	ConstSizeVector<CNodeRigidBody::maxRotationCoordinates + nDim3D> res2(nNode0);
@@ -289,6 +331,7 @@ void CObjectBeamGeometricallyExact::ComputeODE2LHS(Vector& ode2Lhs) const
 		//omegaLocal = ((CNodeRigidBody*)GetCNode(i))->GetAngularVelocityLocal();
 
 		EXUmath::MultVectorComponents(K6D, eps, res);
+		for (Index k = 0; k < 6; k++) { res[k] += dampingForces[k]; }
 		//EXUmath::MultMatrixVector(K6D, eps, res);
 		EXUmath::MultMatrixTransposedVector(TexpInv[i], res, res2);
 
@@ -421,8 +464,18 @@ void CObjectBeamGeometricallyExact::ComputeJacobianODE2_ODE2(EXUmath::MatrixCont
 		KL[k] = parameters.axialShearStiffness[k] / L;
 		KL[k + nDim3D] = parameters.torsionalBendingStiffness[k] / L;
 	}
-	Vector6D s; //the section forces and moments
+	Vector6D s; //the section forces and moments, with the damping of the strain rates
 	for (Index k = 0; k < 6; k++) { s[k] = KL[k] * (h[k] - h0[k]); }
+	Matrix6D TexpInvCurrent[2];
+	{
+		Vector3D hDisp({ h[0], h[1], h[2] });
+		Vector3D hRot({ h[3], h[4], h[5] });
+		TexpInvCurrent[0] = -1. * EXUlie::TExpSE3Inv(-hDisp, -hRot);
+		TexpInvCurrent[1] = EXUlie::TExpSE3Inv(hDisp, hRot);
+	}
+	Vector6D dampingForces;
+	const bool hasDamping = ComputeDampingSectionForces(TexpInvCurrent, dampingForces);
+	s += dampingForces;
 
 	//TexpInv_i as a function of h; node 0 enters with the inverse relative motion
 	auto TexpInvNode = [](Index i, const Vector6D& hh)
@@ -499,6 +552,28 @@ void CObjectBeamGeometricallyExact::ComputeJacobianODE2_ODE2(EXUmath::MatrixCont
 				Real sum = 0.;
 				for (Index m = 0; m < 6; m++) { sum += B[i](m, a) * CP(m, j); }
 				jac(offset[i] + a, j) += factorODE2 * sum;
+			}
+		}
+
+		//the damping forces by the velocities: B_i^T TexpInv_i^T (D/L) P, as h_t = P q_t
+		if (hasDamping && factorODE2_t != 0.)
+		{
+			const Real Dfactor[6] = { parameters.axialShearDamping[0] / L, parameters.axialShearDamping[1] / L, parameters.axialShearDamping[2] / L,
+				parameters.torsionalBendingDamping[0] / L, parameters.torsionalBendingDamping[1] / L, parameters.torsionalBendingDamping[2] / L };
+			for (Index a = 0; a < nCoords; a++)
+			{
+				Real BT[6]; //(B_i^T TexpInv_i^T)(a, m)
+				for (Index m = 0; m < 6; m++)
+				{
+					BT[m] = 0.;
+					for (Index l = 0; l < 6; l++) { BT[m] += B[i](l, a) * TexpInv[i](m, l); }
+				}
+				for (Index j = 0; j < dimJacobian; j++)
+				{
+					Real sum = 0.;
+					for (Index m = 0; m < 6; m++) { sum += BT[m] * Dfactor[m] * P(m, j); }
+					jac(offset[i] + a, j) += factorODE2_t * sum;
+				}
 			}
 		}
 

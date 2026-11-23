@@ -7226,6 +7226,20 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-12-3"></a>
+### RG23.12.3 — ObjectBeamGeometricallyExact: viscous damping (2026-11-24)
+
+- #3675. Parameters `axialShearDamping`, `torsionalBendingDamping` (not in the interface, from the diagonal of
+  `BeamSection.dampingMatrix`; other entries are rejected, as for the stiffness). The section forces
+  K (h - h0)/L + D h_t/L, h_t = sum_i TexpInv_i [A_i^T v_i; omegaLocal_i] (ComputeDampingSectionForces), so the
+  damping acts on the strain rates of the element. The Jacobian by the velocities B_i^T TexpInv_i^T (D/L) P, P = dh/dq;
+  by the coordinates the damping enters the geometric terms as the section forces do, the change of h_t with the
+  coordinates is left out. Without damping the forces add zeros: the results of all models are unchanged.
+- **geometricallyExactBeamDampingTest.py** (6.03513): (a) the Jacobian by the velocities of a bent, moving element
+  against the numerical one, 2.3e-9 (EP) and 1.6e-9 (Rxyz); (b) a cantilever of 8 elements released from a static
+  deflection with D = 2e-3 K: the damping ratio of the first mode from the decay of 3 periods 0.03513 against
+  c omega_1/2 = 0.03516 and 0.03498 of 3-node ObjectANCFBeam elements; (c) the energy after 1 s 9 % of the initial
+  with damping, kept to 3e-9 without (trapezoidal rule).
 <a id="rg23-7-7"></a>
 ### RG23.7.7 — The tube contacts at impacts of flexible beams (2026-11-24)
 

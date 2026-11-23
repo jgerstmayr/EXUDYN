@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 788 | 1.13.857 |
+| 1.13 | Newborn | 789 | 1.13.858 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.858** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectBeamGeometricallyExact: viscous damping of the strain rates (#3675)
+  - description: ObjectBeamGeometricallyExact has no damping: the dampingMatrix of its BeamSection is not used. Viscous damping of the rates of the strains (h - h0)/L of the element, with the damping matrix of the section, as the strain is constant in the element; its Jacobian by the velocities. Found with rollerCoasterFlexible.py, where the energy of the car goes into undamped vibrations of the track.
+  - **notes:** ObjectBeamGeometricallyExact damps the rates of its strains with the diagonal of the damping matrix of its BeamSection (Kelvin-Voigt), with the Jacobian by the velocities; a damping matrix with other entries is rejected. Before, the damping matrix was not used.
+  - date resolved: **2026-11-23 22:30**, date raised: 2026-11-23
 - **1.13.857** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The tube contacts at impacts of flexible beams: the step reductions (#3672)
   - description: Impacts of flexible beams through ObjectContactCurveCurve need the adaptive step: with a constant step the Newton iteration fails at the first impact (three beams of 3-node ObjectANCFBeam dropped across two rods with gravity, contact stiffness 2e5 to 1e6, with and without friction and impact model). With the adaptive step the steps are reduced to the instants of the impacts (the recommended step size of the gap and its rate), down to 1e-8, and three beams with nine contacts took 280 s for 0.6 s. To be analysed: the start of a contact in the Newton iteration of a beam (the active set from the data node, the penetration within the first step), the recommended step size with several contacts, a contact force law with a smooth start. \[2026-11-23, Claude-JG\]: Analysis: the Newton iteration does not fail. At the first impact the contact sets the recommended step size, the gap at the start of the step over its rate (1.1e-4 against the step 2e-4); the solver then rejects the step (CSolverBase, discontinuous iteration with recommendedStepSize \< step), and without adaptiveStep it stops with the message of a reduction to the minimum step size. With the adaptive step the steps are reduced to each impact, and with several contacts to 1e-8 where a contact closes again with a tiny gap. With timeIntegration.discontinuous.useRecommendedStepSize = False the steps are kept and the discontinuous iteration switches the contact: three beams with nine contacts, 1 s in 84 s. Documented in the manual section on curves; the example flexibleBeamsFalling.py runs so.
   - **notes:** The stops at impacts of flexible beams through the tube contacts were the recommended step size of the contacts, not a failing Newton iteration: without adaptive step the solver stops, with it the steps become small at many impacts. The manual section on curves explains timeIntegration.discontinuous.useRecommendedStepSize = False for such models; flexibleBeamsFalling.py shows three beams falling across two rods and onto each other.

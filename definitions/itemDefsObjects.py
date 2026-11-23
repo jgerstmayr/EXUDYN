@@ -6740,14 +6740,16 @@ definitions.append(ItemDefinition(
     axial strain, the two shear strains, torsion and the two bending curvatures, where $\hv_0$ is the relative
     motion of the nodes in their **reference configuration**: the element is stress-free there, so a curved or
     twisted beam is modelled by placing and orienting its nodes. The section forces and moments are
-    $\Km \teps$ with $\Km = \mathrm{diag}(EA,\, GA_y,\, GA_z,\, GJ,\, EI_y,\, EI_z)$, the diagonal of the stiffness matrix
-    of `sectionData`. The generalized forces of node $i$ are
+    $\Km \teps + \Dm \dot\teps$ with $\Km = \mathrm{diag}(EA,\, GA_y,\, GA_z,\, GJ,\, EI_y,\, EI_z)$, the diagonal of the
+    stiffness matrix of `sectionData`, and the viscous damping $\Dm$, the diagonal of its damping matrix, acting on the
+    rate of the strains $\dot\teps = \dot\hv/L$, $\dot\hv = \sum_i \Tm_i \Bm_i \dot\qv_i$. The generalized forces of node $i$ are
     $$
-    \Qm_i = \Bm_i\tp \Tm_i\tp \Km \teps , \quad \Bm_i = \mathrm{diag}(\Rot_i\tp,\, \Gm_{local,i}) ,
+    \Qm_i = \Bm_i\tp \Tm_i\tp \left(\Km \teps + \Dm \dot\teps\right) , \quad \Bm_i = \mathrm{diag}(\Rot_i\tp,\, \Gm_{local,i}) ,
     $$
     with $\Tm_i$ the inverse tangent operator of SE(3) that maps the variation of node $i$ to the one of $\hv$.
     The Jacobian of the elastic forces is complete: it contains the derivatives of $\Rot_i$, $\Gm_{local,i}$ and
-    $\Tm_i$.
+    $\Tm_i$; that of the damping forces by the velocities is exact, by the coordinates the damping enters as the section
+    forces do, without the change of $\dot\hv$ with the coordinates.
 
     #### Mass matrix and inertia terms
     The velocity field of the element interpolates the nodal velocities and angular velocities linearly,
@@ -6770,8 +6772,8 @@ definitions.append(ItemDefinition(
     along it under a transverse force - and converge with the mesh.
 
     #### Limitations
-    Only the diagonal of the section stiffness matrix is used, and a `sectionData` with other entries is
-    rejected; the element has no damping. The derivatives of the inertia terms with respect to the coordinates
+    Only the diagonals of the section stiffness and damping matrices are used, and a `sectionData` with other entries is
+    rejected. The derivatives of the inertia terms with respect to the coordinates
     are not part of the Jacobian. Test models: `geometricallyExactBeamCurvedTest.py` (the 45-degree bend),
     `geometricallyExactBeamRightAngleFrame.py` (lateral buckling), `geometricallyExactBeamElbowCantilever.py`
     (the dynamic right-angle cantilever) and `geometricallyExactBeamOutputTest.py`.
@@ -6833,6 +6835,14 @@ definitions.append(ItemDefinition(
             pythonName='axialShearStiffness',
             defaultValue=0.,
             description=r"""$K_{as} = [EA, \, GA_y, \, GA_z]\tp$ [SI:N] axial and shear stiffness;"""),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam, cFlags=CFNoInterface,
+            pythonName='torsionalBendingDamping',
+            defaultValue=DVZeroVector3D,
+            description=r"""$D_\kappa = [d_{GJx}, \, d_{EIy}, \, d_{EIz}]\tp$ [SI:Nm$^2$/s] viscous damping of the torsion and the bending, of the rates of the curvatures"""),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam, cFlags=CFNoInterface,
+            pythonName='axialShearDamping',
+            defaultValue=DVZeroVector3D,
+            description=r"""$D_{as} = [d_{EA}, \, d_{GAy}, \, d_{GAz}]\tp$ [SI:N/s] viscous damping of the axial and shear strain rates"""),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('ComputeJacobianODE2_ODE2'),
@@ -6890,6 +6900,10 @@ definitions.append(ItemDefinition(
             pythonName='ComputeIncrementalMotion',
             args='Vector6D& h, Vector6D& h0, ConfigurationType configuration = ConfigurationType::Current',
             description=r'the relative motion h of node 1 to node 0 in the given configuration, and h0, the one of the stress-free configuration, which is the reference configuration of the nodes'),
+        ItemFunction(type=Tbool, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeDampingSectionForces',
+            args='const Matrix6D TexpInv[2], Vector6D& dampingForces',
+            description=r'the damping section forces of the strain rates, with the inverse tangent operators TexpInv of the nodes; false without damping'),
         ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
             pythonName='show',
             defaultValue=True,

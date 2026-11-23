@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-23  22:08:40 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -35,6 +35,8 @@ public: // AUTO:
     Matrix3D crossSectionInertia;                 //!< AUTO:  [SI:kg m] cross section mass moment of inertia tensor; this data is used internally for computation
     Vector3D torsionalBendingStiffness;           //!< AUTO:  [SI:Nm\f$^2\f$] bending and torsional stiffness vector;
     Vector3D axialShearStiffness;                 //!< AUTO:  [SI:N] axial and shear stiffness;
+    Vector3D torsionalBendingDamping;             //!< AUTO:  [SI:Nm\f$^2\f$/s] viscous damping of the torsion and the bending, of the rates of the curvatures
+    Vector3D axialShearDamping;                   //!< AUTO:  [SI:N/s] viscous damping of the axial and shear strain rates
     //! AUTO: default constructor with parameter initialization
     CObjectBeamGeometricallyExactParameters()
     {
@@ -44,6 +46,8 @@ public: // AUTO:
         crossSectionInertia = EXUmath::zeroMatrix3D;
         torsionalBendingStiffness = 0.;
         axialShearStiffness = 0.;
+        torsionalBendingDamping = Vector3D({0.,0.,0.});
+        axialShearDamping = Vector3D({0.,0.,0.});
     };
 };
 
@@ -193,6 +197,9 @@ public: // AUTO:
 
     //! AUTO:  the relative motion h of node 1 to node 0 in the given configuration, and h0, the one of the stress-free configuration, which is the reference configuration of the nodes
     void ComputeIncrementalMotion(Vector6D& h, Vector6D& h0, ConfigurationType configuration = ConfigurationType::Current) const;
+
+    //! AUTO:  the damping section forces of the strain rates, with the inverse tangent operators TexpInv of the nodes; false without damping
+    bool ComputeDampingSectionForces(const Matrix6D TexpInv[2], Vector6D& dampingForces) const;
 
     virtual OutputVariableType GetOutputVariableTypes() const override
     {

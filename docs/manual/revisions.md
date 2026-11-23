@@ -43,6 +43,9 @@ data node has 7 coordinates instead of 5.
 against a tube on a curve marker, with the contact law, friction and user function of the other tube contacts; a
 wheel rolls on a rigid or flexible rail.
 
+**Damping of `ObjectBeamGeometricallyExact`** (#3675): the diagonal of the damping matrix of its `BeamSection` damps
+the rates of its strains, Kelvin-Voigt; it was not used before, and a damping matrix with other entries is now rejected.
+
 **`flexibleBeamsFalling.py`** (#3672): three flexible beams falling across two rods and onto each other through
 `ObjectContactCurveCurve`; the manual section on curves explains the step size at impacts.
 
