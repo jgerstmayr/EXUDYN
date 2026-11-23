@@ -71,6 +71,9 @@ its Jacobian.
 curvature, on an exact reference curve in the body frame if given; `FEMinterface.CurveSamples` embeds a curve in the
 mesh. `ObjectJointCurve` on it guides a body along a deformable solid or its reduced-order model. On `ObjectFFRF`,
 `ObjectSolidFEM` and `ObjectGenericODE2` a segment has only the coordinates of its samples (#3657).
+**`ObjectContactSphereCurve`** (#3658) is the contact of a sphere with a tube, a curve marker with a radius - rigid,
+on a beam or in a mesh: the closest point of the curve is followed by a local Newton iteration, with the contact law and
+friction of the other sphere contacts; balls on rails, on wires and on flexible tubes.
 
 **Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
 cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of

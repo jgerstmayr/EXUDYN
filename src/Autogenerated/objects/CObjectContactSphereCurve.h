@@ -1,0 +1,243 @@
+/** ***********************************************************************************************
+* @class        CObjectContactSphereCurveParameters
+* @brief        Parameter class for CObjectContactSphereCurve
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+* @date         2026-11-23  11:10:47 (last modified)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#ifndef COBJECTCONTACTSPHERECURVEPARAMETERS__H
+#define COBJECTCONTACTSPHERECURVEPARAMETERS__H
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+
+//! AUTO: Parameters for class CObjectContactSphereCurveParameters
+class CObjectContactSphereCurveParameters // AUTO:
+{
+public: // AUTO:
+    ArrayIndex markerNumbers;                     //!< AUTO: list of markers: the center of the sphere (marker 0), a rigid marker if dynamicFriction > 0, and a curve marker (marker 1), the axis of the tube
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData with numberOfDataCoordinates = 5: data[0] the active segment of the curve (-1: the segment that contains data[1]), data[1] the curve parameter of the closest point, initially near the sphere, data[2] the gap, data[3] the norm of the tangential velocity, data[4] the impact velocity of the last post Newton step
+    Real sphereRadius;                            //!< AUTO: must be > 0; radius of the sphere [SI:m]
+    Real curveRadius;                             //!< AUTO: must be >= 0; radius of the tube about the curve [SI:m]; 0: the curve itself, a wire
+    Real segmentHysteresis;                       //!< AUTO: must be >= 0; the distance in \f$s\f$ beyond the end of the active segment, from which on the segment is switched after a step
+    Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)
+    Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)
+    Real contactStiffness;                        //!< AUTO: must be >= 0; normal contact stiffness [SI:N/m] (units in case that \f$n_\mathrm{exp}=1\f$)
+    Real contactDamping;                          //!< AUTO: must be >= 0; linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact
+    Real contactStiffnessExponent;                //!< AUTO: must be > 0; exponent in normal contact model [SI:1]
+    Real restitutionCoefficient;                  //!< AUTO: must be > 0; coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
+    Real minimumImpactVelocity;                   //!< AUTO: must be >= 0; minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
+    ContactImpactModel impactModel;               //!< AUTO: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
+    bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
+    //! AUTO: default constructor with parameter initialization
+    CObjectContactSphereCurveParameters()
+    {
+        markerNumbers = ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex });
+        nodeNumber = EXUstd::InvalidIndex;
+        sphereRadius = 0.;
+        curveRadius = 0.;
+        segmentHysteresis = 0;
+        dynamicFriction = 0.;
+        frictionProportionalZone = 0.001;
+        contactStiffness = 0.;
+        contactDamping = 0.;
+        contactStiffnessExponent = 1.;
+        restitutionCoefficient = 1.;
+        minimumImpactVelocity = 0.;
+        impactModel = ContactImpactModel::Linear;
+        activeConnector = true;
+    };
+};
+
+
+/** ***********************************************************************************************
+* @class        CObjectContactSphereCurve
+* @brief        A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves. Contact law and friction as for ObjectContactSphereCylinder.
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+//! AUTO: CObjectContactSphereCurve
+class CObjectContactSphereCurve: public CObjectConnector // AUTO:
+{
+protected: // AUTO:
+    static constexpr Index nDataVariables = 5; //!< the data variables of the node
+    static constexpr Index dataIndexSegment = 0; //!< the active segment of the curve
+    static constexpr Index dataIndexCurveParameter = 1; //!< the curve parameter of the closest point, the start value of its iteration
+    static constexpr Index dataIndexGap = 2; //!< the gap
+    static constexpr Index dataIndexVtangent = 3; //!< the norm of the tangential velocity
+    static constexpr Index dataIndexImpactVel = 4; //!< the impact velocity of the last impact
+    CObjectContactSphereCurveParameters parameters; //! AUTO: contains all parameters for CObjectContactSphereCurve
+    mutable Index activeSegment;                  //!< AUTO: the segment of the curve in the forces and the coordinates of the item, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    mutable Real initialCurveCoordinate;          //!< AUTO: the initial curve parameter, from the data node at Assemble, for an initial segment -1
+
+public: // AUTO:
+    //! AUTO: default constructor with parameter initialization
+    CObjectContactSphereCurve()
+    {
+        activeSegment = EXUstd::InvalidIndex;
+        initialCurveCoordinate = 0.;
+    };
+
+    // AUTO: access functions
+    //! AUTO: Write (Reference) access to parameters
+    virtual CObjectContactSphereCurveParameters& GetParameters() { return parameters; }
+    //! AUTO: Read access to parameters
+    virtual const CObjectContactSphereCurveParameters& GetParameters() const { return parameters; }
+
+    //! AUTO:  Write (Reference) access to:the segment of the curve in the forces and the coordinates of the item, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    void SetActiveSegment(const Index& value) { activeSegment = value; }
+    //! AUTO:  Read (Reference) access to:the segment of the curve in the forces and the coordinates of the item, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    const Index& GetActiveSegment() const { return activeSegment; }
+    //! AUTO:  Read (Reference) access to:the segment of the curve in the forces and the coordinates of the item, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    Index& GetActiveSegment() { return activeSegment; }
+
+    //! AUTO:  Write (Reference) access to:the initial curve parameter, from the data node at Assemble, for an initial segment -1
+    void SetInitialCurveCoordinate(const Real& value) { initialCurveCoordinate = value; }
+    //! AUTO:  Read (Reference) access to:the initial curve parameter, from the data node at Assemble, for an initial segment -1
+    const Real& GetInitialCurveCoordinate() const { return initialCurveCoordinate; }
+    //! AUTO:  Read (Reference) access to:the initial curve parameter, from the data node at Assemble, for an initial segment -1
+    Real& GetInitialCurveCoordinate() { return initialCurveCoordinate; }
+
+    //! AUTO:  default (read) function to return Marker numbers
+    virtual const ArrayIndex& GetMarkerNumbers() const override
+    {
+        return parameters.markerNumbers;
+    }
+
+    //! AUTO:  default (write) function to return Marker numbers
+    virtual ArrayIndex& GetMarkerNumbers() override
+    {
+        return parameters.markerNumbers;
+    }
+
+    //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
+    virtual Index GetNodeNumber(Index localIndex) const override
+    {
+        CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;
+    }
+
+    //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
+    virtual void SetNodeNumber(Index localIndex, Index nodeNumber) override
+    {
+        parameters.nodeNumber=nodeNumber;
+    }
+
+    //! AUTO:  number of nodes; needed for every object; can depend on the configuration
+    virtual Index GetNumberOfNodes() const override
+    {
+        return 1;
+    }
+
+    //! AUTO:  data (history) variable simplifies contact switching for implicit time integration and Newton method
+    virtual Index GetDataVariablesSize() const override
+    {
+        return nDataVariables;
+    }
+
+    //! AUTO:  Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to 'ode2Lhs'
+    virtual void ComputeODE2LHS(Vector& ode2Lhs, const MarkerDataStructure& markerData) const override;
+
+    //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
+    virtual JacobianType::Type GetAvailableJacobians() const override
+    {
+        return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);
+    }
+
+    //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration
+    virtual bool HasDiscontinuousIteration() const override
+    {
+        return true;
+    }
+
+    //! AUTO:  function called after Newton method; returns a residual error (force)
+    virtual Real PostNewtonStep(const MarkerDataStructure& markerDataCurrent, PostNewtonFlags::Type& flags, Real& recommendedStepSize) override;
+
+    //! AUTO:  function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
+    virtual void PostDiscontinuousIterationStep() override;
+
+    //! AUTO:  true if the connector uses a penalty formulation; false if the constraint uses Lagrange multipliers
+    virtual bool IsPenaltyConnector() const override
+    {
+        return true;
+    }
+
+    //! AUTO:  the segment of the curve marker m1, which selects its coordinates
+    virtual Index GetCurveSegment(Index localMarker) const override
+    {
+        return (localMarker == 1) ? ActiveSegment() : EXUstd::InvalidIndex;
+    }
+
+    //! AUTO:  the active segment of the curve: the member for the current configuration, else from the data node
+    Index ActiveSegment(ConfigurationType configuration = ConfigurationType::Current) const;
+
+    //! AUTO:  the closest point and the curve there, the gap, the normal, the contact point, the relative velocity and the force on marker 0
+    void ComputeContact(const MarkerDataStructure& markerData, const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, CurveMarkerData& curve, Real& s, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData) const;
+
+    //! AUTO:  provide according output variable in 'value'
+    virtual void GetOutputVariableConnector(OutputVariableType variableType, const MarkerDataStructure& markerData, Vector& value) const override;
+
+    //! AUTO:  provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::_None
+    virtual Marker::Type GetRequestedMarkerType() const override
+    {
+        return Marker::_None;
+    }
+
+    //! AUTO:  return object type (for node treatment in computation)
+    virtual CObjectType GetType() const override
+    {
+        return (CObjectType)((Index)CObjectType::Connector);
+    }
+
+    //! AUTO:  return if connector is active-->speeds up computation
+    virtual bool IsActive() const override
+    {
+        return parameters.activeConnector;
+    }
+
+    virtual OutputVariableType GetOutputVariableTypes() const override
+    {
+        return (OutputVariableType)(
+            (Index64)OutputVariableType::Distance +
+            (Index64)OutputVariableType::Position +
+            (Index64)OutputVariableType::SlidingCoordinate +
+            (Index64)OutputVariableType::Velocity +
+            (Index64)OutputVariableType::Director1 +
+            (Index64)OutputVariableType::Force +
+            (Index64)OutputVariableType::Torque );
+    }
+
+};
+
+
+//! AUTO: the member functions that the declarations of CObjectContactSphereCurve require (#2866)
+#include <type_traits>
+static_assert(!std::is_same<decltype(&CObjectContactSphereCurve::GetOutputVariableConnector), decltype(&CObjectConnector::GetOutputVariableConnector)>::value, "CObjectContactSphereCurve declares output variables and must implement GetOutputVariableConnector; the default of CObjectConnector raises");
+
+#endif //#ifdef include once...

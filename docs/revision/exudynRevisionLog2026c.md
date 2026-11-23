@@ -7226,6 +7226,37 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-1"></a>
+### RG23.7.1 — ObjectContactSphereCurve: a sphere against a tube (2026-11-23)
+
+- #3658. **The item**: markers [sphere (Position; Position and Orientation with friction), curve (Curve)], a data
+  node of 5 coordinates [segment, s, gap, tangential velocity, impact velocity], `sphereRadius`, `curveRadius` (the
+  tube; 0 a wire), `segmentHysteresis` and the contact parameters of ObjectContactSphereCylinder (no user function yet).
+  A classic penalty connector (`ComputeODE2LHS`, the Jacobian numerical), the coordinates of the curve those of the
+  active segment through `GetCurveSegment`, as ObjectJointCurve: the segment is kept in the Newton iteration of a step
+  (the curve continued beyond it) and switched in PostNewtonStep with the hysteresis, with UpdateLTGLists where the
+  coordinates depend on the segment; the error of a switch in contact is k times the distance of the two segments.
+- **The closest point**: Newton on $(\mathbf r(s) - \mathbf c)\cdot\mathbf r'(s) = 0$ from the s of the data node,
+  the step limited to the distance of the center from the curve (at least 1e-3 of a mean segment), downhill by that
+  limit where $\mathbf r''\cdot(\mathbf r - \mathbf c) + |\mathbf r'|^2 \le 0$, clamped to an open curve (the tube
+  ends with a hemisphere), tolerance 1e-13 of the length, at most 30 iterations; a failure is an event of
+  `exudyn.diagnostics.localIterations`. After the step it runs across the segments (`FindCurveSegment` in each
+  iteration). The closest point is followed, not searched: the initial s must be near the sphere.
+- **The forces**: `ContactPrimitiveForce` with the normal from the center to the closest point; the sphere gets
+  $\mathbf f$ by its position Jacobian (and the torque of the friction by its rotation Jacobian), the curve $-\mathbf f$
+  by the position Jacobian of the curve at $s^*$ and the friction torque by the rotation Jacobian of its frame; the
+  normal is orthogonal to $\mathbf r'(s^*)$, so the motion of $s^*$ does not enter. New marker function
+  `GetCurveRange` (range, number of segments, periodic) on the three curve markers.
+- **contactSphereCurveTest.py** (7.974473): (a) a ball on a tube along a half circle at rest at
+  $r_S + r_T - mg/k$ to 1e-12, $s^* = \pi/2$; (b) frictionless on two inclined rails of 3 line segments each, through
+  the segments: the travel 0.974473068 against $g\sin\alpha\,t^2/2$ = 0.974473068; (c) rolling with friction (0.8,
+  zone 1e-4): 0.6355093 against the ball rolling on two rails with the rolling radius $\rho = r_S h/(r_S + r_T)$,
+  0.6355259 (2.6e-5); (d) a ball held at x = 0.37 on a clamped ANCF cable (MarkerBeamCurve), the right end free
+  axially: the deflection under it against $F a^3 b^3/(3 EI L^3)$, 1.8 %, 0.36 %, 0.18 % with 8, 16, 32 elements (16 in
+  the test) - with both ends held axially the tension of the deflection stiffened it by 20 %, and the frictionless
+  ball slid to the middle. Mini example (a ball on an arc tube) with its graphics reference; raytraced images of (c)
+  and (d) looked at.
+- Plan: RG23.7.2 two tubes and RG23.7.3 a tube against circles added as open sub-steps.
 <a id="rg23-6-2"></a>
 ### RG23.6.2 — MarkerSuperElementCurve: the coordinates of a segment on meshes (2026-11-23)
 

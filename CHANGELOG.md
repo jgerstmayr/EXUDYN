@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 771 | 1.13.840 |
+| 1.13 | Newborn | 772 | 1.13.841 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.841** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereCurve: a sphere against a tube, a curve marker with a radius (#3658)
+  - description: A penalty contact between a sphere (marker 0) and a curve marker with a radius (marker 1), rigid or deformable: the closest point of the curve to the sphere center by a local Newton iteration in s, on the active segment during the Newton iteration of a step and across the segments after it, with the segment switched by a hysteresis as ObjectJointCurve; failures recorded in exudyn.diagnostics. The contact law and friction of the primitive contacts; the force on the curve by its Jacobians at the closest point. The curve markers get GetCurveRange. Test model: a ball at rest on an arc, sliding and rolling on two inclined rails through the segments, resting on a clamped ANCF cable.
+  - **notes:** ObjectContactSphereCurve: a penalty contact of a sphere with a tube, a curve marker with a radius - a rigid curve, a curve on ANCF cables or in a mesh: the closest point is followed by a local Newton iteration on the active segment of the curve, with the contact law and friction of the other sphere contacts; balls on rails, on wires and on flexible tubes.
+  - date resolved: **2026-11-23 11:38**, date raised: 2026-11-23
 - **1.13.840** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementCurve: each segment on the coordinates of its samples on meshes (#3657)
   - description: The Jacobians of MarkerSuperElementCurve were on all coordinates of the superelement, dense on a large mesh. On superelements whose mesh nodes are nodes (ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2) a segment now has the coordinates of the frame and of the mesh nodes of its samples, computed at Assemble per segment; ObjectJointCurve takes them after each switch of the segment. ObjectFFRFreducedOrder keeps all coordinates (modes). Tests on ObjectGenericODE2 and ObjectFFRF: the curve against the solid, the Jacobians against the velocities, a mass point through the segments.
   - **notes:** MarkerSuperElementCurve: on ObjectFFRF, ObjectSolidFEM and ObjectGenericODE2 each segment of the curve has only the coordinates of the frame and of the mesh nodes of its samples, so that a joint on a curve in a large mesh has a small Jacobian; ObjectJointCurve takes the coordinates of each segment it enters.

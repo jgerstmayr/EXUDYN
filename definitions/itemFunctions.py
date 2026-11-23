@@ -892,6 +892,12 @@ markerFunctions = [
         args='const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2',
         description='appends the ODE2 coordinates on which the curve of a curve marker at segment depends, in the order of the columns of its Jacobians; segment = -1: all coordinates of the curve'),
 
+    ItemFunctionLib(classType='Marker', pythonName='GetCurveRange',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic',
+        description='the range of the curve parameter of a curve marker and its number of segments; periodic: a closed curve, of the period sEnd - sStart'),
+
     ItemFunctionLib(classType='Marker', pythonName='CurveCoordinatesDependOnSegment',
         type=TBool, destination=DestComp,
         cFlags=CFConst,

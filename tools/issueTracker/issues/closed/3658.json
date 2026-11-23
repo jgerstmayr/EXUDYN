@@ -1,0 +1,15 @@
+{
+  "number": 3658,
+  "title": "ObjectContactSphereCurve: a sphere against a tube, a curve marker with a radius",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A penalty contact between a sphere (marker 0) and a curve marker with a radius (marker 1), rigid or deformable: the closest point of the curve to the sphere center by a local Newton iteration in s, on the active segment during the Newton iteration of a step and across the segments after it, with the segment switched by a hysteresis as ObjectJointCurve; failures recorded in exudyn.diagnostics. The contact law and friction of the primitive contacts; the force on the curve by its Jacobians at the closest point. The curve markers get GetCurveRange. Test model: a ball at rest on an arc, sliding and rolling on two inclined rails through the segments, resting on a clamped ANCF cable.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 11:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactSphereCurve: a penalty contact of a sphere with a tube, a curve marker with a radius - a rigid curve, a curve on ANCF cables or in a mesh: the closest point is followed by a local Newton iteration on the active segment of the curve, with the contact law and friction of the other sphere contacts; balls on rails, on wires and on flexible tubes.",
+  "resolvedInVersion": "1.13.841"
+}

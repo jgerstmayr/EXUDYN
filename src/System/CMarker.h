@@ -288,6 +288,9 @@ public: //
 	//! appends the ODE2 coordinates of a curve marker on which the curve at segment depends, in the order of the columns
 	//! of its Jacobians; segment = -1: all coordinates of the curve
 	virtual void GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const { CHECKandTHROWstring("Invalid call to CMarker::GetCurveODE2Coordinates"); }
+	//! the range of the curve parameter of a curve marker and its number of segments; periodic: a closed curve, of the
+	//! period sEnd - sStart
+	virtual void GetCurveRange(Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic) const { CHECKandTHROWstring("Invalid call to CMarker::GetCurveRange"); }
 	//! true if the coordinates of a curve marker depend on the segment, so that a user updates its lists with the segment
 	virtual bool CurveCoordinatesDependOnSegment() const { return false; }
 

@@ -99,6 +99,16 @@ static void SuperElementCurveSegmentSamples(const CMarkerSuperElementCurve& mark
 	}
 }
 
+//! from the first sample to the last, on a closed curve to the first after one turn
+void CMarkerSuperElementCurve::GetCurveRange(Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic) const
+{
+	const Vector& t = parameters.sampleParameters;
+	sStart = t[0];
+	sEnd = parameters.closed ? t[0] + period : t[t.NumberOfItems() - 1];
+	numberOfSegments = SuperElementCurveSegments(*this);
+	periodic = parameters.closed;
+}
+
 Index CMarkerSuperElementCurve::FindCurveSegment(Real s) const
 {
 	const Vector& t = parameters.sampleParameters;

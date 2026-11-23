@@ -87,6 +87,7 @@
         "src/ImplObjects/CObjectContactCurveCircles.cpp",
         "src/ImplObjects/CObjectContactCylinderCylinder.cpp",
         "src/ImplObjects/CObjectContactFrictionCircleCable2D.cpp",
+        "src/ImplObjects/CObjectContactSphereCurve.cpp",
         "src/ImplObjects/CObjectContactSphereCylinder.cpp",
         "src/ImplObjects/CObjectContactSphereSphere.cpp",
         "src/ImplObjects/CObjectContactSphereTorus.cpp",

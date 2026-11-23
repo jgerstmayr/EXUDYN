@@ -63,6 +63,7 @@ contactDistanceOutputTest
 contactFrictionCircleCable2DnoFrictionTest
 contactPlasticityTest
 contactPrimitivesTableTest
+contactSphereCurveTest
 contactSphereSphereTest
 contactSphereSphereTestEAPM
 contactSphereTorusMomentumTest

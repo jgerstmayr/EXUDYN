@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  00:25:01 (last modified)
+* @date         2026-11-23  11:10:47 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -111,6 +111,12 @@ public: // AUTO:
     virtual Index GetCarrierMarkerNumber() const override
     {
         return parameters.markerNumber;
+    }
+
+    //! AUTO:  the range of the curve parameter of a curve marker and its number of segments; periodic: a closed curve, of the period sEnd - sStart
+    virtual void GetCurveRange(Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic) const override
+    {
+        sStart = curve.SegmentStart(0); sEnd = curve.Length(); numberOfSegments = curve.NumberOfSegments(); periodic = false;
     }
 
     //! AUTO:  appends the ODE2 coordinates on which the curve of a curve marker at segment depends, in the order of the columns of its Jacobians; segment = -1: all coordinates of the curve
