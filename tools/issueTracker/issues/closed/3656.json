@@ -1,0 +1,15 @@
+{
+  "number": 3656,
+  "title": "The SolutionViewer of the curve test models loads the solution of another system",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "jointCurveTest.py, jointCurveTracksTest.py, markerBeamCurveTest.py and markerSuperElementCurveTest.py simulate several systems, each written to the default solution file, so outside the test suite the SolutionViewer of an earlier system loads the file of a later one: a track with other segments (CMarkerRigidCurve::ComputeCurveData: invalid segment), the file of a refused RK44 run with its header only (LoadSolution: number of columns is inconsistent), or settings switched to file.write=False by a later part. Each simulation writes its own solution file; jointCurveTest restores the settings of (a) after the refused run, markerSuperElementCurveTest (d) uses its own settings.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 10:28",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The test models of the curve markers and ObjectJointCurve write each simulation into its own solution file, so the SolutionViewer of each system shows its own simulation.",
+  "resolvedInVersion": "1.13.839"
+}

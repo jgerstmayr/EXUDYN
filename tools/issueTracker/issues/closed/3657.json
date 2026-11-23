@@ -1,0 +1,15 @@
+{
+  "number": 3657,
+  "title": "MarkerSuperElementCurve: each segment on the coordinates of its samples on meshes",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The Jacobians of MarkerSuperElementCurve were on all coordinates of the superelement, dense on a large mesh. On superelements whose mesh nodes are nodes (ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2) a segment now has the coordinates of the frame and of the mesh nodes of its samples, computed at Assemble per segment; ObjectJointCurve takes them after each switch of the segment. ObjectFFRFreducedOrder keeps all coordinates (modes). Tests on ObjectGenericODE2 and ObjectFFRF: the curve against the solid, the Jacobians against the velocities, a mass point through the segments.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 11:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementCurve: on ObjectFFRF, ObjectSolidFEM and ObjectGenericODE2 each segment of the curve has only the coordinates of the frame and of the mesh nodes of its samples, so that a joint on a curve in a large mesh has a small Jacobian; ObjectJointCurve takes the coordinates of each segment it enters.",
+  "resolvedInVersion": "1.13.840"
+}
