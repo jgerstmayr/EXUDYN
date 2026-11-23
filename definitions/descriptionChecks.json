@@ -341,6 +341,11 @@
    "by": "Claude-JG",
    "fingerprint": "bd93da9df8d8"
   },
+  "ObjectContactCurveCurve": {
+   "checked": "2026-11-23",
+   "by": "Claude-JG",
+   "fingerprint": "0735cf75fa20"
+  },
   "ObjectContactCylinderCylinder": {
    "checked": "2026-11-18",
    "by": "Claude-JG",
@@ -355,6 +360,11 @@
    "checked": "2026-11-12",
    "by": "Claude-JG",
    "fingerprint": "bab29944c404"
+  },
+  "ObjectContactSphereCurve": {
+   "checked": "2026-11-23",
+   "by": "Claude-JG",
+   "fingerprint": "28389a84fead"
   },
   "ObjectContactSphereCylinder": {
    "checked": "2026-11-08",

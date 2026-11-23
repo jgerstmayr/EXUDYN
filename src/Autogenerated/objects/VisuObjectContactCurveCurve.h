@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
 * @class        VisualizationObjectContactCurveCurve
-* @brief        A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves, without friction.
+* @brief        A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves. Contact law, impact models and friction as for ObjectContactSphereCurve, or a contact force user function.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  15:07:32 (last modified)
+* @date         2026-11-23  19:03:08 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

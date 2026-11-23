@@ -7226,6 +7226,30 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-4"></a>
+### RG23.7.4 — ObjectContactCurveCurve: friction, impact models, user functions (2026-11-23)
+
+- #3669. **The law**: ContactPrimitiveForce for the point contact (stiffness, damping) and for each point of the line
+  contact (the line stiffness and damping per length, then weighted), through a local parameter struct; the exponent,
+  the impact models with restitution and minimum impact velocity, the regularized dry friction. The velocity of a
+  contact point on a tube is that of the curve point plus the angular velocity of the curve frame times the offset, and
+  a tangential force acts by the rotation Jacobians too (only with friction or a user function). The point contact now
+  uses the data node as active set (contact, friction regime, impact velocity), as ObjectContactSphereCurve; the data
+  node has 7 coordinates (gap, tangential velocity, impact velocity at 4, 5, 6); PostNewtonStep has the errors of a
+  switch of the contact (where the point contact acts) and of the friction regime. The line points take contact and
+  regime from their current state. CurveContactPair holds force vectors and the contact points of the line contact.
+- **contactForceUserFunction** for ObjectContactCurveCurve (point contact; per unit length at the line points, weighted
+  as the built-in law) and ObjectContactSphereCurve, with the signature of the primitive contacts; not called for
+  drawing, so the forces are not drawn with it.
+- The results of contactCurveCurveTest (63.9019), contactSphereCurveTest and the mini example are unchanged.
+- **contactCurveCurveFrictionTest.py** (10.169895): (a) a rod pushed along a crossing tube with mu = 0.3 travels
+  0.1698948 against v0^2/(2 mu g) = 0.1698947; (b) a rod on two parallel rods (line contact) 0.1557089 against
+  v0^2 cos(beta)/(2 mu g) = 0.1557110; (c) a rod dropped on a tube with the model of Gonthier et al., e = 0.5, rebounds
+  with 0.4264 of the impact velocity, identical to ObjectContactSphereSphere with the same law and mass to 4e-12 - the
+  0.43 instead of 0.5 is the impact model with the numerical damping of the solver (spectral radius 0.8), the same in
+  ObjectContactSphereCurve; (d) the law of (a) as user function: the same travel to 7e-8 (the regime from the current
+  velocity instead of the data node); (e) a ball on a sloping tube with friction, built-in law and user function
+  identical. Raytraced image of (b) looked at.
 <a id="rg23-5-3-3"></a>
 ### RG23.5.3.3 — ObjectANCFBeam: the stress-free reference, reference strains and curvatures (2026-11-23)
 

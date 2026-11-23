@@ -29,7 +29,7 @@ rod = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=1, outerR
                           referencePosition=[0,0,0.05], gravity=[0,0,-9.81])
 mRod = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=rod)),
                      segments=curves.CurveMatrix([curves.LineSegment([-0.5,0,0], [0.5,0,0], normal=[0,0,1])])))
-nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1, 0.5, -1, 1, 0]))
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=7, initialCoordinates=[-1, 0.5, -1, 1, 0, 0, 0]))
 mbs.AddObject(ObjectContactCurveCurve(markerNumbers=[mRod, mFixed], nodeNumber=nData, curveRadius0=0.02, curveRadius1=0.02,
                                       contactStiffness=1e5, contactDamping=1e3))
 #the rod held upright and not turning

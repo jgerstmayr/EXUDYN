@@ -34,6 +34,11 @@ nodes is stress-free, a curved or twisted beam keeps its shape without loads; `r
 `referenceTwistCurvature` add constant strains without stress, e.g. the curvature of a heated bimetal strip or of a
 piezo layer. The default, the straight beam stress-free, is unchanged.
 
+**Friction in the contact of two tubes** (#3669): `ObjectContactCurveCurve` has the contact law of the other
+primitive contacts - the exponent, the impact models with the restitution coefficient and the regularized dry friction -
+for the point and the line contact, and a `contactForceUserFunction`, as `ObjectContactSphereCurve` now has too; its
+data node has 7 coordinates instead of 5.
+
 **Images of a stored solution without a window** (#3661): `SC.renderer.RedrawAndGetImage(useRaytracer=True)`,
 `GetGraphicsData`, `ZoomAll` and `ZoomToItem` drew the current state also after `SetSolutionState(...,
 exu.ConfigurationType.Visualization)`, so every image of a solution showed its last step. A state written into the
@@ -98,8 +103,7 @@ mesh. `ObjectJointCurve` on it guides a body along a deformable solid or its red
 on a beam or in a mesh: the closest point of the curve is followed by a local Newton iteration, with the contact law and
 friction of the other sphere contacts; balls on rails, on wires and on flexible tubes.
 **`ObjectContactCurveCurve`** (#3662) is the contact of two tubes: point contact where they cross, line contact along
-a window of one curve where they are nearly parallel, blended in between; rods on rods, a cable lying across a tube,
-without friction so far.
+a window of one curve where they are nearly parallel, blended in between; rods on rods, a cable lying across a tube.
 How the curves are built, how smooth they must be for a use and how their users switch the segments is explained in
 {ref}`sec-theory-curves` (#3659); the example `curveMarkersDemo.py` (#3660) shows beads on a C1 and a C2 wire, a
 sleeve on a flexible cable and a marble on two rails, with the force at a jump of the curvature and the error of the

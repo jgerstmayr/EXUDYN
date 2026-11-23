@@ -58,6 +58,7 @@ contactCoordinateTest
 contactCurveCirclesFrictionTest
 contactCurveCirclesMarkersTest
 contactCurveCirclesModelsTest
+contactCurveCurveFrictionTest
 contactCurveCurveTest
 contactCurveExample
 contactCylinderCylinderRollingTest

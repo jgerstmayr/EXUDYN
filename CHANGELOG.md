@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 782 | 1.13.851 |
+| 1.13 | Newborn | 783 | 1.13.852 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.852** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCurve: friction, impact models, a contact force user function; the user function for ObjectContactSphereCurve (#3669)
+  - description: ObjectContactCurveCurve gets the contact law of the primitive contacts (ContactPrimitiveForce): the exponent, the impact models with the restitution coefficient and the regularized dry friction, for the point contact (its contact state, friction regime and impact velocity in the data node, which grows to 7 coordinates) and for each point of the line contact; the velocities of the contact points include the rotation of the frames of the curves, and a tangential force acts by the rotation Jacobians. A contactForceUserFunction replaces the law in ObjectContactCurveCurve (point contact, and per unit length at the points of the line contact) and in ObjectContactSphereCurve.
+  - **notes:** ObjectContactCurveCurve has the contact law of the primitive contacts - exponent, impact models with restitution coefficient, regularized dry friction - for its point and line contact, with the rotation of the curve frames in the velocities and torques; its data node has 7 coordinates. A contactForceUserFunction replaces the law in ObjectContactCurveCurve and in ObjectContactSphereCurve.
+  - date resolved: **2026-11-23 19:28**, date raised: 2026-11-23
 - **1.13.851** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam: a stress-free reference configuration, reference strains and curvatures (#3668)
   - description: ObjectANCFBeam with 2 or 3 nodes gets, as ObjectANCFCable2D, strainIsRelativeToReference (1: the reference configuration of the nodes is stress-free, 0: the straight beam, the default) and the constant referenceAxialShearStrain and referenceTwistCurvature, for precurved and pretwisted beams and for simplified thermal (bimetal) or piezoelectric strains; the cross-section deformation relative to the reference configuration as well.
   - **notes:** ObjectANCFBeam with 2 or 3 nodes has strainIsRelativeToReference (1: the reference configuration of the nodes is stress-free, 0: the straight beam, the default) and the constant referenceAxialShearStrain and referenceTwistCurvature, for precurved and pretwisted beams and simplified thermal (bimetal) or piezoelectric strains.

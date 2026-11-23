@@ -2435,7 +2435,7 @@ bool MainObjectContactCurveCurve::CheckPreAssembleConsistency(const MainSystem& 
 	if (nc != cObject->GetDataVariablesSize())
 	{
 		errorString = "ObjectContactCurveCurve: NodeGenericData (node " + EXUstd::ToString(dataNodeNumber) + ") must have " +
-			EXUstd::ToString(cObject->GetDataVariablesSize()) + " data coordinates: the segment and the curve parameter on curve 0, the same on curve 1, and the gap (found: " + EXUstd::ToString(nc) + ")";
+			EXUstd::ToString(cObject->GetDataVariablesSize()) + " data coordinates: the segment and the curve parameter on curve 0, the same on curve 1, the gap, the tangential velocity and the impact velocity (found: " + EXUstd::ToString(nc) + ")";
 		return false;
 	}
 	const ArrayIndex& markers = cObject->GetMarkerNumbers();

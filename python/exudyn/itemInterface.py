@@ -51,6 +51,8 @@ __all__ = [
     'ObjectConnectorCoordinateVectorJacobianUserFunction',
     'ObjectContactSphereTriangleContactForceUserFunction',
     'ObjectContactSphereCylinderContactForceUserFunction',
+    'ObjectContactSphereCurveContactForceUserFunction',
+    'ObjectContactCurveCurveContactForceUserFunction',
     'ObjectContactCylinderCylinderContactForceUserFunction',
     'ObjectContactConeConeContactForceUserFunction',
     'ObjectContactConeTriangleContactForceUserFunction',
@@ -288,6 +290,8 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'ObjectConnectorCoordinateVector,jacobianUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'bool'], ['mbs', 't', 'itemNumber', 'q', 'q_t', 'velocityLevel'], ['py::object'], ['ObjectConnectorCoordinateVectorJacobianUserFunction']],
         'ObjectContactSphereTriangle,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactSphereTriangleContactForceUserFunction']],
         'ObjectContactSphereCylinder,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactSphereCylinderContactForceUserFunction']],
+        'ObjectContactSphereCurve,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactSphereCurveContactForceUserFunction']],
+        'ObjectContactCurveCurve,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactCurveCurveContactForceUserFunction']],
         'ObjectContactCylinderCylinder,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactCylinderCylinderContactForceUserFunction']],
         'ObjectContactConeCone,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactConeConeContactForceUserFunction']],
         'ObjectContactConeTriangle,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactConeTriangleContactForceUserFunction']],
@@ -1736,6 +1740,71 @@ class ObjectContactSphereCylinderContactForceUserFunction(Protocol):
 
     Returns:
         np.ndarray: the global contact force on marker 0, a list or numpy array of 3 values
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, gap: float, gap_t: float, normal: np.ndarray, tangentialVelocity: np.ndarray, impactVelocity: float) -> np.ndarray: ...
+
+class ObjectContactSphereCurveContactForceUserFunction(Protocol):
+    r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
+    
+    contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
+    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
+    penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
+    friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
+    marker 0, and a tangential force acts with its torque on marker 0, only if dynamicFriction > 0, which needs a rigid
+    marker 0; its value is not used otherwise.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number :math:`i_N` of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+
+        gap (float): :math:`g`, the signed gap, negative in contact
+
+        gap_t (float): :math:`\dot g`, its rate: the relative velocity along the normal, negative while approaching
+
+        normal (np.ndarray): :math:`{}^{0}{\nv}`, the unit contact normal from marker 0 towards marker 1 (the output Director1)
+
+        tangentialVelocity (np.ndarray): :math:`{}^{0}{\vv}_t`, the velocity of marker 1 relative to marker 0 at the contact point, normal to :math:`{}^{0}{\nv}`
+
+        impactVelocity (float): the velocity of approach at the last impact, from the data node, for impact models
+
+    Returns:
+        np.ndarray: the global contact force on marker 0, a list or numpy array of 3 values
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, gap: float, gap_t: float, normal: np.ndarray, tangentialVelocity: np.ndarray, impactVelocity: float) -> np.ndarray: ...
+
+class ObjectContactCurveCurveContactForceUserFunction(Protocol):
+    r"""A user function which replaces the contact law of the point contact and of the points of the line contact: it.
+    
+    computes the contact force at a contact point from the gap, its rate, the contact normal, the tangential relative
+    velocity and the impact velocity, while the item computes the geometry and the contact state. It is called only in
+    contact. The force is the one on curve 0, the convention of the output variable Force; curve 1 gets its negative. A
+    penetration :math:`\delta = -g` pushes curve 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
+    friction force on curve 0 acts along the tangential velocity. At the points of the line contact the force is per
+    unit length of curve 0.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number :math:`i_N` of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+
+        gap (float): :math:`g`, the signed gap at the contact point, negative in contact
+
+        gap_t (float): :math:`\dot g`, its rate: the relative velocity along the normal, negative while approaching
+
+        normal (np.ndarray): :math:`{}^{0}{\nv}`, the unit contact normal from curve 0 towards curve 1
+
+        tangentialVelocity (np.ndarray): :math:`{}^{0}{\vv}_t`, the velocity of tube 1 relative to tube 0 at the contact point, normal to :math:`{}^{0}{\nv}`
+
+        impactVelocity (float): the velocity of approach at the last impact of the closest points, from the data node, for impact models
+
+    Returns:
+        np.ndarray: the global contact force on curve 0, a list or numpy array of 3 values
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, gap: float, gap_t: float, normal: np.ndarray, tangentialVelocity: np.ndarray, impactVelocity: float) -> np.ndarray: ...
 
@@ -8346,6 +8415,8 @@ class ObjectContactSphereCurve:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, the sphere, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; as the user function of ObjectContactSphereTriangle; type: ObjectContactSphereCurveContactForceUserFunction
+
         visualization: visualization data, see VObjectContactSphereCurve
 
     Notes:
@@ -8356,7 +8427,7 @@ class ObjectContactSphereCurve:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., curveRadius = 0., segmentHysteresis = 0, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., curveRadius = 0., segmentHysteresis = 0, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactSphereCurveContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -8372,6 +8443,7 @@ class ObjectContactSphereCurve:
         self.minimumImpactVelocity = minimumImpactVelocity
         self.impactModel = impactModel
         self.activeConnector = activeConnector
+        self.contactForceUserFunction = contactForceUserFunction
         self.visualization = _ItemVisualization(visualization, VObjectContactSphereCurve)
 
     def __iter__(self):
@@ -8391,6 +8463,7 @@ class ObjectContactSphereCurve:
         yield 'minimumImpactVelocity', self.minimumImpactVelocity
         yield 'impactModel', self.impactModel
         yield 'activeConnector', self.activeConnector
+        yield 'contactForceUserFunction', self.contactForceUserFunction
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
         yield 'Vcolor', dict(self.visualization)["color"]
@@ -8423,7 +8496,9 @@ class VObjectContactCurveCurve:
         return str(dict(self))
 
 class ObjectContactCurveCurve:
-    """A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves, without friction.
+    """A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves.
+    
+    Contact law, impact models and friction as for ObjectContactSphereCurve, or a contact force user function.
     
     Args:
         name: connector's unique name; type: str
@@ -8454,7 +8529,21 @@ class ObjectContactCurveCurve:
 
         segmentHysteresis: the distance in a curve parameter beyond the end of its active segment, from which on the segment is switched after a step; type: float
 
+        dynamicFriction: dynamic friction coefficient of the regularized dry friction, of the point and the line contact; type: float
+
+        frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to the tangential velocity (regularization), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
+
+        contactStiffnessExponent: exponent of the penetration in the normal contact law, of the point and the line contact [SI:1]; type: float
+
+        restitutionCoefficient: coefficient of restitution [SI:1] of the impact models (impactModel); must be > 0; type: float
+
+        minimumImpactVelocity: lower bound of the impact velocity in the impact models [SI:m/s]; type: float
+
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear damping), HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well; the linear damping is added in all models
+
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
+
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on curve 0 at a contact point, per unit length at the points of the line contact; the contact parameters of the item are then not used; see description below; type: ObjectContactCurveCurveContactForceUserFunction
 
         visualization: visualization data, see VObjectContactCurveCurve
 
@@ -8466,7 +8555,7 @@ class ObjectContactCurveCurve:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), curveRadius0 = 0., curveRadius1 = 0., contactStiffness = 0., contactDamping = 0., lineContactStiffness = 0., lineContactDamping = 0., lineContactLength = 0., numberOfIntegrationPoints = 8, lineContactAngle = 0.1, pointContactAngle = 0.2, segmentHysteresis = 0, activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), curveRadius0 = 0., curveRadius1 = 0., contactStiffness = 0., contactDamping = 0., lineContactStiffness = 0., lineContactDamping = 0., lineContactLength = 0., numberOfIntegrationPoints = 8, lineContactAngle = 0.1, pointContactAngle = 0.2, segmentHysteresis = 0, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCurveCurveContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -8481,7 +8570,14 @@ class ObjectContactCurveCurve:
         self.lineContactAngle = lineContactAngle
         self.pointContactAngle = pointContactAngle
         self.segmentHysteresis = segmentHysteresis
+        self.dynamicFriction = dynamicFriction
+        self.frictionProportionalZone = frictionProportionalZone
+        self.contactStiffnessExponent = contactStiffnessExponent
+        self.restitutionCoefficient = restitutionCoefficient
+        self.minimumImpactVelocity = minimumImpactVelocity
+        self.impactModel = impactModel
         self.activeConnector = activeConnector
+        self.contactForceUserFunction = contactForceUserFunction
         self.visualization = _ItemVisualization(visualization, VObjectContactCurveCurve)
 
     def __iter__(self):
@@ -8500,7 +8596,14 @@ class ObjectContactCurveCurve:
         yield 'lineContactAngle', self.lineContactAngle
         yield 'pointContactAngle', self.pointContactAngle
         yield 'segmentHysteresis', self.segmentHysteresis
+        yield 'dynamicFriction', self.dynamicFriction
+        yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'contactStiffnessExponent', self.contactStiffnessExponent
+        yield 'restitutionCoefficient', self.restitutionCoefficient
+        yield 'minimumImpactVelocity', self.minimumImpactVelocity
+        yield 'impactModel', self.impactModel
         yield 'activeConnector', self.activeConnector
+        yield 'contactForceUserFunction', self.contactForceUserFunction
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
         yield 'Vcolor', dict(self.visualization)["color"]

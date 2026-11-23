@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  11:10:47 (last modified)
+* @date         2026-11-23  19:03:08 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,6 +22,9 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
+#include <functional> //! AUTO: needed for std::function
+#include "Pymodules/PythonUserFunctions.h" //! AUTO: needed for user functions, without pybind11
+namespace py = pybind11;            //! AUTO: "py" used throughout in code
 
 //! AUTO: Parameters for class CObjectContactSphereCurveParameters
 class CObjectContactSphereCurveParameters // AUTO:
@@ -41,6 +44,7 @@ public: // AUTO:
     Real minimumImpactVelocity;                   //!< AUTO: must be >= 0; minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
     ContactImpactModel impactModel;               //!< AUTO: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
+    PythonUserFunctionBase< std::function<StdVector3D(const MainSystem&,Real,Index,Real,Real,StdVector3D,StdVector3D,Real)> > contactForceUserFunction;//!< AUTO: A Python function which replaces the contact law and returns the contact force on marker 0, the sphere, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; as the user function of ObjectContactSphereTriangle
     //! AUTO: default constructor with parameter initialization
     CObjectContactSphereCurveParameters()
     {
@@ -58,6 +62,7 @@ public: // AUTO:
         minimumImpactVelocity = 0.;
         impactModel = ContactImpactModel::Linear;
         activeConnector = true;
+        contactForceUserFunction = 0;
     };
 };
 
@@ -109,6 +114,21 @@ public: // AUTO:
     virtual CObjectContactSphereCurveParameters& GetParameters() { return parameters; }
     //! AUTO: Read access to parameters
     virtual const CObjectContactSphereCurveParameters& GetParameters() const { return parameters; }
+
+    //! AUTO: the user functions of the item, for the parallel computation (#2978)
+    virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override
+    {
+        list.Append(&parameters.contactForceUserFunction);
+    }
+
+    //! AUTO:  return true, if object has a computation user function
+    virtual bool HasUserFunction() const override
+    {
+        return (parameters.contactForceUserFunction!=0);
+    }
+
+    //! AUTO:  call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places
+    void EvaluateUserFunctionForce(Vector3D& force, const MainSystemBase& mainSystem, Real t, Real gap, Real gap_t, const Vector3D& normal, const Vector3D& tangentialVelocity, Real impactVelocity) const;
 
     //! AUTO:  Write (Reference) access to:the segment of the curve in the forces and the coordinates of the item, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
     void SetActiveSegment(const Index& value) { activeSegment = value; }

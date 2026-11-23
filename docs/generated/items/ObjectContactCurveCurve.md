@@ -6,7 +6,7 @@
 (sec-item-objectcontactcurvecurve)=
 # ObjectContactCurveCurve
 
-A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves, without friction.
+A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves. Contact law, impact models and friction as for ObjectContactSphereCurve, or a contact force user function.
 
 Author: Gerstmayr Johannes
 
@@ -34,7 +34,14 @@ The parameters of the item; in a dictionary, its type is 'ContactCurveCurve':
 | **lineContactAngle** | UReal |  | 0.1 | (symbol: $\alpha_l$) the crossing angle below which the contact is a line contact only [SI:rad] |
 | **pointContactAngle** | UReal |  | 0.2 | (symbol: $\alpha_p$) the crossing angle above which the contact is a point contact only [SI:rad]; between the two the forces are blended linearly |
 | **segmentHysteresis** | UReal |  | 0 | the distance in a curve parameter beyond the end of its active segment, from which on the segment is switched after a step |
+| **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient of the regularized dry friction, of the point and the line contact |
+| **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to the tangential velocity (regularization), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
+| **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent of the penetration in the normal contact law, of the point and the line contact [SI:1] |
+| **restitutionCoefficient** | PReal |  | 1. | (symbol: $e_\mathrm{res}$) coefficient of restitution [SI:1] of the impact models (impactModel); must be > 0 |
+| **minimumImpactVelocity** | UReal |  | 0. | (symbol: $\dot\delta_\mathrm{-,min}$) lower bound of the impact velocity in the impact models [SI:m/s] |
+| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear damping), HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well; the linear damping is added in all models |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
+| **contactForceUserFunction** | ObjectContactCurveCurveContactForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the contact law and returns the contact force on curve 0 at a contact point, per unit length at the points of the line contact; the contact parameters of the item are then not used; see description below |
 | **visualization** | VObjectContactCurveCurve |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -81,7 +88,7 @@ How the curves are built, their frame and continuity, and how the users switch t
 | curves | $\rv_0(s_0)$, $\rv_1(s_1)$ | the axes of the two tubes, of the curve markers m0 and m1, with the radii $r_0$, $r_1$ |
 | closest points | $s_0^*$, $s_1^*$ | the curve parameters of the closest points of the two axes |
 | crossing angle | $\alpha$ | the angle between the tangents at the closest points, in $[0,\, \pi/2]$ |
-| data coordinates | $\xv=[x_0,\,\ldots,\,x_4]\tp$ | the active segment of curve 0 (0), $s_0^*$ (1), the active segment of curve 1 (2), $s_1^*$ (3), the gap at the closest points (4) |
+| data coordinates | $\xv=[x_0,\,\ldots,\,x_6]\tp$ | the active segment of curve 0 (0), $s_0^*$ (1), the active segment of curve 1 (2), $s_1^*$ (3), the gap at the closest points (4), the norm of the tangential velocity there (5), the impact velocity (6) |
 
 ### The closest points
 
@@ -98,31 +105,81 @@ them. An iteration that does not converge is recorded as `closestPoints` in `exu
 ### Point and line contact
 
 With the normal $\nv = (\rv_1(s_1^*) - \rv_0(s_0^*))/d$ and the distance $d$ of the closest points, the gap is
-$g = d - r_0 - r_1$, and the **point contact** gives the force
-
-$$
-f_P = k_c \max(0,\, -g) - d_c\, \dot g \quad (g < 0), \qquad \dot g = \nv\tp (\vv_1 - \vv_0) ,
-$$
-
-from `contactStiffness` $k_c$ and `contactDamping` $d_c$, with the velocities $\vv_0$, $\vv_1$ of the curve points.
+$g = d - r_0 - r_1$ and the contact point $\pv = \rv_0(s_0^*) + (r_0 + g/2)\, \nv$. Its velocity on tube $k$ is
+that of the curve point with the rotation of the frame of the curve, $\vv_k + \tomega_k \times (\pv - \rv_k)$, and
+$\Delta\vv$ that on tube 1 relative to tube 0, with $\dot g = \nv\tp \Delta\vv$. The **point contact** gives the force
+$\fv_P$ on curve 0 of the contact law of ObjectContactSphereCurve, see [](#sec-item-objectcontactspheresphere): the
+normal force from the penetration $\delta = -g$ with `contactStiffness` $k_c$, the exponent $n_\mathrm{exp}$,
+`contactDamping` $d_c$ and the impact model, and the regularized dry friction with $\mu_d$ and
+`frictionProportionalZone` on the tangential part of $\Delta\vv$; for $n_\mathrm{exp} = 1$, the linear model and
+no friction, $\fv_P = (k_c\, g + d_c\, \dot g)\, \nv$. As there, the data node decides on contact and on the friction
+regime during the Newton iteration of a step (active set), and holds the impact velocity.
 The **line contact** integrates along curve 0 over the window of length $L_c$ = `lineContactLength` about $s_0^*$,
 at the midpoints $\xi_j$ of $n_I$ = `numberOfIntegrationPoints` equal parts, $w_j = L_c/n_I$; each point is projected on curve 1,
 $\eta_j$ the closest point of curve 1 to $\rv_0(\xi_j)$, and with its gap $g_j$ and normal $\nv_j$
 
 $$
-f_j = w_j\, |\rv_0'(\xi_j)| \left( k_l \max(0,\, -g_j) - d_l\, \dot g_j \right) \quad (g_j < 0),
+\fv_j = w_j\, |\rv_0'(\xi_j)|\, \fv_l(g_j,\, \nv_j,\, \Delta\vv_j) \quad (g_j < 0),
 $$
 
-with `lineContactStiffness` $k_l$ and `lineContactDamping` $d_l$ per unit length. The two are blended by the
+the same contact law $\fv_l$ with `lineContactStiffness` $k_l$ and `lineContactDamping` $d_l$ per unit length, at
+the contact point of the pair, with the contact and the friction regime from the current state. The two are blended by the
 crossing angle: the weight of the line contact is 1 below `lineContactAngle` $\alpha_l$, 0 above
 `pointContactAngle` $\alpha_p$ and linear in between, the point contact has the complement; with
 $L_c = 0$ only the point contact acts (Meier, Wall, Popp, CMAME 315, 2017).
 
-Each force acts with $-f\nv$ on curve 0 and $+f\nv$ on curve 1, by the position Jacobians of the curves at the
-points; the normal is orthogonal to the tangents at the closest points and at the projections, so the motion of the
+Each force acts on curve 0 and with the opposite sign on curve 1, by the position Jacobians of the curves at the
+points, and with friction or a user function by the rotation Jacobians of their frames with the torque about the
+curve point; the normal is orthogonal to the tangents at the closest points and at the projections, so the motion of the
 points along the curves does not enter. The window is evaluated on the active segments, continued beyond their ends:
-on a deformable curve it should not reach far beyond a segment. There is no friction. The Jacobian is computed
-numerically.
+on a deformable curve it should not reach far beyond a segment. The Jacobian is computed numerically.
+
+### User function
+
+`contactForceUserFunction` replaces the contact law of the point contact and of each point of the line contact: it
+returns the force on curve 0 at a contact point from its gap, the rate of the gap, the normal, the tangential
+relative velocity and the impact velocity, as the user function of ObjectContactSphereTriangle; at the points of the
+line contact the force per unit length of curve 0, which is weighted as $\fv_j$ above. It is called only in contact
+and not for drawing: with it the contact forces are not drawn.
+
+**Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
+A user function which replaces the contact law of the point contact and of the points of the line contact: it
+computes the contact force at a contact point from the gap, its rate, the contact normal, the tangential relative
+velocity and the impact velocity, while the item computes the geometry and the contact state. It is called only in
+contact. The force is the one on curve 0, the convention of the output variable Force; curve 1 gets its negative. A
+penetration $\delta = -g$ pushes curve 0 against the normal: the normal force $f_N > 0$ gives $-f_N\, \nv$; a
+friction force on curve 0 acts along the tangential velocity. At the points of the line contact the force is per
+unit length of curve 0.
+
+| arguments / return | type or size | description |
+|---|---|---|
+| `mbs` | MainSystem | provides MainSystem mbs in which underlying item is defined |
+| `t` | Real | current time in mbs |
+| `itemNumber` | Index | integer number $i_N$ of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...) |
+| `gap` | Real | $g$, the signed gap at the contact point, negative in contact |
+| `gap_t` | Real | $\dot g$, its rate: the relative velocity along the normal, negative while approaching |
+| `normal` | Vector3D | $\LU{0}{\nv}$, the unit contact normal from curve 0 towards curve 1 |
+| `tangentialVelocity` | Vector3D | $\LU{0}{\vv}_t$, the velocity of tube 1 relative to tube 0 at the contact point, normal to $\LU{0}{\nv}$ |
+| `impactVelocity` | Real | the velocity of approach at the last impact of the closest points, from the data node, for impact models |
+| **return value** | Vector3D | the global contact force on curve 0, a list or numpy array of 3 values |
+
+A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
+
+*Example*:
+
+```python
+#the linear contact law with regularized friction as a user function, for the point and the line contact
+def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity):
+    k, d, mu, vReg = 1e5, 1e3, 0.3, 1e-3
+    fN = -k*gap - d*gap_t                       #normal force, > 0 in compression
+    vt = tangentialVelocity
+    vtNorm = (vt[0]**2 + vt[1]**2 + vt[2]**2)**0.5
+    fT = mu*fN/max(vtNorm, vReg)                #regularized Coulomb friction
+    return [-fN*normal[i] + fT*vt[i] for i in range(3)]
+
+mbs.AddObject(ObjectContactCurveCurve(markerNumbers=[mRod, mFixed], nodeNumber=nData, curveRadius0=0.02, curveRadius1=0.02,
+              contactForceUserFunction=UFcontact))
+```
 
 (miniexample-objectcontactcurvecurve)=
 ## Mini example
@@ -138,7 +195,7 @@ rod = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=1, outerR
                           referencePosition=[0,0,0.05], gravity=[0,0,-9.81])
 mRod = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=rod)),
                      segments=curves.CurveMatrix([curves.LineSegment([-0.5,0,0], [0.5,0,0], normal=[0,0,1])])))
-nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1, 0.5, -1, 1, 0]))
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=7, initialCoordinates=[-1, 0.5, -1, 1, 0, 0, 0]))
 mbs.AddObject(ObjectContactCurveCurve(markerNumbers=[mRod, mFixed], nodeNumber=nData, curveRadius0=0.02, curveRadius1=0.02,
                                       contactStiffness=1e5, contactDamping=1e3))
 #the rod held upright and not turning
@@ -155,4 +212,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(rod, exu.OutputVariableType.Posi
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py) (TM), [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py) (TM)

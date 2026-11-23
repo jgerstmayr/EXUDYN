@@ -35,13 +35,15 @@ public:
 	Real angle;					//!< the crossing angle of the tangents, in [0, pi/2]
 	Real weightLine;			//!< the weight of the line contact, 1 - that of the point contact
 	bool converged;				//!< the iteration of the closest points converged
-	Real forcePoint;			//!< the normal force of the point contact, weighted; on curve 1 along normal
+	Vector3D deltaV;			//!< the velocity of tube 1 relative to tube 0 at the contact point
+	Vector3D forcePoint;		//!< the force of the point contact on curve 0, weighted
 
 	Index numberOfLinePoints;	//!< the points of the line contact, 0 if it does not act
 	Real lineS0[maxLinePoints];	//!< the curve parameters of the points on curve 0
 	Real lineS1[maxLinePoints];	//!< their projections on curve 1
-	Real lineForce[maxLinePoints];			//!< the normal forces, weighted, integrated; on curve 1 along lineNormal
+	Vector3D lineForce[maxLinePoints];		//!< the forces on curve 0, weighted, integrated
 	Vector3D lineNormal[maxLinePoints];		//!< from curve 0 to curve 1
+	Vector3D linePoint[maxLinePoints];		//!< the contact points, the middle of the gaps
 	CurveMarkerData lineCurve0[maxLinePoints];	//!< curve 0 at the points
 	CurveMarkerData lineCurve1[maxLinePoints];	//!< curve 1 at the projections
 

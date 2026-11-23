@@ -47,7 +47,7 @@ def Settings(endTime, steps):
 
 def Contact(mbs, m0, m1, s0, s1, **kwargs):
     """a contact of two curve markers, its closest points started at s0 and s1"""
-    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1, s0, -1, s1, 0]))
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=7, initialCoordinates=[-1, s0, -1, s1, 0, 0, 0]))
     return mbs.AddObject(ObjectContactCurveCurve(markerNumbers=[m0, m1], nodeNumber=nData, **kwargs))
 
 def Line(start, end, normal=[0, 0, 1], n=1):

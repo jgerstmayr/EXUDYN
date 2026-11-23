@@ -73,6 +73,16 @@ void CObjectContactSphereCurve::ComputeContact(const MarkerDataStructure& marker
 	bool hasContact = contactFromData ? (data[dataIndexGap] < 0) : (gap < 0);
 	if (hasContact && parameters.activeConnector)
 	{
+		if (parameters.contactForceUserFunction) //not for drawing
+		{
+			if (configuration != ConfigurationType::Visualization)
+			{
+				Real gapRate = normal * deltaV;
+				EvaluateUserFunctionForce(fVec, cSystemData->GetMainSystemBacklink(), markerData.GetTime(), gap, gapRate, normal,
+					deltaV - gapRate * normal, data[dataIndexImpactVel]);
+			}
+			return;
+		}
 		Vector3D fFriction;
 		bool frictionRegularizedRegion = data[dataIndexVtangent] < parameters.frictionProportionalZone;
 		ContactPrimitiveForce<Real>(parameters, data[dataIndexImpactVel], "ObjectContactSphereCurve", gap, normal, normal * deltaV,
