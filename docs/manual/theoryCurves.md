@@ -13,6 +13,7 @@ bodies and how their users pass from one segment to the next. The items themselv
 | [](#sec-item-markersuperelementcurve) | the curve through points embedded in a superelement - `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` |
 | [](#sec-item-objectjointcurve) | a point or a rigid body guided along a curve, with the curve parameter as a coordinate of the joint |
 | [](#sec-item-objectcontactspherecurve) | a penalty contact of a sphere with a tube, a curve with a radius |
+| [](#sec-item-objectcontactcirclecurve) | a penalty contact of a circle of a rigid marker, a wheel or a roller, with a tube |
 | [](#sec-item-objectcontactcurvecurve) | a penalty contact of two tubes, point contact where they cross, line contact where they are nearly parallel, with friction |
 
 The example `curveMarkersDemo.py` shows the three kinds of carriers together, with the problems of this section;

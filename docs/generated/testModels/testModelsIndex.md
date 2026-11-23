@@ -54,6 +54,7 @@ connectorOutputVariablesTest
 connectorRigidBodySpringDamperTest
 constraintDriftTest
 contactBeamImpactTest
+contactCircleCurveTest
 contactComparisonTest
 contactCoordinateTest
 contactCurveCirclesFrictionTest

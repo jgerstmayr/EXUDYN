@@ -52,6 +52,7 @@ __all__ = [
     'ObjectContactSphereTriangleContactForceUserFunction',
     'ObjectContactSphereCylinderContactForceUserFunction',
     'ObjectContactSphereCurveContactForceUserFunction',
+    'ObjectContactCircleCurveContactForceUserFunction',
     'ObjectContactCurveCurveContactForceUserFunction',
     'ObjectContactCylinderCylinderContactForceUserFunction',
     'ObjectContactConeConeContactForceUserFunction',
@@ -120,48 +121,49 @@ __all__ = [
     'ObjectContactFrictionCircleCable2D', 'VObjectContactSphereSphere', 'ObjectContactSphereSphere',
     'VObjectContactSphereTorus', 'ObjectContactSphereTorus', 'VObjectContactSphereTriangle',
     'ObjectContactSphereTriangle', 'VObjectContactSphereCylinder', 'ObjectContactSphereCylinder',
-    'VObjectContactSphereCurve', 'ObjectContactSphereCurve', 'VObjectContactCurveCurve',
-    'ObjectContactCurveCurve', 'VObjectContactCylinderCylinder', 'ObjectContactCylinderCylinder',
-    'VObjectContactConeCone', 'ObjectContactConeCone', 'VObjectContactConeTriangle',
-    'ObjectContactConeTriangle', 'VObjectContactConvexConvex', 'ObjectContactConvexConvex',
-    'VObjectContactPrimitiveConvex', 'ObjectContactPrimitiveConvex',
-    'VObjectContactCylinderTriangle', 'ObjectContactCylinderTriangle', 'VObjectJournalBearing',
-    'ObjectJournalBearing', 'VObjectContactCurveCircles', 'ObjectContactCurveCircles',
-    'CamFollowerContactPlanar', 'VCamFollowerContactPlanar', 'VObjectJointGeneric',
-    'ObjectJointGeneric', 'GenericJoint', 'VGenericJoint', 'VObjectJointRevoluteZ',
-    'ObjectJointRevoluteZ', 'RevoluteJointZ', 'VRevoluteJointZ', 'VObjectJointPrismaticX',
-    'ObjectJointPrismaticX', 'PrismaticJointX', 'VPrismaticJointX', 'VObjectJointHelicalZ',
-    'ObjectJointHelicalZ', 'HelicalJointZ', 'VHelicalJointZ', 'VObjectJointSpherical',
-    'ObjectJointSpherical', 'SphericalJoint', 'VSphericalJoint', 'VObjectJointRollingDisc',
-    'ObjectJointRollingDisc', 'RollingDiscJoint', 'VRollingDiscJoint', 'VObjectJointRevolute2D',
-    'ObjectJointRevolute2D', 'RevoluteJoint2D', 'VRevoluteJoint2D', 'VObjectJointPrismatic2D',
-    'ObjectJointPrismatic2D', 'PrismaticJoint2D', 'VPrismaticJoint2D', 'VObjectJointSliding',
-    'ObjectJointSliding', 'SlidingJoint', 'VSlidingJoint', 'VObjectJointCurve', 'ObjectJointCurve',
-    'CurveJoint', 'VCurveJoint', 'VObjectJointSliding2D', 'ObjectJointSliding2D', 'SlidingJoint2D',
-    'VSlidingJoint2D', 'VObjectJointALEMoving2D', 'ObjectJointALEMoving2D', 'ALEMovingJoint2D',
-    'VALEMovingJoint2D', 'VMarkerBodyMass', 'MarkerBodyMass', 'VMarkerBodyPosition',
-    'MarkerBodyPosition', 'VMarkerBodyRigid', 'MarkerBodyRigid', 'VMarkerNodePosition',
-    'MarkerNodePosition', 'VMarkerNodeRigid', 'MarkerNodeRigid', 'VMarkerNodeCoordinate',
-    'MarkerNodeCoordinate', 'VMarkerNodeCoordinates', 'MarkerNodeCoordinates',
-    'VMarkerNodeODE1Coordinate', 'MarkerNodeODE1Coordinate', 'VMarkerNodeRotationCoordinate',
-    'MarkerNodeRotationCoordinate', 'VMarkerBodiesRelativeTranslationCoordinate',
-    'MarkerBodiesRelativeTranslationCoordinate', 'VMarkerBodiesRelativeRotationCoordinate',
-    'MarkerBodiesRelativeRotationCoordinate', 'VMarkerSuperElementPosition',
-    'MarkerSuperElementPosition', 'VMarkerSuperElementRigid', 'MarkerSuperElementRigid',
-    'VMarkerKinematicTreeRigid', 'MarkerKinematicTreeRigid', 'VMarkerObjectODE2Coordinates',
-    'MarkerObjectODE2Coordinates', 'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape',
-    'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates', 'VMarkerBodyBeamShape',
-    'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser',
-    'VMarkerRigidCurve', 'MarkerRigidCurve', 'VMarkerBeamCurve', 'MarkerBeamCurve',
-    'VMarkerSuperElementCurve', 'MarkerSuperElementCurve', 'VLoadForceVector', 'LoadForceVector',
-    'Force', 'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque', 'VTorque',
-    'VLoadMassProportional', 'LoadMassProportional', 'Gravity', 'VGravity', 'VLoadCoordinate',
-    'LoadCoordinate', 'VLoadDistributed', 'LoadDistributed', 'VSensorNode', 'SensorNode',
-    'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement',
-    'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker',
-    'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
-    'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell',
-    'MaterialSolidBasic', 'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin',
+    'VObjectContactSphereCurve', 'ObjectContactSphereCurve', 'VObjectContactCircleCurve',
+    'ObjectContactCircleCurve', 'VObjectContactCurveCurve', 'ObjectContactCurveCurve',
+    'VObjectContactCylinderCylinder', 'ObjectContactCylinderCylinder', 'VObjectContactConeCone',
+    'ObjectContactConeCone', 'VObjectContactConeTriangle', 'ObjectContactConeTriangle',
+    'VObjectContactConvexConvex', 'ObjectContactConvexConvex', 'VObjectContactPrimitiveConvex',
+    'ObjectContactPrimitiveConvex', 'VObjectContactCylinderTriangle',
+    'ObjectContactCylinderTriangle', 'VObjectJournalBearing', 'ObjectJournalBearing',
+    'VObjectContactCurveCircles', 'ObjectContactCurveCircles', 'CamFollowerContactPlanar',
+    'VCamFollowerContactPlanar', 'VObjectJointGeneric', 'ObjectJointGeneric', 'GenericJoint',
+    'VGenericJoint', 'VObjectJointRevoluteZ', 'ObjectJointRevoluteZ', 'RevoluteJointZ',
+    'VRevoluteJointZ', 'VObjectJointPrismaticX', 'ObjectJointPrismaticX', 'PrismaticJointX',
+    'VPrismaticJointX', 'VObjectJointHelicalZ', 'ObjectJointHelicalZ', 'HelicalJointZ',
+    'VHelicalJointZ', 'VObjectJointSpherical', 'ObjectJointSpherical', 'SphericalJoint',
+    'VSphericalJoint', 'VObjectJointRollingDisc', 'ObjectJointRollingDisc', 'RollingDiscJoint',
+    'VRollingDiscJoint', 'VObjectJointRevolute2D', 'ObjectJointRevolute2D', 'RevoluteJoint2D',
+    'VRevoluteJoint2D', 'VObjectJointPrismatic2D', 'ObjectJointPrismatic2D', 'PrismaticJoint2D',
+    'VPrismaticJoint2D', 'VObjectJointSliding', 'ObjectJointSliding', 'SlidingJoint',
+    'VSlidingJoint', 'VObjectJointCurve', 'ObjectJointCurve', 'CurveJoint', 'VCurveJoint',
+    'VObjectJointSliding2D', 'ObjectJointSliding2D', 'SlidingJoint2D', 'VSlidingJoint2D',
+    'VObjectJointALEMoving2D', 'ObjectJointALEMoving2D', 'ALEMovingJoint2D', 'VALEMovingJoint2D',
+    'VMarkerBodyMass', 'MarkerBodyMass', 'VMarkerBodyPosition', 'MarkerBodyPosition',
+    'VMarkerBodyRigid', 'MarkerBodyRigid', 'VMarkerNodePosition', 'MarkerNodePosition',
+    'VMarkerNodeRigid', 'MarkerNodeRigid', 'VMarkerNodeCoordinate', 'MarkerNodeCoordinate',
+    'VMarkerNodeCoordinates', 'MarkerNodeCoordinates', 'VMarkerNodeODE1Coordinate',
+    'MarkerNodeODE1Coordinate', 'VMarkerNodeRotationCoordinate', 'MarkerNodeRotationCoordinate',
+    'VMarkerBodiesRelativeTranslationCoordinate', 'MarkerBodiesRelativeTranslationCoordinate',
+    'VMarkerBodiesRelativeRotationCoordinate', 'MarkerBodiesRelativeRotationCoordinate',
+    'VMarkerSuperElementPosition', 'MarkerSuperElementPosition', 'VMarkerSuperElementRigid',
+    'MarkerSuperElementRigid', 'VMarkerKinematicTreeRigid', 'MarkerKinematicTreeRigid',
+    'VMarkerObjectODE2Coordinates', 'MarkerObjectODE2Coordinates', 'VMarkerBodyCable2DShape',
+    'MarkerBodyCable2DShape', 'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates',
+    'VMarkerBodyBeamShape', 'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser',
+    'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve', 'MarkerRigidCurve',
+    'VMarkerBeamCurve', 'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve',
+    'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
+    'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
+    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed',
+    'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody',
+    'SensorBody', 'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree',
+    'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
+    'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
+    'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'MaterialSolidMooneyRivlin',
     ]
 
 
@@ -291,6 +293,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'ObjectContactSphereTriangle,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactSphereTriangleContactForceUserFunction']],
         'ObjectContactSphereCylinder,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactSphereCylinderContactForceUserFunction']],
         'ObjectContactSphereCurve,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactSphereCurveContactForceUserFunction']],
+        'ObjectContactCircleCurve,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactCircleCurveContactForceUserFunction']],
         'ObjectContactCurveCurve,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactCurveCurveContactForceUserFunction']],
         'ObjectContactCylinderCylinder,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactCylinderCylinderContactForceUserFunction']],
         'ObjectContactConeCone,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactConeConeContactForceUserFunction']],
@@ -1744,6 +1747,39 @@ class ObjectContactSphereCylinderContactForceUserFunction(Protocol):
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, gap: float, gap_t: float, normal: np.ndarray, tangentialVelocity: np.ndarray, impactVelocity: float) -> np.ndarray: ...
 
 class ObjectContactSphereCurveContactForceUserFunction(Protocol):
+    r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
+    
+    contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
+    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
+    penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
+    friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
+    marker 0, and a tangential force acts with its torque on marker 0, only if dynamicFriction > 0, which needs a rigid
+    marker 0; its value is not used otherwise.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number :math:`i_N` of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+
+        gap (float): :math:`g`, the signed gap, negative in contact
+
+        gap_t (float): :math:`\dot g`, its rate: the relative velocity along the normal, negative while approaching
+
+        normal (np.ndarray): :math:`{}^{0}{\nv}`, the unit contact normal from marker 0 towards marker 1 (the output Director1)
+
+        tangentialVelocity (np.ndarray): :math:`{}^{0}{\vv}_t`, the velocity of marker 1 relative to marker 0 at the contact point, normal to :math:`{}^{0}{\nv}`
+
+        impactVelocity (float): the velocity of approach at the last impact, from the data node, for impact models
+
+    Returns:
+        np.ndarray: the global contact force on marker 0, a list or numpy array of 3 values
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, gap: float, gap_t: float, normal: np.ndarray, tangentialVelocity: np.ndarray, impactVelocity: float) -> np.ndarray: ...
+
+class ObjectContactCircleCurveContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
@@ -8452,6 +8488,130 @@ class ObjectContactSphereCurve:
         yield 'markerNumbers', self.markerNumbers
         yield 'nodeNumber', self.nodeNumber
         yield 'sphereRadius', self.sphereRadius
+        yield 'curveRadius', self.curveRadius
+        yield 'segmentHysteresis', self.segmentHysteresis
+        yield 'dynamicFriction', self.dynamicFriction
+        yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'contactStiffness', self.contactStiffness
+        yield 'contactDamping', self.contactDamping
+        yield 'contactStiffnessExponent', self.contactStiffnessExponent
+        yield 'restitutionCoefficient', self.restitutionCoefficient
+        yield 'minimumImpactVelocity', self.minimumImpactVelocity
+        yield 'impactModel', self.impactModel
+        yield 'activeConnector', self.activeConnector
+        yield 'contactForceUserFunction', self.contactForceUserFunction
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VObjectContactCircleCurve:
+    """Visualization data for ObjectContactCircleCurve.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerSegment: the number of cylinders per segment of the drawn tube; type: int
+
+        color: RGBA color of the circle and the tube; if R==-1, contact.color.cylinders is used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerSegment = pointsPerSegment
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerSegment', self.pointsPerSegment
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectContactCircleCurve:
+    r"""A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves.
+    
+    Contact law, friction and user function as for ObjectContactSphereCurve.
+    
+    Args:
+        name: connector's unique name; type: str
+
+        markerNumbers: list of markers: a rigid marker (marker 0), the center and frame of the circle, and a curve marker (marker 1), the axis of the tube; type: ArrayMarkerIndex
+
+        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 5: data[0] the active segment of the curve (-1: the segment that contains data[1]), data[1] the curve parameter of the closest point, initially near the circle, data[2] the gap, data[3] the norm of the tangential velocity, data[4] the impact velocity of the last post Newton step; type: NodeIndex
+
+        circleRadius: radius of the circle [SI:m]; type: float
+
+        circleAxis: the axis of the circle in the frame of marker 0, normalized [SI:1]; type: [float,float,float]
+
+        rimRadius: radius of the round rim about the circle, the tube radius of a torus [SI:m]; 0: a sharp rim; type: float
+
+        curveRadius: radius of the tube about the curve [SI:m]; 0: the curve itself, a wire; type: float
+
+        segmentHysteresis: the distance in :math:`s` beyond the end of the active segment, from which on the segment is switched after a step; type: float
+
+        dynamicFriction: dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
+
+        frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
+
+        contactStiffness: normal contact stiffness [SI:N/m] (units in case that :math:`n_\mathrm{exp}=1`); type: float
+
+        contactDamping: linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see sec-contact-damping for the negative contact force it gives at the end of a contact; type: float
+
+        contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
+
+        restitutionCoefficient: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems); type: float
+
+        minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
+
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
+
+        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
+
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, the circle, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; as the user function of ObjectContactSphereTriangle; type: ObjectContactCircleCurveContactForceUserFunction
+
+        visualization: visualization data, see VObjectContactCircleCurve
+
+    Notes:
+        Object has/provides the following types: ``Connector``
+
+        Requested Marker type: ``_None``
+
+        Requested Node type: ``GenericData``
+
+    """
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), circleRadius = 0., circleAxis = [0.,0.,1.], rimRadius = 0., curveRadius = 0., segmentHysteresis = 0, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCircleCurveContactForceUserFunction, int] = 0, visualization = None):
+        self.name = name
+        self.markerNumbers = copy.copy(markerNumbers)
+        self.nodeNumber = nodeNumber
+        self.circleRadius = circleRadius
+        self.circleAxis = np.array(circleAxis)
+        self.rimRadius = rimRadius
+        self.curveRadius = curveRadius
+        self.segmentHysteresis = segmentHysteresis
+        self.dynamicFriction = dynamicFriction
+        self.frictionProportionalZone = frictionProportionalZone
+        self.contactStiffness = contactStiffness
+        self.contactDamping = contactDamping
+        self.contactStiffnessExponent = contactStiffnessExponent
+        self.restitutionCoefficient = restitutionCoefficient
+        self.minimumImpactVelocity = minimumImpactVelocity
+        self.impactModel = impactModel
+        self.activeConnector = activeConnector
+        self.contactForceUserFunction = contactForceUserFunction
+        self.visualization = _ItemVisualization(visualization, VObjectContactCircleCurve)
+
+    def __iter__(self):
+        yield 'objectType', 'ContactCircleCurve'
+        yield 'name', self.name
+        yield 'markerNumbers', self.markerNumbers
+        yield 'nodeNumber', self.nodeNumber
+        yield 'circleRadius', self.circleRadius
+        yield 'circleAxis', self.circleAxis
+        yield 'rimRadius', self.rimRadius
         yield 'curveRadius', self.curveRadius
         yield 'segmentHysteresis', self.segmentHysteresis
         yield 'dynamicFriction', self.dynamicFriction

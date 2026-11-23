@@ -7226,6 +7226,27 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-3"></a>
+### RG23.7.3 — ObjectContactCircleCurve: a circle against a tube (2026-11-24)
+
+- #3674. **The item**: marker 0 a rigid marker with the circle (`circleRadius`, `circleAxis` in the marker frame,
+  `rimRadius` of a round rim), marker 1 a curve marker with `curveRadius`; the data node of ObjectContactSphereCurve
+  (segment, s, gap, tangential velocity, impact velocity), its contact law, friction, impact models and
+  contactForceUserFunction. The closest points with one parameter: the circle point closest to a point p is
+  c(p) = center + R u, u the unit part of p - center normal to the axis, and the curve point closest to the circle is
+  the root of g(s) = (r - c(r)) . r', since r - c is normal to the circle at c; Newton with the analytic
+  g' = (r' - C r') . r' + (r - c) . r'', C r' = R/|q| (P r' - (u . r') u) (CurveContact::ClosestCurvePointToCircle, with
+  CirclePoint). The force acts on marker 0 with its torque about the marker (always, a normal force with an axial part
+  has a torque), on the curve with the torque of a tangential force. Without a force the curve is not evaluated with
+  its Jacobians (as #3670).
+- **contactCircleCurveTest.py** (11.333289): (a) a wheel with a round rim at rest on a tube, the height to 1e-8 and the
+  force m g; (b) a disc thrown along a tube with mu = 0.3, rolling at the end with 1.33329 against 2/3 v0 = 1.33333,
+  omega R = v to 2e-5; (c) the same law as user function, the travel the same to 7e-8; (d) a wheel on a rail of four
+  3-node ObjectANCFBeam elements clamped at both ends, static (the contact closed in the data node, else the wheel is
+  free in the first iteration): the deflection 0.555 mm against 0.560 mm, the bending part exact, the shear part of
+  F L/(4 GA) 0.89 of it; a dynamic run oscillates without beam damping (0.515 mm at t = 1 s); (e) a wheel tilted by
+  30 degrees rests with its lowest point on the tube, the height exact. The mini example, its graphics reference;
+  raytraced images of (b) and (e) looked at.
 <a id="rg23-7-6"></a>
 ### RG23.7.6 — The roller coaster on flexible rails (2026-11-23)
 

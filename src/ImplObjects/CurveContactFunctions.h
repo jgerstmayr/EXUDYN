@@ -4,6 +4,7 @@
 * @details      Details:
 *               - ClosestCurvePoint: the point of a curve closest to a point
 *               - ClosestPointsOfCurves: the closest points of two curves
+*               - ClosestCurvePointToCircle: the point of a curve closest to a circle
 *               on the given segment (continued beyond its ends), or on the segment that contains the parameter in
 *               each iteration (curveMarkers.md sections 4.3, 4.4)
 *
@@ -134,6 +135,64 @@ namespace CurveContact {
 			}
 		}
 		if (switchSegments) { for (Index k = 0; k < 2; k++) { segment[k] = markers[k]->FindCurveSegment(s[k]); } }
+		return false;
+	}
+
+
+	//! the point of the circle with center, unit axis and radius closest to point p, and the derivative of it by p
+	//! applied to a vector v: C v = R/|q| (P v - (u . v) u), q = P (p - center), u = q/|q|, P the projection normal to
+	//! the axis; false if p is on the axis, where every point of the circle is closest
+	inline bool CirclePoint(const Vector3D& center, const Vector3D& axis, Real radius, const Vector3D& p, Vector3D& c, Vector3D& u, Real& qNorm)
+	{
+		Vector3D q = p - center;
+		q -= (q * axis) * axis;
+		qNorm = q.GetL2Norm();
+		if (!(qNorm > 0.)) { return false; }
+		u = (1. / qNorm) * q;
+		c = center + radius * u;
+		return true;
+	}
+
+	//! the point of the curve of curveMarker closest to the circle with center, unit axis and radius: a Newton
+	//! iteration on g(s) = (r(s) - c(r(s))) . r'(s) = 0, c(p) the point of the circle closest to p, from s, on segment
+	//! or with switchSegments on the segment that contains s in each iteration; g'(s) = (r' - C r') . r' + (r - c) . r'',
+	//! C the derivative of c by p; the step limited as in ClosestCurvePoint; false if it did not converge
+	inline bool ClosestCurvePointToCircle(const CSystemData& cSystemData, const CMarker& curveMarker, const Vector3D& center,
+		const Vector3D& axis, Real radius, Index& segment, Real& s, bool switchSegments, ConfigurationType configuration)
+	{
+		Real tolerance, minimumLimit, sStart, sEnd;
+		bool periodic;
+		CurveTolerances(curveMarker, tolerance, minimumLimit, sStart, sEnd, periodic);
+		CurveMarkerData curve;
+		for (Index it = 0; it < maxIterations; it++)
+		{
+			if (switchSegments) { segment = curveMarker.FindCurveSegment(s); }
+			curveMarker.ComputeCurveData(cSystemData, segment, s, false, curve, configuration);
+			const Vector3D& r1 = curve.position[1];
+			Vector3D c, u;
+			Real qNorm;
+			if (!CirclePoint(center, axis, radius, curve.position[0], c, u, qNorm)) { return false; }
+			const Vector3D d = curve.position[0] - c;
+			const Vector3D Pr1 = r1 - (r1 * axis) * axis;
+			const Vector3D Cr1 = (radius / qNorm) * (Pr1 - (u * r1) * u);
+			const Real g1 = r1 * d;
+			const Real g2 = (r1 - Cr1) * r1 + curve.position[2] * d;
+			const Real tangentNorm = r1.GetL2Norm();
+			if (tangentNorm == 0.) { return false; }
+			const Real limit = EXUstd::Maximum(d.GetL2Norm(), minimumLimit) / tangentNorm;
+			Real step = (g2 > 0.) ? -g1 / g2 : -EXUstd::SignReal(g1) * limit;
+			if (fabs(step) > limit) { step = EXUstd::SignReal(step) * limit; }
+			Real sNew = s + step;
+			if (!periodic) { sNew = EXUstd::Maximum(sStart, EXUstd::Minimum(sEnd, sNew)); }
+			const bool converged = fabs(sNew - s) <= tolerance;
+			s = sNew;
+			if (converged)
+			{
+				if (switchSegments) { segment = curveMarker.FindCurveSegment(s); }
+				return true;
+			}
+		}
+		if (switchSegments) { segment = curveMarker.FindCurveSegment(s); }
 		return false;
 	}
 

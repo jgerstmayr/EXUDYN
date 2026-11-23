@@ -321,6 +321,11 @@
    "by": "Claude-JG",
    "fingerprint": "611cdfc1aad6"
   },
+  "ObjectContactCircleCurve": {
+   "checked": "2026-11-23",
+   "by": "Claude-JG",
+   "fingerprint": "494f7dcc9179"
+  },
   "ObjectContactConvexConvex": {
    "checked": "2026-11-18",
    "by": "Claude-JG",

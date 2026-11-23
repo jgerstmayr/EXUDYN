@@ -17,6 +17,7 @@ ObjectContactSphereTorus
 ObjectContactSphereTriangle
 ObjectContactSphereCylinder
 ObjectContactSphereCurve
+ObjectContactCircleCurve
 ObjectContactCurveCurve
 ObjectContactCylinderCylinder
 ObjectContactConeCone

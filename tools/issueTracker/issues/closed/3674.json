@@ -1,0 +1,15 @@
+{
+  "number": 3674,
+  "title": "ObjectContactCircleCurve: a circle of a rigid marker against a tube",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "A penalty contact between a circle of a rigid marker - a wheel, a roller, with a sharp or a round rim (rimRadius) - and a tube, a curve marker with a radius: the point of the curve closest to the circle by a local Newton iteration on (r(s) - c(r(s))) . r'(s), c(p) the point of the circle closest to p; the contact law, friction, impact models and user function of ObjectContactSphereCurve; the force and its torque on the rigid marker, so that a wheel rolls on the tube.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 22:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactCircleCurve: the contact of a circle of a rigid marker - a wheel, a roller, with a sharp or a round rim - with a tube on a curve marker; the closest points by a Newton iteration in the curve parameter with the closest circle point in closed form; the contact law, friction, impact models and user function of the other tube contacts; a wheel rolls on rigid and flexible rails.",
+  "resolvedInVersion": "1.13.856"
+}

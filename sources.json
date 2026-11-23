@@ -81,6 +81,7 @@
         "src/ImplObjects/CObjectConnectorTorsionalSpringDamper.cpp",
         "src/ImplObjects/CObjectConnectorUser.cpp",
         "src/ImplObjects/CObjectContactCircleCable2D.cpp",
+        "src/ImplObjects/CObjectContactCircleCurve.cpp",
         "src/ImplObjects/CObjectContactConvexConvex.cpp",
         "src/ImplObjects/CObjectContactConvexRoll.cpp",
         "src/ImplObjects/CObjectContactCoordinate.cpp",

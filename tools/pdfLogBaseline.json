@@ -70,7 +70,7 @@
   {
    "kind": "line too wide",
    "key": "ContactImpactModel.Linear",
-   "count": 13
+   "count": 14
   },
   {
    "kind": "line too wide",
@@ -1265,7 +1265,7 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxstylestrong{impactModel}",
-   "count": 13
+   "count": 14
   },
   {
    "kind": "line too wide",
@@ -1285,7 +1285,7 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxstylestrong{pointsPerSegment}",
-   "count": 5
+   "count": 6
   },
   {
    "kind": "line too wide",
@@ -1760,7 +1760,7 @@
   {
    "kind": "line too wide",
    "key": "set true, if item is shown in visualization and false if it is not shown",
-   "count": 5
+   "count": 6
   },
   {
    "kind": "line too wide",

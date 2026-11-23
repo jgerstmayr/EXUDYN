@@ -15405,6 +15405,276 @@ mbs.AddObject(ObjectContactSphereCurve(markerNumbers=[mBall, mCurve], nodeNumber
         ],
     ))
 
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectContactCircleCurve   ++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectContactCircleCurve',
+    drawing=r'With `contact.show.cylinders`, the circle as cylinders of the rim radius (a thin ring for a sharp rim) and the tube along the curve (the curve marker draws the curve itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
+    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    addProtectedC=r"""    static constexpr Index nDataVariables = 5; //!< the data variables of the node
+    static constexpr Index dataIndexSegment = 0; //!< the active segment of the curve
+    static constexpr Index dataIndexCurveParameter = 1; //!< the curve parameter of the closest point, the start value of its iteration
+    static constexpr Index dataIndexGap = 2; //!< the gap
+    static constexpr Index dataIndexVtangent = 3; //!< the norm of the tangential velocity
+    static constexpr Index dataIndexImpactVel = 4; //!< the impact velocity of the last impact
+""",
+    author=r'Gerstmayr Johannes',
+    cParentClass=ParentClassCObjectConnector,
+    overallDescription=r'A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves. Contact law, friction and user function as for ObjectContactSphereCurve.',
+    classType=ClassTypeObject,
+    miniExample=r"""    #a wheel of radius 0.2 with its axis along y, dropped onto a fixed tube along x (the tube radius 0.02); the wheel
+    #moves only vertically
+    import exudyn.curves as curves
+    mTube = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)),
+                          segments=curves.CurveMatrix([curves.LineSegment([-1,0,0], [1,0,0], normal=[0,0,1])])))
+    wheel = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=0.02, outerRadius=0.2, axis=1),
+                                referencePosition=[0,0,0.25], gravity=[0,0,-9.81])
+    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=wheel))
+    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0.25])), mWheel],
+                               constrainedAxes=[1,1,0, 1,1,1]))
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1, 1, 0, 0, 0]))
+    mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mTube], nodeNumber=nData, circleRadius=0.2, circleAxis=[0,1,0],
+                                           curveRadius=0.02, contactStiffness=1e6, contactDamping=1e3))
+
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 1000
+    mbs.SolveDynamic(simulationSettings)
+
+    #at rest on the tube: 0.2 + 0.02 - m*g/k
+    exu.sys['testResult'] = mbs.GetObjectOutputBody(wheel, exu.OutputVariableType.Position)[2]
+    """,
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
+    #### Definition of quantities
+
+    | intermediate variables | symbol | description |
+    |---|---|---|
+    | marker m0 | $\LU{0}{\pv}_{m0}$, $\LU{0,m0}{\Am}$ | the center of the circle and the frame of the marker |
+    | circle | $\av$, $R$ | the unit axis $\av = \LU{0,m0}{\Am}\, \av_{loc}$ of `circleAxis` and the radius $R$ of the circle, with a rim of radius $r_R$ |
+    | curve of marker m1 | $\rv(s)$ | the axis of the tube, of radius $r_T$, at the curve parameter $s$, with its derivatives $\rv'$, $\rv''$ by $s$ |
+    | closest points | $s^*$, $\cv$ | the curve parameter of the point of the curve closest to the circle, and the point of the circle closest to it |
+    | data coordinates | $\xv=[x_0,\,\ldots,\,x_4]\tp$ | the active segment (0), the closest curve parameter (1), the gap (2), the norm of the tangential velocity (3), the impact velocity (4) |
+
+    #### The closest points
+
+    The point of the circle closest to a point $\pv$ is $\cv(\pv) = \LU{0}{\pv}_{m0} + R\, \uv$, with $\uv$ the unit part of
+    $\pv - \LU{0}{\pv}_{m0}$ normal to $\av$. The closest points of circle and curve are the root of
+
+    $$
+    g(s) = \left(\rv(s) - \cv(\rv(s))\right) \cdot \rv'(s) ,
+    $$
+
+    as $\rv - \cv$ is normal to the circle at $\cv$; a Newton iteration in $s$ with the derivative
+    $g' = (\rv' - \Cm\rv') \cdot \rv' + (\rv - \cv) \cdot \rv''$, $\Cm$ the derivative of $\cv$ by $\pv$, from the curve
+    parameter of the data node, with the steps limited and the segments switched as in ObjectContactSphereCurve. The
+    closest point is followed from step to step, so the initial curve parameter must be near it. A curve point on the
+    axis of the circle has no closest point of the circle. An iteration that does not converge is recorded in
+    `exudyn.diagnostics.localIterations`.
+
+    With $d = |\rv(s^*) - \cv|$, the normal $\nv = (\rv(s^*) - \cv)/d$ from the circle to the tube and the gap
+
+    $$
+    g = d - r_R - r_T ,
+    $$
+
+    the contact point is $\cv + (r_R + g/2)\, \nv$. Its velocity on the tube is that of the curve point $s^*$ with the
+    rotation of the frame of the curve, on the circle that of marker m0 with its rotation: a wheel rolls on the tube.
+
+    #### Connector forces
+
+    The contact law - the normal force from the penetration $\delta = -g$ with `contactStiffness`, the exponent,
+    `contactDamping` and the impact model, the regularized dry friction with $\mu_d$ and `frictionProportionalZone` - is
+    that of ObjectContactSphereCurve, with the same data node as active set, or `contactForceUserFunction` replaces it.
+    The force $\LU{0}{\fv}$ acts on marker 0 at the contact point, with its torque about $\LU{0}{\pv}_{m0}$ by the
+    rotation Jacobian of the marker; the curve gets $-\LU{0}{\fv}$ at the curve point $s^*$, and with friction or a user
+    function the torque about it by the rotation Jacobian of its frame. Without a force, the curve is not evaluated
+    with its Jacobians. The Jacobian is computed numerically.
+    """,
+    mainParentClass=MainParentClassMainObjectConnector,
+    objectType=ObjectTypeContact,
+    outputVariables=[
+        ItemOutputVariable(OVDistance, r'the gap $g$ (< 0: penetration), from the current configuration, also with activeConnector = False'),
+        ItemOutputVariable(OVPosition, 'the contact point (also for a positive gap, when no contact occurs)'),
+        ItemOutputVariable(OVSlidingCoordinate, r'the curve parameter $s^*$ of the closest point'),
+        ItemOutputVariable(OVVelocity, 'the velocity of the contact point on the tube relative to that on the circle'),
+        ItemOutputVariable(OVDirector1, r'the contact normal $\nv$, the unit vector from the circle (marker 0) towards the curve'),
+        ItemOutputVariable(OVForce, 'global contact force on marker 0, the circle; the curve gets its negative'),
+        ItemOutputVariable(OVTorque, 'global torque of the contact force on marker 0 about its position, the center of the circle'),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"""connector's unique name"""),
+        ItemParameter(type=TArrayIndex(ItemMarker, size=2), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m0,m1]\tp$list of markers: a rigid marker (marker 0), the center and frame of the circle, and a curve marker (marker 1), the axis of the tube"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 5: data[0] the active segment of the curve (-1: the segment that contains data[1]), data[1] the curve parameter of the closest point, initially near the circle, data[2] the gap, data[3] the norm of the tangential velocity, data[4] the impact velocity of the last post Newton step'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam, cFlags=CFMustBeGiven,
+            pythonName='circleRadius',
+            defaultValue=0.,
+            description=r'$R$radius of the circle [SI:m]'),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='circleAxis',
+            defaultValue=CppValue('Vector3D({0.,0.,1.})', '[0.,0.,1.]'),
+            description=r'$\av_{loc}$the axis of the circle in the frame of marker 0, normalized [SI:1]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='rimRadius',
+            defaultValue=0.,
+            description=r'$r_R$radius of the round rim about the circle, the tube radius of a torus [SI:m]; 0: a sharp rim'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='curveRadius',
+            defaultValue=0.,
+            description=r'$r_T$radius of the tube about the curve [SI:m]; 0: the curve itself, a wire'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='segmentHysteresis',
+            defaultValue=0,
+            description=r"""the distance in $s$ beyond the end of the active segment, from which on the segment is switched after a step"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='dynamicFriction',
+            defaultValue=0.,
+            description=r"""$\mu_d$dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionProportionalZone',
+            defaultValue=0.001,
+            description=r"""$v_{reg}$limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactStiffness',
+            defaultValue=0.,
+            description=r"""$k_c$normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactDamping',
+            defaultValue=0.,
+            description=r'$d_c$linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='contactStiffnessExponent',
+            defaultValue=1.,
+            description=r'$n_\mathrm{exp}$exponent in normal contact model [SI:1]'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='restitutionCoefficient',
+            defaultValue=1.,
+            description=r"""$e_\mathrm{res}$coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='minimumImpactVelocity',
+            defaultValue=0.,
+            description=r"""$\dot\delta_\mathrm{-,min}$minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)"""),
+        ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
+            pythonName='impactModel',
+            defaultValue='ContactImpactModel::Linear',
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='contactForceUserFunction',
+            defaultValue=0,
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, the circle, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; as the user function of ObjectContactSphereTriangle''',
+            userFunction=ObjectContactSphereTriangle_contactForceUserFunction,
+            userFunctionExample=r'''
+#the linear contact law with regularized friction as a user function
+def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity):
+    k, d, mu, vReg = 1e5, 1e3, 0.3, 1e-3
+    fN = -k*gap - d*gap_t                       #normal force, > 0 in compression
+    vt = tangentialVelocity
+    vtNorm = (vt[0]**2 + vt[1]**2 + vt[2]**2)**0.5
+    fT = mu*fN/max(vtNorm, vReg)                #regularized Coulomb friction
+    return [-fN*normal[i] + fT*vt[i] for i in range(3)]
+
+mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mCurve], nodeNumber=nData, circleRadius=0.2, circleAxis=[0,1,0],
+              curveRadius=0.02, contactForceUserFunction=UFcontact))
+'''),
+        ItemFunctionDef('HasUserFunction',
+            implementation='return (parameters.contactForceUserFunction!=0);'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateUserFunctionForce',
+            args='Vector3D& force, const MainSystemBase& mainSystem, Real t, Real gap, Real gap_t, const Vector3D& normal, const Vector3D& tangentialVelocity, Real impactVelocity',
+            description=r'call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='activeSegment',
+            defaultValue=DVInvalidIndex,
+            description=r'the segment of the curve in the forces and the coordinates of the item, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep'),
+        ItemParameter(type=TReal, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='initialCurveCoordinate',
+            defaultValue=0.,
+            description=r'the initial curve parameter, from the data node at Assemble, for an initial segment -1'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;"""),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetDataVariablesSize',
+            implementation='return nDataVariables;'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return true;'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunctionDef('PostDiscontinuousIterationStep'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return true;'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
+            pythonName='GetCurveSegment',
+            args='Index localMarker',
+            implementation='return (localMarker == 1) ? ActiveSegment() : EXUstd::InvalidIndex;',
+            description=r'the segment of the curve marker m1, which selects its coordinates'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ActiveSegment',
+            args='ConfigurationType configuration = ConfigurationType::Current',
+            description=r'the active segment of the curve: the member for the current configuration, else from the data node'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeContact',
+            args='const MarkerDataStructure& markerData, const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, CurveMarkerData& curve, Real& s, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData',
+            description=r'the closest point and the curve there, the gap, the normal, the contact point, the relative velocity and the force on marker 0'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', [],
+            description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
+        ItemRequestedTypes('Node', ['GenericData']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "ContactCircleCurve";',
+            description=r"Get type name of object (without keyword 'Object'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerSegment',
+            defaultValue=8,
+            description=r'the number of cylinders per segment of the drawn tube'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the circle and the tube; if R==-1, contact.color.cylinders is used'),
+        ],
+    ))
+
 #++++++++++++++++   ObjectContactCurveCurve   +++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def ObjectContactCurveCurve_contactForceUserFunction(mbs: MainSystem, t: Real, itemNumber: Index,

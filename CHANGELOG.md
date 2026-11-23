@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 786 | 1.13.855 |
+| 1.13 | Newborn | 787 | 1.13.856 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.856** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCircleCurve: a circle of a rigid marker against a tube (#3674)
+  - description: A penalty contact between a circle of a rigid marker - a wheel, a roller, with a sharp or a round rim (rimRadius) - and a tube, a curve marker with a radius: the point of the curve closest to the circle by a local Newton iteration on (r(s) - c(r(s))) . r'(s), c(p) the point of the circle closest to p; the contact law, friction, impact models and user function of ObjectContactSphereCurve; the force and its torque on the rigid marker, so that a wheel rolls on the tube.
+  - **notes:** ObjectContactCircleCurve: the contact of a circle of a rigid marker - a wheel, a roller, with a sharp or a round rim - with a tube on a curve marker; the closest points by a Newton iteration in the curve parameter with the closest circle point in closed form; the contact law, friction, impact models and user function of the other tube contacts; a wheel rolls on rigid and flexible rails.
+  - date resolved: **2026-11-23 22:00**, date raised: 2026-11-23
 - **1.13.855** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` rollerCoasterFlexible.py: the roller coaster on a flexible track (#3673)
   - description: The roller coaster of rollerCoaster.py on a closed chain of ObjectBeamGeometricallyExact elements along its spline, clamped on posts, with MarkerBeamCurve and the spline as reference curve; the track sags under its weight by a static solution and under the car, which runs with ObjectJointCurve and locked rotations; the undeformed track drawn as a thin line.
   - **notes:** rollerCoasterFlexible.py: the roller coaster of rollerCoaster.py on a flexible track of ObjectBeamGeometricallyExact elements on posts, the car on MarkerBeamCurve with the spline as reference curve; the track sags under its weight and under the car.

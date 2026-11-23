@@ -39,6 +39,10 @@ primitive contacts - the exponent, the impact models with the restitution coeffi
 for the point and the line contact, and a `contactForceUserFunction`, as `ObjectContactSphereCurve` now has too; its
 data node has 7 coordinates instead of 5.
 
+**`ObjectContactCircleCurve`** (#3674): a circle of a rigid marker - a wheel, a roller, with a sharp or a round rim -
+against a tube on a curve marker, with the contact law, friction and user function of the other tube contacts; a
+wheel rolls on a rigid or flexible rail.
+
 **`rollerCoasterFlexible.py`** (#3673): the roller coaster on a flexible track of geometrically exact beams on posts,
 the car on `MarkerBeamCurve` with the spline of the track as reference curve.
 
