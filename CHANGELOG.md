@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 769 | 1.13.838 |
+| 1.13 | Newborn | 770 | 1.13.839 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.839** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The SolutionViewer of the curve test models loads the solution of another system (#3656)
+  - description: jointCurveTest.py, jointCurveTracksTest.py, markerBeamCurveTest.py and markerSuperElementCurveTest.py simulate several systems, each written to the default solution file, so outside the test suite the SolutionViewer of an earlier system loads the file of a later one: a track with other segments (CMarkerRigidCurve::ComputeCurveData: invalid segment), the file of a refused RK44 run with its header only (LoadSolution: number of columns is inconsistent), or settings switched to file.write=False by a later part. Each simulation writes its own solution file; jointCurveTest restores the settings of (a) after the refused run, markerSuperElementCurveTest (d) uses its own settings.
+  - **notes:** The test models of the curve markers and ObjectJointCurve write each simulation into its own solution file, so the SolutionViewer of each system shows its own simulation.
+  - date resolved: **2026-11-23 10:28**, date raised: 2026-11-23
 - **1.13.838** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementCurve: a C2 curve through sample points embedded in a superelement (FFRF, reduced order, solid FEM, GenericODE2), optionally on an exact reference curve; FEMinterface.CurveSamples (#3655)
   - description: curveMarkers.md sections 4.5 and 4.6: the samples are weighted mesh nodes as MarkerSuperElementPosition; the curve is the cubic B-spline of their positions with knots at their curve parameters and the quasi-interpolant of MarkerBeamCurve (EGeometry::Curve::BSplineSegmentWeights), the ends of an open curve by the cubic through the 4 end samples; with referenceSegments in the body frame the reference curve plus the B-spline of the sample displacements, turning with the frame of the body; the director in the body frame. The Jacobians on all coordinates of the superelement (a subset per segment later). FEMinterface.CurveSamples embeds the points of a curve in the mesh: the nearest mesh nodes with the affine weights of least norm that reproduce the point. Test: a cantilever of tetrahedra under a tip force against the beam, the same mesh as ObjectFFRFreducedOrder, a mass point sliding along the curve of the reduced body.
   - **notes:** MarkerSuperElementCurve: a curve, continuous with its curvature, through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), each a weighted mean of mesh nodes, optionally on an exact reference curve in the body frame; FEMinterface.CurveSamples embeds a curve in the mesh; ObjectJointCurve guides a body along it.

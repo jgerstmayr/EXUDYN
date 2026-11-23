@@ -66,7 +66,7 @@ def Jump(x, w=10):
     mean = (c[w:] - c[:-w])/w #mean[k]: the mean of x[k:k+w]
     return np.max(np.abs(mean[w:] - mean[:-w]))
 
-def Run(segments):
+def Run(segments, name):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.1], size=5)])
@@ -91,6 +91,7 @@ def Run(segments):
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     settings.solution.file.write = not testIsActive
     settings.solution.file.writePeriod = 0.02
+    settings.solution.file.name = 'solution/jointCurveTracksTest' + name + '.txt' #its own file, for the SolutionViewer of its system
     settings.solution.sensors.writePeriod = tEnd/nSteps #every step
     mbs.SolveDynamic(settings)
     omega = mbs.GetSensorStoredData(sOmega)[:, 3]
@@ -101,7 +102,7 @@ def Run(segments):
 
 results = []
 for (name, segments) in tracks:
-    results.append(Run(segments))
+    results.append(Run(segments, name))
     exu.Print(name, ': jump of omega', results[-1][2], ', of alpha', results[-1][3], ', speed', results[-1][4], ', s', results[-1][5])
 
 jumpOmega = [r[2] for r in results]

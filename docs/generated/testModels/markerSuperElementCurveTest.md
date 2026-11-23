@@ -155,6 +155,7 @@ dynamic.timeIntegration.numberOfSteps = 500
 dynamic.timeIntegration.generalizedAlpha.spectralRadius = 0.8
 dynamic.solution.file.write = not testIsActive
 dynamic.solution.file.writePeriod = 0.005
+dynamic.solution.file.name = 'solution/markerSuperElementCurveTestC.txt' #its own file, for the SolutionViewer of (c)
 dynamic.timeIntegration.newton.relativeTolerance = 1e-10 #the drift is that of the Newton iteration
 dynamic.timeIntegration.newton.absoluteTolerance = 1e-12
 mbs.SolveDynamic(dynamic)
@@ -174,10 +175,15 @@ mbs.SetNodeParameter(nodeRigid, 'initialVelocities', [0.2, -0.1, 0.3, 0., 0.2, -
 nModes = len(mbs.GetNodeParameter(nodeModal, 'initialCoordinates'))
 mbs.SetNodeParameter(nodeModal, 'initialCoordinates_t', [0.05*cMath.cos(k) for k in range(nModes)])
 mbs.Assemble()
-dynamic.timeIntegration.endTime = 0.2
-dynamic.timeIntegration.numberOfSteps = 200
-dynamic.solution.file.write = False
-mbs.SolveDynamic(dynamic)
+dynamicD = exu.SimulationSettings() #new settings: mbsC keeps those of (c), with which the SolutionViewer finds its file
+dynamicD.timeIntegration.verboseMode = 0
+dynamicD.timeIntegration.endTime = 0.2
+dynamicD.timeIntegration.numberOfSteps = 200
+dynamicD.timeIntegration.generalizedAlpha.spectralRadius = 0.8
+dynamicD.timeIntegration.newton.relativeTolerance = 1e-10
+dynamicD.timeIntegration.newton.absoluteTolerance = 1e-12
+dynamicD.solution.file.write = False
+mbs.SolveDynamic(dynamicD)
 systemData = mbs.systemData
 q0 = np.array(systemData.GetODE2Coordinates())
 v0 = np.array(systemData.GetODE2Coordinates_t())

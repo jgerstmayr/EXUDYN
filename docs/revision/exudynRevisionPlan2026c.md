@@ -6273,6 +6273,10 @@ As RG23.5: the interface fits the future contact module.
 
 From RG23.6.1: the Jacobians are on all coordinates of the superelement, dense on a large mesh; the mesh nodes of the samples of a segment and the frame (curveMarkers.md section 4.5), with CurveCoordinatesDependOnSegment. ObjectFFRF and ObjectGenericODE2 are not tested yet.
 
+#### **CLOSED_RG23.6.3** The solution files of the curve test models: each simulation its own, for the SolutionViewer
+
+#3656 (maintainer 2026-11-23). CLOSED 2026-11-23: jointCurveTest, jointCurveTracksTest, markerBeamCurveTest and markerSuperElementCurveTest wrote all their systems into the default solution file, so the SolutionViewer of an earlier system loaded a later one (invalid segment, inconsistent columns, file.write switched off); each simulation writes its own file. [log](exudynRevisionLog2026c.md#rg23-6-3)
+
 ### **OPEN_RG23.7** Tube contact: a curve with a radius against spheres and circles, and two tubes
 
 curveMarkers.md sections 4.3 and 4.4. The contact primitives of RG9.12 (force law, impact model, user functions, drawing), a fixed number of contact points, the brute force over segment pairs filtered by the boxes, the closest point of each point by the local Newton, its failures reported through exu.diagnostics (RG9.17); two tubes with point contact at large crossing angles and line contact near parallel, blended. Test models: crossing cylinders (analytic), parallel cylinders, a wire wound on a cylinder (the non-unique case).

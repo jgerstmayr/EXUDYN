@@ -7226,6 +7226,19 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-6-3"></a>
+### RG23.6.3 — the solution files of the curve test models (2026-11-23)
+
+- #3656 (maintainer 2026-11-23: errors of the SolutionViewer when the models are run in Spyder). The test models of
+  RG23.4-RG23.6 simulate several systems, all into the default solution file, so the SolutionViewer of an earlier
+  system loaded the file of a later one: jointCurveTracksTest the track C4 with more segments on C1 (`invalid
+  segment` in the drawing of MarkerRigidCurve), jointCurveTest the file of the refused RK44 run of (e), header only,
+  and markerSuperElementCurveTest the settings of (c), set to `file.write = False` by (d). Each simulation now writes
+  its own file; jointCurveTest restores the settings of (a) after the refused run, markerSuperElementCurveTest (d) has
+  its own settings; markerBeamCurveTest had the same, without a visible error.
+- Checked with the viewer replaced by loading the file as it does and drawing rows of it into `GetGraphicsData()`:
+  all viewers of the four tests, rollerCoaster.py and slidingJointReactionTest.py draw without error; the results are
+  unchanged. The SolutionViewer itself cannot tell a file of the same columns from another system.
 <a id="rg23-6"></a>
 ### RG23.6 — MarkerSuperElementCurve on FFRF bodies and meshes (2026-11-23)
 
