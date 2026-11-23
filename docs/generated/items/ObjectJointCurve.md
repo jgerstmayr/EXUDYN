@@ -6,7 +6,7 @@
 (sec-item-objectjointcurve)=
 # ObjectJointCurve
 
-A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.
+A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.
 
 ## Interface
 
@@ -106,7 +106,8 @@ The equations use the active segment $x_{data0}$ during the Newton iterations, a
 segment is continued smoothly. After the Newton iteration has converged, the PostNewtonStep stores
 $x_{data1} \leftarrow s$ for the output and, when $s$ has left the segment by more than `segmentHysteresis`, sets
 the segment that contains $s$ and returns the distance to the segment as error, so that the discontinuous iteration
-repeats the step with the new segment when the error is larger than `discontinuous.iterationTolerance`. The curve
+repeats the step with the new segment when the error is larger than `discontinuous.iterationTolerance`. On a curve whose coordinates depend on the segment (MarkerBeamCurve),
+the joint then takes the coordinates of the new segment. The curve
 parameter at the start of the step is that of the data node at the start of the step, so a repeated step starts from
 the same $s$.
 
@@ -139,4 +140,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(joint, exu.OutputVariableType.Slidin
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)

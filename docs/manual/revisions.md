@@ -48,7 +48,9 @@ a line at each switch (#3642).
 position, frame, curvature, velocities and Jacobians; `mbs.GetMarkerCurveOutput` reads it from Python.
 **`ObjectJointCurve`** (#3650) guides a point or a rigid body along it - a slider on a rail, a roller coaster - with the
 curve parameter as a coordinate of the joint, the rotations about the curve frame lockable and a driving force along
-the curve.
+the curve. **`MarkerBeamCurve`** (#3651) is the curve along a chain of ANCF cables, open or closed (a belt), continuous
+with its curvature across the elements, which deforms with the cable; `ObjectJointCurve` on it guides a body along a
+flexible beam.
 
 **Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
 cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of

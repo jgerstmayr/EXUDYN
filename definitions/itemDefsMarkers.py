@@ -2592,6 +2592,7 @@ definitions.append(ItemDefinition(
             implementation='return curve.SwitchSegment(segment, s, hysteresis, jumps);'),
         ItemFunctionDef('GetCarrierMarkerNumber',
             implementation='return parameters.markerNumber;'),
+        ItemFunctionDef('GetCurveODE2Coordinates'),
         ItemFunctionDef('ComputeMarkerData'),
         ItemTypes('Marker', ['Curve'],
             description=r'return marker type'),
@@ -2612,3 +2613,111 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('UpdateGraphics'),
         ],
     ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerBeamCurve   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerBeamCurve',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r"""A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #a curve along 4 cable elements on a straight line of length 2, from x=0 to x=2
+    nodes = [mbs.AddNode(NodePointSlope1(referenceCoordinates=[0.5*i, 0, 0, 1, 0, 0])) for i in range(5)]
+    elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], physicsLength=0.5, physicsMassPerLength=1,
+                                              physicsBendingStiffness=1, physicsAxialStiffness=100)) for i in range(4)]
+    mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements))
+
+    mbs.Assemble()
+    #the point at s = 1.2 in segment 2
+    curve = mbs.GetMarkerCurveOutput(mCurve, s=1.2)
+    exu.sys['testResult'] = curve['position'][0][0] #1.2
+    """,
+    detailedDescription=r"""    #### The curve along the cable
+
+    The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the second node of each the first of the next, all
+    of the same reference length $h$; with `closed`, the second node of the last element is the first of the first.
+    Segment $i$ is element $e_i$, on $s \in [i h,\, (i+1) h]$, with $u = s/h - i$. With the current positions
+    $\pv_k$ of the nodes, the control points of the cubic B-spline are the local quasi-interpolant
+
+    $$
+    \cv_k = \frac{1}{6} \left( -\pv_{k-1} + 8 \pv_k - \pv_{k+1} \right) ,
+    $$
+
+    which reproduces cubic polynomials, so that the curve passes the nodes within $O(h^4)$, and the curve of segment $i$
+    is the uniform cubic B-spline of $\cv_{i-1}, \ldots, \cv_{i+2}$,
+
+    $$
+    \rv(s) = \sum_{l=0}^{3} B_l(u)\, \bv_l, \quad
+    \bv_0 = \frac{\cv_{i-1} + 4 \cv_i + \cv_{i+1}}{6}, \;
+    \bv_1 = \frac{2 \cv_i + \cv_{i+1}}{3}, \;
+    \bv_2 = \frac{\cv_i + 2 \cv_{i+1}}{3}, \;
+    \bv_3 = \frac{\cv_i + 4 \cv_{i+1} + \cv_{i+2}}{6} ,
+    $$
+
+    with the Bernstein polynomials $B_l$: continuous with its first and second derivative across the elements, so that
+    a body guided along it has a continuous angular velocity and acceleration, while the cable itself is only $C^1$.
+    Segment $i$ depends on the nodes $i-2, \ldots, i+3$; at the ends of an open chain the missing nodes are extrapolated
+    linearly, $\pv_{-1} = 2 \pv_0 - \pv_1$, $\pv_{-2} = 3 \pv_0 - 2 \pv_1$ (and at the other end alike), which keeps the
+    curve straight at its ends; a closed chain takes the nodes cyclically, and its curve parameter runs on beyond the
+    length $n h$, segment $i$ evaluated at the $s$ of the turn nearest to it. The curve is linear in the nodal positions,
+    $\rv(s) = \sum_k W_k(s)\, \pv_k$, so the position Jacobian is $W_k(s)$ on the position coordinates of node $k$ and 0
+    on its slopes, and its derivative by $s$ is $W_k'(s)$. The frame is that of a polynomial curve segment of
+    exudyn.cUtilities.Curve: the unit tangent, the unit part of `director` normal to it, and their cross product; the
+    angular velocity of the frame and its Jacobian follow from the change of the tangent.
+
+    The segment, and with it the coordinates of a user, are switched by the user after a step (ObjectJointCurve:
+    PostNewtonStep), which then updates its coordinates. The curve is drawn with pointsPerSegment points per segment.
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    addPublicC=r"""    mutable ArrayIndex chainNodes;    //!< the nodes of the chain, built at Assemble
+    mutable Real elementLength = 0.;    //!< the reference length of the elements
+    mutable Index positionDimension = 3; //!< 3 for ObjectANCFCable, 2 for ObjectANCFCable2D
+""",
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TArrayIndex(ItemObject), destination=DestComp+DestParam,
+            pythonName='bodyNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D, of the same reference length'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='closed',
+            defaultValue=False,
+            description=r'true for a closed chain (a belt), whose last element ends at the first node'),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='director',
+            defaultValue=CppValue('Vector3D({0.,0.,1.})', '[0.,0.,1.]'),
+            description=r'a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('ComputeCurveData'),
+        ItemFunctionDef('FindCurveSegment'),
+        ItemFunctionDef('SwitchCurveSegment'),
+        ItemFunctionDef('GetCurveODE2Coordinates'),
+        ItemFunctionDef('CurveCoordinatesDependOnSegment',
+            implementation='return true;'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemTypes('Marker', ['Curve'],
+            description=r'return marker type'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 3;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerSegment',
+            defaultValue=8,
+            description=r'the number of points per segment of the drawn curve'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the curve; R=-1.f means, that the default color of the markers is used'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+

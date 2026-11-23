@@ -1,0 +1,120 @@
+/** ***********************************************************************************************
+* @class        CMarkerBeamCurveParameters
+* @brief        Parameter class for CMarkerBeamCurve
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+* @date         2026-11-23  00:25:01 (last modified)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#ifndef CMARKERBEAMCURVEPARAMETERS__H
+#define CMARKERBEAMCURVEPARAMETERS__H
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+
+//! AUTO: Parameters for class CMarkerBeamCurveParameters
+class CMarkerBeamCurveParameters // AUTO:
+{
+public: // AUTO:
+    ArrayIndex bodyNumbers;                       //!< AUTO: the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D, of the same reference length
+    bool closed;                                  //!< AUTO: true for a closed chain (a belt), whose last element ends at the first node
+    Vector3D director;                            //!< AUTO: a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal
+    //! AUTO: default constructor with parameter initialization
+    CMarkerBeamCurveParameters()
+    {
+        bodyNumbers = ArrayIndex();
+        closed = false;
+        director = Vector3D({0.,0.,1.});
+    };
+};
+
+
+/** ***********************************************************************************************
+* @class        CMarkerBeamCurve
+* @brief        A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+//! AUTO: CMarkerBeamCurve
+class CMarkerBeamCurve: public CMarker // AUTO:
+{
+protected: // AUTO:
+    CMarkerBeamCurveParameters parameters; //! AUTO: contains all parameters for CMarkerBeamCurve
+
+public: // AUTO:
+    mutable ArrayIndex chainNodes;    //!< the nodes of the chain, built at Assemble
+    mutable Real elementLength = 0.;    //!< the reference length of the elements
+    mutable Index positionDimension = 3; //!< 3 for ObjectANCFCable, 2 for ObjectANCFCable2D
+
+    // AUTO: access functions
+    //! AUTO: Write (Reference) access to parameters
+    virtual CMarkerBeamCurveParameters& GetParameters() { return parameters; }
+    //! AUTO: Read access to parameters
+    virtual const CMarkerBeamCurveParameters& GetParameters() const { return parameters; }
+
+    //! AUTO:  operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors and loads
+    virtual void AssembleCoordinates(const CSystemData& cSystemData) override;
+
+    //! AUTO:  the curve of a curve marker at segment and s: position and its derivatives by s, frame, curvature vector, velocities, and with computeJacobian the Jacobians (current configuration only)
+    virtual void ComputeCurveData(const CSystemData& cSystemData, Index segment, Real s, bool computeJacobian, CurveMarkerData& curveData, ConfigurationType configuration) const override;
+
+    //! AUTO:  the segment of the curve of a curve marker that contains s
+    virtual Index FindCurveSegment(Real s) const override;
+
+    //! AUTO:  the active segment of a curve marker after a converged step: the segment that contains s if s has left segment by more than hysteresis, else segment; jumps is the number of segments passed
+    virtual Index SwitchCurveSegment(Index segment, Real s, Real hysteresis, Index& jumps) const override;
+
+    //! AUTO:  appends the ODE2 coordinates on which the curve of a curve marker at segment depends, in the order of the columns of its Jacobians; segment = -1: all coordinates of the curve
+    virtual void GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const override;
+
+    //! AUTO:  true if the coordinates of a curve marker depend on the segment
+    virtual bool CurveCoordinatesDependOnSegment() const override
+    {
+        return true;
+    }
+
+    //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker
+    virtual void ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const override;
+
+    //! AUTO:  return marker type
+    virtual Marker::Type GetType() const override
+    {
+        return Marker::Curve;
+    }
+
+    //! AUTO:  return dimension of connector, which an attached connector would have; for coordinate markers, it gives the number of coordinates used by the marker
+    virtual Index GetDimension(const CSystemData& cSystemData) const override
+    {
+        return 3;
+    }
+
+};
+
+
+
+#endif //#ifdef include once...

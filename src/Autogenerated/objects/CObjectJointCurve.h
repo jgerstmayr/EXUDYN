@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  23:44:56 (last modified)
+* @date         2026-11-23  00:35:11 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -48,7 +48,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectJointCurve
-* @brief        A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve), at the curve parameter \f$s\f$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and \f$s\f$ at the start of the step.
+* @brief        A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter \f$s\f$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and \f$s\f$ at the start of the step.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -71,11 +71,19 @@ class CObjectJointCurve: public CObjectConstraint // AUTO:
 {
 protected: // AUTO:
     CObjectJointCurveParameters parameters; //! AUTO: contains all parameters for CObjectJointCurve
+    mutable Index activeSegment;                  //!< AUTO: the segment of the curve in the equations and the coordinates of the joint, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    mutable Real initialCurveCoordinate;          //!< AUTO: the initial curve parameter, from the data node at Assemble, for an initial segment -1
 
 public: // AUTO:
     static constexpr Index curveCoordinateIndex = 0; //!< index of the algebraic coordinate of the change of s in the step
     static constexpr Index forcesStartIndex = 1; //!< first algebraic coordinate of the forces
     static constexpr Index torquesStartIndex = 4; //!< first algebraic coordinate of the torques (with rotation constraints)
+    //! AUTO: default constructor with parameter initialization
+    CObjectJointCurve()
+    {
+        activeSegment = EXUstd::InvalidIndex;
+        initialCurveCoordinate = 0.;
+    };
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
@@ -140,6 +148,26 @@ public: // AUTO:
 
     //! AUTO:  the reaction forces of the constraints g and h, without the equation of s
     virtual bool ComputeReactionForcesConnector(const CSystemData& systemData, TemporaryComputationData& temp, const Vector& reactionForces, Vector& localODE2) const override;
+
+    //! AUTO:  Write (Reference) access to:the segment of the curve in the equations and the coordinates of the joint, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    void SetActiveSegment(const Index& value) { activeSegment = value; }
+    //! AUTO:  Read (Reference) access to:the segment of the curve in the equations and the coordinates of the joint, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    const Index& GetActiveSegment() const { return activeSegment; }
+    //! AUTO:  Read (Reference) access to:the segment of the curve in the equations and the coordinates of the joint, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep
+    Index& GetActiveSegment() { return activeSegment; }
+
+    //! AUTO:  Write (Reference) access to:the initial curve parameter, from the data node at Assemble, for an initial segment -1
+    void SetInitialCurveCoordinate(const Real& value) { initialCurveCoordinate = value; }
+    //! AUTO:  Read (Reference) access to:the initial curve parameter, from the data node at Assemble, for an initial segment -1
+    const Real& GetInitialCurveCoordinate() const { return initialCurveCoordinate; }
+    //! AUTO:  Read (Reference) access to:the initial curve parameter, from the data node at Assemble, for an initial segment -1
+    Real& GetInitialCurveCoordinate() { return initialCurveCoordinate; }
+
+    //! AUTO:  the segment of the curve marker m1, which selects its coordinates
+    virtual Index GetCurveSegment(Index localMarker) const override
+    {
+        return (localMarker == 1) ? ActiveSegment() : EXUstd::InvalidIndex;
+    }
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration
     virtual bool HasDiscontinuousIteration() const override

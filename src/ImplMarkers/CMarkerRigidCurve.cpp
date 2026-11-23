@@ -37,6 +37,12 @@ void CMarkerRigidCurve::ComputeMarkerData(const CSystemData& cSystemData, bool c
 	cSystemData.GetCMarkers()[parameters.markerNumber]->ComputeMarkerData(cSystemData, computeJacobian, markerData);
 }
 
+//! the coordinates of the carrier marker, for every segment
+void CMarkerRigidCurve::GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const
+{
+	cSystemData.ComputeMarkerODE2LTGarray(parameters.markerNumber, ltgODE2, false);
+}
+
 void CMarkerRigidCurve::ComputeCurveData(const CSystemData& cSystemData, Index segment, Real s, bool computeJacobian,
 	CurveMarkerData& curveData, ConfigurationType configuration) const
 {

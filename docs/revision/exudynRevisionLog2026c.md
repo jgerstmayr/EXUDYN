@@ -7226,6 +7226,44 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-5"></a>
+### RG23.5 — MarkerBeamCurve on the ANCF cables (2026-11-23)
+
+- #3651; the construction of curveMarkers.md section 4.6 in its first form: the cubic B-spline of the **current nodal
+  positions** with the local quasi-interpolant $c_k = (-p_{k-1} + 8 p_k - p_{k+1})/6$, one segment per element, uniform
+  knots (all elements of the same length, checked); the Bernstein points of segment $i$ are a constant $4 \times 6$ map
+  of the nodes $i-2 \ldots i+3$ (`BeamCurveSegmentNodes`), built at each evaluation as a cubic polynomial segment of
+  `EGeometry::Curve` (new static `PolynomialSegment`, `EvaluateSegment`; `Initialize` and `Evaluate` use them), so
+  frame, curvature and their derivatives come from the curve class. The reference curve is the B-spline of the
+  reference nodes as well (not a separate exact curve; an option later). Open chains: the nodes beyond the ends
+  extrapolated linearly ($p_{-1} = 2p_0 - p_1$, $p_{-2} = 3p_0 - 2p_1$), which makes the ends straight - $O(h^2)$ there,
+  the end slopes of the cable are not used; closed chains cyclic, the curve parameter runs on (segment $i$ evaluated at
+  the $s$ of the nearest turn, `SwitchCurveSegment` cyclic). ObjectANCFCable and ObjectANCFCable2D; the frame from a
+  constant global `director`; the rotation Jacobian from the change of the tangent,
+  $\omega = t \times \dot t - ((t \cdot d)(b \cdot \dot t)/|P d|)\, t$.
+- **The coordinates by segment**: `CMarker::GetCurveODE2Coordinates(segment)` (MarkerRigidCurve: those of the carrier;
+  MarkerBeamCurve: the coordinates of the up to 6 nodes of the segment, in the order of the Jacobian columns),
+  `CurveCoordinatesDependOnSegment`, `CObjectConnector::GetCurveSegment(localMarker)` used by
+  `AssembleObjectLTGLists`; `ComputeMarkerODE2LTGarray` of a curve marker gives all its coordinates (segment -1).
+  ObjectJointCurve keeps the segment of its equations and coordinates in a member, set from the data node in
+  CheckPreAssembleConsistency (before the lists are built; the C node has no initial values then), switched in
+  PostNewtonStep with `UpdateLTGLists` on a beam curve; a step reduction does not reset it, the segment is continued
+  smoothly; its Jacobian takes the number of the curve's columns from its own list. `mbs.GetMarkerCurveOutput` returns
+  'coordinates' with the Jacobians.
+- The joint on a beam curve with locked rotations: the derivative of the curvature terms by the coordinates is taken
+  as for a rigid curve (the frame turned), not the change of the curvature with the deformation - an approximate
+  Jacobian of the equation of $s$, the residual exact; not tested yet.
+- Test model `markerBeamCurveTest.py` (549.027014): (a) a sine on 8 elements: $r, r', r''$ continuous at the element
+  boundaries to 6e-14, the nodes passed within 1.6e-4 ($h = 0.25$, amplitude 0.1), $J \dot q$ = velocity and angular
+  velocity, $J_s \dot q$ against a difference, to 3e-14; (b) a mass point sliding on a flexible cantilever of 10
+  elements under gravity and a tip load, ObjectJointCurve on MarkerBeamCurve against ObjectJointSliding on the elements:
+  positions to 1.1e-4, $s$ to 5.6e-5, tip deflection 0.5380 against 0.5385 (the B-spline is not the Hermite curve of the
+  elements); (c) a fixed closed ring of 12 cables, a mass point 1.28 turns around: speed kept to 4e-6 relative, the
+  curve 2.1e-3 inside the radius at $h = 0.52$ (the $O(h^4)$ of the quasi-interpolant; a start at a node needs the
+  start on the curve, not at the node). Mini example `MarkerBeamCurve.py`.
+- Not done: unequal element lengths (the knots of the quasi-interpolant), the exact reference curve, ObjectANCFBeam
+  (cubic extension first, section 4.6), the plates; a joint test with locked rotations on a beam curve.
+
 <a id="rg23-4"></a>
 ### RG23.4 — ObjectJointCurve on the curve marker (2026-11-22)
 

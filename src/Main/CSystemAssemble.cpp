@@ -916,9 +916,12 @@ void CSystem::AssembleObjectLTGLists(Index objectIndex, ArrayIndex& ltgListODE2,
 
 		//+++++++++++++++++++++++++++++++++++++++
 		//process markers --> they have associated coordinates
-		for (Index markerNumber : connector->GetMarkerNumbers())
+		for (Index k = 0; k < connector->GetMarkerNumbers().NumberOfItems(); k++)
 		{
-			cSystemData.ComputeMarkerODE2LTGarray(markerNumber, ltgListODE2, false);
+			Index markerNumber = connector->GetMarkerNumbers()[k];
+			Index segment = connector->GetCurveSegment(k); //a curve marker: the coordinates of the segment
+			if (segment != EXUstd::InvalidIndex) { cSystemData.GetCMarkers()[markerNumber]->GetCurveODE2Coordinates(cSystemData, segment, ltgListODE2); }
+			else { cSystemData.ComputeMarkerODE2LTGarray(markerNumber, ltgListODE2, false); }
 
 			cSystemData.ComputeMarkerODE1DataLTGarray(markerNumber, ltgListODE1, ltgListData, false);
 		}

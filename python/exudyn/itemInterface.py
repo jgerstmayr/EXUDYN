@@ -149,15 +149,15 @@ __all__ = [
     'MarkerBodyCable2DShape', 'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates',
     'VMarkerBodyBeamShape', 'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser',
     'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve', 'MarkerRigidCurve',
-    'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
-    'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
-    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed',
-    'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody',
-    'SensorBody', 'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree',
-    'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
-    'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
-    'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
-    'MaterialSolidMooneyRivlin',
+    'VMarkerBeamCurve', 'MarkerBeamCurve', 'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce',
+    'VLoadTorqueVector', 'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional',
+    'LoadMassProportional', 'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate',
+    'VLoadDistributed', 'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject',
+    'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement', 'SensorSuperElement',
+    'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad',
+    'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh',
+    'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic',
+    'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin',
     ]
 
 
@@ -10027,7 +10027,7 @@ class VObjectJointCurve:
         return str(dict(self))
 
 class ObjectJointCurve:
-    """A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve), at the curve parameter :math:`s`, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked.
+    """A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter :math:`s`, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked.
     
     The data node holds the active segment of the curve and :math:`s` at the start of the step.
     
@@ -11382,6 +11382,67 @@ class MarkerRigidCurve:
         yield 'name', self.name
         yield 'markerNumber', self.markerNumber
         yield 'segments', self.segments
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VMarkerBeamCurve:
+    """Visualization data for MarkerBeamCurve.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerSegment: the number of points per segment of the drawn curve
+
+        color: RGBA color of the curve; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerSegment = pointsPerSegment
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerSegment', self.pointsPerSegment
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MarkerBeamCurve:
+    """A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable.
+    
+    The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
+    
+    Args:
+        name: marker's unique name; type: str
+
+        bodyNumbers: the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D, of the same reference length; type: ArrayObjectIndex
+
+        closed: true for a closed chain (a belt), whose last element ends at the first node; type: bool
+
+        director: a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; type: [float,float,float]
+
+        visualization: visualization data, see VMarkerBeamCurve
+
+    """
+    def __init__(self, name = '', bodyNumbers = [], closed = False, director = [0.,0.,1.], visualization = None):
+        self.name = name
+        self.bodyNumbers = copy.copy(bodyNumbers)
+        self.closed = closed
+        self.director = np.array(director)
+        self.visualization = _ItemVisualization(visualization, VMarkerBeamCurve)
+
+    def __iter__(self):
+        yield 'markerType', 'BeamCurve'
+        yield 'name', self.name
+        yield 'bodyNumbers', self.bodyNumbers
+        yield 'closed', self.closed
+        yield 'director', self.director
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
         yield 'Vcolor', dict(self.visualization)["color"]

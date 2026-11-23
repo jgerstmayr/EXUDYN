@@ -95,3 +95,4 @@ The settings: [`markers.show`](#sec-vsettingsmarkers), [`markers.defaultSize`](#
 | [](#sec-item-markerbodyuser) | a body | `Position`, `Orientation` | 33 items |
 | [](#sec-item-markernodeuser) | a node | `Coordinate` | 5 items |
 | [](#sec-item-markerrigidcurve) | a node | - | the items that name it |
+| [](#sec-item-markerbeamcurve) | a node | - | the items that name it |

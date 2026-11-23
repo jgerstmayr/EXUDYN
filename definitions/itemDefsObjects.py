@@ -19506,7 +19506,7 @@ definitions.append(ItemDefinition(
     static constexpr Index torquesStartIndex = 4; //!< first algebraic coordinate of the torques (with rotation constraints)
 """,
     cParentClass=ParentClassCObjectConstraint,
-    overallDescription=r'A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.',
+    overallDescription=r'A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.',
     classType=ClassTypeObject,
     miniExample=r"""    #a mass point slides under gravity on a straight line, inclined by 30 degrees, on the ground
     import exudyn.curves as curves
@@ -19573,7 +19573,8 @@ definitions.append(ItemDefinition(
     segment is continued smoothly. After the Newton iteration has converged, the PostNewtonStep stores
     $x_{data1} \leftarrow s$ for the output and, when $s$ has left the segment by more than `segmentHysteresis`, sets
     the segment that contains $s$ and returns the distance to the segment as error, so that the discontinuous iteration
-    repeats the step with the new segment when the error is larger than `discontinuous.iterationTolerance`. The curve
+    repeats the step with the new segment when the error is larger than `discontinuous.iterationTolerance`. On a curve whose coordinates depend on the segment (MarkerBeamCurve),
+    the joint then takes the coordinates of the new segment. The curve
     parameter at the start of the step is that of the data node at the start of the step, so a repeated step starts from
     the same $s$.
 
@@ -19648,6 +19649,19 @@ definitions.append(ItemDefinition(
             pythonName='ComputeReactionForcesConnector',
             args='const CSystemData& systemData, TemporaryComputationData& temp, const Vector& reactionForces, Vector& localODE2',
             description=r'the reaction forces of the constraints g and h, without the equation of s'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='activeSegment',
+            defaultValue=DVInvalidIndex,
+            description=r'the segment of the curve in the equations and the coordinates of the joint, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep'),
+        ItemParameter(type=TReal, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='initialCurveCoordinate',
+            defaultValue=0.,
+            description=r'the initial curve parameter, from the data node at Assemble, for an initial segment -1'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
+            pythonName='GetCurveSegment',
+            args='Index localMarker',
+            implementation='return (localMarker == 1) ? ActiveSegment() : EXUstd::InvalidIndex;',
+            description=r'the segment of the curve marker m1, which selects its coordinates'),
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),

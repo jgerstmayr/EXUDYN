@@ -166,29 +166,16 @@ namespace EGeometry {
 				else
 				{
 					Index n = type;
-					segment.degree = n;
-					Vector3D directorPoints[6];
+					Vector3D controlPoints[6], directorPoints[6];
 					for (Index j = 0; j <= n; j++)
 					{
 						for (Index k = 0; k < 3; k++)
 						{
-							segment.controlPoints[j][k] = data(i, 2 + 3 * j + k);
+							controlPoints[j][k] = data(i, 2 + 3 * j + k);
 							directorPoints[j][k] = data(i, 2 + 3 * (n + 1) + 3 * j + k);
 						}
 					}
-					//the power basis: a_k = C(n,k) sum_j (-1)^(k-j) C(k,j) P_j
-					for (Index k = 0; k <= n; k++)
-					{
-						Vector3D a({ 0., 0., 0. }), d({ 0., 0., 0. });
-						for (Index j = 0; j <= k; j++)
-						{
-							Real factor = Binomial(k, j) * (((k - j) % 2 == 0) ? 1. : -1.);
-							a += factor * segment.controlPoints[j];
-							d += factor * directorPoints[j];
-						}
-						segment.position[k] = Binomial(n, k) * a;
-						segment.director[k] = Binomial(n, k) * d;
-					}
+					segment = PolynomialSegment(controlPoints, directorPoints, n, sStart, segment.length);
 				}
 				segments.push_back(segment);
 				sStart += segment.length;
@@ -245,7 +232,37 @@ namespace EGeometry {
 		//! the curvature is 0
 		bool Evaluate(Index segmentIndex, Real s, CurvePoint& point) const
 		{
-			const CurveSegment& segment = segments[segmentIndex];
+			return EvaluateSegment(segments[segmentIndex], s, point);
+		}
+
+		//! a polynomial segment of degree 3 or 5 from the Bernstein control points of the position and of the director
+		static CurveSegment PolynomialSegment(const Vector3D* controlPoints, const Vector3D* directorPoints, Index degree, Real sStart, Real length)
+		{
+			CurveSegment segment;
+			segment.type = (degree == 5) ? CurveSegmentType::Quintic : CurveSegmentType::Cubic;
+			segment.degree = degree;
+			segment.sStart = sStart;
+			segment.length = length;
+			for (Index j = 0; j <= degree; j++) { segment.controlPoints[j] = controlPoints[j]; }
+			//the power basis: a_k = C(n,k) sum_j (-1)^(k-j) C(k,j) P_j
+			for (Index k = 0; k <= degree; k++)
+			{
+				Vector3D a({ 0., 0., 0. }), d({ 0., 0., 0. });
+				for (Index j = 0; j <= k; j++)
+				{
+					Real factor = Binomial(k, j) * (((k - j) % 2 == 0) ? 1. : -1.);
+					a += factor * controlPoints[j];
+					d += factor * directorPoints[j];
+				}
+				segment.position[k] = Binomial(degree, k) * a;
+				segment.director[k] = Binomial(degree, k) * d;
+			}
+			return segment;
+		}
+
+		//! the position, the frame and their derivatives of a segment at s, as Evaluate
+		static bool EvaluateSegment(const CurveSegment& segment, Real s, CurvePoint& point)
+		{
 			Vector3D* r = point.position;
 			Vector3D* e1 = point.frame_s;
 			if (segment.type == CurveSegmentType::Screw)

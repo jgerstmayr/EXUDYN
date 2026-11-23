@@ -2332,7 +2332,7 @@ bool MainObjectJointSliding::CheckPreAssembleConsistency(const MainSystem& mainS
 
 bool MainObjectJointCurve::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
-	const CObjectJointCurve* cObject = (const CObjectJointCurve*)GetCObject();
+	CObjectJointCurve* cObject = (CObjectJointCurve*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	Index dataNodeNumber = cObject->GetNodeNumber(0);
 	if (std::strcmp(mainSystem.GetMainSystemData().GetMainNode(dataNodeNumber).GetTypeName(), "GenericData") != 0)
@@ -2352,6 +2352,9 @@ bool MainObjectJointCurve::CheckPreAssembleConsistency(const MainSystem& mainSys
 		errorString = "ObjectJointCurve: the initial segment (data coordinate 0) must be >= 0, or -1 for the segment that contains the curve parameter";
 		return false;
 	}
+	//the segment of the equations and of the coordinates, before the lists of the coordinates are built
+	cObject->SetActiveSegment((Index)dataNode.GetInitialCoordinateVector()[0]);
+	cObject->SetInitialCurveCoordinate(dataNode.GetInitialCoordinateVector()[1]);
 	const ArrayIndex& markers = cObject->GetMarkerNumbers();
 	Marker::Type type0 = data.GetCMarker(markers[0]).GetType();
 	Marker::Type required0 = cObject->HasRotationConstraints() ? (Marker::Type)(Marker::Position + Marker::Orientation) : Marker::Position;

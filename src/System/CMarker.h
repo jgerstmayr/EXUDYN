@@ -285,6 +285,11 @@ public: //
 	//! the marker whose coordinates and frame this marker uses (a curve on a rigid marker), or invalid: the lists of
 	//! the coordinates of a connector take those of that marker
 	virtual Index GetCarrierMarkerNumber() const { return EXUstd::InvalidIndex; }
+	//! appends the ODE2 coordinates of a curve marker on which the curve at segment depends, in the order of the columns
+	//! of its Jacobians; segment = -1: all coordinates of the curve
+	virtual void GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const { CHECKandTHROWstring("Invalid call to CMarker::GetCurveODE2Coordinates"); }
+	//! true if the coordinates of a curve marker depend on the segment, so that a user updates its lists with the segment
+	virtual bool CurveCoordinatesDependOnSegment() const { return false; }
 
 	//! GetOutputVariable with type; writes values into value and returns true, if successful
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;

@@ -1179,6 +1179,16 @@ bool MainMarkerRigidCurveIsRegistered = ClassFactoryItem<MainMarker>::Get().Regi
 		return item;
 	});
 
+bool MainMarkerBeamCurveIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("BeamCurve", []
+	{ //AUTO: 
+		CMarkerBeamCurve* cItem = new CMarkerBeamCurve();							//new point Marker
+		MainMarker* item = new MainMarkerBeamCurve(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerBeamCurve* vItem = new VisualizationMarkerBeamCurve();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
 bool MainLoadTorqueVectorIsRegistered = ClassFactoryItem<MainLoad>::Get().RegisterClass("TorqueVector", []
 	{ //AUTO: 
 		CLoadTorqueVector* cItem = new CLoadTorqueVector();							//new point Load

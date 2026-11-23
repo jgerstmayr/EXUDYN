@@ -886,6 +886,18 @@ markerFunctions = [
         args='Index segment, Real s, Real hysteresis, Index& jumps',
         description='the active segment of a curve marker after a converged step: the segment that contains s if s has left segment by more than hysteresis, else segment; jumps is the number of segments passed'),
 
+    ItemFunctionLib(classType='Marker', pythonName='GetCurveODE2Coordinates',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2',
+        description='appends the ODE2 coordinates on which the curve of a curve marker at segment depends, in the order of the columns of its Jacobians; segment = -1: all coordinates of the curve'),
+
+    ItemFunctionLib(classType='Marker', pythonName='CurveCoordinatesDependOnSegment',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        args='',
+        description='true if the coordinates of a curve marker depend on the segment'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetCarrierMarkerNumber',
         type=TIndex, destination=DestComp,
         cFlags=CFConst,

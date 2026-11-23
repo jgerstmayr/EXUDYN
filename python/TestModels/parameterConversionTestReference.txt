@@ -1,6 +1,7 @@
 #probes: neg zero int2 real str bool list2 list3 list4 numpy3 matrix2 nodeIndex objectIndex markerList none
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  MarkerBeamCurve: bodyNumbers(class,dict,set)
   MarkerBodiesRelativeRotationCoordinate: bodyNumbers(class,dict,set)
   MarkerBodiesRelativeTranslationCoordinate: bodyNumbers(class,dict,set)
   MarkerBodyRigid: localHT(set)
@@ -178,6 +179,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectConnectorRigidBodySpringDamper: damping(class,dict,set) stiffness(class,dict,set)
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynValueError list4=[1.0,2.0,3.0,4.0] !ExudynValueError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynTypeError
+  MarkerBeamCurve: Vcolor(class,dict,set)
   MarkerRigidCurve: Vcolor(class,dict,set)
   NodePoint: Vcolor(class,dict,set)
   NodePoint2D: Vcolor(class,dict,set)
@@ -295,6 +297,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   LoadForceVector: loadVector(class,dict,set)
   LoadMassProportional: loadVector(class,dict,set)
   LoadTorqueVector: loadVector(class,dict,set)
+  MarkerBeamCurve: director(class,dict,set)
   MarkerBodiesRelativeRotationCoordinate: axis0(class,dict,set) localPosition0(class,dict,set) localPosition1(class,dict,set)
   MarkerBodiesRelativeTranslationCoordinate: axis0(class,dict,set) localPosition0(class,dict,set) localPosition1(class,dict,set)
   MarkerBodyPosition: localPosition(class,dict,set)
@@ -567,6 +570,7 @@ outcome: !ExudynValueError !ExudynValueError float=2.0 float=2.5 !ExudynTypeErro
   ObjectContactSphereTriangle: radiusSphere(class,dict)
 
 outcome: !ExudynValueError !ExudynValueError int=2.0 !ExudynTypeError !ExudynTypeError int=1.0 !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynValueError !ExudynTypeError !ExudynTypeError
+  MarkerBeamCurve: VpointsPerSegment(class,dict,set)
   MarkerBodyCable2DShape: numberOfSegments(class,dict,set)
   MarkerRigidCurve: VpointsPerSegment(class,dict,set)
   NodeGenericAE: numberOfAECoordinates(class,dict,set)
@@ -842,6 +846,7 @@ outcome: LoadIndex LoadIndex LoadIndex !ExudynTypeError !ExudynTypeError LoadInd
   SensorLoad: loadNumber(class,dict,set)
 
 outcome: MarkerIndex MarkerIndex
+  MarkerBeamCurve: (defaults)
   MarkerBodiesRelativeRotationCoordinate: (defaults)
   MarkerBodiesRelativeTranslationCoordinate: (defaults)
   MarkerBodyBeamShape: (defaults)
@@ -1029,6 +1034,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   LoadForceVector: Vshow(class,dict,set) bodyFixed(class,dict,set)
   LoadMassProportional: Vshow(class,dict,set)
   LoadTorqueVector: Vshow(class,dict,set) bodyFixed(class,dict,set)
+  MarkerBeamCurve: Vshow(class,dict,set) closed(class,dict,set)
   MarkerBodiesRelativeRotationCoordinate: Vshow(class,dict,set)
   MarkerBodiesRelativeTranslationCoordinate: Vshow(class,dict,set)
   MarkerBodyBeamShape: Vshow(class,dict,set)
@@ -1456,6 +1462,7 @@ outcome: str=default
   LoadForceVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   LoadMassProportional: Vshow(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   LoadTorqueVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
+  MarkerBeamCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) bodyNumbers(omit) closed(omit) director(omit)
   MarkerBodiesRelativeRotationCoordinate: Vshow(omit) axis0(omit) bodyNumbers(omit) localPosition0(omit) localPosition1(omit) localRotation0(omit) localRotation1(omit) nodeNumber(omit) offset(omit)
   MarkerBodiesRelativeTranslationCoordinate: Vshow(omit) axis0(omit) bodyNumbers(omit) localPosition0(omit) localPosition1(omit) offset(omit)
   MarkerBodyBeamShape: Vshow(omit) bodyNumber(omit)

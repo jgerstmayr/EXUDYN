@@ -18,6 +18,7 @@
         "src/Graphics/VisualizationSystemData.cpp",
         "src/Graphics/VisualizationUserFunctions.cpp",
         "src/Graphics/characterBitmap.cpp",
+        "src/ImplMarkers/CMarkerBeamCurve.cpp",
         "src/ImplMarkers/CMarkerBodiesRelativeRotationCoordinate.cpp",
         "src/ImplMarkers/CMarkerBodiesRelativeTranslationCoordinate.cpp",
         "src/ImplMarkers/CMarkerBodyBeamShape.cpp",

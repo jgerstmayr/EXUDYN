@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 764 | 1.13.833 |
+| 1.13 | Newborn | 765 | 1.13.834 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.834** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve: a C2 curve over a chain of ANCF cable elements, for ObjectJointCurve on flexible beams and belts (#3651)
+  - description: A curve marker over a chain of ObjectANCFCable or ObjectANCFCable2D elements: the cubic B-spline of the nodal positions with the local quasi-interpolant (curvature continuous across the elements, within O(h^4) of the nodes), open with extrapolated ends or closed (a belt), the frame from a director; each segment depends on the coordinates of its 6 nearest nodes, which the joint on it takes as its coordinates and changes with the segment. ObjectJointCurve works on it as on MarkerRigidCurve. Test models against ObjectJointSliding on a cable, the continuity at the element boundaries, a closed cable.
+  - **notes:** MarkerBeamCurve is a curve along a chain of ANCF cable elements (3D or 2D), open or closed, which deforms with the cable and is continuous with its curvature across the elements; ObjectJointCurve guides a body along it as along a rigid curve, taking the coordinates of the elements near its position. mbs.GetMarkerCurveOutput also returns the coordinates of the Jacobians.
+  - date resolved: **2026-11-23 00:58**, date raised: 2026-11-23
 - **1.13.833** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJointCurve: a point or a frame of a body guided along the curve of a curve marker, with locked rotations about the curve frame (#3650)
   - description: A joint that keeps the point of a position or rigid marker on the curve of a curve marker (MarkerRigidCurve), with the curve parameter as a coordinate of the joint (its change in the step algebraic, the start-of-step value and the active segment in a data node, the segment switched after the step), the rotations about tangent, normal and binormal lockable, a tangential driving force, analytic Jacobians and the reaction forces of the constraints only. A curve marker gives the coordinates and the frame of its carrier marker to the connectors on it. Test model against the analytic helix, against ObjectJointSliding on fixed ANCF cables, with locked rotations and on a moving carrier.
   - **notes:** ObjectJointCurve guides a point or a rigid body along the curve of a curve marker: the curve parameter is a coordinate of the joint, the rotations about the tangent, normal and binormal can be locked, a force along the curve drives it, and the segments of the curve are switched after the steps. A connector on MarkerRigidCurve gets the coordinates of the marker that carries the curve.

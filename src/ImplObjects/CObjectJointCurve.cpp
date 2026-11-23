@@ -33,13 +33,19 @@ Real CObjectJointCurve::CurveCoordinate(ConfigurationType configuration) const
 	return node->GetCoordinateVector(configuration)[1];
 }
 
+//! the active segment: of the equations and the coordinates for the current configuration - a member, set at Assemble
+//! and switched in PostNewtonStep, which a step reduction does not reset, so that the coordinates of the joint stay
+//! those of its segment -, else the one stored in the data node; -1 there: the segment that contains s
 Index CObjectJointCurve::ActiveSegment(ConfigurationType configuration) const
 {
-	Index segment = (Index)GetCNode(0)->GetCoordinateVector(configuration)[0];
-	if (segment < 0) //not given: the segment that contains s
+	const CMarker& curveMarker = *cSystemData->GetCMarkers()[parameters.markerNumbers[1]];
+	if (configuration == ConfigurationType::Current)
 	{
-		segment = cSystemData->GetCMarkers()[parameters.markerNumbers[1]]->FindCurveSegment(GetCNode(0)->GetCoordinateVector(configuration)[1]);
+		if (activeSegment < 0) { activeSegment = curveMarker.FindCurveSegment(initialCurveCoordinate); }
+		return activeSegment;
 	}
+	Index segment = (Index)GetCNode(0)->GetCoordinateVector(configuration)[0];
+	if (segment < 0) { segment = curveMarker.FindCurveSegment(GetCNode(0)->GetCoordinateVector(configuration)[1]); }
 	return segment;
 }
 
@@ -136,7 +142,7 @@ void CObjectJointCurve::ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, Resiza
 	Index nAE = GetAlgebraicEquationsSize();
 	const MarkerData& m0 = markerData.GetMarkerData(0);
 	Index n0 = m0.positionJacobian.NumberOfColumns();
-	Index n1 = markerData.GetMarkerData(1).positionJacobian.NumberOfColumns();
+	Index n1 = cSystemData->GetLocalToGlobalODE2()[GetObjectNumber()].NumberOfItems() - n0; //the coordinates of the curve at its segment
 	jacobian_ODE2.SetNumberOfRowsAndColumns(nAE, n0 + n1);
 	jacobian_ODE2.SetAll(0.);
 	if (!parameters.activeConnector)
@@ -244,6 +250,8 @@ Real CObjectJointCurve::PostNewtonStep(const MarkerDataStructure& markerDataCurr
 	Real error = 0.;
 	if (next != segment)
 	{
+		activeSegment = next;
+		if (curveMarker.CurveCoordinatesDependOnSegment()) { flags = PostNewtonFlags::UpdateLTGLists; }
 		//the error of the step: the distance of the continued segment to the new one at s
 		CurveMarkerData previousCurve, nextCurve;
 		curveMarker.ComputeCurveData(*cSystemData, segment, s, false, previousCurve, ConfigurationType::Current);

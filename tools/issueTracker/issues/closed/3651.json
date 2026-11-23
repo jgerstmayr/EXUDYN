@@ -1,0 +1,16 @@
+{
+  "number": 3651,
+  "title": "MarkerBeamCurve: a C2 curve over a chain of ANCF cable elements, for ObjectJointCurve on flexible beams and belts",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A curve marker over a chain of ObjectANCFCable or ObjectANCFCable2D elements: the cubic B-spline of the nodal positions with the local quasi-interpolant (curvature continuous across the elements, within O(h^4) of the nodes), open with extrapolated ends or closed (a belt), the frame from a director; each segment depends on the coordinates of its 6 nearest nodes, which the joint on it takes as its coordinates and changes with the segment. ObjectJointCurve works on it as on MarkerRigidCurve. Test models against ObjectJointSliding on a cable, the continuity at the element boundaries, a closed cable.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 00:58",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplMarkers/CMarkerBeamCurve.cpp",
+  "releaseNotes": "MarkerBeamCurve is a curve along a chain of ANCF cable elements (3D or 2D), open or closed, which deforms with the cable and is continuous with its curvature across the elements; ObjectJointCurve guides a body along it as along a rigid curve, taking the coordinates of the elements near its position. mbs.GetMarkerCurveOutput also returns the coordinates of the Jacobians.",
+  "resolvedInVersion": "1.13.834"
+}
