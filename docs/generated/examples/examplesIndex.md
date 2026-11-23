@@ -136,6 +136,7 @@ rigidRotor3Dnutation
 rigidRotor3Drunup
 rollerBearningModel
 rollerCoaster
+rollerCoasterFlexible
 ROSMassPoint
 ROSMobileManipulator
 ROSTurtle

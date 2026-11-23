@@ -7226,6 +7226,23 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-6"></a>
+### RG23.7.6 — The roller coaster on flexible rails (2026-11-23)
+
+- #3673. **rollerCoasterFlexible.py**: the track of rollerCoaster.py (117 m) as a closed chain of 150 ObjectBeamGeometricallyExact
+  elements with EP nodes, the nodes on the spline with the frame of the curve as cross section, a box girder 0.9 x 0.2
+  drawn below the car; every 8th node clamped to the ground (posts 6.2 m apart); gravity on the beams, a static solution
+  first, copied into the initial coordinates of the nodes (its solution file not written, so that the viewer gets the
+  dynamic one), the car started on the sagging curve; MarkerBeamCurve closed with the spline as referenceSegments;
+  ObjectJointCurve with locked rotations. EI = GJ = 2e5, rho A = 40, v0 = 4 m/s, generalized-alpha with spectral radius 0.9:
+  1.26 laps in 20 s, the sag under the weight 9 mm, under the car up to 53 mm, the largest load factor 8.7; 20 s in
+  about 50 s of computation (111 s before #3670).
+- Found while tuning: ObjectBeamGeometricallyExact has no damping (its dampingMatrix is not used), so the energy of the
+  car goes into the vibration of the track and, with spectral radius 0.8, into numerical damping; with EI = 3e4 or 1e5
+  and v0 = 3 m/s the car stalled at the loop or at the climb at the end (its margin is 0.46 m of height); with EI = 1e5
+  and v0 = 5 it made the lap with load factors up to 14. The deflection of 5 cm is a quarter of the girder height:
+  seen in a close-up against the thin line of the undeformed track, not in the overview; the beams have no
+  deformation scale in the drawing. Raytraced images (overview at start and end, side views of the car) looked at.
 <a id="rg23-7-5"></a>
 ### RG23.7.5 — Impacting beams (2026-11-23)
 

@@ -16,7 +16,8 @@ bodies and how their users pass from one segment to the next. The items themselv
 | [](#sec-item-objectcontactcurvecurve) | a penalty contact of two tubes, point contact where they cross, line contact where they are nearly parallel, with friction |
 
 The example `curveMarkersDemo.py` shows the three kinds of carriers together, with the problems of this section;
-`rollerCoaster.py` runs a car around a track with its rotations locked to the frame of the curve.
+`rollerCoaster.py` runs a car around a track with its rotations locked to the frame of the curve, `rollerCoasterFlexible.py`
+the same car on the track built of geometrically exact beams on posts, which sag under the car.
 
 ## Segments and the curve parameter
 

@@ -238,7 +238,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex), [`rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py) (Ex)
 
 
 (sec-graphics-torus)=

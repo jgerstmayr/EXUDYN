@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 785 | 1.13.854 |
+| 1.13 | Newborn | 786 | 1.13.855 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.855** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` rollerCoasterFlexible.py: the roller coaster on a flexible track (#3673)
+  - description: The roller coaster of rollerCoaster.py on a closed chain of ObjectBeamGeometricallyExact elements along its spline, clamped on posts, with MarkerBeamCurve and the spline as reference curve; the track sags under its weight by a static solution and under the car, which runs with ObjectJointCurve and locked rotations; the undeformed track drawn as a thin line.
+  - **notes:** rollerCoasterFlexible.py: the roller coaster of rollerCoaster.py on a flexible track of ObjectBeamGeometricallyExact elements on posts, the car on MarkerBeamCurve with the spline as reference curve; the track sags under its weight and under the car.
+  - date resolved: **2026-11-23 20:34**, date raised: 2026-11-23
 - **1.13.854** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Impacting beams through the tube contacts: test model (#3671)
   - description: A test model of flexible beams hitting a rigid rod and each other through ObjectContactCurveCurve on MarkerBeamCurve (ObjectANCFBeam with 3 nodes, ObjectBeamGeometricallyExact): the energy kept within the error of the time integration without damping, the momentum of two colliding free beams kept exactly, the rebound independent of the step size.
   - **notes:** contactBeamImpactTest.py: flexible beams of ObjectANCFBeam and ObjectBeamGeometricallyExact hitting a rod and each other through ObjectContactCurveCurve, the energy kept within the error of the time integration, the momentum of two colliding beams kept exactly, the rebound independent of the step size.

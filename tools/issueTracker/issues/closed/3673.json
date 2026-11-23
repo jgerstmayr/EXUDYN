@@ -1,0 +1,15 @@
+{
+  "number": 3673,
+  "title": "rollerCoasterFlexible.py: the roller coaster on a flexible track",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "The roller coaster of rollerCoaster.py on a closed chain of ObjectBeamGeometricallyExact elements along its spline, clamped on posts, with MarkerBeamCurve and the spline as reference curve; the track sags under its weight by a static solution and under the car, which runs with ObjectJointCurve and locked rotations; the undeformed track drawn as a thin line.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 20:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "rollerCoasterFlexible.py: the roller coaster of rollerCoaster.py on a flexible track of ObjectBeamGeometricallyExact elements on posts, the car on MarkerBeamCurve with the spline as reference curve; the track sags under its weight and under the car.",
+  "resolvedInVersion": "1.13.855"
+}

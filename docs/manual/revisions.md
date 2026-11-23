@@ -39,6 +39,9 @@ primitive contacts - the exponent, the impact models with the restitution coeffi
 for the point and the line contact, and a `contactForceUserFunction`, as `ObjectContactSphereCurve` now has too; its
 data node has 7 coordinates instead of 5.
 
+**`rollerCoasterFlexible.py`** (#3673): the roller coaster on a flexible track of geometrically exact beams on posts,
+the car on `MarkerBeamCurve` with the spline of the track as reference curve.
+
 **Images of a stored solution without a window** (#3661): `SC.renderer.RedrawAndGetImage(useRaytracer=True)`,
 `GetGraphicsData`, `ZoomAll` and `ZoomToItem` drew the current state also after `SetSolutionState(...,
 exu.ConfigurationType.Visualization)`, so every image of a solution showed its last step. A state written into the
