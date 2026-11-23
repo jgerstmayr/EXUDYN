@@ -1,0 +1,15 @@
+{
+  "number": 3671,
+  "title": "Impacting beams through the tube contacts: test model",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "A test model of flexible beams hitting a rigid rod and each other through ObjectContactCurveCurve on MarkerBeamCurve (ObjectANCFBeam with 3 nodes, ObjectBeamGeometricallyExact): the energy kept within the error of the time integration without damping, the momentum of two colliding free beams kept exactly, the rebound independent of the step size.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 20:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "contactBeamImpactTest.py: flexible beams of ObjectANCFBeam and ObjectBeamGeometricallyExact hitting a rod and each other through ObjectContactCurveCurve, the energy kept within the error of the time integration, the momentum of two colliding beams kept exactly, the rebound independent of the step size.",
+  "resolvedInVersion": "1.13.854"
+}

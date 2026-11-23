@@ -203,6 +203,24 @@ void CObjectContactCurveCurve::ComputeODE2LHS(Vector& ode2Lhs, const MarkerDataS
 {
 	static thread_local CurveContactPair contact; //kept, so that its matrices are not allocated in every call
 	LinkedDataVector data = GetCNode(0)->GetCurrentCoordinateVector();
+
+	//without a force the curves are not evaluated with their Jacobians: the zero vector of the coordinates of the
+	//active segments
+	ComputeContact(data, false, ConfigurationType::Current, contact, markerData.GetTime(), true);
+	bool hasForce = contact.forcePoint.GetL2NormSquared() != 0.;
+	for (Index j = 0; j < contact.numberOfLinePoints; j++) { hasForce = hasForce || contact.lineForce[j].GetL2NormSquared() != 0.; }
+	if (!hasForce)
+	{
+		static thread_local ArrayIndex coordinates;
+		coordinates.SetNumberOfItems(0);
+		for (Index k = 0; k < 2; k++)
+		{
+			cSystemData->GetCMarkers()[parameters.markerNumbers[k]]->GetCurveODE2Coordinates(*cSystemData, ActiveSegment(k), coordinates);
+		}
+		ode2Lhs.SetNumberOfItems(coordinates.NumberOfItems());
+		ode2Lhs.SetAll(0.);
+		return;
+	}
 	ComputeContact(data, true, ConfigurationType::Current, contact, markerData.GetTime(), true);
 
 	const Index columns0 = contact.curve[0].positionJacobian.NumberOfColumns();

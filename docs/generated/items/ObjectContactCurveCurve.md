@@ -212,4 +212,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(rod, exu.OutputVariableType.Posi
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py) (TM), [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py) (TM), [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py) (TM)

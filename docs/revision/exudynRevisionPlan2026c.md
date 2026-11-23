@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, a tube against circles (RG23.7.3) is next; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; open: impacting beams (RG23.7.5) and the roller coaster on flexible rails (RG23.7.6); exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, a tube against circles (RG23.7.3) is next; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; open: the roller coaster on flexible rails (RG23.7.6), the step reductions at impacts of flexible beams (RG23.7.7); exudyn.diagnostics, which they report to, exists.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -6363,13 +6363,19 @@ Maintainer 2026-11-23, after RG23.7.2. Friction in ObjectContactCurveCurve with 
 
 #3669. CLOSED 2026-11-23: the law of the primitive contacts at the point and the line contact, the data node of 7 coordinates; contactCurveCurveFrictionTest.py. [log](exudynRevisionLog2026c.md#rg23-7-4)
 
-#### **OPEN_RG23.7.5** Impacting beams: flexible beams hitting beams and rods through the tube contacts
+#### **CLOSED_RG23.7.5** Impacting beams: flexible beams hitting beams and rods through the tube contacts
 
 Maintainer 2026-11-23. Flexible beams hitting each other and rigid tubes with ObjectContactCurveCurve on MarkerBeamCurve: a beam falling across a beam, two crossing swinging beams, a beam hitting a rod; checks of the momentum and of the energy with the restitution of the contact, the switching of the segments during the impact, the step size needed. Test models and an example.
+
+#3671, #3670 (found with it: allocations, and the curves evaluated with Jacobians without contact). CLOSED 2026-11-23: contactBeamImpactTest.py; the example of several falling beams moved to RG23.7.7 (#3672). [log](exudynRevisionLog2026c.md#rg23-7-5)
 
 #### **OPEN_RG23.7.6** The roller coaster on flexible rails, their deformation visible
 
 Maintainer 2026-11-23. The roller coaster of RG23.4.2 on flexible rails: the track as beams (ObjectANCFBeam or ObjectBeamGeometricallyExact) on supports, MarkerBeamCurve on them, the cars on ObjectJointCurve, the deformation of the rails under the cars visible (scaled if needed); as an example with the raytraced images, last of RG23.
+
+#### **OPEN_RG23.7.7** The tube contacts at impacts of flexible beams: Newton at the start of a contact, the step reductions
+
+From RG23.7.5: impacts of flexible beams through ObjectContactCurveCurve need the adaptive step, and several contacts make it slow (log of RG23.7.5). To be analysed: the start of a contact in the Newton iteration of a beam (the active set from the data node, the penetration within the first step), the recommended step size with several contacts, a contact law with a smooth start; then the example of several falling beams.
 
 ### **CLOSED_RG23.8** The documentation of the curve markers
 

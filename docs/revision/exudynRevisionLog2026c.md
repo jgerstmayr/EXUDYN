@@ -7226,6 +7226,23 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-5"></a>
+### RG23.7.5 — Impacting beams (2026-11-23)
+
+- #3671. **contactBeamImpactTest.py** (8.710623), without gravity and damping, generalized-alpha with spectral radius
+  1: (a) a free beam of four 3-node ObjectANCFBeam elements hits a fixed rod crosswise with 1 m/s: the energy after the
+  impact 5.4e-6 from that before, the mean velocity 0.711 m/s back (the rest is vibration); (b) a free ANCF beam and a
+  free geometrically exact beam (EP nodes) crossing at 60 degrees collide: the momentum, the nodal velocities weighted by
+  the integrals of rho A times the shape functions, kept to 2e-12, the energy to 6e-6, the largest contact force 430 N;
+  (c) (a) with half the step: the rebound 1.5 % lower. Steps of 2e-4 s; 20 s of test time.
+- #3670, found with it: the solver warned of 3e5 to 1.2e6 memory allocations - MarkerBeamCurve on the 3D beams created
+  its four nodal Jacobian matrices in every evaluation (now kept per thread), and ObjectContactCurveCurve evaluated both
+  curves with their Jacobians in every call of its forces, also without contact (now, without a force, the zero vector
+  of the coordinates of its active segments); results unchanged.
+- **The example of several falling beams** (three beams of 3-node ObjectANCFBeam elements dropped across two rods with
+  gravity, nine contacts) was not added: with a constant step the Newton iteration fails at the first impact, with the
+  adaptive step the steps are reduced to the impacts down to 1e-8 and 0.6 s took 280 s (before #3670 four beams took 17
+  minutes for 0.76 s). Raised as #3672, RG23.7.7.
 <a id="rg23-7-4"></a>
 ### RG23.7.4 — ObjectContactCurveCurve: friction, impact models, user functions (2026-11-23)
 

@@ -1,0 +1,15 @@
+{
+  "number": 3670,
+  "title": "MarkerBeamCurve on 3D beams allocates its nodal Jacobians in every evaluation",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "ComputeCurveData of MarkerBeamCurve on ObjectANCFBeam and ObjectBeamGeometricallyExact creates four ResizableMatrix objects for the Jacobians of the nodal points and directors in every call with Jacobians; the solver warns of hundreds of thousands of memory allocations in a contact of beams. They are kept per thread. [2026-11-23, Claude-JG]: ObjectContactCurveCurve evaluated the curves with their Jacobians in every call of its forces, also without contact; four beams with ten contacts took 17 minutes for 0.76 s. Without a force it now returns the zero vector of the coordinates of its active segments, so that only contacts that act evaluate the Jacobians.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 20:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerBeamCurve on the 3D beams keeps its nodal Jacobian matrices per thread, and ObjectContactCurveCurve evaluates the curves with their Jacobians only where a contact force acts; contacts of beams run without the memory allocations of every step, the flexible roller coaster in half the time.",
+  "resolvedInVersion": "1.13.853"
+}

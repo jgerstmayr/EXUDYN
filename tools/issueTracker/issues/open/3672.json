@@ -1,0 +1,11 @@
+{
+  "number": 3672,
+  "title": "The tube contacts at impacts of flexible beams: the step reductions",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "Impacts of flexible beams through ObjectContactCurveCurve need the adaptive step: with a constant step the Newton iteration fails at the first impact (three beams of 3-node ObjectANCFBeam dropped across two rods with gravity, contact stiffness 2e5 to 1e6, with and without friction and impact model). With the adaptive step the steps are reduced to the instants of the impacts (the recommended step size of the gap and its rate), down to 1e-8, and three beams with nine contacts took 280 s for 0.6 s. To be analysed: the start of a contact in the Newton iteration of a beam (the active set from the data node, the penetration within the first step), the recommended step size with several contacts, a contact force law with a smooth start.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22"
+}

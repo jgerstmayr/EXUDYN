@@ -500,7 +500,7 @@ void CMarkerBeamCurve::ComputeCurveData(const CSystemData& cSystemData, Index se
 		{
 			//the Jacobians of the point and of the director of each node: linear in the coordinates of ObjectANCFBeam;
 			//through the rotation Jacobian G of rigid-body nodes, d(R v) = -(R v)~ G dq
-			ResizableMatrix pointJacobian, directorJacobian, positionJacobian, rotationJacobian;
+			static thread_local ResizableMatrix pointJacobian, directorJacobian, positionJacobian, rotationJacobian; //kept, not allocated in every call
 			for (Index e = 0; e < map.numberOfEntries; e++)
 			{
 				const CNodeODE2* node = (const CNodeODE2*)cSystemData.GetCNodes()[map.nodes[map.entryNode[e]]];

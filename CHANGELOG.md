@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 783 | 1.13.852 |
+| 1.13 | Newborn | 785 | 1.13.854 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.854** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Impacting beams through the tube contacts: test model (#3671)
+  - description: A test model of flexible beams hitting a rigid rod and each other through ObjectContactCurveCurve on MarkerBeamCurve (ObjectANCFBeam with 3 nodes, ObjectBeamGeometricallyExact): the energy kept within the error of the time integration without damping, the momentum of two colliding free beams kept exactly, the rebound independent of the step size.
+  - **notes:** contactBeamImpactTest.py: flexible beams of ObjectANCFBeam and ObjectBeamGeometricallyExact hitting a rod and each other through ObjectContactCurveCurve, the energy kept within the error of the time integration, the momentum of two colliding beams kept exactly, the rebound independent of the step size.
+  - date resolved: **2026-11-23 20:27**, date raised: 2026-11-23
+- **1.13.853** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve on 3D beams allocates its nodal Jacobians in every evaluation (#3670)
+  - description: ComputeCurveData of MarkerBeamCurve on ObjectANCFBeam and ObjectBeamGeometricallyExact creates four ResizableMatrix objects for the Jacobians of the nodal points and directors in every call with Jacobians; the solver warns of hundreds of thousands of memory allocations in a contact of beams. They are kept per thread. \[2026-11-23, Claude-JG\]: ObjectContactCurveCurve evaluated the curves with their Jacobians in every call of its forces, also without contact; four beams with ten contacts took 17 minutes for 0.76 s. Without a force it now returns the zero vector of the coordinates of its active segments, so that only contacts that act evaluate the Jacobians.
+  - **notes:** MarkerBeamCurve on the 3D beams keeps its nodal Jacobian matrices per thread, and ObjectContactCurveCurve evaluates the curves with their Jacobians only where a contact force acts; contacts of beams run without the memory allocations of every step, the flexible roller coaster in half the time.
+  - date resolved: **2026-11-23 20:27**, date raised: 2026-11-23
 - **1.13.852** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCurve: friction, impact models, a contact force user function; the user function for ObjectContactSphereCurve (#3669)
   - description: ObjectContactCurveCurve gets the contact law of the primitive contacts (ContactPrimitiveForce): the exponent, the impact models with the restitution coefficient and the regularized dry friction, for the point contact (its contact state, friction regime and impact velocity in the data node, which grows to 7 coordinates) and for each point of the line contact; the velocities of the contact points include the rotation of the frames of the curves, and a tangential force acts by the rotation Jacobians. A contactForceUserFunction replaces the law in ObjectContactCurveCurve (point contact, and per unit length at the points of the line contact) and in ObjectContactSphereCurve.
   - **notes:** ObjectContactCurveCurve has the contact law of the primitive contacts - exponent, impact models with restitution coefficient, regularized dry friction - for its point and line contact, with the rotation of the curve frames in the velocities and torques; its data node has 7 coordinates. A contactForceUserFunction replaces the law in ObjectContactCurveCurve and in ObjectContactSphereCurve.
