@@ -756,6 +756,7 @@ Vector3D CObjectBeamGeometricallyExact2D::GetAngularVelocity(const Vector3D& loc
 
 void VisualizationObjectBeamGeometricallyExact2D::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
+	const Real scale = visualizationSettings.bodies.deformationScaleFactor; //the displacements drawn scaled
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());
 	Float4 currentColor = visualizationSettings.bodies.defaultColor;
 
@@ -805,8 +806,8 @@ void VisualizationObjectBeamGeometricallyExact2D::UpdateGraphics(const Visualiza
 	//for now, bending stresses/strains are not computed/plotted off-axis!
 	Float3 p0[2];
 	Float3 p1[2];
-	p0[0].CopyFrom(cObject->GetPosition(Vector3D({ -0.5*L, (Real)(-drawHeight * 0.5 * yFact),0.}), ConfigurationType::Visualization));
-	p0[1].CopyFrom(cObject->GetPosition(Vector3D({ -0.5*L, (Real)( drawHeight * 0.5 * yFact),0.}), ConfigurationType::Visualization));
+	p0[0].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ -0.5*L, (Real)(-drawHeight * 0.5 * yFact),0.}), scale));
+	p0[1].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ -0.5*L, (Real)( drawHeight * 0.5 * yFact),0.}), scale));
 
 	Real deltaX = L / (Real)tiling;
 	Index n = 1; //no height
@@ -836,7 +837,7 @@ void VisualizationObjectBeamGeometricallyExact2D::UpdateGraphics(const Visualiza
 				Real x = (Real)i / (Real)tiling*L - 0.5*L;
 
 				Vector3D pLoc({ x, y * yFact, 0. });
-				p1[j].CopyFrom(cObject->GetPosition(pLoc, ConfigurationType::Visualization));
+				p1[j].CopyFrom(BeamDrawingPosition(cObject, pLoc, scale));
 
 				if (contourPlot)
 				{
@@ -914,8 +915,8 @@ void VisualizationObjectBeamGeometricallyExact2D::UpdateGraphics(const Visualiza
 		{
 			Real x = (Real)i / (Real)tiling*L - 0.5*L;
 
-			p1[0].CopyFrom(cObject->GetPosition(Vector3D({ x, (Real)drawHeight * (-0.5), 0. }), ConfigurationType::Visualization));
-			p1[1].CopyFrom(cObject->GetPosition(Vector3D({ x, (Real)drawHeight * ( 0.5), 0. }), ConfigurationType::Visualization));
+			p1[0].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ x, (Real)drawHeight * (-0.5), 0. }), scale));
+			p1[1].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ x, (Real)drawHeight * ( 0.5), 0. }), scale));
 
 			if (contourPlot)
 			{
@@ -955,7 +956,7 @@ void VisualizationObjectBeamGeometricallyExact2D::UpdateGraphics(const Visualiza
 		vSystem->graphicsData.glLines.Append(item);
 	}
 
-	Vector3D pos3D = cObject->GetPosition(Vector3D({ 0.,0.,0. }), ConfigurationType::Visualization);
+	Vector3D pos3D = BeamDrawingPosition(cObject, Vector3D({ 0.,0.,0. }), scale);
 	if (visualizationSettings.bodies.showNumbers) { EXUvis::DrawItemNumber(pos3D, vSystem, itemID, "", currentColor); }
 
 }

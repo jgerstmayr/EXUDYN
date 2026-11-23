@@ -25,9 +25,21 @@
 
 static constexpr bool drawNodesMarkersLoadsWithFaces = true; //! preivously set to (at each call): visualizationSettings.openGL.showFaces; since showFaces has been moved to view.scene.showFaces, we have to build graphics independently of settings
 
+//! the drawn position of a beam at localPosition: the reference position plus the displacement scaled by scale
+//! (visualizationSettings.bodies.deformationScaleFactor)
+template<class TCObject>
+inline Vector3D BeamDrawingPosition(const TCObject* cObject, const Vector3D& localPosition, Real scale)
+{
+	Vector3D position = cObject->GetPosition(localPosition, ConfigurationType::Visualization);
+	if (scale == 1.) { return position; }
+	Vector3D referencePosition = cObject->GetPosition(localPosition, ConfigurationType::Reference);
+	return referencePosition + scale * (position - referencePosition);
+}
+
 template<typename TANCFCable>
 void VisualizationObjectANCFCable2DBaseUpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber, const Float4& color, float drawHeight)
 {
+	const Real scale = visualizationSettings.bodies.deformationScaleFactor; //the displacements drawn scaled
 	bool drawWithTriangles = visualizationSettings.bodies.beams.crossSectionFilled;
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());
 	Float4 currentColor = visualizationSettings.bodies.defaultColor;
@@ -104,8 +116,8 @@ void VisualizationObjectANCFCable2DBaseUpdateGraphics(const VisualizationSetting
 	//for now, bending stresses/strains are not computed/plotted off-axis!
 	Float3 p0[2]; //mid line or bottom line
 	Float3 p1[2]; //top line (if drawHeight!=0.)
-	p0[0].CopyFrom(cObject->GetPosition(Vector3D({ 0., (Real)(-drawHeight * 0.5),0. }), ConfigurationType::Visualization));
-	p0[1].CopyFrom(cObject->GetPosition(Vector3D({ 0., (Real)(drawHeight * 0.5),0. }), ConfigurationType::Visualization));
+	p0[0].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ 0., (Real)(-drawHeight * 0.5),0. }), scale));
+	p0[1].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ 0., (Real)(drawHeight * 0.5),0. }), scale));
 
 	Real deltaX = L / (Real)tiling;
 	Index n = 1; //no height
@@ -131,7 +143,7 @@ void VisualizationObjectANCFCable2DBaseUpdateGraphics(const VisualizationSetting
 
 				Vector3D pLoc0({ x - deltaX, y, 0. });
 				Vector3D pLoc1({ x, y, 0. });
-				p1[j].CopyFrom(cObject->GetPosition(pLoc1, ConfigurationType::Visualization));
+				p1[j].CopyFrom(BeamDrawingPosition(cObject, pLoc1, scale));
 
 				float val1, val2;
 				if (contourPlot)
@@ -231,8 +243,8 @@ void VisualizationObjectANCFCable2DBaseUpdateGraphics(const VisualizationSetting
 			{
 				Real height0 = ((Real)j*invCStiling - 0.5)*(Real)drawHeight;
 				Real height1 = ((Real)(j+1)*invCStiling - 0.5)*(Real)drawHeight;
-				p0[0].CopyFrom(cObject->GetPosition(Vector3D({ 0., height0,0. }), ConfigurationType::Visualization));
-				p0[1].CopyFrom(cObject->GetPosition(Vector3D({ 0., height1,0. }), ConfigurationType::Visualization));
+				p0[0].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ 0., height0,0. }), scale));
+				p0[1].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ 0., height1,0. }), scale));
 
 				interpValues2[0] = EXUstd::LinearInterpolate(interpValues[0], interpValues[2], (float)0, (float)csTiling, (float)j);
 				interpValues2[1] = EXUstd::LinearInterpolate(interpValues[1], interpValues[3], (float)0, (float)csTiling, (float)j);
@@ -243,8 +255,8 @@ void VisualizationObjectANCFCable2DBaseUpdateGraphics(const VisualizationSetting
 				{
 					Real x = (Real)i *invAxialTiling*L;
 
-					p1[0].CopyFrom(cObject->GetPosition(Vector3D({ x, height0, 0.}), ConfigurationType::Visualization));
-					p1[1].CopyFrom(cObject->GetPosition(Vector3D({ x, height1, 0.}), ConfigurationType::Visualization));
+					p1[0].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ x, height0, 0.}), scale));
+					p1[1].CopyFrom(BeamDrawingPosition(cObject, Vector3D({ x, height1, 0.}), scale));
 					if (contourPlot)
 					{
 						colors[0][0] = EXUstd::LinearInterpolate(interpValues2[0], interpValues2[1], 0, (float)L, (float)(x - deltaX));
@@ -285,7 +297,7 @@ void VisualizationObjectANCFCable2DBaseUpdateGraphics(const VisualizationSetting
 		vSystem->graphicsData.glLines.Append(item);
 	}
 
-	Vector3D pos3D = cObject->GetPosition(Vector3D({ L*0.5,0.,0. }), ConfigurationType::Visualization);
+	Vector3D pos3D = BeamDrawingPosition(cObject, Vector3D({ L*0.5,0.,0. }), scale);
 	if (visualizationSettings.bodies.showNumbers) { EXUvis::DrawItemNumber(pos3D, vSystem, itemID, "", currentColor); }
 
 }
@@ -294,6 +306,7 @@ template<class TCObject, class TVisuObject>
 void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber,
 	TCObject* cObject, TVisuObject* vObject)
 {
+	const Real scale = visualizationSettings.bodies.deformationScaleFactor; //the displacements drawn scaled
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());
 	Float4 currentColor = visualizationSettings.bodies.defaultColor;
 	Index tiling = visualizationSettings.bodies.beams.axialTiling;
@@ -346,7 +359,7 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 		{
 			Real x = (Real)i *deltaX - 0.5*L;
 			Vector3D pLoc({ x, 0., 0. });
-			p1.CopyFrom(cObject->GetPosition(pLoc, ConfigurationType::Visualization));
+			p1.CopyFrom(BeamDrawingPosition(cObject, pLoc, scale));
 
 			if (i != 0)
 			{
@@ -380,6 +393,7 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 			Real x = (Real)i *deltaX - 0.5*L;
 			Vector3D pLoc({ x, 0., 0. });
 			HomogeneousTransformation HT1 = cObject->GetLocalPositionFrame(pLoc, ConfigurationType::Visualization);
+			if (scale != 1.) { HT1.SetTranslation(BeamDrawingPosition(cObject, pLoc, scale)); }
 
 
 			if (i != 0)
@@ -416,7 +430,7 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 
 	}
 
-	Vector3D pos3D = cObject->GetPosition(Vector3D({ 0.,0.,0. }), ConfigurationType::Visualization);
+	Vector3D pos3D = BeamDrawingPosition(cObject, Vector3D({ 0.,0.,0. }), scale);
 	if (visualizationSettings.bodies.showNumbers) { EXUvis::DrawItemNumber(pos3D, vSystem, itemID, "", currentColor); }
 
 }

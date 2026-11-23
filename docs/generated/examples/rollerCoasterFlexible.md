@@ -16,7 +16,8 @@ You can view and download this file on Github: [rollerCoasterFlexible.py](https:
 #           that the car follows the exact track where the track is undeformed. The rails sag under the weight of the
 #           car between the posts and swing after it has passed; ObjectJointCurve keeps the car on the deformed track
 #           with its rotations locked to the frame of the curve, which turns with the twist of the beams. The
-#           track sags under its weight first, by a static solution; a thin grey line shows the undeformed track.
+#           track sags under its weight first, by a static solution; a thin grey line shows the undeformed track,
+#           and deformationScale draws the deflection of the track larger (the car is drawn where it is).
 #           Printed: the sag under the weight, the largest deflection below the car and the largest load factor.
 #
 # Author:   Johannes Gerstmayr
@@ -65,6 +66,7 @@ h = length/nElements
 section = exu.BeamSection()
 EA, GA, GJ, EI = 2e8, 8e7, 2e5, 2e5
 section.stiffnessMatrix = np.diag([EA, GA, GA, GJ, EI, EI])
+section.dampingMatrix = 5e-4*section.stiffnessMatrix #Kelvin-Voigt damping of the strain rates
 rhoA = 40.
 section.massPerLength = rhoA
 section.inertia = rhoA*np.diag([0.08, 0.04, 0.04])
@@ -153,6 +155,8 @@ simulationSettings.solution.file.writePeriod = 0.02
 simulationSettings.solution.sensors.writePeriod = 0.02
 
 SC.visualizationSettings.openGL.light0.shadow = 0.3
+deformationScale = 1 #e.g. 10: the deflection of the track drawn 10 times; the car stays at its true position
+SC.visualizationSettings.bodies.deformationScaleFactor = deformationScale
 SC.visualizationSettings.openGL.advanced.initialModelRotation = RotationMatrixZ(0.4) @ RotationMatrixX(0.5*np.pi - 0.45) #z up, seen from above
 SC.visualizationSettings.nodes.show = False
 SC.visualizationSettings.loads.show = False

@@ -7226,6 +7226,23 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-12-4"></a>
+### RG23.12.4 — A deformation scale for the drawing of beams (2026-11-24)
+
+- #3676. BeamDrawingPosition (VisualizationItemHelpers.h): the reference position plus the displacement scaled by
+  `bodies.deformationScaleFactor`, used for every drawn position of the 2D cable template (also ObjectALEANCFCable2D),
+  ObjectANCFCable, ObjectBeamGeometricallyExact2D and the 3D beam helper (ObjectANCFBeam, ObjectBeamGeometricallyExact),
+  whose cross sections keep their current rotation at the scaled axis; the item numbers too. Markers, connectors and
+  attached bodies are drawn at their true positions (documented with the setting). The drawingSettings of the six
+  items list the setting.
+- **beamDeformationScaleTest.py** (9.949977): a cantilever of each of the five types under a static tip force; from
+  GetGraphicsData, relative to the drawing with the scale 0 (the reference), the drawn deflection is the computed one
+  and three times it, to the float precision of the graphics (the band of the 2D geometrically exact beam to 2 %, as
+  its edge turns); the section of a 3D beam keeps its size under the scale 10.
+- **rollerCoasterFlexible.py**: the track damped with D = 5e-4 K (#3675): 1.26 laps, the deflection under the car
+  up to 55 mm, the load factor 8.9 (8.7 undamped); `deformationScale` in the example, 1 by default, as a larger scale
+  draws the track away from the car. Raytraced side views with the scale 10 looked at.
+- Cleanup: an expression with "if False else" left in markerBeamCurveBeamsTest.py removed.
 <a id="rg23-12-3"></a>
 ### RG23.12.3 — ObjectBeamGeometricallyExact: viscous damping (2026-11-24)
 

@@ -46,6 +46,10 @@ wheel rolls on a rigid or flexible rail.
 **Damping of `ObjectBeamGeometricallyExact`** (#3675): the diagonal of the damping matrix of its `BeamSection` damps
 the rates of its strains, Kelvin-Voigt; it was not used before, and a damping matrix with other entries is now rejected.
 
+**The deformation of beams drawn scaled** (#3676): `visualizationSettings.bodies.deformationScaleFactor` now also
+scales the displacements of the ANCF cables, `ObjectANCFBeam` and the geometrically exact beams in the drawing, for
+structures that do not move as a whole; `rollerCoasterFlexible.py` has the damped track and the setting.
+
 **`flexibleBeamsFalling.py`** (#3672): three flexible beams falling across two rods and onto each other through
 `ObjectContactCurveCurve`; the manual section on curves explains the step size at impacts.
 

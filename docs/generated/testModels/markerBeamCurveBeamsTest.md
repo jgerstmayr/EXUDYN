@@ -180,7 +180,7 @@ def CantileverBody(kind, nodesPerElement, steps, tEnd):
     nNodes = nElements*(nodesPerElement - 1) + 1
     L = 1.5
     nodes, elements = Chain(mbs, kind, [[x, 0, 0] for x in np.linspace(0, L, nNodes)], [np.eye(3)]*nNodes, L/nElements, nodesPerElement)
-    FixCoordinates(mbs, nodes[0], range(mbs.systemData.GetNodeODE2Indices(nodes[0]).__len__()) if False else
+    FixCoordinates(mbs, nodes[0],
                    range(len(mbs.GetNodeOutput(nodes[0], exu.OutputVariableType.Coordinates, exu.ConfigurationType.Reference))))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[-1])) if kind != 'ANCF' else
                                  mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*L/nElements, 0, 0])),

@@ -869,6 +869,7 @@ Vector3D CObjectANCFCable::ComputeSlopeVector_xt(Real x, ConfigurationType confi
 //! Update visualizationSystem -> graphicsData for item
 void VisualizationObjectANCFCable::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
+	const Real scale = visualizationSettings.bodies.deformationScaleFactor; //the displacements drawn scaled
 	bool drawWithTriangles = visualizationSettings.bodies.beams.crossSectionFilled;
 	//const bool interpolateLinear = true;
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());
@@ -936,7 +937,7 @@ void VisualizationObjectANCFCable::UpdateGraphics(const VisualizationSettings& v
 		}
 	}
 
-	p0.CopyFrom(cObject->GetPosition(Vector3D(0.), ConfigurationType::Visualization));
+	p0.CopyFrom(BeamDrawingPosition(cObject, Vector3D(0.), scale));
 	slopeX0.CopyFrom(cObject->ComputeSlopeVector(0., ConfigurationType::Visualization));
 	EXUmath::ComputeOrthogonalBasisVectors(slopeX0, normalY0, normalZ0, false);
 
@@ -946,7 +947,7 @@ void VisualizationObjectANCFCable::UpdateGraphics(const VisualizationSettings& v
 
 		Vector3D pLoc0({ x - deltaX, 0., 0. });
 		Vector3D pLoc1({ x, 0., 0. });
-		p1.CopyFrom(cObject->GetPosition(pLoc1, ConfigurationType::Visualization));
+		p1.CopyFrom(BeamDrawingPosition(cObject, pLoc1, scale));
 		slopeX1.CopyFrom(cObject->ComputeSlopeVector(x, ConfigurationType::Visualization));
 		//EXUmath::ComputeOrthogonalBasisVectors(slopeX1, normalY1, normalZ1);
 		normalY1 = normalY0; //to avoid flipping of cross section
@@ -1025,7 +1026,7 @@ void VisualizationObjectANCFCable::UpdateGraphics(const VisualizationSettings& v
 		normalZ0 = normalZ1;
 	}
 
-	Vector3D pos3D = cObject->GetPosition(Vector3D({ L * 0.5,0.,0. }), ConfigurationType::Visualization);
+	Vector3D pos3D = BeamDrawingPosition(cObject, Vector3D({ L * 0.5,0.,0. }), scale);
 	if (visualizationSettings.bodies.showNumbers) { EXUvis::DrawItemNumber(pos3D, vSystem, itemID, "", currentColor); }
 
 }

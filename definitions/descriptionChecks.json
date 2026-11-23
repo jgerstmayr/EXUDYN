@@ -217,9 +217,9 @@
    "fingerprint": "3418c2fb9c2f"
   },
   "ObjectANCFCable": {
-   "checked": "2026-10-17",
+   "checked": "2026-11-23",
    "by": "Claude-JG",
-   "fingerprint": "a85f06fd3e8d"
+   "fingerprint": "480d8bd76749"
   },
   "ObjectANCFCable2D": {
    "checked": "2026-11-13",
@@ -237,9 +237,9 @@
    "fingerprint": "2bb3772640c4"
   },
   "ObjectBeamGeometricallyExact2D": {
-   "checked": "2026-11-10",
+   "checked": "2026-11-23",
    "by": "Claude-JG",
-   "fingerprint": "b7337bc07ab3"
+   "fingerprint": "e3c4c3cac525"
   },
   "ObjectConnectorCartesianSpringDamper": {
    "checked": "2026-11-08",

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 789 | 1.13.858 |
+| 1.13 | Newborn | 790 | 1.13.859 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.859** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A deformation scale for the drawing of beams (#3676)
+  - description: visualizationSettings.bodies.deformationScaleFactor scales the deformation of superelements in the drawing, not that of beams. For ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam, ObjectBeamGeometricallyExact and ObjectBeamGeometricallyExact2D: the drawn position of the axis is the reference position plus the scaled displacement; the cross sections keep their current frames. Found with rollerCoasterFlexible.py, whose deflections of a few centimeters are not seen in the overview of a 117 m track.
+  - **notes:** visualizationSettings.bodies.deformationScaleFactor scales the displacements of the beams in the drawing - ANCF cables 2D and 3D, ObjectANCFBeam, the geometrically exact beams 2D and 3D -, the cross sections drawn with their current rotation at the scaled axis; for structures that do not move as a whole. rollerCoasterFlexible.py has a damped track and the setting.
+  - date resolved: **2026-11-23 22:54**, date raised: 2026-11-23
 - **1.13.858** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectBeamGeometricallyExact: viscous damping of the strain rates (#3675)
   - description: ObjectBeamGeometricallyExact has no damping: the dampingMatrix of its BeamSection is not used. Viscous damping of the rates of the strains (h - h0)/L of the element, with the damping matrix of the section, as the strain is constant in the element; its Jacobian by the velocities. Found with rollerCoasterFlexible.py, where the energy of the car goes into undamped vibrations of the track.
   - **notes:** ObjectBeamGeometricallyExact damps the rates of its strains with the diagonal of the damping matrix of its BeamSection (Kelvin-Voigt), with the Jacobian by the velocities; a damping matrix with other entries is rejected. Before, the damping matrix was not used.

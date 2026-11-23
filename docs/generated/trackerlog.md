@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.858.dev1
+- Exudyn version = 1.13.859.dev1
 - last change = 2026-11-23
 - Number of issues = 3677
-- Number of resolved issues = 3635 (858 in current version)
+- Number of resolved issues = 3636 (859 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` A deformation scale for the drawing of beams (#3676)
-  - description: visualizationSettings.bodies.deformationScaleFactor scales the deformation of superelements in the drawing, not that of beams. For ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam, ObjectBeamGeometricallyExact and ObjectBeamGeometricallyExact2D: the drawn position of the axis is the reference position plus the scaled displacement; the cross sections keep their current frames. Found with rollerCoasterFlexible.py, whose deflections of a few centimeters are not seen in the overview of a 117 m track.
-  - date raised: 2026-11-23
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21

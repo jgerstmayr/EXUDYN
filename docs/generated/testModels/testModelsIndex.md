@@ -35,6 +35,7 @@ ANCFThinPlateSlitAnnularPlateTest
 appendSystemTest
 automaticStepLieGroupTest
 ballBearingTest
+beamDeformationScaleTest
 beamMarkerAccessTest
 binarySolutionFileTest
 bricardMechanism
