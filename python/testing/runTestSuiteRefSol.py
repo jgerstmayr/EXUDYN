@@ -275,6 +275,7 @@ def TestExamplesReferenceSolution():
         'markerBeamCurveTest.py':555.072625, #2026-11-23: (d) unequal elements, (e) the reference circle, (f) locked rotations; the end elements continued (#3654), before 549.027014; new 2026-11-23: MarkerBeamCurve: C2 at the element boundaries, Jacobians, ObjectJointCurve on a flexible cantilever against ObjectJointSliding, a closed ring (#3651)
         'contactSphereCurveTest.py':7.974473, #new 2026-11-23: ObjectContactSphereCurve, a ball at rest on an arc, sliding and rolling on two inclined rails through the segments, resting on a clamped ANCF cable (#3658)
         'contactCurveCurveTest.py':63.9019, #new 2026-11-23: ObjectContactCurveCurve, crossing rods, parallel rods, a rod sliding through segments, a cable on a tube, the blended contact (#3662)
+        'ANCFBeam3NodeTest.py':8.656667, #new 2026-11-23: ObjectANCFBeam with 3 nodes, cantilever, slender cantilever, twist, gravity on a free element, eigenfrequency (#3663, #3664)
         'visualizationStateGraphicsTest.py':6, #new 2026-11-23: GetGraphicsData and RedrawAndGetImage draw a solution state set into the Visualization configuration (#3661)
         'markerSuperElementCurveTest.py':27.043443, #2026-11-23: MarkerSuperElementCurve on a cantilever of tetrahedra (ObjectSolidFEM) against the beam, on its reduced-order model, a mass point along it, the Jacobians on a free reduced body (#3655); on ObjectGenericODE2 and ObjectFFRF with the coordinates of a segment, a mass point through the segments (#3657)
         'jointCurveTracksTest.py':18.351744214322455, #new 2026-11-23: ObjectJointCurve, a rigid body on closed tracks of C1, C2 and C4: the jumps of the angular velocity and acceleration (#3653)
@@ -401,7 +402,7 @@ def TestExamplesReferenceSolution():
         'persistentThreadsTest.py':9.803795126547822, #new 2026-11-11: exu.special.solver.StartPersistentThreads (#3437)
         'threadPlacementTest.py':-5.988047563090855, #new 2026-11-13: exu.special.solver.pinThreadsToCores and workersIdleSpinTime (#3494)
         'parallelResidualTest.py':-7.298045513530521, #new 2026-11-13: objects, loads, reaction forces and algebraic equations of a residual in one parallel region (#3494)
-        'slidingJointRotationTest.py':5.471640313020951, #2026-11-23: the reaction forces without the sliding coordinate (#3652); new 2026-11-13: ObjectJointSliding with locked rotations on an ANCF cable (y, z) and on an ANCF beam (x, y, z) (#2315, #2316, #2317)
+        'slidingJointRotationTest.py':5.471640313018477, #2026-11-23: the weight of the ANCF beam elements distributed over [-L/2, L/2] (#3664); the reaction forces without the sliding coordinate (#3652); new 2026-11-13: ObjectJointSliding with locked rotations on an ANCF cable (y, z) and on an ANCF beam (x, y, z) (#2315, #2316, #2317)
         'userNodeMarkerTest.py':0.4647887105261809, #new 2026-11-14: MarkerNodeUser, a coordinate marker on several nodes by user functions (#3236)
         'explicitEulerParametersTest.py':2.3286083, #new 2026-11-14: the explicit solvers with NodeRigidBodyEP, the constraint on the acceleration level and the projection, against generalized-alpha (#3507)
         'userKinematicTreeTest.py':1.76153993, #new 2026-11-14: UserItemCreator.CreateKinematicTree against mbs.CreateKinematicTree (#3508)
@@ -994,7 +995,7 @@ def AVX2ReferenceSolutionUpdate():
         'rollingCoinTest.py':                      1.068186970681236,         #M q_tt per body (#3500)
         'createRollingDiscPenaltyTest.py':         2.112992719992146,         #M q_tt per body (#3500)
         'sphericalJointTest.py':                   4.409080445924432,         #M q_tt per body (#3500)
-        'slidingJointRotationTest.py':             5.471640313021121,         #the sums of the AVX2 module (#2317, #3652)
+        'slidingJointRotationTest.py':             5.471640313025806,         #the sums of the AVX2 module (#2317, #3652, #3664)
         }
 
     return refSolAVX2

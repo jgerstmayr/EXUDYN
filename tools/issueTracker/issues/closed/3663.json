@@ -1,0 +1,15 @@
+{
+  "number": 3663,
+  "title": "ObjectANCFBeam with 3 nodes: a quadratic axis and cross-section, the kernel templated on the number of nodes",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "ObjectANCFBeam takes 2 nodes (linear) or 3 nodes, left, middle and right (quadratic), as ObjectBeamGeometricallyExact2D; position and slopes r_y, r_z interpolated with Lagrange shape functions; reduced integration with 2 Gauss points for the curvature and the axial and shear terms of the 3-node element, 3 Lobatto points for the cross-section penalty, the mass matrix exactly; the kernel templated on the number of nodes, so that the 2-node element keeps its fixed sizes; MarkerBodyBeamShape and ObjectJointSliding refuse the 3-node element (decisions D1-D7 of revision2026c step RG23.5.3).",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 16:16",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectANCFBeam takes 2 nodes (linear element) or 3 nodes, left, middle and right (quadratic element): position and cross-section slopes interpolated quadratically, reduced integration against shear and membrane locking with 2 Gauss points, the cross-section penalty at the 3 Lobatto points, the mass matrix exactly; a cantilever is accurate with a few elements. The 2-node element is unchanged. MarkerBodyBeamShape and ObjectJointSliding take the 2-node element only. Test model ANCFBeam3NodeTest.py.",
+  "resolvedInVersion": "1.13.846"
+}

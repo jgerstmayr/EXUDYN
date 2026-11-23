@@ -5135,14 +5135,14 @@ class VObjectANCFBeam:
         return str(dict(self))
 
 class ObjectANCFBeam:
-    r"""A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes.
+    r"""A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic).
     
-    The localPosition :math:`x` of the beam ranges from :math:`-L/2` (at node 0) to :math:`L/2` (at node 1). The axial coordinate is :math:`x` (first coordinate) and the cross section is spanned by local :math:`y`/:math:`z` axes; assuming dimensions :math:`w_y` and :math:`w_z` in cross section, the local position range is :math:`\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]`. NOTE: Requires further development and tests!
+    The localPosition :math:`x` of the beam ranges from :math:`-L/2` (at node 0) to :math:`L/2` (at the last node); the middle node of the quadratic element is at :math:`x = 0`. The axial coordinate is :math:`x` (first coordinate) and the cross section is spanned by local :math:`y`/:math:`z` axes; assuming dimensions :math:`w_y` and :math:`w_z` in cross section, the local position range is :math:`\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]`. NOTE: Requires further development and tests!
     
     Args:
         name: objects's unique name; type: str
 
-        nodeNumbers: two node numbers for beam element; type: NodeIndex2
+        nodeNumbers: two node numbers (linear element) or three node numbers, left, middle and right (quadratic element); type: ArrayNodeIndex
 
         length: [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives :math:`\rho A L`; must be positive; type: float
 
@@ -5162,7 +5162,7 @@ class ObjectANCFBeam:
         Requested Node type: ``Position`` + ``Orientation``
 
     """
-    def __init__(self, name = '', nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], length = 0., sectionData = exudyn.BeamSection(), crossSectionPenaltyFactor = [1.,1.,1.], crossSectionDamping = [0.,0.,0.], physicsLength = None, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], length = 0., sectionData = exudyn.BeamSection(), crossSectionPenaltyFactor = [1.,1.,1.], crossSectionDamping = [0.,0.,0.], physicsLength = None, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.length = length

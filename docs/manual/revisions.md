@@ -16,6 +16,11 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**`ObjectANCFBeam` with 3 nodes** (#3663): two nodes give the linear element, three nodes - left, middle, right -
+the quadratic one, with reduced integration against locking; a cantilever converges with a few quadratic elements.
+Its mass-weighted Jacobian, used by `LoadMassProportional`, put the whole weight on the last node (#3664): a free
+element under gravity turned; results of `ObjectANCFBeam` models with gravity change.
+
 **Images of a stored solution without a window** (#3661): `SC.renderer.RedrawAndGetImage(useRaytracer=True)`,
 `GetGraphicsData`, `ZoomAll` and `ZoomToItem` drew the current state also after `SetSolutionState(...,
 exu.ConfigurationType.Visualization)`, so every image of a solution showed its last step. A state written into the

@@ -11,6 +11,7 @@ abaqusImportTest
 accessFunctionsTest
 allExudynModulesTest
 analyticInverseKinematicsTest
+ANCFBeam3NodeTest
 ANCFBeamGeometricallyExactComparisonTest
 ANCFBeamTest
 ANCFbeltDrive

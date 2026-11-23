@@ -512,7 +512,15 @@ bool MainMarkerBodyCable2DCoordinates::CheckPreAssembleConsistency(const MainSys
 
 bool MainMarkerBodyBeamShape::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
-	return BodyIsOneOf(mainSystem, GetCMarker()->GetObjectNumber(), { "ANCFCable", "ANCFBeam" }, "MarkerBodyBeamShape", errorString);
+	Index bodyNumber = GetCMarker()->GetObjectNumber();
+	if (!BodyIsOneOf(mainSystem, bodyNumber, { "ANCFCable", "ANCFBeam" }, "MarkerBodyBeamShape", errorString)) { return false; }
+	const CObject* object = mainSystem.GetCSystem().GetSystemData().GetCObjects()[bodyNumber];
+	if (object->GetNumberOfNodes() != 2)
+	{
+		errorString = "MarkerBodyBeamShape: body number " + EXUstd::ToString(bodyNumber) + " is an ObjectANCFBeam with 3 nodes, but the marker and ObjectJointSliding take the 2-node element only";
+		return false;
+	}
+	return true;
 }
 
 //! at least one body, the positionUserFunction (#3065) and the user functions of providedMarkerType (#3103); the objects are

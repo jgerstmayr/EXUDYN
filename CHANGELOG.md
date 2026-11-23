@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 776 | 1.13.845 |
+| 1.13 | Newborn | 778 | 1.13.847 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.847** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam: the mass-weighted position Jacobian integrated over \[0, L\] instead of \[-L/2, L/2\] (#3664)
+  - description: GetMassWeightedPositionJacobian of ObjectANCFBeam integrates the shape functions, which are defined on \[-L/2, L/2\], over \[0, L\]: the mass of the axis goes to node 1 only (integrals 0 and rho A L instead of rho A L/2 each), so LoadMassProportional (gravity on MarkerBodyMass) turns a free element and loads node 1 with the whole weight. Found with RG23.5.3: a free element under gravity, node 0 rises.
+  - **notes:** The mass-weighted position Jacobian of ObjectANCFBeam, which distributes loads proportional to the mass (LoadMassProportional on MarkerBodyMass), integrated over \[0, L\] instead of \[-L/2, L/2\] and put the whole weight of an element on its last node, so that a free element under gravity turned; results of models with gravity on ObjectANCFBeam change.
+  - date resolved: **2026-11-23 16:16**, date raised: 2026-11-23
+- **1.13.846** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam with 3 nodes: a quadratic axis and cross-section, the kernel templated on the number of nodes (#3663)
+  - description: ObjectANCFBeam takes 2 nodes (linear) or 3 nodes, left, middle and right (quadratic), as ObjectBeamGeometricallyExact2D; position and slopes r\_y, r\_z interpolated with Lagrange shape functions; reduced integration with 2 Gauss points for the curvature and the axial and shear terms of the 3-node element, 3 Lobatto points for the cross-section penalty, the mass matrix exactly; the kernel templated on the number of nodes, so that the 2-node element keeps its fixed sizes; MarkerBodyBeamShape and ObjectJointSliding refuse the 3-node element (decisions D1-D7 of revision2026c step RG23.5.3).
+  - **notes:** ObjectANCFBeam takes 2 nodes (linear element) or 3 nodes, left, middle and right (quadratic element): position and cross-section slopes interpolated quadratically, reduced integration against shear and membrane locking with 2 Gauss points, the cross-section penalty at the 3 Lobatto points, the mass matrix exactly; a cantilever is accurate with a few elements. The 2-node element is unchanged. MarkerBodyBeamShape and ObjectJointSliding take the 2-node element only. Test model ANCFBeam3NodeTest.py.
+  - date resolved: **2026-11-23 16:16**, date raised: 2026-11-23
 - **1.13.845** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCurve: two tubes, point contact at large crossing angles, line contact near parallel, blended (#3662)
   - description: A penalty contact of two curve markers with a radius each: the closest points of the two curves by a local Newton iteration in both curve parameters (the Hessian checked; where it is singular, parallel curves, the point of curve 0 is kept), point contact at the closest points, line contact by points along a window of curve 0 projected on curve 1, blended by the crossing angle (Meier, Wall, Popp 2017); the active segments of both curves as in ObjectContactSphereCurve; no friction. The closest point iteration of ObjectContactSphereCurve moves into a header shared by both.
   - **notes:** New item ObjectContactCurveCurve, the penalty contact of two tubes - two curve markers with a radius each, rigid or deformable: point contact at the closest points of the two curves where they cross, line contact along a window of curve 0, its points projected on curve 1, where they are nearly parallel, blended linearly between lineContactAngle and pointContactAngle; the closest points by a local Newton iteration in both curve parameters, followed from step to step on the active segments of both curves. No friction yet. Test model contactCurveCurveTest.py.

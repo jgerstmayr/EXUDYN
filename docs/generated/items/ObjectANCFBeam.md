@@ -6,7 +6,7 @@
 (sec-item-objectancfbeam)=
 # ObjectANCFBeam
 
-A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes. The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at node 1). The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!
+A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at the last node); the middle node of the quadratic element is at $x = 0$. The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!
 
 ## Interface
 
@@ -21,7 +21,7 @@ The parameters of the item; in a dictionary, its type is 'ANCFBeam':
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | objects's unique name |
-| **nodeNumbers** | NodeIndex2 | 2 | [invalid (-1), invalid (-1)] | two node numbers for beam element |
+| **nodeNumbers** | ArrayNodeIndex |  | [] | two node numbers (linear element) or three node numbers, left, middle and right (quadratic element) |
 | **length** | PReal |  | 0. | (symbol: $L$) [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives $\rho A L$; must be positive; **must be given**: the default is only a placeholder |
 | **sectionData** | BeamSection |  | BeamSection() | data as given by exudyn.BeamSection(), defining inertial, stiffness and damping parameters of beam section. |
 | **crossSectionPenaltyFactor** | Vector3D | 3 | [1.,1.,1.] | (symbol: $k_{cs} = [f_{yy},\,f_{zz},\,f_{yz}]\tp$) [SI:1] additional penalty factors for cross section deformation, which are in total $k_{cs} = [f_{yy}\cdot EA,\, f_{zz}\cdot EA,\, f_{yz}\cdot (GA_y+GA_z)]\tp$ |
@@ -76,19 +76,23 @@ implementation computes, not a finished formulation.
 
 ### Nodes and coordinates
 
-Two nodes of type `NodePointSlope23`, each with a position $\rv_i$ and two cross section slopes
-$\rv_{y,i}$, $\rv_{z,i}$; 18 coordinates, taken as the sum of reference and current coordinates.
-The local axial coordinate is $x \in [-L/2,\, L/2]$.
+Two nodes (linear element) or three nodes (quadratic element) of type `NodePointSlope23`, each with a position
+$\rv_i$ and two cross section slopes $\rv_{y,i}$, $\rv_{z,i}$; 18 or 27 coordinates, taken as the sum of reference and
+current coordinates. The local axial coordinate is $x \in [-L/2,\, L/2]$; the nodes of the quadratic element are
+ordered left, middle, right, at $x = -L/2,\, 0,\, L/2$.
 
 ### Kinematics and interpolation
 
-Position and cross section vectors are interpolated **linearly**, and a point of the cross section
-at $(y,\,z)$ is at
+Position and cross section vectors are interpolated with the Lagrange shape functions of the nodes, and a point
+of the cross section at $(y,\,z)$ is at
 
 $$
-\rv(x,y,z) = S_0(x)\left(\rv_0 + y\,\rv_{y,0} + z\,\rv_{z,0}\right) + S_1(x)\left(\rv_1 + y\,\rv_{y,1} + z\,\rv_{z,1}\right) ,
-\quad S_0 = \frac{1}{2} - \frac{x}{L} , \;\; S_1 = \frac{1}{2} + \frac{x}{L} .
+\rv(x,y,z) = \sum_i S_i(x)\left(\rv_i + y\,\rv_{y,i} + z\,\rv_{z,i}\right) ,
 $$
+
+linear with $S_0 = \frac{1}{2} - \frac{x}{L}$, $S_1 = \frac{1}{2} + \frac{x}{L}$, or quadratic in $\xi = 2x/L$ with
+$S_0 = \frac{1}{2}\xi(\xi - 1)$, $S_1 = 1 - \xi^2$, $S_2 = \frac{1}{2}\xi(\xi + 1)$. The axis is a polygon of straight
+elements, or a curve of quadratic ones, continuous across the elements but not its tangent.
 
 ### Strains
 
@@ -108,9 +112,11 @@ configuration is not stress-free.
 
 ### Mass matrix and integration
 
-The mass matrix is constant and integrated with a Gauss rule of order 3. The elastic forces are
-integrated with **one** point - reduced integration against locking of the linear element - for
-the curvature and the axial and shear terms, and with a Lobatto rule for the cross section penalty.
+The mass matrix is constant and integrated exactly, with 2 Gauss points for the linear and 3 for the quadratic
+element. The elastic forces of the curvature and of the axial and shear terms are integrated with **reduced**
+integration against shear and membrane locking - one Gauss point for the linear, two for the quadratic element -,
+the cross section penalty with the Lobatto points at the nodes. The mass of the axis is distributed to the nodes
+by the integral of the shape functions over the element, for loads proportional to the mass.
 
 ### Marker interfaces
 
@@ -124,8 +130,9 @@ rotation Jacobian times a torque is computed by automatic differentiation.
 
 ### Limitations
 
-Linear element, many elements needed for bending; no reference strains; under development and not
-fully tested.
+The linear element needs many elements for bending, the quadratic one fewer; no reference strains; the tangent
+of the axis jumps at the nodes between elements. MarkerBodyBeamShape and ObjectJointSliding take the linear element
+only. Under development and not fully tested.
 
 (miniexample-objectancfbeam)=
 ## Mini example
@@ -157,4 +164,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(n1, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`geometricallyExactBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamTest.py) (TM), [`rightAngleFrame.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rightAngleFrame.py) (TM), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`geometricallyExactBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamTest.py) (TM), [`rightAngleFrame.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rightAngleFrame.py) (TM), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)

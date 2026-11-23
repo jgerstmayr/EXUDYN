@@ -710,7 +710,7 @@ items = {
     'outputVariables': ['Position', 'Displacement', 'Velocity', 'VelocityLocal', 'AngularVelocity', 'AngularVelocityLocal', 'Acceleration', 'Rotation', 'RotationMatrix', 'HomogeneousTransformation', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "objects's unique name"},
-      'nodeNumbers': {'type': 'NodeIndex2', 'size': '2', 'range': '', 'default': '[exudyn.InvalidIndex(), exudyn.InvalidIndex()]', 'mustBeGiven': False, 'description': 'two node numbers for beam element'},
+      'nodeNumbers': {'type': 'ArrayNodeIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'two node numbers (linear element) or three node numbers, left, middle and right (quadratic element)'},
       'length': {'type': 'PReal', 'size': '', 'range': '> 0', 'default': '0.', 'mustBeGiven': True, 'description': '[SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives :math:`\\rho A L`; must be positive'},
       'sectionData': {'type': 'BeamSection', 'size': '', 'range': '', 'default': 'exudyn.BeamSection()', 'mustBeGiven': False, 'description': 'data as given by exudyn.BeamSection(), defining inertial, stiffness and damping parameters of beam section.'},
       'crossSectionPenaltyFactor': {'type': 'Vector3D', 'size': '3', 'range': '', 'default': '[1.,1.,1.]', 'mustBeGiven': False, 'description': '[SI:1] additional penalty factors for cross section deformation, which are in total :math:`k_{cs} = [f_{yy}\\cdot EA,\\, f_{zz}\\cdot EA,\\, f_{yz}\\cdot (GA_y+GA_z)]\\tp`'},

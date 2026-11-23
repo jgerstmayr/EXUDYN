@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:44:25 (last modified)
+* @date         2026-11-23  15:48:10 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -29,7 +29,7 @@
 class CObjectANCFBeamParameters // AUTO:
 {
 public: // AUTO:
-    Index2 nodeNumbers;                           //!< AUTO: two node numbers for beam element
+    ArrayIndex nodeNumbers;                       //!< AUTO: two node numbers (linear element) or three node numbers, left, middle and right (quadratic element)
     Real length;                                  //!< AUTO: must be > 0;  [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives \f$\rho A L\f$; must be positive
     Real massPerLength;                           //!< AUTO: must be >= 0;  [SI:kg/m] mass per length of beam; this data is used internally for computation
     Matrix3D crossSectionInertia;                 //!< AUTO:  [SI:kg m] cross section mass moment of inertia tensor; this data is used internally for computation
@@ -42,7 +42,7 @@ public: // AUTO:
     //! AUTO: default constructor with parameter initialization
     CObjectANCFBeamParameters()
     {
-        nodeNumbers = Index2({EXUstd::InvalidIndex, EXUstd::InvalidIndex});
+        nodeNumbers = ArrayIndex();
         length = 0.;
         massPerLength = 0.;
         crossSectionInertia = EXUmath::zeroMatrix3D;
@@ -58,7 +58,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectANCFBeam
-* @brief        A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes. The localPosition \f$x\f$ of the beam ranges from \f$-L/2\f$ (at node 0) to \f$L/2\f$ (at node 1). The axial coordinate is \f$x\f$ (first coordinate) and the cross section is spanned by local \f$y\f$/\f$z\f$ axes; assuming dimensions \f$w_y\f$ and \f$w_z\f$ in cross section, the local position range is \f$\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]\f$. NOTE: Requires further development and tests!
+* @brief        A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition \f$x\f$ of the beam ranges from \f$-L/2\f$ (at node 0) to \f$L/2\f$ (at the last node); the middle node of the quadratic element is at \f$x = 0\f$. The axial coordinate is \f$x\f$ (first coordinate) and the cross section is spanned by local \f$y\f$/\f$z\f$ axes; assuming dimensions \f$w_y\f$ and \f$w_z\f$ in cross section, the local position range is \f$\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]\f$. NOTE: Requires further development and tests!
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -84,11 +84,11 @@ protected: // AUTO:
     CObjectANCFBeamParameters parameters; //! AUTO: contains all parameters for CObjectANCFBeam
 
 public: // AUTO:
-    static constexpr Index nODE2perNode = 9;//AUTO: number of element coordinates
-    static constexpr Index nNodes = 2;//AUTO: number of nodes for templates
-    static constexpr Index nODE2coordinates = nNodes * nODE2perNode;//AUTO: number of nodes for templates
-    static constexpr Index nSFperNode = 3;//AUTO: number of shape functions per node
-    mutable ConstSizeMatrix<nODE2coordinates*nODE2coordinates> precomputedMassMatrix; //!< if massMatrixComputed=true, this contains the (constant) mass matrix for faster computation (should be in protected area, but needs nODE2perNode)
+    static constexpr Index nODE2perNode = 9; //!< the coordinates of a node: the position and the slopes r_y, r_z
+    static constexpr Index nSFperNode = 3; //!< the shape functions of a node
+    static constexpr Index maxNNodes = 3; //!< 2 nodes (linear) or 3 nodes (quadratic)
+    static constexpr Index maxODE2coordinates = maxNNodes * nODE2perNode; //!< the coordinates of the 3-node element
+    mutable ConstSizeMatrix<maxODE2coordinates*maxODE2coordinates> precomputedMassMatrix; //!< if massMatrixComputed=true, this contains the (constant) mass matrix for faster computation (should be in protected area, but needs nODE2perNode)
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
@@ -101,9 +101,6 @@ public: // AUTO:
 
     //! AUTO:  Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to 'ode2Lhs'
     virtual void ComputeODE2LHS(Vector& ode2Lhs) const override;
-
-    //! AUTO:  Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to 'ode2Lhs'
-    template<class TReal> void ComputeODE2LHStemplate(VectorBase<TReal>& ode2Lhs, const ConstSizeVectorBase<TReal, nODE2coordinates>& qANCF, const ConstSizeVectorBase<TReal, nODE2coordinates>& qANCF_t) const;
 
     //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
     virtual JacobianType::Type GetAvailableJacobians() const override
@@ -165,7 +162,7 @@ public: // AUTO:
     //! AUTO:  Get global node number (with local node index); needed for every object ==> does local mapping
     virtual Index GetNodeNumber(Index localIndex) const override
     {
-        CHECKandTHROW(localIndex <= 1, __EXUDYN_invalid_local_node1);
+        CHECKandTHROW(localIndex < parameters.nodeNumbers.NumberOfItems(), __EXUDYN_invalid_local_node0);
         return parameters.nodeNumbers[localIndex];
     }
 
@@ -178,13 +175,13 @@ public: // AUTO:
     //! AUTO:  number of nodes; needed for every object; can depend on the configuration
     virtual Index GetNumberOfNodes() const override
     {
-        return nNodes;
+        return parameters.nodeNumbers.NumberOfItems();
     }
 
     //! AUTO:  number of ABRV:ODE2 coordinates
     virtual Index GetODE2Size() const override
     {
-        return nODE2coordinates;
+        return parameters.nodeNumbers.NumberOfItems() * nODE2perNode;
     }
 
     //! AUTO:  Get type of object, e.g. to categorize and distinguish during assembly and computation
@@ -211,47 +208,8 @@ public: // AUTO:
     //! AUTO:  Get frame as homogeneous transformation at some localPosition[0]
     HomogeneousTransformation GetLocalPositionFrame(const Vector3D& localPosition, ConfigurationType configuration) const;
 
-    //! AUTO:  get compressed shape function vector \f$\Sm_v\f$, depending local position \f$\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]\f$
-    static SlimVector<nSFperNode*nNodes> ComputeShapeFunctions(const Vector3D& localPosition, Real L);
-
-    //! AUTO:  get first derivative of compressed shape function vector \f$\frac{\partial \Sm_v}{\partial x}\f$, depending local position \f$\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]\f$
-    static SlimVector<nSFperNode*nNodes> ComputeShapeFunctions_x(const Vector3D& localPosition, Real L);
-
-    //! AUTO:  get first derivative of compressed shape function vector \f$\frac{\partial \Sm_v}{\partial y}\f$, depending local position
-    static SlimVector<nSFperNode*nNodes> ComputeShapeFunctions_y(const Vector3D& localPosition, Real L);
-
-    //! AUTO:  get first derivative of compressed shape function vector \f$\frac{\partial \Sm_v}{\partial z}\f$, depending local position
-    static SlimVector<nSFperNode*nNodes> ComputeShapeFunctions_z(const Vector3D& localPosition, Real L);
-
-    //! AUTO:  get first derivative of compressed shape function vector \f$\frac{\partial \Sm_v}{\partial y}\f$, depending local position
-    static SlimVector<nSFperNode*nNodes> ComputeShapeFunctions_yx(const Vector3D& localPosition, Real L);
-
-    //! AUTO:  get first derivative of compressed shape function vector \f$\frac{\partial \Sm_v}{\partial z}\f$, depending local position
-    static SlimVector<nSFperNode*nNodes> ComputeShapeFunctions_zx(const Vector3D& localPosition, Real L);
-
-    //! AUTO:  Compute node coordinates in current configuration including reference coordinates
-    void ComputeCurrentNodeCoordinates(ConstSizeVector<nODE2perNode>& qNode0, ConstSizeVector<nODE2perNode>& qNode1) const;
-
-    //! AUTO:  Compute node velocity coordinates in current configuration
-    void ComputeCurrentNodeVelocities(ConstSizeVector<nODE2perNode>& qNode0, ConstSizeVector<nODE2perNode>& qNode1) const;
-
-    //! AUTO:  Compute object (finite element) coordinates in current configuration including reference coordinates
-    void ComputeCurrentObjectCoordinates(ConstSizeVector<2*nODE2perNode>& qANCF) const;
-
-    //! AUTO:  Compute object (finite element) velocities in current configuration
-    void ComputeCurrentObjectVelocities(ConstSizeVector<2*nODE2perNode>& qANCF_t) const;
-
     //! AUTO:  compute the slope vector at a certain position, for given configuration
     void ComputeSlopeVectors(Real x, ConfigurationType configuration, Vector3D& slopeX,  Vector3D& slopeY,  Vector3D& slopeZ) const;
-
-    //! AUTO:  compute twist and curvature and its variation
-    void GetDeltaLocalTwistAndCurvature(Real x, ConstSizeMatrix<EXUstd::dim3D * nODE2coordinates>& deltaKappa, ConstSizeVector<EXUstd::dim3D>& kappa) const;
-
-    //! AUTO:  compute twist and curvature and its variation
-    void GetDeltaLocalAxialShearDeformation(Real x, ConstSizeMatrix<EXUstd::dim3D * nODE2coordinates>& deltaAxialShearDeformation, ConstSizeVector<EXUstd::dim3D>& axialShearDeformation) const;
-
-    //! AUTO:  compute twist and curvature and its variation
-    void GetDeltaCrossSectionDeformation(Real x, ConstSizeMatrix<EXUstd::dim3D * nODE2coordinates>& deltaCrossSectionDeformation, ConstSizeVector<EXUstd::dim3D>& crossSectionDeformation) const;
 
     virtual OutputVariableType GetOutputVariableTypes() const override
     {

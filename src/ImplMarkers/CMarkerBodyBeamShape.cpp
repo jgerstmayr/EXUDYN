@@ -74,14 +74,16 @@ void CMarkerBodyBeamShape::ComputeMarkerData(const CSystemData& cSystemData, boo
 	if (const CObjectANCFBeam* beam = dynamic_cast<const CObjectANCFBeam*>(object))
 	{
 		const Index nnc = CObjectANCFBeam::nODE2perNode;
-		ConstSizeVector<nnc> q0DisplRef, q1DisplRef;
+		ConstSizeVector<nnc> qDisplRef;
 		markerData.GetHelper() = beam->GetParameters().length;
-		beam->ComputeCurrentNodeCoordinates(q0DisplRef, q1DisplRef);
-		markerData.vectorValue.CopyFrom(q0DisplRef, 0, 0, nnc);
-		markerData.vectorValue.CopyFrom(q1DisplRef, 0, nnc, nnc);
-		beam->ComputeCurrentNodeVelocities(q0DisplRef, q1DisplRef);
-		markerData.vectorValue_t.CopyFrom(q0DisplRef, 0, 0, nnc);
-		markerData.vectorValue_t.CopyFrom(q1DisplRef, 0, nnc, nnc);
+		for (Index i = 0; i < 2; i++) //the 2-node element only, checked at Assemble
+		{
+			const CNodeODE2* node = (const CNodeODE2*)beam->GetCNode(i);
+			node->GetCurrentAndReferenceODE2CoordinateVector(qDisplRef);
+			markerData.vectorValue.CopyFrom(qDisplRef, 0, i * nnc, nnc);
+			qDisplRef.CopyFrom(node->GetCurrentCoordinateVector_t());
+			markerData.vectorValue_t.CopyFrom(qDisplRef, 0, i * nnc, nnc);
+		}
 	}
 	else
 	{

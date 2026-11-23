@@ -7226,6 +7226,29 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-5-3-1"></a>
+### RG23.5.3.1 — ObjectANCFBeam with 3 nodes; the mass-weighted Jacobian (2026-11-23)
+
+- #3663. **The element** after D1-D6: `nodeNumbers` an ArrayIndex of 2 or 3 nodes (checked at Assemble), the 3-node
+  order left, middle, right; the kernel in CObjectANCFBeam.cpp as templates on the number of nodes NN (namespace
+  ANCFBeamKernel: Lagrange shape functions, the map node by node in the order of MapCoordinates2Nodes, the twist and
+  curvature and the axial and shear deformation with their AutoDiff on 9 NN coordinates, the cross-section penalty,
+  the mass matrix, the Jacobians, the point values), the member functions dispatching on GetNumberOfNodes(); the
+  generated shape-function and coordinate functions with the fixed 18 coordinates removed from the definition. The
+  integration: curvature and axial-shear with 1 (NN=2) or 2 (NN=3) Gauss points, the cross-section penalty with 2 or
+  3 Lobatto points, the mass with 2 or 3 Gauss points (exact). MarkerBodyBeamShape (and so ObjectJointSliding)
+  refuses the 3-node element at Assemble (D6); MarkerBodyBeamShape reads the nodes directly.
+- #3664. Found with it: GetMassWeightedPositionJacobian integrated the shape functions of [-L/2, L/2] over [0, L], so the
+  integrals were 0 and rho A L - a free 2-node element under gravity: node 0 rose by 8.7e-4 while node 1 fell by
+  1.8e-3 in 0.01 s. Now over [-L/2, L/2]; all nodes fall alike.
+- **ANCFBeam3NodeTest.py** (8.656667): (a) a cantilever under a tip force on 5, 9, 17 nodes: 2-node elements 1.5 %,
+  0.38 %, 0.095 % from Timoshenko, 3-node elements 1.2e-7 on all - the quadratic element is exact for the cubic
+  deflection up to the cross-section terms; (b) EI/(GA L^2) = 1e-6, 4 elements: 0.11 %, no shear locking; (c) a tip
+  torque, the twist T L/GJ to 1e-14; (d) a free element of 2 and 3 nodes under gravity, all nodes alike (the fall 1 %
+  short of g t^2/2 as the slopes have no mass of their own and the initial accelerations are taken zero); (e) the
+  first bending frequency of 8 elements 2.3e-4 from Euler-Bernoulli, by the sparse eigen solver (the mass matrix is
+  singular). Raytraced image of a bent and twisted 4-element cantilever looked at.
+- GenerateStraightBeam (deprecated) does not create ObjectANCFBeam; no Create function for it exists - not added.
 <a id="rg23-7-2"></a>
 ### RG23.7.2 — ObjectContactCurveCurve: two tubes, point and line contact (2026-11-23)
 

@@ -124,871 +124,580 @@ PyBeamSection MainObjectANCFBeam::GetInternalBeamSection() const
 
 
 
-//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-//! get compressed shape function vector
-SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> CObjectANCFBeam::ComputeShapeFunctions(const Vector3D& localPosition, Real L) 
-{
-	Real x0 = localPosition[0] / L; //dimension: [1], as this is multiplied with position
-	Real y = localPosition[1];		//dimension: [m], as this is multiplied with slope vector
-	Real z = localPosition[2];		//dimension: [m], as this is multiplied with slope vector
-	Real val1 = 0.5 - x0;
-	Real val4 = 0.5 + x0;
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//the element with NN = 2 nodes (linear) or NN = 3 nodes (quadratic, the middle node at x = 0), its kernel templated on
+//NN, so that the 2-node element keeps its fixed sizes (#3663)
 
-	return SlimVector<CObjectANCFBeam::nSFperNode * CObjectANCFBeam::nNodes>(
-		{ val1, val1 * y, val1 * z, 
-          val4, val4 * y, val4 * z });
+namespace ANCFBeamKernel {
+
+	//! the Lagrange shape functions of the axis and their derivatives by x, x in [-L/2, L/2]
+	template<Index NN>
+	inline void AxialShapeFunctions(Real x, Real L, Real* N, Real* N_x)
+	{
+		if constexpr (NN == 2)
+		{
+			Real x0 = x / L;
+			Real fact = 1. / L;
+			N[0] = 0.5 - x0;
+			N[1] = 0.5 + x0;
+			N_x[0] = -fact;
+			N_x[1] = fact;
+		}
+		else
+		{
+			Real xi = 2. * x / L;
+			Real fact = 2. / L;
+			N[0] = 0.5 * xi * (xi - 1.);
+			N[1] = 1. - xi * xi;
+			N[2] = 0.5 * xi * (xi + 1.);
+			N_x[0] = (xi - 0.5) * fact;
+			N_x[1] = -2. * xi * fact;
+			N_x[2] = (xi + 0.5) * fact;
+		}
+	}
+
+	//! the kinds of shape function vectors: of the position, its derivative by x, by y, by z, by y and x, by z and x
+	enum class SF { r, r_x, r_y, r_z, r_yx, r_zx };
+
+	//! the compressed shape function vector: function 3n + k of node n multiplies its vector k (the position, r_y, r_z)
+	template<Index NN>
+	inline SlimVector<3 * NN> ShapeFunctions(SF kind, const Vector3D& localPosition, Real L)
+	{
+		Real N[NN], N_x[NN];
+		AxialShapeFunctions<NN>(localPosition[0], L, N, N_x);
+		const Real y = localPosition[1];
+		const Real z = localPosition[2];
+		SlimVector<3 * NN> SV;
+		for (Index n = 0; n < NN; n++)
+		{
+			Real* v = &SV[3 * n];
+			switch (kind)
+			{
+			case SF::r: v[0] = N[n]; v[1] = N[n] * y; v[2] = N[n] * z; break;
+			case SF::r_x: v[0] = N_x[n]; v[1] = N_x[n] * y; v[2] = N_x[n] * z; break;
+			case SF::r_y: v[0] = 0.; v[1] = N[n]; v[2] = 0.; break;
+			case SF::r_z: v[0] = 0.; v[1] = 0.; v[2] = N[n]; break;
+			case SF::r_yx: v[0] = 0.; v[1] = N_x[n]; v[2] = 0.; break;
+			case SF::r_zx: v[0] = 0.; v[1] = 0.; v[2] = N_x[n]; break;
+			}
+		}
+		return SV;
+	}
+
+	//! sum_j SV[j] q[3j+c] over the element coordinates q, node by node as ExuMath::MapCoordinates2Nodes does it
+	template<class TReal, Index NN, class TVector>
+	inline SlimVectorBase<TReal, 3> Map(const SlimVector<3 * NN>& SV, const TVector& q)
+	{
+		SlimVectorBase<TReal, 3> v((TReal)0.);
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index j = 0; j < 3; j++)
+			{
+				for (Index n = 0; n < NN; n++) { v[i] += SV[j + 3 * n] * q[9 * n + j * 3 + i]; }
+			}
+		}
+		return v;
+	}
+
+	//! the element coordinates: of a configuration, with the reference coordinates except for the reference
+	//! configuration itself (derivative 0), the velocities (1), the accelerations (2), or the displacements (-1)
+	template<Index NN>
+	inline void ElementCoordinates(const CObjectANCFBeam& beam, ConfigurationType configuration, Index derivative, ConstSizeVector<9 * NN>& q)
+	{
+		for (Index n = 0; n < NN; n++)
+		{
+			const CNodeODE2* node = (const CNodeODE2*)beam.GetCNode(n);
+			LinkedDataVector qn(q, 9 * n, 9);
+			if (derivative == 0) { node->GetODE2CoordinateVectorWithReference(qn, configuration); }
+			else if (derivative == -1) { qn = node->GetCoordinateVector(configuration); }
+			else if (derivative == 1) { qn = node->GetCoordinateVector_t(configuration); }
+			else { qn = node->GetCoordinateVector_tt(configuration); }
+		}
+	}
+
+	//! the slopes r_x, r_y, r_z of the axis at x in a configuration
+	template<Index NN>
+	inline void SlopeVectors(const CObjectANCFBeam& beam, Real x, ConfigurationType configuration, Vector3D& slopeX, Vector3D& slopeY, Vector3D& slopeZ)
+	{
+		ConstSizeVector<9 * NN> q;
+		ElementCoordinates<NN>(beam, configuration, 0, q);
+		const Real L = beam.GetParameters().length;
+		const Vector3D position({ x, 0., 0. });
+		slopeX = Map<Real, NN>(ShapeFunctions<NN>(SF::r_x, position, L), q);
+		slopeY = Map<Real, NN>(ShapeFunctions<NN>(SF::r_y, position, L), q);
+		slopeZ = Map<Real, NN>(ShapeFunctions<NN>(SF::r_z, position, L), q);
+	}
+
+	//! the frame of the cross section, A = [ex, ey, ez], the symmetric basis of the slopes y, z, as of NodePointSlope23
+	//! and GetRotationMatrix (#2228, #2992): ey, ez = e1, e2 and ex = e3 of RigidBodyMath::SymmetricBasis
+	template<class TReal>
+	inline void CrossSectionFrame(const SlimVectorBase<TReal, 3>& slopeY, const SlimVectorBase<TReal, 3>& slopeZ, SlimVectorBase<TReal, 3>* t)
+	{
+		TReal e1[3], e2[3], e3[3];
+		const TReal y[3] = { slopeY[0], slopeY[1], slopeY[2] };
+		const TReal z[3] = { slopeZ[0], slopeZ[1], slopeZ[2] };
+		RigidBodyMath::SymmetricBasis(y, z, e1, e2, e3);
+		for (Index c = 0; c < 3; c++) { t[0][c] = e3[c]; t[1][c] = e1[c]; t[2][c] = e2[c]; }
+	}
+
+	//! the twist and the two curvatures at x, in the frame of the cross section: kappa = A^T axial(A' A^T), where the
+	//! derivative of the frame by x is its rotation Jacobian G - the one of the angular velocity - times the derivatives
+	//! of the slopes by x, kappa = A^T G [slopeY'; slopeZ'] (#2992)
+	template<class TReal, Index NN>
+	inline void TwistAndCurvature(const ConstSizeVectorBase<TReal, 9 * NN>& q, ConstSizeVectorBase<TReal, 3>& f, Real L, Real x)
+	{
+		const Vector3D position({ x, 0., 0. });
+		SlimVectorBase<TReal, 3> slopeY = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_y, position, L), q);
+		SlimVectorBase<TReal, 3> slopeZ = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_z, position, L), q);
+		SlimVectorBase<TReal, 3> slopeYX = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_yx, position, L), q);
+		SlimVectorBase<TReal, 3> slopeZX = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_zx, position, L), q);
+
+		const TReal s[6] = { slopeY[0], slopeY[1], slopeY[2], slopeZ[0], slopeZ[1], slopeZ[2] };
+		const TReal s_x[6] = { slopeYX[0], slopeYX[1], slopeYX[2], slopeZX[0], slopeZX[1], slopeZX[2] };
+		TReal G[3][6];
+		RigidBodyMath::SymmetricBasisRotationJacobian(&s[0], &s[3], G);
+		SlimVectorBase<TReal, 3> k((TReal)0.); //global curvature
+		for (Index r = 0; r < 3; r++)
+		{
+			for (Index j = 0; j < 6; j++) { k[r] += G[r][j] * s_x[j]; }
+		}
+		SlimVectorBase<TReal, 3> t[3];
+		CrossSectionFrame(slopeY, slopeZ, t);
+		f.CopyFrom(SlimVectorBase<TReal, 3>({ t[0] * k, t[1] * k, t[2] * k }));
+	}
+
+	//! the axial and shear deformation at x, in the frame of the cross section: gamma_1 = t1 r_x - 1, gamma_2 = t2 r_x,
+	//! gamma_3 = t3 r_x
+	template<class TReal, Index NN>
+	inline void AxialShearDeformation(const ConstSizeVectorBase<TReal, 9 * NN>& q, ConstSizeVectorBase<TReal, 3>& f, Real L, Real x)
+	{
+		const Vector3D position({ x, 0., 0. });
+		SlimVectorBase<TReal, 3> slopeX = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_x, position, L), q);
+		SlimVectorBase<TReal, 3> slopeY = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_y, position, L), q);
+		SlimVectorBase<TReal, 3> slopeZ = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_z, position, L), q);
+		SlimVectorBase<TReal, 3> ti[3]; //the frame of the cross section (#2992)
+		CrossSectionFrame(slopeY, slopeZ, ti);
+		f.SetVector({ ti[0] * slopeX - 1., ti[1] * slopeX, ti[2] * slopeX });
+	}
+
+	//! the cross-section deformation at x, 0.5 (r_y.r_y - 1), 0.5 (r_z.r_z - 1), 0.5 r_y.r_z, and its derivative by q
+	template<Index NN>
+	inline void CrossSectionDeformation(const ConstSizeVector<9 * NN>& q, Real L, Real x, ConstSizeMatrix<3 * 9 * NN>& delta,
+		ConstSizeVector<3>& deformation)
+	{
+		const Vector3D position({ x, 0., 0. });
+		SlimVector<3 * NN> SV_y = ShapeFunctions<NN>(SF::r_y, position, L);
+		SlimVector<3 * NN> SV_z = ShapeFunctions<NN>(SF::r_z, position, L);
+		Vector3D slopeY = Map<Real, NN>(SV_y, q);
+		Vector3D slopeZ = Map<Real, NN>(SV_z, q);
+
+		delta.SetNumberOfRowsAndColumns(3, 9 * NN);
+		delta.SetAll(0.);
+		deformation.SetVector({ 0.5 * (slopeY * slopeY - 1.), 0.5 * (slopeZ * slopeZ - 1.), 0.5 * (slopeY * slopeZ) });
+
+		//d(csd)/q = [slopeY.T*SV_y; slopeZ.T*SV_z; 0.5*(slopeY.T*SV_z + slopeZ.T*SV_y)]
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index j = 0; j < 3 * NN; j++)
+			{
+				Index col = j * 3 + i;
+				delta(0, col) += slopeY[i] * SV_y[j];
+				delta(1, col) += slopeZ[i] * SV_z[j];
+				delta(2, col) += 0.5 * (slopeY[i] * SV_z[j] + slopeZ[i] * SV_y[j]);
+			}
+		}
+	}
+
+	//! the integration orders: reduced integration against shear and membrane locking, one Gauss point for 2 nodes and
+	//! two for 3 nodes; the cross-section penalty with the Lobatto points at the nodes; the mass matrix exactly
+	template<Index NN> constexpr Index OrderCurvature() { return (NN == 2) ? 1 : 3; }
+	template<Index NN> constexpr Index OrderAxialShear() { return (NN == 2) ? 1 : 3; }
+	template<Index NN> constexpr Index OrderCrossSection() { return (NN == 2) ? 1 : 3; } //Lobatto
+	template<Index NN> constexpr Index OrderMass() { return (NN == 2) ? 3 : 5; }
+
+	//! the constant mass matrix: rho A of the axis and the rotary inertia of the cross section from the slopes
+	template<Index NN>
+	inline void MassMatrix(const CObjectANCFBeam& beam, ConstSizeMatrix<27 * 27>& M)
+	{
+		const Index nc = 9 * NN;
+		const Index ns = 3 * NN;
+		M.SetScalarMatrix(nc, 0.);
+		const Real L = beam.GetParameters().length;
+		const Real rhoA = beam.GetParameters().massPerLength;
+		const Real a = -0.5 * L; //integration interval [a,b]
+		const Real b = 0.5 * L;
+		ConstSizeVector<EXUmath::maxIntegrationPoints> points, weights;
+		EXUmath::SetGaussIntegrationRule(OrderMass<NN>(), points, weights);
+		for (Index ip = 0; ip < points.NumberOfItems(); ip++)
+		{
+			Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+			SlimVector<ns> SV = ShapeFunctions<NN>(SF::r, Vector3D({ x, 0., 0. }), L);
+			SlimVector<ns> SVint = SV;
+			SVint *= rhoA * (0.5 * (b - a) * weights[ip]);
+			for (Index i = 0; i < NN; i++)
+			{
+				for (Index j = 0; j < NN; j++)
+				{
+					for (Index k = 0; k < 3; k++)
+					{
+						M(i * 3 * 3 + k, j * 3 * 3 + k) += SV[i * 3] * SVint[j * 3];
+					}
+				}
+			}
+		}
+		//the rotary inertia: (SY + SZ).T @ Winv.T @ inertiaTensor @ Winv @ (SY + SZ), Winv = diag(0.5, 1, 1)
+		Matrix3D Winv({ 0.5,0.,0., 0.,1.,0., 0.,0.,1. });
+		Matrix3D WIW = Transposed(Winv) * beam.GetParameters().crossSectionInertia * Winv;
+		for (Index ip = 0; ip < points.NumberOfItems(); ip++)
+		{
+			Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+			SlimVector<ns> SV_y = ShapeFunctions<NN>(SF::r_y, Vector3D({ x, 0., 0. }), L);
+			SlimVector<ns> SV_z = ShapeFunctions<NN>(SF::r_z, Vector3D({ x, 0., 0. }), L);
+			Real fact = (0.5 * (b - a) * weights[ip]);
+			ConstSizeMatrix<3 * 27> SY(3, nc, 0.);
+			ConstSizeMatrix<3 * 27> SZ(3, nc, 0.);
+			for (Index i = 0; i < ns; i++)
+			{
+				for (Index k = 0; k < 3; k++)
+				{
+					SY(k, i * 3 + k) = SV_y[i];
+					SZ(k, i * 3 + k) = SV_z[i];
+				}
+			}
+			SY += SZ; //SY=SY+SZ
+			EXUmath::MultMatrixMatrix(fact * WIW, SY, SZ); //SZ=WIW*SY
+			EXUmath::MultMatrixTransposedMatrixAdd(SY, SZ, M); //add to mass matrix
+		}
+	}
+
+	//! the elastic forces and their damping, or with energy != nullptr only the elastic energy
+	template<Index NN>
+	inline void ElasticForces(const CObjectANCFBeam& beam, Vector& ode2Lhs, Real* energy)
+	{
+		const Index nc = 9 * NN;
+		const CObjectANCFBeamParameters& parameters = beam.GetParameters();
+		ConstSizeVector<nc> q, q_t;
+		ElementCoordinates<NN>(beam, ConfigurationType::Current, 0, q);
+		ElementCoordinates<NN>(beam, ConfigurationType::Current, 1, q_t);
+		const Real L = parameters.length;
+		const Real a = -0.5 * L; //integration interval [a,b]
+		const Real b = 0.5 * L;
+		if (energy) { *energy = 0.; }
+		else
+		{
+			ode2Lhs.SetNumberOfItems(nc);
+			ode2Lhs.SetAll(0.);
+		}
+
+		ConstSizeMatrix<3 * nc> delta(3, nc);
+		ConstSizeVector<3> deformation;
+		ConstSizeVector<EXUmath::maxIntegrationPoints> points, weights;
+
+		//twist and curvature, axial and shear deformation: their derivatives by automatic differentiation
+		for (Index term = 0; term < 2; term++)
+		{
+			const Vector3D& stiffness = (term == 0) ? parameters.torsionalBendingStiffness : parameters.axialShearStiffness;
+			const Vector3D& damping = (term == 0) ? parameters.torsionalBendingDamping : parameters.axialShearDamping;
+			const bool hasDamping = !(damping == 0);
+			EXUmath::SetGaussIntegrationRule((term == 0) ? OrderCurvature<NN>() : OrderAxialShear<NN>(), points, weights);
+			for (Index ip = 0; ip < points.NumberOfItems(); ip++)
+			{
+				Real factInt = weights[ip] * 0.5 * (b - a);
+				Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+				if (energy)
+				{
+					if (term == 0) { TwistAndCurvature<Real, NN>(q, deformation, L, x); }
+					else { AxialShearDeformation<Real, NN>(q, deformation, L, x); }
+					for (Index k = 0; k < 3; k++) { *energy += factInt * 0.5 * stiffness[k] * deformation[k] * deformation[k]; }
+					continue;
+				}
+				if (term == 0)
+				{
+					EXUmath::AutoDiffVectors<3, nc>(TwistAndCurvature<EXUmath::AutoDiff<nc, Real>, NN>, q, delta, L, x);
+					TwistAndCurvature<Real, NN>(q, deformation, L, x);
+				}
+				else
+				{
+					EXUmath::AutoDiffVectors<3, nc>(AxialShearDeformation<EXUmath::AutoDiff<nc, Real>, NN>, q, delta, L, x);
+					AxialShearDeformation<Real, NN>(q, deformation, L, x);
+				}
+				deformation.MultComponentWise(factInt * stiffness);
+				EXUmath::MultMatrixTransposedVectorAdd(delta, deformation, ode2Lhs);
+				if (hasDamping)
+				{
+					EXUmath::MultMatrixVector(delta, q_t, deformation); //==> deformation = deformation_t !
+					deformation.MultComponentWise(factInt * damping);
+					EXUmath::MultMatrixTransposedVectorAdd(delta, deformation, ode2Lhs);
+				}
+			}
+		}
+
+		//the cross-section deformation, a penalty
+		Real EA = parameters.axialShearStiffness[0];
+		Real GA2 = parameters.axialShearStiffness[1] + parameters.axialShearStiffness[2]; //add both, if different
+		Vector3D kCS({ EA,EA,GA2 }); //according to paper
+		kCS.MultComponentWise(parameters.crossSectionPenaltyFactor); //additional factors
+		Vector3D dCS({ EA,EA,GA2 }); //according to paper
+		dCS.MultComponentWise(parameters.crossSectionDamping); //additional damping factors
+		const bool hasCrossSectionDamping = !(parameters.crossSectionDamping == 0);
+
+		EXUmath::SetLobattoIntegrationRule(OrderCrossSection<NN>(), points, weights);
+		for (Index ip = 0; ip < points.NumberOfItems(); ip++)
+		{
+			Real factInt = weights[ip] * 0.5 * (b - a);
+			Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+			CrossSectionDeformation<NN>(q, L, x, delta, deformation);
+			if (energy)
+			{
+				for (Index k = 0; k < 3; k++) { *energy += factInt * 0.5 * kCS[k] * deformation[k] * deformation[k]; }
+				continue;
+			}
+			deformation.MultComponentWise(factInt * kCS);
+			EXUmath::MultMatrixTransposedVectorAdd(delta, deformation, ode2Lhs);
+			if (hasCrossSectionDamping)
+			{
+				EXUmath::MultMatrixVector(delta, q_t, deformation); //==> deformation = deformation_t !
+				deformation.MultComponentWise(factInt * dCS);
+				EXUmath::MultMatrixTransposedVectorAdd(delta, deformation, ode2Lhs);
+			}
+		}
+	}
+
+	//! the position Jacobian d(v)/d(q_t) at localPosition, 3 x n (#2744, #2775)
+	template<Index NN>
+	inline void PositionJacobian(const CObjectANCFBeam& beam, const Vector3D& localPosition, Matrix& value)
+	{
+		SlimVector<3 * NN> SV = ShapeFunctions<NN>(SF::r, localPosition, beam.GetParameters().length);
+		value.SetNumberOfRowsAndColumns(3, 9 * NN);
+		value.SetAll(0.);
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index j = 0; j < 3 * NN; j++) { value(i, j * 3 + i) = SV[j]; }
+		}
+	}
+
+	//! the mass-weighted position Jacobian int(rho J_pos dV), 3 x n, of the mass at the axis (#2744)
+	template<Index NN>
+	inline void MassWeightedPositionJacobian(const CObjectANCFBeam& beam, Matrix& value)
+	{
+		value.SetNumberOfRowsAndColumns(3, 9 * NN);
+		value.SetAll(0.);
+		const Real L = beam.GetParameters().length;
+		const Real rhoA = beam.GetParameters().massPerLength;
+		const Real a = -0.5 * L; //integration interval [a,b], the one of the shape functions (#3664)
+		const Real b = 0.5 * L;
+		ConstSizeVector<EXUmath::maxIntegrationPoints> points, weights;
+		EXUmath::SetGaussIntegrationRule(OrderMass<NN>(), points, weights);
+		SlimVector<3 * NN> SV(0.);
+		for (Index ip = 0; ip < points.NumberOfItems(); ip++)
+		{
+			Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+			SlimVector<3 * NN> SVloc = ShapeFunctions<NN>(SF::r, Vector3D({ x, 0., 0. }), L);
+			SVloc *= rhoA * (0.5 * (b - a) * weights[ip]);
+			SV += SVloc;
+		}
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index j = 0; j < 3 * NN; j++) { value(i, j * 3 + i) = SV[j]; }
+		}
+	}
+
+	//! the slopes s = [r_y, r_z] of the cross section at localPosition[0], current configuration, and the shape functions
+	//! that map the coordinates to them, s_c = SVy[j] q[3j+c], s_(3+c) = SVz[j] q[3j+c]
+	template<Index NN>
+	inline void CrossSectionSlopes(const CObjectANCFBeam& beam, const Vector3D& localPosition, Real* s, SlimVector<3 * NN>& SVy, SlimVector<3 * NN>& SVz)
+	{
+		Vector3D slopeX, slopeY, slopeZ;
+		SlopeVectors<NN>(beam, localPosition[0], ConfigurationType::Current, slopeX, slopeY, slopeZ);
+		for (Index c = 0; c < 3; c++) { s[c] = slopeY[c]; s[3 + c] = slopeZ[c]; }
+		Vector3D position({ localPosition[0], 0., 0. });
+		SVy = ShapeFunctions<NN>(SF::r_y, position, beam.GetParameters().length);
+		SVz = ShapeFunctions<NN>(SF::r_z, position, beam.GetParameters().length);
+	}
+
+	//! the rotation Jacobian d(omega)/d(q_t), 3 x n (#2775, #2763): the derivative of the frame of the slopes r_y, r_z of
+	//! the cross section, chained with their shape functions
+	template<Index NN>
+	inline void RotationJacobian(const CObjectANCFBeam& beam, const Vector3D& localPosition, Matrix& value)
+	{
+		Real s[6];
+		SlimVector<3 * NN> SVy, SVz;
+		CrossSectionSlopes<NN>(beam, localPosition, s, SVy, SVz);
+		Matrix slopesJacobian;
+		AccessFunctionsAD::SlopesRotationJacobian(s, slopesJacobian);
+		value.SetNumberOfRowsAndColumns(3, 9 * NN);
+		for (Index j = 0; j < 3 * NN; j++) //coordinate c of shape function j is j*3+c
+		{
+			for (Index c = 0; c < 3; c++)
+			{
+				for (Index r = 0; r < 3; r++) { value(r, j * 3 + c) = SVy[j] * slopesJacobian(r, c) + SVz[j] * slopesJacobian(r, 3 + c); }
+			}
+		}
+	}
+
+	//! d(J_pos^T force + J_rot^T torque)/dq at localPosition, n x n (#2744, #2775, #2763): J_pos is constant, the
+	//! derivative of J_rot^T torque by the slopes chained with their shape functions; false without torque
+	template<Index NN>
+	inline bool JacobianTransposedTimesVectorDerivative(const CObjectANCFBeam& beam, const Vector3D& localPosition, const Vector6D& forceTorque,
+		Matrix& value)
+	{
+		Vector3D torque({ forceTorque[3], forceTorque[4], forceTorque[5] });
+		if (torque[0] == 0. && torque[1] == 0. && torque[2] == 0.) { return false; }
+		Real s[6];
+		SlimVector<3 * NN> SVy, SVz;
+		CrossSectionSlopes<NN>(beam, localPosition, s, SVy, SVz);
+		Matrix H; //by the slopes, 6 x 6
+		AccessFunctionsAD::SlopesRotationJacobianTTimesTorqueDerivative(s, torque, H);
+		value.SetNumberOfRowsAndColumns(9 * NN, 9 * NN);
+		for (Index i = 0; i < 3 * NN; i++)
+		{
+			for (Index j = 0; j < 3 * NN; j++)
+			{
+				for (Index a = 0; a < 3; a++)
+				{
+					for (Index b = 0; b < 3; b++)
+					{
+						value(i * 3 + a, j * 3 + b) = SVy[i] * (SVy[j] * H(a, b) + SVz[j] * H(a, 3 + b))
+							+ SVz[i] * (SVy[j] * H(3 + a, b) + SVz[j] * H(3 + a, 3 + b));
+					}
+				}
+			}
+		}
+		return true;
+	}
+
+	//! the position (derivative 0, with the reference position as a separate term), the displacement (-1), the velocity
+	//! (1) or the acceleration (2) at localPosition
+	template<Index NN>
+	inline Vector3D PointValue(const CObjectANCFBeam& beam, const Vector3D& localPosition, ConfigurationType configuration, Index derivative)
+	{
+		SlimVector<3 * NN> SV = ShapeFunctions<NN>(SF::r, localPosition, beam.GetParameters().length);
+		ConstSizeVector<9 * NN> q;
+		if (derivative == 0)
+		{
+			ElementCoordinates<NN>(beam, configuration, -1, q);
+			Vector3D v = Map<Real, NN>(SV, q);
+			if (configuration != ConfigurationType::Reference)
+			{
+				ElementCoordinates<NN>(beam, ConfigurationType::Reference, -1, q);
+				v += Map<Real, NN>(SV, q);
+			}
+			return v;
+		}
+		ElementCoordinates<NN>(beam, configuration, derivative, q);
+		return Map<Real, NN>(SV, q);
+	}
+
+	//! the angular velocity of the cross section, omega = J_rot q_t, consistent with GetRotationMatrix (#2763)
+	template<Index NN>
+	inline Vector3D AngularVelocity(const CObjectANCFBeam& beam, const Vector3D& localPosition, ConfigurationType configuration)
+	{
+		Vector3D slopeX, slopeY, slopeZ;
+		SlopeVectors<NN>(beam, localPosition[0], configuration, slopeX, slopeY, slopeZ);
+		ConstSizeVector<9 * NN> q_t;
+		ElementCoordinates<NN>(beam, configuration, 1, q_t);
+		Vector3D position({ localPosition[0], 0., 0. });
+		Vector3D slopeY_t = Map<Real, NN>(ShapeFunctions<NN>(SF::r_y, position, beam.GetParameters().length), q_t);
+		Vector3D slopeZ_t = Map<Real, NN>(ShapeFunctions<NN>(SF::r_z, position, beam.GetParameters().length), q_t);
+		const Real s[6] = { slopeY[0], slopeY[1], slopeY[2], slopeZ[0], slopeZ[1], slopeZ[2] };
+		const Real s_t[6] = { slopeY_t[0], slopeY_t[1], slopeY_t[2], slopeZ_t[0], slopeZ_t[1], slopeZ_t[2] };
+		return AccessFunctionsAD::SlopesAngularVelocity(s, s_t);
+	}
 }
 
-
-//! get derivative of compressed shape function vector for slopes
-SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> CObjectANCFBeam::ComputeShapeFunctions_x(const Vector3D& localPosition, Real L) 
-{
-	Real fact = 1. / L;
-	Real y = localPosition[1];
-	Real z = localPosition[2];
-
-	return SlimVector<CObjectANCFBeam::nSFperNode * CObjectANCFBeam::nNodes>(
-		{ -fact, -fact * y, -fact * z, 
-           fact,  fact * y,  fact * z });
-}
-
-//! get derivative of compressed shape function vector for slopes
-SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> CObjectANCFBeam::ComputeShapeFunctions_y(const Vector3D& localPosition, Real L) 
-{
-	Real x0 = localPosition[0] / L;
-	Real val1 = 0.5 - x0;
-	Real val4 = 0.5 + x0;
-
-	return SlimVector<CObjectANCFBeam::nSFperNode * CObjectANCFBeam::nNodes>(
-		{ 0., val1, 0., 0., val4, 0. });
-}
-
-//! get derivative of compressed shape function vector for slopes
-SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> CObjectANCFBeam::ComputeShapeFunctions_z(const Vector3D& localPosition, Real L) 
-{
-	Real x0 = localPosition[0] / L;
-	Real val1 = 0.5 - x0;
-	Real val4 = 0.5 + x0;
-
-	return SlimVector<CObjectANCFBeam::nSFperNode * CObjectANCFBeam::nNodes>(
-		{ 0., 0., val1, 0., 0., val4 });
-}
-
-//! get derivative of compressed shape function vector for slopes
-SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> CObjectANCFBeam::ComputeShapeFunctions_yx(const Vector3D& localPosition, Real L) 
-{
-	Real fact = 1. / L;
-	return SlimVector<CObjectANCFBeam::nSFperNode * CObjectANCFBeam::nNodes>(
-		{ 0., -fact, 0., 0., fact, 0. });
-}
-
-//! get derivative of compressed shape function vector for slopes
-SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> CObjectANCFBeam::ComputeShapeFunctions_zx(const Vector3D& localPosition, Real L) 
-{
-	Real fact = 1. / L;
-	return SlimVector<CObjectANCFBeam::nSFperNode * CObjectANCFBeam::nNodes>(
-		{ 0., 0., -fact, 0., 0., fact });
-}
+using namespace ANCFBeamKernel;
 
 
-void CObjectANCFBeam::ComputeCurrentNodeCoordinates(ConstSizeVector<CObjectANCFBeam::nODE2perNode>& qNode0, ConstSizeVector<CObjectANCFBeam::nODE2perNode>& qNode1) const
-{
-	((CNodeODE2*)GetCNode(0))->GetCurrentAndReferenceODE2CoordinateVector(qNode0);
-	((CNodeODE2*)GetCNode(1))->GetCurrentAndReferenceODE2CoordinateVector(qNode1);
-}
-
-void CObjectANCFBeam::ComputeCurrentNodeVelocities(ConstSizeVector<CObjectANCFBeam::nODE2perNode>& qNode0, ConstSizeVector<CObjectANCFBeam::nODE2perNode>& qNode1) const
-{
-	qNode0.CopyFrom(((CNodeODE2*)GetCNode(0))->GetCurrentCoordinateVector_t()); //velocity coordinates node 0
-	qNode1.CopyFrom(((CNodeODE2*)GetCNode(1))->GetCurrentCoordinateVector_t()); //velocity coordinates node 1
-}
-
-void CObjectANCFBeam::ComputeCurrentObjectCoordinates(ConstSizeVector<CObjectANCFBeam::nODE2coordinates>& qANCF) const
-{
-	LinkedDataVector qNode0(qANCF, 0, nODE2perNode);		//link node values to element vector
-	LinkedDataVector qNode1(qANCF, nODE2perNode, nODE2perNode);		//link node values to element vector
-
-	qNode0 = ((CNodeODE2*)GetCNode(0))->GetCurrentCoordinateVector(); //displacement coordinates node 0
-	qNode1 = ((CNodeODE2*)GetCNode(1))->GetCurrentCoordinateVector(); //displacement coordinates node 1
-
-	qNode0 += ((CNodeODE2*)GetCNode(0))->GetReferenceCoordinateVector(); //reference coordinates + displacements
-	qNode1 += ((CNodeODE2*)GetCNode(1))->GetReferenceCoordinateVector();
-}
-
-void CObjectANCFBeam::ComputeCurrentObjectVelocities(ConstSizeVector<CObjectANCFBeam::nODE2coordinates>& qANCF_t) const
-{
-	LinkedDataVector qNode0(qANCF_t, 0, nODE2perNode);		//link node values to element vector
-	LinkedDataVector qNode1(qANCF_t, nODE2perNode, nODE2perNode);		//link node values to element vector
-
-	qNode0 = ((CNodeODE2*)GetCNode(0))->GetCurrentCoordinateVector_t(); //displacement coordinates node 0
-	qNode1 = ((CNodeODE2*)GetCNode(1))->GetCurrentCoordinateVector_t(); //displacement coordinates node 1
-}
-
-//! AUTO:  compute the slope vector at a certain position, for given configuration
 void CObjectANCFBeam::ComputeSlopeVectors(Real x, ConfigurationType configuration, Vector3D& slopeX, Vector3D& slopeY, Vector3D& slopeZ) const
 {
-	ConstSizeVector<nODE2perNode> q0;
-	ConstSizeVector<nODE2perNode> q1;
-
-	((CNodeODE2*)GetCNode(0))->GetODE2CoordinateVectorWithReference(q0, configuration);
-	((CNodeODE2*)GetCNode(1))->GetODE2CoordinateVectorWithReference(q1, configuration);
-
-	slopeX = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(ComputeShapeFunctions_x(Vector3D({ x,0.,0. }), 
-		parameters.length), q0, q1);
-	slopeY = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(ComputeShapeFunctions_y(Vector3D({ x,0.,0. }), parameters.length), q0, q1);
-	slopeZ = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(ComputeShapeFunctions_z(Vector3D({ x,0.,0. }), parameters.length), q0, q1);
+	if (GetNumberOfNodes() == 2) { SlopeVectors<2>(*this, x, configuration, slopeX, slopeY, slopeZ); }
+	else { SlopeVectors<3>(*this, x, configuration, slopeX, slopeY, slopeZ); }
 }
-
 
 //! Computational function: compute mass matrix
 void CObjectANCFBeam::PreComputeMassTerms() const
 {
 	if (!massMatrixComputed)
 	{
-		precomputedMassMatrix.SetScalarMatrix(nODE2coordinates, 0.); //set 8x8 matrix
-		Real L = parameters.length;
-		Real rhoA = parameters.massPerLength;
-		const Index ns = nSFperNode * nNodes;   //number of shape functions
-		
-		//if (parameters.testBeamRectangularSize[0] <= 0.) //default, use new approach, with inertia and only integration along x-axis
-		{
-			Real a = -0.5*L; //integration interval [a,b]
-			Real b = 0.5*L;
-			Index cnt = 0;
-			for (auto item : EXUmath::gaussRuleOrder3Points) //shape functions are linear, so order 3 shall be enough!
-			{
-				Real x = 0.5*(b - a)*item + 0.5*(b + a);
-				SlimVector<ns> SV = ComputeShapeFunctions(x, L);
-				SlimVector<ns> SVint = SV;
-				SVint *= rhoA * (0.5*(b - a)*EXUmath::gaussRuleOrder3Weights[cnt++]);
-
-				for (Index i = 0; i < nNodes; i++)
-				{
-					for (Index j = 0; j < nNodes; j++)
-					{
-						for (Index k = 0; k < EXUstd::dim3D; k++)
-						{
-							precomputedMassMatrix(i * EXUstd::dim3D*nSFperNode + k, j * EXUstd::dim3D*nSFperNode + k) += SV[i*nSFperNode] * SVint[j*nSFperNode];
-						}
-					}
-				}
-			}
-			//*** add inertia tensor part ***
-
-			//scaling matrix W only includes constant reference values
-			//sYref=skew(slopeYref)
-			//sZref=skew(slopeZref)
-			//W=-(sY@sY+sZ@sZ)
-			//inv(W)=diag([0.5,1.,1.])
-			//sY_tt=skew(slopeY_tt)
-			//sZ_tt=skew(slopeZ_tt)
-			//omega_t = Winv@sY_tt + Winv@sZ_tt
-			//==>inertiaMoment = inertiaTensor @ omega_t = inertiaTensor @ Winv @ (SY + SZ)
-			//==>kinetic energy due to rotary inertia per cross section:
-			//   0.5 * omega_t.T @ inertiaTensor @ omega_t
-			//==> mass matrix: (SY + SZ).T @ Winv.T @ inertiaTensor @ Winv @ (SY + SZ)
-			//distortion of slope vectors contributes to inertia => same as if integrated mass matrix directly + constant mass matrix
-
-			//Matrix3D Winv = parameters.crossSectionInertia;
-			//CHECKandTHROW(Winv.Invert(), "CObjectANCFBeam::PreComputeMassTerms: cross section inertia seems to be singular");
-
-			Matrix3D Winv({ 0.5,0.,0., 0.,1.,0., 0.,0.,1. });
-			Matrix3D WIW = Transposed(Winv) *parameters.crossSectionInertia*Winv;
-			cnt = 0;
-			for (auto item : EXUmath::gaussRuleOrder3Points) //shape functions are linear, so order 3 shall be enough!
-			{
-				Real x = 0.5*(b - a)*item + 0.5*(b + a);
-				SlimVector<ns> SV_y = ComputeShapeFunctions_y(x, L);
-				SlimVector<ns> SV_z = ComputeShapeFunctions_z(x, L);
-				Real fact = (0.5*(b - a)*EXUmath::gaussRuleOrder3Weights[cnt++]);
-				//SlimVector<ns> SVint_y = SV_y;
-				//SlimVector<ns> SVint_z = SV_z;
-				ConstSizeMatrix<EXUstd::dim3D* ns*EXUstd::dim3D> SY(EXUstd::dim3D, ns*EXUstd::dim3D, 0.);
-				ConstSizeMatrix<EXUstd::dim3D* ns*EXUstd::dim3D> SZ(EXUstd::dim3D, ns*EXUstd::dim3D, 0.);
-				for (Index i = 0; i < ns; i++)
-				{
-					for (Index k = 0; k < EXUstd::dim3D; k++)
-					{
-						SY(k, i*EXUstd::dim3D + k) = SV_y[i];
-						SZ(k, i*EXUstd::dim3D + k) = SV_z[i];
-					}
-				}
-
-
-				//SWS = (SY + SZ).GetTransposed() * WIW * (SY + SZ);
-				SY += SZ; //SY=SY+SZ
-				EXUmath::MultMatrixMatrix(fact * WIW, SY, SZ); //SZ=WIW*SY
-				EXUmath::MultMatrixTransposedMatrixAdd(SY, SZ, precomputedMassMatrix); //add to mass matrix
-			}
-		}
-		//else
-		//{ //alternative (for validation) using assumed height and width of beam:
-		//	Real hY = parameters.testBeamRectangularSize[0]; //for testing !
-		//	Real hZ = parameters.testBeamRectangularSize[1]; //for testing !
-
-		//	Matrix Smat(EXUstd::dim3D, ns*EXUstd::dim3D); //shape matrix
-		//	const Vector2D& pInt = EXUmath::gaussRuleOrder3Points;
-		//	const Vector2D& wInt = EXUmath::gaussRuleOrder3Weights;
-		//	for (Index ix = 0; ix < pInt.NumberOfItems(); ix++) //shape functions are linear, so order 3 shall be enough!
-		//	{
-		//		Real px = pInt[ix];
-		//		Real wx = wInt[ix];
-		//		Real ax = -0.5*L; //integration interval [a,b]
-		//		Real bx = 0.5*L;
-		//		Real x = 0.5*(bx - ax)*px + 0.5*(bx + ax);
-
-		//		for (Index iy = 0; iy < pInt.NumberOfItems(); iy++) //shape functions are linear, so order 3 shall be enough!
-		//		{
-		//			Real py = pInt[iy];
-		//			Real wy = wInt[iy];
-		//			Real ay = -0.5*hY; //integration interval [a,b]
-		//			Real by = 0.5*hY;
-		//			Real y = 0.5*(by - ay)*py + 0.5*(by + ay);
-
-		//			for (Index iz = 0; iz < pInt.NumberOfItems(); iz++) //shape functions are linear, so order 3 shall be enough!
-		//			{
-		//				Real pz = pInt[iz];
-		//				Real wz = wInt[iz];
-		//				Real az = -0.5*hZ; //integration interval [a,b]
-		//				Real bz = 0.5*hZ;
-		//				Real z = 0.5*(bz - az)*pz + 0.5*(bz + az);
-
-		//				Smat.SetAll(0.);
-		//				SlimVector<ns> SV = ComputeShapeFunctions(Vector3D({x,y,z}), L);
-		//				Real fact = rhoA/(hY*hZ) * (0.5*L*wx) * (0.5*hY*wy) * (0.5*hZ*wz);
-		//				for (Index i = 0; i < ns; i++)
-		//				{
-		//					for (Index k = 0; k < EXUstd::dim3D; k++)
-		//					{
-		//						Smat(k, i*EXUstd::dim3D + k) = SV[i];
-		//					}
-		//				}
-		//				precomputedMassMatrix += (fact*Smat).GetTransposed() * Smat;
-		//				//pout << "xyz=" << x << "," << y << "," << z << ":preM=" << precomputedMassMatrix << "\n\n";
-		//			}
-		//		}
-		//	}
-		//}
-
+		if (GetNumberOfNodes() == 2) { MassMatrix<2>(*this, precomputedMassMatrix); }
+		else { MassMatrix<3>(*this, precomputedMassMatrix); }
 		massMatrixComputed = true;
 	}
 }
-
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//! compute non-normalized (but close to unit-length) basis vector i
-//! the frame of the cross section, A = [ex, ey, ez], the symmetric basis of the slopes y, z, as of NodePointSlope23 and
-//! GetRotationMatrix (#2228, #2992): ey, ez = e1, e2 and ex = e3 of RigidBodyMath::SymmetricBasis
-template<class TReal>
-void CrossSectionFrame(const SlimVectorBase<TReal, 3>& slopeY, const SlimVectorBase<TReal, 3>& slopeZ, SlimVectorBase<TReal, 3>* t)
-{
-	TReal e1[3], e2[3], e3[3];
-	const TReal y[3] = { slopeY[0], slopeY[1], slopeY[2] };
-	const TReal z[3] = { slopeZ[0], slopeZ[1], slopeZ[2] };
-	RigidBodyMath::SymmetricBasis(y, z, e1, e2, e3);
-	for (Index c = 0; c < 3; c++) { t[0][c] = e3[c]; t[1][c] = e1[c]; t[2][c] = e2[c]; }
-}
-
-//! the twist and the two curvatures at x, in the frame of the cross section: kappa = A^T axial(A' A^T), where the
-//! derivative of the frame by x is its rotation Jacobian G - the one of the angular velocity - times the derivatives of
-//! the slopes by x, kappa = A^T G [slopeY'; slopeZ'] (#2992)
-template<class TReal=Real>
-SlimVectorBase<TReal, 3> GetLocalTwistAndCurvature(Real x, SlimVectorBase<TReal, 3> slopeY, SlimVectorBase<TReal, 3> slopeZ,
-	SlimVectorBase<TReal, 3> slopeYX, SlimVectorBase<TReal, 3> slopeZX)
-{
-	const TReal s[6] = { slopeY[0], slopeY[1], slopeY[2], slopeZ[0], slopeZ[1], slopeZ[2] };
-	const TReal s_x[6] = { slopeYX[0], slopeYX[1], slopeYX[2], slopeZX[0], slopeZX[1], slopeZX[2] };
-	TReal G[3][6];
-	RigidBodyMath::SymmetricBasisRotationJacobian(&s[0], &s[3], G);
-	SlimVectorBase<TReal, 3> k((TReal)0.); //global curvature
-	for (Index r = 0; r < 3; r++)
-	{
-		for (Index j = 0; j < 6; j++) { k[r] += G[r][j] * s_x[j]; }
-	}
-	SlimVectorBase<TReal, 3> t[3];
-	CrossSectionFrame(slopeY, slopeZ, t);
-	return SlimVectorBase<TReal, 3>({ t[0] * k, t[1] * k, t[2] * k });
-}
-
-//function to make interface to Autodiff:
-template <class TReal>
-void GetLocalTwistAndCurvatureDiff(const ConstSizeVectorBase<TReal, CObjectANCFBeam::nODE2coordinates>& qANCF,
-	ConstSizeVectorBase<TReal, EXUstd::dim3D>& f, Real L, Real x)
-{
-	const Index nSFperNode = CObjectANCFBeam::nSFperNode;
-	Vector3D localPosition({ x,0.,0. });
-	LinkedDataVectorBase<TReal> q0(qANCF, 0, CObjectANCFBeam::nODE2perNode);		//link node values to element vector
-	LinkedDataVectorBase<TReal> q1(qANCF, CObjectANCFBeam::nODE2perNode, CObjectANCFBeam::nODE2perNode);		//link node values to element vector
-
-	//SlimVectorBase<TReal, 3> slopeX = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVectorBase<TReal>, nSFperNode, EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_x(localPosition, L), q0, q1);
-	SlimVectorBase<TReal, 3> slopeY  = ExuMath::MapCoordinates2Nodes<TReal, LinkedDataVectorBase<TReal>, nSFperNode, EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_y(localPosition, L), q0, q1);
-	SlimVectorBase<TReal, 3> slopeZ  = ExuMath::MapCoordinates2Nodes<TReal, LinkedDataVectorBase<TReal>, nSFperNode, EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_z(localPosition, L), q0, q1);
-	SlimVectorBase<TReal, 3> slopeYX = ExuMath::MapCoordinates2Nodes<TReal, LinkedDataVectorBase<TReal>, nSFperNode, EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_yx(localPosition, L), q0, q1);
-	SlimVectorBase<TReal, 3> slopeZX = ExuMath::MapCoordinates2Nodes<TReal, LinkedDataVectorBase<TReal>, nSFperNode, EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_zx(localPosition, L), q0, q1);
-
-	SlimVectorBase<TReal, 3> kappa = GetLocalTwistAndCurvature(x, slopeY, slopeZ, slopeYX, slopeZX);
-	f.CopyFrom(kappa);
-}
-
-
-void CObjectANCFBeam::GetDeltaLocalTwistAndCurvature(Real x, ConstSizeMatrix<EXUstd::dim3D * CObjectANCFBeam::nODE2coordinates>& deltaKappa, 
-	ConstSizeVector<EXUstd::dim3D>& kappa) const
-{
-	//compute twist and curvature (kappa)
-	//use automatic differentiation for deltaKappa!
-	Real L = parameters.length;
-	Vector3D localPosition({ x,0.,0. });
-	const Index dim3D = EXUstd::dim3D;
-
-	ConstSizeVector<nODE2coordinates> qANCF;
-	ComputeCurrentObjectCoordinates(qANCF);
-
-	EXUmath::AutoDiffVectors<dim3D, nODE2coordinates>(GetLocalTwistAndCurvatureDiff<EXUmath::AutoDiff<nODE2coordinates, Real>>, qANCF, deltaKappa, L, x);
-	GetLocalTwistAndCurvatureDiff<Real>(qANCF, kappa, L, x);
-}
-
-
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//typedef Real TReal;
-template <class TReal>
-void GetLocalAxialShearDeformationDiff(const ConstSizeVectorBase<TReal, CObjectANCFBeam::nODE2coordinates>& qANCF,
-	ConstSizeVectorBase<TReal, EXUstd::dim3D>& f, Real L, Real x)
-{
-	Vector3D localPosition({ x,0.,0. });
-	LinkedDataVectorBase<TReal> q0(qANCF, 0, CObjectANCFBeam::nODE2perNode);		//link node values to element vector
-	LinkedDataVectorBase<TReal> q1(qANCF, CObjectANCFBeam::nODE2perNode, CObjectANCFBeam::nODE2perNode);		//link node values to element vector
-
-	SlimVectorBase<TReal, 3> slopeX = ExuMath::MapCoordinates2Nodes<TReal, LinkedDataVectorBase<TReal>, CObjectANCFBeam::nSFperNode,
-		EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_x(localPosition, L), q0, q1);
-	SlimVectorBase<TReal, 3> slopeY = ExuMath::MapCoordinates2Nodes<TReal, LinkedDataVectorBase<TReal>, CObjectANCFBeam::nSFperNode,
-		EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_y(localPosition, L), q0, q1);
-	SlimVectorBase<TReal, 3> slopeZ = ExuMath::MapCoordinates2Nodes<TReal, LinkedDataVectorBase<TReal>, CObjectANCFBeam::nSFperNode,
-		EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_z(localPosition, L), q0, q1);
-	//SlimVectorBase<TReal, 3> slopeYX = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(ComputeShapeFunctions_yx(localPosition, L), q0, q1);
-	//SlimVectorBase<TReal, 3> slopeZX = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(ComputeShapeFunctions_zx(localPosition, L), q0, q1);
-
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//gamma1 = t1*slopeX - 1
-	//gamma2 = t2*slopeX
-	//gamma3 = t3*slopeX
-
-	SlimVectorBase<TReal, 3> ti[3]; //the frame of the cross section (#2992)
-	CrossSectionFrame(slopeY, slopeZ, ti);
-
-	f.SetVector({ ti[0] * slopeX - 1.,
-				  ti[1] * slopeX,
-				  ti[2] * slopeX });
-
-}
-
-
-void CObjectANCFBeam::GetDeltaLocalAxialShearDeformation(Real x, ConstSizeMatrix<EXUstd::dim3D * CObjectANCFBeam::nODE2coordinates>& deltaAxialShearDeformation,
-	ConstSizeVector<EXUstd::dim3D>& axialShearDeformation) const
-{
-	//compute twist and curvature (kappa)
-	//use automatic differentiation for deltaKappa!
-	Real L = parameters.length;
-	//Vector3D localPosition({ x,0.,0. });
-	const Index dim3D = EXUstd::dim3D;
-
-	ConstSizeVector<nODE2coordinates> qANCF;
-	ComputeCurrentObjectCoordinates(qANCF);
-
-	EXUmath::AutoDiffVectors<dim3D, nODE2coordinates>(GetLocalAxialShearDeformationDiff<EXUmath::AutoDiff<nODE2coordinates, Real>>, qANCF, deltaAxialShearDeformation, L, x);
-	GetLocalAxialShearDeformationDiff<Real>(qANCF, axialShearDeformation, L, x);
-}
-
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-////typedef Real TReal;
-//template <class TReal>
-//void GetCrossSectionDeformationDiff(const ConstSizeVectorBase<TReal, CObjectANCFBeam::nODE2coordinates>& qANCF,
-//	ConstSizeVectorBase<TReal, EXUstd::dim3D>& f, Real L, Real x)
-//{
-//	Vector3D localPosition({ x,0.,0. });
-//	LinkedDataVector q0(qANCF, 0, CObjectANCFBeam::nODE2perNode);		//link node values to element vector
-//	LinkedDataVector q1(qANCF, CObjectANCFBeam::nODE2perNode, CObjectANCFBeam::nODE2perNode);		//link node values to element vector
-//
-//	SlimVectorBase<TReal, 3> slopeX = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, CObjectANCFBeam::nSFperNode,
-//		EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_x(localPosition, L), q0, q1);
-//	SlimVectorBase<TReal, 3> slopeY = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, CObjectANCFBeam::nSFperNode,
-//		EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_y(localPosition, L), q0, q1);
-//	SlimVectorBase<TReal, 3> slopeZ = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, CObjectANCFBeam::nSFperNode,
-//		EXUstd::dim3D>(CObjectANCFBeam::ComputeShapeFunctions_z(localPosition, L), q0, q1);
-//	//SlimVectorBase<TReal, 3> slopeYX = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(ComputeShapeFunctions_yx(localPosition, L), q0, q1);
-//	//SlimVectorBase<TReal, 3> slopeZX = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(ComputeShapeFunctions_zx(localPosition, L), q0, q1);
-//
-//	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//	//gamma1 = t1*slopeX - 1
-//	//gamma2 = t2*slopeX
-//	//gamma3 = t3*slopeX
-//
-//	Vector3D ti[3];
-//	for (Index i = 0; i < EXUstd::dim3D; i++)
-//	{
-//		ti[i] = GetBasisI(i,
-//			slopeY.X(), slopeY.Y(), slopeY.Z(),
-//			slopeZ.X(), slopeZ.Y(), slopeZ.Z());
-//		ti[i].Normalize();
-//	}
-//
-//	f.SetVector({ ti[0] * slopeX - 1.,
-//				  ti[1] * slopeX,
-//				  ti[2] * slopeX });
-//
-//}
-
-
-void CObjectANCFBeam::GetDeltaCrossSectionDeformation(Real x, ConstSizeMatrix<EXUstd::dim3D * CObjectANCFBeam::nODE2coordinates>& deltaCrossSectionDeformation,
-	ConstSizeVector<EXUstd::dim3D>& crossSectionDeformation) const
-{
-	//compute twist and curvature (kappa)
-	//use automatic differentiation for deltaKappa!
-	Real L = parameters.length;
-	Vector3D localPosition({ x,0.,0. });
-	const Index dim3D = EXUstd::dim3D;
-
-	ConstSizeVector<nODE2coordinates> qANCF;
-	ComputeCurrentObjectCoordinates(qANCF);
-
-	//EXUmath::AutoDiffVectors<dim3D, nODE2coordinates>(GetCrossSectionDeformationDiff<EXUmath::AutoDiff<nODE2coordinates, Real>>, qANCF, deltaCrossSectionDeformation, L, x);
-	//GetCrossSectionDeformationDiff<Real>(qANCF, crossSectionDeformation, L, x);
-
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	LinkedDataVector q0(qANCF, 0, nODE2perNode);		//link node values to element vector
-	LinkedDataVector q1(qANCF, nODE2perNode, nODE2perNode);		//link node values to element vector
-
-	SlimVector<nSFperNode*nNodes> SV_y = ComputeShapeFunctions_y(localPosition, L);
-	SlimVector<nSFperNode*nNodes> SV_z = ComputeShapeFunctions_z(localPosition, L);
-
-	Vector3D slopeY = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, dim3D>(SV_y, q0, q1);
-	Vector3D slopeZ = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, dim3D>(SV_z, q0, q1);
-
-	deltaCrossSectionDeformation.SetNumberOfRowsAndColumns(dim3D, nODE2coordinates);
-	deltaCrossSectionDeformation.SetAll(0.);
-
-	crossSectionDeformation.SetVector({
-		0.5*(slopeY*slopeY - 1.),
-		0.5*(slopeZ*slopeZ - 1.),
-		0.5*(slopeY*slopeZ) }); //0.5 according to paper, but 1 in 2013 implementation
-
-	//d(csd)/q = [slopeY.T*SV_y; slopeZ.T*SV_z; slopeY.T*SV_y + slopeZ.T*SV_z ] // ';' separates rows
-
-	for (Index i = 0; i < dim3D; i++)
-	{
-		for (Index j = 0; j < nSFperNode*nNodes; j++)
-		{
-			Index col = j * dim3D + i;
-			deltaCrossSectionDeformation(0, col) += slopeY[i] * SV_y[j];
-			deltaCrossSectionDeformation(1, col) += slopeZ[i] * SV_z[j];
-			deltaCrossSectionDeformation(2, col) += 0.5*(slopeY[i] * SV_z[j] + slopeZ[i] * SV_y[j]);
-		}
-
-	}
-}
-
-
 
 //! Computational function: compute mass matrix
 void CObjectANCFBeam::ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse) const
 {
 	CHECKandTHROW(!computeInverse, "CObjectANCFBeam::ComputeMassMatrix: computeMassMatrixInversePerBody=True is not possible for this type of element; change solver settings", ExudynNotImplementedError);
-	
+
 	Matrix& massMatrix = massMatrixC.GetInternalDenseMatrix();
 	PreComputeMassTerms();
 	massMatrix.CopyFrom(precomputedMassMatrix); //copy
 }
 
-//! Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to "ode2Lhs"
-//the integration orders of the elastic forces, shared with the elastic energy (#2202)
-static const Index orderCurvature = 1; //reduced integration for two nodes, otherwise locking!
-static const Index orderAxialShear = 1;
-static const Index orderCrossSection = 1; //Lobatto!!!
-
 //! the elastic energy: twist and curvature, axial and shear deformation, cross-section deformation (penalty), with the
 //! deformations and integration rules of the elastic forces; current configuration (#2202)
 Real CObjectANCFBeam::ComputeElasticEnergy() const
 {
-	ConstSizeVector<nODE2coordinates> qANCF;
-	ComputeCurrentObjectCoordinates(qANCF);
-	const Real L = parameters.length;
-	ConstSizeVector<EXUmath::maxIntegrationPoints> intPoints, intWeights;
-	ConstSizeVector<EXUstd::dim3D> deformation;
-	ConstSizeMatrix<EXUstd::dim3D * nODE2coordinates> deltaDeformation(EXUstd::dim3D, nODE2coordinates);
+	Vector unused;
 	Real energy = 0.;
-
-	EXUmath::SetGaussIntegrationRule(orderCurvature, intPoints, intWeights);
-	for (Index ix = 0; ix < intPoints.NumberOfItems(); ix++)
-	{
-		GetLocalTwistAndCurvatureDiff<Real>(qANCF, deformation, L, 0.5*L*intPoints[ix]);
-		for (Index k = 0; k < 3; k++) { energy += 0.5*L*intWeights[ix] * 0.5*parameters.torsionalBendingStiffness[k] * deformation[k] * deformation[k]; }
-	}
-	EXUmath::SetGaussIntegrationRule(orderAxialShear, intPoints, intWeights);
-	for (Index ix = 0; ix < intPoints.NumberOfItems(); ix++)
-	{
-		GetLocalAxialShearDeformationDiff<Real>(qANCF, deformation, L, 0.5*L*intPoints[ix]);
-		for (Index k = 0; k < 3; k++) { energy += 0.5*L*intWeights[ix] * 0.5*parameters.axialShearStiffness[k] * deformation[k] * deformation[k]; }
-	}
-	Real EA = parameters.axialShearStiffness[0];
-	Real GA2 = parameters.axialShearStiffness[1] + parameters.axialShearStiffness[2];
-	Vector3D kCS({ EA,EA,GA2 });
-	kCS.MultComponentWise(parameters.crossSectionPenaltyFactor);
-	EXUmath::SetLobattoIntegrationRule(orderCrossSection, intPoints, intWeights);
-	for (Index ix = 0; ix < intPoints.NumberOfItems(); ix++)
-	{
-		GetDeltaCrossSectionDeformation(0.5*L*intPoints[ix], deltaDeformation, deformation);
-		for (Index k = 0; k < 3; k++) { energy += 0.5*L*intWeights[ix] * 0.5*kCS[k] * deformation[k] * deformation[k]; }
-	}
+	if (GetNumberOfNodes() == 2) { ElasticForces<2>(*this, unused, &energy); }
+	else { ElasticForces<3>(*this, unused, &energy); }
 	return energy;
 }
 
+//! Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to "ode2Lhs"
 void CObjectANCFBeam::ComputeODE2LHS(Vector& ode2Lhs) const
 {
-	ConstSizeVector<nODE2coordinates> qANCF;
-	ConstSizeVector<nODE2coordinates> qANCF_t;
-	ComputeCurrentObjectCoordinates(qANCF);
-	ComputeCurrentObjectVelocities(qANCF_t);
-	//ComputeODE2LHStemplate<Real>(ode2Lhs, qANCF, qANCF_t);
-
-	typedef Real TReal;
-
-	//this could be templated:
-	ode2Lhs.SetNumberOfItems(nODE2coordinates);
-	ode2Lhs.SetAll(0.);
-	//compute work of elastic forces:
-
-	Real L = parameters.length;
-	const Index dim3D = EXUstd::dim3D;
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//for thickness stiffness, take average of shear stiffness: 0.5*(GAy+GAz)
-
-	const bool hasTorsionalBendingDamping = !(parameters.torsionalBendingDamping == 0);
-	const bool hasAxialShearDamping = !(parameters.axialShearDamping == 0);
-	const bool hasCrossSectionDamping = !(parameters.crossSectionDamping == 0);
-
-	ConstSizeMatrixBase<TReal, dim3D * nODE2coordinates> deltaDeformation(dim3D, nODE2coordinates); //for deltaKappa, delta...
-	ConstSizeVectorBase<TReal, dim3D> deformation; //kappa, axialShear, etc.
-
-	ConstSizeVector<EXUmath::maxIntegrationPoints> intPoints;
-	ConstSizeVector<EXUmath::maxIntegrationPoints> intWeights;
-	EXUmath::SetGaussIntegrationRule(orderCurvature, intPoints, intWeights);
-	Real a = -0.5*L; //integration interval [a,b]
-	Real b = 0.5*L;
-
-	//compute twist and curvature terms:
-	for (Index ix = 0; ix < intPoints.NumberOfItems(); ix++) //shape functions are linear, so order 3 shall be enough!
-	{
-		Real factInt = intWeights[ix] * 0.5*(b - a);
-		Real x = 0.5*(b - a)*intPoints[ix] + 0.5*(b + a);
-
-		GetDeltaLocalTwistAndCurvature(x, deltaDeformation, deformation);
-
-		deformation.MultComponentWise(factInt*parameters.torsionalBendingStiffness);
-
-		EXUmath::MultMatrixTransposedVectorAdd(deltaDeformation, deformation, ode2Lhs);
-
-		if (hasTorsionalBendingDamping)
-		{
-			EXUmath::MultMatrixVector(deltaDeformation, qANCF_t, deformation); //==> deformation = deformation_t !
-
-			deformation.MultComponentWise(factInt * parameters.torsionalBendingDamping);
-
-			EXUmath::MultMatrixTransposedVectorAdd(deltaDeformation, deformation, ode2Lhs);
-		}
-	}
-
-	//compute axial and shear terms:
-	EXUmath::SetGaussIntegrationRule(orderAxialShear, intPoints, intWeights);
-	for (Index ix = 0; ix < intPoints.NumberOfItems(); ix++) //shape functions are linear, so order 3 shall be enough!
-	{
-		Real factInt = intWeights[ix] * 0.5*(b - a);
-		Real x = 0.5*(b - a)*intPoints[ix] + 0.5*(b + a);
-
-		GetDeltaLocalAxialShearDeformation(x, deltaDeformation, deformation);
-
-		deformation.MultComponentWise(factInt*parameters.axialShearStiffness);
-
-		EXUmath::MultMatrixTransposedVectorAdd(deltaDeformation, deformation, ode2Lhs);
-
-		if (hasAxialShearDamping)
-		{
-			EXUmath::MultMatrixVector(deltaDeformation, qANCF_t, deformation); //==> deformation = deformation_t !
-
-			deformation.MultComponentWise(factInt * parameters.axialShearDamping);
-
-			EXUmath::MultMatrixTransposedVectorAdd(deltaDeformation, deformation, ode2Lhs);
-		}
-	}
-
-	//compute cross section deformation terms:
-	Real EA = parameters.axialShearStiffness[0];
-	Real GA2 = parameters.axialShearStiffness[1] + parameters.axialShearStiffness[2]; //add both, if different
-	Vector3D kCS({ EA,EA,GA2 }); //according to paper
-	kCS.MultComponentWise(parameters.crossSectionPenaltyFactor); //additional factors
-	Vector3D dCS({ EA,EA,GA2 }); //according to paper
-	dCS.MultComponentWise(parameters.crossSectionDamping); //additional damping factors
-
-	//EXUmath::SetGaussIntegrationRule(orderCrossSection, intPoints, intWeights);
-	EXUmath::SetLobattoIntegrationRule(orderCrossSection, intPoints, intWeights);
-	for (Index ix = 0; ix < intPoints.NumberOfItems(); ix++) //shape functions are linear, so order 3 shall be enough!
-	{
-		Real factInt = intWeights[ix] * 0.5*(b - a);
-		Real x = 0.5*(b - a)*intPoints[ix] + 0.5*(b + a);
-
-		GetDeltaCrossSectionDeformation(x, deltaDeformation, deformation);
-
-		deformation.MultComponentWise(factInt * kCS);
-
-		EXUmath::MultMatrixTransposedVectorAdd(deltaDeformation, deformation, ode2Lhs);
-
-		if (hasCrossSectionDamping)
-		{
-			EXUmath::MultMatrixVector(deltaDeformation, qANCF_t, deformation); //==> deformation = deformation_t !
-
-			deformation.MultComponentWise(factInt * dCS);
-
-			EXUmath::MultMatrixTransposedVectorAdd(deltaDeformation, deformation, ode2Lhs);
-		}
-
-	}
-
+	if (GetNumberOfNodes() == 2) { ElasticForces<2>(*this, ode2Lhs, nullptr); }
+	else { ElasticForces<3>(*this, ode2Lhs, nullptr); }
 }
-
-//! Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to "ode2Lhs"
-template<class TReal>
-void CObjectANCFBeam::ComputeODE2LHStemplate(VectorBase<TReal>& ode2Lhs, 
-	const ConstSizeVectorBase<TReal, nODE2coordinates>& qANCF, const ConstSizeVectorBase<TReal, nODE2coordinates>& qANCF_t) const
-{
-	//currently all done in ComputeODE2LHS, which is already templated ...
-	//would require to remove automatic differentiation from deltaKappa and deltaGamma terms ...
-}
-
-////! jacobian of LHS, w.r.t. position AND velocity level coordinates
-////void CObjectANCFBeam::ComputeJacobianODE2_ODE2(ResizableMatrix& jacobian, ResizableMatrix& jacobian_ODE2_t) const
-//void CObjectANCFBeam::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE2, JacobianTemp& temp, 
-//	Real factorODE2, Real factorODE2_t,
-//	Index objectNumber, const ArrayIndex& ltg) const
-//{
-//	const Index ns = 4;   //number of shape functions
-//	ConstSizeVector<2*ns> qANCF0;
-//	ConstSizeVector<2*ns> qANCF0_t;
-//	ConstSizeVectorBase<DReal16, 2*ns> qANCF;
-//	ConstSizeVectorBase<DReal16, 2*ns> qANCF_t;
-//	ComputeCurrentObjectCoordinates(qANCF0);
-//	ComputeCurrentObjectVelocities(qANCF0_t);
-//	for (Index i = 0; i < 2 * ns; i++)
-//	{
-//		qANCF[i] = qANCF0[i];
-//		qANCF_t[i] = qANCF0_t[i];
-//		qANCF[i].DValue((int)i) = 1; //mark that this is the corresponding derivative
-//		qANCF_t[i].DValue((int)(i+2*ns)) = 1; //mark that this is the corresponding derivative; velocity derivatives are in second block
-//	}
-//	ConstSizeVectorBase<DReal16, 2 * ns> ode2Lhs;
-//	LinkedDataVectorBase<DReal16> linkedOde2Lhs(ode2Lhs); //added because of decoupling of ConstSizeVectorBase
-//
-//	ComputeODE2LHStemplate<DReal16>(linkedOde2Lhs, qANCF, qANCF_t);
-//
-//	jacobianODE2.SetUseDenseMatrix(true);
-//	ResizableMatrix& jac = jacobianODE2.GetInternalDenseMatrix();
-//	jac.SetNumberOfRowsAndColumns(2 * ns, 2 * ns);
-//
-//	//now copy autodifferentiated result:
-//	for (Index i = 0; i < 2 * ns; i++)
-//	{
-//		for (Index j = 0; j < 2 * ns; j++)
-//		{
-//			jac(i, j) = factorODE2*ode2Lhs[i].DValue((int)j) + factorODE2_t*ode2Lhs[i].DValue((int)(j + 2 * ns));
-//		}
-//	}
-//
-//	//jacobian.SetNumberOfRowsAndColumns(2 * ns, 2 * ns);
-//	//jacobian_ODE2_t.SetNumberOfRowsAndColumns(2 * ns, 2 * ns);
-//
-//	////now copy autodifferentiated result:
-//	//for (Index i = 0; i < 2 * ns; i++)
-//	//{
-//	//	for (Index j = 0; j < 2 * ns; j++)
-//	//	{
-//	//		jacobian(i, j) = ode2Lhs[i].DValue((int)j);
-//	//		jacobian_ODE2_t(i, j) = ode2Lhs[i].DValue((int)(j+2*ns));
-//	//	}
-//	//}
-//}
-
-
 
 //! the position Jacobian d(v)/d(q_t) at localPosition, 3 x n (#2744)
 void CObjectANCFBeam::GetPositionJacobian(const Vector3D& localPosition, Matrix& value) const
 {
-	Real L = parameters.length;
-
-	SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> SV = ComputeShapeFunctions(localPosition, L);
-	value.SetNumberOfRowsAndColumns(EXUstd::dim3D, nODE2coordinates); //3D velocity, all coordinates q_t (#2775)
-	//pout << "inside ..." << localPosition << "\n";
-
-	value.SetAll(0.);
-	for (Index i = 0; i < EXUstd::dim3D; i++)
-	{
-		for (Index j = 0; j < nSFperNode*nNodes; j++)
-		{
-			value(i, j*EXUstd::dim3D + i) = SV[j];
-		}
-	}
+	if (GetNumberOfNodes() == 2) { PositionJacobian<2>(*this, localPosition, value); }
+	else { PositionJacobian<3>(*this, localPosition, value); }
 }
 
-//! the slopes s = [r_y, r_z] of the cross section at localPosition[0], current configuration, and the shape functions
-//! that map the coordinates to them, s_c = SVy[j] q[3j+c], s_(3+c) = SVz[j] q[3j+c]
-static void ANCFBeamSlopes(const CObjectANCFBeam& beam, const Vector3D& localPosition, Real* s,
-	SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes>& SVy, SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes>& SVz)
-{
-	Vector3D slopeX, slopeY, slopeZ;
-	beam.ComputeSlopeVectors(localPosition[0], ConfigurationType::Current, slopeX, slopeY, slopeZ);
-	for (Index c = 0; c < 3; c++) { s[c] = slopeY[c]; s[3 + c] = slopeZ[c]; }
-	Vector3D position({ localPosition[0], 0., 0. });
-	SVy = beam.ComputeShapeFunctions_y(position, beam.GetParameters().length);
-	SVz = beam.ComputeShapeFunctions_z(position, beam.GetParameters().length);
-}
-
-//! the rotation Jacobian d(omega)/d(q_t), 3 x n (#2775, #2763): the derivative of the frame of the slopes r_y, r_z of the
-//! cross section (GetRotationMatrix), chained with their shape functions
+//! the rotation Jacobian d(omega)/d(q_t), 3 x n (#2775, #2763)
 void CObjectANCFBeam::GetRotationJacobian(const Vector3D& localPosition, Matrix& value) const
 {
-	Real s[6];
-	SlimVector<nSFperNode*nNodes> SVy, SVz;
-	ANCFBeamSlopes(*this, localPosition, s, SVy, SVz);
-	Matrix slopesJacobian;
-	AccessFunctionsAD::SlopesRotationJacobian(s, slopesJacobian);
-	value.SetNumberOfRowsAndColumns(EXUstd::dim3D, nODE2coordinates);
-	for (Index j = 0; j < nSFperNode*nNodes; j++) //coordinate c of shape function j is j*3+c
-	{
-		for (Index c = 0; c < EXUstd::dim3D; c++)
-		{
-			for (Index r = 0; r < EXUstd::dim3D; r++) { value(r, j*EXUstd::dim3D + c) = SVy[j] * slopesJacobian(r, c) + SVz[j] * slopesJacobian(r, 3 + c); }
-		}
-	}
+	if (GetNumberOfNodes() == 2) { RotationJacobian<2>(*this, localPosition, value); }
+	else { RotationJacobian<3>(*this, localPosition, value); }
 }
 
-//! d(J_pos^T force + J_rot^T torque)/dq at localPosition, n x n (#2744, #2775, #2763): J_pos is constant - the position is
-//! linear in the coordinates -, the derivative of J_rot^T torque by the slopes chained with their shape functions; false
-//! without torque
+//! d(J_pos^T force + J_rot^T torque)/dq at localPosition, n x n (#2744, #2775, #2763)
 bool CObjectANCFBeam::GetJacobianTransposedTimesVectorDerivative(const Vector3D& localPosition, const Vector6D& forceTorque,
 	Matrix& value) const
 {
-	Vector3D torque({ forceTorque[3], forceTorque[4], forceTorque[5] });
-	if (torque[0] == 0. && torque[1] == 0. && torque[2] == 0.) { return false; }
-	Real s[6];
-	SlimVector<nSFperNode*nNodes> SVy, SVz;
-	ANCFBeamSlopes(*this, localPosition, s, SVy, SVz);
-	Matrix H; //by the slopes, 6 x 6
-	AccessFunctionsAD::SlopesRotationJacobianTTimesTorqueDerivative(s, torque, H);
-	value.SetNumberOfRowsAndColumns(nODE2coordinates, nODE2coordinates);
-	for (Index i = 0; i < nSFperNode*nNodes; i++)
-	{
-		for (Index j = 0; j < nSFperNode*nNodes; j++)
-		{
-			for (Index a = 0; a < EXUstd::dim3D; a++)
-			{
-				for (Index b = 0; b < EXUstd::dim3D; b++)
-				{
-					value(i*EXUstd::dim3D + a, j*EXUstd::dim3D + b) = SVy[i] * (SVy[j] * H(a, b) + SVz[j] * H(a, 3 + b))
-						+ SVz[i] * (SVy[j] * H(3 + a, b) + SVz[j] * H(3 + a, 3 + b));
-				}
-			}
-		}
-	}
-	return true;
+	if (GetNumberOfNodes() == 2) { return JacobianTransposedTimesVectorDerivative<2>(*this, localPosition, forceTorque, value); }
+	return JacobianTransposedTimesVectorDerivative<3>(*this, localPosition, forceTorque, value);
 }
 
 //! the mass-weighted position Jacobian int(rho J_pos dV), 3 x n (#2744)
 void CObjectANCFBeam::GetMassWeightedPositionJacobian(Matrix& value) const
 {
-	//the mass at the axis, y = z = 0
-	value.SetNumberOfRowsAndColumns(EXUstd::dim3D, nODE2coordinates); //3D velocity, all coordinates q_t (#2775)
-	value.SetAll(0.);
-
-	Real L = parameters.length;
-	Real rhoA = parameters.massPerLength;
-
-	Index cnt = 0;
-	Real a = 0; //integration interval [a,b]
-	Real b = L;
-
-	SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> SV(0.);
-
-	for (auto item : EXUmath::gaussRuleOrder3Points)
-	{
-		Real x = 0.5*(b - a)*item + 0.5*(b + a);
-		SlimVector<CObjectANCFBeam::nSFperNode*CObjectANCFBeam::nNodes> SVloc = ComputeShapeFunctions(Vector3D({x,0.,0.}), L);
-		SVloc *= rhoA * (0.5*(b - a)*EXUmath::gaussRuleOrder3Weights[cnt++]);
-		SV += SVloc;
-	}
-
-	for (Index i = 0; i < EXUstd::dim3D; i++)
-	{
-		for (Index j = 0; j < nSFperNode*nNodes; j++)
-		{
-			value(i, j*EXUstd::dim3D + i) = SV[j];
-		}
-	}
+	if (GetNumberOfNodes() == 2) { MassWeightedPositionJacobian<2>(*this, value); }
+	else { MassWeightedPositionJacobian<3>(*this, value); }
 }
-
 
 //! provide according output variable in "value"
 void CObjectANCFBeam::GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition, ConfigurationType configuration, Vector& value) const
 {
-	//outputVariables = "{
-	//'Position':'global position vector of local axis (1) and cross section (2) position', 
-	//'Velocity':'global velocity vector of local axis (1) and cross section (2) position', 
-	//'Director1':'(axial) slope vector of local axis position', 
-	//'Strain':'axial strain (scalar)', 
-	//'Curvature':'axial strain (scalar)', 
-	//'Force':'(local) section normal force (scalar)', 
-	//'Torque':'(local) bending moment (scalar)'}"
-	//Real x = localPosition[0];
-	//Real y = localPosition[1];
-
 	switch (variableType)
 	{
-	case OutputVariableType::Position:	
-	{
-		value.CopyFrom(GetPosition(localPosition, configuration)); break;
-	}
-	case OutputVariableType::Displacement:	
-	{
+	case OutputVariableType::Position: value.CopyFrom(GetPosition(localPosition, configuration)); break;
+	case OutputVariableType::Displacement:
 		value.CopyFrom(GetPosition(localPosition, configuration) - GetPosition(localPosition, ConfigurationType::Reference)); break;
-	}
-	case OutputVariableType::Velocity:
-	{
-		value.CopyFrom(GetVelocity(localPosition, configuration)); break;
-	}
+	case OutputVariableType::Velocity: value.CopyFrom(GetVelocity(localPosition, configuration)); break;
 	case OutputVariableType::VelocityLocal:
-	{
-		value.CopyFrom(Transposed(GetRotationMatrix(localPosition, configuration)) * 
-			GetVelocity(localPosition, configuration)); break;
-	}
-	case OutputVariableType::Acceleration:
-	{
-		//only for ANCFCable, but not ALEANCF ==> not included in GetOutputVariableTypes(...)
-		value.CopyFrom(GetAcceleration(localPosition, configuration)); break;
-	}
-	case OutputVariableType::AngularVelocity:
-	{
-		//independent of y, but correct
-		value.CopyFrom(GetAngularVelocity(localPosition, configuration)); break;
-	}
-	case OutputVariableType::AngularVelocityLocal:
-	{
-		//independent of y, but correct
-		value.CopyFrom(GetAngularVelocityLocal(localPosition, configuration)); break;
-	}
-	//case OutputVariableType::AngularAcceleration:
-	//{
-	//	//only for ANCFCable, but not ALEANCF
-	//	//independent of y, but correct
-	//	value.CopyFrom(GetAngularAcceleration(localPosition, configuration)); break;
-	//}
+		value.CopyFrom(Transposed(GetRotationMatrix(localPosition, configuration)) * GetVelocity(localPosition, configuration)); break;
+	case OutputVariableType::Acceleration: value.CopyFrom(GetAcceleration(localPosition, configuration)); break;
+	case OutputVariableType::AngularVelocity: value.CopyFrom(GetAngularVelocity(localPosition, configuration)); break;
+	case OutputVariableType::AngularVelocityLocal: value.CopyFrom(GetAngularVelocityLocal(localPosition, configuration)); break;
 	case OutputVariableType::Rotation:
 	{
 		Matrix3D A = GetRotationMatrix(localPosition, configuration);
@@ -1000,66 +709,6 @@ void CObjectANCFBeam::GetOutputVariableBody(OutputVariableType variableType, con
 		value.SetVector(9, A.GetDataPointer());
 		break; //#2788
 	}
-	//case OutputVariableType::Director1: {
-	//	//CHECKandTHROW(y == 0., "CObjectANCFBeam::GetOutputVariableBody: Y-component of localPosition must be zero for Director1");
-	//	Vector2D rx = ComputeSlopeVector(localPosition[0], configuration);
-	//	value.SetVector({rx[0], rx[1], 0.});
-	//	break; }
-	//case OutputVariableType::StrainLocal:	
-	//{
-	//	//CHECKandTHROW(y == 0., "CObjectANCFBeam::GetOutputVariableBody: Y-component of localPosition must be zero for StrainLocal");
-	//	Real strain = ComputeAxialStrain(x, configuration);
-	//	if (y != 0.)
-	//	{
-	//		strain -= y * ComputeCurvature(x, configuration);
-	//	}
-
-	//	value.SetVector({ strain }); 
-	//	break;
-	//}
-	//case OutputVariableType::CurvatureLocal:	
-	//{
-	//	//CHECKandTHROW(y == 0., "CObjectANCFBeam::GetOutputVariableBody: Y-component of localPosition must be zero for CurvatureLocal");
-	//	value.SetVector({ ComputeCurvature(x, configuration) });
-	//	break;
-	//}
-	//case OutputVariableType::ForceLocal: {
-	//	//do not add this due to drawing function: CHECKandTHROW(y == 0., "CObjectANCFBeam::GetOutputVariableBody: Y-component of localPosition must be zero for ForceLocal");
-	//	Real bendingStiffness, axialStiffness, bendingDamping, axialDamping, referenceAxialStrain, referenceCurvature;
-	//	GetMaterialParameters(bendingStiffness, axialStiffness, bendingDamping, axialDamping, referenceAxialStrain, referenceCurvature);
-
-	//	Real axialStrainRef = referenceAxialStrain;
-	//	if (StrainIsRelativeToReference() != 0.)
-	//	{
-	//		Vector2D rxRef = ComputeSlopeVector(x, ConfigurationType::Reference);
-	//		axialStrainRef += StrainIsRelativeToReference()*(rxRef.GetL2Norm() - 1.);
-	//	}
-
-	//	Real force = axialStiffness * (ComputeAxialStrain(x, configuration) - axialStrainRef);
-	//	if (axialDamping != 0) { force += axialDamping * ComputeAxialStrain_t(x, configuration); }
-
-	//	value.SetVector({ force }); break;
-	//}
-	//case OutputVariableType::TorqueLocal: {
-	//	//do not add this due to drawing function: CHECKandTHROW(y == 0., "CObjectANCFBeam::GetOutputVariableBody: Y-component of localPosition must be zero for TorqueLocal");
-	//	Real bendingStiffness, axialStiffness, referenceAxialStrain, referenceCurvature, bendingDamping, axialDamping;
-	//	GetMaterialParameters(bendingStiffness, axialStiffness, bendingDamping, axialDamping, referenceAxialStrain, referenceCurvature);
-
-	//	Real curvatureRef = referenceCurvature;
-	//	if (StrainIsRelativeToReference() != 0.)
-	//	{
-	//		Vector2D rxRef = ComputeSlopeVector(x, ConfigurationType::Reference);
-	//		Vector2D rxxRef = ComputeSlopeVector_x(x, ConfigurationType::Reference);
-
-	//		Real rxNorm2ref = rxRef.GetL2NormSquared();
-	//		Real rxCrossRxxRef = rxRef.CrossProduct2D(rxxRef);
-	//		curvatureRef += StrainIsRelativeToReference()*(rxCrossRxxRef / rxNorm2ref);
-	//	}
-
-	//	Real torque = bendingStiffness * (ComputeCurvature(x, configuration) - curvatureRef);
-	//	if (bendingDamping != 0) { torque += bendingDamping * ComputeCurvature_t(x, configuration); }
-	//	value.SetVector({ torque }); break;
-	//}
 	case OutputVariableType::PotentialEnergy: {
 		CheckEnergyLocalPosition(localPosition, "ObjectANCFBeam");
 		CHECKandTHROW(configuration == ConfigurationType::Current, "ObjectANCFBeam: PotentialEnergy only for the current configuration", ExudynValueError);
@@ -1075,68 +724,31 @@ void CObjectANCFBeam::GetOutputVariableBody(OutputVariableType variableType, con
 //  return the (global) position of "localPosition" according to configuration type
 Vector3D CObjectANCFBeam::GetPosition(const Vector3D& localPosition, ConfigurationType configuration) const
 {
-	SlimVector<nSFperNode*nNodes> SV = ComputeShapeFunctions(localPosition, parameters.length);
-
-	Vector3D v = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(SV, 
-		((CNodeODE2*)GetCNode(0))->GetCoordinateVector(configuration), ((CNodeODE2*)GetCNode(1))->GetCoordinateVector(configuration));
-
-	if (configuration != ConfigurationType::Reference)
-	{
-		v += ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(SV,
-			((CNodeODE2*)GetCNode(0))->GetReferenceCoordinateVector(), ((CNodeODE2*)GetCNode(1))->GetReferenceCoordinateVector());
-	}
-
-	return v;
-
+	return (GetNumberOfNodes() == 2) ? PointValue<2>(*this, localPosition, configuration, 0) : PointValue<3>(*this, localPosition, configuration, 0);
 }
 
 //  return the (global) velocity of "localPosition" according to configuration type
 Vector3D CObjectANCFBeam::GetVelocity(const Vector3D& localPosition, ConfigurationType configuration) const
 {
-	SlimVector<nSFperNode*nNodes> SV = ComputeShapeFunctions(localPosition, parameters.length);
-
-	return ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(SV,
-		((CNodeODE2*)GetCNode(0))->GetCoordinateVector_t(configuration), ((CNodeODE2*)GetCNode(1))->GetCoordinateVector_t(configuration));
+	return (GetNumberOfNodes() == 2) ? PointValue<2>(*this, localPosition, configuration, 1) : PointValue<3>(*this, localPosition, configuration, 1);
 }
 
-//  return the (global) velocity of "localPosition" according to configuration type
+//  return the (global) acceleration of "localPosition" according to configuration type
 Vector3D CObjectANCFBeam::GetAcceleration(const Vector3D& localPosition, ConfigurationType configuration) const
 {
-	SlimVector<nSFperNode*nNodes> SV = ComputeShapeFunctions(localPosition, parameters.length);
-
-	return ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(SV,
-		((CNodeODE2*)GetCNode(0))->GetCoordinateVector_tt(configuration), ((CNodeODE2*)GetCNode(1))->GetCoordinateVector_tt(configuration));
+	return (GetNumberOfNodes() == 2) ? PointValue<2>(*this, localPosition, configuration, 2) : PointValue<3>(*this, localPosition, configuration, 2);
 }
 
-////  return the (global) acceleration of "localPosition" according to configuration type
-//Vector3D CObjectANCFBeam::GetAcceleration(const Vector3D& localPosition, ConfigurationType configuration) const
-//{
-//	SlimVector<nSFperNode*nNodes> SV = ComputeShapeFunctions(localPosition, parameters.length);
-//
-//	return ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(SV,
-//		((CNodeODE2*)GetCNode(0))->GetCoordinateVector_tt(configuration), ((CNodeODE2*)GetCNode(1))->GetCoordinateVector_tt(configuration));
-//}
-
-//! return the (global) position of "localPosition" according to configuration type
+//! return the (global) displacement of "localPosition" according to configuration type
 Vector3D CObjectANCFBeam::GetDisplacement(const Vector3D& localPosition, ConfigurationType configuration) const
 {
-	SlimVector<nSFperNode*nNodes> SV = ComputeShapeFunctions(localPosition, parameters.length);
-
-	return ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(SV,
-		((CNodeODE2*)GetCNode(0))->GetCoordinateVector(configuration), ((CNodeODE2*)GetCNode(1))->GetCoordinateVector(configuration));
+	return (GetNumberOfNodes() == 2) ? PointValue<2>(*this, localPosition, configuration, -1) : PointValue<3>(*this, localPosition, configuration, -1);
 }
 
 Matrix3D CObjectANCFBeam::GetRotationMatrix(const Vector3D& localPosition, ConfigurationType configuration) const
 {
-	//return ((CNodeODE2*)GetCNode(0))->GetRotationMatrix(configuration);
-
-	//compute slope vector:
-	Real x = localPosition[0]; //only x-coordinate
-	Vector3D slopeX;
-	Vector3D slopeY;
-	Vector3D slopeZ;
-	ComputeSlopeVectors(x, configuration, slopeX, slopeY, slopeZ);
-
+	Vector3D slopeX, slopeY, slopeZ;
+	ComputeSlopeVectors(localPosition[0], configuration, slopeX, slopeY, slopeZ);
 	//the symmetric basis of the slopes y, z, as of NodePointSlope23 (#2228)
 	const Real s[6] = { slopeY[0], slopeY[1], slopeY[2], slopeZ[0], slopeZ[1], slopeZ[2] };
 	return AccessFunctionsAD::SlopesRotationMatrix<AccessFunctionsAD::SlopesFrame::YZ>(s);
@@ -1148,22 +760,10 @@ HomogeneousTransformation CObjectANCFBeam::GetLocalPositionFrame(const Vector3D&
 	return HomogeneousTransformation(GetRotationMatrix(localPosition, configuration), GetPosition(localPosition, configuration));
 }
 
-
 //! the angular velocity of the cross section, omega = J_rot q_t, consistent with GetRotationMatrix (#2763)
 Vector3D CObjectANCFBeam::GetAngularVelocity(const Vector3D& localPosition, ConfigurationType configuration) const
 {
-	Vector3D slopeX, slopeY, slopeZ;
-	ComputeSlopeVectors(localPosition[0], configuration, slopeX, slopeY, slopeZ);
-	LinkedDataVector q0_t(((CNodeODE2*)GetCNode(0))->GetCoordinateVector_t(configuration));
-	LinkedDataVector q1_t(((CNodeODE2*)GetCNode(1))->GetCoordinateVector_t(configuration));
-	Vector3D position({ localPosition[0], 0., 0. });
-	Vector3D slopeY_t = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(
-		ComputeShapeFunctions_y(position, parameters.length), q0_t, q1_t);
-	Vector3D slopeZ_t = ExuMath::MapCoordinates2Nodes<Real, LinkedDataVector, nSFperNode, EXUstd::dim3D>(
-		ComputeShapeFunctions_z(position, parameters.length), q0_t, q1_t);
-	const Real s[6] = { slopeY[0], slopeY[1], slopeY[2], slopeZ[0], slopeZ[1], slopeZ[2] };
-	const Real s_t[6] = { slopeY_t[0], slopeY_t[1], slopeY_t[2], slopeZ_t[0], slopeZ_t[1], slopeZ_t[2] };
-	return AccessFunctionsAD::SlopesAngularVelocity(s, s_t);
+	return (GetNumberOfNodes() == 2) ? AngularVelocity<2>(*this, localPosition, configuration) : AngularVelocity<3>(*this, localPosition, configuration);
 }
 
 //! the angular velocity in the frame of the cross section (#2768)
@@ -1171,50 +771,6 @@ Vector3D CObjectANCFBeam::GetAngularVelocityLocal(const Vector3D& localPosition,
 {
 	return Transposed(GetRotationMatrix(localPosition, configuration)) * GetAngularVelocity(localPosition, configuration);
 }
-
-////! return configuration dependent angular acceleration of node; returns always a 3D Vector
-//Vector3D CObjectANCFBeam::GetAngularAcceleration(const Vector3D& localPosition, ConfigurationType configuration) const
-//{
-//	CHECKandTHROWstring("ObjectANCFBeamBase::GetAngularVelocity: not implemented!");
-//	return Vector3D();
-//}
-//
-
-//Vector2D CObjectANCFBeam::ComputeSlopeVector_x(Real x, ConfigurationType configuration) const
-//{
-//	Vector4D SVxx = ComputeShapeFunctions_xx(x, parameters.length);
-//
-//	Vector2D slope_x = MapCoordinates(SVxx, ((CNodeODE2*)GetCNode(0))->GetCoordinateVector(configuration), ((CNodeODE2*)GetCNode(1))->GetCoordinateVector(configuration));
-//	if (configuration != ConfigurationType::Reference) //add reference configuration to any current, initial, visualization coordinates (except reference configuration!)
-//	{
-//		slope_x += MapCoordinates(SVxx, ((CNodeODE2*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Reference), ((CNodeODE2*)GetCNode(1))->GetCoordinateVector(ConfigurationType::Reference));
-//	}
-//
-//	return slope_x;
-//
-//}
-
-////!  compute the axial strain at a certain axial position, for given configuration
-//Real CObjectANCFBeam::ComputeAxialStrain(Real x, ConfigurationType configuration) const 
-//{
-//	Vector2D rx = ComputeSlopeVector(x, configuration);
-//
-//	Real rxNorm2 = rx.GetL2NormSquared();
-//	Real rxNorm = sqrt(rxNorm2);
-//	return rxNorm - 1.; // axial strain
-//}
-//
-////!  compute the (bending) curvature at a certain axial position, for given configuration
-//Real CObjectANCFBeam::ComputeCurvature(Real x, ConfigurationType configuration) const
-//{
-//	Vector2D rx = ComputeSlopeVector(x, configuration);
-//	Vector2D rxx = ComputeSlopeVector_x(x, configuration);
-//
-//	Real rxNorm2 = rx.GetL2NormSquared(); //computation see ComputeODE2LHS(...)
-//	//Real rxNorm = sqrt(rxNorm2);
-//	Real rxCrossRxx = rx.CrossProduct2D(rxx);
-//	return rxCrossRxx / rxNorm2; //curvature
-//}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
@@ -1227,13 +783,3 @@ void VisualizationObjectANCFBeam::UpdateGraphics(const VisualizationSettings& vi
 	UpdateGraphicsBeam3D(visualizationSettings, vSystem, itemNumber,
 		cObject, this);
 }
-
-
-
-
-
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//CONNECTORS

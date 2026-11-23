@@ -1,0 +1,15 @@
+{
+  "number": 3664,
+  "title": "ObjectANCFBeam: the mass-weighted position Jacobian integrated over [0, L] instead of [-L/2, L/2]",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "GetMassWeightedPositionJacobian of ObjectANCFBeam integrates the shape functions, which are defined on [-L/2, L/2], over [0, L]: the mass of the axis goes to node 1 only (integrals 0 and rho A L instead of rho A L/2 each), so LoadMassProportional (gravity on MarkerBodyMass) turns a free element and loads node 1 with the whole weight. Found with RG23.5.3: a free element under gravity, node 0 rises.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 16:16",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The mass-weighted position Jacobian of ObjectANCFBeam, which distributes loads proportional to the mass (LoadMassProportional on MarkerBodyMass), integrated over [0, L] instead of [-L/2, L/2] and put the whole weight of an element on its last node, so that a free element under gravity turned; results of models with gravity on ObjectANCFBeam change.",
+  "resolvedInVersion": "1.13.847"
+}

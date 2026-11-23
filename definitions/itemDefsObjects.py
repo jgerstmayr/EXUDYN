@@ -6062,14 +6062,14 @@ definitions.append(ItemDefinition(
 """,
     addProtectedC=r"""    mutable bool massMatrixComputed; //!< flag which shows that mass matrix has been computed; will be set to false at time when parameters are set
 """,
-    addPublicC=r"""    static constexpr Index nODE2perNode = 9;//AUTO: number of element coordinates
-    static constexpr Index nNodes = 2;//AUTO: number of nodes for templates
-    static constexpr Index nODE2coordinates = nNodes * nODE2perNode;//AUTO: number of nodes for templates
-    static constexpr Index nSFperNode = 3;//AUTO: number of shape functions per node
-    mutable ConstSizeMatrix<nODE2coordinates*nODE2coordinates> precomputedMassMatrix; //!< if massMatrixComputed=true, this contains the (constant) mass matrix for faster computation (should be in protected area, but needs nODE2perNode)
+    addPublicC=r"""    static constexpr Index nODE2perNode = 9; //!< the coordinates of a node: the position and the slopes r_y, r_z
+    static constexpr Index nSFperNode = 3; //!< the shape functions of a node
+    static constexpr Index maxNNodes = 3; //!< 2 nodes (linear) or 3 nodes (quadratic)
+    static constexpr Index maxODE2coordinates = maxNNodes * nODE2perNode; //!< the coordinates of the 3-node element
+    mutable ConstSizeMatrix<maxODE2coordinates*maxODE2coordinates> precomputedMassMatrix; //!< if massMatrixComputed=true, this contains the (constant) mass matrix for faster computation (should be in protected area, but needs nODE2perNode)
 """,
     cParentClass=ParentClassCObjectBody,
-    overallDescription=r"""A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes. The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at node 1). The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!""",
+    overallDescription=r"""A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at the last node); the middle node of the quadratic element is at $x = 0$. The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!""",
     classType=ClassTypeObject,
     miniExample=r"""    #a cantilever of four 3D ANCF beam elements with cross-section deformation, loaded at the tip
     L = 1; nElements = 4; F = -0.1
@@ -6100,19 +6100,23 @@ definitions.append(ItemDefinition(
 
     #### Nodes and coordinates
 
-    Two nodes of type `NodePointSlope23`, each with a position $\rv_i$ and two cross section slopes
-    $\rv_{y,i}$, $\rv_{z,i}$; 18 coordinates, taken as the sum of reference and current coordinates.
-    The local axial coordinate is $x \in [-L/2,\, L/2]$.
+    Two nodes (linear element) or three nodes (quadratic element) of type `NodePointSlope23`, each with a position
+    $\rv_i$ and two cross section slopes $\rv_{y,i}$, $\rv_{z,i}$; 18 or 27 coordinates, taken as the sum of reference and
+    current coordinates. The local axial coordinate is $x \in [-L/2,\, L/2]$; the nodes of the quadratic element are
+    ordered left, middle, right, at $x = -L/2,\, 0,\, L/2$.
 
     #### Kinematics and interpolation
 
-    Position and cross section vectors are interpolated **linearly**, and a point of the cross section
-    at $(y,\,z)$ is at
+    Position and cross section vectors are interpolated with the Lagrange shape functions of the nodes, and a point
+    of the cross section at $(y,\,z)$ is at
 
     $$
-    \rv(x,y,z) = S_0(x)\left(\rv_0 + y\,\rv_{y,0} + z\,\rv_{z,0}\right) + S_1(x)\left(\rv_1 + y\,\rv_{y,1} + z\,\rv_{z,1}\right) ,
-    \quad S_0 = \frac{1}{2} - \frac{x}{L} , \;\; S_1 = \frac{1}{2} + \frac{x}{L} .
+    \rv(x,y,z) = \sum_i S_i(x)\left(\rv_i + y\,\rv_{y,i} + z\,\rv_{z,i}\right) ,
     $$
+
+    linear with $S_0 = \frac{1}{2} - \frac{x}{L}$, $S_1 = \frac{1}{2} + \frac{x}{L}$, or quadratic in $\xi = 2x/L$ with
+    $S_0 = \frac{1}{2}\xi(\xi - 1)$, $S_1 = 1 - \xi^2$, $S_2 = \frac{1}{2}\xi(\xi + 1)$. The axis is a polygon of straight
+    elements, or a curve of quadratic ones, continuous across the elements but not its tangent.
 
     #### Strains
 
@@ -6132,9 +6136,11 @@ definitions.append(ItemDefinition(
 
     #### Mass matrix and integration
 
-    The mass matrix is constant and integrated with a Gauss rule of order 3. The elastic forces are
-    integrated with **one** point - reduced integration against locking of the linear element - for
-    the curvature and the axial and shear terms, and with a Lobatto rule for the cross section penalty.
+    The mass matrix is constant and integrated exactly, with 2 Gauss points for the linear and 3 for the quadratic
+    element. The elastic forces of the curvature and of the axial and shear terms are integrated with **reduced**
+    integration against shear and membrane locking - one Gauss point for the linear, two for the quadratic element -,
+    the cross section penalty with the Lobatto points at the nodes. The mass of the axis is distributed to the nodes
+    by the integral of the shape functions over the element, for loads proportional to the mass.
 
     #### Marker interfaces
 
@@ -6148,8 +6154,9 @@ definitions.append(ItemDefinition(
 
     #### Limitations
 
-    Linear element, many elements needed for bending; no reference strains; under development and not
-    fully tested.
+    The linear element needs many elements for bending, the quadratic one fewer; no reference strains; the tangent
+    of the axis jumps at the nodes between elements. MarkerBodyBeamShape and ObjectJointSliding take the linear element
+    only. Under development and not fully tested.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     objectType=ObjectTypeFiniteElement,
@@ -6173,10 +6180,10 @@ definitions.append(ItemDefinition(
             pythonName='name',
             defaultValue=NoDefaultValue,
             description=r"objects's unique name"),
-        ItemParameter(type=TIndexND(2, ItemNode), destination=DestComp+DestParam,
+        ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumbers',
-            defaultValue='Index2({EXUstd::InvalidIndex, EXUstd::InvalidIndex})',
-            description=r'two node numbers for beam element'),
+            defaultValue='ArrayIndex()',
+            description=r'two node numbers (linear element) or three node numbers, left, middle and right (quadratic element)'),
         ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam, cFlags=CFMustBeGiven,
             pythonName='length',
             defaultValue=0.,
@@ -6224,10 +6231,6 @@ definitions.append(ItemDefinition(
             description=r"""$d_{cs} = [d_{fyy},\,d_{fzz},\,d_{fyz}]\tp$ [SI:1] viscous damping according to penalty factors for cross section deformation; the damping is relative to the stiffness and should be thus usually much smaller than 1; the viscous damping factors read  $d_{cs} = [d_{fyy}\cdot EA,\, d_{fzz}\cdot EA,\, d_{fyz}\cdot (GA_y+GA_z)]\tp$"""),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
-        ItemFunction(type='template<class TReal> void', destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputeODE2LHStemplate',
-            args='VectorBase<TReal>& ode2Lhs, const ConstSizeVectorBase<TReal, nODE2coordinates>& qANCF, const ConstSizeVectorBase<TReal, nODE2coordinates>& qANCF_t',
-            description=r"Computational function: compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to 'ode2Lhs'"),
         ItemFunctionDef('GetAvailableJacobians',
             implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
         ItemAccessFunctionTypes(),
@@ -6258,16 +6261,17 @@ definitions.append(ItemDefinition(
             implementation='return "ANCFBeam";',
             description=r'Get type name of object; could also be realized via a string -> type conversion?'),
         ItemFunctionDef('GetNodeNumber',
-            implementation="""CHECKandTHROW(localIndex <= 1, __EXUDYN_invalid_local_node1);
+            implementation="""CHECKandTHROW(localIndex < parameters.nodeNumbers.NumberOfItems(), __EXUDYN_invalid_local_node0);
         return parameters.nodeNumbers[localIndex];"""),
         ItemFunctionDef('SetNodeNumber',
             implementation='parameters.nodeNumbers[localIndex]=nodeNumber;'),
         ItemFunctionDef('GetNumberOfNodes',
-            implementation='return nNodes;'),
+            implementation='return parameters.nodeNumbers.NumberOfItems();'),
         ItemFunctionDef('GetODE2Size',
-            implementation='return nODE2coordinates;',
+            implementation='return parameters.nodeNumbers.NumberOfItems() * nODE2perNode;',
             description=r'number of ABRV:ODE2 coordinates'),
         ItemRequestedTypes('Node', ['Position', 'Orientation', 'PointSlope23']),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded);',
@@ -6283,62 +6287,10 @@ definitions.append(ItemDefinition(
             pythonName='GetLocalPositionFrame',
             args='const Vector3D& localPosition, ConfigurationType configuration',
             description=r'Get frame as homogeneous transformation at some localPosition[0]'),
-        ItemFunction(type='SlimVector<nSFperNode*nNodes>', destination=DestComp, isVirtual=False, isStatic=True,
-            pythonName='ComputeShapeFunctions',
-            args='const Vector3D& localPosition, Real L',
-            description=r"""get compressed shape function vector $\Sm_v$, depending local position $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$"""),
-        ItemFunction(type='SlimVector<nSFperNode*nNodes>', destination=DestComp, isVirtual=False, isStatic=True,
-            pythonName='ComputeShapeFunctions_x',
-            args='const Vector3D& localPosition, Real L',
-            description=r"""get first derivative of compressed shape function vector $\frac{\partial \Sm_v}{\partial x}$, depending local position $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$"""),
-        ItemFunction(type='SlimVector<nSFperNode*nNodes>', destination=DestComp, isVirtual=False, isStatic=True,
-            pythonName='ComputeShapeFunctions_y',
-            args='const Vector3D& localPosition, Real L',
-            description=r"""get first derivative of compressed shape function vector $\frac{\partial \Sm_v}{\partial y}$, depending local position"""),
-        ItemFunction(type='SlimVector<nSFperNode*nNodes>', destination=DestComp, isVirtual=False, isStatic=True,
-            pythonName='ComputeShapeFunctions_z',
-            args='const Vector3D& localPosition, Real L',
-            description=r"""get first derivative of compressed shape function vector $\frac{\partial \Sm_v}{\partial z}$, depending local position"""),
-        ItemFunction(type='SlimVector<nSFperNode*nNodes>', destination=DestComp, isVirtual=False, isStatic=True,
-            pythonName='ComputeShapeFunctions_yx',
-            args='const Vector3D& localPosition, Real L',
-            description=r"""get first derivative of compressed shape function vector $\frac{\partial \Sm_v}{\partial y}$, depending local position"""),
-        ItemFunction(type='SlimVector<nSFperNode*nNodes>', destination=DestComp, isVirtual=False, isStatic=True,
-            pythonName='ComputeShapeFunctions_zx',
-            args='const Vector3D& localPosition, Real L',
-            description=r"""get first derivative of compressed shape function vector $\frac{\partial \Sm_v}{\partial z}$, depending local position"""),
-        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputeCurrentNodeCoordinates',
-            args='ConstSizeVector<nODE2perNode>& qNode0, ConstSizeVector<nODE2perNode>& qNode1',
-            description=r'Compute node coordinates in current configuration including reference coordinates'),
-        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputeCurrentNodeVelocities',
-            args='ConstSizeVector<nODE2perNode>& qNode0, ConstSizeVector<nODE2perNode>& qNode1',
-            description=r'Compute node velocity coordinates in current configuration'),
-        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputeCurrentObjectCoordinates',
-            args='ConstSizeVector<2*nODE2perNode>& qANCF',
-            description=r'Compute object (finite element) coordinates in current configuration including reference coordinates'),
-        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputeCurrentObjectVelocities',
-            args='ConstSizeVector<2*nODE2perNode>& qANCF_t',
-            description=r'Compute object (finite element) velocities in current configuration'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeSlopeVectors',
             args='Real x, ConfigurationType configuration, Vector3D& slopeX,  Vector3D& slopeY,  Vector3D& slopeZ',
             description=r'compute the slope vector at a certain position, for given configuration'),
-        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='GetDeltaLocalTwistAndCurvature',
-            args='Real x, ConstSizeMatrix<EXUstd::dim3D * nODE2coordinates>& deltaKappa, ConstSizeVector<EXUstd::dim3D>& kappa',
-            description=r'compute twist and curvature and its variation'),
-        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='GetDeltaLocalAxialShearDeformation',
-            args='Real x, ConstSizeMatrix<EXUstd::dim3D * nODE2coordinates>& deltaAxialShearDeformation, ConstSizeVector<EXUstd::dim3D>& axialShearDeformation',
-            description=r'compute twist and curvature and its variation'),
-        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='GetDeltaCrossSectionDeformation',
-            args='Real x, ConstSizeMatrix<EXUstd::dim3D * nODE2coordinates>& deltaCrossSectionDeformation, ConstSizeVector<EXUstd::dim3D>& crossSectionDeformation',
-            description=r'compute twist and curvature and its variation'),
         ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
             pythonName='show',
             defaultValue=True,

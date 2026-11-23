@@ -2115,9 +2115,9 @@ definitions.append(ItemDefinition(
     miniExamplePerformanceTest={'numberOfSteps': 27920},
     detailedDescription=r"""    #### Attached to
 
-    A spatial ANCF cable element, `ObjectANCFCable`, or a spatial ANCF beam element, `ObjectANCFBeam`; the
+    A spatial ANCF cable element, `ObjectANCFCable`, or a spatial ANCF beam element of 2 nodes, `ObjectANCFBeam`; the
     marker is made for `ObjectJointSliding`, which evaluates the shape functions itself. `Assemble()` refuses it on
-    any other body.
+    any other body and on the 3-node `ObjectANCFBeam`.
 
     #### Marker quantities
 
