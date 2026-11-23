@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 778 | 1.13.847 |
+| 1.13 | Newborn | 779 | 1.13.848 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.848** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam: the rotary inertia of the cross section couples the two slope vectors and weights their global components (#3665)
+  - description: The mass matrix of ObjectANCFBeam computes the inertia of the cross section as (S\_y + S\_z)^T W J W (S\_y + S\_z), W = diag(1/2, 1, 1), with the shape function matrices S\_y, S\_z of the slope vectors r\_y, r\_z and the inertia tensor J of the cross section: only the sum r\_y + r\_z gets mass (the mass matrix has rank 12 of 18 for 2 nodes, 18 of 27 for 3), and the components of the slopes are weighted by the entries of J in global directions, so that the inertia depends on the orientation of the element. The kinetic energy of the field r0 + y r\_y + z r\_z over the cross section (centroid at y = z = 0) gives the exact slope mass: J\_zz S\_y^T S\_y + J\_yy S\_z^T S\_z - J\_yz (S\_y^T S\_z + S\_z^T S\_y), with J\_zz = int rho y^2 dA, J\_yy = int rho z^2 dA, J\_yz = -int rho y z dA - the entries of the inertia tensor of the section that BeamSection already has; no further section data is needed for the slope lengths and the distortion of the cross section, as the field is linear in y and z.
+  - **notes:** The mass matrix of ObjectANCFBeam takes the inertia of its cross section vectors from the second moments of the section, J\_yy, J\_zz and J\_yz of BeamSection.inertia, as the kinetic energy of the field over the section gives it; before, only the sum of the two vectors had mass, weighted in global directions, so that the mass matrix was singular and depended on the orientation of the element. Results of dynamic ObjectANCFBeam models change.
+  - date resolved: **2026-11-23 17:44**, date raised: 2026-11-23
 - **1.13.847** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam: the mass-weighted position Jacobian integrated over \[0, L\] instead of \[-L/2, L/2\] (#3664)
   - description: GetMassWeightedPositionJacobian of ObjectANCFBeam integrates the shape functions, which are defined on \[-L/2, L/2\], over \[0, L\]: the mass of the axis goes to node 1 only (integrals 0 and rho A L instead of rho A L/2 each), so LoadMassProportional (gravity on MarkerBodyMass) turns a free element and loads node 1 with the whole weight. Found with RG23.5.3: a free element under gravity, node 0 rises.
   - **notes:** The mass-weighted position Jacobian of ObjectANCFBeam, which distributes loads proportional to the mass (LoadMassProportional on MarkerBodyMass), integrated over \[0, L\] instead of \[-L/2, L/2\] and put the whole weight of an element on its last node, so that a free element under gravity turned; results of models with gravity on ObjectANCFBeam change.

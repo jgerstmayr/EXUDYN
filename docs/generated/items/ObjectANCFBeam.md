@@ -112,7 +112,22 @@ configuration is not stress-free.
 
 ### Mass matrix and integration
 
-The mass matrix is constant and integrated exactly, with 2 Gauss points for the linear and 3 for the quadratic
+The mass matrix is the kinetic energy of the field $\rv(x,y,z)$ over the volume, with the cross section centered at
+$y = z = 0$:
+
+$$
+\Mm = \int_{-L/2}^{L/2} \left( \rho A\, \Sm\tp \Sm + I_{\rho yy}\, \Sm_y\tp \Sm_y + I_{\rho zz}\, \Sm_z\tp \Sm_z
++ I_{\rho yz} \left(\Sm_y\tp \Sm_z + \Sm_z\tp \Sm_y\right) \right) dx ,
+$$
+
+with the shape function matrices $\Sm$, $\Sm_y$, $\Sm_z$ of the positions and of the two cross section vectors, and
+the second moments $I_{\rho yy} = \int \rho y^2 dA = J_{zz}$, $I_{\rho zz} = \int \rho z^2 dA = J_{yy}$,
+$I_{\rho yz} = \int \rho y z\, dA = -J_{yz}$ from the inertia tensor $\Jm$ of the section (`inertia` of BeamSection);
+$J_{xx}$ is not used, the torsion takes $I_{\rho yy} + I_{\rho zz}$. As the field is linear in $y$ and $z$, these
+are all the section data the slopes need - for their rotation, their stretch and the shear of the section; for a
+rectangle $b_y \times b_z$ they are $\rho A\, b_y^2/12$ and $\rho A\, b_z^2/12$, for a circle of radius $R$ both
+$\rho A R^2/4$. With $J_{yy} = J_{zz} = 0$ the slopes have no mass and the mass matrix is singular.
+It is constant and integrated exactly, with 2 Gauss points for the linear and 3 for the quadratic
 element. The elastic forces of the curvature and of the axial and shear terms are integrated with **reduced**
 integration against shear and membrane locking - one Gauss point for the linear, two for the quadratic element -,
 the cross section penalty with the Lobatto points at the nodes. The mass of the axis is distributed to the nodes

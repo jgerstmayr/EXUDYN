@@ -19,7 +19,10 @@ They are linked from the [developer documentation](../dev/README.md), together w
 **`ObjectANCFBeam` with 3 nodes** (#3663): two nodes give the linear element, three nodes - left, middle, right -
 the quadratic one, with reduced integration against locking; a cantilever converges with a few quadratic elements.
 Its mass-weighted Jacobian, used by `LoadMassProportional`, put the whole weight on the last node (#3664): a free
-element under gravity turned; results of `ObjectANCFBeam` models with gravity change.
+element under gravity turned; results of `ObjectANCFBeam` models with gravity change. The inertia of its cross section
+vectors (#3665) now comes from the second moments of the section, $J_{yy}$, $J_{zz}$, $J_{yz}$ of
+`BeamSection.inertia`: before, only the sum of the two vectors had mass, weighted in global directions, so the mass
+matrix was singular and depended on the orientation; results of dynamic `ObjectANCFBeam` models change.
 
 **Images of a stored solution without a window** (#3661): `SC.renderer.RedrawAndGetImage(useRaytracer=True)`,
 `GetGraphicsData`, `ZoomAll` and `ZoomToItem` drew the current state also after `SetSolutionState(...,

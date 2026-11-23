@@ -18,7 +18,9 @@ You can view and download this file on Github: [ANCFBeam3NodeTest.py](https://gi
 #           (c) a cantilever under a tip torque: the twist T L/(GJ);
 #           (d) a free element under gravity, of 2 and 3 nodes: every node falls by g t^2/2 (the mass-weighted
 #               Jacobian over the element);
-#           (e) the first bending eigenfrequency of the cantilever against Euler-Bernoulli.
+#           (e) the first bending eigenfrequency of the cantilever against Euler-Bernoulli;
+#           (f) the kinetic energy of an element in a general orientation, turning as a rigid body about its axis and
+#               about the two axes of its cross section, against the moments of inertia of the section.
 #           The result is the number of passed checks plus the tip deflection of (a) with 3-node elements in mm.
 #
 # Author:   Johannes Gerstmayr
@@ -131,8 +133,7 @@ for nodesPerElement in [2, 3]:
     mbs.SolveDynamic(settings)
     falls = [mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement)[2] for n in nodes]
     exu.Print('(d)', nodesPerElement, 'nodes: the nodes fell by', falls, ', exact', -0.5*10*0.1**2)
-    #the slopes have no mass of their own, so the initial accelerations are taken zero: the fall is late by O(h)
-    checks += [max(falls) - min(falls) < 1e-12, abs(np.mean(falls)/(-0.05) - 1) < 0.02]
+    checks += [max(falls) - min(falls) < 1e-12, abs(np.mean(falls)/(-0.05) - 1) < 1e-6]
     SCd, mbsD = SC, mbs
 
 #(e) the first bending eigenfrequency of the cantilever: 1.8751^2/(2 pi) sqrt(EI/(rho A L^4))
@@ -141,13 +142,37 @@ mbs = SC.AddSystem()
 rhoA = 1.
 nodes, elements = Beam(mbs, L, 8, 3, Section(EA=1e6, GA=1e6, GJ=1e3, EI=EI, rhoA=rhoA, inertia=1e-8), clamped=False)
 mbs.Assemble()
-#the slopes have no mass of their own: the mass matrix is singular, the sparse solver finds the lowest modes
-values, modes = mbs.ComputeODE2Eigenvalues(useSparseSolver=True, numberOfEigenvalues=4, constrainedCoordinates=list(range(9)),
-                                           convert2Frequencies=False)
+values, modes = mbs.ComputeODE2Eigenvalues(constrainedCoordinates=list(range(9)), convert2Frequencies=False)
 frequencies = np.sqrt(np.abs(values))/(2*np.pi)
 fExact = 1.875104**2/(2*np.pi)*cMath.sqrt(EI/(rhoA*L**4))
 exu.Print('(e) first bending frequency', frequencies[0], ', Euler-Bernoulli', fExact)
 checks += [abs(frequencies[0]/fExact - 1) < 2e-3]
+
+#(f) a rigid rotation with the angular velocity omega about a local axis of an element in a general orientation: the
+#kinetic energy omega^2/2 times the moment of inertia about the axis through the center; int rho y^2 dA = J_zz = 0.03,
+#int rho z^2 dA = J_yy = 0.01
+R = RotationMatrixZ(0.7) @ RotationMatrixY(-0.4) @ RotationMatrixX(1.1)
+rhoA, Lf, omega = 2., 0.8, 3.
+inertiaF = np.diag([0.04, 0.01, 0.03])
+exactT = {0: 0.5*omega**2*Lf*(0.03 + 0.01), 1: 0.5*omega**2*(rhoA*Lf**3/12 + 0.01*Lf), 2: 0.5*omega**2*(rhoA*Lf**3/12 + 0.03*Lf)}
+for nodesPerElement in [2, 3]:
+    for axis in range(3):
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        w = omega*R[:, axis]
+        xs = [-0.5*Lf, 0.5*Lf] if nodesPerElement == 2 else [-0.5*Lf, 0., 0.5*Lf]
+        nodes = []
+        for x in xs:
+            r, ry, rz = x*R[:, 0], R[:, 1], R[:, 2]
+            nodes.append(mbs.AddNode(NodePointSlope23(referenceCoordinates=list(r) + list(ry) + list(rz),
+                                                      initialVelocities=list(np.cross(w, r)) + list(np.cross(w, ry)) + list(np.cross(w, rz)))))
+        section = Section(EA=1e5, GA=1e4, GJ=100., EI=100., rhoA=rhoA)
+        section.inertia = inertiaF
+        element = mbs.AddObject(ObjectANCFBeam(nodeNumbers=nodes, length=Lf, sectionData=section))
+        mbs.Assemble()
+        energy = mbs.GetObjectOutputBody(element, exu.OutputVariableType.KineticEnergy, localPosition=[0, 0, 0])
+        exu.Print('(f)', nodesPerElement, 'nodes, about local axis', axis, ': kinetic energy', energy, ', exact', exactT[axis])
+        checks += [abs(energy/exactT[axis] - 1) < 1e-12]
 
 if not testIsActive:
     SCd.visualizationSettings.nodes.show = False

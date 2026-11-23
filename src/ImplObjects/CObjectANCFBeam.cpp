@@ -347,28 +347,26 @@ namespace ANCFBeamKernel {
 				}
 			}
 		}
-		//the rotary inertia: (SY + SZ).T @ Winv.T @ inertiaTensor @ Winv @ (SY + SZ), Winv = diag(0.5, 1, 1)
-		Matrix3D Winv({ 0.5,0.,0., 0.,1.,0., 0.,0.,1. });
-		Matrix3D WIW = Transposed(Winv) * beam.GetParameters().crossSectionInertia * Winv;
+		//the cross section: the kinetic energy of y r_y + z r_z over the section, about its centroid, with the second
+		//moments of the section from its inertia tensor J (x the axis)
+		const Matrix3D& J = beam.GetParameters().crossSectionInertia;
+		const Real Iyy = J(2, 2); //int rho y^2 dA
+		const Real Izz = J(1, 1); //int rho z^2 dA
+		const Real Iyz = -J(1, 2); //int rho y z dA
 		for (Index ip = 0; ip < points.NumberOfItems(); ip++)
 		{
 			Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
 			SlimVector<ns> SV_y = ShapeFunctions<NN>(SF::r_y, Vector3D({ x, 0., 0. }), L);
 			SlimVector<ns> SV_z = ShapeFunctions<NN>(SF::r_z, Vector3D({ x, 0., 0. }), L);
 			Real fact = (0.5 * (b - a) * weights[ip]);
-			ConstSizeMatrix<3 * 27> SY(3, nc, 0.);
-			ConstSizeMatrix<3 * 27> SZ(3, nc, 0.);
 			for (Index i = 0; i < ns; i++)
 			{
-				for (Index k = 0; k < 3; k++)
+				for (Index j = 0; j < ns; j++)
 				{
-					SY(k, i * 3 + k) = SV_y[i];
-					SZ(k, i * 3 + k) = SV_z[i];
+					Real m = fact * (Iyy * SV_y[i] * SV_y[j] + Izz * SV_z[i] * SV_z[j] + Iyz * (SV_y[i] * SV_z[j] + SV_z[i] * SV_y[j]));
+					if (m != 0.) { for (Index k = 0; k < 3; k++) { M(i * 3 + k, j * 3 + k) += m; } }
 				}
 			}
-			SY += SZ; //SY=SY+SZ
-			EXUmath::MultMatrixMatrix(fact * WIW, SY, SZ); //SZ=WIW*SY
-			EXUmath::MultMatrixTransposedMatrixAdd(SY, SZ, M); //add to mass matrix
 		}
 	}
 

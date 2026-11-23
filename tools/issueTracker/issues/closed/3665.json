@@ -1,0 +1,15 @@
+{
+  "number": 3665,
+  "title": "ObjectANCFBeam: the rotary inertia of the cross section couples the two slope vectors and weights their global components",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The mass matrix of ObjectANCFBeam computes the inertia of the cross section as (S_y + S_z)^T W J W (S_y + S_z), W = diag(1/2, 1, 1), with the shape function matrices S_y, S_z of the slope vectors r_y, r_z and the inertia tensor J of the cross section: only the sum r_y + r_z gets mass (the mass matrix has rank 12 of 18 for 2 nodes, 18 of 27 for 3), and the components of the slopes are weighted by the entries of J in global directions, so that the inertia depends on the orientation of the element. The kinetic energy of the field r0 + y r_y + z r_z over the cross section (centroid at y = z = 0) gives the exact slope mass: J_zz S_y^T S_y + J_yy S_z^T S_z - J_yz (S_y^T S_z + S_z^T S_y), with J_zz = int rho y^2 dA, J_yy = int rho z^2 dA, J_yz = -int rho y z dA - the entries of the inertia tensor of the section that BeamSection already has; no further section data is needed for the slope lengths and the distortion of the cross section, as the field is linear in y and z.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 17:44",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The mass matrix of ObjectANCFBeam takes the inertia of its cross section vectors from the second moments of the section, J_yy, J_zz and J_yz of BeamSection.inertia, as the kinetic energy of the field over the section gives it; before, only the sum of the two vectors had mass, weighted in global directions, so that the mass matrix was singular and depended on the orientation of the element. Results of dynamic ObjectANCFBeam models change.",
+  "resolvedInVersion": "1.13.848"
+}

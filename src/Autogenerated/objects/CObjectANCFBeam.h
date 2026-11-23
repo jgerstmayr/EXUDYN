@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  15:48:10 (last modified)
+* @date         2026-11-23  17:36:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,7 +32,7 @@ public: // AUTO:
     ArrayIndex nodeNumbers;                       //!< AUTO: two node numbers (linear element) or three node numbers, left, middle and right (quadratic element)
     Real length;                                  //!< AUTO: must be > 0;  [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives \f$\rho A L\f$; must be positive
     Real massPerLength;                           //!< AUTO: must be >= 0;  [SI:kg/m] mass per length of beam; this data is used internally for computation
-    Matrix3D crossSectionInertia;                 //!< AUTO:  [SI:kg m] cross section mass moment of inertia tensor; this data is used internally for computation
+    Matrix3D crossSectionInertia;                 //!< AUTO:  [SI:kg m] cross section mass moment of inertia tensor, local \f$x\f$ the axis; its entries \f$J_{yy}\f$, \f$J_{zz}\f$ and \f$J_{yz}\f$ give the inertia of the cross section vectors; this data is used internally for computation
     Vector3D torsionalBendingStiffness;           //!< AUTO:  [SI:Nm\f$^2\f$] bending and torsional stiffness vector;
     Vector3D axialShearStiffness;                 //!< AUTO:  [SI:N] axial and shear stiffness;
     Vector3D crossSectionPenaltyFactor;           //!< AUTO:  [SI:1] additional penalty factors for cross section deformation, which are in total \f$k_{cs} = [f_{yy}\cdot EA,\, f_{zz}\cdot EA,\, f_{yz}\cdot (GA_y+GA_z)]\tp\f$

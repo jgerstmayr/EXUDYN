@@ -7226,6 +7226,24 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-5-3-4"></a>
+### RG23.5.3.4 — ObjectANCFBeam: the inertia of the cross section vectors (2026-11-23)
+
+- #3665. The maintainer asked whether the mass of the slopes could come from the integrals over the section. The
+  field is linear in y and z, so its kinetic energy needs exactly rho A, int rho y^2 = J_zz, int rho z^2 = J_yy and
+  int rho y z = -J_yz of the inertia tensor BeamSection.inertia has; nothing more for the stretch of the slopes or the
+  distortion of the section. The element had (S_y + S_z)^T W J W (S_y + S_z), W = diag(1/2, 1, 1): rank 12 of 18
+  (18 of 27 for 3 nodes), only r_y + r_z had mass, and its components weighted by J in global directions - the
+  singular mass matrix of RG23.5.3.1. Now the exact form; the mass matrix is regular (rank 18 and 27, the smallest
+  eigenvalue 1.7e-3 and 8.0e-4 with rho A = 2, J = diag(0.02, 0.01, 0.01)). The manual page of the item gives the
+  formula and the values of a rectangle and a circle; J_xx is not used.
+- **ANCFBeam3NodeTest.py** (14.656667, +6 checks): (f) an element of 2 and 3 nodes in a general orientation, turning
+  as a rigid body about its axis and the two axes of the section, J = diag(0.04, 0.01, 0.03): the kinetic energy equal
+  to omega^2/2 times the moment of inertia to 1e-15. (d) the free fall is now g t^2/2 to 1e-14 (it was 1 % short, the
+  initial accelerations taken zero), checked to 1e-6; (e) by the dense eigen solver.
+- References: ANCFCableBeamDampingTest +1.2e-5, energiesFlexibleBodiesTest -5.6e-10, the ANCF-geometrically exact
+  comparison -7.6e-5 (all its checks pass), slidingJointRotationTest +4.0e-3 (the beam on the sliding joint is
+  dynamic); the fast module the same.
 <a id="rg23-5-3-1"></a>
 ### RG23.5.3.1 — ObjectANCFBeam with 3 nodes; the mass-weighted Jacobian (2026-11-23)
 
