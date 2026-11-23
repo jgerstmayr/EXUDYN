@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  00:25:01 (last modified)
+* @date         2026-11-23  08:35:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,27 +22,30 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
+#include "Linalg/GeometryCurve.h" //the reference curve of the marker
 
 //! AUTO: Parameters for class CMarkerBeamCurveParameters
 class CMarkerBeamCurveParameters // AUTO:
 {
 public: // AUTO:
-    ArrayIndex bodyNumbers;                       //!< AUTO: the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D, of the same reference length
+    ArrayIndex bodyNumbers;                       //!< AUTO: the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D
     bool closed;                                  //!< AUTO: true for a closed chain (a belt), whose last element ends at the first node
     Vector3D director;                            //!< AUTO: a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal
+    Matrix referenceSegments;                     //!< AUTO: the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions
     //! AUTO: default constructor with parameter initialization
     CMarkerBeamCurveParameters()
     {
         bodyNumbers = ArrayIndex();
         closed = false;
         director = Vector3D({0.,0.,1.});
+        referenceSegments = Matrix();
     };
 };
 
 
 /** ***********************************************************************************************
 * @class        CMarkerBeamCurve
-* @brief        A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
+* @brief        A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable, or a reference curve plus the B-spline of the displacements of the nodes. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -65,17 +68,30 @@ class CMarkerBeamCurve: public CMarker // AUTO:
 {
 protected: // AUTO:
     CMarkerBeamCurveParameters parameters; //! AUTO: contains all parameters for CMarkerBeamCurve
+    mutable EGeometry::Curve referenceCurve;      //!< AUTO: the curve of referenceSegments, built at Assemble
 
 public: // AUTO:
     mutable ArrayIndex chainNodes;    //!< the nodes of the chain, built at Assemble
-    mutable Real elementLength = 0.;    //!< the reference length of the elements
+    mutable ResizableVector nodeParameters; //!< the curve parameters of the nodes, the cumulated reference lengths of the elements
     mutable Index positionDimension = 3; //!< 3 for ObjectANCFCable, 2 for ObjectANCFCable2D
+    //! AUTO: default constructor with parameter initialization
+    CMarkerBeamCurve()
+    {
+        referenceCurve = EGeometry::Curve();
+    };
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
     virtual CMarkerBeamCurveParameters& GetParameters() { return parameters; }
     //! AUTO: Read access to parameters
     virtual const CMarkerBeamCurveParameters& GetParameters() const { return parameters; }
+
+    //! AUTO:  Write (Reference) access to:the curve of referenceSegments, built at Assemble
+    void SetReferenceCurve(const EGeometry::Curve& value) { referenceCurve = value; }
+    //! AUTO:  Read (Reference) access to:the curve of referenceSegments, built at Assemble
+    const EGeometry::Curve& GetReferenceCurve() const { return referenceCurve; }
+    //! AUTO:  Read (Reference) access to:the curve of referenceSegments, built at Assemble
+    EGeometry::Curve& GetReferenceCurve() { return referenceCurve; }
 
     //! AUTO:  operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors and loads
     virtual void AssembleCoordinates(const CSystemData& cSystemData) override;

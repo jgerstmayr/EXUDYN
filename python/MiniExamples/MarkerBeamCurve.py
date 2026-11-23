@@ -22,8 +22,8 @@ nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
 
 #a curve along 4 cable elements on a straight line of length 2, from x=0 to x=2
 nodes = [mbs.AddNode(NodePointSlope1(referenceCoordinates=[0.5*i, 0, 0, 1, 0, 0])) for i in range(5)]
-elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], physicsLength=0.5, physicsMassPerLength=1,
-                                          physicsBendingStiffness=1, physicsAxialStiffness=100)) for i in range(4)]
+elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], length=0.5, massPerLength=1,
+                                          bendingStiffness=1, axialStiffness=100)) for i in range(4)]
 mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements))
 
 mbs.Assemble()

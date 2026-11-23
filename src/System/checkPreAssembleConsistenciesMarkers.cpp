@@ -654,18 +654,18 @@ bool MainMarkerBeamCurve::CheckPreAssembleConsistency(const MainSystem& mainSyst
 			return false;
 		}
 		Real elementLength = cable ? cable->GetParameters().length : cable2D->GetParameters().length;
-		if (i == 0) { length = elementLength; is3D = (cable != nullptr); }
+		if (i == 0) { is3D = (cable != nullptr); }
 		else if ((cable != nullptr) != is3D)
 		{
 			errorString = "MarkerBeamCurve: the elements of bodyNumbers must be all ObjectANCFCable or all ObjectANCFCable2D";
 			return false;
 		}
-		else if (fabs(elementLength - length) > 1e-10 * length)
+		if (!(elementLength > 0.))
 		{
-			errorString = "MarkerBeamCurve: the elements must have the same physicsLength; element " + EXUstd::ToString(i) + " has " +
-				EXUstd::ToString(elementLength) + ", the first " + EXUstd::ToString(length);
+			errorString = "MarkerBeamCurve: the length of bodyNumbers[" + EXUstd::ToString(i) + "] must be positive";
 			return false;
 		}
+		length += elementLength;
 		Index next = (i + 1 < n) ? bodies[i + 1] : (closed ? bodies[0] : EXUstd::InvalidIndex);
 		if (next != EXUstd::InvalidIndex && EXUstd::IndexIsInRange(next, 0, data.GetCObjects().NumberOfItems()) &&
 			object->GetNodeNumber(1) != data.GetCObjects()[next]->GetNodeNumber(0))
@@ -679,6 +679,47 @@ bool MainMarkerBeamCurve::CheckPreAssembleConsistency(const MainSystem& mainSyst
 	{
 		errorString = "MarkerBeamCurve: director must not be zero";
 		return false;
+	}
+	//the reference curve: valid, of the length of the chain, through the reference positions of the nodes at their
+	//curve parameters, the cumulated lengths of the elements
+	const Matrix& segments = cMarker->GetParameters().referenceSegments;
+	if (segments.NumberOfRows())
+	{
+		EGeometry::Curve curve;
+		STDstring error = curve.Initialize(segments);
+		if (!error.empty())
+		{
+			errorString = "MarkerBeamCurve: referenceSegments: " + error;
+			return false;
+		}
+		if (fabs(curve.Length() - length) > 1e-6 * length)
+		{
+			errorString = "MarkerBeamCurve: the reference curve (referenceSegments) has the length " + EXUstd::ToString(curve.Length()) +
+				", the chain of elements " + EXUstd::ToString(length);
+			return false;
+		}
+		Real s = 0.;
+		for (Index i = 0; i <= n; i++)
+		{
+			if (closed && i == n) { break; }
+			Index node = (i < n) ? data.GetCObjects()[bodies[i]]->GetNodeNumber(0) : data.GetCObjects()[bodies[n - 1]]->GetNodeNumber(1);
+			Vector3D position = ((const CNodeODE2*)data.GetCNodes()[node])->GetPosition(ConfigurationType::Reference);
+			EGeometry::CurvePoint point;
+			curve.Evaluate(curve.FindSegment(s), s, point);
+			Real distance = (point.position[0] - position).GetL2Norm();
+			if (distance > 1e-6 * length)
+			{
+				errorString = "MarkerBeamCurve: the reference curve (referenceSegments) at s = " + EXUstd::ToString(s) + " is " + EXUstd::ToString(distance) +
+					" away from the reference position of node " + EXUstd::ToString(node) + "; the nodes must be on it at the cumulated lengths of the elements";
+				return false;
+			}
+			if (i < n)
+			{
+				const CObject* object = data.GetCObjects()[bodies[i]];
+				const CObjectANCFCable* cable = dynamic_cast<const CObjectANCFCable*>(object);
+				s += cable ? cable->GetParameters().length : ((const CObjectANCFCable2D*)object)->GetParameters().length;
+			}
+		}
 	}
 	return true;
 }

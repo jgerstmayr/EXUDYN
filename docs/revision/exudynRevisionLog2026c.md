@@ -7226,6 +7226,36 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-5-2"></a>
+### RG23.5.2 — MarkerBeamCurve: unequal elements, end slopes, reference curve, curvature Jacobian (2026-11-23)
+
+- #3654. **Unequal elements**: the knots at the node parameters $t_k$ (the cumulated reference lengths); the local
+  quasi-interpolant generalizes to $\cv_k = \alpha_k \pv_{k-1} + (1 - \alpha_k - \gamma_k) \pv_k + \gamma_k \pv_{k+1}$,
+  $\alpha_k = -h_k^2/(3 h_{k-1}(h_{k-1} + h_k))$, $\gamma_k = -h_{k-1}^2/(3 h_k (h_{k-1} + h_k))$ - the 4 moment
+  conditions (the blossom of $1, x, x^2, x^3$ at $t_{k-1}, t_k, t_{k+1}$) hold with 3 points also for unequal spacing,
+  derived and checked in a prototype (cubic reproduced to 7e-15); the Bernstein points by knot insertion (the legs
+  $\cv_i \cv_{i+1}$ divided by the three spans, the junctions by the two). Both in
+  `EGeometry::Curve::BSplineSegmentWeights(parameters of 8 points, weights[4][6])`, for MarkerSuperElementCurve too.
+- **The ends of an open chain**: the virtual nodes on the cubic Hermite polynomial of the end element (positions and
+  slopes of its two nodes), continued beyond the end; the map of a segment now has entries (node, position or slope).
+  A cubic deformation is reproduced up to the ends; test (d): 6 elements of lengths 0.25 to 0.6 deformed to a cubic,
+  the curve and its tangent to 1.5e-14. The sine of (a) passes its nodes within 6.4e-5 (1.6e-4 with the straight ends),
+  the cantilever of (b) is within 4e-5 of the sliding joint (1.1e-4).
+- **The reference curve** `referenceSegments` (checked at Assemble: valid, the length of the chain, through the
+  reference nodes at $t_k$ within 1e-6 of the length): the curve is $\rv_{ref}(s)$ plus the B-spline of the nodal
+  displacements, its frame from the summed derivatives by `EGeometry::Curve::EvaluateFrame` (the frame of
+  EvaluateSegment as a function of its own, the static helpers of the class public). Test (e): the ring of (c) with the
+  exact circle, the mass point on the circle to 1.9e-13 (2.1e-3 inside with the B-spline of the nodes).
+- **The curvature Jacobian**: `CurveMarkerData::curvatureJacobian` $\partial \tkappa/\partial \qv$; MarkerRigidCurve:
+  $\omega_q \times \tkappa$; MarkerBeamCurve: the derivatives of the curvature by $\rv'$ and $\rv''$ by central
+  differences of EvaluateFrame (12 evaluations, only with the Jacobian), times $W_e'$, $W_e''$. ObjectJointCurve:
+  $\partial \cv_s/\partial \qv = \tkappa_q \times \cv + \tkappa \times (\omega_q \times \cv)$ with the curvature of the
+  turned axes ($+\tau\, \omega_q \times \cv_0$); for a rigid curve the same as before (Jacobi identity). Test (f): a
+  box with all rotations locked on a bending cantilever of 6 elements, the analytic Jacobian of the algebraic
+  equations against central differences to 1.1e-10, the drift after 0.5 s 3.7e-9 (the Newton tolerance).
+- `mbs.GetMarkerCurveOutput` returns 'curvatureJacobian'. `markerBeamCurveTest.py` 555.072625; the deprecated cable
+  parameters (physicsLength, ...) replaced in the curve tests and the mini example.
+- Not done: ObjectANCFBeam after a cubic extension of its axis, the plates (RG23.5.3).
 <a id="rg23-4-2"></a>
 ### RG23.4.2 — ObjectJointCurve: twist, prescribed curve parameter, closed tracks, roller coaster (2026-11-23)
 

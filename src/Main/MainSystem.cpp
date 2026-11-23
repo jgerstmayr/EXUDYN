@@ -2087,6 +2087,7 @@ py::dict MainSystem::PyGetMarkerCurveOutput(const py::object& itemIndex, Real s,
 		d["positionJacobian"] = Matrix(data.positionJacobian);
 		d["positionJacobian_s"] = Matrix(data.positionJacobian_s);
 		d["rotationJacobian"] = Matrix(data.rotationJacobian);
+		d["curvatureJacobian"] = Matrix(data.curvatureJacobian);
 		ArrayIndex coordinates;
 		marker.GetCurveODE2Coordinates(GetCSystem().GetSystemData(), segment, coordinates);
 		d["coordinates"] = std::vector<Index>(coordinates.begin(), coordinates.end());

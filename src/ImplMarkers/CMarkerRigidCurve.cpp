@@ -77,6 +77,12 @@ void CMarkerRigidCurve::ComputeCurveData(const CSystemData& cSystemData, Index s
 		curveData.positionJacobian.SetNumberOfRowsAndColumns(3, n);
 		curveData.positionJacobian_s.SetNumberOfRowsAndColumns(3, n);
 		curveData.rotationJacobian = Jrot;
+		curveData.curvatureJacobian.SetNumberOfRowsAndColumns(3, n); //the curvature vector turns with the frame
+		for (Index j = 0; j < n; j++)
+		{
+			Vector3D column = Jrot.GetColumnVector<3>(j).CrossProduct(curveData.curvature);
+			for (Index i = 0; i < 3; i++) { curveData.curvatureJacobian(i, j) = column[i]; }
+		}
 		Matrix3D skewR = RigidBodyMath::Vector2SkewMatrix(rGlobal);
 		Matrix3D skewR_s = RigidBodyMath::Vector2SkewMatrix(curveData.position[1]);
 		for (Index i = 0; i < 3; i++)

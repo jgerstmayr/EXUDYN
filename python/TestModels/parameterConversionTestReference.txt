@@ -1419,6 +1419,7 @@ outcome: numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !RuntimeError n
   ObjectANCFThinPlate: thickness(class,dict)
 
 outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !RuntimeError numpy1x1f=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2f=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !InternalError
+  MarkerBeamCurve: referenceSegments(class,dict)
   MarkerRigidCurve: segments(class,dict)
   ObjectConnectorCoordinateVector: quadraticTermMarker0(class,dict) quadraticTermMarker1(class,dict) scalingMarker0(class,dict) scalingMarker1(class,dict)
   ObjectContactConvexConvex: points0(class,dict) points1(class,dict)
@@ -1429,6 +1430,7 @@ outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !Runti
   ObjectSolidFEM: initialStress(class,dict)
 
 outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !ValueError numpy1x1f=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2f=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !InternalError
+  MarkerBeamCurve: referenceSegments(set)
   MarkerRigidCurve: segments(set)
   ObjectConnectorCoordinateVector: quadraticTermMarker0(set) quadraticTermMarker1(set) scalingMarker0(set) scalingMarker1(set)
   ObjectContactConvexConvex: points0(set) points1(set)
@@ -1463,7 +1465,7 @@ outcome: str=default
   LoadForceVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   LoadMassProportional: Vshow(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   LoadTorqueVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
-  MarkerBeamCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) bodyNumbers(omit) closed(omit) director(omit)
+  MarkerBeamCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) bodyNumbers(omit) closed(omit) director(omit) referenceSegments(omit)
   MarkerBodiesRelativeRotationCoordinate: Vshow(omit) axis0(omit) bodyNumbers(omit) localPosition0(omit) localPosition1(omit) localRotation0(omit) localRotation1(omit) nodeNumber(omit) offset(omit)
   MarkerBodiesRelativeTranslationCoordinate: Vshow(omit) axis0(omit) bodyNumbers(omit) localPosition0(omit) localPosition1(omit) offset(omit)
   MarkerBodyBeamShape: Vshow(omit) bodyNumber(omit)

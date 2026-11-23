@@ -67,6 +67,8 @@ namespace EGeometry {
 	protected:
 		std::vector<CurveSegment> segments;
 
+	public:
+
 		//! a unit vector u = a/|a| and its derivatives u', u'' from a, a', a''
 		static void Normalize(const Vector3D& a, const Vector3D& a1, const Vector3D& a2, Vector3D& u, Vector3D& u1, Vector3D& u2)
 		{
@@ -235,6 +237,45 @@ namespace EGeometry {
 			return EvaluateSegment(segments[segmentIndex], s, point);
 		}
 
+		//! the weights of the points i-2, ..., i+3 in the 4 Bernstein control points of segment i of the cubic B-spline
+		//! with the knots at the parameters of the points, whose control points are the local quasi-interpolant
+		//! c_m = a p_(m-1) + (1-a-g) p_m + g p_(m+1), a = -h_m^2/(3 h_(m-1) (h_(m-1)+h_m)), g = -h_(m-1)^2/(3 h_m (h_(m-1)+h_m)),
+		//! which reproduces cubic polynomials; the Bernstein points from the control points by knot insertion;
+		//! parameters: the 8 parameters of the points i-3, ..., i+4, increasing
+		static void BSplineSegmentWeights(const Real* parameters, Real weights[4][6])
+		{
+			auto T = [&](Index a) { return parameters[a + 1]; }; //a = 0 for the point i-2
+			Real D[5]; //the spacings of the points i-2+j and i-1+j; D[2] is the segment
+			for (Index j = 0; j < 5; j++) { D[j] = T(j + 1) - T(j); }
+			//the Bernstein points by the control points c_(i-1), ..., c_(i+2)
+			Real K[4][4];
+			Real S = D[1] + D[2] + D[3];
+			Real P1[4] = { 0., (D[2] + D[3]) / S, D[1] / S, 0. };
+			Real P2[4] = { 0., D[3] / S, (D[1] + D[2]) / S, 0. };
+			Real Q2[4] = { D[2] / (D[0] + D[1] + D[2]), (D[0] + D[1]) / (D[0] + D[1] + D[2]), 0., 0. };
+			Real Q1[4] = { 0., 0., (D[3] + D[4]) / (D[2] + D[3] + D[4]), D[2] / (D[2] + D[3] + D[4]) };
+			for (Index m = 0; m < 4; m++)
+			{
+				K[0][m] = (D[2] * Q2[m] + D[1] * P1[m]) / (D[1] + D[2]);
+				K[1][m] = P1[m];
+				K[2][m] = P2[m];
+				K[3][m] = (D[3] * P2[m] + D[2] * Q1[m]) / (D[2] + D[3]);
+			}
+			for (Index l = 0; l < 4; l++) { for (Index a = 0; a < 6; a++) { weights[l][a] = 0.; } }
+			for (Index m = 0; m < 4; m++) //the control point c_(i-1+m), of the points a = m, m+1, m+2
+			{
+				Real ha = T(m + 1) - T(m), hb = T(m + 2) - T(m + 1);
+				Real a = -hb * hb / (3. * ha * (ha + hb));
+				Real g = -ha * ha / (3. * hb * (ha + hb));
+				for (Index l = 0; l < 4; l++)
+				{
+					weights[l][m] += K[l][m] * a;
+					weights[l][m + 1] += K[l][m] * (1. - a - g);
+					weights[l][m + 2] += K[l][m] * g;
+				}
+			}
+		}
+
 		//! a polynomial segment of degree 3 or 5 from the Bernstein control points of the position and of the director
 		static CurveSegment PolynomialSegment(const Vector3D* controlPoints, const Vector3D* directorPoints, Index degree, Real sStart, Real length)
 		{
@@ -260,34 +301,13 @@ namespace EGeometry {
 			return segment;
 		}
 
-		//! the position, the frame and their derivatives of a segment at s, as Evaluate
-		static bool EvaluateSegment(const CurveSegment& segment, Real s, CurvePoint& point)
+		//! the frame [t, n, b] of the tangent and the part of the director normal to it, its derivatives by s, the
+		//! curvature vector and its derivative, from the derivatives r, r', r'', r''' in point.position and the director
+		//! d, d', d''; false where the director is parallel to the tangent: then any basis with the tangent, curvature 0
+		static bool EvaluateFrame(const Vector3D* d, CurvePoint& point)
 		{
-			Vector3D* r = point.position;
+			const Vector3D* r = point.position;
 			Vector3D* e1 = point.frame_s;
-			if (segment.type == CurveSegmentType::Screw)
-			{
-				Real sLocal = s - segment.sStart;
-				Matrix3D R = segment.R0 * EXUlie::ExpSO3(sLocal * segment.omega);
-				point.frame = R;
-				point.curvature = R * segment.omega;
-				point.curvature_s = Vector3D({ 0., 0., 0. });
-				const Vector3D& kappa = point.curvature;
-				r[0] = segment.p0 + segment.R0 * ScrewPosition(segment.omega, sLocal);
-				r[1] = R.GetColumnVector<3>(0);
-				r[2] = kappa.CrossProduct(r[1]);
-				r[3] = kappa.CrossProduct(r[2]);
-				for (Index i = 0; i < 3; i++) { e1[i] = kappa.CrossProduct(R.GetColumnVector<3>(i)); }
-				return true;
-			}
-			Real u = (s - segment.sStart) / segment.length;
-			Real scale = 1. / segment.length;
-			Vector3D d[3];
-			EvaluatePolynomial(segment.position, segment.degree, u, r, 3);
-			EvaluatePolynomial(segment.director, segment.degree, u, d, 2);
-			r[1] *= scale; r[2] *= scale * scale; r[3] *= scale * scale * scale;
-			d[1] *= scale; d[2] *= scale * scale;
-
 			Vector3D t, t1, t2;
 			Normalize(r[1], r[2], r[3], t, t1, t2);
 			//m = d - (d.t) t, the part of the director normal to the tangent
@@ -322,6 +342,37 @@ namespace EGeometry {
 			point.curvature = 0.5 * (t.CrossProduct(t1) + n.CrossProduct(n1) + b.CrossProduct(b1));
 			point.curvature_s = 0.5 * (t.CrossProduct(t2) + n.CrossProduct(n2) + b.CrossProduct(b2));
 			return true;
+		}
+
+		//! the position, the frame and their derivatives of a segment at s, as Evaluate
+		static bool EvaluateSegment(const CurveSegment& segment, Real s, CurvePoint& point)
+		{
+			Vector3D* r = point.position;
+			Vector3D* e1 = point.frame_s;
+			if (segment.type == CurveSegmentType::Screw)
+			{
+				Real sLocal = s - segment.sStart;
+				Matrix3D R = segment.R0 * EXUlie::ExpSO3(sLocal * segment.omega);
+				point.frame = R;
+				point.curvature = R * segment.omega;
+				point.curvature_s = Vector3D({ 0., 0., 0. });
+				const Vector3D& kappa = point.curvature;
+				r[0] = segment.p0 + segment.R0 * ScrewPosition(segment.omega, sLocal);
+				r[1] = R.GetColumnVector<3>(0);
+				r[2] = kappa.CrossProduct(r[1]);
+				r[3] = kappa.CrossProduct(r[2]);
+				for (Index i = 0; i < 3; i++) { e1[i] = kappa.CrossProduct(R.GetColumnVector<3>(i)); }
+				return true;
+			}
+			Real u = (s - segment.sStart) / segment.length;
+			Real scale = 1. / segment.length;
+			Vector3D d[3];
+			EvaluatePolynomial(segment.position, segment.degree, u, r, 3);
+			EvaluatePolynomial(segment.director, segment.degree, u, d, 2);
+			r[1] *= scale; r[2] *= scale * scale; r[3] *= scale * scale * scale;
+			d[1] *= scale; d[2] *= scale * scale;
+
+			return EvaluateFrame(d, point);
 		}
 
 		//! the position of segment at s, without the frame

@@ -6,7 +6,7 @@
 (sec-item-markerbeamcurve)=
 # MarkerBeamCurve
 
-A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
+A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable, or a reference curve plus the B-spline of the displacements of the nodes. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
 
 ## Parameters
 
@@ -15,9 +15,10 @@ The parameters of the item; in a dictionary, its type is 'BeamCurve':
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
-| **bodyNumbers** | ArrayObjectIndex |  | [] | the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D, of the same reference length |
+| **bodyNumbers** | ArrayObjectIndex |  | [] | the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D |
 | **closed** | Bool |  | False | true for a closed chain (a belt), whose last element ends at the first node |
 | **director** | Vector3D | 3 | [0.,0.,1.] | a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal |
+| **referenceSegments** | NumpyMatrix |  | [] | the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions |
 | **visualization** | VMarkerBeamCurve |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -38,36 +39,48 @@ Drawn as [all markers](#sec-drawing-markers).
 
 ### The curve along the cable
 
-The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the second node of each the first of the next, all
-of the same reference length $h$; with `closed`, the second node of the last element is the first of the first.
-Segment $i$ is element $e_i$, on $s \in [i h,\, (i+1) h]$, with $u = s/h - i$. With the current positions
-$\pv_k$ of the nodes, the control points of the cubic B-spline are the local quasi-interpolant
+The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the second node of each the first of the next;
+with `closed`, the second node of the last element is the first of the first. The node $k$ has the curve parameter
+$t_k$, the sum of the reference lengths of the elements before it, and segment $i$ is element $e_i$, on
+$s \in [t_i,\, t_{i+1}]$. With the current positions $\pv_k$ of the nodes, the curve is the cubic B-spline with the knots
+$t_k$, whose control points are the local quasi-interpolant
 
 $$
-\cv_k = \frac{1}{6} \left( -\pv_{k-1} + 8 \pv_k - \pv_{k+1} \right) ,
+\cv_k = \alpha_k \pv_{k-1} + (1 - \alpha_k - \gamma_k)\, \pv_k + \gamma_k \pv_{k+1}, \quad
+\alpha_k = -\frac{h_k^2}{3 h_{k-1} (h_{k-1} + h_k)}, \;
+\gamma_k = -\frac{h_{k-1}^2}{3 h_k (h_{k-1} + h_k)} ,
 $$
 
-which reproduces cubic polynomials, so that the curve passes the nodes within $O(h^4)$, and the curve of segment $i$
-is the uniform cubic B-spline of $\cv_{i-1}, \ldots, \cv_{i+2}$,
+$h_k = t_{k+1} - t_k$, which reproduces cubic polynomials, so that the curve passes the nodes within $O(h^4)$; for
+equal elements $\cv_k = (-\pv_{k-1} + 8 \pv_k - \pv_{k+1})/6$. The curve of segment $i$, from
+$\cv_{i-1}, \ldots, \cv_{i+2}$ by knot insertion, is $\rv(s) = \sum_{l=0}^{3} B_l(u)\, \bv_l$ with the Bernstein polynomials $B_l$ of
+$u = (s - t_i)/h_i$; for equal elements
 
 $$
-\rv(s) = \sum_{l=0}^{3} B_l(u)\, \bv_l, \quad
 \bv_0 = \frac{\cv_{i-1} + 4 \cv_i + \cv_{i+1}}{6}, \;
 \bv_1 = \frac{2 \cv_i + \cv_{i+1}}{3}, \;
 \bv_2 = \frac{\cv_i + 2 \cv_{i+1}}{3}, \;
-\bv_3 = \frac{\cv_i + 4 \cv_{i+1} + \cv_{i+2}}{6} ,
+\bv_3 = \frac{\cv_i + 4 \cv_{i+1} + \cv_{i+2}}{6} .
 $$
 
-with the Bernstein polynomials $B_l$: continuous with its first and second derivative across the elements, so that
-a body guided along it has a continuous angular velocity and acceleration, while the cable itself is only $C^1$.
-Segment $i$ depends on the nodes $i-2, \ldots, i+3$; at the ends of an open chain the missing nodes are extrapolated
-linearly, $\pv_{-1} = 2 \pv_0 - \pv_1$, $\pv_{-2} = 3 \pv_0 - 2 \pv_1$ (and at the other end alike), which keeps the
-curve straight at its ends; a closed chain takes the nodes cyclically, and its curve parameter runs on beyond the
-length $n h$, segment $i$ evaluated at the $s$ of the turn nearest to it. The curve is linear in the nodal positions,
-$\rv(s) = \sum_k W_k(s)\, \pv_k$, so the position Jacobian is $W_k(s)$ on the position coordinates of node $k$ and 0
-on its slopes, and its derivative by $s$ is $W_k'(s)$. The frame is that of a polynomial curve segment of
-exudyn.cUtilities.Curve: the unit tangent, the unit part of `director` normal to it, and their cross product; the
-angular velocity of the frame and its Jacobian follow from the change of the tangent.
+It is continuous with its first and second derivative across the elements, so that a body guided along it has a
+continuous angular velocity and acceleration, while the cable itself is only $C^1$. Segment $i$ depends on the
+nodes $i-2, \ldots, i+3$; at the ends of an open chain the missing nodes are points of the cubic polynomial of the
+end element, continued beyond the end by the lengths of that element, from the positions and slopes of its two
+nodes - a cubic deformation of the cable is reproduced exactly up to the ends. A closed chain takes the nodes
+cyclically, and its curve parameter runs on beyond the length of the chain, segment $i$ evaluated at the $s$ of the
+turn nearest to it.
+
+With `referenceSegments`, a curve of exudyn.curves on $[0,\, t_n]$ that passes the reference positions of the nodes
+at their parameters $t_k$ (checked at Assemble), the curve is this reference curve plus the B-spline, as above, of
+the displacements of the nodes from their reference positions: exact in the reference configuration, an arc stays
+an arc. The frame is that of the tangent and the unit part of `director` normal to it, and their cross product, as
+in a polynomial curve segment of exudyn.cUtilities.Curve.
+
+The curve is linear in the nodal positions (and at the open ends the slopes), $\rv(s) = \sum_e W_e(s)\, \qv_e$, so
+the position Jacobian is $W_e(s)$ on these coordinates and its derivative by $s$ is $W_e'(s)$; the angular velocity
+of the frame and its Jacobian follow from the change of the tangent, the Jacobian of the curvature vector from
+those of $\rv'$ and $\rv''$.
 
 The segment, and with it the coordinates of a user, are switched by the user after a step (ObjectJointCurve:
 PostNewtonStep), which then updates its coordinates. The curve is drawn with pointsPerSegment points per segment.
@@ -79,8 +92,8 @@ PostNewtonStep), which then updates its coordinates. The curve is drawn with poi
 ```python
 #a curve along 4 cable elements on a straight line of length 2, from x=0 to x=2
 nodes = [mbs.AddNode(NodePointSlope1(referenceCoordinates=[0.5*i, 0, 0, 1, 0, 0])) for i in range(5)]
-elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], physicsLength=0.5, physicsMassPerLength=1,
-                                          physicsBendingStiffness=1, physicsAxialStiffness=100)) for i in range(4)]
+elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], length=0.5, massPerLength=1,
+                                          bendingStiffness=1, axialStiffness=100)) for i in range(4)]
 mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements))
 
 mbs.Assemble()

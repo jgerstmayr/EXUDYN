@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  00:25:01 (last modified)
+* @date         2026-11-23  08:33:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,7 +38,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainMarkerBeamCurve
-* @brief        A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
+* @brief        A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable, or a reference curve plus the B-spline of the displacements of the nodes. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -105,6 +105,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "bodyNumbers")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["bodyNumbers"], cMarkerBeamCurve->GetParameters().bodyNumbers); }
         if (EPyUtils::DictItemExists(d, "closed")) { EPyUtils::FromPython(d["closed"], cMarkerBeamCurve->GetParameters().closed, "MarkerBeamCurve.closed"); }
         if (EPyUtils::DictItemExists(d, "director")) { EPyUtils::FromPython(d["director"], cMarkerBeamCurve->GetParameters().director); }
+        if (EPyUtils::DictItemExists(d, "referenceSegments")) { EPyUtils::FromPython(d["referenceSegments"], cMarkerBeamCurve->GetParameters().referenceSegments); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerBeamCurve->GetShow(), "MarkerBeamCurve.Vshow"); }
         if (EPyUtils::DictItemExists(d, "VpointsPerSegment")) { EPyUtils::FromPython(d["VpointsPerSegment"], visualizationMarkerBeamCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerBeamCurve.VpointsPerSegment"); }
@@ -120,6 +121,7 @@ public: // AUTO:
         d["bodyNumbers"] = EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBeamCurve->GetParameters().bodyNumbers);
         d["closed"] = (bool)cMarkerBeamCurve->GetParameters().closed;
         d["director"] = EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().director);
+        d["referenceSegments"] = EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().referenceSegments);
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationMarkerBeamCurve->GetShow();
         d["VpointsPerSegment"] = (Index)visualizationMarkerBeamCurve->GetPointsPerSegment();
@@ -134,6 +136,7 @@ public: // AUTO:
         else if (parameterName.compare("bodyNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBeamCurve->GetParameters().bodyNumbers)); } //! AUTO: get parameter
         else if (parameterName.compare("closed") == 0) { return py::cast((bool)cMarkerBeamCurve->GetParameters().closed); } //! AUTO: get parameter
         else if (parameterName.compare("director") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().director); } //! AUTO: get parameter
+        else if (parameterName.compare("referenceSegments") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().referenceSegments); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerBeamCurve->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VpointsPerSegment") == 0) { return py::cast((Index)visualizationMarkerBeamCurve->GetPointsPerSegment()); } //! AUTO: get parameter
         else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerBeamCurve->GetColor())); } //! AUTO: get parameter
@@ -149,6 +152,7 @@ public: // AUTO:
         else if (parameterName.compare("bodyNumbers") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBeamCurve->GetParameters().bodyNumbers); } //! AUTO: set parameter
         else if (parameterName.compare("closed") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().closed, "MarkerBeamCurve.closed"); } //! AUTO: set parameter
         else if (parameterName.compare("director") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().director); } //! AUTO: set parameter
+        else if (parameterName.compare("referenceSegments") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().referenceSegments); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetShow(), "MarkerBeamCurve.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VpointsPerSegment") == 0) { EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerBeamCurve.VpointsPerSegment"); } //! AUTO: set parameter
         else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetColor(), "MarkerBeamCurve.Vcolor"); } //! AUTO: set parameter

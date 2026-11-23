@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve and MarkerBeamCurve exist (RG23.5.2 open), MarkerSuperElementCurve (RG23.6) follows; exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve and MarkerBeamCurve exist (RG23.5.3 waits for a cubic ObjectANCFBeam), MarkerSuperElementCurve (RG23.6) follows; exudyn.diagnostics, which they report to, exists.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -6251,9 +6251,13 @@ The interface fits the future contact module (maintainer 2026-11-22): the curve,
 
 #3651: equal element lengths, the ends extrapolated linearly, the frame from a global director; the coordinates of a user change with the segment (GetCurveODE2Coordinates, GetCurveSegment, UpdateLTGLists). Test model markerBeamCurveTest.py: C2 to 6e-14, the Jacobians, against ObjectJointSliding on a flexible cantilever, a closed ring. [log](exudynRevisionLog2026c.md#rg23-5)
 
-#### **OPEN_RG23.5.2** MarkerBeamCurve: unequal elements, the exact reference curve, the end slopes, locked rotations on it, ObjectANCFBeam
+#### **CLOSED_RG23.5.2** MarkerBeamCurve: unequal elements, the end elements continued with their slopes, an exact reference curve, locked rotations on it (the curvature Jacobian)
 
-The rest of RG23.5: the knots and the quasi-interpolant of elements of different length, an exact reference curve (segments) with the B-spline of the displacements, the slopes of the end nodes instead of the linear extrapolation, a test of ObjectJointCurve with locked rotations on a beam curve (the Jacobian of the curvature terms by the deformation), ObjectANCFBeam after a cubic extension of its axis (curveMarkers.md section 4.6); plates later.
+#3654. CLOSED 2026-11-23: knots at the nodes with the quasi-interpolant for unequal spacing (EGeometry::Curve::BSplineSegmentWeights), the end elements continued by their Hermite polynomials, referenceSegments, CurveMarkerData::curvatureJacobian; markerBeamCurveTest.py (d), (e), (f). [log](exudynRevisionLog2026c.md#rg23-5-2)
+
+#### **OPEN_RG23.5.3** MarkerBeamCurve on ObjectANCFBeam after a cubic extension of its axis; plates later
+
+From RG23.5.2: the axis of ObjectANCFBeam is linear in the element, a curve over its nodes would lie off the axis by the sagitta of each element; an extension of the element to a cubic interpolation of the axis (e.g. with 3 nodes) first (curveMarkers.md section 4.6). The plates (ObjectANCFThinPlate) later.
 
 ### **OPEN_RG23.6** MarkerSuperElementCurve on FFRF bodies and meshes
 

@@ -75,6 +75,7 @@ public:
 	ResizableMatrix positionJacobian;	//!< d(velocity)/d(q_t), at fixed s
 	ResizableMatrix rotationJacobian;	//!< d(angularVelocity)/d(q_t)
 	ResizableMatrix positionJacobian_s;	//!< the derivative of positionJacobian by s
+	ResizableMatrix curvatureJacobian;	//!< the derivative of the curvature vector by the coordinates, at fixed s
 };
 
 //this class contains several MarkerData structures ==> derive from this class for special connectors

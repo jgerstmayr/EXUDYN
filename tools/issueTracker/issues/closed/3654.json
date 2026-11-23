@@ -1,0 +1,17 @@
+{
+  "number": 3654,
+  "title": "MarkerBeamCurve: elements of different length, the end elements continued with their slopes, an exact reference curve; the curvature Jacobian of the curve markers for locked rotations on flexible curves",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "The rest of MarkerBeamCurve (curveMarkers.md section 4.6): the B-spline with knots at the nodes and the quasi-interpolant for unequal spacing, which reproduces cubic polynomials (shared in EGeometry::Curve::BSplineSegmentWeights for the coming MarkerSuperElementCurve); the virtual nodes beyond the ends of an open chain on the cubic polynomial of the end element, from the positions and slopes of its nodes, instead of the linear extrapolation that straightened the ends; referenceSegments, an exact reference curve through the reference nodes, plus the B-spline of the displacements (EGeometry::Curve::EvaluateFrame for a frame of given derivatives). ObjectJointCurve with locked rotations on a flexible curve took the derivative of the curvature terms as for a rigid curve: CurveMarkerData::curvatureJacobian, the derivative of the curvature vector by the coordinates (rigid curves: it turns with the frame; beam curves: by differences of the frame by r' and r''). ObjectANCFBeam needs a cubic extension of the element first and stays open.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 08:58",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplMarkers/CMarkerBeamCurve.cpp",
+  "releaseNotes": "MarkerBeamCurve: elements of different length (knots at the nodes, the quasi-interpolant for unequal spacing), the end elements of an open chain continued with their slopes, and referenceSegments, an exact reference curve plus the B-spline of the nodal displacements; mbs.GetMarkerCurveOutput returns the curvature Jacobian, which ObjectJointCurve uses for locked rotations on a flexible curve.",
+  "resolvedInVersion": "1.13.837"
+}

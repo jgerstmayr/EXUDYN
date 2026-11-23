@@ -58,6 +58,7 @@ struct JointCurveKinematics
 	Vector3D mu;
 	Vector3D a[3], c[3];			//!< the axes of marker m0 and of the curve
 	Vector3D c_s[3], c_ss[3];		//!< derivatives of the curve axes by s
+	Vector3D kappa;					//!< the curvature vector of the (turned) axes
 };
 
 static void ComputeJointCurveKinematics(const CObjectJointCurve& joint, const CSystemData& cSystemData, const MarkerDataStructure& markerData,
@@ -88,6 +89,7 @@ static void ComputeJointCurveKinematics(const CObjectJointCurve& joint, const CS
 		kappa_s += twist * kappa.CrossProduct(k.c[0]);
 		kappa += twist * k.c[0];
 	}
+	k.kappa = kappa;
 	for (Index i = 0; i < 3; i++)
 	{
 		k.c_s[i] = kappa.CrossProduct(k.c[i]);
@@ -234,11 +236,20 @@ void CObjectJointCurve::ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, Resiza
 				jacobian_ODE2(row, col) = a_q * k.c[j];
 				jacobian_ODE2(curveCoordinateIndex, col) += k.mu[m] * (a_q * k.c_s[j]);
 			}
+			//d(c_s)/dq = kappa_q x c + kappa x (omega_q x c), with the curvature of the turned axes; omega_q x c_s for a curve
+			//marker without curvature Jacobian, a rigid change of the frame
+			const bool hasCurvatureJacobian = c.curvatureJacobian.NumberOfColumns() == n1;
 			for (Index col = 0; col < n1; col++)
 			{
 				Vector3D omega = c.rotationJacobian.GetColumnVector<3>(col);
 				jacobian_ODE2(row, n0 + col) = k.a[i] * omega.CrossProduct(k.c[j]);
-				jacobian_ODE2(curveCoordinateIndex, n0 + col) += k.mu[m] * (k.a[i] * omega.CrossProduct(k.c_s[j]));
+				Vector3D c_sq = omega.CrossProduct(k.c_s[j]);
+				if (hasCurvatureJacobian)
+				{
+					Vector3D kappa_q = c.curvatureJacobian.GetColumnVector<3>(col) + parameters.twist * omega.CrossProduct(k.c[0]);
+					c_sq = kappa_q.CrossProduct(k.c[j]) + k.kappa.CrossProduct(omega.CrossProduct(k.c[j]));
+				}
+				jacobian_ODE2(curveCoordinateIndex, n0 + col) += k.mu[m] * (k.a[i] * c_sq);
 			}
 		}
 	}

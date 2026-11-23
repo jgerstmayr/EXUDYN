@@ -35,8 +35,8 @@ angles = [0.5*np.pi*i/nElements for i in range(nElements + 1)]
 h = 0.5*np.pi*R/nElements
 nodes = [mbs.AddNode(NodePointSlope1(referenceCoordinates=[R*cMath.sin(a), R - R*cMath.cos(a), 0, cMath.cos(a), cMath.sin(a), 0]))
          for a in angles]
-elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], physicsLength=h, physicsMassPerLength=rhoA,
-                                          physicsBendingStiffness=2., physicsAxialStiffness=1e4,
+elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], length=h, massPerLength=rhoA,
+                                          bendingStiffness=2., axialStiffness=1e4,
                                           visualization=VObjectANCFCable(radius=0.02)))
             for i in range(nElements)]
 
@@ -73,8 +73,8 @@ settings.timeIntegration.endTime = 0.4
 settings.timeIntegration.numberOfSteps = 800
 settings.timeIntegration.generalizedAlpha.spectralRadius = 0.9
 settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False
-settings.solutionSettings.writeSolutionToFile = not testIsActive
-settings.solutionSettings.solutionWritePeriod = 0.002
+settings.solution.file.write = not testIsActive
+settings.solution.file.writePeriod = 0.002
 mbs.SolveDynamic(settings)
 
 p1, L1 = Momenta()

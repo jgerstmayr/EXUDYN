@@ -62,6 +62,10 @@ rod) and prescribes the curve parameter by `curveCoordinateUserFunction` (#3653)
 car around a track with a loop and banked turns. The equation of the sliding coordinate of `ObjectJointCurve` and the
 sliding joints is no constraint for the solver: the initial accelerations take the axial force, which acted only from
 the first step on, and the check of the initial conditions no longer reports it (#3653).
+`MarkerBeamCurve` takes elements of different length, continues the end elements of an open chain with their slopes
+(the ends were straight), and adds the B-spline of the nodal displacements to an exact reference curve,
+`referenceSegments` (#3654); a joint with locked rotations on a flexible curve takes the change of its curvature into
+its Jacobian.
 
 **Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
 cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of

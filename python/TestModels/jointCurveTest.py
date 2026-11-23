@@ -101,8 +101,8 @@ def QuarterCircle(useSlidingJoint):
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
     if useSlidingJoint:
         nodes = [mbs.AddNode(NodePointSlope1(referenceCoordinates=list(points[i]) + list(tangents[i]))) for i in range(nElements + 1)]
-        elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], physicsLength=L, physicsMassPerLength=1,
-                                                  physicsBendingStiffness=1, physicsAxialStiffness=1)) for i in range(nElements)]
+        elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], length=L, massPerLength=1,
+                                                  bendingStiffness=1, axialStiffness=1)) for i in range(nElements)]
         mFixed = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
         for node in nodes: #all coordinates fixed: a rigid curve
             for k in range(6):
@@ -171,7 +171,7 @@ mDisc, rDisc, mPoint = 2., 1., 0.5
 disc = mbs.CreateRigidBody(inertia=InertiaCylinder(density=mDisc/(np.pi*rDisc**2*0.05), length=0.05, outerRadius=rDisc, axis=2),
                            referencePosition=[0, 0, 0], initialAngularVelocity=[0, 0, 2.], gravity=[0, 0, 0],
                            graphicsDataList=[graphics.Cylinder(pAxis=[0, 0, -0.025], vAxis=[0, 0, 0.05], radius=rDisc, color=graphics.color.lightgrey, nTiles=48)])
-mbs.CreateRevoluteJoint(bodyNumbers=[ground, disc], position=[0, 0, 0], axis=[0, 0, 1])
+mbs.CreateRevoluteJoint(itemNumbers=[ground, disc], position=[0, 0, 0], axis=[0, 0, 1])
 #an off-centre circle of radius 0.4 about [0.4, 0, 0] in the frame of the disc
 track = curves.CurveMatrix([curves.ArcSegment([0, 0, 0.05], [0, -1, 0], [1, 0, 0], 0.4, np.pi),
                             curves.ArcSegment([0.8, 0, 0.05], [0, 1, 0], [-1, 0, 0], 0.4, np.pi)])
