@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.856.dev1
+- Exudyn version = 1.13.857.dev1
 - last change = 2026-11-23
-- Number of issues = 3675
-- Number of resolved issues = 3633 (856 in current version)
+- Number of issues = 3677
+- Number of resolved issues = 3634 (857 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,8 +9039,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The tube contacts at impacts of flexible beams: the step reductions (#3672)
-  - description: Impacts of flexible beams through ObjectContactCurveCurve need the adaptive step: with a constant step the Newton iteration fails at the first impact (three beams of 3-node ObjectANCFBeam dropped across two rods with gravity, contact stiffness 2e5 to 1e6, with and without friction and impact model). With the adaptive step the steps are reduced to the instants of the impacts (the recommended step size of the gap and its rate), down to 1e-8, and three beams with nine contacts took 280 s for 0.6 s. To be analysed: the start of a contact in the Newton iteration of a beam (the active set from the data node, the penetration within the first step), the recommended step size with several contacts, a contact force law with a smooth start.
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` A deformation scale for the drawing of beams (#3676)
+  - description: visualizationSettings.bodies.deformationScaleFactor scales the deformation of superelements in the drawing, not that of beams. For ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam, ObjectBeamGeometricallyExact and ObjectBeamGeometricallyExact2D: the drawn position of the axis is the reference position plus the scaled displacement; the cross sections keep their current frames. Found with rollerCoasterFlexible.py, whose deflections of a few centimeters are not seen in the overview of a 117 m track.
+  - date raised: 2026-11-23
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectBeamGeometricallyExact: viscous damping of the strain rates (#3675)
+  - description: ObjectBeamGeometricallyExact has no damping: the dampingMatrix of its BeamSection is not used. Viscous damping of the rates of the strains (h - h0)/L of the element, with the damping matrix of the section, as the strain is constant in the element; its Jacobian by the velocities. Found with rollerCoasterFlexible.py, where the energy of the car goes into undamped vibrations of the track.
   - date raised: 2026-11-23
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.

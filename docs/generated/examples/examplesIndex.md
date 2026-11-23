@@ -49,6 +49,7 @@ curveMarkersDemo
 dispyParameterVariationExample
 doublePendulum2D
 finiteSegmentMethod
+flexibleBeamsFalling
 flexiblePendulumANCF
 flexibleRotor3Dtest
 fourBarMechanism3D

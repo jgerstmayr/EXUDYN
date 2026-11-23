@@ -43,6 +43,9 @@ data node has 7 coordinates instead of 5.
 against a tube on a curve marker, with the contact law, friction and user function of the other tube contacts; a
 wheel rolls on a rigid or flexible rail.
 
+**`flexibleBeamsFalling.py`** (#3672): three flexible beams falling across two rods and onto each other through
+`ObjectContactCurveCurve`; the manual section on curves explains the step size at impacts.
+
 **`rollerCoasterFlexible.py`** (#3673): the roller coaster on a flexible track of geometrically exact beams on posts,
 the car on `MarkerBeamCurve` with the spline of the track as reference curve.
 

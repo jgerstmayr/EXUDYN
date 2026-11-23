@@ -1,0 +1,11 @@
+{
+  "number": 3675,
+  "title": "ObjectBeamGeometricallyExact: viscous damping of the strain rates",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectBeamGeometricallyExact has no damping: the dampingMatrix of its BeamSection is not used. Viscous damping of the rates of the strains (h - h0)/L of the element, with the damping matrix of the section, as the strain is constant in the element; its Jacobian by the velocities. Found with rollerCoasterFlexible.py, where the energy of the car goes into undamped vibrations of the track.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22"
+}

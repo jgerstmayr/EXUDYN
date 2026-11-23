@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 787 | 1.13.856 |
+| 1.13 | Newborn | 788 | 1.13.857 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.857** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The tube contacts at impacts of flexible beams: the step reductions (#3672)
+  - description: Impacts of flexible beams through ObjectContactCurveCurve need the adaptive step: with a constant step the Newton iteration fails at the first impact (three beams of 3-node ObjectANCFBeam dropped across two rods with gravity, contact stiffness 2e5 to 1e6, with and without friction and impact model). With the adaptive step the steps are reduced to the instants of the impacts (the recommended step size of the gap and its rate), down to 1e-8, and three beams with nine contacts took 280 s for 0.6 s. To be analysed: the start of a contact in the Newton iteration of a beam (the active set from the data node, the penetration within the first step), the recommended step size with several contacts, a contact force law with a smooth start. \[2026-11-23, Claude-JG\]: Analysis: the Newton iteration does not fail. At the first impact the contact sets the recommended step size, the gap at the start of the step over its rate (1.1e-4 against the step 2e-4); the solver then rejects the step (CSolverBase, discontinuous iteration with recommendedStepSize \< step), and without adaptiveStep it stops with the message of a reduction to the minimum step size. With the adaptive step the steps are reduced to each impact, and with several contacts to 1e-8 where a contact closes again with a tiny gap. With timeIntegration.discontinuous.useRecommendedStepSize = False the steps are kept and the discontinuous iteration switches the contact: three beams with nine contacts, 1 s in 84 s. Documented in the manual section on curves; the example flexibleBeamsFalling.py runs so.
+  - **notes:** The stops at impacts of flexible beams through the tube contacts were the recommended step size of the contacts, not a failing Newton iteration: without adaptive step the solver stops, with it the steps become small at many impacts. The manual section on curves explains timeIntegration.discontinuous.useRecommendedStepSize = False for such models; flexibleBeamsFalling.py shows three beams falling across two rods and onto each other.
+  - date resolved: **2026-11-23 22:07**, date raised: 2026-11-23
 - **1.13.856** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCircleCurve: a circle of a rigid marker against a tube (#3674)
   - description: A penalty contact between a circle of a rigid marker - a wheel, a roller, with a sharp or a round rim (rimRadius) - and a tube, a curve marker with a radius: the point of the curve closest to the circle by a local Newton iteration on (r(s) - c(r(s))) . r'(s), c(p) the point of the circle closest to p; the contact law, friction, impact models and user function of ObjectContactSphereCurve; the force and its torque on the rigid marker, so that a wheel rolls on the tube.
   - **notes:** ObjectContactCircleCurve: the contact of a circle of a rigid marker - a wheel, a roller, with a sharp or a round rim - with a tube on a curve marker; the closest points by a Newton iteration in the curve parameter with the closest circle point in closed form; the contact law, friction, impact models and user function of the other tube contacts; a wheel rolls on rigid and flexible rails.

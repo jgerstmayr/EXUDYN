@@ -7226,6 +7226,26 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-7"></a>
+### RG23.7.7 — The tube contacts at impacts of flexible beams (2026-11-24)
+
+- #3672. **Analysis** with one beam of four 3-node ObjectANCFBeam elements dropped across a rod: the Newton iteration
+  converges in every step; at the first impact PostNewtonStep sets the recommended step size, the start-of-step gap
+  over its rate (1.1e-4 against the step 2e-4), and CSolverBase rejects the step when the recommendation is smaller
+  than the step - without adaptiveStep the solver stops with "reduction of step size reached minimum step size; Newton
+  did not converge", which looked like a failing Newton. Variants: without gravity, with spectral radius 1, k = 2e4,
+  two rods: all stop; discontinuous.iterationTolerance = 100 or useRecommendedStepSize = False: all run. With the
+  adaptive step the steps are reduced to each impact, down to 1e-8 where a contact closes again with a tiny gap; 5049
+  steps with 10 Newton iterations each for 1.5 s.
+- **No change of the items**: the recommendation is right for a single impact; the manual section on curves now says
+  when to switch it off (useRecommendedStepSize = False keeps the steps, the discontinuous iteration switches the
+  contact).
+- **flexibleBeamsFalling.py**: three beams of 3-node ObjectANCFBeam elements (polygonal sections for the drawing, the
+  circular section type draws lines on this element) dropped across two rods at different angles, nine contacts with
+  friction and the impact model of Gonthier et al., useRecommendedStepSize = False, step 1e-3: 1 s in 84 s, no
+  diagnostics events; the beams rest across the rods and one on another. A run to 1.5 s with the step 5e-4 took 260 s
+  and recorded 16938 non-converged closest points after 0.8 s, when the beams lie on each other (not analysed further,
+  the example ends at 1 s). Raytraced images at the start, during the fall and at the end looked at.
 <a id="rg23-7-3"></a>
 ### RG23.7.3 — ObjectContactCircleCurve: a circle against a tube (2026-11-24)
 

@@ -174,6 +174,13 @@ it, and the contact is a line contact along a window of curve 0, `lineContactLen
 curve 1 each. Between the angles `lineContactAngle` and `pointContactAngle` the two are blended. A failure is recorded
 as `closestPoints`.
 
+**Impacts.** When a contact closes within a step, the tube contacts recommend the step that ends at the instant of
+contact, the gap at the start of the step over its rate, and the step is repeated with it. With a constant step
+(`timeIntegration.adaptiveStep = False`) the solver stops there, and with several flexible bodies hitting each other
+the steps become small and many. With `timeIntegration.discontinuous.useRecommendedStepSize = False` the steps are
+kept and the discontinuous iteration of the step switches the contact, at the price of the penetration within one
+step; `flexibleBeamsFalling.py` runs so.
+
 ## What a run tells
 
 - `exudyn.diagnostics` counts the closest points that did not converge and the joints that passed more than one

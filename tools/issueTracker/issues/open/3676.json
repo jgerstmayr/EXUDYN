@@ -1,0 +1,11 @@
+{
+  "number": 3676,
+  "title": "A deformation scale for the drawing of beams",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "visualizationSettings.bodies.deformationScaleFactor scales the deformation of superelements in the drawing, not that of beams. For ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam, ObjectBeamGeometricallyExact and ObjectBeamGeometricallyExact2D: the drawn position of the axis is the reference position plus the scaled displacement; the cross sections keep their current frames. Found with rollerCoasterFlexible.py, whose deflections of a few centimeters are not seen in the overview of a 117 m track.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22"
+}
