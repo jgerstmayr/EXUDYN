@@ -1285,7 +1285,7 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxstylestrong{pointsPerSegment}",
-   "count": 4
+   "count": 5
   },
   {
    "kind": "line too wide",
@@ -1760,7 +1760,7 @@
   {
    "kind": "line too wide",
    "key": "set true, if item is shown in visualization and false if it is not shown",
-   "count": 4
+   "count": 5
   },
   {
    "kind": "line too wide",

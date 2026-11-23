@@ -770,6 +770,17 @@ bool MainObjectContactSphereCurveIsRegistered = ClassFactoryItemsSystemData<Main
 		return object;
 	});
 
+bool MainObjectContactCurveCurveIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ContactCurveCurve", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectContactCurveCurve();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectContactCurveCurve(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectContactCurveCurve* vObject = new VisualizationObjectContactCurveCurve();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectContactCylinderCylinderIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ContactCylinderCylinder", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectContactCylinderCylinder();

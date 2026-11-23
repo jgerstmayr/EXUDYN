@@ -1,0 +1,15 @@
+{
+  "number": 3662,
+  "title": "ObjectContactCurveCurve: two tubes, point contact at large crossing angles, line contact near parallel, blended",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A penalty contact of two curve markers with a radius each: the closest points of the two curves by a local Newton iteration in both curve parameters (the Hessian checked; where it is singular, parallel curves, the point of curve 0 is kept), point contact at the closest points, line contact by points along a window of curve 0 projected on curve 1, blended by the crossing angle (Meier, Wall, Popp 2017); the active segments of both curves as in ObjectContactSphereCurve; no friction. The closest point iteration of ObjectContactSphereCurve moves into a header shared by both.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 15:43",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "New item ObjectContactCurveCurve, the penalty contact of two tubes - two curve markers with a radius each, rigid or deformable: point contact at the closest points of the two curves where they cross, line contact along a window of curve 0, its points projected on curve 1, where they are nearly parallel, blended linearly between lineContactAngle and pointContactAngle; the closest points by a local Newton iteration in both curve parameters, followed from step to step on the active segments of both curves. No friction yet. Test model contactCurveCurveTest.py.",
+  "resolvedInVersion": "1.13.845"
+}

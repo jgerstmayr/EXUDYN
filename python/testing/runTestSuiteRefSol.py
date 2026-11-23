@@ -274,6 +274,7 @@ def TestExamplesReferenceSolution():
         'massPointNodesTest.py':177.223954, #new 2026-11-22: mass points on slope and rigid-body nodes, rigid bodies and beams refused on slope nodes (#3649)
         'markerBeamCurveTest.py':555.072625, #2026-11-23: (d) unequal elements, (e) the reference circle, (f) locked rotations; the end elements continued (#3654), before 549.027014; new 2026-11-23: MarkerBeamCurve: C2 at the element boundaries, Jacobians, ObjectJointCurve on a flexible cantilever against ObjectJointSliding, a closed ring (#3651)
         'contactSphereCurveTest.py':7.974473, #new 2026-11-23: ObjectContactSphereCurve, a ball at rest on an arc, sliding and rolling on two inclined rails through the segments, resting on a clamped ANCF cable (#3658)
+        'contactCurveCurveTest.py':63.9019, #new 2026-11-23: ObjectContactCurveCurve, crossing rods, parallel rods, a rod sliding through segments, a cable on a tube, the blended contact (#3662)
         'visualizationStateGraphicsTest.py':6, #new 2026-11-23: GetGraphicsData and RedrawAndGetImage draw a solution state set into the Visualization configuration (#3661)
         'markerSuperElementCurveTest.py':27.043443, #2026-11-23: MarkerSuperElementCurve on a cantilever of tetrahedra (ObjectSolidFEM) against the beam, on its reduced-order model, a mass point along it, the Jacobians on a free reduced body (#3655); on ObjectGenericODE2 and ObjectFFRF with the coordinates of a segment, a mass point through the segments (#3657)
         'jointCurveTracksTest.py':18.351744214322455, #new 2026-11-23: ObjectJointCurve, a rigid body on closed tracks of C1, C2 and C4: the jumps of the angular velocity and acceleration (#3653)
@@ -742,6 +743,7 @@ def MiniExamplesReferenceSolution():
         'ObjectJointSliding.py':1.0999999999999979,
         'MarkerBeamCurve.py':1.2,
         'ObjectContactSphereCurve.py':0.1499018999999999, #new 2026-11-23 (#3658)
+        'ObjectContactCurveCurve.py':0.03987672390427313, #new 2026-11-23 (#3662)
         'MarkerSuperElementCurve.py':1.2000000000000002,
         'ObjectJointCurve.py':0.6250000000000014,
         'ObjectConnectorReevingSystemSprings.py':-0.9999999999998965,

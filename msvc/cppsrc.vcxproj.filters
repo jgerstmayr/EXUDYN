@@ -483,6 +483,9 @@
     <ClCompile Include="..\src\ImplObjects\CObjectContactSphereCylinder.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\ImplObjects\CObjectContactCurveCurve.cpp">
+      <Filter>CPPitems</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\ImplObjects\CObjectContactSphereCurve.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>

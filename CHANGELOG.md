@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 775 | 1.13.844 |
+| 1.13 | Newborn | 776 | 1.13.845 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.845** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCurve: two tubes, point contact at large crossing angles, line contact near parallel, blended (#3662)
+  - description: A penalty contact of two curve markers with a radius each: the closest points of the two curves by a local Newton iteration in both curve parameters (the Hessian checked; where it is singular, parallel curves, the point of curve 0 is kept), point contact at the closest points, line contact by points along a window of curve 0 projected on curve 1, blended by the crossing angle (Meier, Wall, Popp 2017); the active segments of both curves as in ObjectContactSphereCurve; no friction. The closest point iteration of ObjectContactSphereCurve moves into a header shared by both.
+  - **notes:** New item ObjectContactCurveCurve, the penalty contact of two tubes - two curve markers with a radius each, rigid or deformable: point contact at the closest points of the two curves where they cross, line contact along a window of curve 0, its points projected on curve 1, where they are nearly parallel, blended linearly between lineContactAngle and pointContactAngle; the closest points by a local Newton iteration in both curve parameters, followed from step to step on the active segments of both curves. No friction yet. Test model contactCurveCurveTest.py.
+  - date resolved: **2026-11-23 15:43**, date raised: 2026-11-23
 - **1.13.844** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage and GetGraphicsData draw the current state over a state set into the Visualization configuration (#3661)
   - description: SetSolutionState(mbs, solution, row, exu.ConfigurationType.Visualization) followed by SC.renderer.RedrawAndGetImage(useRaytracer=True), GetGraphicsData, ZoomAll or ZoomToItem without a running renderer draws the current state instead, as these functions copy the current state into the visualization state first (\#3584); every image of a solution then shows its last step. A state written into the Visualization configuration from Python is kept for drawing until the current state is written, a solver step updates the visualization or the system is assembled.
   - **notes:** SC.renderer.RedrawAndGetImage(useRaytracer=True), GetGraphicsData, ZoomAll and ZoomToItem draw a state written into the Visualization configuration from Python, e.g. a row of a solution file by SetSolutionState(..., exu.ConfigurationType.Visualization), instead of the current state; images of a stored solution can thus be made without a window. The current state is drawn again once it is written, a solver runs or the system is assembled. Test model visualizationStateGraphicsTest.py.

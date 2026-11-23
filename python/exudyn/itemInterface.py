@@ -118,10 +118,11 @@ __all__ = [
     'ObjectContactFrictionCircleCable2D', 'VObjectContactSphereSphere', 'ObjectContactSphereSphere',
     'VObjectContactSphereTorus', 'ObjectContactSphereTorus', 'VObjectContactSphereTriangle',
     'ObjectContactSphereTriangle', 'VObjectContactSphereCylinder', 'ObjectContactSphereCylinder',
-    'VObjectContactSphereCurve', 'ObjectContactSphereCurve', 'VObjectContactCylinderCylinder',
-    'ObjectContactCylinderCylinder', 'VObjectContactConeCone', 'ObjectContactConeCone',
-    'VObjectContactConeTriangle', 'ObjectContactConeTriangle', 'VObjectContactConvexConvex',
-    'ObjectContactConvexConvex', 'VObjectContactPrimitiveConvex', 'ObjectContactPrimitiveConvex',
+    'VObjectContactSphereCurve', 'ObjectContactSphereCurve', 'VObjectContactCurveCurve',
+    'ObjectContactCurveCurve', 'VObjectContactCylinderCylinder', 'ObjectContactCylinderCylinder',
+    'VObjectContactConeCone', 'ObjectContactConeCone', 'VObjectContactConeTriangle',
+    'ObjectContactConeTriangle', 'VObjectContactConvexConvex', 'ObjectContactConvexConvex',
+    'VObjectContactPrimitiveConvex', 'ObjectContactPrimitiveConvex',
     'VObjectContactCylinderTriangle', 'ObjectContactCylinderTriangle', 'VObjectJournalBearing',
     'ObjectJournalBearing', 'VObjectContactCurveCircles', 'ObjectContactCurveCircles',
     'CamFollowerContactPlanar', 'VCamFollowerContactPlanar', 'VObjectJointGeneric',
@@ -8377,6 +8378,116 @@ class ObjectContactSphereCurve:
         yield 'restitutionCoefficient', self.restitutionCoefficient
         yield 'minimumImpactVelocity', self.minimumImpactVelocity
         yield 'impactModel', self.impactModel
+        yield 'activeConnector', self.activeConnector
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VObjectContactCurveCurve:
+    """Visualization data for ObjectContactCurveCurve.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerSegment: the number of cylinders per segment of the drawn tubes; type: int
+
+        color: RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerSegment = pointsPerSegment
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerSegment', self.pointsPerSegment
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectContactCurveCurve:
+    """A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves, without friction.
+    
+    Args:
+        name: connector's unique name; type: str
+
+        markerNumbers: the two curve markers, the axes of the tubes; the line contact integrates along curve 0; type: ArrayMarkerIndex
+
+        nodeNumber: node number of a NodeGenericData with numberOfDataCoordinates = 5: data[0] the active segment of curve 0 (-1: the segment that contains data[1]), data[1] the curve parameter of the closest point on curve 0, data[2] and data[3] the same for curve 1, initially near the closest points, data[4] the gap; type: NodeIndex
+
+        curveRadius0: radius of the tube about curve 0 [SI:m]; type: float
+
+        curveRadius1: radius of the tube about curve 1 [SI:m]; type: float
+
+        contactStiffness: stiffness of the point contact [SI:N/m]; type: float
+
+        contactDamping: damping of the point contact [SI:N/(m/s)]; type: float
+
+        lineContactStiffness: stiffness of the line contact per unit length of curve 0 [SI:N/m^2]; type: float
+
+        lineContactDamping: damping of the line contact per unit length of curve 0 [SI:N/(m^2/s)]; type: float
+
+        lineContactLength: the length of the window along curve 0, about its closest point, over which the line contact is integrated [SI:m]; 0: point contact only; type: float
+
+        numberOfIntegrationPoints: the number of points of the line contact, the midpoints of equal parts of the window, at most 32
+
+        lineContactAngle: the crossing angle below which the contact is a line contact only [SI:rad]; type: float
+
+        pointContactAngle: the crossing angle above which the contact is a point contact only [SI:rad]; between the two the forces are blended linearly; type: float
+
+        segmentHysteresis: the distance in a curve parameter beyond the end of its active segment, from which on the segment is switched after a step; type: float
+
+        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
+
+        visualization: visualization data, see VObjectContactCurveCurve
+
+    Notes:
+        Object has/provides the following types: ``Connector``
+
+        Requested Marker type: ``_None``
+
+        Requested Node type: ``GenericData``
+
+    """
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), curveRadius0 = 0., curveRadius1 = 0., contactStiffness = 0., contactDamping = 0., lineContactStiffness = 0., lineContactDamping = 0., lineContactLength = 0., numberOfIntegrationPoints = 8, lineContactAngle = 0.1, pointContactAngle = 0.2, segmentHysteresis = 0, activeConnector = True, visualization = None):
+        self.name = name
+        self.markerNumbers = copy.copy(markerNumbers)
+        self.nodeNumber = nodeNumber
+        self.curveRadius0 = curveRadius0
+        self.curveRadius1 = curveRadius1
+        self.contactStiffness = contactStiffness
+        self.contactDamping = contactDamping
+        self.lineContactStiffness = lineContactStiffness
+        self.lineContactDamping = lineContactDamping
+        self.lineContactLength = lineContactLength
+        self.numberOfIntegrationPoints = numberOfIntegrationPoints
+        self.lineContactAngle = lineContactAngle
+        self.pointContactAngle = pointContactAngle
+        self.segmentHysteresis = segmentHysteresis
+        self.activeConnector = activeConnector
+        self.visualization = _ItemVisualization(visualization, VObjectContactCurveCurve)
+
+    def __iter__(self):
+        yield 'objectType', 'ContactCurveCurve'
+        yield 'name', self.name
+        yield 'markerNumbers', self.markerNumbers
+        yield 'nodeNumber', self.nodeNumber
+        yield 'curveRadius0', self.curveRadius0
+        yield 'curveRadius1', self.curveRadius1
+        yield 'contactStiffness', self.contactStiffness
+        yield 'contactDamping', self.contactDamping
+        yield 'lineContactStiffness', self.lineContactStiffness
+        yield 'lineContactDamping', self.lineContactDamping
+        yield 'lineContactLength', self.lineContactLength
+        yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
+        yield 'lineContactAngle', self.lineContactAngle
+        yield 'pointContactAngle', self.pointContactAngle
+        yield 'segmentHysteresis', self.segmentHysteresis
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]

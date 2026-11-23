@@ -105,4 +105,4 @@ exu.sys['testResult'] = curve['position'][0][0] #1.2
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)

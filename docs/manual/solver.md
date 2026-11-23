@@ -430,7 +430,7 @@ counts them, by category and event name, from the import of exudyn on:
 
 | category | what it counts | default |
 |---|---|---|
-| `localIterations` | iterations that an item runs inside its own evaluation and that did not converge - the contact point on the hull of `ObjectContactConvexRoll` (`maximumIterations`), the closest point of the curve of `ObjectContactSphereCurve` (`closestPoint`); the solver continues, the force of the item is wrong in that evaluation | count only |
+| `localIterations` | iterations that an item runs inside its own evaluation and that did not converge - the contact point on the hull of `ObjectContactConvexRoll` (`maximumIterations`), the closest point of the curve of `ObjectContactSphereCurve` (`closestPoint`), the closest points of the two curves of `ObjectContactCurveCurve` (`closestPoints`); the solver continues, the force of the item is wrong in that evaluation | count only |
 | `itemWarnings` | an item outside its valid range: a sliding joint before the start or beyond the end of its chain (`startOfChain`, `endOfChain`), more contact regions of `ObjectContactCurveCircles` than `maximumContactRegions` (`tooManyContactRegions`), a curve parameter of `ObjectJointCurve` that passed more than one segment in a step (`segmentJump`) | printed once per event name |
 | `solver` | `initialConstraintsViolations`, the time integrations that start from inconsistent initial conditions ({ref}`sec-solver-initialconstraints`), and `pardisoFallback`, a matrix that PARDISO failed to solve | count only |
 | `deprecation` | the uses of deprecated names as `source.name`, also when the warning is not shown | count only |

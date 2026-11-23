@@ -15387,6 +15387,260 @@ definitions.append(ItemDefinition(
         ],
     ))
 
+#++++++++++++++++   ObjectContactCurveCurve   +++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectContactCurveCurve',
+    drawing=r'The two tubes along the curves with `contact.show.cylinders` (the curve markers draw the curves themselves); with `contact.showContactForces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.',
+    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    addProtectedC=r"""    static constexpr Index nDataVariables = 5; //!< the data variables of the node
+    static constexpr Index dataIndexSegment0 = 0; //!< the active segment of curve 0
+    static constexpr Index dataIndexCurveParameter0 = 1; //!< the curve parameter of the closest point on curve 0
+    static constexpr Index dataIndexSegment1 = 2; //!< the active segment of curve 1
+    static constexpr Index dataIndexCurveParameter1 = 3; //!< the curve parameter of the closest point on curve 1
+    static constexpr Index dataIndexGap = 4; //!< the gap at the closest points
+    static constexpr Index maxIntegrationPoints = 16; //!< the largest number of integration points of the line contact
+""",
+    author=r'Gerstmayr Johannes',
+    addIncludesC=r"""#include "ImplObjects/CurveContact.h"
+""",
+    cParentClass=ParentClassCObjectConnector,
+    overallDescription=r'A penalty contact between two tubes, two curve markers with a radius each: point contact at the closest points of the two curves where they cross at a large angle, line contact along a part of curve 0 where they are nearly parallel, blended in between; the closest points found by a local Newton iteration in both curve parameters; rigid and deformable curves, without friction.',
+    classType=ClassTypeObject,
+    miniExample=r"""    #a rod of 1 kg, a rigid tube along x, dropped crosswise onto a fixed tube along y
+    import exudyn.curves as curves
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mFixed = mbs.AddMarker(MarkerRigidCurve(markerNumber=mGround,
+                           segments=curves.CurveMatrix([curves.LineSegment([0,-1,0], [0,1,0], normal=[0,0,1])])))
+    rod = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=1, outerRadius=0.02, axis=0),
+                              referencePosition=[0,0,0.05], gravity=[0,0,-9.81])
+    mRod = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=rod)),
+                         segments=curves.CurveMatrix([curves.LineSegment([-0.5,0,0], [0.5,0,0], normal=[0,0,1])])))
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1, 0.5, -1, 1, 0]))
+    mbs.AddObject(ObjectContactCurveCurve(markerNumbers=[mRod, mFixed], nodeNumber=nData, curveRadius0=0.02, curveRadius1=0.02,
+                                          contactStiffness=1e5, contactDamping=1e3))
+    #the rod held upright and not turning
+    mbs.AddObject(GenericJoint(markerNumbers=[mGround, mbs.AddMarker(MarkerBodyRigid(bodyNumber=rod))],
+                               constrainedAxes=[1,1,0, 1,1,1]))
+
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 1000
+    mbs.SolveDynamic(simulationSettings)
+
+    #at rest on the fixed tube: 0.04 - m*g/k, m the mass of the rod
+    exu.sys['testResult'] = mbs.GetObjectOutputBody(rod, exu.OutputVariableType.Position)[2]
+    """,
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
+    #### Definition of quantities
+
+    | intermediate variables | symbol | description |
+    |---|---|---|
+    | curves | $\rv_0(s_0)$, $\rv_1(s_1)$ | the axes of the two tubes, of the curve markers m0 and m1, with the radii $r_0$, $r_1$ |
+    | closest points | $s_0^*$, $s_1^*$ | the curve parameters of the closest points of the two axes |
+    | crossing angle | $\alpha$ | the angle between the tangents at the closest points, in $[0,\, \pi/2]$ |
+    | data coordinates | $\xv=[x_0,\,\ldots,\,x_4]\tp$ | the active segment of curve 0 (0), $s_0^*$ (1), the active segment of curve 1 (2), $s_1^*$ (3), the gap at the closest points (4) |
+
+    #### The closest points
+
+    The closest points minimize $\frac{1}{2}|\rv_1(s_1) - \rv_0(s_0)|^2$: a Newton iteration in $(s_0,\, s_1)$ from the
+    data node, with the step of each parameter limited to the distance of the curves, a step down the gradient where
+    the Hessian is not positive definite, and the parameters within the ends of open curves. Where the Hessian is
+    singular the closest points are not unique - parallel axes, a ring about an axis -; the iteration then keeps the
+    point of the start, and the line contact carries the contact. During the Newton iteration of a step the curves are
+    those of their active segments, continued beyond their ends, with their coordinates; after the step the closest
+    points are found again across the segments, and each active segment is switched as in ObjectContactSphereCurve,
+    with `segmentHysteresis`. The closest points are followed from step to step, so the initial parameters must be near
+    them. An iteration that does not converge is recorded as `closestPoints` in `exudyn.diagnostics.localIterations`.
+
+    #### Point and line contact
+
+    With the normal $\nv = (\rv_1(s_1^*) - \rv_0(s_0^*))/d$ and the distance $d$ of the closest points, the gap is
+    $g = d - r_0 - r_1$, and the **point contact** gives the force
+
+    $$
+    f_P = k_c \max(0,\, -g) - d_c\, \dot g \quad (g < 0), \qquad \dot g = \nv\tp (\vv_1 - \vv_0) ,
+    $$
+
+    from `contactStiffness` $k_c$ and `contactDamping` $d_c$, with the velocities $\vv_0$, $\vv_1$ of the curve points.
+    The **line contact** integrates along curve 0 over the window of length $L_c$ = `lineContactLength` about $s_0^*$,
+    at the midpoints $\xi_j$ of $n_I$ = `numberOfIntegrationPoints` equal parts, $w_j = L_c/n_I$; each point is projected on curve 1,
+    $\eta_j$ the closest point of curve 1 to $\rv_0(\xi_j)$, and with its gap $g_j$ and normal $\nv_j$
+
+    $$
+    f_j = w_j\, |\rv_0'(\xi_j)| \left( k_l \max(0,\, -g_j) - d_l\, \dot g_j \right) \quad (g_j < 0),
+    $$
+
+    with `lineContactStiffness` $k_l$ and `lineContactDamping` $d_l$ per unit length. The two are blended by the
+    crossing angle: the weight of the line contact is 1 below `lineContactAngle` $\alpha_l$, 0 above
+    `pointContactAngle` $\alpha_p$ and linear in between, the point contact has the complement; with
+    $L_c = 0$ only the point contact acts (Meier, Wall, Popp, CMAME 315, 2017).
+
+    Each force acts with $-f\nv$ on curve 0 and $+f\nv$ on curve 1, by the position Jacobians of the curves at the
+    points; the normal is orthogonal to the tangents at the closest points and at the projections, so the motion of the
+    points along the curves does not enter. The window is evaluated on the active segments, continued beyond their ends:
+    on a deformable curve it should not reach far beyond a segment. There is no friction. The Jacobian is computed
+    numerically.
+    """,
+    mainParentClass=MainParentClassMainObjectConnector,
+    objectType=ObjectTypeContact,
+    outputVariables=[
+        ItemOutputVariable(OVDistance, r'the gap $g$ at the closest points (< 0: penetration)'),
+        ItemOutputVariable(OVPosition, 'the contact point, the middle of the gap between the closest points'),
+        ItemOutputVariable(OVCoordinates, r'the curve parameters $[s_0^*,\, s_1^*]$ of the closest points'),
+        ItemOutputVariable(OVRotation, r'the crossing angle $\alpha$ of the tangents at the closest points, in rad'),
+        ItemOutputVariable(OVDirector1, r'the normal $\nv$ at the closest points, from curve 0 towards curve 1'),
+        ItemOutputVariable(OVForce, 'the sum of the contact forces on curve 0, of the point and the line contact; curve 1 gets its negative'),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"""connector's unique name"""),
+        ItemParameter(type=TArrayIndex(ItemMarker, size=2), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m0,m1]\tp$the two curve markers, the axes of the tubes; the line contact integrates along curve 0"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 5: data[0] the active segment of curve 0 (-1: the segment that contains data[1]), data[1] the curve parameter of the closest point on curve 0, data[2] and data[3] the same for curve 1, initially near the closest points, data[4] the gap'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='curveRadius0',
+            defaultValue=0.,
+            description=r'$r_0$radius of the tube about curve 0 [SI:m]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='curveRadius1',
+            defaultValue=0.,
+            description=r'$r_1$radius of the tube about curve 1 [SI:m]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactStiffness',
+            defaultValue=0.,
+            description=r"""$k_c$stiffness of the point contact [SI:N/m]"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactDamping',
+            defaultValue=0.,
+            description=r'$d_c$damping of the point contact [SI:N/(m/s)]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='lineContactStiffness',
+            defaultValue=0.,
+            description=r"""$k_l$stiffness of the line contact per unit length of curve 0 [SI:N/m^2]"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='lineContactDamping',
+            defaultValue=0.,
+            description=r'$d_l$damping of the line contact per unit length of curve 0 [SI:N/(m^2/s)]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='lineContactLength',
+            defaultValue=0.,
+            description=r"""$L_c$the length of the window along curve 0, about its closest point, over which the line contact is integrated [SI:m]; 0: point contact only"""),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='numberOfIntegrationPoints',
+            defaultValue=8,
+            description=r"""$n_I$the number of points of the line contact, the midpoints of equal parts of the window, at most 32"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='lineContactAngle',
+            defaultValue=0.1,
+            description=r"""$\alpha_l$the crossing angle below which the contact is a line contact only [SI:rad]"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='pointContactAngle',
+            defaultValue=0.2,
+            description=r"""$\alpha_p$the crossing angle above which the contact is a point contact only [SI:rad]; between the two the forces are blended linearly"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='segmentHysteresis',
+            defaultValue=0,
+            description=r"""the distance in a curve parameter beyond the end of its active segment, from which on the segment is switched after a step"""),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='activeSegment0',
+            defaultValue=DVInvalidIndex,
+            description=r'the segment of curve 0 in the forces and the coordinates of the item, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='activeSegment1',
+            defaultValue=DVInvalidIndex,
+            description=r'the segment of curve 1, as activeSegment0'),
+        ItemParameter(type=TReal, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='initialCurveCoordinate0',
+            defaultValue=0.,
+            description=r'the initial curve parameter on curve 0, from the data node at Assemble, for an initial segment -1'),
+        ItemParameter(type=TReal, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='initialCurveCoordinate1',
+            defaultValue=0.,
+            description=r'the initial curve parameter on curve 1, as initialCurveCoordinate0'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;"""),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetDataVariablesSize',
+            implementation='return nDataVariables;'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return true;'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunctionDef('PostDiscontinuousIterationStep'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return true;'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
+            pythonName='GetCurveSegment',
+            args='Index localMarker',
+            implementation='return ActiveSegment(localMarker);',
+            description=r'the segment of the curve marker localMarker, which selects its coordinates'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ActiveSegment',
+            args='Index localMarker, ConfigurationType configuration = ConfigurationType::Current',
+            description=r'the active segment of curve localMarker: the member for the current configuration, else from the data node'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeContact',
+            args='const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, CurveContactPair& contact',
+            description=r'the closest points, the gap, the normal, the crossing angle, and the forces of the point and the line contact with the curve data at their points'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', [],
+            description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
+        ItemRequestedTypes('Node', ['GenericData']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "ContactCurveCurve";',
+            description=r"Get type name of object (without keyword 'Object'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerSegment',
+            defaultValue=8,
+            description=r'the number of cylinders per segment of the drawn tubes'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used'),
+        ],
+    ))
+
 #++++++++++++++++   ObjectContactCylinderCylinder   +++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

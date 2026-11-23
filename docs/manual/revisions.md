@@ -79,6 +79,9 @@ mesh. `ObjectJointCurve` on it guides a body along a deformable solid or its red
 **`ObjectContactSphereCurve`** (#3658) is the contact of a sphere with a tube, a curve marker with a radius - rigid,
 on a beam or in a mesh: the closest point of the curve is followed by a local Newton iteration, with the contact law and
 friction of the other sphere contacts; balls on rails, on wires and on flexible tubes.
+**`ObjectContactCurveCurve`** (#3662) is the contact of two tubes: point contact where they cross, line contact along
+a window of one curve where they are nearly parallel, blended in between; rods on rods, a cable lying across a tube,
+without friction so far.
 How the curves are built, how smooth they must be for a use and how their users switch the segments is explained in
 {ref}`sec-theory-curves` (#3659); the example `curveMarkersDemo.py` (#3660) shows beads on a C1 and a C2 wire, a
 sleeve on a flexible cable and a marble on two rails, with the force at a jump of the curvature and the error of the

@@ -13,6 +13,7 @@ bodies and how their users pass from one segment to the next. The items themselv
 | [](#sec-item-markersuperelementcurve) | the curve through points embedded in a superelement - `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` |
 | [](#sec-item-objectjointcurve) | a point or a rigid body guided along a curve, with the curve parameter as a coordinate of the joint |
 | [](#sec-item-objectcontactspherecurve) | a penalty contact of a sphere with a tube, a curve with a radius |
+| [](#sec-item-objectcontactcurvecurve) | a penalty contact of two tubes, point contact where they cross, line contact where they are nearly parallel |
 
 The example `curveMarkersDemo.py` shows the three kinds of carriers together, with the problems of this section;
 `rollerCoaster.py` runs a car around a track with its rotations locked to the frame of the curve.
@@ -145,7 +146,7 @@ $7 \cdot 10^{-11}$.
 The joint is an algebraic constraint and needs an implicit solver or the static solver; the contact is a penalty force
 and works with the explicit solvers as well.
 
-## The closest point of a contact
+## The closest points of the contacts
 
 `ObjectContactSphereCurve` acts at the point of the curve closest to the center $\pv$ of the sphere, the root of
 $(\rv(s) - \pv)^\mathrm{T} \rv'(s) = 0$. It is found by a local Newton iteration on the active segment, started from $s$
@@ -159,11 +160,21 @@ derivative is not positive, and $s$ clamped to the ends of an open curve. The cl
 - an iteration that does not converge is recorded as `closestPoint` in `exudyn.diagnostics.localIterations`, see
   [](#sec-solver-diagnostics), and the contact continues with the last iterate.
 
+`ObjectContactCurveCurve` minimizes the distance $\frac{1}{2}|\rv_1(s_1) - \rv_0(s_0)|^2$ of two curves by a Newton
+iteration in both parameters, on their active segments, with the same step limits; both initial parameters must be
+near the closest points. Where the two curves cross at a large angle, the closest points are unique and the contact
+acts there as a point contact. Where they are nearly parallel, the Hessian of the distance is nearly singular and the
+closest points are not unique: the iteration then keeps the point on curve 0 and finds the point of curve 1 closest to
+it, and the contact is a line contact along a window of curve 0, `lineContactLength`, whose points are projected on
+curve 1 each. Between the angles `lineContactAngle` and `pointContactAngle` the two are blended. A failure is recorded
+as `closestPoints`.
+
 ## What a run tells
 
 - `exudyn.diagnostics` counts the closest points that did not converge and the joints that passed more than one
   segment in a step; `exu.diagnostics.Summary()` after a run, see [](#sec-solver-diagnostics).
-- The output `SlidingCoordinate` of the joint and of the contact is $s$. The output `Position` of the joint is the
+- The output `SlidingCoordinate` of the joint and of the sphere contact is $s$, the output `Coordinates` of the
+  contact of two tubes the two parameters of its closest points. The output `Position` of the joint is the
   point of the curve, so its distance from the guided point is the constraint error; that of the contact is the
   contact point, and `Distance` its gap.
 - `mbs.GetMarkerCurveOutput` evaluates a curve marker from Python at any $s$, with its frame, curvature, velocities and,

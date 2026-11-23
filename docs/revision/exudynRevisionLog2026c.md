@@ -7226,6 +7226,31 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-2"></a>
+### RG23.7.2 — ObjectContactCurveCurve: two tubes, point and line contact (2026-11-23)
+
+- #3662. **The item**: markers [curve 0, curve 1], radii `curveRadius0/1`, a data node [segment 0, s0, segment 1, s1,
+  gap]; point contact (`contactStiffness`, `contactDamping`), line contact per unit length (`lineContactStiffness`,
+  `lineContactDamping`) over a window `lineContactLength` of curve 0 about its closest point, `numberOfIntegrationPoints`
+  midpoints of equal parts each projected on curve 1; the weights blended linearly between `lineContactAngle` (0.1)
+  and `pointContactAngle` (0.2 rad) of the crossing angle (Meier, Wall, Popp 2017). Linear penalty with damping on the
+  current gaps, no friction, the Jacobian numerical; both curves on their active segments, switched in PostNewtonStep
+  as in ObjectContactSphereCurve, with `GetCurveSegment(k)` for both markers.
+- **The closest points**: Newton on the gradient of $|\mathbf r_1 - \mathbf r_0|^2/2$ with the full Hessian; each step
+  limited to the distance; where the Hessian is not positive definite ($\det \le 10^{-10} h_{00} h_{11}$, parallel
+  curves, a ring about an axis) $s_0$ is kept and $s_1$ goes to the point of curve 1 nearest to curve 0 - a Jacobi
+  step in both would oscillate on parallel lines. ClosestCurvePoint of ObjectContactSphereCurve moved with it into
+  `ImplObjects/CurveContactFunctions.h`; `CurveContact.h` holds the state of a pair (`CurveContactPair`).
+- **contactCurveCurveTest.py** (63.9019): (a), (b) a rod across a fixed tube at 90 and 60 degrees, $z = r_0 + r_1 -
+  mg/k$ to 1e-8, the closest points and the angle exact; (c) a rod on two parallel rods, line contact: the height
+  from $\delta = mg/(2\cos\beta\, k_l L)$ to 1.2e-10, each contact carries $mg/2$; (d) a rod sliding without friction
+  along a rod of three segments: the travel 0.6236627632 against $g \sin\alpha\, t^2/2$ = 0.6236627632, through the
+  segments; (e) an ANCF cable clamped at both ends lying across a tube in its middle: the support force 4.911 against
+  half the weight 4.905 (0.13 %); (f) the rod at 0.15 rad, point and line contact blended half and half, carrying the
+  weight exactly. Mini example (a rod dropped across a tube) with its graphics reference; raytraced images of (a),
+  (c) and (e) looked at.
+- Manual: theoryCurves.md lists the item and explains the two-curve iteration; the diagnostics table has
+  `closestPoints`; revisions.md.
 <a id="rg4-48"></a>
 ### RG4.48 — The graphics of a state set into the Visualization configuration (2026-11-23)
 
