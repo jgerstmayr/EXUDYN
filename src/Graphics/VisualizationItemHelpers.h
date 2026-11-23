@@ -398,6 +398,15 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 
 			if (i != 0)
 			{
+				if (contourPlot) //the contour values of the two cross sections, interpolated along the axis
+				{
+					colorsQuad[0] = item.color1;
+					colorsQuad[0][0] = (float)EXUstd::LinearInterpolate(value1, value2, (float)(-0.5*L), (float)(0.5*L), (float)(x - deltaX));
+					colorsQuad[3] = colorsQuad[0];
+					colorsQuad[1] = item.color1;
+					colorsQuad[1][0] = (float)EXUstd::LinearInterpolate(value1, value2, (float)(-0.5*L), (float)(0.5*L), (float)x);
+					colorsQuad[2] = colorsQuad[1];
+				}
 				Vector3D p0loc({ 0.,pg.Last().X(), pg.Last().Y() });
 				for (Index j = 0; j < pg.NumberOfItems(); j++)
 				{

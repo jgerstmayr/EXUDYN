@@ -406,8 +406,8 @@ public: // AUTO:
   float defaultSize;                              //!< AUTO: global node size; if -1.f, node size is relative to openGL.initialMaxSceneSize
   bool drawNodesAsPoint;                          //!< AUTO: simplified/faster drawing of nodes; uses general->pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines
   bool show;                                      //!< AUTO: flag to decide, whether the nodes are shown
-  bool showBasis;                                 //!< AUTO: show basis (three axes) of coordinate system in 3D nodes
-  bool showNodalSlopes;                           //!< AUTO: draw nodal slope vectors, e.g. in ANCF beam finite elements
+  bool showBasis;                                 //!< AUTO: show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame
+  bool showNodalSlopes;                           //!< AUTO: draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint
   bool showNumbers;                               //!< AUTO: flag to decide, whether the node number is shown
   Index tiling;                                   //!< AUTO: must be > 0; tiling for node if drawn as sphere; used to lower the amount of triangles to draw each node; if drawn as circle, this value is multiplied with 4
 

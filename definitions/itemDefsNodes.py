@@ -1084,8 +1084,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='NodePoint2DSlope1',
-    drawing=r'With `nodes.showNodalSlopes`, also its slope vector.',
-    drawingSettings=['nodes.showNodalSlopes'],
+    drawing=r'With `nodes.showNodalSlopes`, also its slope vector, each of length `nodes.basisSize` times its length, in the color of its axis (red, the x-axis); as arrows, or as lines with `nodes.drawNodesAsPoint`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.',
+    drawingSettings=['nodes.showNodalSlopes', 'nodes.basisSize', 'nodes.drawNodesAsPoint', 'general.axesTiling', 'nodes.showBasis'],
     cParentClass=ParentClassCNodeODE2,
     overallDescription=r"""A 2D point/slope vector node for planar Bernoulli-Euler ANCF (absolute nodal coordinate formulation) beam elements. The node has 4 displacement degrees of freedom (2 for displacement of point node and 2 for the slope vector 'slopex'); all coordinates lead to second order differential equations; the slope vector defines the directional derivative w.r.t the local axial (x) coordinate, denoted as $()^\prime$; in straight configuration aligned at the global x-axis, the slope vector reads $\rv^\prime=[r_x^\prime\;\;r_y^\prime]^T=[1\;\;0]^T$.""",
     classType=ClassTypeNode,
@@ -1225,8 +1225,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='NodePointSlope1',
-    drawing=r'With `nodes.showNodalSlopes`, also its slope vector.',
-    drawingSettings=['nodes.showNodalSlopes'],
+    drawing=r'With `nodes.showNodalSlopes`, also its slope vector, each of length `nodes.basisSize` times its length, in the color of its axis (red, the x-axis); as arrows, or as lines with `nodes.drawNodesAsPoint`.',
+    drawingSettings=['nodes.showNodalSlopes', 'nodes.basisSize', 'nodes.drawNodesAsPoint', 'general.axesTiling'],
     addPublicC=r"""    static constexpr Index nODE2coordinates = 6;//AUTO: number of coordinates, used for fixed-size templates
 """,
     cParentClass=ParentClassCNodeODE2,
@@ -1356,8 +1356,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='NodePointSlope12',
-    drawing=r'With `nodes.showNodalSlopes`, also its slope vectors.',
-    drawingSettings=['nodes.showNodalSlopes'],
+    drawing=r'With `nodes.showNodalSlopes`, also its slope vectors, each of length `nodes.basisSize` times its length, in the color of its axis (red and green, the x- and y-axes); as arrows, or as lines with `nodes.drawNodesAsPoint`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.',
+    drawingSettings=['nodes.showNodalSlopes', 'nodes.basisSize', 'nodes.drawNodesAsPoint', 'general.axesTiling', 'nodes.showBasis'],
     addPublicC=r"""    static constexpr Index nODE2coordinates = 9;//AUTO: number of coordinates, used for fixed-size templates
 """,
     cParentClass=ParentClassCNodeODE2,
@@ -1515,8 +1515,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='NodePointSlope23',
-    drawing=r'With `nodes.showNodalSlopes`, also its slope vectors.',
-    drawingSettings=['nodes.showNodalSlopes'],
+    drawing=r'With `nodes.showNodalSlopes`, also its slope vectors, each of length `nodes.basisSize` times its length, in the color of its axis (green and blue, the y- and z-axes); as arrows, or as lines with `nodes.drawNodesAsPoint`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.',
+    drawingSettings=['nodes.showNodalSlopes', 'nodes.basisSize', 'nodes.drawNodesAsPoint', 'general.axesTiling', 'nodes.showBasis'],
     addPublicC=r"""    static constexpr Index nODE2coordinates = 9;//AUTO: number of coordinates, used for fixed-size templates
 """,
     cParentClass=ParentClassCNodeODE2,

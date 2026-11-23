@@ -320,13 +320,21 @@ void VisualizationNodePoint2DSlope1::UpdateGraphics(const VisualizationSettings&
 
 	vSystem->graphicsData.AddCircleXY(pos, radius, currentColor, 2 * visualizationSettings.nodes.tiling, itemID);
 
-	if (visualizationSettings.nodes.showNodalSlopes)
+	const Real basisSize = visualizationSettings.nodes.basisSize;
+	const bool draw3D = drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawNodesAsPoint;
+	if (visualizationSettings.nodes.showNodalSlopes) //the slope vectors in the colors of their axes, of length basisSize times their length
 	{
-		Vector3D vec;
-		//EXUmath::MultMatrixVector(A, Vector3D({ radius, 0., 0. }), vec);
-		vec = A * Vector3D({ 8 * radius, 0., 0. }); //this vector is to show the orientation of the node
-		vSystem->graphicsData.AddLine(pos, pos + vec, currentColor, currentColor, itemID);
+		LinkedDataVector reference(cNode->GetReferenceCoordinateVector());
+		LinkedDataVector q(cNode->GetCoordinateVector(ConfigurationType::Visualization));
+		const Vector3D slopes[1] = { Vector3D({ reference[2] + q[2], reference[3] + q[3], 0. }) };
+		const Index axes[1] = { 0 };
+		EXUvis::DrawNodalSlopes(pos, slopes, axes, 1, basisSize, 0.025*basisSize, vSystem->graphicsData, itemID, draw3D, visualizationSettings.general.axesTiling);
 	}
-
+	if (visualizationSettings.nodes.showBasis) //the frame of the slopes, see GetRotationMatrix
+	{
+		EXUvis::DrawOrthonormalBasis(pos, A, basisSize, 0.025*basisSize, vSystem->graphicsData, itemID, 1.f, draw3D,
+			visualizationSettings.general.axesTiling, 2.5, visualizationSettings.nodes.showNumbers ? itemNumber : EXUstd::InvalidIndex,
+			visualizationSettings.nodes.showNumbers ? "N" : "");
+	}
 	if (visualizationSettings.nodes.showNumbers) { EXUvis::DrawItemNumber(pos, vSystem, itemID, "N", visualizationSettings.nodes.defaultColor); }
 }

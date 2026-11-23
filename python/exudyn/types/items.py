@@ -707,7 +707,7 @@ items = {
     'types': ['Body', 'MultiNoded'],
     'requestedNodeTypes': ['Position', 'Orientation', 'PointSlope23'],
     'accessFunctionTypes': ['TranslationalVelocity_qt', 'AngularVelocity_qt', 'JacobianTtimesVector_q', 'DisplacementMassIntegral_q'],
-    'outputVariables': ['Position', 'Displacement', 'Velocity', 'VelocityLocal', 'AngularVelocity', 'AngularVelocityLocal', 'Acceleration', 'Rotation', 'RotationMatrix', 'HomogeneousTransformation', 'KineticEnergy', 'PotentialEnergy'],
+    'outputVariables': ['Position', 'Displacement', 'Velocity', 'VelocityLocal', 'AngularVelocity', 'AngularVelocityLocal', 'Acceleration', 'Rotation', 'RotationMatrix', 'HomogeneousTransformation', 'StrainLocal', 'CurvatureLocal', 'ForceLocal', 'TorqueLocal', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "objects's unique name"},
       'nodeNumbers': {'type': 'ArrayNodeIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'two node numbers (linear element) or three node numbers, left, middle and right (quadratic element)'},

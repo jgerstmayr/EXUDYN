@@ -239,14 +239,21 @@ void VisualizationNodePointSlope23::UpdateGraphics(const VisualizationSettings& 
 	Index tiling = visualizationSettings.nodes.drawNodesAsPoint ? 0 : visualizationSettings.nodes.tiling;
 	EXUvis::DrawNode(pos, radius, currentColor, vSystem->graphicsData, itemID, drawNodesMarkersLoadsWithFaces, tiling);
 
-	if (visualizationSettings.nodes.showNodalSlopes)
+	const Real basisSize = visualizationSettings.nodes.basisSize;
+	const bool draw3D = drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawNodesAsPoint;
+	if (visualizationSettings.nodes.showNodalSlopes) //the slope vectors in the colors of their axes, of length basisSize times their length
 	{
-		Vector3D vec;
-		//EXUmath::MultMatrixVector(A, Vector3D({ radius, 0., 0. }), vec);
-		vec = A * Vector3D({ 0., 8 * radius,  0. }); //this vector is to show the orientation of the node
-		vSystem->graphicsData.AddLine(pos, pos + vec, currentColor, currentColor, itemID);
-		vec = A * Vector3D({ 0., 0., 8 * radius }); //this vector is to show the orientation of the node
-		vSystem->graphicsData.AddLine(pos, pos + vec, currentColor, currentColor, itemID);
+		Real s[6];
+		NodePointSlope23Slopes(*cNode, ConfigurationType::Visualization, s);
+		const Vector3D slopes[2] = { Vector3D({ s[0], s[1], s[2] }), Vector3D({ s[3], s[4], s[5] }) };
+		const Index axes[2] = { 1, 2 };
+		EXUvis::DrawNodalSlopes(pos, slopes, axes, 2, basisSize, 0.025*basisSize, vSystem->graphicsData, itemID, draw3D, visualizationSettings.general.axesTiling);
+	}
+	if (visualizationSettings.nodes.showBasis) //the frame of the slopes, see GetRotationMatrix
+	{
+		EXUvis::DrawOrthonormalBasis(pos, A, basisSize, 0.025*basisSize, vSystem->graphicsData, itemID, 1.f, draw3D,
+			visualizationSettings.general.axesTiling, 2.5, visualizationSettings.nodes.showNumbers ? itemNumber : EXUstd::InvalidIndex,
+			visualizationSettings.nodes.showNumbers ? "N" : "");
 	}
 
 	if (visualizationSettings.nodes.showNumbers) { EXUvis::DrawItemNumber(pos, vSystem, itemID, "N", visualizationSettings.nodes.defaultColor); }

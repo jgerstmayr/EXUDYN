@@ -134,8 +134,8 @@ VSettingsNodes has the following items:
 | `defaultSize` | float | -1. | global node size; if -1.f, node size is relative to openGL.initialMaxSceneSize |
 | `drawNodesAsPoint` | bool | True | simplified/faster drawing of nodes; uses general->pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines |
 | `show` | bool | True | flag to decide, whether the nodes are shown |
-| `showBasis` | bool | False | show basis (three axes) of coordinate system in 3D nodes |
-| `showNodalSlopes` | bool | False | draw nodal slope vectors, e.g. in ANCF beam finite elements |
+| `showBasis` | bool | False | show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame |
+| `showNodalSlopes` | bool | False | draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint |
 | `showNumbers` | bool | False | flag to decide, whether the node number is shown |
 | `tiling` | PInt | 4 | tiling for node if drawn as sphere; used to lower the amount of triangles to draw each node; if drawn as circle, this value is multiplied with 4 |
 

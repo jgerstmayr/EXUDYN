@@ -255,6 +255,11 @@ namespace EXUvis {
 		float colorFactor = 1.f, bool draw3D = true, Index nTiles = 12, Real arrowSizeRelative = 2.5, Index showNumber = EXUstd::InvalidIndex, const char* preText = nullptr,
 		Real headLengthFactor = 1.);
 
+	//! the slope vectors of a node, as the axes of DrawOrthonormalBasis: slopes[k] (not normalized, so that strains
+	//! show) of length times its length, in the color of its axis axes[k] (red=x, green=y, blue=z); arrows or lines
+	void DrawNodalSlopes(const Vector3D& p, const Vector3D* slopes, const Index* axes, Index numberOfSlopes, Real length, Real radius,
+		GraphicsData& graphicsData, Index itemID, bool draw3D = true, Index nTiles = 12, Real arrowSizeRelative = 2.5);
+
 	//! draw arraw (for forces, etc.); doubleArrow for torques
 	void DrawArrow(const Vector3D& p, const Vector3D& v, Real radius, const Float4& color, GraphicsData& graphicsData, Index itemID,
 		Index nTiles = 12, bool doubleArrow = false, bool draw3D = true);

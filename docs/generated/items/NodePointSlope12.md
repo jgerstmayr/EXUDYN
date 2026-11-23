@@ -38,9 +38,9 @@ The parameters of `VNodePointSlope12`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors.
+Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors, each of length `nodes.basisSize` times its length, in the color of its axis (red and green, the x- and y-axes); as arrows, or as lines with `nodes.drawNodesAsPoint`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.
 
-Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes).
+Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes), [`nodes.basisSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`general.axesTiling`](#sec-vsettingsgeneral), [`nodes.showBasis`](#sec-vsettingsnodes).
 
 ## Output variables
 

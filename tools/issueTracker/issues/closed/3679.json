@@ -1,0 +1,15 @@
+{
+  "number": 3679,
+  "title": "ObjectANCFBeam: the output variables StrainLocal, CurvatureLocal, ForceLocal and TorqueLocal",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The other 3D beams provide the local strains, curvatures, section forces and torques at a point of the axis; ObjectANCFBeam did not, so they could neither be measured by sensors nor be drawn as contour. They follow from the strain measures of the element kernel at the axial position, as for the elastic forces.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-24 00:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectANCFBeam has the output variables StrainLocal, CurvatureLocal, ForceLocal and TorqueLocal, at the integration points of its reduced integration, relative to the stress-free state.",
+  "resolvedInVersion": "1.13.862"
+}

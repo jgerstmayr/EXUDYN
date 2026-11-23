@@ -37,6 +37,7 @@ automaticStepLieGroupTest
 ballBearingTest
 beamDeformationScaleTest
 beamMarkerAccessTest
+beamSectionOutputDrawingTest
 binarySolutionFileTest
 bricardMechanism
 capsulePrimitiveContactTest
@@ -133,6 +134,7 @@ generalContactImplicit2
 generalContactSpheresTest
 generalContactTriangleMomentumTest
 generalizedAlphaODE1OrderTest
+generateBeamElementsAlongLineTest
 genericDAEDataTest
 genericDAESymbolicTest
 genericDAETest

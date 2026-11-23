@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 790 | 1.13.859 |
+| 1.13 | Newborn | 795 | 1.13.864 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.864** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Design note: a creator of space curves for beams, rigid curve markers and reeving systems (#3681)
+  - description: A design of a curve creator, analogous to the shell creator of exudyn.shells: standard curves (straight, circular, helix), curves from points and frames with selectable continuity, symbolic curves with derivatives, concatenation, the orientation of the cross section, the conversion into beam elements with a discretization and an element template, and the use for rigid curve markers and reeving systems; what works, what does not, how FEM codes do it.
+  - **notes:** The design note docs/dev/design/beamCurves.md proposes a curve builder in exudyn.curves and GenerateBeamElementsAlongCurve, with what works, what does not and how FEM codes do it.
+  - date resolved: **2026-11-24 00:25**, date raised: 2026-11-23
+- **1.13.863** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GenerateBeamElementsAlongLine for all beam elements, in particular ObjectANCFBeam (#3680)
+  - description: exudyn.beams.GenerateBeamElementsAlongLine creates a straight chain of beam elements from a template, but not for every beam element; ObjectANCFBeam (2 and 3 nodes) in particular is missing. The function is extended to all beam elements with their nodes.
+  - **notes:** GenerateBeamElementsAlongLine creates ObjectANCFBeam with 2 and 3 nodes and ObjectBeamGeometricallyExact as well, with axisY for the orientation of the cross section and nodeType for the rigid body nodes.
+  - date resolved: **2026-11-24 00:25**, date raised: 2026-11-23
+- **1.13.862** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam: the output variables StrainLocal, CurvatureLocal, ForceLocal and TorqueLocal (#3679)
+  - description: The other 3D beams provide the local strains, curvatures, section forces and torques at a point of the axis; ObjectANCFBeam did not, so they could neither be measured by sensors nor be drawn as contour. They follow from the strain measures of the element kernel at the axial position, as for the elastic forces.
+  - **notes:** ObjectANCFBeam has the output variables StrainLocal, CurvatureLocal, ForceLocal and TorqueLocal, at the integration points of its reduced integration, relative to the stress-free state.
+  - date resolved: **2026-11-24 00:25**, date raised: 2026-11-23
+- **1.13.861** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The slope vectors of the ANCF nodes drawn as a basis: basisSize, the colors of the axes, arrows or lines; showBasis for the nodes with a frame (#3678)
+  - description: nodes.showNodalSlopes drew the slopes as lines of 8 times the node radius in the node color, NodePointSlope1 always along x. The slope vectors are drawn as the axes of nodes.showBasis: of length nodes.basisSize times their length (so that strains show), in the color of their axis (red x, green y, blue z), as arrows or with nodes.drawNodesAsPoint as lines. nodes.showBasis draws the frame of the slopes for NodePoint2DSlope1, NodePointSlope12 and NodePointSlope23 (GetRotationMatrix); NodePointSlope1 has no frame.
+  - **notes:** nodes.showNodalSlopes draws the slope vectors with nodes.basisSize times their length in the colors of their axes, as arrows or with drawNodesAsPoint as lines; nodes.showBasis draws the frame of the slopes of NodePoint2DSlope1, NodePointSlope12 and NodePointSlope23; NodePointSlope12 drew its slopes in the frame of NodePointSlope23.
+  - date resolved: **2026-11-24 00:25**, date raised: 2026-11-23
+- **1.13.860** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The 3D beams drawn with a cross section geometry show no contour colors (#3677)
+  - description: ObjectBeamGeometricallyExact and ObjectANCFBeam with a sectionGeometry are drawn as quads of the polygon of the cross section, in the color of the body; the contour colors were only given to the line drawing of the axis, so a contour plot of strains, curvatures or section forces showed nothing (found in rollerCoasterFlexible.py). The quads get the contour values of the two cross sections, interpolated along the axis as for the line.
+  - **notes:** ObjectBeamGeometricallyExact and ObjectANCFBeam drawn with a sectionGeometry show the contour colors on the section, interpolated along the axis as for the line drawing.
+  - date resolved: **2026-11-24 00:25**, date raised: 2026-11-23
 - **1.13.859** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A deformation scale for the drawing of beams (#3676)
   - description: visualizationSettings.bodies.deformationScaleFactor scales the deformation of superelements in the drawing, not that of beams. For ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam, ObjectBeamGeometricallyExact and ObjectBeamGeometricallyExact2D: the drawn position of the axis is the reference position plus the scaled displacement; the cross sections keep their current frames. Found with rollerCoasterFlexible.py, whose deflections of a few centimeters are not seen in the overview of a 117 m track.
   - **notes:** visualizationSettings.bodies.deformationScaleFactor scales the displacements of the beams in the drawing - ANCF cables 2D and 3D, ObjectANCFBeam, the geometrically exact beams 2D and 3D -, the cross sections drawn with their current rotation at the scaled axis; for structures that do not move as a whole. rollerCoasterFlexible.py has a damped track and the setting.

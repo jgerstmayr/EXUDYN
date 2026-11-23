@@ -1649,6 +1649,27 @@ namespace EXUvis {
 			}
 		}
 	}
+	void DrawNodalSlopes(const Vector3D& p, const Vector3D* slopes, const Index* axes, Index numberOfSlopes, Real length, Real radius,
+		GraphicsData& graphicsData, Index itemID, bool draw3D, Index nTiles, Real arrowSizeRelative)
+	{
+		for (Index k = 0; k < numberOfSlopes; k++)
+		{
+			const Vector3D& v = slopes[k];
+			Real norm = v.GetL2Norm();
+			if (norm == 0.) { continue; }
+			Float4 color(GetColor(axes[k]));
+			if (draw3D)
+			{
+				DrawCylinder(p, length*v, radius, color, graphicsData, itemID, nTiles);
+				DrawCone(p + length * v, (radius*arrowSizeRelative * 3 / norm)*v, arrowSizeRelative*radius, color, graphicsData, itemID, nTiles);
+			}
+			else
+			{
+				graphicsData.AddLine(p, p + length * v, color, color, itemID);
+			}
+		}
+	}
+
 	void DrawArrow(const Vector3D& p, const Vector3D& v, Real radius, const Float4& color, GraphicsData& graphicsData, Index itemID,
 		Index nTiles, bool doubleArrow, bool draw3D)
 	{

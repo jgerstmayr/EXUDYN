@@ -50,6 +50,22 @@ the rates of its strains, Kelvin-Voigt; it was not used before, and a damping ma
 scales the displacements of the ANCF cables, `ObjectANCFBeam` and the geometrically exact beams in the drawing, for
 structures that do not move as a whole; `rollerCoasterFlexible.py` has the damped track and the setting.
 
+**Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
+with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
+plot of their strains or section forces showed nothing.
+
+**The slopes of the ANCF nodes drawn as a basis** (#3678): `nodes.showNodalSlopes` draws the slope vectors with
+`nodes.basisSize` times their length, in the colors of their axes, as arrows or with `nodes.drawNodesAsPoint` as lines,
+instead of lines in the color of the node scaled with its size; `nodes.showBasis` draws the frame of the slopes of
+`NodePoint2DSlope1`, `NodePointSlope12` and `NodePointSlope23`. `NodePointSlope12` drew its slopes in the frame of
+`NodePointSlope23`, `NodePointSlope1` always along $x$.
+
+**Section quantities of `ObjectANCFBeam`** (#3679): the output variables `StrainLocal`, `CurvatureLocal`, `ForceLocal`
+and `TorqueLocal`, for sensors and contour plots, as the other 3D beams have them.
+
+**`GenerateBeamElementsAlongLine` for all beams** (#3680): also `ObjectANCFBeam` with 2 and 3 nodes and
+`ObjectBeamGeometricallyExact`, with the new arguments `axisY` (the orientation of the cross section) and `nodeType`.
+
 **`flexibleBeamsFalling.py`** (#3672): three flexible beams falling across two rods and onto each other through
 `ObjectContactCurveCurve`; the manual section on curves explains the step size at impacts.
 

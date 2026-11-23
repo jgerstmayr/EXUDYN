@@ -1,0 +1,15 @@
+{
+  "number": 3677,
+  "title": "The 3D beams drawn with a cross section geometry show no contour colors",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "ObjectBeamGeometricallyExact and ObjectANCFBeam with a sectionGeometry are drawn as quads of the polygon of the cross section, in the color of the body; the contour colors were only given to the line drawing of the axis, so a contour plot of strains, curvatures or section forces showed nothing (found in rollerCoasterFlexible.py). The quads get the contour values of the two cross sections, interpolated along the axis as for the line.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-24 00:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectBeamGeometricallyExact and ObjectANCFBeam drawn with a sectionGeometry show the contour colors on the section, interpolated along the axis as for the line drawing.",
+  "resolvedInVersion": "1.13.860"
+}

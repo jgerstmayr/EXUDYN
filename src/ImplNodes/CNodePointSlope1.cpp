@@ -229,7 +229,6 @@ void VisualizationNodePointSlope1::UpdateGraphics(const VisualizationSettings& v
 	}
 
 	Vector3D pos(cNode->GetPosition(ConfigurationType::Visualization));
-	Matrix3D A(cNode->GetRotationMatrix(ConfigurationType::Visualization));
 
 	//add contour plot values to color:
 	if (EXUstd::IsOfTypeAndNotNone(cNode->GetOutputVariableTypes(), visualizationSettings.contour.outputVariable) && visualizationSettings.contour.nodesColored)
@@ -242,13 +241,15 @@ void VisualizationNodePointSlope1::UpdateGraphics(const VisualizationSettings& v
 	Index tiling = visualizationSettings.nodes.drawNodesAsPoint ? 0 : visualizationSettings.nodes.tiling;
 	EXUvis::DrawNode(pos, radius, currentColor, vSystem->graphicsData, itemID, drawNodesMarkersLoadsWithFaces, tiling);
 
-	if (visualizationSettings.nodes.showNodalSlopes)
+	const Real basisSize = visualizationSettings.nodes.basisSize;
+	const bool draw3D = drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawNodesAsPoint;
+	if (visualizationSettings.nodes.showNodalSlopes) //the slope vectors in the colors of their axes, of length basisSize times their length
 	{
-		Vector3D vec;
-		//EXUmath::MultMatrixVector(A, Vector3D({ radius, 0., 0. }), vec);
-		vec = A * Vector3D({ 8 * radius,  0., 0. }); //this vector is to show the orientation of the node
-		vSystem->graphicsData.AddLine(pos, pos + vec, currentColor, currentColor, itemID);
+		LinkedDataVector reference(cNode->GetReferenceCoordinateVector());
+		LinkedDataVector q(cNode->GetCoordinateVector(ConfigurationType::Visualization));
+		const Vector3D slopes[1] = { Vector3D({ reference[3] + q[3], reference[4] + q[4], reference[5] + q[5] }) };
+		const Index axes[1] = { 0 };
+		EXUvis::DrawNodalSlopes(pos, slopes, axes, 1, basisSize, 0.025*basisSize, vSystem->graphicsData, itemID, draw3D, visualizationSettings.general.axesTiling);
 	}
-
 	if (visualizationSettings.nodes.showNumbers) { EXUvis::DrawItemNumber(pos, vSystem, itemID, "N", visualizationSettings.nodes.defaultColor); }
 }

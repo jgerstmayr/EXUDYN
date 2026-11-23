@@ -96,48 +96,147 @@ def GenerateStraightLineANCFCable(mbs, positionOfNode0, positionOfNode1, numberO
                                 nodeNumber0=nodeNumber0, nodeNumber1=nodeNumber1)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfElements, 
+def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfElements,
                            beamTemplate=None,
-                           gravity=[0,0,0], 
+                           gravity=[0,0,0],
                            groundConstraintsStart=None, groundConstraintsEnd=None,
                            nodeNumberStart=None, nodeNumberEnd=None,
-                           EI=None, EA=None, GA=None):
-    """new generic function to create beam elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal ground constraints
+                           EI=None, EA=None, GA=None,
+                           axisY=None, nodeType=exudyn.NodeType.RotationEulerParameters):
+    """create beam elements of any beam type along a straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal ground constraints
 
     Args:
         mbs: the system where beam elements are added
         positionStart: 3D position (list or np.array) for starting point of line
         positionEnd: 3D position (list or np.array) for end point of line
         numberOfElements: for discretization of line
-        beamTemplate: a Beam object (ObjectANCFCable2D, ObjectBeamGeometricallyExact2D, ObjectALEANCFCable2D, etc.), containing the desired beam type and properties; for Beam2D the size of nodeNumbers in the template defines the order (2=linear, 3=quadratic); finite (beam) element length and node numbers are filled automatically; for ALE element, the beamTemplate.nodeNumbers[2] must be set in the template and will not be overwritten
+        beamTemplate: a beam object (ObjectANCFCable2D, ObjectALEANCFCable2D, ObjectBeamGeometricallyExact2D, ObjectANCFCable, ObjectANCFBeam, ObjectBeamGeometricallyExact), containing the desired beam type and properties; the size of nodeNumbers in the template defines the order of ObjectBeamGeometricallyExact2D and ObjectANCFBeam (2=linear, 3=quadratic, with a middle node in each element); finite (beam) element length and node numbers are filled automatically; for ALE element, the beamTemplate.nodeNumbers[2] must be set in the template and will not be overwritten
         gravity: a 3D list or np.array, containing the gravity vector or zero
-        groundConstraintsStart: a list of True/False values, indicating the coordinate contraints on the first node (position and slope); must agree with the number of coordinates in the node; use None to add no constraints
-        groundConstraintsEnd: a list of True/False values, indicating the coordinate contraints on the last node (position and slope); must agree with the number of coordinates in the node; use None to add no constraints
+        groundConstraintsStart: a list of True/False values, indicating the coordinate contraints on the first node (position and slope or rotation); must agree with the number of coordinates in the node; use None to add no constraints
+        groundConstraintsEnd: a list of True/False values, indicating the coordinate contraints on the last node (position and slope or rotation); must agree with the number of coordinates in the node; use None to add no constraints
         nodeNumberStart: if not None, this node number defines the node that shall be used at positionStart; allow to connect with other beams
         nodeNumberEnd: if not None, this node number defines the node that shall be used at positionEnd; allow to connect with other beams
+        EI: not used
+        EA: not used
+        GA: not used
+        axisY: for ObjectANCFBeam and ObjectBeamGeometricallyExact, the direction of the local y-axis of the cross section, made perpendicular to the line; None: the second column of ComputeOrthonormalBasis of the line direction
+        nodeType: for ObjectBeamGeometricallyExact, the exudyn.NodeType of its rigid body nodes
 
     Returns:
-        returns a dict containing created items {'nodes', 'elements', 'nodePositions', constraintObjects', 'loads'}
+        returns a dict containing created items {'nodes', 'elements', 'nodePositions', 'constraintObjects', 'loads'}
+
+    Example:
+        import exudyn as exu
+        from exudyn.utilities import * #includes itemInterface
+        from exudyn.beams import GenerateBeamElementsAlongLine
+        import numpy as np
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        #a cantilever of 3-node ObjectANCFBeam elements with a rectangular cross section 0.02 wide (y) and 0.01 high (z)
+        section = exu.BeamSection()
+        section.stiffnessMatrix = np.diag([2e6, 8e5, 8e5, 2, 1.7, 6.7])
+        section.massPerLength = 0.16
+        section.inertia = 1e-6*np.diag([6.7, 1.3, 5.3])
+        beamTemplate = ObjectANCFBeam(nodeNumbers=[0, 0, 0], sectionData=section)
+        beamData = GenerateBeamElementsAlongLine(mbs, positionStart=[0, 0, 0], positionEnd=[1, 0, 0], numberOfElements=4,
+                                                 beamTemplate=beamTemplate, gravity=[0, 0, -9.81],
+                                                 groundConstraintsStart=[True]*9, axisY=[0, 1, 0])
+        #beamData['nodes'], beamData['elements'], ...; assemble and solve
     """
+    from exudyn.rigidBodyUtilities import ComputeOrthonormalBasis, GetRigidBodyNode
+    if beamTemplate is None or '__class__' not in beamTemplate.__dir__():
+        raise ValueError('GenerateBeamElementsAlongLine: beamTemplate must be a beam object, e.g. ObjectANCFBeam(...)')
+    className = str(beamTemplate.__class__.__name__)
+    if len(positionStart) not in [2, 3] or len(positionEnd) not in [2, 3]:
+        raise ValueError('GenerateBeamElementsAlongLine: positionStart and positionEnd must be 3D vectors')
+    positionStart = list(positionStart) + [0.]*(3 - len(positionStart)) #2D positions of the planar beams
+    positionEnd = list(positionEnd) + [0.]*(3 - len(positionEnd))
+    if numberOfElements <= 0 or numberOfElements != int(numberOfElements):
+        raise ValueError('GenerateBeamElementsAlongLine: number of elements must be integer, non-zero and positive')
 
-    #the implementation of the deprecated function, without its warning; None is 'no node given' there as -1 (#2838)
-    beamData = GenerateStraightBeam.__wrapped__(mbs=mbs, 
-                                    positionOfNode0=positionStart, positionOfNode1=positionEnd,
-                                    numberOfElements=numberOfElements, beamTemplate=beamTemplate,
-                                    gravity=gravity, 
-                                    fixedConstraintsNode0=groundConstraintsStart, fixedConstraintsNode1=groundConstraintsEnd,
-                                    nodeNumber0=-1 if nodeNumberStart is None else nodeNumberStart,
-                                    nodeNumber1=-1 if nodeNumberEnd is None else nodeNumberEnd)
+    p0 = np.array(positionStart, dtype=float)
+    vDiff = np.array(positionEnd, dtype=float) - p0
+    lDiff = cMath.norm(vDiff)
+    if lDiff == 0.:
+        raise ValueError('GenerateBeamElementsAlongLine: the distance between positionStart and positionEnd is zero')
+    direction = (1./lDiff)*vDiff
+    #the frame of the cross section of the 3D beams: [direction, y, z]
+    A = np.array(ComputeOrthonormalBasis(direction))
+    if axisY is not None:
+        y = np.array(axisY, dtype=float) - (np.array(axisY, dtype=float) @ direction)*direction
+        if cMath.norm(y) < 1e-12*cMath.norm(axisY):
+            raise ValueError('GenerateBeamElementsAlongLine: axisY must not be parallel to the line')
+        y = (1./cMath.norm(y))*y
+        A = np.array([direction, y, np.cross(direction, y)]).T
 
-    [beamNodeList, beamObjectList, loadList, cableNodePositionList, cableCoordinateConstraintList] = beamData
-    beamElementsDict = {'nodes': beamNodeList, 
-                 'elements': beamObjectList,
-                 'nodePositions': cableNodePositionList,
-                 'constraintObjects': cableCoordinateConstraintList,
-                 'loads': loadList,
-                 }
-    return beamElementsDict
-    
+    is2D = className in ['ObjectANCFCable2D', 'ObjectALEANCFCable2D', 'ObjectBeamGeometricallyExact2D']
+    if is2D and (positionStart[2] != 0 or positionEnd[2] != 0):
+        raise ValueError('GenerateBeamElementsAlongLine: positionStart and positionEnd must have zero z-components for 2D beam elements')
+
+    if className not in ['ObjectANCFCable2D', 'ObjectALEANCFCable2D', 'ObjectANCFCable', 'ObjectBeamGeometricallyExact2D',
+                         'ObjectANCFBeam', 'ObjectBeamGeometricallyExact']:
+        raise ValueError('GenerateBeamElementsAlongLine: invalid beamTemplate "'+className+'" (maybe not implemented)')
+    def Node(p):
+        """the node of the beam type at the position p"""
+        if className in ['ObjectANCFCable2D', 'ObjectALEANCFCable2D']:
+            return eii.NodePoint2DSlope1(referenceCoordinates=list(p[0:2]) + list(direction[0:2]))
+        if className == 'ObjectANCFCable':
+            return eii.NodePointSlope1(referenceCoordinates=list(p) + list(direction))
+        if className == 'ObjectBeamGeometricallyExact2D':
+            return eii.NodeRigidBody2D(referenceCoordinates=list(p[0:2]) + [atan2(direction[1], direction[0])])
+        if className == 'ObjectANCFBeam':
+            return eii.NodePointSlope23(referenceCoordinates=list(p) + list(A[:, 1]) + list(A[:, 2]))
+        return GetRigidBodyNode(nodeType, position=list(p), rotationMatrix=A)
+    #3 nodes in an element: the middle node at the middle of the element
+    numberOfNodes = 3 if (className in ['ObjectBeamGeometricallyExact2D', 'ObjectANCFBeam'] and len(beamTemplate.nodeNumbers) == 3) else 2
+
+    nDOFnode = len(Node(p0).referenceCoordinates)
+    for constraints in [groundConstraintsStart, groundConstraintsEnd]:
+        if constraints is not None and len(constraints) != nDOFnode:
+            raise ValueError('GenerateBeamElementsAlongLine: the ground constraints must have the size '+str(nDOFnode)+' of the coordinates of the node')
+
+    beamLength = lDiff/numberOfElements
+    beamTemplate.length = beamLength
+    nodes = [mbs.AddNode(Node(p0)) if nodeNumberStart is None else nodeNumberStart]
+    nodePositions = [p0.tolist()]
+    elements = []
+    loads = []
+    for i in range(numberOfElements):
+        if numberOfNodes == 3:
+            p = p0 + beamLength*direction*(i+0.5)
+            nodePositions += [p.tolist()]
+            nodes += [mbs.AddNode(Node(p))]
+        p = p0 + beamLength*direction*(i+1)
+        nodePositions += [p.tolist()]
+        if i == numberOfElements-1 and nodeNumberEnd is not None:
+            nodes += [nodeNumberEnd]
+        else:
+            nodes += [mbs.AddNode(Node(p))]
+        #do not override all node numbers, as nodeNumbers[2] may be the ALE node
+        beamTemplate.nodeNumbers[0:numberOfNodes] = nodes[-numberOfNodes:]
+        oBeam = mbs.AddObject(beamTemplate)
+        elements += [oBeam]
+
+        if cMath.norm(gravity) != 0:
+            mBodyMass = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=oBeam))
+            loads += [mbs.AddLoad(eii.Gravity(markerNumber=mBodyMass, loadVector=gravity))]
+
+    constraintObjects = []
+    for (constraints, node, position) in [(groundConstraintsStart, nodes[0], positionStart), (groundConstraintsEnd, nodes[-1], positionEnd)]:
+        if constraints is not None:
+            mGround = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=mbs.AddNode(eii.NodePointGround(referenceCoordinates=position)), coordinate=0))
+            for j in range(len(constraints)):
+                if constraints[j] != 0:
+                    mNode = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=node, coordinate=j))
+                    constraintObjects += [mbs.AddObject(eii.CoordinateConstraint(markerNumbers=[mGround, mNode]))]
+
+    return {'nodes': nodes,
+            'elements': elements,
+            'nodePositions': nodePositions,
+            'constraintObjects': constraintObjects,
+            'loads': loads,
+            }
+
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @Deprecated('1.11.0', 2029, use='beams.GenerateBeamElementsAlongLine')
 def GenerateStraightBeam(mbs, positionOfNode0, positionOfNode1, numberOfElements, beamTemplate,
@@ -179,147 +278,12 @@ def GenerateStraightBeam(mbs, positionOfNode0, positionOfNode1, numberOfElements
         #beamInfo contains nodes, beamObjects, loads, etc.
         #Assemble and solve
     """
-    beamNodeList=[]
-    beamNodePositionList=[positionOfNode0]
-    beamObjectList=[]
-    loadList=[]
-    beamCoordinateConstraintList=[]
-    
-    if len(positionOfNode0) != 3:
-        exudyn.Print('WARNING: GenerateStraightBeam: positionOfNode0 should be a 3D vector')
-    if len(positionOfNode1) != 3:
-        exudyn.Print('WARNING: GenerateStraightBeam: positionOfNode1 should be a 3D vector')
-    numberOfNodes = 2
-    
-    if '__class__' in beamTemplate.__dir__():
-        className = str(beamTemplate.__class__.__name__)
-        is2D = False
-        isGeomExact = False
-        if className == 'ObjectANCFCable2D' or className == 'ObjectALEANCFCable2D':
-            NodeTemplate = eii.NodePoint2DSlope1
-            nDOFnode = 4
-            is2D = True
-        elif className == 'ObjectANCFCable':
-            NodeTemplate = eii.NodePointSlope1
-            nDOFnode = 6
-        elif className == 'ObjectBeamGeometricallyExact2D':
-            NodeTemplate = eii.NodeRigidBody2D
-            nDOFnode = 3
-            is2D = True
-            isGeomExact = True
-            if len(beamTemplate.nodeNumbers) == 3:
-                numberOfNodes = 3
-        else:
-            raise ValueError('GenerateStraightBeam: invalid beamTemplate "'+className+'" (maybe not implemented)')
-            
-        if is2D and (positionOfNode0[2] != 0 or positionOfNode1[2] != 0):
-            ValueError('GenerateStraightBeam: positionOfNode0 and positionOfNode1 must have zero z-components for 2D beam elements')
-        
-        if fixedConstraintsNode0 is not None and len(fixedConstraintsNode0) != nDOFnode:
-            ValueError('GenerateStraightBeam: fixedConstraintsNode0 incompatible has incompatible size')
-        if fixedConstraintsNode1 is not None and len(fixedConstraintsNode1) != nDOFnode:
-            ValueError('GenerateStraightBeam: fixedConstraintsNode1 incompatible has incompatible size')
-    else:
-        raise ValueError('GenerateStraightBeam: beamTemplate may is invalid')
-
-    #helper function to convert position into list for 2D or 3D
-    def ConvertVector(pos, is2D):
-        if is2D: return list(pos[0:2])
-        else: return list(pos)
-
-    # length of one element, calculated from first and last node position:
-    vDiff = np.array(positionOfNode1)-np.array(positionOfNode0)
-    lDiff = cMath.norm(vDiff)
-    if (numberOfElements <= 0 or numberOfElements != int(numberOfElements)): 
-        raise ValueError('GenerateStraightBeam: number of elements must be integer, non-zero and positive')
-
-    beamLength = lDiff/numberOfElements
-    
-    # slope of elements in reference position, calculated from first and last node position:
-    if (lDiff == 0.): 
-        raise ValueError('GenerateStraightBeam: distance between positionOfNode0 and positionOfNode1 is zero; terminating')
-    beamSlopeVec = (1./lDiff)*vDiff
-    
-    if isGeomExact:
-        if not is2D: 
-            raise ValueError('GenerateStraightBeam: only works for 2D geometrically exact beam for now!')
-        beamRotations = [atan2(beamSlopeVec[1], beamSlopeVec[0])]
-    else:
-        beamRotations = ConvertVector(beamSlopeVec, is2D)
-   
-    # add first ANCF node (straight reference configuration):
-    if (nodeNumber0!=-1):
-        beamNodeList+=[nodeNumber0]
-        nBeam0=nodeNumber0
-    else:
-        nBeam0 = mbs.AddNode(NodeTemplate(referenceCoordinates=ConvertVector(positionOfNode0, is2D) + beamRotations)) 
-        beamNodeList+=[nBeam0]
-    
-    beamTemplate.length = beamLength
-    
-    # add all other ANCF nodes (straight reference configuration) and attach Gravity marker to them:
-    for i in range(numberOfElements): 
- 
-        if isGeomExact and numberOfNodes == 3:
-            positionOfMidNode = (np.array(positionOfNode0)+beamLength*beamSlopeVec*(i+0.5)).tolist()
-            beamNodePositionList+=[positionOfMidNode]
-            nBeamMid = mbs.AddNode(NodeTemplate(referenceCoordinates=ConvertVector(positionOfMidNode, is2D) + beamRotations)) 
-            beamNodeList+=[nBeamMid]
-                
-        positionOfCurrentNode = (np.array(positionOfNode0)+beamLength*beamSlopeVec*(i+1)).tolist()
-        
-        beamNodePositionList+=[positionOfCurrentNode]
-        
-        if (i==numberOfElements-1 and nodeNumber1!=-1):
-            nBeamLast = nodeNumber1
-        else:
-            nBeamLast = mbs.AddNode(NodeTemplate(referenceCoordinates=ConvertVector(positionOfCurrentNode, is2D) + beamRotations)) 
-        
-        beamNodeList+=[nBeamLast]
-        
-        if not (isGeomExact and numberOfNodes == 3):
-            #do not override all node numbers, as nodeNumbers[2] may be ALE node
-            beamTemplate.nodeNumbers[0:2]=[beamNodeList[-2],beamNodeList[-1]]
-        else:
-            beamTemplate.nodeNumbers[0:3]=[beamNodeList[-3],beamNodeList[-2],beamNodeList[-1]]
-            
-        oBeam=mbs.AddObject(beamTemplate)
-        beamObjectList+=[oBeam]
-
-        if cMath.norm(gravity) != 0:
-            mBodyMassLast = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=oBeam))
-            lLoadLast=mbs.AddLoad(eii.Gravity(markerNumber=mBodyMassLast,loadVector=gravity))
-            loadList+=[lLoadLast]
-        
-    
-    if fixedConstraintsNode0 is not None:
-        # ground "node" at first node:
-        nGround = mbs.AddNode(eii.NodePointGround(referenceCoordinates=positionOfNode0)) 
-        # add marker to ground "node": 
-        mGround = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber = nGround, coordinate=0))
-
-        for j in range(len(fixedConstraintsNode0)):            
-            if fixedConstraintsNode0[j] != 0:
-                #fix ANCF coordinates of first node
-                mBeamCoordinateConstraint0 = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber = nBeam0, coordinate=j)) #add marker
-                cBoundaryCondition=mbs.AddObject(eii.CoordinateConstraint(markerNumbers=[mGround,mBeamCoordinateConstraint0])) #add constraint
-                beamCoordinateConstraintList+=[cBoundaryCondition]
-            
-    if fixedConstraintsNode1 is not None:
-        # ground "node" at first node:
-        nGround = mbs.AddNode(eii.NodePointGround(referenceCoordinates=positionOfNode1)) 
-        # add marker to ground "node": 
-        mGround = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber = nGround, coordinate=0))
-
-        for j in range(len(fixedConstraintsNode1)):            
-            if fixedConstraintsNode1[j] != 0:
-                # fix right end position coordinates, i.e., add markers and constraints:
-                mBeamCoordinateConstraint1 = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber = nBeamLast, coordinate=j))#add marker
-                cBoundaryCondition=mbs.AddObject(eii.CoordinateConstraint(markerNumbers=[mGround,mBeamCoordinateConstraint1])) #add constraint  
-                beamCoordinateConstraintList+=[cBoundaryCondition]
-            
-    
-    return [beamNodeList, beamObjectList, loadList, beamNodePositionList, beamCoordinateConstraintList]
+    beamData = GenerateBeamElementsAlongLine(mbs, positionStart=positionOfNode0, positionEnd=positionOfNode1,
+                                             numberOfElements=numberOfElements, beamTemplate=beamTemplate, gravity=gravity,
+                                             groundConstraintsStart=fixedConstraintsNode0, groundConstraintsEnd=fixedConstraintsNode1,
+                                             nodeNumberStart=None if nodeNumber0 == -1 else nodeNumber0,
+                                             nodeNumberEnd=None if nodeNumber1 == -1 else nodeNumber1)
+    return [beamData['nodes'], beamData['elements'], beamData['loads'], beamData['nodePositions'], beamData['constraintObjects']]
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

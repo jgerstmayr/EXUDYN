@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.859.dev1
-- last change = 2026-11-23
-- Number of issues = 3677
-- Number of resolved issues = 3636 (859 in current version)
+- Exudyn version = 1.13.864.dev1
+- last change = 2026-11-24
+- Number of issues = 3683
+- Number of resolved issues = 3641 (864 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Scopes: the name of the output variable drawn vertically on the left of the plot (#3682)
+  - description: The scopes of the render window show the legend, but not the quantity of the vertical axis; for the known output variable types (Position, Velocity, Force, ...) the name could be drawn vertically on the left of the plot. Overlay texts are not rotated yet; a rotation in the plane of the screen is needed for OpenGL and the raytracer.
+  - date raised: 2026-11-23
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21

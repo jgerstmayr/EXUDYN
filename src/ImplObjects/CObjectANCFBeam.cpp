@@ -612,6 +612,53 @@ namespace ANCFBeamKernel {
 		return Map<Real, NN>(SV, q);
 	}
 
+	//! the axial and shear strains and the twist and curvatures at x, relative to the stress-free state, as the elastic
+	//! forces use them: at the integration points of the reduced integration, constant in the 2-node element and
+	//! linear through the two points of the 3-node element (#3679)
+	template<Index NN>
+	inline void SectionStrains(const CObjectANCFBeam& beam, Real x, ConfigurationType configuration, Vector3D& strain, Vector3D& curvature)
+	{
+		const CObjectANCFBeamParameters& parameters = beam.GetParameters();
+		ConstSizeVector<9 * NN> q, qRef;
+		ElementCoordinates<NN>(beam, configuration, 0, q);
+		const Real fRef = parameters.strainIsRelativeToReference;
+		if (fRef != 0.) { ElementCoordinates<NN>(beam, ConfigurationType::Reference, 0, qRef); }
+		const Real L = parameters.length;
+		ConstSizeVector<EXUmath::maxIntegrationPoints> points, weights;
+		EXUmath::SetGaussIntegrationRule(OrderAxialShear<NN>(), points, weights);
+		const Index n = points.NumberOfItems();
+		Vector3D values[2][2]; //[integration point][strain, curvature]
+		for (Index ip = 0; ip < n; ip++)
+		{
+			const Real xi = 0.5 * L * points[ip];
+			ConstSizeVector<3> deformation, deformationRef;
+			AxialShearDeformation<Real, NN>(q, deformation, L, xi);
+			values[ip][0] = Vector3D({ deformation[0], deformation[1], deformation[2] }) - parameters.referenceAxialShearStrain;
+			TwistAndCurvature<Real, NN>(q, deformation, L, xi);
+			values[ip][1] = Vector3D({ deformation[0], deformation[1], deformation[2] }) - parameters.referenceTwistCurvature;
+			if (fRef != 0.)
+			{
+				AxialShearDeformation<Real, NN>(qRef, deformationRef, L, xi);
+				values[ip][0] -= fRef * Vector3D({ deformationRef[0], deformationRef[1], deformationRef[2] });
+				TwistAndCurvature<Real, NN>(qRef, deformationRef, L, xi);
+				values[ip][1] -= fRef * Vector3D({ deformationRef[0], deformationRef[1], deformationRef[2] });
+			}
+		}
+		if (n == 1)
+		{
+			strain = values[0][0];
+			curvature = values[0][1];
+		}
+		else //linear through the two points
+		{
+			const Real x0 = 0.5 * L * points[0];
+			const Real x1 = 0.5 * L * points[1];
+			const Real f1 = (x - x0) / (x1 - x0);
+			strain = (1. - f1) * values[0][0] + f1 * values[1][0];
+			curvature = (1. - f1) * values[0][1] + f1 * values[1][1];
+		}
+	}
+
 	//! the angular velocity of the cross section, omega = J_rot q_t, consistent with GetRotationMatrix (#2763)
 	template<Index NN>
 	inline Vector3D AngularVelocity(const CObjectANCFBeam& beam, const Vector3D& localPosition, ConfigurationType configuration)
@@ -730,6 +777,25 @@ void CObjectANCFBeam::GetOutputVariableBody(OutputVariableType variableType, con
 		Matrix3D A = GetRotationMatrix(localPosition, configuration);
 		value.SetVector(9, A.GetDataPointer());
 		break; //#2788
+	}
+	case OutputVariableType::StrainLocal:
+	case OutputVariableType::CurvatureLocal:
+	case OutputVariableType::ForceLocal:
+	case OutputVariableType::TorqueLocal:
+	{
+		Vector3D strain, curvature;
+		if (GetNumberOfNodes() == 2) { SectionStrains<2>(*this, localPosition[0], configuration, strain, curvature); }
+		else { SectionStrains<3>(*this, localPosition[0], configuration, strain, curvature); }
+		const Vector3D& kAS = parameters.axialShearStiffness;
+		const Vector3D& kTB = parameters.torsionalBendingStiffness;
+		switch (variableType)
+		{
+		case OutputVariableType::StrainLocal: value.SetVector({ strain[0], 0., 0., 0., strain[2], strain[1] }); break;
+		case OutputVariableType::CurvatureLocal: value.CopyFrom(curvature); break;
+		case OutputVariableType::ForceLocal: value.SetVector({ kAS[0] * strain[0], kAS[1] * strain[1], kAS[2] * strain[2] }); break;
+		default: value.SetVector({ kTB[0] * curvature[0], kTB[1] * curvature[1], kTB[2] * curvature[2] }); break; //TorqueLocal
+		}
+		break;
 	}
 	case OutputVariableType::PotentialEnergy: {
 		CheckEnergyLocalPosition(localPosition, "ObjectANCFBeam");

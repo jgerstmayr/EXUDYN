@@ -1902,9 +1902,9 @@ class VSettingsNodes:
     show: bool
     """flag to decide, whether the nodes are shown."""
     showBasis: bool
-    """show basis (three axes) of coordinate system in 3D nodes."""
+    """show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame."""
     showNodalSlopes: bool
-    """draw nodal slope vectors, e.g. in ANCF beam finite elements."""
+    """draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint."""
     showNumbers: bool
     """flag to decide, whether the node number is shown."""
     tiling: int

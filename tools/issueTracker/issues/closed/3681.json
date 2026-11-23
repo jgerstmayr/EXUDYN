@@ -1,0 +1,15 @@
+{
+  "number": 3681,
+  "title": "Design note: a creator of space curves for beams, rigid curve markers and reeving systems",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "A design of a curve creator, analogous to the shell creator of exudyn.shells: standard curves (straight, circular, helix), curves from points and frames with selectable continuity, symbolic curves with derivatives, concatenation, the orientation of the cross section, the conversion into beam elements with a discretization and an element template, and the use for rigid curve markers and reeving systems; what works, what does not, how FEM codes do it.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-24 00:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The design note docs/dev/design/beamCurves.md proposes a curve builder in exudyn.curves and GenerateBeamElementsAlongCurve, with what works, what does not and how FEM codes do it.",
+  "resolvedInVersion": "1.13.864"
+}

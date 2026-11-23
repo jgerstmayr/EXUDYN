@@ -1,0 +1,11 @@
+{
+  "number": 3682,
+  "title": "Scopes: the name of the output variable drawn vertically on the left of the plot",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "The scopes of the render window show the legend, but not the quantity of the vertical axis; for the known output variable types (Position, Velocity, Force, ...) the name could be drawn vertically on the left of the plot. Overlay texts are not rotated yet; a rotation in the plane of the screen is needed for OpenGL and the raytracer.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22"
+}

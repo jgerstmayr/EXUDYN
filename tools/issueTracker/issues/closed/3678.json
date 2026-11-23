@@ -1,0 +1,15 @@
+{
+  "number": 3678,
+  "title": "The slope vectors of the ANCF nodes drawn as a basis: basisSize, the colors of the axes, arrows or lines; showBasis for the nodes with a frame",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "nodes.showNodalSlopes drew the slopes as lines of 8 times the node radius in the node color, NodePointSlope1 always along x. The slope vectors are drawn as the axes of nodes.showBasis: of length nodes.basisSize times their length (so that strains show), in the color of their axis (red x, green y, blue z), as arrows or with nodes.drawNodesAsPoint as lines. nodes.showBasis draws the frame of the slopes for NodePoint2DSlope1, NodePointSlope12 and NodePointSlope23 (GetRotationMatrix); NodePointSlope1 has no frame.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-24 00:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "nodes.showNodalSlopes draws the slope vectors with nodes.basisSize times their length in the colors of their axes, as arrows or with drawNodesAsPoint as lines; nodes.showBasis draws the frame of the slopes of NodePoint2DSlope1, NodePointSlope12 and NodePointSlope23; NodePointSlope12 drew its slopes in the frame of NodePointSlope23.",
+  "resolvedInVersion": "1.13.861"
+}

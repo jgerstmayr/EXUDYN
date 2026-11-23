@@ -1,0 +1,15 @@
+{
+  "number": 3680,
+  "title": "GenerateBeamElementsAlongLine for all beam elements, in particular ObjectANCFBeam",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "exudyn.beams.GenerateBeamElementsAlongLine creates a straight chain of beam elements from a template, but not for every beam element; ObjectANCFBeam (2 and 3 nodes) in particular is missing. The function is extended to all beam elements with their nodes.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-24 00:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "GenerateBeamElementsAlongLine creates ObjectANCFBeam with 2 and 3 nodes and ObjectBeamGeometricallyExact as well, with axisY for the orientation of the cross section and nodeType for the rigid body nodes.",
+  "resolvedInVersion": "1.13.863"
+}

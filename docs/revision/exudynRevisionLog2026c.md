@@ -7226,6 +7226,81 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-13-2"></a>
+### RG23.13.2 — Design: a curve builder and beam elements along a curve (2026-11-23)
+
+- #3681. docs/dev/design/beamCurves.md: exudyn.curves already is the geometry layer (screw and polynomial segments,
+  splines with directors, the evaluation); missing are the construction in a row, symbolic curves, the orientation
+  modes and the conversion into elements. FEM codes (Abaqus, ANSYS, COMSOL, LS-DYNA, multibody codes): geometry
+  independent of the mesh, orientation by a reference vector or point per piece, nodes at the ends of the pieces,
+  kinks and branches as separate pieces. Works: lines, arcs, helices exactly, splines through points and frames,
+  concatenation with C1, C2 by quintic transitions, the orientation by rotation-minimizing director, up-vector or
+  frames plus a twist, every beam type from the frames, the stress-free reference. With approximation: symbolic
+  curves (not arc-length, not a C++ segment type) as quintic splines with a tolerance, the element axis between the
+  nodes. Not: kinks and networks in one chain, Frenet frames, 3D reeving in closed form.
+- Proposal: `curves.CurveBuilder` (Line, Arc, Helix, Twist, Points, Function, Close; Segments()) and
+  `beams.GenerateBeamElementsAlongCurve`; decisions B1-B6 wait for the maintainer.
+<a id="rg23-13-1"></a>
+### RG23.13.1 — GenerateBeamElementsAlongLine for all beam elements (2026-11-23)
+
+- #3680. The implementation moved from the deprecated GenerateStraightBeam (which now calls it) into
+  GenerateBeamElementsAlongLine; new: ObjectANCFBeam (NodePointSlope23 with the slopes of the cross section frame,
+  2 or 3 nodes by the template, the middle node at the middle of the element) and ObjectBeamGeometricallyExact (rigid
+  body nodes of `nodeType`, by GetRigidBodyNode with the frame); `axisY` sets the local y-axis of the cross section,
+  projected normal to the line (default: ComputeOrthonormalBasis of the direction). The items are created in the same
+  order as before; wrong sizes of the ground constraints and 2D lines with z raise now (the old code built the
+  ValueError without raising it); 2D positions are accepted for the planar beams as before. EI, EA, GA stay unused.
+- **generateBeamElementsAlongLineTest.py** (5.013335): a cantilever of 8 elements along an inclined line with axisY
+  = z, EI about the local y-axis ten times that about z, a tip force along the local y-axis: the deflection against
+  F L^3/(3 EI_z) + F L/GA_y, ObjectANCFCable 4.6e-5 (without shear), 3-node ObjectANCFBeam 4.6e-5, the linear
+  2-node ObjectANCFBeam and ObjectBeamGeometricallyExact (EP and Rxyz nodes) 0.4 % low; the counts of nodes,
+  elements and constraints; the frame of the clamped node equal to the frame of the line. A wrong orientation would
+  give a tenth of the deflection.
+<a id="rg23-5-3-6"></a>
+### RG23.5.3.6 — ObjectANCFBeam: StrainLocal, CurvatureLocal, ForceLocal, TorqueLocal (2026-11-23)
+
+- #3679. SectionStrains (CObjectANCFBeam.cpp): the axial and shear deformation and the twist and curvature of the
+  kernel, minus the stress-free state (reference strains and, with strainIsRelativeToReference, those of the reference
+  nodes), at the Gauss points of the reduced integration; constant in the 2-node element, linear through the two points
+  in the 3-node element - the values of the elastic forces, not the shear-locking field elsewhere. The forces and
+  moments are the diagonal stiffness times them, without damping, as for ObjectBeamGeometricallyExact. StrainLocal is
+  the Voigt vector of the other 3D beams, $[\gamma_1, 0, 0, 0, \gamma_3, \gamma_2]$.
+- **beamSectionOutputDrawingTest.py** (8.5), part (a): cantilevers of ObjectANCFBeam with 2 and 3 nodes and of
+  ObjectBeamGeometricallyExact under an axial tip force and under a tip moment: strain and force, curvature and moment
+  at both ends and the middle of every element against F/EA, F, M/EI, M, no shear, twist or other bending; largest
+  relative error 4e-7 (2 nodes), 1e-11 (3 nodes), 1e-8 (geometrically exact). With both loads at once the axial force
+  times the deflection changes the moment by 10 % - the first version of the test mixed them.
+<a id="rg23-5-3-5"></a>
+### RG23.5.3.5 — The slope vectors drawn as a basis (2026-11-23)
+
+- #3678. EXUvis::DrawNodalSlopes: each slope vector of length `nodes.basisSize` times its length (a stretched slope
+  shows), in the color of its axis, as cylinder and cone or as a line with `nodes.drawNodesAsPoint`, the radius
+  0.025 basisSize as for showBasis. NodePoint2DSlope1 (r_x red), NodePointSlope1 (r_x red; before always along x, its
+  GetRotationMatrix is the unit matrix), NodePointSlope12 (r_x red, r_y green), NodePointSlope23 (r_y green, r_z blue).
+  `nodes.showBasis` draws the frame of GetRotationMatrix for NodePoint2DSlope1, NodePointSlope12 and NodePointSlope23
+  (the symmetric basis of the slopes, its third vector normal to them); NodePointSlope1 has no frame. The definitions
+  and the setting descriptions say so.
+- Found: the drawing of NodePointSlope12 cast its node to CNodePointSlope23, so its slopes were drawn in the frame of
+  the other node type; fixed with the new drawing.
+- **beamSectionOutputDrawingTest.py**, part (c): the two slope lines of the tip node of the 3-node ObjectANCFBeam are
+  basisSize times the slopes (4e-8, float graphics) in green and blue; showBasis draws three lines along the columns of
+  the node rotation matrix.
+<a id="rg23-12-5"></a>
+### RG23.12.5 — The contour colors on the cross section geometry of the 3D beams (2026-11-23)
+
+- #3677. UpdateGraphicsBeam3D drew the quads of the section polygon in the body color; the contour value at the two
+  sections of a quad is now interpolated along the axis between the values at the element ends, as for the line
+  drawing. Applies to ObjectBeamGeometricallyExact and ObjectANCFBeam (the latter has the section quantities since
+  RG23.5.3.6). rollerCoasterFlexible.py with the contour of TorqueLocal z after the static sag: the bending moments
+  between the posts, -927 to 630 Nm, raytraced and looked at.
+- **beamSectionOutputDrawingTest.py**, part (b): the bending moment under a transverse tip force; the colors of the
+  768 vertices of the section triangles equal those of the line drawing of the same model at the same element and
+  axial position (difference 0), 4 distinct colors for the 2-node elements (constant moment per element), 33 for the
+  3-node ObjectANCFBeam.
+- The question of the maintainer, that the track of rollerCoasterFlexible.py looks high and narrow: measured in the
+  frame of each element, the drawn girder is 0.2 high (along the up direction of the curve) and 0.9 wide at all
+  elements and all stored times, as defined; a view along the track at the start shows the flat girder. Left as is;
+  reported.
 <a id="rg23-12-4"></a>
 ### RG23.12.4 — A deformation scale for the drawing of beams (2026-11-24)
 
