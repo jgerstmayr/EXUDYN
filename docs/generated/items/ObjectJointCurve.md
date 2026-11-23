@@ -6,7 +6,7 @@
 (sec-item-objectjointcurve)=
 # ObjectJointCurve
 
-A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.
+A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.
 
 ## Interface
 
@@ -62,6 +62,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 (description-objectjointcurve)=
 ## Detailed description
+
+How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
 
 ### Definition of quantities
 
@@ -190,4 +192,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(joint, exu.OutputVariableType.Slidin
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM), [`markerSuperElementCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerSuperElementCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`rollerCoaster.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py) (Ex), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM), [`markerSuperElementCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerSuperElementCurveTest.py) (TM)

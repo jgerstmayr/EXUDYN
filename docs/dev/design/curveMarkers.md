@@ -355,7 +355,9 @@ kept as an option for the cable if the curve must pass through the nodes exactly
 **`ObjectANCFBeam`** is left out for now (maintainer 2026-11-22): its axis is linear in each element, so a B-spline
 over its nodes would lie off the element axis by the sagitta of each element ($h^2/(8R)$), and its frame would come
 from interpolated directors. A continuous curve on it needs an extension of the element to a cubic interpolation of the
-axis (for example with 3 nodes), later.
+axis (for example with 3 nodes), later. Evaluated 2026-11-23 (plan steps RG23.5.3 and RG23.12): a third node makes the
+axis quadratic, still C0 across elements, and brings the B-spline within $O(h^3)$ of the axis; the decisions before the
+work are in the plan. `ObjectBeamGeometricallyExact` needs no third node for a curve: its elements are screws.
 
 The continuity is thus a property of the marker's construction - chosen with it (C1, C2, C3 or C4) - and not of the
 carrier.

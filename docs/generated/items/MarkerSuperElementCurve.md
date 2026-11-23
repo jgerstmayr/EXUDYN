@@ -41,6 +41,8 @@ Drawn as [all markers](#sec-drawing-markers).
 (description-markersuperelementcurve)=
 ## Detailed description
 
+How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
 ### The curve of the samples
 
 Sample $j$, at the curve parameter $t_j$ of `sampleParameters` (increasing), is the weighted mean of its mesh nodes,

@@ -37,6 +37,8 @@ Drawn as [all markers](#sec-drawing-markers).
 (description-markerbeamcurve)=
 ## Detailed description
 
+How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
 ### The curve along the cable
 
 The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the second node of each the first of the next;
@@ -103,4 +105,4 @@ exu.sys['testResult'] = curve['position'][0][0] #1.2
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)

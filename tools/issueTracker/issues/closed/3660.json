@@ -1,0 +1,15 @@
+{
+  "number": 3660,
+  "title": "curveMarkersDemo.py: the curve markers in one model, with the problems they can show",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "A small example: a bead on a rigid wire, a sleeve on a flexible cable, a ball on a tube; it shows the constraint force at a jump of the curvature of a C1 track against a C2 track, the error of the steps that switch the segment, and what exudyn.diagnostics records; to be extended by the beams of RG23.5.3.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 14:16",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "New example curveMarkersDemo.py: beads on a C1 and a C2 wire through the same points, a sleeve on a flexible zip line of ANCF cables, a marble rolling on two rails; it shows the jump and the ringing of the joint force where the curvature of a C1 curve jumps, the constraint error of the steps that switch a segment and how to remove it, and the diagnostics of the curve items.",
+  "resolvedInVersion": "1.13.843"
+}

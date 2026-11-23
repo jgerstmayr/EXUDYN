@@ -1,0 +1,15 @@
+{
+  "number": 3659,
+  "title": "The manual page of the curves: segments, frames, continuity, the markers, the segments of the users and their switching, the closest point, the limits",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "A theory page docs/manual/theoryCurves.md: how a curve is built (exudyn.curves, polynomial and screw segments), its frame of the tangent and a director, the continuity a use needs, the three curve markers and their carriers, the segment as a state of the user switched after a step (the error of a switching step), the closest point of the contact, exudyn.diagnostics, and the limits; the item descriptions link to it.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 14:15",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The manual has a section on curves in space (theoryCurves.md): how a curve is built of polynomial and screw segments with exudyn.curves, its frame of the tangent and a director, how smooth it must be for a point, a locked frame or a continuous angular acceleration, the three curve markers and the coordinates of their segments, the segment as a state of the joint or contact and the error of a step that switches it (removed by a small discontinuous iteration tolerance), the closest point of ObjectContactSphereCurve and its limits. The curve item pages link it; the diagnostics table of the solver lists closestPoint and segmentJump.",
+  "resolvedInVersion": "1.13.842"
+}

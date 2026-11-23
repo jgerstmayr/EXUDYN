@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
 * @class        VisualizationObjectJointCurve
-* @brief        A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter \f$s\f$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and \f$s\f$ at the start of the step.
+* @brief        A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve), at the curve parameter \f$s\f$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and \f$s\f$ at the start of the step.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  00:35:11 (last modified)
+* @date         2026-11-23  13:58:08 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

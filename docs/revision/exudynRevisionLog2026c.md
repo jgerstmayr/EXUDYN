@@ -7226,6 +7226,44 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-8"></a>
+### RG23.8 — The documentation of the curve markers; the beam steps RG23.5.3 and RG23.12 (2026-11-23)
+
+- **RG23.5.3 and RG23.12** (maintainer 2026-11-23: a third node for ObjectANCFBeam as for
+  ObjectBeamGeometricallyExact2D, the same for ObjectBeamGeometricallyExact if feasible; the evaluation and the
+  decisions first). Written into the plan with the decisions D1-D7 (ANCFBeam) and E1-E3 (geometrically exact beam):
+  - ObjectANCFBeam: a third node makes position and cross-section vectors quadratic, the curvature linear, the
+    element still C0 across elements; the B-spline of MarkerBeamCurve then lies within $O(h^3)$ of the axis instead of
+    the sagitta $O(h^2)$. Feasible now; the change runs through CObjectANCFBeam.cpp (nNodes = 2 as a constant, the
+    pair q0, q1, the AutoDiff on 18 coordinates), MarkerBodyBeamShape, ObjectJointSliding and the beam helpers. A C1
+    cubic axis would need $\mathbf r_x$ per node, another element; not proposed.
+  - ObjectBeamGeometricallyExact: its two-node element is a screw (constant strain on SE(3)), exact for helices; a third
+    node needs an SE(3) interpolation of order 2 with a new inertia and analytic Jacobian - a new element. The curve
+    marker does not need it: the B-spline over the nodal positions with the frame from the nodal rotations.
+    Proposed: the marker first (RG23.12.1), the 3-node element only if a model needs it (RG23.12.2).
+- #3659. **docs/manual/theoryCurves.md**, *Curves in space*, after the contact chapter: the segments and the curve
+  parameter (polynomial in Bernstein form, screws; the constructors of exudyn.curves and the continuity at their
+  joints; Curve.JointJump; an example of a line into an arc, C1 directly and C2 through TransitionSegment, run:
+  JointJump 1 against 1e-13), the frame of the tangent and a director, the continuity a use needs, the three markers
+  and their coordinates, the segment as a state of the user and the error of a switching step, the closest point of
+  the contact and its limits, what a run tells. The five item pages link it; ObjectJointCurve and
+  GetMarkerCurveOutput name MarkerSuperElementCurve as well; the diagnostics table of solver.md has `closestPoint` and
+  `segmentJump`. RG9.7 got its note: for curves done, the rest is RG23.11, RG23.5.3, RG23.12 and RG24.
+- Checked while writing: ObjectContactSphereCurve runs with RK44 (the rails of contactSphereCurveTest (b), 20000 steps:
+  the travel exact to 3e-13, the segments switched); its output Position is the contact point, not the curve point.
+- #3660. **curveMarkersDemo.py**: (a) two beads through a valley on rigid wires through the same 9 points, C1
+  (cubic Hermite with the tangents of the neighbours, JointJump of $\mathbf r''$ up to 0.197) and C2 (SplineCurve,
+  7e-15): the largest change of the joint force in a step 3.19 N against 0.043 N, and the force of the C1 bead rings
+  after each jump of the curvature (up to 10 N against a weight of 1 N, generalized-alpha with the default spectral
+  radius); the constraint errors of the switching steps 7.3e-7 and 1.6e-9, with
+  `discontinuous.iterationTolerance` = 1e-10 (repeatSwitchingSteps) 1.8e-12 and 7.2e-11; (b) a sleeve of 1 kg with
+  locked rotations on a clamped zip line of 12 ANCF elements (MarkerBeamCurve), constraint error 1.9e-10; (c) a marble
+  rolling with friction on two spline rails (ObjectContactSphereCurve), the initial s from the contact points of the
+  start. 3000 steps, 1.4 s. Raytraced images at the start, a third and the end looked at.
+- Found on the way: with friction 0.8 the marble's first steps failed in Newton (the friction regime at the start,
+  numerical Jacobian); 0.3 rolls the same without failures. The raytraced images of a solution need
+  `SetSolutionState(..., ConfigurationType.Current)`: `RedrawAndGetImage(useRaytracer=True)` updates the visualization
+  state from the current one, so a state set into `Visualization` is overwritten and every image shows the last step.
 <a id="rg23-7-1"></a>
 ### RG23.7.1 — ObjectContactSphereCurve: a sphere against a tube (2026-11-23)
 

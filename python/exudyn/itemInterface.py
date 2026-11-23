@@ -10162,7 +10162,7 @@ class VObjectJointCurve:
         return str(dict(self))
 
 class ObjectJointCurve:
-    r"""A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter :math:`s`, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked.
+    r"""A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve), at the curve parameter :math:`s`, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked.
     
     The data node holds the active segment of the curve and :math:`s` at the start of the step.
     

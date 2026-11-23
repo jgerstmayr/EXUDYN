@@ -14,4 +14,5 @@ theoryRotations
 theoryFEM
 theoryModal
 theoryContact
+theoryCurves
 ```

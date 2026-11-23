@@ -15188,7 +15188,9 @@ definitions.append(ItemDefinition(
     #at rest on top of the tube: 0.05 + 0.1 - m*g/k
     exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[2] #0.1499
     """,
-    detailedDescription=r"""    #### Definition of quantities
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
+    #### Definition of quantities
 
     | intermediate variables | symbol | description |
     |---|---|---|
@@ -19772,7 +19774,7 @@ definitions.append(ItemDefinition(
     static constexpr Index torquesStartIndex = 4; //!< first algebraic coordinate of the torques (with rotation constraints)
 """,
     cParentClass=ParentClassCObjectConstraint,
-    overallDescription=r'A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.',
+    overallDescription=r'A joint that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve), at the curve parameter $s$, a coordinate of the joint; the rotations of marker m0 about the tangent, the normal and the binormal of the curve can be locked. The data node holds the active segment of the curve and $s$ at the start of the step.',
     classType=ClassTypeObject,
     miniExample=r"""    #a mass point slides under gravity on a straight line, inclined by 30 degrees, on the ground
     import exudyn.curves as curves
@@ -19794,7 +19796,9 @@ definitions.append(ItemDefinition(
     #s = g sin(30 deg) t^2/2 = 0.625
     exu.sys['testResult'] = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)
 """,
-    detailedDescription=r"""    #### Definition of quantities
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
+    #### Definition of quantities
 
     | intermediate variables | symbol | description |
     |---|---|---|

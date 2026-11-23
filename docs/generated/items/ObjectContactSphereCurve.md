@@ -73,6 +73,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 (description-objectcontactspherecurve)=
 ## Detailed description
 
+How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
 ### Definition of quantities
 
 | intermediate variables | symbol | description |
@@ -145,4 +147,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM)

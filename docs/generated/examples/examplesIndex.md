@@ -45,6 +45,7 @@ contactCurveWithLongCurve
 contactPrimitivesShowcase
 coordinateSpringDamper
 craneReevingSystem
+curveMarkersDemo
 dispyParameterVariationExample
 doublePendulum2D
 finiteSegmentMethod

@@ -2537,7 +2537,9 @@ definitions.append(ItemDefinition(
     curve = mbs.GetMarkerCurveOutput(mCurve, s=0.25*np.pi)
     exu.sys['testResult'] = curve['position'][0][0] #0.5
     """,
-    detailedDescription=r"""    #### The curve on the marker
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
+    #### The curve on the marker
 
     With the position $\LU{0}{\pv}_m$, the rotation matrix $\LU{0m}{\Rot}$, the velocity $\LU{0}{\vv}_m$, the
     angular velocity $\LU{0}{\tomega}_m$ and the Jacobians $\LU{0}{\Jm_{pos}}$, $\LU{0}{\Jm_{rot}}$ of the marker
@@ -2636,7 +2638,9 @@ definitions.append(ItemDefinition(
     curve = mbs.GetMarkerCurveOutput(mCurve, s=1.2)
     exu.sys['testResult'] = curve['position'][0][0] #1.2
     """,
-    detailedDescription=r"""    #### The curve along the cable
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
+    #### The curve along the cable
 
     The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the second node of each the first of the next;
     with `closed`, the second node of the last element is the first of the first. The node $k$ has the curve parameter
@@ -2769,7 +2773,9 @@ definitions.append(ItemDefinition(
     curve = mbs.GetMarkerCurveOutput(mCurve, s=1.2)
     exu.sys['testResult'] = curve['position'][0][0] #1.2
     """,
-    detailedDescription=r"""    #### The curve of the samples
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+
+    #### The curve of the samples
 
     Sample $j$, at the curve parameter $t_j$ of `sampleParameters` (increasing), is the weighted mean of its mesh nodes,
     as the point of MarkerSuperElementPosition: with the frame of the superelement (position $\pv_f$, rotation $\Am$; the

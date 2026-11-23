@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 772 | 1.13.841 |
+| 1.13 | Newborn | 774 | 1.13.843 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.843** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` curveMarkersDemo.py: the curve markers in one model, with the problems they can show (#3660)
+  - description: A small example: a bead on a rigid wire, a sleeve on a flexible cable, a ball on a tube; it shows the constraint force at a jump of the curvature of a C1 track against a C2 track, the error of the steps that switch the segment, and what exudyn.diagnostics records; to be extended by the beams of RG23.5.3.
+  - **notes:** New example curveMarkersDemo.py: beads on a C1 and a C2 wire through the same points, a sleeve on a flexible zip line of ANCF cables, a marble rolling on two rails; it shows the jump and the ringing of the joint force where the curvature of a C1 curve jumps, the constraint error of the steps that switch a segment and how to remove it, and the diagnostics of the curve items.
+  - date resolved: **2026-11-23 14:16**, date raised: 2026-11-23
+- **1.13.842** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The manual page of the curves: segments, frames, continuity, the markers, the segments of the users and their switching, the closest point, the limits (#3659)
+  - description: A theory page docs/manual/theoryCurves.md: how a curve is built (exudyn.curves, polynomial and screw segments), its frame of the tangent and a director, the continuity a use needs, the three curve markers and their carriers, the segment as a state of the user switched after a step (the error of a switching step), the closest point of the contact, exudyn.diagnostics, and the limits; the item descriptions link to it.
+  - **notes:** The manual has a section on curves in space (theoryCurves.md): how a curve is built of polynomial and screw segments with exudyn.curves, its frame of the tangent and a director, how smooth it must be for a point, a locked frame or a continuous angular acceleration, the three curve markers and the coordinates of their segments, the segment as a state of the joint or contact and the error of a step that switches it (removed by a small discontinuous iteration tolerance), the closest point of ObjectContactSphereCurve and its limits. The curve item pages link it; the diagnostics table of the solver lists closestPoint and segmentJump.
+  - date resolved: **2026-11-23 14:15**, date raised: 2026-11-23
 - **1.13.841** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereCurve: a sphere against a tube, a curve marker with a radius (#3658)
   - description: A penalty contact between a sphere (marker 0) and a curve marker with a radius (marker 1), rigid or deformable: the closest point of the curve to the sphere center by a local Newton iteration in s, on the active segment during the Newton iteration of a step and across the segments after it, with the segment switched by a hysteresis as ObjectJointCurve; failures recorded in exudyn.diagnostics. The contact law and friction of the primitive contacts; the force on the curve by its Jacobians at the closest point. The curve markers get GetCurveRange. Test model: a ball at rest on an arc, sliding and rolling on two inclined rails through the segments, resting on a clamped ANCF cable.
   - **notes:** ObjectContactSphereCurve: a penalty contact of a sphere with a tube, a curve marker with a radius - a rigid curve, a curve on ANCF cables or in a mesh: the closest point is followed by a local Newton iteration on the active segment of the curve, with the contact law and friction of the other sphere contacts; balls on rails, on wires and on flexible tubes.
