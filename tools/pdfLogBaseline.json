@@ -29,17 +29,7 @@
   },
   {
    "kind": "box too high",
-   "key": "\\PYG{n}{mbs}\\PYG{o}{.}\\PYG{n+nf}{CreateGround}\\PYG{p}{(}\\PYG{n}{graphicsDataList}\\PYG{o}{=}\\PYG{p}{[",
-   "count": 1
-  },
-  {
-   "kind": "box too high",
    "key": "\\PYG{n}{mbs}\\PYG{o}{.}\\PYG{n+nf}{PlotSensor}\\PYG{p}{(}\\PYG{n}{sensorNumber}\\PYG{p}{,} \\PYG{n}{compon",
-   "count": 1
-  },
-  {
-   "kind": "box too high",
-   "key": "\\PYG{n}{nTiles} \\PYG{o}{=} \\PYG{l+m+mi}{64}\\PYG{p}{,} \\PYG{n}{smoothContour}\\PYG{o}{=}\\PYG{k+kc}{Tru",
    "count": 1
   },
   {
@@ -1295,7 +1285,7 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxstylestrong{pointsPerSegment}",
-   "count": 2
+   "count": 3
   },
   {
    "kind": "line too wide",
@@ -1770,7 +1760,7 @@
   {
    "kind": "line too wide",
    "key": "set true, if item is shown in visualization and false if it is not shown",
-   "count": 2
+   "count": 3
   },
   {
    "kind": "line too wide",

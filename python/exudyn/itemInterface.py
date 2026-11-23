@@ -149,15 +149,16 @@ __all__ = [
     'MarkerBodyCable2DShape', 'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates',
     'VMarkerBodyBeamShape', 'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser',
     'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve', 'MarkerRigidCurve',
-    'VMarkerBeamCurve', 'MarkerBeamCurve', 'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce',
-    'VLoadTorqueVector', 'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional',
-    'LoadMassProportional', 'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate',
-    'VLoadDistributed', 'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject',
-    'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement', 'SensorSuperElement',
-    'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad',
-    'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh',
-    'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic',
-    'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin',
+    'VMarkerBeamCurve', 'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve',
+    'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
+    'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
+    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed',
+    'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody',
+    'SensorBody', 'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree',
+    'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
+    'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
+    'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'MaterialSolidMooneyRivlin',
     ]
 
 
@@ -11474,6 +11475,87 @@ class MarkerBeamCurve:
         yield 'markerType', 'BeamCurve'
         yield 'name', self.name
         yield 'bodyNumbers', self.bodyNumbers
+        yield 'closed', self.closed
+        yield 'director', self.director
+        yield 'referenceSegments', self.referenceSegments
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VMarkerSuperElementCurve:
+    """Visualization data for MarkerSuperElementCurve.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerSegment: the number of points per segment of the drawn curve
+
+        color: RGBA color of the curve; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerSegment = pointsPerSegment
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerSegment', self.pointsPerSegment
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MarkerSuperElementCurve:
+    """A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples.
+    
+    The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on all coordinates of the superelement. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
+    
+    Args:
+        name: marker's unique name; type: str
+
+        bodyNumber: the superelement: ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM or ObjectGenericODE2; type: ObjectIndex
+
+        sampleParameters: the curve parameters of the samples, increasing; at least 2 samples, 3 for a closed curve; type: array_like
+
+        meshNodeNumbers: the mesh nodes of all samples, sample after sample; type: array_like
+
+        numberOfMeshNodes: the number of mesh nodes of each sample; empty: 1 for each sample; type: array_like
+
+        weightingFactors: the weights of the mesh nodes of all samples, as meshNodeNumbers, the weights of a sample summing up to 1; empty: equal weights; type: array_like
+
+        closed: true for a closed curve, which needs referenceSegments; type: bool
+
+        director: a vector in the body frame whose part normal to the tangent is the normal of the frame; type: [float,float,float]
+
+        referenceSegments: the segments of a reference curve in the body frame, as exudyn.curves writes them, through the reference positions of the samples at their parameters; the curve is then this reference curve plus the B-spline of the displacements of the samples; empty for the B-spline of the sample positions; type: array_like
+
+        visualization: visualization data, see VMarkerSuperElementCurve
+
+    """
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), sampleParameters = [], meshNodeNumbers = [], numberOfMeshNodes = [], weightingFactors = [], closed = False, director = [0.,0.,1.], referenceSegments = [], visualization = None):
+        self.name = name
+        self.bodyNumber = bodyNumber
+        self.sampleParameters = np.array(sampleParameters)
+        self.meshNodeNumbers = copy.copy(meshNodeNumbers)
+        self.numberOfMeshNodes = copy.copy(numberOfMeshNodes)
+        self.weightingFactors = np.array(weightingFactors)
+        self.closed = closed
+        self.director = np.array(director)
+        self.referenceSegments = CheckForValidNumpyArray(referenceSegments)
+        self.visualization = _ItemVisualization(visualization, VMarkerSuperElementCurve)
+
+    def __iter__(self):
+        yield 'markerType', 'SuperElementCurve'
+        yield 'name', self.name
+        yield 'bodyNumber', self.bodyNumber
+        yield 'sampleParameters', self.sampleParameters
+        yield 'meshNodeNumbers', self.meshNodeNumbers
+        yield 'numberOfMeshNodes', self.numberOfMeshNodes
+        yield 'weightingFactors', self.weightingFactors
         yield 'closed', self.closed
         yield 'director', self.director
         yield 'referenceSegments', self.referenceSegments

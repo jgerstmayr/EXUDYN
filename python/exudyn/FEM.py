@@ -3538,6 +3538,51 @@ class FEMinterface:
         return [oGenericODE2, allNodeList]
         
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def CurveSamples(self, segments, sampleParameters, numberOfNodes=4):
+        """the samples of a curve embedded in the mesh, for MarkerSuperElementCurve: each sample is the point of the curve
+        at its parameter, as the weighted mean of the numberOfNodes mesh nodes nearest to it, with the affine weights of
+        least norm that reproduce the point exactly (a single node where the point is a node); the curve and the mesh in
+        the same coordinates, those of the mesh nodes (the body frame of an ObjectFFRFreducedOrder)
+
+        Args:
+            segments: the matrix of the curve, as exudyn.curves writes it, in the coordinates of the mesh
+            sampleParameters: the curve parameters of the samples, increasing
+            numberOfNodes: the number of mesh nodes of a sample, at least 4, not all in a plane near the sample
+
+        Returns:
+            a dict with sampleParameters, meshNodeNumbers, numberOfMeshNodes, weightingFactors and referenceSegments,
+            the parameters of MarkerSuperElementCurve: MarkerSuperElementCurve(bodyNumber=body, **fem.CurveSamples(...))
+        """
+        from exudyn.cUtilities import Curve
+        nodes = np.array(self.GetNodePositionsAsArray(), dtype=float)
+        if len(nodes) == 0:
+            raise ValueError('FEMinterface.CurveSamples: the mesh has no nodes')
+        if numberOfNodes < 4:
+            raise ValueError('FEMinterface.CurveSamples: numberOfNodes must be at least 4')
+        curve = Curve(np.array(segments, dtype=float))
+        size = np.max(np.max(nodes, axis=0) - np.min(nodes, axis=0))
+        meshNodeNumbers, numberOfMeshNodes, weightingFactors = [], [], []
+        for s in sampleParameters:
+            point = np.array(curve.Evaluate(curve.FindSegment(s), s)['position'][0])
+            distances = np.array([cMath.norm(x - point) for x in nodes])
+            nearest = list(np.argsort(distances)[:numberOfNodes])
+            if distances[nearest[0]] <= 1e-12*size:
+                (selected, weights) = ([nearest[0]], np.array([1.]))
+            else:
+                A = np.vstack([np.ones(len(nearest)), nodes[nearest].T])
+                weights = np.linalg.lstsq(A, np.concatenate([[1.], point]), rcond=None)[0]
+                selected = nearest
+                if cMath.norm(nodes[selected].T @ weights - point) > 1e-8*size:
+                    raise ValueError('FEMinterface.CurveSamples: the point of the curve at s = ' + str(s) + ' is not reproduced by its '
+                                     + str(numberOfNodes) + ' nearest mesh nodes; use more nodes')
+                kept = [k for k in range(len(selected)) if abs(weights[k]) > 1e-12*np.max(np.abs(weights))] #without the zero weights
+                (selected, weights) = ([selected[k] for k in kept], weights[kept])
+            meshNodeNumbers += [int(i) for i in selected]
+            numberOfMeshNodes.append(len(selected))
+            weightingFactors += list(weights)
+        return {'sampleParameters': list(sampleParameters), 'meshNodeNumbers': meshNodeNumbers, 'numberOfMeshNodes': numberOfMeshNodes,
+                'weightingFactors': weightingFactors, 'referenceSegments': np.array(segments, dtype=float)}
+
     def CreateTetrahedralBlockMesh(self, size=[1,1,1], divisions=[2,2,2], meshOrder=1, position=[0,0,0]):
         """create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x
         divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10

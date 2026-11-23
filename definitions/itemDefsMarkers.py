@@ -2742,3 +2742,136 @@ definitions.append(ItemDefinition(
         ],
     ))
 
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerSuperElementCurve   ++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerSuperElementCurve',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r"""A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples. The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on all coordinates of the superelement. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #a curve along the mesh nodes on an edge of a block of tetrahedra (ObjectSolidFEM)
+    from exudyn.FEM import FEMinterface
+    fem = FEMinterface()
+    fem.CreateTetrahedralBlockMesh(size=[2, 0.2, 0.2], divisions=[8, 1, 1], position=[0, -0.1, -0.1])
+    [body, meshNodes] = fem.CreateSolidFEM(mbs, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
+    positions = fem.GetNodePositionsAsArray()
+    edge = sorted(fem.GetNodesOnLine([0, -0.1, -0.1], [2, -0.1, -0.1]), key=lambda i: positions[i][0])
+    mCurve = mbs.AddMarker(MarkerSuperElementCurve(bodyNumber=body, sampleParameters=[positions[i][0] for i in edge],
+                                                   meshNodeNumbers=edge))
+
+    mbs.Assemble()
+    #the point at s = 1.2: on the edge
+    curve = mbs.GetMarkerCurveOutput(mCurve, s=1.2)
+    exu.sys['testResult'] = curve['position'][0][0] #1.2
+    """,
+    detailedDescription=r"""    #### The curve of the samples
+
+    Sample $j$, at the curve parameter $t_j$ of `sampleParameters` (increasing), is the weighted mean of its mesh nodes,
+    as the point of MarkerSuperElementPosition: with the frame of the superelement (position $\pv_f$, rotation $\Am$; the
+    global frame without one) its position is $\pv_j = \pv_f + \Am \sum_i w_{ji}\, \xv_i$ with the local positions
+    $\xv_i$ of its mesh nodes. Its mesh nodes are the next `numberOfMeshNodes`[j] entries of `meshNodeNumbers` (1 each
+    if empty), their weights those of `weightingFactors` (equal weights if empty). The curve of the segment $i$ between
+    the samples $i$ and $i+1$ is the cubic B-spline of the sample positions with the knots $t_j$ and the quasi-interpolant
+    of MarkerBeamCurve, which reproduces cubic polynomials, so that the curve passes the samples within $O(h^4)$; at the
+    ends of an open curve the missing samples are points of the cubic polynomial through the 4 end samples. The curve is
+    continuous with its first and second derivative.
+
+    With `referenceSegments`, a curve of exudyn.curves in the body frame that passes the reference positions of the
+    samples at their parameters $t_j$ (checked at Assemble), the curve is
+
+    $$
+    \rv(s) = \sum_j W_j(s)\, \pv_j + \Am \left( \rv_{ref}(s) - \sum_j W_j(s)\, \xv_{j,ref} \right) ,
+    $$
+
+    the reference curve plus the B-spline of the displacements of the samples: exact in the reference configuration. A
+    closed curve needs it; its length is the period of the curve parameter, the first sample after one turn at $t_0$
+    plus that length.
+
+    The frame is that of the tangent and the unit part of `director` (in the body frame) normal to it, and their cross
+    product. The Jacobians are on all coordinates of the superelement, those of the samples weighted with $W_j(s)$ and
+    the rotation of the frame; the angular velocity of the frame and its Jacobian follow from the change of the tangent
+    and of the director, the Jacobian of the curvature vector from those of $\rv'$, $\rv''$ and the director.
+
+    The segment is switched by the user after a step (ObjectJointCurve: PostNewtonStep); the coordinates of the user do
+    not change with it. The curve is drawn with pointsPerSegment points per segment.
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    addIncludesC='class CObjectSuperElement;\n#include <vector>\n#include "System/SuperElementMarkerInterface.h"\n#include "Linalg/GeometryCurve.h" //the reference curve of the marker\n',
+    addPublicC=r"""    mutable std::vector<ArrayIndex> sampleMeshNodes;    //!< the mesh nodes of each sample, at Assemble
+    mutable std::vector<Vector> sampleWeights;    //!< the weights of the mesh nodes of each sample
+    mutable std::vector<SuperElementMarkerInterface> sampleInterfaces;    //!< the interface of each sample, as MarkerSuperElementPosition
+    mutable std::vector<Vector3D> sampleReferencePositions;    //!< the reference positions of the samples in the body frame
+    mutable Real period = 0.;    //!< the period of the curve parameter of a closed curve, the length of the reference curve
+""",
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TIndex(ItemObject), destination=DestComp+DestParam,
+            pythonName='bodyNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'the superelement: ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM or ObjectGenericODE2'),
+        ItemParameter(type=TVector, destination=DestComp+DestParam,
+            pythonName='sampleParameters',
+            defaultValue='Vector()',
+            description=r'$[t_0,\, t_1,\, \ldots]\tp$the curve parameters of the samples, increasing; at least 2 samples, 3 for a closed curve'),
+        ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
+            pythonName='meshNodeNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'the mesh nodes of all samples, sample after sample'),
+        ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
+            pythonName='numberOfMeshNodes',
+            defaultValue='ArrayIndex()',
+            description=r'the number of mesh nodes of each sample; empty: 1 for each sample'),
+        ItemParameter(type=TVector, destination=DestComp+DestParam,
+            pythonName='weightingFactors',
+            defaultValue='Vector()',
+            description=r'the weights of the mesh nodes of all samples, as meshNodeNumbers, the weights of a sample summing up to 1; empty: equal weights'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='closed',
+            defaultValue=False,
+            description=r'true for a closed curve, which needs referenceSegments'),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='director',
+            defaultValue=CppValue('Vector3D({0.,0.,1.})', '[0.,0.,1.]'),
+            description=r'a vector in the body frame whose part normal to the tangent is the normal of the frame'),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='referenceSegments',
+            defaultValue='Matrix()',
+            description=r"""the segments of a reference curve in the body frame, as exudyn.curves writes them, through the reference positions of the samples at their parameters; the curve is then this reference curve plus the B-spline of the displacements of the samples; empty for the B-spline of the sample positions"""),
+        ItemParameter(type=TCurve, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='referenceCurve',
+            defaultValue=CppValue('EGeometry::Curve()', 'None', 'None (built at Assemble)'),
+            description=r'the curve of referenceSegments, built at Assemble'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('PostAssemble'),
+        ItemFunctionDef('ComputeCurveData'),
+        ItemFunctionDef('FindCurveSegment'),
+        ItemFunctionDef('SwitchCurveSegment'),
+        ItemFunctionDef('GetCurveODE2Coordinates'),
+        ItemFunctionDef('CurveCoordinatesDependOnSegment',
+            implementation='return false;'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemTypes('Marker', ['Curve'],
+            description=r'return marker type'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 3;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerSegment',
+            defaultValue=8,
+            description=r'the number of points per segment of the drawn curve'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the curve; R=-1.f means, that the default color of the markers is used'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+

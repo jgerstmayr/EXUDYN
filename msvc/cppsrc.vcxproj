@@ -152,6 +152,7 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerBodyRigid.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerBeamCurve.cpp" />
+    <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerKinematicTreeRigid.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerNodeCoordinate.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerNodeCoordinates.cpp" />

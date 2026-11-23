@@ -66,6 +66,10 @@ the first step on, and the check of the initial conditions no longer reports it 
 (the ends were straight), and adds the B-spline of the nodal displacements to an exact reference curve,
 `referenceSegments` (#3654); a joint with locked rotations on a flexible curve takes the change of its curvature into
 its Jacobian.
+**`MarkerSuperElementCurve`** (#3655) is the curve through points embedded in a superelement - `ObjectFFRFreducedOrder`,
+`ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` -, each a weighted mean of mesh nodes, continuous with its
+curvature, on an exact reference curve in the body frame if given; `FEMinterface.CurveSamples` embeds a curve in the
+mesh. `ObjectJointCurve` on it guides a body along a deformable solid or its reduced-order model.
 
 **Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
 cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of

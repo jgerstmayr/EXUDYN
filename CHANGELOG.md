@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 768 | 1.13.837 |
+| 1.13 | Newborn | 769 | 1.13.838 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.838** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementCurve: a C2 curve through sample points embedded in a superelement (FFRF, reduced order, solid FEM, GenericODE2), optionally on an exact reference curve; FEMinterface.CurveSamples (#3655)
+  - description: curveMarkers.md sections 4.5 and 4.6: the samples are weighted mesh nodes as MarkerSuperElementPosition; the curve is the cubic B-spline of their positions with knots at their curve parameters and the quasi-interpolant of MarkerBeamCurve (EGeometry::Curve::BSplineSegmentWeights), the ends of an open curve by the cubic through the 4 end samples; with referenceSegments in the body frame the reference curve plus the B-spline of the sample displacements, turning with the frame of the body; the director in the body frame. The Jacobians on all coordinates of the superelement (a subset per segment later). FEMinterface.CurveSamples embeds the points of a curve in the mesh: the nearest mesh nodes with the affine weights of least norm that reproduce the point. Test: a cantilever of tetrahedra under a tip force against the beam, the same mesh as ObjectFFRFreducedOrder, a mass point sliding along the curve of the reduced body.
+  - **notes:** MarkerSuperElementCurve: a curve, continuous with its curvature, through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), each a weighted mean of mesh nodes, optionally on an exact reference curve in the body frame; FEMinterface.CurveSamples embeds a curve in the mesh; ObjectJointCurve guides a body along it.
+  - date resolved: **2026-11-23 09:25**, date raised: 2026-11-23
 - **1.13.837** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve: elements of different length, the end elements continued with their slopes, an exact reference curve; the curvature Jacobian of the curve markers for locked rotations on flexible curves (#3654)
   - description: The rest of MarkerBeamCurve (curveMarkers.md section 4.6): the B-spline with knots at the nodes and the quasi-interpolant for unequal spacing, which reproduces cubic polynomials (shared in EGeometry::Curve::BSplineSegmentWeights for the coming MarkerSuperElementCurve); the virtual nodes beyond the ends of an open chain on the cubic polynomial of the end element, from the positions and slopes of its nodes, instead of the linear extrapolation that straightened the ends; referenceSegments, an exact reference curve through the reference nodes, plus the B-spline of the displacements (EGeometry::Curve::EvaluateFrame for a frame of given derivatives). ObjectJointCurve with locked rotations on a flexible curve took the derivative of the curvature terms as for a rigid curve: CurveMarkerData::curvatureJacobian, the derivative of the curvature vector by the coordinates (rigid curves: it turns with the frame; beam curves: by differences of the frame by r' and r''). ObjectANCFBeam needs a cubic extension of the element first and stays open.
   - **notes:** MarkerBeamCurve: elements of different length (knots at the nodes, the quasi-interpolant for unequal spacing), the end elements of an open chain continued with their slopes, and referenceSegments, an exact reference curve plus the B-spline of the nodal displacements; mbs.GetMarkerCurveOutput returns the curvature Jacobian, which ObjectJointCurve uses for locked rotations on a flexible curve.

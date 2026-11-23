@@ -38,6 +38,7 @@
         "src/ImplMarkers/CMarkerNodeUser.cpp",
         "src/ImplMarkers/CMarkerObjectODE2Coordinates.cpp",
         "src/ImplMarkers/CMarkerRigidCurve.cpp",
+        "src/ImplMarkers/CMarkerSuperElementCurve.cpp",
         "src/ImplMarkers/CMarkerSuperElementPosition.cpp",
         "src/ImplMarkers/CMarkerSuperElementRigid.cpp",
         "src/ImplNodes/CNode1D.cpp",

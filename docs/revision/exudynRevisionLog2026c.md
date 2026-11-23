@@ -7226,6 +7226,36 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-6"></a>
+### RG23.6 — MarkerSuperElementCurve on FFRF bodies and meshes (2026-11-23)
+
+- #3655. **The samples**: points of the body, each the weighted mean of mesh nodes as the point of
+  MarkerSuperElementPosition (`meshNodeNumbers` of all samples, `numberOfMeshNodes` per sample, `weightingFactors`),
+  at the curve parameters `sampleParameters`. Each sample keeps its SuperElementMarkerInterface, built in PostAssemble
+  without a coordinate subset, so the position, velocity and Jacobian of a sample come from the superelement's own
+  functions (`GetMarkerLocalPosition`, `GetMarkerLocalVelocity`, `GetAccessFunctionSuperElement`), modes included on
+  ObjectFFRFreducedOrder; the Jacobian columns are all coordinates of the superelement (a subset per segment later).
+- **The curve**: the B-spline of the sample positions with the knots at their parameters and the weights of
+  `EGeometry::Curve::BSplineSegmentWeights` (shared with MarkerBeamCurve); the virtual samples beyond the ends of an
+  open curve on the cubic (Lagrange) polynomial through the 4 end samples, so a cubic is reproduced up to the ends.
+  With `referenceSegments` in the body frame: $\rv(s) = \sum_j W_j \pv_j + \Am (\rv_{ref}(s) - \sum_j W_j \xv_{j,ref})$
+  - the correction turns with the frame, its Jacobian $-(\Am \delta)^\sim \Jm_\omega$ from the rotation Jacobian of the
+  reference node; a closed curve needs it, its length is the period. The director is in the body frame; the angular
+  velocity of the frame has the term of the turning director, $((\bv \cdot \dot \dv) - (\tv \cdot \dv)(\bv \cdot \dot
+  \tv))/|P\dv|\, \tv$; the curvature Jacobian by differences of EvaluateFrame in $\rv'$, $\rv''$ and the director.
+- **FEMinterface.CurveSamples(segments, sampleParameters, numberOfNodes)**: per sample the nearest mesh nodes with the
+  affine weights of least norm that reproduce the point ($\sum w = 1$, $\sum w \xv_i = \xv$, by lstsq), a single node
+  where the point is one, zero weights dropped; returns the keyword arguments of the marker.
+- Test model `markerSuperElementCurveTest.py` (17.043443): a cantilever of TET10 (2 x 0.2 x 0.2 m, 10 cells), the
+  straight axis embedded: (a) ObjectSolidFEM under a tip force, the curve against Euler-Bernoulli, tip 1.00434e-2
+  against 1e-2 (shear and mesh), the curve at the samples to 1.6e-8; (b) the same mesh as ObjectFFRFreducedOrder (HCB,
+  RBE2 at the clamped face - the frame - and the tip face, 4 eigen modes), the frame fixed: to (a) within 3e-5;
+  (c) a mass point (5 kg) along a curve on the top face of the reduced body under gravity, 1.03 m in 0.5 s, the
+  drift 6.9e-9 (the Newton tolerance 1e-10; 9e-7 with the default);
+  (d) the reduced body flying, turning and vibrating: $\Jm \dot \qv$ against the velocity and angular velocity, the
+  derivative by $s$ and the curvature Jacobian against differences, to 3.8e-8. Mini example (ObjectSolidFEM, a curve
+  along the nodes of an edge), its graphics reference.
+- Not tested in this step: ObjectFFRF and ObjectGenericODE2 (the same functions of CObjectSuperElement).
 <a id="rg23-5-2"></a>
 ### RG23.5.2 — MarkerBeamCurve: unequal elements, end slopes, reference curve, curvature Jacobian (2026-11-23)
 

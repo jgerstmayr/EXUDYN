@@ -1189,6 +1189,16 @@ bool MainMarkerBeamCurveIsRegistered = ClassFactoryItem<MainMarker>::Get().Regis
 		return item;
 	});
 
+bool MainMarkerSuperElementCurveIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("SuperElementCurve", []
+	{ //AUTO: 
+		CMarkerSuperElementCurve* cItem = new CMarkerSuperElementCurve();							//new point Marker
+		MainMarker* item = new MainMarkerSuperElementCurve(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerSuperElementCurve* vItem = new VisualizationMarkerSuperElementCurve();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
 bool MainLoadTorqueVectorIsRegistered = ClassFactoryItem<MainLoad>::Get().RegisterClass("TorqueVector", []
 	{ //AUTO: 
 		CLoadTorqueVector* cItem = new CLoadTorqueVector();							//new point Load

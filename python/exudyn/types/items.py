@@ -2318,6 +2318,27 @@ items = {
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the curve; R=-1.f means, that the default color of the markers is used'},
     },
   },
+  'MarkerSuperElementCurve': {
+    'kind': 'Marker',
+    'types': ['Curve'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the superelement: ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM or ObjectGenericODE2'},
+      'sampleParameters': {'type': 'Vector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the curve parameters of the samples, increasing; at least 2 samples, 3 for a closed curve'},
+      'meshNodeNumbers': {'type': 'ArrayIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the mesh nodes of all samples, sample after sample'},
+      'numberOfMeshNodes': {'type': 'ArrayIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the number of mesh nodes of each sample; empty: 1 for each sample'},
+      'weightingFactors': {'type': 'Vector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the weights of the mesh nodes of all samples, as meshNodeNumbers, the weights of a sample summing up to 1; empty: equal weights'},
+      'closed': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true for a closed curve, which needs referenceSegments'},
+      'director': {'type': 'Vector3D', 'size': '3', 'range': '', 'default': '[0.,0.,1.]', 'mustBeGiven': False, 'description': 'a vector in the body frame whose part normal to the tangent is the normal of the frame'},
+      'referenceSegments': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the segments of a reference curve in the body frame, as exudyn.curves writes them, through the reference positions of the samples at their parameters; the curve is then this reference curve plus the B-spline of the displacements of the samples; empty for the B-spline of the sample positions'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'pointsPerSegment': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '8', 'mustBeGiven': False, 'description': 'the number of points per segment of the drawn curve'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the curve; R=-1.f means, that the default color of the markers is used'},
+    },
+  },
   'LoadForceVector': {
     'kind': 'Load',
     'types': ['Force'],

@@ -198,6 +198,7 @@ markerBeamCurveTest
 markerNodeCoordinateReferenceTest
 markerRigidCurveTest
 markerSuperElementCoordinatesTest
+markerSuperElementCurveTest
 markerSuperElementRigidBeamTest
 markerSuperElementRigidSolidTest
 massPointNodesTest
