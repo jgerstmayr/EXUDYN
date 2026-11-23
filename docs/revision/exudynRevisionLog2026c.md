@@ -7226,6 +7226,29 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-47"></a>
+### RG4.47 — ObjectJointSliding: the sliding coordinate no multiplier (2026-11-23)
+
+- #3652, found with ObjectJointCurve (RG23.4.1), fixed on the maintainer's approval. The system forms the reaction
+  forces as $\sum_r z_r \partial e_r / \partial \qv$ over all algebraic equations; for ObjectJointSliding the row of the
+  sliding equation $\rv' \cdot \tlambda$ times its coordinate $\Delta s$ added $\Delta s\, \Sm'^T \tlambda$ to the cable
+  coordinates: no net force (the slope shape functions sum to zero), but the moment $\Delta s\, \rv' \times \tlambda$,
+  first order in the step size. ObjectJointSliding2D had it as well and was fixed in #3603 by zeroing the row of $s$ in
+  $\Cm_\qv$, which leaves the derivative of the sliding equation by the coordinates out of the Newton matrix; the 3D
+  joint now overrides `ComputeReactionForcesConnector` with the rows of the position and rotation constraints, as
+  ObjectJointCurve, and keeps its exact Jacobian (the transposed row of $s$ is $\partial(\Cm_\qv^T \tlambda)/\partial s$).
+  The 2D joint is left with #3603.
+- Both sliding joints added $\Delta s$ to the data coordinate in PostNewtonStep and took data plus algebraic coordinate
+  as the current sliding coordinate, so that between PostNewtonStep and the start of the next Newton iteration (which
+  zeroes the algebraic coordinates) the equations - and the outputs that read them - counted $\Delta s$ twice. Now
+  `GlobalSlidingCoordinate()` is the start-of-step value of the data node plus $\Delta s$, PostNewtonStep stores that
+  sum, and the outputs SlidingCoordinate, DisplacementLocal and Force (2D) use it; equal to the former values at the
+  end of a step.
+- Test model `slidingJointReactionTest.py` (4.2465685198): a mass point slides on a free cable bent to a quarter circle
+  (6 elements, no gravity, no supports); the linear momentum is kept to 4e-15 before and after; the angular momentum
+  changed by 13 % (800 steps; 25 % with 400, 6.5 % with 1600: first order) with the version before, now by 1.5e-4
+  relative, the error of the time integration. slidingJointRotationTest changes in the 6th digit (5.4716776 to
+  5.4716403); no other test changes.
 <a id="rg23-5"></a>
 ### RG23.5 — MarkerBeamCurve on the ANCF cables (2026-11-23)
 

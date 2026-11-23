@@ -274,6 +274,7 @@ def TestExamplesReferenceSolution():
         'massPointNodesTest.py':177.223954, #new 2026-11-22: mass points on slope and rigid-body nodes, rigid bodies and beams refused on slope nodes (#3649)
         'markerBeamCurveTest.py':549.027014, #new 2026-11-23: MarkerBeamCurve: C2 at the element boundaries, Jacobians, ObjectJointCurve on a flexible cantilever against ObjectJointSliding, a closed ring (#3651)
         'jointCurveTest.py':14.40943972, #new 2026-11-22: ObjectJointCurve on MarkerRigidCurve: helix (analytic), against ObjectJointSliding on fixed ANCF cables, a rigid body with locked rotations on a looping, a point on a turning disc (energy, momentum) (#3650)
+        'slidingJointReactionTest.py':4.2465685198157725, #new 2026-11-23: ObjectJointSliding on a free bent cable keeps the linear and angular momentum; the change of the sliding coordinate no multiplier (#3652)
         'markerRigidCurveTest.py':10.55039127, #new 2026-11-22: MarkerRigidCurve on a rigid body, a rigid node and a kinematic-tree link against the curve moved by hand, the Jacobians, mbs.GetMarkerCurveOutput (#3647)
         'curvesTest.py':31.000064349372842, #new 2026-11-22: exudyn.cUtilities.Curve and exudyn.curves, screws, splines, transitions, boxes, the closest point, the switch of the segment (#3646)
         'convexConvexContactTest.py':9.948739074122265, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 9.948739073691192;2026-11-07: an icosahedron dropped flat, the points in contact in the first blocks (#3349), before 8.769306311053006; 2026-11-07: the resting icosahedron, EPA refined (#3346), before 7.769306311053007; 2026-11-07: the resting cube, EPA (#3338), before 6.769306311053007; new 2026-11-07: ObjectContactConvexConvex, Distance, the contact points of faces, friction, the user function (#3331)
@@ -395,7 +396,7 @@ def TestExamplesReferenceSolution():
         'persistentThreadsTest.py':9.803795126547822, #new 2026-11-11: exu.special.solver.StartPersistentThreads (#3437)
         'threadPlacementTest.py':-5.988047563090855, #new 2026-11-13: exu.special.solver.pinThreadsToCores and workersIdleSpinTime (#3494)
         'parallelResidualTest.py':-7.298045513530521, #new 2026-11-13: objects, loads, reaction forces and algebraic equations of a residual in one parallel region (#3494)
-        'slidingJointRotationTest.py':5.471677575472659, #new 2026-11-13: ObjectJointSliding with locked rotations on an ANCF cable (y, z) and on an ANCF beam (x, y, z) (#2315, #2316, #2317)
+        'slidingJointRotationTest.py':5.471640313020951, #2026-11-23: the reaction forces without the sliding coordinate (#3652); new 2026-11-13: ObjectJointSliding with locked rotations on an ANCF cable (y, z) and on an ANCF beam (x, y, z) (#2315, #2316, #2317)
         'userNodeMarkerTest.py':0.4647887105261809, #new 2026-11-14: MarkerNodeUser, a coordinate marker on several nodes by user functions (#3236)
         'explicitEulerParametersTest.py':2.3286083, #new 2026-11-14: the explicit solvers with NodeRigidBodyEP, the constraint on the acceleration level and the projection, against generalized-alpha (#3507)
         'userKinematicTreeTest.py':1.76153993, #new 2026-11-14: UserItemCreator.CreateKinematicTree against mbs.CreateKinematicTree (#3508)
@@ -985,7 +986,7 @@ def AVX2ReferenceSolutionUpdate():
         'rollingCoinTest.py':                      1.068186970681236,         #M q_tt per body (#3500)
         'createRollingDiscPenaltyTest.py':         2.112992719992146,         #M q_tt per body (#3500)
         'sphericalJointTest.py':                   4.409080445924432,         #M q_tt per body (#3500)
-        'slidingJointRotationTest.py':             5.471677575472522,         #the sums of the AVX2 module (#2317)
+        'slidingJointRotationTest.py':             5.471640313021121,         #the sums of the AVX2 module (#2317, #3652)
         }
 
     return refSolAVX2

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 765 | 1.13.834 |
+| 1.13 | Newborn | 766 | 1.13.835 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.835** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` JointSliding: the change of the sliding coordinate taken as a multiplier in the reaction forces; the sliding coordinate counted twice after PostNewtonStep (#3652)
+  - description: ObjectJointSliding has the algebraic coordinates \[Delta s, lambda, mu\], Delta s the change of the sliding coordinate in the step. The system projects C\_q^T times all algebraic coordinates, so the row of the sliding equation times Delta s acts as a force on the cable coordinates, Delta s lambda^T S'(s): no net force, but the moment Delta s r' x lambda, first order in the step size; a mass point sliding on a free bent cable changed the angular momentum by 13 percent in 0.4 s with 800 steps. The same as \#3603 for ObjectJointSliding2D, which zeroed the row of s. Further, PostNewtonStep added Delta s to the data coordinate while the algebraic coordinate still held it, so the equations and the outputs evaluated after the step (and before the next one zeroes the algebraic coordinates) took the sliding coordinate twice; ObjectJointSliding2D likewise. Decided: ObjectJointSliding computes its reaction forces from the rows of the constraints only (ComputeReactionForcesConnector, as ObjectJointCurve), which keeps the exact Jacobian; both sliding joints take the sliding coordinate as the start-of-step value of the data node plus the algebraic coordinate, and PostNewtonStep stores that sum.
+  - **notes:** ObjectJointSliding: the change of the sliding coordinate in the step, an algebraic coordinate of the joint, no longer acts as a multiplier on the cable (a moment proportional to the step size on a moving cable); ObjectJointSliding and ObjectJointSliding2D take the sliding coordinate as the start-of-step value of the data node plus that change, also between a step and the next.
+  - date resolved: **2026-11-23 07:37**, date raised: 2026-11-23
 - **1.13.834** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve: a C2 curve over a chain of ANCF cable elements, for ObjectJointCurve on flexible beams and belts (#3651)
   - description: A curve marker over a chain of ObjectANCFCable or ObjectANCFCable2D elements: the cubic B-spline of the nodal positions with the local quasi-interpolant (curvature continuous across the elements, within O(h^4) of the nodes), open with extrapolated ends or closed (a belt), the frame from a director; each segment depends on the coordinates of its 6 nearest nodes, which the joint on it takes as its coordinates and changes with the segment. ObjectJointCurve works on it as on MarkerRigidCurve. Test models against ObjectJointSliding on a cable, the continuity at the element boundaries, a closed cable.
   - **notes:** MarkerBeamCurve is a curve along a chain of ANCF cable elements (3D or 2D), open or closed, which deforms with the cable and is continuous with its curvature across the elements; ObjectJointCurve guides a body along it as along a rigid curve, taking the coordinates of the elements near its position. mbs.GetMarkerCurveOutput also returns the coordinates of the Jacobians.

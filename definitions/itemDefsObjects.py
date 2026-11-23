@@ -19290,7 +19290,10 @@ definitions.append(ItemDefinition(
                         \end{aligned}
                         $$
 
-    No index 2 case exists, because no time derivative exists for $s_{el}$. The jacobian matrices for algebraic and ABRV:ODE2 coordinates read
+    No index 2 case exists, because no time derivative exists for $s_{el}$. The coordinate of the equation of $s$ is the
+    change of the sliding coordinate in the step, not a multiplier: the joint applies to the bodies only the reaction
+    forces of the position and rotation constraints, $\Cm_\qv\tp$ of their rows times their multipliers.
+    The jacobian matrices for algebraic and ABRV:ODE2 coordinates read
     <!--
     \be
       \Jm_{AE} = \mr{0}{0}{r^\prime_0} {0}{0}{r^\prime_1} {r^\prime_0}{r^\prime_1}{r^{\prime\prime}_0\lambda_0 + r^{\prime\prime}_1\lambda_1}    %\LURU{0}{\rv}{ANCF}{\prime\prime \mathrm{T}} \vp{\lambda_0}{\lambda_1}}
@@ -19477,6 +19480,13 @@ definitions.append(ItemDefinition(
         ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeLocalSlidingCoordinate',
             description=r'compute the (local) sliding coordinate within the current cable element'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='GlobalSlidingCoordinate',
+            description=r'the sliding coordinate along the chain: the start-of-step value of the data node plus the change in the step'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='ComputeReactionForcesConnector',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const Vector& reactionForces, Vector& localODE2',
+            description=r'the reaction forces of the position and rotation constraints, without the sliding equation'),
         ItemFunctionDef('UpdateGraphics'),
         ItemFunctionDef('IsConnector',
             implementation='return true;'),
@@ -20040,6 +20050,9 @@ definitions.append(ItemDefinition(
         ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeLocalSlidingCoordinate',
             description=r'compute the (local) sliding coordinate within the current cable element'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='GlobalSlidingCoordinate',
+            description=r'the sliding coordinate along the chain: the start-of-step value of the data node plus the change in the step'),
         ItemFunctionDef('UpdateGraphics'),
         ItemFunctionDef('IsConnector',
             implementation='return true;'),

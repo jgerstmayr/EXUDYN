@@ -25,15 +25,17 @@
 //! compute the (local) sliding coordinate within the current cable element
 Real CObjectJointSliding2D::ComputeLocalSlidingCoordinate() const
 {
-	const Index slidingCoordinateIndex = 2;
-	Real slidingPos = GetCurrentAEcoordinate(slidingCoordinateIndex); //this is only the small changed solved in Newton
+	Index slidingMarkerIndex = (Index)GetCNode(0)->GetCurrentCoordinate(0); //the current index in the cable marker list, always in the valid range
+	return GlobalSlidingCoordinate() - parameters.slidingMarkerOffsets[slidingMarkerIndex]; //from 0 to L in the current cable element
+}
 
-	Index slidingMarkerIndex = (Index)GetCNode(0)->GetCurrentCoordinate(0); //this contains the current index in the cable marker list; slidingMarkerIndex will always be in valid range!
-	slidingPos += GetCNode(0)->GetCurrentCoordinate(1); //this contains the startOfStep value of the sliding coordinate (or initial value); ranges from 0 to total length of sliding cables
-
-	slidingPos -= parameters.slidingMarkerOffsets[slidingMarkerIndex]; //slidingPos now ranges from 0 to L in current cable element
-
-	return slidingPos;
+//! the sliding coordinate along the chain: the value of the data node at the start of the step plus the change solved
+//! in the step (the algebraic coordinate 2); PostNewtonStep stores the sum in the data node, which is therefore not read
+//! here in the current configuration
+Real CObjectJointSliding2D::GlobalSlidingCoordinate() const
+{
+	const CNodeData* node = (const CNodeData*)GetCNode(0);
+	return node->GetCoordinateVector(ConfigurationType::StartOfStep)[1] + GetCurrentAEcoordinate(2);
 }
 
 //! Computational function: compute algebraic equations and write residual into "algebraicEquations"
@@ -309,9 +311,7 @@ void CObjectJointSliding2D::GetOutputVariableConnector(OutputVariableType variab
 		LinkedDataVector qNode0(markerData.GetMarkerData(1).vectorValue, 0, ns);
 		LinkedDataVector qNode1(markerData.GetMarkerData(1).vectorValue, ns, ns);
 		Real L = markerData.GetMarkerData(1).GetHelper();
-		//from the data coordinate only, as SlidingCoordinate (#2872)
-		Index slidingMarkerIndex = (Index)GetCNode(0)->GetCurrentCoordinate(0);
-		Real slidingCoordinate = GetCNode(0)->GetCurrentCoordinate(1) - parameters.slidingMarkerOffsets[slidingMarkerIndex];
+		Real slidingCoordinate = ComputeLocalSlidingCoordinate();
 		Vector2D slidingPosition = CObjectANCFCable2D::MapCoordinates(CObjectANCFCable2D::ComputeShapeFunctions(slidingCoordinate, L), qNode0, qNode1);
 		Vector2D tangent = CObjectANCFCable2D::MapCoordinates(CObjectANCFCable2D::ComputeShapeFunctions_x(slidingCoordinate, L), qNode0, qNode1);
 		Real tangentLength = tangent.GetL2Norm();
@@ -333,8 +333,7 @@ void CObjectJointSliding2D::GetOutputVariableConnector(OutputVariableType variab
 			LinkedDataVector qNode0(markerData.GetMarkerData(1).vectorValue, 0, ns);
 			LinkedDataVector qNode1(markerData.GetMarkerData(1).vectorValue, ns, ns);
 			Real L = markerData.GetMarkerData(1).GetHelper();
-			Index slidingMarkerIndex = (Index)GetCNode(0)->GetCurrentCoordinate(0);
-			Real slidingCoordinate = GetCNode(0)->GetCurrentCoordinate(1) - parameters.slidingMarkerOffsets[slidingMarkerIndex];
+			Real slidingCoordinate = ComputeLocalSlidingCoordinate();
 			Vector2D slope = CObjectANCFCable2D::MapCoordinates(CObjectANCFCable2D::ComputeShapeFunctions_x(slidingCoordinate, L), qNode0, qNode1);
 			forceX = -slope[1] * forceY;
 			forceY = slope[0] * forceY;
@@ -345,9 +344,7 @@ void CObjectJointSliding2D::GetOutputVariableConnector(OutputVariableType variab
 	}
 	case OutputVariableType::SlidingCoordinate: 
 	{
-		//the data coordinate: PostNewtonStep has added the increment of the step to it, which the algebraic coordinate
-		//still holds; adding that again counted it twice (#2872)
-		value.SetVector({ GetCNode(0)->GetCurrentCoordinate(1) });
+		value.SetVector({ GlobalSlidingCoordinate() });
 		break;
 	}
 	default:
@@ -371,7 +368,6 @@ Real CObjectJointSliding2D::PostNewtonStep(const MarkerDataStructure& markerData
 	flags = PostNewtonFlags::_None;
 
 	Real L = markerDataCurrent.GetMarkerData(1).GetHelper(); //kind of hack ...
-	const Index slidingCoordinateIndex = 2;
 
 	LinkedDataVector currentState = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current);	//copy, but might change values ...
 
@@ -404,8 +400,8 @@ Real CObjectJointSliding2D::PostNewtonStep(const MarkerDataStructure& markerData
 		//pout << "new cable marker: " << parameters.markerNumbers[1] << "\n";
 	}
 
-	//now update the sliding coordinate in data variable (next newton iteration starts with 0 in algebraic slidingCoordinate variable)
-	currentState[1] += GetCurrentAEcoordinate(slidingCoordinateIndex);
+	//the sliding coordinate of the step, for the output and the start of the next step
+	currentState[1] = GlobalSlidingCoordinate();
 
 	//put data variable in valid range; out of range does not lead to discontinuousError (cannot be corrected)!
 	if (currentState[1] < 0) { currentState[1] = 0; }

@@ -121,7 +121,10 @@ $\ra$ force in sliding dir.=$f_\mathrm{ax}$}  \\
 \end{aligned}
 $$
 
-No index 2 case exists, because no time derivative exists for $s_{el}$. The jacobian matrices for algebraic and {ref}`ODE2 <ODE2>` coordinates read
+No index 2 case exists, because no time derivative exists for $s_{el}$. The coordinate of the equation of $s$ is the
+change of the sliding coordinate in the step, not a multiplier: the joint applies to the bodies only the reaction
+forces of the position and rotation constraints, $\Cm_\qv\tp$ of their rows times their multipliers.
+The jacobian matrices for algebraic and {ref}`ODE2 <ODE2>` coordinates read
 
 if `activeConnector = False`, the algebraic equations are changed to:
 
@@ -219,4 +222,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Position
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM), [`slidingJointReactionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointReactionTest.py) (TM), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)

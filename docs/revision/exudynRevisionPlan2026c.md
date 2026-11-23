@@ -1022,6 +1022,10 @@ CLOSED 2026-11-22 (#3644, #3645): the prescribed acceleration from a difference 
 
 #3649 (maintainer 2026-11-22): the mass points are correct on every node they accept; ObjectRigidBody2D and the geometrically exact beams now request rigid-body nodes. Test model massPointNodesTest.py; see the log.
 
+### **CLOSED_RG4.47** ObjectJointSliding: the change of the sliding coordinate no multiplier in the reaction forces; the sliding coordinate from the start of the step
+
+#3652 (maintainer 2026-11-23, after RG23.4.1). CLOSED 2026-11-23: ObjectJointSliding takes the reaction forces of its constraints only (as ObjectJointCurve, exact Jacobian kept); both sliding joints take the sliding coordinate as the start-of-step value plus the algebraic coordinate. Test model slidingJointReactionTest.py (angular momentum on a free bent cable). [log](exudynRevisionLog2026c.md#rg4-47)
+
 ## **OPEN_RG5** Performance
 
 Measurement first, then the code that is actually hot.

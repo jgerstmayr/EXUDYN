@@ -16,6 +16,12 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**`ObjectJointSliding` without a force of its sliding coordinate** (#3652): as for `ObjectJointSliding2D` (#3603), the
+algebraic coordinate of the sliding coordinate, its change in the step, acted as a multiplier on the cable coordinates;
+on a moving cable this was a moment proportional to the step size. Results with a sliding joint on a flexible cable
+change slightly. Both sliding joints take the sliding coordinate in the equations and outputs as the value of the data
+node at the start of the step plus that change, also between a step and the next.
+
 **Rigid bodies and geometrically exact beams only on rigid-body nodes** (#3649): `ObjectRigidBody2D` and
 `ObjectBeamGeometricallyExact` accepted nodes of slopes (NodePoint2DSlope1, NodePointSlope12, NodePointSlope23) and
 NodeUser and read a slope as the rotation; such a model is now refused at Assemble. The mass points are correct on

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-19  09:06:50 (last modified)
+* @date         2026-11-23  07:14:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -180,6 +180,9 @@ public: // AUTO:
 
     //! AUTO:  compute the (local) sliding coordinate within the current cable element
     Real ComputeLocalSlidingCoordinate() const;
+
+    //! AUTO:  the sliding coordinate along the chain: the start-of-step value of the data node plus the change in the step
+    Real GlobalSlidingCoordinate() const;
 
     virtual OutputVariableType GetOutputVariableTypes() const override
     {
