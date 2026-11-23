@@ -353,10 +353,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 
 [`SetSolutionState(mbs, solution, row, configuration = exudyn.ConfigurationType.Current, sendRedrawSignal = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L977)
 
-- **function description**: load selected row of solution dictionary (previously loaded with LoadSolutionFile) into specific state; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization
+- **function description**: load selected row of solution dictionary (previously loaded with LoadSolutionFile) into specific state; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization; a row in the Visualization configuration is what SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData then draw, until the current state is written or a solver runs
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solutionFileWithoutCoordinatesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solutionFileWithoutCoordinatesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solutionFileWithoutCoordinatesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solutionFileWithoutCoordinatesTest.py) (TM), [`visualizationStateGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/visualizationStateGraphicsTest.py) (TM)
 
 
 (sec-basicutilities-animatesolution)=

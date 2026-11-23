@@ -16,6 +16,11 @@ They are linked from the [developer documentation](../dev/README.md), together w
 (sec-revisions-after-1-13)=
 ## After version 1.13
 
+**Images of a stored solution without a window** (#3661): `SC.renderer.RedrawAndGetImage(useRaytracer=True)`,
+`GetGraphicsData`, `ZoomAll` and `ZoomToItem` drew the current state also after `SetSolutionState(...,
+exu.ConfigurationType.Visualization)`, so every image of a solution showed its last step. A state written into the
+Visualization configuration is now drawn until the current state is written, a solver runs or the system is assembled.
+
 **`ObjectJointSliding` without a force of its sliding coordinate** (#3652): as for `ObjectJointSliding2D` (#3603), the
 algebraic coordinate of the sliding coordinate, its change in the step, acted as a multiplier on the cable coordinates;
 on a moving cable this was a moment proportional to the step size. Results with a sliding joint on a flexible cable

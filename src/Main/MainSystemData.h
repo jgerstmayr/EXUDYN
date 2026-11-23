@@ -142,6 +142,15 @@ public: //
 		return &(cSystemData->GetCData().GetInitial());
 	}
 
+	//! the state written from Python: a written visualization state is drawn instead of the current state, until the
+	//! current state is written (#3661)
+	CSystemState* GetCSystemStateToWrite(ConfigurationType configurationType)
+	{
+		if (configurationType == ConfigurationType::Visualization) { cSystemData->GetCData().visualizationStateFromUser = true; }
+		else if (configurationType == ConfigurationType::Current) { cSystemData->GetCData().visualizationStateFromUser = false; }
+		return GetCSystemState(configurationType);
+	}
+
 	CSystemState* GetCSystemState(ConfigurationType configurationType)
 	{
 		if (configurationType == ConfigurationType::Reference) { return &(cSystemData->GetCData().GetReference()); }
@@ -298,7 +307,7 @@ public: //
 	void SetODE2Coords(const std::vector<Real>& v, ConfigurationType configurationType = ConfigurationType::Current)
 	{
 		CHECKandTHROW((Index)v.size() == GetCSystemState(configurationType)->GetODE2Coords().NumberOfItems(),"SystemData::SetODE2Coords: incompatible size of vectors", ExudynValueError);
-		GetCSystemState(configurationType)->SetODE2Coords(v);
+		GetCSystemStateToWrite(configurationType)->SetODE2Coords(v);
 	}
 
 	//+++++++++++++++++++++++++++++++++++
@@ -314,7 +323,7 @@ public: //
 	void SetODE2Coords_t(const std::vector<Real>& v, ConfigurationType configurationType = ConfigurationType::Current)
 	{
 		CHECKandTHROW((Index)v.size() == GetCSystemState(configurationType)->GetODE2Coords_t().NumberOfItems(), "SystemData::SetODE2Coords_t: incompatible size of vectors", ExudynValueError);
-		GetCSystemState(configurationType)->SetODE2Coords_t(v);
+		GetCSystemStateToWrite(configurationType)->SetODE2Coords_t(v);
 	}
 
 	//+++++++++++++++++++++++++++++++++++
@@ -330,7 +339,7 @@ public: //
 	void SetODE2Coords_tt(const std::vector<Real>& v, ConfigurationType configurationType = ConfigurationType::Current)
 	{
 		CHECKandTHROW((Index)v.size() == GetCSystemState(configurationType)->GetODE2Coords_tt().NumberOfItems(), "SystemData::SetODE2Coords_tt: incompatible size of vectors", ExudynValueError);
-		GetCSystemState(configurationType)->SetODE2Coords_tt(v);
+		GetCSystemStateToWrite(configurationType)->SetODE2Coords_tt(v);
 	}
 
 	//+++++++++++++++++++++++++++++++++++
@@ -346,7 +355,7 @@ public: //
 	void SetODE1Coords(const std::vector<Real>& v, ConfigurationType configurationType = ConfigurationType::Current)
 	{
 		CHECKandTHROW((Index)v.size() == GetCSystemState(configurationType)->GetODE1Coords().NumberOfItems(), "SystemData::SetODE1Coords: incompatible size of vectors", ExudynValueError);
-		GetCSystemState(configurationType)->SetODE1Coords(v);
+		GetCSystemStateToWrite(configurationType)->SetODE1Coords(v);
 	}
 
 	//+++++++++++++++++++++++++++++++++++
@@ -362,7 +371,7 @@ public: //
 	void SetODE1Coords_t(const std::vector<Real>& v, ConfigurationType configurationType = ConfigurationType::Current)
 	{
 		CHECKandTHROW((Index)v.size() == GetCSystemState(configurationType)->GetODE1Coords().NumberOfItems(), "SystemData::SetODE1Coords_t: incompatible size of vectors", ExudynValueError);
-		GetCSystemState(configurationType)->SetODE1Coords_t(v);
+		GetCSystemStateToWrite(configurationType)->SetODE1Coords_t(v);
 	}
 
 	//+++++++++++++++++++++++++++++++++++
@@ -378,7 +387,7 @@ public: //
 	void SetAECoords(const std::vector<Real>& v, ConfigurationType configurationType = ConfigurationType::Current)
 	{
 		CHECKandTHROW((Index)v.size() == GetCSystemState(configurationType)->GetAECoords().NumberOfItems(), "SystemData::SetAECoords: incompatible size of vectors", ExudynValueError);
-		GetCSystemState(configurationType)->SetAECoords(v);
+		GetCSystemStateToWrite(configurationType)->SetAECoords(v);
 	}
 	//+++++++++++++++++++++++++++++++++++
 	//! pybind read access to Data coords
@@ -393,7 +402,7 @@ public: //
 	void SetDataCoords(const std::vector<Real>& v, ConfigurationType configurationType = ConfigurationType::Current)
 	{
 		CHECKandTHROW((Index)v.size() == GetCSystemState(configurationType)->GetDataCoords().NumberOfItems(), "SystemData::SetDataCoords: incompatible size of vectors", ExudynValueError);
-		GetCSystemState(configurationType)->SetDataCoords(v);
+		GetCSystemStateToWrite(configurationType)->SetDataCoords(v);
 	}
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -615,7 +624,7 @@ public: //
 	//! set visualization time (for postprocessing, animations, etc.)
 	void PySetStateTime(Real vTime, ConfigurationType configurationType = ConfigurationType::Current)
 	{
-		GetCSystemState(configurationType)->time = vTime;
+		GetCSystemStateToWrite(configurationType)->time = vTime;
 	}
 
 

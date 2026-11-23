@@ -7226,6 +7226,22 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg4-48"></a>
+### RG4.48 — The graphics of a state set into the Visualization configuration (2026-11-23)
+
+- #3661. Cause: `RedrawAndGetImage(useRaytracer=True)`, `GetGraphicsData`, `ZoomAll`, `ZoomToItem` and
+  `renderer.Start` copy the current state into the visualization state before they build the graphics (#3584: a solver
+  updates it only while a renderer runs), so `SetSolutionState(..., Visualization)` had no effect on them.
+- Fix: `CData::visualizationStateFromUser`, set by the setters of `mbs.systemData` in the Visualization configuration
+  (`GetCSystemStateToWrite`), cleared by a write of the current state, by `UpdatePostProcessData` with a state update
+  (a solver step with a renderer), at the start of a solver and at Assemble. The five Python paths call
+  `CSystem::UpdateVisualizationStateForGraphics`: the current state as before, or, with the flag, the user's state,
+  with a pending update of the solver dropped so that it does not overwrite it.
+- Test model `visualizationStateGraphicsTest.py` (6): after a solve the current state; the first and the last row of
+  the solution drawn by GetGraphicsData; two raytraced images that differ; a written current state drawn again.
+  Descriptions of RedrawAndGetImage, GetGraphicsData and SetSolutionState; revisions.md.
+- Plan: the decisions D1-D7 of RG23.5.3 and E1-E3 of RG23.12 recorded (maintainer 2026-11-23); D5 as the new sub-step
+  RG23.5.3.3, reference strains and curvatures for 2 and 3 nodes.
 <a id="rg23-8"></a>
 ### RG23.8 — The documentation of the curve markers; the beam steps RG23.5.3 and RG23.12 (2026-11-23)
 

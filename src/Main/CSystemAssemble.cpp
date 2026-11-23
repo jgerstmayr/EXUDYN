@@ -1492,6 +1492,7 @@ void CSystem::AssembleInitializeSystemCoordinates(const MainSystem& mainSystem)
 	//initial values are also used for current step ==> from here on, the system can be visualized!
 	cSystemData.GetCData().currentState = cSystemData.GetCData().initialState;
 	cSystemData.GetCData().visualizationState = cSystemData.GetCData().initialState; //from this point on, drawing should be possible
+	cSystemData.GetCData().visualizationStateFromUser = false;
 	cSystemData.GetCData().startOfStepState = cSystemData.GetCData().initialState; //2023-01-12: done also at beginning of solver/time integration, but to be consistent with all configurations!
 
 	//! this is used for immediate redraw:

@@ -91,6 +91,7 @@ bool CSolverBase::InitializeSolver(CSystem& computationalSystem, const Simulatio
     //output.initializationSuccessful set in InitCSolverBase
 	InitCSolverBase(); //reset all data in structure output, such that multiple calls to SolveSystem give same results
 	pyDiagnostics.eventsAtStartOfSolve = pyDiagnostics.NumberOfEvents();
+	computationalSystem.GetSystemData().GetCData().visualizationStateFromUser = false; //a solve draws its own states (#3661)
 
 	//start timers at the very beginning to see all contributions to cpuStartTime
 	output.cpuStartTime = EXUstd::GetTimeInSeconds();

@@ -30,6 +30,7 @@ public: //
 	CSystemState currentState;                           //!< current state coordinates (e.g. during Newton, static solution or time integration)
 	CSystemState startOfStepState;                       //!< state coordinates at beginning of computation step (static or time step); corresponds to current coordinates at beginning of step
 	CSystemState visualizationState;                     //!< visualization state coordinates; usually updated at end of computation step; uses semaphores between rendering and computation threads
+	bool visualizationStateFromUser = false;             //!< the visualization state was written from Python (SetSolutionState): drawn instead of the current state until the current state is written, a solver updates the visualization or the system is assembled (#3661)
 
 private:
 	bool systemIsConsistent = false;					 //!< variable is set after check of system consistency ==> in order to draw or compute system; usually set after Assemble()

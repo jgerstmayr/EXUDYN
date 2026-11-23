@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 774 | 1.13.843 |
+| 1.13 | Newborn | 775 | 1.13.844 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.844** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage and GetGraphicsData draw the current state over a state set into the Visualization configuration (#3661)
+  - description: SetSolutionState(mbs, solution, row, exu.ConfigurationType.Visualization) followed by SC.renderer.RedrawAndGetImage(useRaytracer=True), GetGraphicsData, ZoomAll or ZoomToItem without a running renderer draws the current state instead, as these functions copy the current state into the visualization state first (\#3584); every image of a solution then shows its last step. A state written into the Visualization configuration from Python is kept for drawing until the current state is written, a solver step updates the visualization or the system is assembled.
+  - **notes:** SC.renderer.RedrawAndGetImage(useRaytracer=True), GetGraphicsData, ZoomAll and ZoomToItem draw a state written into the Visualization configuration from Python, e.g. a row of a solution file by SetSolutionState(..., exu.ConfigurationType.Visualization), instead of the current state; images of a stored solution can thus be made without a window. The current state is drawn again once it is written, a solver runs or the system is assembled. Test model visualizationStateGraphicsTest.py.
+  - date resolved: **2026-11-23 15:02**, date raised: 2026-11-23
 - **1.13.843** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` curveMarkersDemo.py: the curve markers in one model, with the problems they can show (#3660)
   - description: A small example: a bead on a rigid wire, a sleeve on a flexible cable, a ball on a tube; it shows the constraint force at a jump of the curvature of a C1 track against a C2 track, the error of the steps that switch the segment, and what exudyn.diagnostics records; to be extended by the beams of RG23.5.3.
   - **notes:** New example curveMarkersDemo.py: beads on a C1 and a C2 wire through the same points, a sleeve on a flexible zip line of ANCF cables, a marble rolling on two rails; it shows the jump and the ringing of the joint force where the curvature of a C1 curve jumps, the constraint error of the steps that switch a segment and how to remove it, and the diagnostics of the curve items.

@@ -1735,10 +1735,19 @@ void CSystem::UpdatePostProcessData(bool recordImage, bool visualizationStateUpd
 	if (visualizationStateUpdateAvailable)
 	{
 		postProcessData.GetVisualizationStateUpdate() = GetSystemData().GetCData().currentState;
+		cSystemData.GetCData().visualizationStateFromUser = false;
 	}
 	postProcessData.SetVisualizationStateUpdateAvailable(visualizationStateUpdateAvailable);
 
 	EXUstd::ReleaseSemaphore(postProcessData.accessState); //clear PostProcessData
+}
+
+void CSystem::UpdateVisualizationStateForGraphics()
+{
+	if (!cSystemData.GetCData().visualizationStateFromUser) { UpdatePostProcessData(); return; }
+	EXUstd::WaitAndLockSemaphore(postProcessData.accessState);
+	postProcessData.SetVisualizationStateUpdateAvailable(false); //an older update of the solver does not overwrite it
+	EXUstd::ReleaseSemaphore(postProcessData.accessState);
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

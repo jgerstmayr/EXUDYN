@@ -159,6 +159,10 @@ public:
 	//! graphicsData.visualizationStateUpdate is updated in case that visualizationStateUpdateAvailable=true
 	void UpdatePostProcessData(bool recordImage = false, bool visualizationStateUpdateAvailable = true);
 
+	//! the visualization state for graphics built from Python without a running renderer: the current state, or the
+	//! state written into the Visualization configuration from Python, which no pending update then overwrites (#3661)
+	void UpdateVisualizationStateForGraphics();
+
 	SolverData& GetSolverData() { return solverData; }
 	const SolverData& GetSolverData() const { return solverData; }
 	// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

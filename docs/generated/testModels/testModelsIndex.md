@@ -420,5 +420,6 @@ userTypesTest
 vectorListsTest
 velocityVerletTest
 viewHideMbsTest
+visualizationStateGraphicsTest
 zoomToItemTest
 ```

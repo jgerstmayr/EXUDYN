@@ -450,7 +450,7 @@ bool MainRenderer::Start(Index verbose)
 	//renderer runs, so a renderer started after a solve showed the state of the last update, e.g. the initial one (#3584)
 	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
 	{
-		if (mainSystem->GetCSystem().IsSystemConsistent()) { mainSystem->GetCSystem().UpdatePostProcessData(); }
+		if (mainSystem->GetCSystem().IsSystemConsistent()) { mainSystem->GetCSystem().UpdateVisualizationStateForGraphics(); }
 	}
 	if (pySpecial.userInterface.suppressRenderer) { PrintRendererSuppressedNotice(); return false; }
 	return PyStartOpenGLRenderer(verbose, false); //false=no deprecation warning
@@ -683,7 +683,7 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 		//get up to date visualization state
 		for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
 		{
-			mainSystem->GetCSystem().UpdatePostProcessData();
+			mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
 		}
 
 		VSC.UpdateGraphicsDataNow();
@@ -721,7 +721,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 
 	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
 	{
-		mainSystem->GetCSystem().UpdatePostProcessData();
+		mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
 	}
 	VSC.UpdateGraphicsDataNow();
 	VSC.UpdateGraphicsData();
@@ -1028,7 +1028,7 @@ void MainRenderer::ZoomAll(bool computeMaxScene, Index viewID)
 			//get up to date visualization state
 			for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
 			{
-				mainSystem->GetCSystem().UpdatePostProcessData();
+				mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
 			}
 
 			VSC.UpdateGraphicsDataNow();
@@ -1074,7 +1074,7 @@ bool MainRenderer::ZoomToItem(const py::object& itemIndex, Index mbsNumber, Inde
 	VSC.InitializeRenderState(true, true); //if first call to inactive renderer->initialize RenderState
 	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
 	{
-		mainSystem->GetCSystem().UpdatePostProcessData();
+		mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
 	}
 	VSC.UpdateGraphicsDataNow();
 	VSC.UpdateGraphicsData();

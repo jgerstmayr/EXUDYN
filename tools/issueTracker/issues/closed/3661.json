@@ -1,0 +1,15 @@
+{
+  "number": 3661,
+  "title": "RedrawAndGetImage and GetGraphicsData draw the current state over a state set into the Visualization configuration",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "SetSolutionState(mbs, solution, row, exu.ConfigurationType.Visualization) followed by SC.renderer.RedrawAndGetImage(useRaytracer=True), GetGraphicsData, ZoomAll or ZoomToItem without a running renderer draws the current state instead, as these functions copy the current state into the visualization state first (#3584); every image of a solution then shows its last step. A state written into the Visualization configuration from Python is kept for drawing until the current state is written, a solver step updates the visualization or the system is assembled.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 15:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "SC.renderer.RedrawAndGetImage(useRaytracer=True), GetGraphicsData, ZoomAll and ZoomToItem draw a state written into the Visualization configuration from Python, e.g. a row of a solution file by SetSolutionState(..., exu.ConfigurationType.Visualization), instead of the current state; images of a stored solution can thus be made without a window. The current state is drawn again once it is written, a solver runs or the system is assembled. Test model visualizationStateGraphicsTest.py.",
+  "resolvedInVersion": "1.13.844"
+}
