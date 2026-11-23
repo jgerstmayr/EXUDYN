@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  11:10:47 (last modified)
+* @date         2026-11-23  17:45:35 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -23,14 +23,16 @@
 #include "System/ItemIndices.h"
 
 #include "Linalg/GeometryCurve.h" //the reference curve of the marker
+class CNodeODE2;
 
 //! AUTO: Parameters for class CMarkerBeamCurveParameters
 class CMarkerBeamCurveParameters // AUTO:
 {
 public: // AUTO:
-    ArrayIndex bodyNumbers;                       //!< AUTO: the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D
+    ArrayIndex bodyNumbers;                       //!< AUTO: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact
     bool closed;                                  //!< AUTO: true for a closed chain (a belt), whose last element ends at the first node
-    Vector3D director;                            //!< AUTO: a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal
+    Vector3D director;                            //!< AUTO: on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections
+    Vector2D sectionOffset;                       //!< AUTO: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point \f$[y,\, z]\f$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables
     Matrix referenceSegments;                     //!< AUTO: the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions
     //! AUTO: default constructor with parameter initialization
     CMarkerBeamCurveParameters()
@@ -38,6 +40,7 @@ public: // AUTO:
         bodyNumbers = ArrayIndex();
         closed = false;
         director = Vector3D({0.,0.,1.});
+        sectionOffset = Vector2D({0.,0.});
         referenceSegments = Matrix();
     };
 };
@@ -45,7 +48,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerBeamCurve
-* @brief        A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable, or a reference curve plus the B-spline of the displacements of the nodes. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
+* @brief        A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections. The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -71,9 +74,17 @@ protected: // AUTO:
     mutable EGeometry::Curve referenceCurve;      //!< AUTO: the curve of referenceSegments, built at Assemble
 
 public: // AUTO:
+    static constexpr Index carrierCable = 0;       //!< ObjectANCFCable or ObjectANCFCable2D: the constant director
+    static constexpr Index carrierBeam = 1;        //!< ObjectANCFBeam: the cross section of the slopes
+    static constexpr Index carrierRigidNodes = 2;  //!< ObjectBeamGeometricallyExact: the cross section of the rigid-body nodes
     mutable ArrayIndex chainNodes;    //!< the nodes of the chain, built at Assemble
     mutable ResizableVector nodeParameters; //!< the curve parameters of the nodes, the cumulated reference lengths of the elements
-    mutable Index positionDimension = 3; //!< 3 for ObjectANCFCable, 2 for ObjectANCFCable2D
+    mutable Index positionDimension = 3; //!< 3, 2 for ObjectANCFCable2D
+    mutable Index carrierType = carrierCable; //!< the kind of elements, set at Assemble
+    //! the number of segments, one between two neighboring nodes of the chain
+    Index GetNumberOfSegments() const;
+    //! on the 3D beams the point of the cross section at sectionOffset of a node and, if director != nullptr, the y-axis of its cross section
+    Vector3D ComputeNodeCurvePoint(const CNodeODE2& node, ConfigurationType configuration, Vector3D* director) const;
     //! AUTO: default constructor with parameter initialization
     CMarkerBeamCurve()
     {
@@ -117,7 +128,7 @@ public: // AUTO:
     //! AUTO:  the range of the curve parameter of a curve marker and its number of segments; periodic: a closed curve, of the period sEnd - sStart
     virtual void GetCurveRange(Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic) const override
     {
-        numberOfSegments = parameters.bodyNumbers.NumberOfItems(); sStart = nodeParameters[0]; sEnd = nodeParameters[numberOfSegments]; periodic = parameters.closed;
+        numberOfSegments = GetNumberOfSegments(); sStart = nodeParameters[0]; sEnd = nodeParameters[numberOfSegments]; periodic = parameters.closed;
     }
 
     //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker

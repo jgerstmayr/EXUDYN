@@ -2365,9 +2365,10 @@ items = {
     'outputVariables': [],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
-      'bodyNumbers': {'type': 'ArrayObjectIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D'},
+      'bodyNumbers': {'type': 'ArrayObjectIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact'},
       'closed': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true for a closed chain (a belt), whose last element ends at the first node'},
-      'director': {'type': 'Vector3D', 'size': '3', 'range': '', 'default': '[0.,0.,1.]', 'mustBeGiven': False, 'description': 'a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal'},
+      'director': {'type': 'Vector3D', 'size': '3', 'range': '', 'default': '[0.,0.,1.]', 'mustBeGiven': False, 'description': 'on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections'},
+      'sectionOffset': {'type': 'Vector2D', 'size': '2', 'range': '', 'default': '[0.,0.]', 'mustBeGiven': False, 'description': 'on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point :math:`[y,\\, z]` of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables'},
       'referenceSegments': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions'},
     },
     'visualization': {

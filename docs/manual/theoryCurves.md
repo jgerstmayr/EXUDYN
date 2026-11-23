@@ -100,12 +100,15 @@ same points; at the points of the C1 wire its force jumps and rings, on the C2 w
 | marker | carrier | the curve | the coordinates of a segment |
 |---|---|---|---|
 | `MarkerRigidCurve` | any rigid marker | given in the frame of that marker | those of the marker underneath |
-| `MarkerBeamCurve` | a chain of `ObjectANCFCable` or `ObjectANCFCable2D` elements, open or closed | the cubic B-spline of the nodal positions, or an exact reference curve plus the B-spline of the nodal displacements | those of the 6 nodes nearest to the segment |
+| `MarkerBeamCurve` | a chain of `ObjectANCFCable`, `ObjectANCFCable2D`, `ObjectANCFBeam` (2 or 3 nodes) or `ObjectBeamGeometricallyExact` elements, open or closed | the cubic B-spline of the nodal positions - on the 3D beams of a point of the cross section, the frame from the cross sections -, or an exact reference curve plus the B-spline of the nodal displacements | those of the 6 nodes nearest to the segment |
 | `MarkerSuperElementCurve` | `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` | the cubic B-spline through samples, each a weighted mean of mesh nodes, or an exact reference curve in the body frame plus the B-spline of the displacements of the samples | on meshes the frame and the mesh nodes of the samples near the segment; on `ObjectFFRFreducedOrder` the frame and all modal coordinates |
 
 A rigid curve is evaluated once in the marker frame and moved with it, the cheapest of the three. On a flexible
 carrier the curve is built from the coordinates and is curvature continuous (C2) across the elements, while the
-carrier itself is only C1 (the cable) or C0 (a mesh): the B-spline smooths the field of the elements. It is a
+carrier itself is only C1 (the cable) or C0 (a mesh, the 3D beams): the B-spline smooths the field of the elements.
+On `ObjectANCFBeam` and `ObjectBeamGeometricallyExact` the director of the curve is the B-spline of the $y$-axes of the
+nodal cross sections, so that the frame turns with the twist of the beam, and `sectionOffset` moves the curve to a point
+of the cross section - a rail on the surface of the beam. It is a
 quasi-interpolant, which passes the nodes or samples within $O(h^4)$ of the element length $h$ where the deformation is
 smooth, and within $O(h^2)$ times the jump of the curvature where the carrier has a kink. The curve adds no stiffness to
 the body: a guided point lies on the smoothed curve, slightly off the element field, and its force reaches the

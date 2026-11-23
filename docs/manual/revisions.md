@@ -24,6 +24,11 @@ vectors (#3665) now comes from the second moments of the section, $J_{yy}$, $J_{
 `BeamSection.inertia`: before, only the sum of the two vectors had mass, weighted in global directions, so the mass
 matrix was singular and depended on the orientation; results of dynamic `ObjectANCFBeam` models change.
 
+**`MarkerBeamCurve` on 3D beams** (#3666, #3667): the curve along a chain of `ObjectANCFBeam` elements with 2 or 3
+nodes or of `ObjectBeamGeometricallyExact` elements, its frame from the cross sections, so that a body guided with
+locked rotations turns with the twist of the beam; `sectionOffset` puts the curve on a point of the cross section, a
+rail on the surface of the beam.
+
 **Images of a stored solution without a window** (#3661): `SC.renderer.RedrawAndGetImage(useRaytracer=True)`,
 `GetGraphicsData`, `ZoomAll` and `ZoomToItem` drew the current state also after `SetSolutionState(...,
 exu.ConfigurationType.Visualization)`, so every image of a solution showed its last step. A state written into the

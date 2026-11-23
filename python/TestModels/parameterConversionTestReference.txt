@@ -364,6 +364,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   VisualizationSettings.view3.window.scope2: minMaxX(attribute,dict) minMaxY(attribute,dict)
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError numpy2f=[1.0,2.0] !ExudynValueError !ExudynValueError !ExudynValueError !ExudynTypeError !ExudynTypeError !ExudynTypeError numpy2f=[0.0,1.0] !ExudynTypeError
+  MarkerBeamCurve: sectionOffset(class,dict,set)
   NodePoint2D: initialCoordinates(class,dict,set) initialVelocities(class,dict,set) referenceCoordinates(class,dict,set)
   ObjectConnectorReevingSystemSprings: coordinateFactors(class,dict,set)
   ObjectConnectorRollingDiscPenalty: dryFriction(class,dict,set) viscousFriction(class,dict,set)
@@ -1492,7 +1493,7 @@ outcome: str=default
   LoadForceVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   LoadMassProportional: Vshow(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   LoadTorqueVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
-  MarkerBeamCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) bodyNumbers(omit) closed(omit) director(omit) referenceSegments(omit)
+  MarkerBeamCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) bodyNumbers(omit) closed(omit) director(omit) referenceSegments(omit) sectionOffset(omit)
   MarkerBodiesRelativeRotationCoordinate: Vshow(omit) axis0(omit) bodyNumbers(omit) localPosition0(omit) localPosition1(omit) localRotation0(omit) localRotation1(omit) nodeNumber(omit) offset(omit)
   MarkerBodiesRelativeTranslationCoordinate: Vshow(omit) axis0(omit) bodyNumbers(omit) localPosition0(omit) localPosition1(omit) offset(omit)
   MarkerBodyBeamShape: Vshow(omit) bodyNumber(omit)

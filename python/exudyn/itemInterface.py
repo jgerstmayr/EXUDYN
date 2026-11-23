@@ -11668,29 +11668,32 @@ class VMarkerBeamCurve:
         return str(dict(self))
 
 class MarkerBeamCurve:
-    """A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable, or a reference curve plus the B-spline of the displacements of the nodes.
+    r"""A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections.
     
-    The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.
+    The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.
     
     Args:
         name: marker's unique name; type: str
 
-        bodyNumbers: the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D; type: ArrayObjectIndex
+        bodyNumbers: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact; type: ArrayObjectIndex
 
         closed: true for a closed chain (a belt), whose last element ends at the first node; type: bool
 
-        director: a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; type: [float,float,float]
+        director: on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections; type: [float,float,float]
+
+        sectionOffset: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point :math:`[y,\, z]` of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables; type: [float,float]
 
         referenceSegments: the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions; type: array_like
 
         visualization: visualization data, see VMarkerBeamCurve
 
     """
-    def __init__(self, name = '', bodyNumbers = [], closed = False, director = [0.,0.,1.], referenceSegments = [], visualization = None):
+    def __init__(self, name = '', bodyNumbers = [], closed = False, director = [0.,0.,1.], sectionOffset = [0.,0.], referenceSegments = [], visualization = None):
         self.name = name
         self.bodyNumbers = copy.copy(bodyNumbers)
         self.closed = closed
         self.director = np.array(director)
+        self.sectionOffset = np.array(sectionOffset)
         self.referenceSegments = CheckForValidNumpyArray(referenceSegments)
         self.visualization = _ItemVisualization(visualization, VMarkerBeamCurve)
 
@@ -11700,6 +11703,7 @@ class MarkerBeamCurve:
         yield 'bodyNumbers', self.bodyNumbers
         yield 'closed', self.closed
         yield 'director', self.director
+        yield 'sectionOffset', self.sectionOffset
         yield 'referenceSegments', self.referenceSegments
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]

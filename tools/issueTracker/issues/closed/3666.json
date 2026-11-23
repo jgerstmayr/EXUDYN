@@ -1,0 +1,15 @@
+{
+  "number": 3666,
+  "title": "MarkerBeamCurve on ObjectANCFBeam with 2 and 3 nodes",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "MarkerBeamCurve takes chains of ObjectANCFBeam with 2 or 3 nodes: the cubic B-spline over all nodes of the chain, the middle nodes included at the half of their elements, one segment between two neighboring nodes; the open ends continued by the polynomial through the end nodes; the frame from the B-spline of the y-slopes of the cross sections, so that it turns with the twist of the beam; the curve through a point of the cross section, sectionOffset = [y, z], for a rail on the surface of the beam. The Jacobians include the slopes.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 18:24",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerBeamCurve takes chains of ObjectANCFBeam with 2 or 3 nodes: the B-spline over all nodes, the middle nodes included, one segment between neighboring nodes; the frame from the cross sections, so that it turns with the twist of the beam; sectionOffset puts the curve on a point of the cross section, a rail on the surface of the beam.",
+  "resolvedInVersion": "1.13.849"
+}

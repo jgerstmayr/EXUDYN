@@ -1,0 +1,15 @@
+{
+  "number": 3667,
+  "title": "MarkerBeamCurve on ObjectBeamGeometricallyExact",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "MarkerBeamCurve takes chains of ObjectBeamGeometricallyExact: the B-spline of the positions of the rigid-body nodes, the frame from the B-spline of the y-axes of the nodal rotations, sectionOffset as on ObjectANCFBeam; the Jacobians of these vectors through the rotation Jacobians G of the nodes, d(R v) = -(R v)~ G dq.",
+  "dateRaised": "2026-11-23",
+  "deadline": "2027-05-22",
+  "dateResolved": "2026-11-23 18:24",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerBeamCurve takes chains of ObjectBeamGeometricallyExact: the B-spline of the node positions, the frame from the y-axes of the nodal rotations, sectionOffset as on ObjectANCFBeam.",
+  "resolvedInVersion": "1.13.850"
+}

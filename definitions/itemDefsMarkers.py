@@ -2624,8 +2624,8 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerBeamCurve',
     cParentClass=ParentClassCMarker,
-    addIncludesC='#include "Linalg/GeometryCurve.h" //the reference curve of the marker\n',
-    overallDescription=r"""A curve along a chain of ANCF cable elements (ObjectANCFCable or ObjectANCFCable2D), curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the cable, or a reference curve plus the B-spline of the displacements of the nodes. The marker is evaluated at a curve parameter s and a segment, one segment per element, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it.""",
+    addIncludesC='#include "Linalg/GeometryCurve.h" //the reference curve of the marker\nclass CNodeODE2;\n',
+    overallDescription=r"""A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections. The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a curve along 4 cable elements on a straight line of length 2, from x=0 to x=2
     nodes = [mbs.AddNode(NodePointSlope1(referenceCoordinates=[0.5*i, 0, 0, 1, 0, 0])) for i in range(5)]
@@ -2640,12 +2640,14 @@ definitions.append(ItemDefinition(
     """,
     detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
 
-    #### The curve along the cable
+    #### The curve along the beam
 
-    The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the second node of each the first of the next;
-    with `closed`, the second node of the last element is the first of the first. The node $k$ has the curve parameter
-    $t_k$, the sum of the reference lengths of the elements before it, and segment $i$ is element $e_i$, on
-    $s \in [t_i,\, t_{i+1}]$. With the current positions $\pv_k$ of the nodes, the curve is the cubic B-spline with the knots
+    The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the last node of each the first of the next;
+    with `closed`, the last node of the last element is the first of the first. The nodes of the chain are the nodes of
+    the elements in their order, for the 3-node ObjectANCFBeam left, middle, right. The node $k$ has the curve parameter
+    $t_k$, the sum of the reference lengths of the elements before it, the middle node of a 3-node element at the half of
+    its length, and segment $i$ is the part between the nodes $i$ and $i+1$, on $s \in [t_i,\, t_{i+1}]$ - one segment
+    per element of a 2-node chain, two per 3-node element. With the current positions $\pv_k$ of the nodes, the curve is the cubic B-spline with the knots
     $t_k$, whose control points are the local quasi-interpolant
 
     $$
@@ -2669,30 +2671,50 @@ definitions.append(ItemDefinition(
     It is continuous with its first and second derivative across the elements, so that a body guided along it has a
     continuous angular velocity and acceleration, while the cable itself is only $C^1$. Segment $i$ depends on the
     nodes $i-2, \ldots, i+3$; at the ends of an open chain the missing nodes are points of the cubic polynomial of the
-    end element, continued beyond the end by the lengths of that element, from the positions and slopes of its two
-    nodes - a cubic deformation of the cable is reproduced exactly up to the ends. A closed chain takes the nodes
+    end element of a cable, continued beyond the end by the lengths of that element, from the positions and slopes of its two
+    nodes - a cubic deformation of the cable is reproduced exactly up to the ends; on the other beams they are points
+    of the polynomial through the 4 end nodes (fewer on a shorter chain), which reproduces cubic polynomials as well. A closed chain takes the nodes
     cyclically, and its curve parameter runs on beyond the length of the chain, segment $i$ evaluated at the $s$ of the
     turn nearest to it.
 
     With `referenceSegments`, a curve of exudyn.curves on $[0,\, t_n]$ that passes the reference positions of the nodes
     at their parameters $t_k$ (checked at Assemble), the curve is this reference curve plus the B-spline, as above, of
     the displacements of the nodes from their reference positions: exact in the reference configuration, an arc stays
-    an arc. The frame is that of the tangent and the unit part of `director` normal to it, and their cross product, as
-    in a polynomial curve segment of exudyn.cUtilities.Curve.
+    an arc. The frame is that of the tangent and the unit part of the director normal to it, and their cross product, as
+    in a polynomial curve segment of exudyn.cUtilities.Curve. On the cables the director is the constant `director`.
 
-    The curve is linear in the nodal positions (and at the open ends the slopes), $\rv(s) = \sum_e W_e(s)\, \qv_e$, so
-    the position Jacobian is $W_e(s)$ on these coordinates and its derivative by $s$ is $W_e'(s)$; the angular velocity
-    of the frame and its Jacobian follow from the change of the tangent, the Jacobian of the curvature vector from
-    those of $\rv'$ and $\rv''$.
+    #### The cross section on the 3D beams
+
+    ObjectANCFBeam and ObjectBeamGeometricallyExact have a cross section at each node, with the axes $\yv_k$ and $\zv_k$:
+    the slopes $\rv_{y,k}$, $\rv_{z,k}$ of `NodePointSlope23`, or the columns of the rotation matrix of the rigid-body
+    node. The curve passes the point of the cross section at `sectionOffset` $= [y_o,\, z_o]$: $\pv_k$ above is
+    $\rv_k + y_o \yv_k + z_o \zv_k$, a rail on the surface of the beam. The director is the B-spline of the $\yv_k$, built
+    as the curve: the normal of the frame is the part of the $y$-axis of the cross section normal to the tangent, and
+    the frame turns with the twist of the beam; `director` is not used.
+
+    The curve is linear in the nodal points (and at the open ends of a cable the slopes), $\rv(s) = \sum_e W_e(s)\, \pv_e$, so
+    the position Jacobian is $W_e(s)$ times the Jacobians of the $\pv_e$ and its derivative by $s$ is $W_e'(s)$ times them;
+    the points are linear in the coordinates of the cables and of ObjectANCFBeam, and on rigid-body nodes
+    $\delta(\Rm \vv) = -\widetilde{\Rm \vv}\, \Gm\, \delta\qv$, with their rotation Jacobian $\Gm$; the same for the
+    director. The angular velocity of the frame and its Jacobian follow from the change of the tangent and of the
+    director, the Jacobian of the curvature vector from those of $\rv'$, $\rv''$ and of the director and its derivative.
 
     The segment, and with it the coordinates of a user, are switched by the user after a step (ObjectJointCurve:
     PostNewtonStep), which then updates its coordinates. The curve is drawn with pointsPerSegment points per segment.
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
-    addPublicC=r"""    mutable ArrayIndex chainNodes;    //!< the nodes of the chain, built at Assemble
+    addPublicC=r"""    static constexpr Index carrierCable = 0;       //!< ObjectANCFCable or ObjectANCFCable2D: the constant director
+    static constexpr Index carrierBeam = 1;        //!< ObjectANCFBeam: the cross section of the slopes
+    static constexpr Index carrierRigidNodes = 2;  //!< ObjectBeamGeometricallyExact: the cross section of the rigid-body nodes
+    mutable ArrayIndex chainNodes;    //!< the nodes of the chain, built at Assemble
     mutable ResizableVector nodeParameters; //!< the curve parameters of the nodes, the cumulated reference lengths of the elements
-    mutable Index positionDimension = 3; //!< 3 for ObjectANCFCable, 2 for ObjectANCFCable2D
+    mutable Index positionDimension = 3; //!< 3, 2 for ObjectANCFCable2D
+    mutable Index carrierType = carrierCable; //!< the kind of elements, set at Assemble
+    //! the number of segments, one between two neighboring nodes of the chain
+    Index GetNumberOfSegments() const;
+    //! on the 3D beams the point of the cross section at sectionOffset of a node and, if director != nullptr, the y-axis of its cross section
+    Vector3D ComputeNodeCurvePoint(const CNodeODE2& node, ConfigurationType configuration, Vector3D* director) const;
 """,
     members=[
         ItemParameter(type=TString, destination=DestMain, fromParent=True,
@@ -2702,7 +2724,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemObject), destination=DestComp+DestParam,
             pythonName='bodyNumbers',
             defaultValue='ArrayIndex()',
-            description=r'the ANCF cable elements of the chain, in their order along it, all ObjectANCFCable or all ObjectANCFCable2D'),
+            description=r'the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='closed',
             defaultValue=False,
@@ -2710,7 +2732,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='director',
             defaultValue=CppValue('Vector3D({0.,0.,1.})', '[0.,0.,1.]'),
-            description=r'a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal'),
+            description=r'on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections'),
+        ItemParameter(type=TVectorND(2), destination=DestComp+DestParam,
+            pythonName='sectionOffset',
+            defaultValue='Vector2D({0.,0.})',
+            description=r'on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point $[y,\, z]$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables'),
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='referenceSegments',
             defaultValue='Matrix()',
@@ -2728,7 +2754,7 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('CurveCoordinatesDependOnSegment',
             implementation='return true;'),
         ItemFunctionDef('GetCurveRange',
-            implementation='numberOfSegments = parameters.bodyNumbers.NumberOfItems(); sStart = nodeParameters[0]; sEnd = nodeParameters[numberOfSegments]; periodic = parameters.closed;'),
+            implementation='numberOfSegments = GetNumberOfSegments(); sStart = nodeParameters[0]; sEnd = nodeParameters[numberOfSegments]; periodic = parameters.closed;'),
         ItemFunctionDef('ComputeMarkerData'),
         ItemTypes('Marker', ['Curve'],
             description=r'return marker type'),

@@ -7226,6 +7226,38 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-5-3-2"></a>
+### RG23.5.3.2, RG23.12.1 — MarkerBeamCurve on ObjectANCFBeam and ObjectBeamGeometricallyExact (2026-11-23)
+
+- #3666, #3667, one implementation for both (D7, E2, E3). The chain takes the nodes of each element but its last, the
+  middle node of a 3-node ObjectANCFBeam at the half of its length; one segment between two neighboring nodes, so the
+  number of segments (GetNumberOfSegments) is no longer the number of bodies. The open ends of the 3D beams are
+  continued by the Lagrange polynomial through the 4 end nodes (cubic, reproduced by the quasi-interpolant up to the
+  ends); the cables keep their Hermite continuation, and their results are bit-identical (markerBeamCurveTest,
+  jointCurveTest, jointCurveTracksTest, the tube contacts).
+- **The cross section**: the nodal point r + y r_y + z r_z (NodePointSlope23) or p + R [0, y, z] (rigid-body nodes) at the new
+  parameter `sectionOffset` [y, z]; the director the B-spline of r_y or R e_y with the same weights, so the frame
+  turns with the twist; `director` is used on cables only, and `sectionOffset` must be zero there (checked). The
+  rotation of the frame gets the term ((b . d_dot)/|P d|) t of the changing director; the Jacobians of the nodal point
+  and director are the identity blocks of the slopes, or -(R v)~ G through GetRotationJacobian of the node (E3); the
+  curvature Jacobian by central differences of the frame in r', r'', d and d'. The reference curve check uses the
+  offset points.
+- Found while writing it: `VectorBase::Append` returns a new vector and leaves the vector unchanged (it compiled with
+  a Real converted to a vector) - the node parameters are filled by index.
+- **markerBeamCurveBeamsTest.py** (41.920368): (a) nodes on a half circle: the curve 9.7e-4 and 6.1e-5 from it with 8 and
+  16 nodes (order 3.99), identical on 2-node, 3-node and rigid-node chains of the same nodes; the chords of the 2-node
+  elements 4.8e-3, the parabolas of the 3-node elements 4.5e-5 (they converge with order 4 on the circle too); the
+  normal 1.8e-3 from the radial direction (order 2.85, the tangent of the end segments), the offset point 5.8e-5.
+  (b) a bent state twisted by 1.5 rad with random velocities: Jacobians times velocities to 2e-15, velocity and angular
+  velocity against central differences of position and frame to 1e-9. (c) a block with locked rotations on a
+  cantilever with tip torque and gravity: the algebraic Jacobian against central differences to 1.4e-10, drift below
+  3e-9 after 0.4 s, the block turned by 0.23-0.25 rad with the beam; s = 0.918, 0.920, 0.918 on 2-node ANCF, 3-node
+  ANCF and geometrically exact.
+- **curveMarkersDemo.py** (d): a slider on the top face of a sloping cantilever of six 3-node ObjectANCFBeam elements,
+  twisted by a ramped torque: it turns by 0.39 rad with the tip at 0.41 rad, constraint error 9e-13; the run takes 4 s
+  instead of 0.6 s (the beam). The first try put the block after Assemble and the slider past the tip at t = 2.15 s
+  (the solver failed on the continued end) - the slope and the bending stiffness were changed. Raytraced images of the
+  demo at start, middle, end and a close-up looked at.
 <a id="rg23-5-3-4"></a>
 ### RG23.5.3.4 — ObjectANCFBeam: the inertia of the cross section vectors (2026-11-23)
 

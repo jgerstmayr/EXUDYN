@@ -10,7 +10,10 @@
 #           (b) a sleeve sliding on a flexible zip line of ANCF cable elements (MarkerBeamCurve, ObjectJointCurve),
 #               its rotations locked to the frame of the curve, so that it tilts with the sagging cable;
 #           (c) a marble rolling with friction on two rails through a valley (ObjectContactSphereCurve); the
-#               closest points are followed from the curve parameters of the start, which must be near them.
+#               closest points are followed from the curve parameters of the start, which must be near them;
+#           (d) a slider on the top of a cantilever of 3-node ANCF beam elements, twisted by a torque at its tip
+#               (MarkerBeamCurve with sectionOffset, ObjectJointCurve with locked rotations): the curve runs on the
+#               surface of the beam, and the frame of the curve, so the slider, turns with the cross sections.
 #           Printed after the run: the jumps of the curvature of the wires (Curve.JointJump), the largest change of
 #           the force on the beads in a step, the constraint errors - largest in the steps in which a joint switches
 #           its segment, as that step is solved on the old segment continued; repeatSwitchingSteps = True solves
@@ -145,6 +148,49 @@ for (rail, (s0, _, _)) in zip(rails, railPoints):
                                                            dynamicFriction=0.3, frictionProportionalZone=1e-3)))
 sMarble = mbs.AddSensor(SensorBody(bodyNumber=marble, storeInternal=True, outputVariableType=exu.OutputVariableType.Position))
 
+#(d) a cantilever of 6 ANCF beam elements with 3 nodes, 0.06 x 0.06, sloping down along x, clamped at the post; a
+#    torque about its axis, raised in 1 s, twists it by about 0.4 rad at the tip; a slider of 0.48 kg sits on its
+#    top face, on the curve at sectionOffset [0, 0.05] (z of the cross section), its rotations locked to the curve
+pB0, pB1, nBeam = np.array([-1.5, -1.7, 0.5]), np.array([1.5, -1.7, 0.35]), 6
+mbs.CreateGround(graphicsDataList=[graphics.Cylinder(pAxis=[pB0[0], pB0[1], -0.2], vAxis=[0, 0, pB0[2] + 0.2], radius=0.05,
+                                                     color=graphics.color.steelblue, nTiles=12)])
+tB = Unit(pB1 - pB0)
+yB = np.array([0, 1., 0])
+zB = np.cross(tB, yB)
+lengthBeam = cMath.norm(pB1 - pB0)
+section = exu.BeamSection()
+section.stiffnessMatrix = np.diag([1e6, 4e5, 4e5, 30, 4000, 4000]) #EA, GA_y, GA_z, GJ, EI_y, EI_z
+section.dampingMatrix = 0.01*section.stiffnessMatrix
+section.massPerLength = 3.
+section.inertia = np.diag([2, 1, 1])*3.*0.06**2/12 #rho A b^2/12 for the second moments of the square
+sectionGeometry = exu.BeamSectionGeometry()
+squarePoints = exu.Vector2DList()
+for p in [[-0.03, -0.03], [0.03, -0.03], [0.03, 0.03], [-0.03, 0.03]]:
+    squarePoints.Append(p)
+sectionGeometry.polygonalPoints = squarePoints
+beamNodes = [mbs.AddNode(NodePointSlope23(referenceCoordinates=list(pB0 + i*lengthBeam/(2*nBeam)*tB) + list(yB) + list(zB)))
+             for i in range(2*nBeam + 1)]
+beam = [mbs.AddObject(ObjectANCFBeam(nodeNumbers=beamNodes[2*k:2*k + 3], length=lengthBeam/nBeam, sectionData=section,
+                                     visualization=VObjectANCFBeam(sectionGeometry=sectionGeometry, color=graphics.color.lightgrey)))
+        for k in range(nBeam)]
+for c in range(9): #clamped: the position and the cross section of the first node
+    mbs.AddObject(CoordinateConstraint(markerNumbers=[mFixed, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=beamNodes[0], coordinate=c))],
+                                       visualization=VCoordinateConstraint(show=False)))
+for element in beam:
+    mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=element)), loadVector=gravity))
+mBeamTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=beam[-1], localPosition=[0.5*lengthBeam/nBeam, 0, 0]))
+mbs.AddLoad(LoadTorqueVector(markerNumber=mBeamTip, bodyFixed=True, loadVectorUserFunction=lambda mbs, t, load: [4*min(t, 1.), 0, 0]))
+mRail = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=beam, sectionOffset=[0, 0.05], visualization=VMarkerBeamCurve(show=False)))
+s0Slider = 0.1
+slider = mbs.CreateRigidBody(inertia=InertiaCuboid(density=1000, sideLengths=[0.12, 0.1, 0.04]),
+                             referencePosition=pB0 + s0Slider*tB + 0.05*zB, referenceRotationMatrix=np.array([tB, yB, zB]).T,
+                             gravity=gravity, graphicsDataList=[graphics.Brick(size=[0.12, 0.1, 0.04], color=graphics.color.orange)])
+jointSlider = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=slider)), mRail],
+                                             nodeNumber=DataNode(s0Slider), constrainRotations=[1, 1, 1],
+                                             visualization=VObjectJointCurve(show=False)))
+sSliderSensors = [mbs.AddSensor(SensorObject(objectNumber=jointSlider, storeInternal=True, outputVariableType=exu.OutputVariableType.Position)),
+                  mbs.AddSensor(SensorBody(bodyNumber=slider, storeInternal=True, outputVariableType=exu.OutputVariableType.Position))]
+
 mbs.Assemble()
 
 tEnd = 3
@@ -186,6 +232,14 @@ errors = ConstraintErrors(*sSleeveSensors)
 exu.Print('(b) sleeve on the zip line: at s =', mbs.GetObjectOutput(jointSleeve, exu.OutputVariableType.SlidingCoordinate),
           'm; constraint error largest', np.max(errors), ', median', np.median(errors))
 exu.Print('(c) marble on the rails: x from', xStart, 'to', mbs.GetSensorStoredData(sMarble)[-1, 1])
+errors = ConstraintErrors(*sSliderSensors)
+#the rotations about the axis, relative to the frame of the start [tB, yB, zB]
+twistTip = RotationMatrix2RotXYZ(np.array([tB, yB, zB]) @ mbs.GetObjectOutputBody(beam[-1], exu.OutputVariableType.RotationMatrix,
+                                                                                  localPosition=[0.5*lengthBeam/nBeam, 0, 0]).reshape(3, 3))[0]
+twistSlider = RotationMatrix2RotXYZ(np.array([tB, yB, zB]) @ mbs.GetObjectOutputBody(slider, exu.OutputVariableType.RotationMatrix,
+                                                                                     localPosition=[0, 0, 0]).reshape(3, 3))[0]
+exu.Print('(d) slider on the twisted beam: at s =', mbs.GetObjectOutput(jointSlider, exu.OutputVariableType.SlidingCoordinate),
+          'm, turned about the axis by', twistSlider, 'rad, the tip of the beam by', twistTip, 'rad; constraint error largest', np.max(errors))
 exu.Print('diagnostics:', exu.diagnostics.Summary(asText=True) if exu.diagnostics.HasEvents() else 'no events')
 
 #the force on the beads over x: it jumps at the points of the C1 wire, where the curvature jumps, and rings after it

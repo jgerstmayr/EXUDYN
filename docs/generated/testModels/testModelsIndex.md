@@ -197,6 +197,7 @@ LShapeGeomExactBeam2D
 mainSystemExtensionsTests
 mainSystemUserFunctionsTest
 manualExplicitIntegrator
+markerBeamCurveBeamsTest
 markerBeamCurveTest
 markerNodeCoordinateReferenceTest
 markerRigidCurveTest

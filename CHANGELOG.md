@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 779 | 1.13.848 |
+| 1.13 | Newborn | 781 | 1.13.850 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.850** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve on ObjectBeamGeometricallyExact (#3667)
+  - description: MarkerBeamCurve takes chains of ObjectBeamGeometricallyExact: the B-spline of the positions of the rigid-body nodes, the frame from the B-spline of the y-axes of the nodal rotations, sectionOffset as on ObjectANCFBeam; the Jacobians of these vectors through the rotation Jacobians G of the nodes, d(R v) = -(R v)~ G dq.
+  - **notes:** MarkerBeamCurve takes chains of ObjectBeamGeometricallyExact: the B-spline of the node positions, the frame from the y-axes of the nodal rotations, sectionOffset as on ObjectANCFBeam.
+  - date resolved: **2026-11-23 18:24**, date raised: 2026-11-23
+- **1.13.849** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve on ObjectANCFBeam with 2 and 3 nodes (#3666)
+  - description: MarkerBeamCurve takes chains of ObjectANCFBeam with 2 or 3 nodes: the cubic B-spline over all nodes of the chain, the middle nodes included at the half of their elements, one segment between two neighboring nodes; the open ends continued by the polynomial through the end nodes; the frame from the B-spline of the y-slopes of the cross sections, so that it turns with the twist of the beam; the curve through a point of the cross section, sectionOffset = \[y, z\], for a rail on the surface of the beam. The Jacobians include the slopes.
+  - **notes:** MarkerBeamCurve takes chains of ObjectANCFBeam with 2 or 3 nodes: the B-spline over all nodes, the middle nodes included, one segment between neighboring nodes; the frame from the cross sections, so that it turns with the twist of the beam; sectionOffset puts the curve on a point of the cross section, a rail on the surface of the beam.
+  - date resolved: **2026-11-23 18:24**, date raised: 2026-11-23
 - **1.13.848** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFBeam: the rotary inertia of the cross section couples the two slope vectors and weights their global components (#3665)
   - description: The mass matrix of ObjectANCFBeam computes the inertia of the cross section as (S\_y + S\_z)^T W J W (S\_y + S\_z), W = diag(1/2, 1, 1), with the shape function matrices S\_y, S\_z of the slope vectors r\_y, r\_z and the inertia tensor J of the cross section: only the sum r\_y + r\_z gets mass (the mass matrix has rank 12 of 18 for 2 nodes, 18 of 27 for 3), and the components of the slopes are weighted by the entries of J in global directions, so that the inertia depends on the orientation of the element. The kinetic energy of the field r0 + y r\_y + z r\_z over the cross section (centroid at y = z = 0) gives the exact slope mass: J\_zz S\_y^T S\_y + J\_yy S\_z^T S\_z - J\_yz (S\_y^T S\_z + S\_z^T S\_y), with J\_zz = int rho y^2 dA, J\_yy = int rho z^2 dA, J\_yz = -int rho y z dA - the entries of the inertia tensor of the section that BeamSection already has; no further section data is needed for the slope lengths and the distortion of the cross section, as the field is linear in y and z.
   - **notes:** The mass matrix of ObjectANCFBeam takes the inertia of its cross section vectors from the second moments of the section, J\_yy, J\_zz and J\_yz of BeamSection.inertia, as the kinetic energy of the field over the section gives it; before, only the sum of the two vectors had mass, weighted in global directions, so that the mass matrix was singular and depended on the orientation of the element. Results of dynamic ObjectANCFBeam models change.
