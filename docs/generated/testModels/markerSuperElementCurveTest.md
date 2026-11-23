@@ -21,7 +21,13 @@ You can view and download this file on Github: [markerSuperElementCurveTest.py](
 #           (c) a mass point sliding along a curve on the top face of the reduced body under gravity, with
 #               ObjectJointCurve: the constraints are kept;
 #           (d) the reduced body flying, turning and vibrating freely: the Jacobians of the curve times the velocities
-#               against its velocity and angular velocity, its derivative by s and the change of its curvature.
+#               against its velocity and angular velocity, its derivative by s and the change of its curvature;
+#           (e) the same mesh as ObjectGenericODE2, whose mesh nodes are nodes, so that each segment has the coordinates
+#               of its samples only: the deflection under the tip force against (a), the Jacobians;
+#           (f) the same mesh as ObjectFFRF, turned, moving and deformed: the Jacobians on the coordinates of the frame
+#               and of the samples of the segment;
+#           (g) a mass point sliding along a curve on the top face of the body of (e) under gravity, through the
+#               segments, whose coordinates the joint takes after each switch: the constraints are kept.
 #           The result is the number of passed checks plus the tip deflection of (a) in mm.
 #
 # Author:   Johannes Gerstmayr
@@ -35,7 +41,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.curves as curves
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, ObjectFFRFinterface, HCBstaticModeSelection
 from exudyn import cMath
 import numpy as np
 
@@ -148,17 +154,21 @@ mass = mbs.CreateMassPoint(referencePosition=start['position'][0], initialVeloci
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[-1, 0.2]))
 joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCurveR], nodeNumber=nData))
 mbs.Assemble()
-dynamic = exu.SimulationSettings()
-dynamic.timeIntegration.verboseMode = 0
-dynamic.timeIntegration.endTime = 0.5
-dynamic.timeIntegration.numberOfSteps = 500
-dynamic.timeIntegration.generalizedAlpha.spectralRadius = 0.8
-dynamic.solution.file.write = not testIsActive
-dynamic.solution.file.writePeriod = 0.005
-dynamic.solution.file.name = 'solution/markerSuperElementCurveTestC.txt' #its own file, for the SolutionViewer of (c)
-dynamic.timeIntegration.newton.relativeTolerance = 1e-10 #the drift is that of the Newton iteration
-dynamic.timeIntegration.newton.absoluteTolerance = 1e-12
-mbs.SolveDynamic(dynamic)
+def Dynamic(endTime, fileName):
+    """the settings of a dynamic part, each its own: the SolutionViewer of a system takes the file of its settings"""
+    settings = exu.SimulationSettings()
+    settings.timeIntegration.verboseMode = 0
+    settings.timeIntegration.endTime = endTime
+    settings.timeIntegration.numberOfSteps = int(round(endTime*1000))
+    settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
+    settings.timeIntegration.newton.relativeTolerance = 1e-10 #the drift is that of the Newton iteration
+    settings.timeIntegration.newton.absoluteTolerance = 1e-12
+    settings.solution.file.write = not testIsActive and fileName != ''
+    settings.solution.file.writePeriod = 0.005
+    settings.solution.file.name = fileName
+    return settings
+
+mbs.SolveDynamic(Dynamic(0.5, 'solution/markerSuperElementCurveTestC.txt'))
 sC = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)
 driftC = np.max(np.abs(mbs.GetObjectOutput(joint, exu.OutputVariableType.ConstraintEquation)))
 exu.Print('(c) the mass point at s =', sC, ', drift', driftC)
@@ -175,39 +185,119 @@ mbs.SetNodeParameter(nodeRigid, 'initialVelocities', [0.2, -0.1, 0.3, 0., 0.2, -
 nModes = len(mbs.GetNodeParameter(nodeModal, 'initialCoordinates'))
 mbs.SetNodeParameter(nodeModal, 'initialCoordinates_t', [0.05*cMath.cos(k) for k in range(nModes)])
 mbs.Assemble()
-dynamicD = exu.SimulationSettings() #new settings: mbsC keeps those of (c), with which the SolutionViewer finds its file
-dynamicD.timeIntegration.verboseMode = 0
-dynamicD.timeIntegration.endTime = 0.2
-dynamicD.timeIntegration.numberOfSteps = 200
-dynamicD.timeIntegration.generalizedAlpha.spectralRadius = 0.8
-dynamicD.timeIntegration.newton.relativeTolerance = 1e-10
-dynamicD.timeIntegration.newton.absoluteTolerance = 1e-12
-dynamicD.solution.file.write = False
-mbs.SolveDynamic(dynamicD)
-systemData = mbs.systemData
-q0 = np.array(systemData.GetODE2Coordinates())
-v0 = np.array(systemData.GetODE2Coordinates_t())
-jacobianError = 0.
-for s in [0.15, 0.9, 1.75]:
-    curve = mbs.GetMarkerCurveOutput(mCurveF, s=s, jacobians=True)
-    v = v0[curve['coordinates']]
-    ds, eps = 1e-6, 1e-7
-    vPlus = mbs.GetMarkerCurveOutput(mCurveF, s=s+ds, segment=curve['segment'])['velocity']
-    vMinus = mbs.GetMarkerCurveOutput(mCurveF, s=s-ds, segment=curve['segment'])['velocity']
-    systemData.SetODE2Coordinates(q0 + eps*v0)
-    kappaPlus = mbs.GetMarkerCurveOutput(mCurveF, s=s, segment=curve['segment'])['curvature']
-    systemData.SetODE2Coordinates(q0 - eps*v0)
-    kappaMinus = mbs.GetMarkerCurveOutput(mCurveF, s=s, segment=curve['segment'])['curvature']
-    systemData.SetODE2Coordinates(q0)
-    jacobianError = max(jacobianError, cMath.norm(curve['positionJacobian'] @ v - curve['velocity']),
-                        cMath.norm(curve['rotationJacobian'] @ v - curve['angularVelocity']),
-                        cMath.norm(curve['positionJacobian_s'] @ v - (vPlus - vMinus)/(2*ds)),
-                        cMath.norm(curve['curvatureJacobian'] @ v - (kappaPlus - kappaMinus)/(2*eps)))
-exu.Print('(d) free reduced body: |Jacobians times velocities - velocities, differences| =', jacobianError)
-checks += [jacobianError < 1e-6]
+mbs.SolveDynamic(Dynamic(0.2, ''))
+def JacobianError(mbs, mCurve):
+    """the Jacobians of the curve times the velocities of the system against its velocity and angular velocity, the
+    derivative of the position Jacobian by s and the curvature Jacobian against differences; the Jacobians are in the
+    columns of the coordinates of the segment; returns the error and the largest number of these coordinates"""
+    systemData = mbs.systemData
+    q0 = np.array(systemData.GetODE2Coordinates())
+    v0 = np.array(systemData.GetODE2Coordinates_t())
+    error, columns = 0., 0
+    for s in [0.15, 0.9, 1.75]:
+        curve = mbs.GetMarkerCurveOutput(mCurve, s=s, jacobians=True)
+        v = v0[curve['coordinates']]
+        columns = max(columns, len(curve['coordinates']))
+        ds, eps = 1e-6, 1e-7
+        vPlus = mbs.GetMarkerCurveOutput(mCurve, s=s+ds, segment=curve['segment'])['velocity']
+        vMinus = mbs.GetMarkerCurveOutput(mCurve, s=s-ds, segment=curve['segment'])['velocity']
+        systemData.SetODE2Coordinates(q0 + eps*v0)
+        kappaPlus = mbs.GetMarkerCurveOutput(mCurve, s=s, segment=curve['segment'])['curvature']
+        systemData.SetODE2Coordinates(q0 - eps*v0)
+        kappaMinus = mbs.GetMarkerCurveOutput(mCurve, s=s, segment=curve['segment'])['curvature']
+        systemData.SetODE2Coordinates(q0)
+        error = max(error, cMath.norm(curve['positionJacobian'] @ v - curve['velocity']),
+                    cMath.norm(curve['rotationJacobian'] @ v - curve['angularVelocity']),
+                    cMath.norm(curve['positionJacobian_s'] @ v - (vPlus - vMinus)/(2*ds)),
+                    cMath.norm(curve['curvatureJacobian'] @ v - (kappaPlus - kappaMinus)/(2*eps)))
+    return error, columns
+
+jacobianError, columnsD = JacobianError(mbs, mCurveF)
+exu.Print('(d) free reduced body: |Jacobians times velocities - velocities, differences| =', jacobianError, ', coordinates', columnsD)
+checks += [jacobianError < 1e-6, columnsD == mbs.systemData.ODE2Size()] #all coordinates of the reduced body
+
+#(e) the same mesh as ObjectGenericODE2, linear, clamped at x = 0, under the tip force: the curve against (a); a
+#    segment has the coordinates of the mesh nodes of its samples
+def GenericModel(curve=axis):
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    [oGeneric, nodes] = femR.CreateLinearFEMObjectGenericODE2(mbs)
+    mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[L/2, -0.5, 0], normal=[0, 1, 0], size=4)])
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    for (i, p) in enumerate(positions):
+        if abs(p[0]) < 1e-10:
+            for k in range(3):
+                mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[i], coordinate=k))],
+                                                   visualization=VCoordinateConstraint(show=False)))
+    mCurve = mbs.AddMarker(MarkerSuperElementCurve(bodyNumber=oGeneric, director=[0, 1, 0], **femR.CurveSamples(curve, sampleParameters, numberOfNodes=6)))
+    return SC, mbs, oGeneric, mCurve
+
+SC, mbs, oGeneric, mCurveE = GenericModel()
+mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oGeneric, meshNodeNumbers=tipNodes,
+                                                                                  weightingFactors=[1/len(tipNodes)]*len(tipNodes))),
+                            loadVector=[0, F, 0]))
+mbs.Assemble()
+mbs.SolveStatic(settings)
+genericError = 0.
+for s in sampleParameters:
+    genericError = max(genericError, cMath.norm(mbs.GetMarkerCurveOutput(mCurveE, s=s)['position'][0] - mbsA.GetMarkerCurveOutput(mCurve, s=s)['position'][0]))
+nE = mbs.systemData.ODE2Size()
+mbs.systemData.SetODE2Coordinates_t([0.1*cMath.sin(0.7*k) for k in range(nE)])
+jacobianErrorE, columnsE = JacobianError(mbs, mCurveE)
+exu.Print('(e) ObjectGenericODE2: largest difference to (a)', genericError, ', Jacobians', jacobianErrorE, ', coordinates of a segment', columnsE, 'of', nE)
+checks += [genericError < 0.01*abs(tipA), jacobianErrorE < 1e-6, columnsE < nE/4]
+
+#(f) the same mesh as ObjectFFRF, the frame turned and moving, the mesh nodes displaced and moving: the Jacobians on the
+#    coordinates of the frame and of the mesh nodes of the samples of a segment
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+ffrf = ObjectFFRFinterface(femR).AddObjectFFRF(exu, mbs, positionRef=[0, 0, 0], initialVelocity=[0.2, -0.1, 0.3],
+                                                initialAngularVelocity=[0.4, -0.2, 0.5], constrainRigidBodyMotion=False)
+mCurveF = mbs.AddMarker(MarkerSuperElementCurve(bodyNumber=ffrf['oFFRF'], director=[0, 1, 0], **femR.CurveSamples(axis, sampleParameters, numberOfNodes=6)))
+mbs.Assemble()
+nF = mbs.systemData.ODE2Size()
+q = np.array([1e-3*cMath.sin(1.3*k) for k in range(nF)])
+iRigid = mbs.GetNodeODE2Index(ffrf['nRigidBody'])
+angle, rotationAxis = 0.6, np.array([1, 2, 2])/3
+q[iRigid:iRigid+7] = [0.1, -0.2, 0.3] + list(np.array([cMath.cos(angle/2)] + list(cMath.sin(angle/2)*rotationAxis)) - np.array([1, 0, 0, 0]))
+mbs.systemData.SetODE2Coordinates(q)
+v = np.array([0.05*cMath.cos(0.9*k) for k in range(nF)])
+ep = np.array([1, 0, 0, 0]) + q[iRigid+3:iRigid+7]
+v[iRigid+3:iRigid+7] -= (v[iRigid+3:iRigid+7] @ ep)*ep #the Euler parameter rates normal to the parameters
+mbs.systemData.SetODE2Coordinates_t(v)
+jacobianErrorF, columnsF = JacobianError(mbs, mCurveF)
+exu.Print('(f) ObjectFFRF: Jacobians', jacobianErrorF, ', coordinates of a segment', columnsF, 'of', nF)
+checks += [jacobianErrorF < 1e-6, columnsF < nF/4]
+
+#(g) a mass point slides along the top face of the body of (e) under gravity, through the segments: the joint takes the
+#    coordinates of each segment it enters, the constraints are kept
+SC, mbs, oGeneric, mCurveE = GenericModel(curve=topLine)
+mbs.Assemble()
+start = mbs.GetMarkerCurveOutput(mCurveE, s=0.2)
+mass = mbs.CreateMassPoint(referencePosition=start['position'][0], initialVelocity=[2, 0, 0], mass=5, gravity=[0, -9.81, 0],
+                           graphicsDataList=[graphics.Sphere(radius=0.06, color=graphics.color.red)])
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[-1, 0.2]))
+joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCurveE], nodeNumber=nData))
+sDrift = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.ConstraintEquation))
+sSegment = mbs.AddSensor(SensorNode(nodeNumber=nData, storeInternal=True, outputVariableType=exu.OutputVariableType.Coordinates))
+mbs.Assemble()
+dynamic = Dynamic(0.5, 'solution/markerSuperElementCurveTestG.txt')
+dynamic.solution.sensors.writePeriod = dynamic.timeIntegration.endTime/dynamic.timeIntegration.numberOfSteps #every step
+mbs.SolveDynamic(dynamic)
+sG = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)
+drift = np.max(np.abs(mbs.GetSensorStoredData(sDrift)[1:, 1:4]), axis=1)
+segments = mbs.GetSensorStoredData(sSegment)[:, 1] #the active segment
+switched = segments[1:] != segments[:-1]
+#a step that switches the segment is solved on the old segment, continued, and the output is that of the new one:
+#their distance, of the jump of the third derivative of the curve, against the drift of the other steps
+(driftSteps, driftSwitches) = (np.max(drift[~switched]), np.max(drift[switched]))
+exu.Print('(g) the mass point on ObjectGenericODE2 at s =', sG, ', segment', segments[-1], ', drift', driftSteps,
+          ', in the steps that switch the segment', driftSwitches)
+checks += [sG > 1., segments[-1] >= 5, driftSteps < 1e-9, driftSwitches < 1e-5]
+SCg, mbsG = SC, mbs
 
 if not testIsActive:
-    for (SCv, mbsv) in [(SCc, mbsC)]:
+    for (SCv, mbsv) in [(SCc, mbsC), (SCg, mbsG)]:
         SCv.visualizationSettings.markers.show = True
         SCv.visualizationSettings.openGL.light0.shadow = 0.3
         SCv.visualizationSettings.nodes.show = False

@@ -11512,7 +11512,7 @@ class VMarkerSuperElementCurve:
 class MarkerSuperElementCurve:
     """A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples.
     
-    The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on all coordinates of the superelement. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
+    The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on the coordinates of the samples of the segment where the mesh nodes are nodes. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
     
     Args:
         name: marker's unique name; type: str

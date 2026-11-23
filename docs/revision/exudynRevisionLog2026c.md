@@ -7226,6 +7226,32 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-6-2"></a>
+### RG23.6.2 — MarkerSuperElementCurve: the coordinates of a segment on meshes (2026-11-23)
+
+- #3657. **The coordinates of a segment**: at Assemble (`AssembleCoordinates`, new for the marker) the mesh nodes of
+  the samples of each segment, each once, go through `CObjectSuperElement::InitializeMarkerCoordinates`, as for
+  MarkerSuperElementPosition: on a superelement whose mesh nodes are nodes (ObjectFFRF, ObjectSolidFEM,
+  ObjectGenericODE2) the coordinates of the frame and of these mesh nodes, else (ObjectFFRFreducedOrder, modes) none,
+  i.e. all coordinates of the body. In PostAssemble each sample of such a segment gets a copy of its interface with the
+  columns of its mesh nodes in the list of the segment, so `GetAccessFunctionSuperElement` writes its Jacobian
+  directly into these columns; the rotation Jacobian of the frame is at column 0. `CurveCoordinatesDependOnSegment` is
+  true if a segment has its own coordinates, and ObjectJointCurve updates its lists after a switch, as on
+  MarkerBeamCurve. The sample parsing, the reference curve and the period moved from PostAssemble to
+  AssembleCoordinates, which the lists of the connectors need first.
+- **markerSuperElementCurveTest.py** (27.043443): (d) records that the reduced body keeps all 17 coordinates;
+  (e) the mesh as ObjectGenericODE2 (`CreateLinearFEMObjectGenericODE2`, clamped): the curve under the tip force within
+  3.0e-5 of (a), the Jacobians to 1.2e-9, a segment on 18 of 567 coordinates; (f) the mesh as ObjectFFRF, the frame
+  turned and moving, the nodes displaced and moving, without simulation: the Jacobians to 8e-8 on 25 of 574
+  coordinates; (g) a mass point (5 kg) along the top face of the body of (e) under gravity, 1.0 m through 5
+  segments: the drift 2.9e-10 in the steps without a switch, 6.8e-7 in the steps that switch.
+- **The drift of a switch** is not that of the Newton iteration (the same with relTol 1e-12): the step is solved on
+  the old segment, continued by up to the hysteresis, and the output at its end is that of the new segment; their
+  distance is that of two cubic B-spline segments beyond their common knot, the jump of the third derivative times the
+  overshoot cubed over 6. It is larger on the top face (6.8e-7) than on the axis (8.3e-8), whose samples are mesh
+  nodes. The next step closes it. The final drift that the test of (c) checks can fall on such a step.
+- Each dynamic part of the test has its own settings (`Dynamic`), so the SolutionViewer of (c) and of (g) finds its
+  own file (#3656). Raytraced image of (g) at the end looked at: the mass on the top face, the curve drawn.
 <a id="rg23-6-3"></a>
 ### RG23.6.3 — the solution files of the curve test models (2026-11-23)
 

@@ -6,7 +6,7 @@
 (sec-item-markersuperelementcurve)=
 # MarkerSuperElementCurve
 
-A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples. The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on all coordinates of the superelement. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
+A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples. The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on the coordinates of the samples of the segment where the mesh nodes are nodes. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
 
 ## Parameters
 
@@ -65,12 +65,14 @@ closed curve needs it; its length is the period of the curve parameter, the firs
 plus that length.
 
 The frame is that of the tangent and the unit part of `director` (in the body frame) normal to it, and their cross
-product. The Jacobians are on all coordinates of the superelement, those of the samples weighted with $W_j(s)$ and
-the rotation of the frame; the angular velocity of the frame and its Jacobian follow from the change of the tangent
+product. The Jacobians are those of the samples weighted with $W_j(s)$ and the rotation of the frame, on the
+coordinates of the segment: on ObjectFFRF, ObjectSolidFEM and ObjectGenericODE2, whose mesh nodes are nodes, those of
+the frame and of the mesh nodes of the samples of the segment, on ObjectFFRFreducedOrder all coordinates of the
+body; the angular velocity of the frame and its Jacobian follow from the change of the tangent
 and of the director, the Jacobian of the curvature vector from those of $\rv'$, $\rv''$ and the director.
 
-The segment is switched by the user after a step (ObjectJointCurve: PostNewtonStep); the coordinates of the user do
-not change with it. The curve is drawn with pointsPerSegment points per segment.
+The segment is switched by the user after a step (ObjectJointCurve: PostNewtonStep), which then takes the
+coordinates of the new segment. The curve is drawn with pointsPerSegment points per segment.
 
 (miniexample-markersuperelementcurve)=
 ## Mini example

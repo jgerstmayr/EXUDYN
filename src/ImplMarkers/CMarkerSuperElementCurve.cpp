@@ -6,7 +6,8 @@
 *                 EGeometry::Curve::BSplineSegmentWeights (curveMarkers.md sections 4.5, 4.6)
 *               - with referenceSegments the curve is the reference curve in the body frame plus the B-spline of the
 *                 displacements of the samples; the director is fixed in the body frame
-*               - the coordinates of every segment are all coordinates of the superelement
+*               - the coordinates of a segment are those of the frame and of the mesh nodes of its samples where the
+*                 mesh nodes are nodes (as MarkerSuperElementPosition), else all coordinates of the superelement
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-23
@@ -138,16 +139,16 @@ Index CMarkerSuperElementCurve::SwitchCurveSegment(Index segment, Real s, Real h
 	return segment;
 }
 
-//! the mesh nodes and weights of the samples, their interfaces and reference positions in the body frame, and the
-//! reference curve; after the superelement has its modes
-void CMarkerSuperElementCurve::PostAssemble(const CSystemData& cSystemData)
+//! the mesh nodes and weights of the samples, the reference curve, and the coordinates of each segment: those of the
+//! frame and of the mesh nodes of its samples where the mesh nodes are nodes, else all coordinates of the superelement
+void CMarkerSuperElementCurve::AssembleCoordinates(const CSystemData& cSystemData)
 {
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(parameters.bodyNumber));
 	Index n = parameters.sampleParameters.NumberOfItems();
 	sampleMeshNodes.clear();
 	sampleWeights.clear();
-	sampleInterfaces.clear();
-	sampleReferencePositions.clear();
+	sampleInterfaces.clear(); //computed in PostAssemble, after the superelement has its modes
+	segmentSampleInterfaces.clear();
 	Index offset = 0;
 	for (Index j = 0; j < n; j++)
 	{
@@ -160,22 +161,83 @@ void CMarkerSuperElementCurve::PostAssemble(const CSystemData& cSystemData)
 			weights[k] = parameters.weightingFactors.NumberOfItems() ? parameters.weightingFactors[offset + k] : 1. / (Real)count;
 		}
 		offset += count;
-		SuperElementMarkerInterface markerInterface;
-		cObject.InitializeMarkerInterface(meshNodes, weights, false, false, markerInterface);
-		sampleReferencePositions.push_back(cObject.GetMarkerLocalPosition(markerInterface, meshNodes, weights, ConfigurationType::Reference));
 		sampleMeshNodes.push_back(meshNodes);
 		sampleWeights.push_back(weights);
-		sampleInterfaces.push_back(markerInterface);
 	}
 	referenceCurve = EGeometry::Curve();
 	if (parameters.referenceSegments.NumberOfRows()) { referenceCurve.Initialize(parameters.referenceSegments); } //checked before
 	period = parameters.closed ? (referenceCurve.NumberOfSegments() ? referenceCurve.Length() : parameters.sampleParameters[n - 1] +
 		(parameters.sampleParameters[n - 1] - parameters.sampleParameters[n - 2])) : 0.;
+
+	//the mesh nodes of the samples of each segment, each once, in the order of the samples of its map
+	Index nSegments = SuperElementCurveSegments(*this);
+	segmentCoordinates.assign(nSegments, SuperElementMarkerInterface());
+	coordinatesDependOnSegment = false;
+	for (Index segment = 0; segment < nSegments; segment++)
+	{
+		SuperElementCurveSegmentMap map;
+		SuperElementCurveSegmentSamples(*this, segment, map);
+		ArrayIndex meshNodes;
+		for (Index e = 0; e < map.numberOfSamples; e++)
+		{
+			for (Index meshNode : sampleMeshNodes[map.samples[e]])
+			{
+				if (meshNodes.GetIndexOfItem(meshNode) == EXUstd::InvalidIndex) { meshNodes.Append(meshNode); }
+			}
+		}
+		cObject.InitializeMarkerCoordinates(meshNodes, segmentCoordinates[segment]);
+		if (segmentCoordinates[segment].HasCoordinateSubset()) { coordinatesDependOnSegment = true; }
+	}
 }
 
-//! all coordinates of the superelement, by its nodes
+//! the interfaces and reference positions of the samples in the body frame, after the superelement has its modes; for
+//! the segments with their own coordinates the interfaces of their samples with the columns of these coordinates
+void CMarkerSuperElementCurve::PostAssemble(const CSystemData& cSystemData)
+{
+	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(parameters.bodyNumber));
+	Index n = parameters.sampleParameters.NumberOfItems();
+	sampleInterfaces.clear();
+	sampleReferencePositions.clear();
+	for (Index j = 0; j < n; j++)
+	{
+		SuperElementMarkerInterface markerInterface;
+		cObject.InitializeMarkerInterface(sampleMeshNodes[j], sampleWeights[j], false, false, markerInterface);
+		sampleReferencePositions.push_back(cObject.GetMarkerLocalPosition(markerInterface, sampleMeshNodes[j], sampleWeights[j], ConfigurationType::Reference));
+		sampleInterfaces.push_back(markerInterface);
+	}
+	Index nSegments = SuperElementCurveSegments(*this);
+	segmentSampleInterfaces.assign(nSegments, std::vector<SuperElementMarkerInterface>());
+	for (Index segment = 0; segment < nSegments; segment++)
+	{
+		const SuperElementMarkerInterface& coordinates = segmentCoordinates[segment];
+		if (!coordinates.HasCoordinateSubset()) { continue; }
+		SuperElementCurveSegmentMap map;
+		SuperElementCurveSegmentSamples(*this, segment, map);
+		for (Index e = 0; e < map.numberOfSamples; e++)
+		{
+			Index j = map.samples[e];
+			SuperElementMarkerInterface sampleInterface = sampleInterfaces[j];
+			sampleInterface.globalODE2Coordinates = coordinates.globalODE2Coordinates;
+			sampleInterface.coordinatesMeshNodes = sampleMeshNodes[j];
+			sampleInterface.meshNodeColumns.SetNumberOfItems(0);
+			for (Index meshNode : sampleMeshNodes[j])
+			{
+				sampleInterface.meshNodeColumns.Append(coordinates.meshNodeColumns[coordinates.coordinatesMeshNodes.GetIndexOfItem(meshNode)]);
+			}
+			segmentSampleInterfaces[segment].push_back(sampleInterface);
+		}
+	}
+}
+
+//! the coordinates of the segment (frame, then the mesh nodes of its samples), or all coordinates of the superelement,
+//! by its nodes
 void CMarkerSuperElementCurve::GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const
 {
+	if (segment >= 0 && segment < (Index)segmentCoordinates.size() && segmentCoordinates[segment].HasCoordinateSubset())
+	{
+		for (Index coordinate : segmentCoordinates[segment].globalODE2Coordinates) { ltgODE2.Append(coordinate); }
+		return;
+	}
 	const CObject& cObject = *cSystemData.GetCObjects()[parameters.bodyNumber];
 	for (Index i = 0; i < cObject.GetNumberOfNodes(); i++)
 	{
@@ -202,7 +264,8 @@ void CMarkerSuperElementCurve::ComputeCurveData(const CSystemData& cSystemData, 
 	CurveMarkerData& curveData, ConfigurationType configuration) const
 {
 	CHECKandTHROW(segment >= 0 && segment < SuperElementCurveSegments(*this), "CMarkerSuperElementCurve::ComputeCurveData: invalid segment");
-	CHECKandTHROW((Index)sampleInterfaces.size() == parameters.sampleParameters.NumberOfItems(), "CMarkerSuperElementCurve::ComputeCurveData: call mbs.Assemble() first");
+	CHECKandTHROW((Index)sampleInterfaces.size() == parameters.sampleParameters.NumberOfItems() && (Index)segmentSampleInterfaces.size() == SuperElementCurveSegments(*this),
+		"CMarkerSuperElementCurve::ComputeCurveData: call mbs.Assemble() first");
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(parameters.bodyNumber));
 	SuperElementCurveSegmentMap map;
 	SuperElementCurveSegmentSamples(*this, segment, map);
@@ -307,7 +370,10 @@ void CMarkerSuperElementCurve::ComputeCurveData(const CSystemData& cSystemData, 
 
 	if (computeJacobian)
 	{
-		Index columns = cObject.GetODE2Size();
+		//the columns: the coordinates of the segment (frame, then the mesh nodes of its samples), or all of the superelement
+		const bool subset = segmentCoordinates[segment].HasCoordinateSubset();
+		CHECKandTHROW(!subset || (Index)segmentSampleInterfaces[segment].size() == map.numberOfSamples, "CMarkerSuperElementCurve::ComputeCurveData: call mbs.Assemble() first");
+		Index columns = subset ? segmentCoordinates[segment].globalODE2Coordinates.NumberOfItems() : cObject.GetODE2Size();
 		ResizableMatrix& Jpos = curveData.positionJacobian;
 		ResizableMatrix& Jpos_s = curveData.positionJacobian_s;
 		Jpos.SetNumberOfRowsAndColumns(3, columns);
@@ -324,7 +390,7 @@ void CMarkerSuperElementCurve::ComputeCurveData(const CSystemData& cSystemData, 
 		{
 			Index j = map.samples[e];
 			cObject.GetAccessFunctionSuperElement((AccessFunctionType)((Index)AccessFunctionType::TranslationalVelocity_qt + (Index)AccessFunctionType::SuperElement),
-				sampleInterfaces[j], sampleMeshNodes[j], sampleWeights[j], Vector3D(0.), EXUmath::unitMatrix3D, sampleJacobian);
+				subset ? segmentSampleInterfaces[segment][e] : sampleInterfaces[j], sampleMeshNodes[j], sampleWeights[j], Vector3D(0.), EXUmath::unitMatrix3D, sampleJacobian);
 			for (Index i = 0; i < 3; i++)
 			{
 				for (Index c = 0; c < columns; c++)
@@ -344,7 +410,7 @@ void CMarkerSuperElementCurve::ComputeCurveData(const CSystemData& cSystemData, 
 		{
 			Matrix nodeJacobian;
 			((const CNodeODE2*)cObject.GetCNode(referenceNode))->GetRotationJacobian(nodeJacobian);
-			frameRotationJacobian.SetSubmatrix(nodeJacobian, 0, cObject.GetLocalODE2CoordinateIndexPerNode(referenceNode));
+			frameRotationJacobian.SetSubmatrix(nodeJacobian, 0, subset ? 0 : cObject.GetLocalODE2CoordinateIndexPerNode(referenceNode));
 			for (Index c = 0; c < columns; c++)
 			{
 				Vector3D omega = frameRotationJacobian.GetColumnVector<3>(c);

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  09:03:08 (last modified)
+* @date         2026-11-23  10:40:49 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -56,7 +56,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerSuperElementCurve
-* @brief        A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples. The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on all coordinates of the superelement. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
+* @brief        A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples. The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on the coordinates of the samples of the segment where the mesh nodes are nodes. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -87,6 +87,9 @@ public: // AUTO:
     mutable std::vector<SuperElementMarkerInterface> sampleInterfaces;    //!< the interface of each sample, as MarkerSuperElementPosition
     mutable std::vector<Vector3D> sampleReferencePositions;    //!< the reference positions of the samples in the body frame
     mutable Real period = 0.;    //!< the period of the curve parameter of a closed curve, the length of the reference curve
+    mutable std::vector<SuperElementMarkerInterface> segmentCoordinates;    //!< per segment the coordinates of its samples (frame, then their mesh nodes); no subset: all coordinates of the superelement
+    mutable std::vector<std::vector<SuperElementMarkerInterface>> segmentSampleInterfaces;    //!< per segment with a subset, the interface of each sample of its map with the columns of the segment
+    mutable bool coordinatesDependOnSegment = false;    //!< a segment has its own coordinates
     //! AUTO: default constructor with parameter initialization
     CMarkerSuperElementCurve()
     {
@@ -106,6 +109,9 @@ public: // AUTO:
     //! AUTO:  Read (Reference) access to:the curve of referenceSegments, built at Assemble
     EGeometry::Curve& GetReferenceCurve() { return referenceCurve; }
 
+    //! AUTO:  operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors and loads
+    virtual void AssembleCoordinates(const CSystemData& cSystemData) override;
+
     //! AUTO:  operations done after Assemble(), after those of the objects (#3450)
     virtual void PostAssemble(const CSystemData& cSystemData) override;
 
@@ -124,7 +130,7 @@ public: // AUTO:
     //! AUTO:  true if the coordinates of a curve marker depend on the segment
     virtual bool CurveCoordinatesDependOnSegment() const override
     {
-        return false;
+        return coordinatesDependOnSegment;
     }
 
     //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker

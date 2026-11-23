@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 770 | 1.13.839 |
+| 1.13 | Newborn | 771 | 1.13.840 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.840** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementCurve: each segment on the coordinates of its samples on meshes (#3657)
+  - description: The Jacobians of MarkerSuperElementCurve were on all coordinates of the superelement, dense on a large mesh. On superelements whose mesh nodes are nodes (ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2) a segment now has the coordinates of the frame and of the mesh nodes of its samples, computed at Assemble per segment; ObjectJointCurve takes them after each switch of the segment. ObjectFFRFreducedOrder keeps all coordinates (modes). Tests on ObjectGenericODE2 and ObjectFFRF: the curve against the solid, the Jacobians against the velocities, a mass point through the segments.
+  - **notes:** MarkerSuperElementCurve: on ObjectFFRF, ObjectSolidFEM and ObjectGenericODE2 each segment of the curve has only the coordinates of the frame and of the mesh nodes of its samples, so that a joint on a curve in a large mesh has a small Jacobian; ObjectJointCurve takes the coordinates of each segment it enters.
+  - date resolved: **2026-11-23 11:06**, date raised: 2026-11-23
 - **1.13.839** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The SolutionViewer of the curve test models loads the solution of another system (#3656)
   - description: jointCurveTest.py, jointCurveTracksTest.py, markerBeamCurveTest.py and markerSuperElementCurveTest.py simulate several systems, each written to the default solution file, so outside the test suite the SolutionViewer of an earlier system loads the file of a later one: a track with other segments (CMarkerRigidCurve::ComputeCurveData: invalid segment), the file of a refused RK44 run with its header only (LoadSolution: number of columns is inconsistent), or settings switched to file.write=False by a later part. Each simulation writes its own solution file; jointCurveTest restores the settings of (a) after the refused run, markerSuperElementCurveTest (d) uses its own settings.
   - **notes:** The test models of the curve markers and ObjectJointCurve write each simulation into its own solution file, so the SolutionViewer of each system shows its own simulation.

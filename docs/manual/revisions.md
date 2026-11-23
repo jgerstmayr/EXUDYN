@@ -69,7 +69,8 @@ its Jacobian.
 **`MarkerSuperElementCurve`** (#3655) is the curve through points embedded in a superelement - `ObjectFFRFreducedOrder`,
 `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` -, each a weighted mean of mesh nodes, continuous with its
 curvature, on an exact reference curve in the body frame if given; `FEMinterface.CurveSamples` embeds a curve in the
-mesh. `ObjectJointCurve` on it guides a body along a deformable solid or its reduced-order model.
+mesh. `ObjectJointCurve` on it guides a body along a deformable solid or its reduced-order model. On `ObjectFFRF`,
+`ObjectSolidFEM` and `ObjectGenericODE2` a segment has only the coordinates of its samples (#3657).
 
 **Curves in 3D: `exudyn.cUtilities.Curve` and `exudyn.curves`** (#3646): the curve of the coming curve markers, of
 cubic and quintic polynomial segments and exact screw segments (lines, arcs, helices), with the position, a frame of
