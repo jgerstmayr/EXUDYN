@@ -75,7 +75,7 @@ public:
 	std::vector<STDstring> SolidParameterNames() const
 	{
 		if (materialType == "SolidMooneyRivlin") { return { "c10", "c01", "bulkModulus" }; }
-		if (materialType == "SolidUser") { return { "stressUserFunction", "userParameters", "numberOfHistoryVariables" }; }
+		if (materialType == "SolidUser") { return { "stressUserFunction", "postNewtonUserFunction", "userParameters", "numberOfHistoryVariables" }; }
 		return { "youngsModulus", "poissonsRatio" };
 	}
 
@@ -95,6 +95,7 @@ public:
 		else if (materialType == "SolidUser")
 		{
 			d["stressUserFunction"] = cMaterial->userLaw ? (py::object)cMaterial->userLaw->stressUserFunction : py::cast((Index)0);
+			d["postNewtonUserFunction"] = cMaterial->userLaw ? (py::object)cMaterial->userLaw->postNewtonUserFunction : py::cast((Index)0);
 			d["userParameters"] = py::cast(cMaterial->userParameters);
 			d["numberOfHistoryVariables"] = cMaterial->userHistorySize;
 		}
@@ -187,6 +188,12 @@ public:
 					if (!cMaterial->userLaw) { cMaterial->userLaw = std::make_shared<MaterialUserLaw>(); }
 					cMaterial->userLaw->stressUserFunction = py::reinterpret_borrow<py::object>(item.second);
 					cMaterial->hasStressUserFunction = cMaterial->userLaw->stressUserFunction.IsValid();
+				}
+				else if (key == "postNewtonUserFunction")
+				{
+					if (!cMaterial->userLaw) { cMaterial->userLaw = std::make_shared<MaterialUserLaw>(); }
+					cMaterial->userLaw->postNewtonUserFunction = py::reinterpret_borrow<py::object>(item.second);
+					cMaterial->hasPostNewtonUserFunction = cMaterial->userLaw->postNewtonUserFunction.IsValid();
 				}
 			}
 			else

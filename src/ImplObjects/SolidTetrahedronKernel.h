@@ -215,6 +215,26 @@ namespace SolidTetrahedron
 		if (computeTangent) { D *= 1. / theta; D_t *= 1. / theta; }
 	}
 
+	//! the postNewtonUserFunction of MaterialSolidUser at a point (#3691), with the strain and its rate as the
+	//! stressUserFunction gets them (the elastic part with the thermal stretch theta); h the history h1 of the converged
+	//! Newton solve, hNew the new history
+	inline void UserLawPostNewton(const CMaterial& material, const MaterialSolid::UserLawContext& context, const Vector3D& X,
+		const Real* pointValues, const Real* h0, const Real* h, Real* hNew, const Vector6D& E, const Vector6D& E_t, Real theta,
+		MaterialSolid::UserPostNewtonResult& result)
+	{
+		const Real factor = 1. / (theta * theta);
+		Vector6D elasticStrain(E), elasticStrain_t(E_t);
+		if (theta != 1.)
+		{
+			for (Index I = 0; I < 6; I++)
+			{
+				elasticStrain[I] = (I < 3) ? (E[I] + 0.5) * factor - 0.5 : E[I] * factor;
+				elasticStrain_t[I] = E_t[I] * factor;
+			}
+		}
+		MaterialSolid::UserPostNewton(material, context, X, pointValues, h0, h, hNew, elasticStrain, elasticStrain_t, result);
+	}
+
 	//! the values of a point for a recorded user law (#3689), MaterialSolid::userLawPointValuesSize: the temperature of the
 	//! nodal temperatures (nullptr: the reference temperature of the material), the position X + u, the displacement u and
 	//! the velocity (v nullptr: 0), interpolated by the shape functions N
@@ -258,6 +278,8 @@ namespace SolidTetrahedron
 		CHECKandTHROW(context != nullptr && context->system != nullptr, "MaterialSolidUser: the element gives no context to the stressUserFunction here", ExudynModelError);
 		CHECKandTHROW(material.userHistorySize == 0 || hasHistory, "MaterialSolidUser with numberOfHistoryVariables needs the data node of the element "
 			"for the history (dataNodeNumber, dataNodeNumbers)", ExudynModelError);
+		CHECKandTHROW(!material.hasPostNewtonUserFunction || material.userHistorySize != 0, "MaterialSolidUser: the postNewtonUserFunction "
+			"needs numberOfHistoryVariables > 0, the history into which it writes its switches", ExudynModelError);
 		CHECKandTHROW(!(material.dampingLaw == MaterialDampingLaw::Rayleigh && material.dampingBeta != 0.), "MaterialSolidUser: damping.beta is not available; "
 			"the stressUserFunction gives the damping as a stress of the strain rate E_t", ExudynModelError);
 		CHECKandTHROW(!MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity), "MaterialSolidUser: the group viscoelasticity is not available; "
@@ -558,12 +580,14 @@ namespace SolidTetrahedron
 	//! temperatures: the nodal temperatures for the thermal strain, or nullptr (#3533); history: the history of the
 	//! start of the step, historyOut: the updated one or nullptr, timeStep: the size of the step, for the Maxwell law;
 	//! initialStress: the initial stress S0 (Voigt) of the points, 6 values per point, or nullptr (#3597); userContext: what
-	//! the stressUserFunction of MaterialSolidUser gets, nullptr for the other materials (#3688)
+	//! the stressUserFunction of MaterialSolidUser gets, nullptr for the other materials (#3688); postNewton: with
+	//! historyOut, the postNewtonUserFunction of MaterialSolidUser replaces historyOut by its new history and adds its
+	//! error and step size, nullptr: not called (#3691)
 	inline void ElementForces(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
 		const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& u, const ElementVector& v, const Real* temperatures,
 		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
 		const Real* history = nullptr, Real* historyOut = nullptr, Real timeStep = 0., const Real* initialStress = nullptr,
-		const MaterialSolid::UserLawContext* userContext = nullptr)
+		const MaterialSolid::UserLawContext* userContext = nullptr, MaterialSolid::UserPostNewtonResult* postNewton = nullptr)
 	{
 		const Index n = 3 * nNodes;
 		const bool userLaw = material.solidLaw == MaterialSolidLaw::User; //the stress of a user function (#3688)
@@ -622,8 +646,16 @@ namespace SolidTetrahedron
 				const bool pointHistory = nHistory != 0 && history; //h0 of the start of the step, h as stored now, h1 the update (#3690)
 				const Real* h0 = pointHistory ? &history[g * nHistory] : nullptr;
 				const Real* h = (pointHistory && userContext->history) ? &userContext->history[g * nHistory] : h0;
+				const Vector6D strain = linear ? LinearStrain(H, theta) : HistoryStrain(false, H);
 				UserLawStress(material, *userContext, X, pointValues, h0, h, (pointHistory && historyOut) ? &historyOut[g * nHistory] : nullptr,
-					linear ? LinearStrain(H, theta) : HistoryStrain(false, H), strainRate, linear ? 1. : theta, S, D, D_t, computeJacobian);
+					strain, strainRate, linear ? 1. : theta, S, D, D_t, computeJacobian);
+				if (postNewton && pointHistory && historyOut && material.hasPostNewtonUserFunction) //the switches of the point (#3691)
+				{
+					Real h1[maxHistory];
+					for (Index k = 0; k < nHistory; k++) { h1[k] = historyOut[g * nHistory + k]; }
+					UserLawPostNewton(material, *userContext, X, pointValues, h0, h1, &historyOut[g * nHistory], strain, strainRate,
+						linear ? 1. : theta, *postNewton);
+				}
 			}
 			else if (linear)
 			{

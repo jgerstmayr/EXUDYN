@@ -17,6 +17,7 @@ The parameters of the material type; in a dictionary, its `materialType` is 'Sol
 | **name** | String | '' | the material's unique name; empty gives 'material' followed by its number |
 | **density** | UReal | 0. | (symbol: $\rho$) [SI:kg/m^3] mass density in the reference configuration |
 | **stressUserFunction** | user function, see below | 0 | the user function of the stress, a Python function or an exudyn.symbolic.UserFunction; 0: none |
+| **postNewtonUserFunction** | user function, see below | 0 | the user function of the switches of the history after a converged Newton solve, a Python function or an exudyn.symbolic.UserFunction; 0: none; needs numberOfHistoryVariables > 0 |
 | **userParameters** | NumpyVector | [] | (symbol: $\pv_{par}$) the parameters of the law, the argument parameters of the stressUserFunction |
 | **numberOfHistoryVariables** | UInt | 0 | (symbol: $n_h$) the number of history variables per integration point, at most 48; the stressUserFunction returns their update after the stress, the elements keep them in their data nodes |
 | **damping** | a law of the group damping | LawDampingRayleigh() | the law of the damping group; with its defaults the material has no damping; the laws: [LawDampingRayleigh](#sec-item-lawdampingrayleigh) |
@@ -67,6 +68,44 @@ material = mbs.AddMaterial(MaterialSolidUser(density=1000., stressUserFunction=s
                                              userParameters=[5.77e8, 3.85e8]))
 ```
 
+## User function postNewtonUserFunction
+
+**Userfunction**: `postNewtonUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters)`
+A user function, which is called at each integration point after a converged Newton solve of a step, to change the switches of the history - stick and slip, a crack open or closed, a damage threshold passed.
+The function is called serially, in the main thread; a symbolic function and a Python function are both possible. The solver repeats the Newton solve of the step while the largest error of the points of all elements exceeds `discontinuous.iterationTolerance`, at most `discontinuous.maxIterations` times.
+
+| arguments / return | type or size | description |
+|---|---|---|
+| `mbs` | MainSystem | provides MainSystem mbs to which the element belongs |
+| `t` | Real | current time in mbs |
+| `itemNumber` | Index | integer number $i_N$ of the object in mbs: the element, or the mesh of an ObjectSolidFEM |
+| `X` | Vector3D | $\mathbf{X}$ the position of the integration point in the reference configuration |
+| `E` | Vector6D | $\Em \in \Rcal^6$ the strain at the point, as the stressUserFunction gets it |
+| `E_t` | Vector6D | $\dot \Em \in \Rcal^6$ the rate of the strain |
+| `h0` | Vector | $\hv_0 \in \Rcal^{n_h}$ the history of the point at the start of the step |
+| `h` | Vector | $\hv_1 \in \Rcal^{n_h}$ the history of the point returned by the stressUserFunction in the converged Newton solve |
+| `parameters` | Vector | $\pv_{par}$ the vector userParameters of the material |
+| **return value** | Vector | $[\varepsilon_{PN},\, \Delta t_{rec},\, \hv_{new}] \in \Rcal^{2 + n_h}$: the error of the point (0 if nothing switched), a recommended step size ($-1$: none; the smallest of all points is taken) and the new history of the point, which the next Newton solve of the step reads as $\hv$, as list or numpy array |
+
+A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
+
+*Example*:
+
+```python
+#a switch in the history: h[1] = 1 once the strain E_xx exceeds the limit parameters[2]; the stress function reads it from h
+import exudyn as exu
+from exudyn.utilities import * #includes itemInterface
+from exudyn.advancedUtilities import CreateSymbolicUserFunction
+esym = exu.symbolic
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+def UFpostNewton(mbs, t, itemNumber, X, E, E_t, h0, h, parameters):
+    switch = esym.IfThenElse(E[0] > parameters[2], 1., h[1])
+    error = esym.abs(switch - h[1])
+    return [error, -1, h[0], switch]
+postNewtonFunction = CreateSymbolicUserFunction(mbs, UFpostNewton, 'postNewtonUserFunction', itemTypeName='MaterialSolidUser')
+```
+
 ## Detailed description
 
 At each integration point an element computes the Green-Lagrange strain $\Em$ and its rate $\dot \Em$ and takes the
@@ -98,6 +137,17 @@ Newton iteration; only the derivative of $\Sm$ is used. After each converged ste
 its data node (dataNodeNumber of ObjectSolidTetrahedron, dataNodeNumbers of ObjectSolidFEM, $n_h$ values per point;
 FEMinterface.CreateSolidFEM creates them), which is $\hv_0$ of the next step. The output variable HistoryLocal gives
 the history at a local position or a mesh node, from the values at the points.
+
+A state that switches - stick and slip, a crack open or closed, a damage threshold - is changed by the
+postNewtonUserFunction, not inside the Newton iteration, where a switch would let it alternate. It is called at each
+point after a converged Newton solve with the arguments of the stress function, $\hv$ being the update $\hv_1$ of
+that solve, and returns $[\varepsilon_{PN},\, \Delta t_{rec},\, \hv_{new}]$; $\hv_{new}$ is stored as the
+current history, which the stress function reads as $\hv$ in the next Newton solve of the step, while $\hv_0$ stays
+that of the start of the step. The solver repeats the step while the largest error exceeds
+`discontinuous.iterationTolerance` (the discontinuous iteration, as for the postNewtonStepUserFunction of
+ObjectGenericDAE); the smallest recommended step size $\Delta t_{rec} \ge 0$ of the points goes to the automatic
+step size. Which entries of the history are switches is the convention of the law: the stress function computes
+the smooth entries of $\hv_1$ from $\hv_0$ and copies the switches from $\hv$.
 
 The output variables StressLocal and Stress are the stress of the user function at $\dot \Em = \mathbf{0}$; a
 Python function gives them in the main thread only, so that an element with it is drawn in the main thread. The

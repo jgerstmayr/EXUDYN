@@ -28,6 +28,8 @@ class MaterialUserLaw
 {
 public:
 	PythonUserFunctionBase<MaterialStressUserFunction> stressUserFunction; //!< 0, a Python or a symbolic function
+	//! 0, or the function of the switches of a point after a converged Newton solve, of the same arguments (#3691)
+	PythonUserFunctionBase<MaterialStressUserFunction> postNewtonUserFunction;
 };
 
 #endif

@@ -590,6 +590,13 @@ public:
                     return this->EvaluateStdVector(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
                 };
         }
+        else if (itemTypeName == "MaterialSolidUser" && userFunctionName == "postNewtonUserFunction")
+        {            //define the user function as lambda function of this
+            materialSolidUserStressUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, StdVector3D arg2, StdVector6D arg3, StdVector6D arg4, const StdVector& arg5, const StdVector& arg6, const StdVector& arg7)
+                {
+                    return this->EvaluateStdVector(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+                };
+        }
 		else
 		{
 			PyError(STDstring("Symbolic::SetUserFunctionFromDict<") + itemTypeName + "," + userFunctionName +

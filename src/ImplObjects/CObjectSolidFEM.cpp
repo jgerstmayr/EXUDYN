@@ -284,7 +284,8 @@ void CObjectSolidFEM::ComputeDistributedLoadJacobian(const DistributedLoadField&
 }
 
 //! the history of the converged step into the data nodes: the return mapping of each element once more with the
-//! current coordinates (#3550)
+//! current coordinates (#3550); with the postNewtonUserFunction of MaterialSolidUser its new history, its largest error
+//! and smallest recommended step size (#3691)
 Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 {
 	recommendedStepSize = -1.;
@@ -297,6 +298,7 @@ Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 	Real historyNew[maxPoints * maxHistory];
 	const Real timeStep = StepSize(*this);
 	Real temperatureValues[maxNodes];
+	MaterialSolid::UserPostNewtonResult postNewton;
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
 		GetElementCoordinates(e, X, u, &v, ConfigurationType::Current);
@@ -304,11 +306,12 @@ Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 		ElementForces(GetMaterial(), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
 			&nodalMass[e * nNodes * nNodes], parameters.linearKinematics, parameters.meanDilatation, u, v, ElementTemperatures(e, temperatureValues),
 			forces, false, unused, unused, ElementHistory(*this, e, ConfigurationType::StartOfStep), historyNew, timeStep, ElementInitialStress(*this, e, numberOfPoints),
-			&userContext);
+			&userContext, &postNewton);
 		LinkedDataVector current = ((CNodeData*)GetCNode(GetNumberOfMeshNodes() + e))->GetCoordinateVector(ConfigurationType::Current);
 		for (Index k = 0; k < numberOfPoints * nHistory; k++) { current[k] = historyNew[k]; }
 	}
-	return 0.; //the nonlinearity is inside the residual: no discontinuous iteration
+	recommendedStepSize = postNewton.recommendedStepSize;
+	return postNewton.error; //0 without a postNewtonUserFunction: the nonlinearity is inside the residual
 }
 
 //! the elements [first, end) of a task of the parallel loops

@@ -52,6 +52,7 @@ public:
 	std::vector<Real> userParameters;                  //!< the parameters of the user law (#3688)
 	std::shared_ptr<MaterialUserLaw> userLaw;          //!< the user function of the law User; shared, so that a copy of the material does not copy Python objects
 	bool hasStressUserFunction = false;                //!< true if userLaw holds a stressUserFunction
+	bool hasPostNewtonUserFunction = false;            //!< true if userLaw holds a postNewtonUserFunction (#3691)
 	Index userHistorySize = 0;                         //!< the number of history variables per point of the user law (#3690)
 
 	MaterialDampingLaw dampingLaw = MaterialDampingLaw::Rayleigh; //!< the damping law

@@ -50,6 +50,20 @@ namespace MaterialSolid
 	void UserStress(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Real* pointValues,
 		const Real* h0, const Real* h, Real* h1, const Vector6D& E, const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t);
 
+	//! what the postNewtonUserFunction of the points of an element gives (#3691): the largest error and the smallest
+	//! recommended step size (-1: none)
+	struct UserPostNewtonResult
+	{
+		Real error = 0.;
+		Real recommendedStepSize = -1.;
+	};
+
+	//! the postNewtonUserFunction of the material at the point X after a converged Newton solve, of the same arguments as
+	//! the stressUserFunction, h the history h1 of that solve: writes the new history hNew (material.userHistorySize
+	//! values) and adds its error and recommended step size to result; in evaluateUserFunctions.cpp (#3691)
+	void UserPostNewton(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Real* pointValues,
+		const Real* h0, const Real* h, Real* hNew, const Vector6D& E, const Vector6D& E_t, UserPostNewtonResult& result);
+
 	//! the index pairs of the Voigt components
 	static const Index voigtI[6] = { 0, 1, 2, 1, 0, 0 };
 	static const Index voigtJ[6] = { 0, 1, 2, 2, 2, 1 };

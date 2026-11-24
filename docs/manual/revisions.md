@@ -117,6 +117,12 @@ the updated history, which the element keeps in its data node. Plasticity, visco
 laws: `materialSolidUserHistoryTest.py` reproduces `LawPlasticityJ2` and `LawViscoelasticMaxwell` to round-off. The
 output variable `HistoryLocal` gives the history of a material at a local position or a mesh node.
 
+**`MaterialSolidUser` with switches** (#3691): the `postNewtonUserFunction` of the material is called at each
+integration point after a converged Newton solve and returns an error, a recommended step size and the new history -
+stick and slip, a crack open or closed; the solver repeats the step while the error exceeds
+`discontinuous.iterationTolerance`. `materialSolidUserPostNewtonTest.py`: a Prandtl element in 3D, whose stress function
+reads its state from the history, gives the results of `LawPlasticityJ2` under a cyclic load.
+
 **A symbolic user function shared by several systems in threads** (#3705): a recording assigned to an item after it
 had been evaluated in threads - e.g. to the items of a second system - deleted its copies for the threads, and the
 next solve with `parallel.numberOfThreads > 1` corrupted the heap or crashed; now one recording serves any number of

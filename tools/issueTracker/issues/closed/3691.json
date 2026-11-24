@@ -2,10 +2,14 @@
   "number": 3691,
   "title": "MaterialSolidUser: a postNewtonUserFunction for switching states",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "postNewtonUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters) per integration point returns the error, a recommended step size and the new history, as the postNewtonStepUserFunction of ObjectGenericDAE; the discontinuous iteration of the solver repeats the step. Test: a stick/slip hysteresis (Prandtl element).",
   "dateRaised": "2026-11-24",
-  "deadline": "2027-05-23"
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 18:19",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MaterialSolidUser.postNewtonUserFunction: at each integration point after a converged Newton solve, returns an error, a recommended step size and the new history - stick and slip, a crack open or closed; the solver repeats the step by the discontinuous iteration.",
+  "resolvedInVersion": "1.13.885"
 }

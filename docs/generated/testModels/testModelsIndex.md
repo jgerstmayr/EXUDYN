@@ -220,6 +220,7 @@ markerSuperElementRigidSolidTest
 massPointNodesTest
 materialItemsTest
 materialSolidUserHistoryTest
+materialSolidUserPostNewtonTest
 materialSolidUserTest
 MathematicalPendulumTest
 matrixContainerTest

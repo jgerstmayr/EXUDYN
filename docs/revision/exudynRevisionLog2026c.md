@@ -7549,6 +7549,25 @@ right away.)*
   before the fix the test crashes (0xc0000374, 3 of 3 runs), with the fix it passes; the reproduction
   (tmp/issue/symbolicThreadsTwoSystems.py keep, and the variants with 2 and 4 threads, systems kept or not) passes.
   materialSolidUserHistoryTest.py uses the recording of J2 for the threads again instead of a second one.
+<a id="rg22-1-7-4"></a>
+### RG22.1.7.4 — MaterialSolidUser: the postNewtonUserFunction (2026-11-24, #3691)
+
+- `postNewtonUserFunction` of MaterialSolidUser, the arguments of the stress function (`h` is the $h_1$ of the
+  converged Newton solve), returns $[\varepsilon_{PN}, \Delta t_{rec}, h_{new}]$; same std::function type as the stress
+  function, so the generated symbolic set shares its member. Called in `PostNewtonStepBody` of ObjectSolidTetrahedron
+  and ObjectSolidFEM, inside the recomputation of $h_1$ of each point (ElementForces got the argument `postNewton`,
+  UserLawPostNewton passes the elastic strain as the stress function gets it); $h_{new}$ replaces the Current history,
+  which the next Newton solve reads as $h$; the largest error and the smallest recommended step size go to the
+  discontinuous iteration (serial, main thread: a Python function is fine). Refused without numberOfHistoryVariables, and
+  a result of the wrong size.
+- The buffers of UserStress and UserPostNewton are thread_local and keep their memory: with the discontinuous
+  iteration the solver warned of ~330000 allocations per step (history and result vectors per point and call).
+- **materialSolidUserPostNewtonTest.py** (about 1 s): a 3D Prandtl element - J2 with linear hardening whose stress
+  function computes elastic (stick) or radial-return (slip) stress from the switch in $h$, without `IfThenElse` on the
+  yield condition; the PostNewton function sets slip where the trial stress exceeds the yield limit. A cantilever of
+  TET4 under one cycle of a sinusoidal tip load (60 steps) against LawPlasticityJ2: $2.2 \cdot 10^{-14}$ relative, with
+  a symbolic and a Python PostNewton function and with the stress in 2 threads; 525 switches stick to slip and 455
+  slip to stick.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

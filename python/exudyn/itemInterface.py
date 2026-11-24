@@ -68,25 +68,25 @@ __all__ = [
     'LoadForceVectorLoadVectorUserFunction', 'LoadTorqueVectorLoadVectorUserFunction',
     'LoadMassProportionalLoadVectorUserFunction', 'LoadCoordinateLoadUserFunction',
     'LoadDistributedLoadUserFunction', 'SensorUserFunctionSensorUserFunction',
-    'MaterialSolidUserStressUserFunction', 'VNodePoint', 'NodePoint', 'Point', 'VPoint',
-    'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D', 'VNodeRigidBodyEP', 'NodeRigidBodyEP',
-    'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz', 'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz',
-    'VNodeRigidBodyRotVecLG', 'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG',
-    'VNodeRigidBody2D', 'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D',
-    'VNodePoint2DSlope1', 'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1',
-    'NodePointSlope1', 'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23',
-    'NodePointSlope23', 'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1',
-    'NodeGenericODE1', 'VNodeGenericAE', 'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData',
-    'VNodePointGround', 'NodePointGround', 'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser',
-    'VObjectGround', 'ObjectGround', 'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint',
-    'VMassPoint', 'VObjectMassPoint2D', 'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D',
-    'VObjectMass1D', 'ObjectMass1D', 'Mass1D', 'VMass1D', 'VObjectRotationalMass1D',
-    'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D', 'VObjectRigidBody', 'ObjectRigidBody',
-    'RigidBody', 'VRigidBody', 'VObjectRigidBody2D', 'ObjectRigidBody2D', 'RigidBody2D',
-    'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2', 'VObjectGenericODE1',
-    'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE', 'VObjectUserBody',
-    'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree', 'KinematicTree',
-    'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
+    'MaterialSolidUserStressUserFunction', 'MaterialSolidUserPostNewtonUserFunction', 'VNodePoint',
+    'NodePoint', 'Point', 'VPoint', 'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D',
+    'VNodeRigidBodyEP', 'NodeRigidBodyEP', 'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz',
+    'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz', 'VNodeRigidBodyRotVecLG',
+    'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG', 'VNodeRigidBody2D',
+    'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D', 'VNodePoint2DSlope1',
+    'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1', 'NodePointSlope1',
+    'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23', 'NodePointSlope23',
+    'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1', 'NodeGenericODE1', 'VNodeGenericAE',
+    'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData', 'VNodePointGround', 'NodePointGround',
+    'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser', 'VObjectGround', 'ObjectGround',
+    'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint', 'VMassPoint', 'VObjectMassPoint2D',
+    'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D', 'VObjectMass1D', 'ObjectMass1D', 'Mass1D',
+    'VMass1D', 'VObjectRotationalMass1D', 'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D',
+    'VObjectRigidBody', 'ObjectRigidBody', 'RigidBody', 'VRigidBody', 'VObjectRigidBody2D',
+    'ObjectRigidBody2D', 'RigidBody2D', 'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2',
+    'VObjectGenericODE1', 'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE',
+    'VObjectUserBody', 'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree',
+    'KinematicTree', 'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
     'ObjectFFRFreducedOrder', 'CMSobject', 'VCMSobject', 'VObjectANCFCable', 'ObjectANCFCable',
     'Cable', 'VCable', 'VObjectANCFCable2D', 'ObjectANCFCable2D', 'Cable2D', 'VCable2D',
     'VObjectALEANCFCable2D', 'ObjectALEANCFCable2D', 'ALECable2D', 'VALECable2D', 'VObjectANCFBeam',
@@ -318,7 +318,8 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'LoadCoordinate,loadUserFunction': [['MainSystem', 'Real', 'Real'], ['mbs', 't', 'load'], ['Real'], ['LoadCoordinateLoadUserFunction']],
         'LoadDistributed,loadUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'Real', 'StdVector'], ['mbs', 't', 'loadNumber', 'position', 'referencePosition', 'velocity', 'density', 'parameters'], ['StdVector3D'], ['LoadDistributedLoadUserFunction']],
         'SensorUserFunction,sensorUserFunction': [['MainSystem', 'Real', 'StdArrayIndex', 'StdVector', 'ConfigurationType'], ['mbs', 't', 'numbers', 'factors', 'configuration'], ['StdVector'], ['SensorUserFunctionSensorUserFunction']],
-        'MaterialSolidUser,stressUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector6D', 'StdVector6D', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'X', 'E', 'E_t', 'h0', 'h', 'parameters'], ['StdVector'], ['MaterialSolidUserStressUserFunction']]}
+        'MaterialSolidUser,stressUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector6D', 'StdVector6D', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'X', 'E', 'E_t', 'h0', 'h', 'parameters'], ['StdVector'], ['MaterialSolidUserStressUserFunction']],
+        'MaterialSolidUser,postNewtonUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector6D', 'StdVector6D', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'X', 'E', 'E_t', 'h0', 'h', 'parameters'], ['StdVector'], ['MaterialSolidUserPostNewtonUserFunction']]}
 
 
 class NodeUserPositionUserFunction(Protocol):
@@ -2418,6 +2419,35 @@ class MaterialSolidUserStressUserFunction(Protocol):
 
     Returns:
         np.ndarray: :math:`[\Sm,\, \hv_1] \in \Rcal^{6 + n_h}`, the second Piola-Kirchhoff stress and the updated history of the point, as list or numpy array
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, X: np.ndarray, E: np.ndarray, E_t: np.ndarray, h0: np.ndarray, h: np.ndarray, parameters: np.ndarray) -> np.ndarray: ...
+
+class MaterialSolidUserPostNewtonUserFunction(Protocol):
+    r"""A user function, which is called at each integration point after a converged Newton solve of a step, to change the switches of the history - stick and slip, a crack open or closed, a damage threshold passed.
+    
+    The function is called serially, in the main thread; a symbolic function and a Python function are both possible. The solver repeats the Newton solve of the step while the largest error of the points of all elements exceeds ``discontinuous.iterationTolerance``, at most ``discontinuous.maxIterations`` times.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs to which the element belongs
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number :math:`i_N` of the object in mbs: the element, or the mesh of an ObjectSolidFEM
+
+        X (np.ndarray): :math:`\mathbf{X}` the position of the integration point in the reference configuration
+
+        E (np.ndarray): :math:`\Em \in \Rcal^6` the strain at the point, as the stressUserFunction gets it
+
+        E_t (np.ndarray): :math:`\dot \Em \in \Rcal^6` the rate of the strain
+
+        h0 (np.ndarray): :math:`\hv_0 \in \Rcal^{n_h}` the history of the point at the start of the step
+
+        h (np.ndarray): :math:`\hv_1 \in \Rcal^{n_h}` the history of the point returned by the stressUserFunction in the converged Newton solve
+
+        parameters (np.ndarray): :math:`\mathbf{p}_{par}` the vector userParameters of the material
+
+    Returns:
+        np.ndarray: :math:`[\varepsilon_{PN},\, \Delta t_{rec},\, \hv_{new}] \in \Rcal^{2 + n_h}`: the error of the point (0 if nothing switched), a recommended step size (:math:`-1`: none; the smallest of all points is taken) and the new history of the point, which the next Newton solve of the step reads as :math:`\hv`, as list or numpy array
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, X: np.ndarray, E: np.ndarray, E_t: np.ndarray, h0: np.ndarray, h: np.ndarray, parameters: np.ndarray) -> np.ndarray: ...
 
@@ -13237,6 +13267,8 @@ class MaterialSolidUser:
 
         stressUserFunction: the user function of the stress, a Python function or an exudyn.symbolic.UserFunction; 0: none
 
+        postNewtonUserFunction: the user function of the switches of the history after a converged Newton solve, a Python function or an exudyn.symbolic.UserFunction; 0: none; needs numberOfHistoryVariables > 0
+
         userParameters: the parameters of the law, the argument parameters of the stressUserFunction
 
         numberOfHistoryVariables: the number of history variables per integration point, at most 48; the stressUserFunction returns their update after the stress, the elements keep them in their data nodes
@@ -13253,10 +13285,11 @@ class MaterialSolidUser:
         The solid law is active if stressUserFunction is not zero.
 
     """
-    def __init__(self, name = '', density = 0., stressUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
+    def __init__(self, name = '', density = 0., stressUserFunction = 0, postNewtonUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
         self.stressUserFunction = stressUserFunction
+        self.postNewtonUserFunction = postNewtonUserFunction
         self.userParameters = userParameters
         self.numberOfHistoryVariables = numberOfHistoryVariables
         self.damping = LawDampingRayleigh() if damping is None else damping
@@ -13269,6 +13302,7 @@ class MaterialSolidUser:
         yield 'name', self.name
         yield 'density', self.density
         yield 'stressUserFunction', self.stressUserFunction
+        yield 'postNewtonUserFunction', self.postNewtonUserFunction
         yield 'userParameters', self.userParameters
         yield 'numberOfHistoryVariables', self.numberOfHistoryVariables
         yield 'damping', dict(self.damping)

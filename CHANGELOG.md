@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 815 | 1.13.884 |
+| 1.13 | Newborn | 816 | 1.13.885 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.885** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MaterialSolidUser: a postNewtonUserFunction for switching states (#3691)
+  - description: postNewtonUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) per integration point returns the error, a recommended step size and the new history, as the postNewtonStepUserFunction of ObjectGenericDAE; the discontinuous iteration of the solver repeats the step. Test: a stick/slip hysteresis (Prandtl element).
+  - **notes:** MaterialSolidUser.postNewtonUserFunction: at each integration point after a converged Newton solve, returns an error, a recommended step size and the new history - stick and slip, a crack open or closed; the solver repeats the step by the discontinuous iteration.
+  - date resolved: **2026-11-24 18:19**, date raised: 2026-11-24
 - **1.13.884** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A symbolic user function used by items of two living systems, solved with threads, corrupts the heap (#3705)
   - description: One recording of CreateSymbolicUserFunction assigned to the loads (or the material) of a SystemContainer, then to those of a second SystemContainer while the first is still alive, both solved with simulationSettings.parallel.numberOfThreads = 2: the process ends with heap corruption (0xc0000374) or an access violation, also garbage text in an error (UnicodeDecodeError); the same recording solved 5 times in one system, or a new recording per system, is fine. Found with MaterialSolidUser (materialSolidUserTest.py keeps a system for its SolutionViewer and solves again in two threads: it passed by chance) and reproduced with LoadForceVector on 40 mass points. Present since the thread copies of the recordings (PrepareThreads, CurrentThreadCopy); the cause is not found yet.
   - **notes:** One symbolic user function assigned to the items of several systems, e.g. a second system after a solve in threads, no longer deletes its copies for the threads; the next threaded solve corrupted the heap.

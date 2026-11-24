@@ -1209,13 +1209,15 @@ void MaterialSolid::UserStress(const CMaterial& material, const UserLawContext& 
 	const PythonUserFunctionBase<MaterialStressUserFunction>& function = material.userLaw->stressUserFunction;
 	const MainSystem& mainSystem = (const MainSystem&)*context.system;
 	const Index nHistory = material.userHistorySize;
-	StdVector history0(nHistory, 0.), history(nHistory, 0.); //the history of the point (#3690)
+	static thread_local StdVector history0, history; //the history of the point (#3690); they keep their memory
+	history0.assign(nHistory, 0.);
+	history.assign(nHistory, 0.);
 	for (Index k = 0; k < nHistory; k++)
 	{
 		if (h0) { history0[k] = h0[k]; }
 		history[k] = h ? h[k] : history0[k];
 	}
-	Vector result; //of the size 6 + nHistory, it keeps its memory
+	static thread_local Vector result; //of the size 6 + nHistory, it keeps its memory
 	auto Evaluate = [&](const Vector6D& strain, const Vector6D& strainRate, Vector6D& stress)
 	{
 		UserFunctionExceptionHandling([&]
@@ -1282,4 +1284,33 @@ void MaterialSolid::UserStress(const CMaterial& material, const UserLawContext& 
 			for (Index I = 0; I < 6; I++) { (*derivative)(I, J) = (plus[I] - minus[I]) / (2. * epsilon); }
 		}
 	}
+}
+
+//! the postNewtonUserFunction of MaterialSolidUser at a point (#3691): [error, recommended step size, new history]
+void MaterialSolid::UserPostNewton(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Real* pointValues,
+	const Real* h0, const Real* h, Real* hNew, const Vector6D& E, const Vector6D& E_t, UserPostNewtonResult& result)
+{
+	CHECKandTHROW(material.userLaw && material.hasPostNewtonUserFunction, "MaterialSolidUser: the material has no postNewtonUserFunction", ExudynModelError);
+	Symbolic::SymbolicEvaluationScope pointScope(nullptr, pointValues); //read by mbs.GetObjectOutputBody(itemNumber, type, X) (#3689)
+	const PythonUserFunctionBase<MaterialStressUserFunction>& function = material.userLaw->postNewtonUserFunction;
+	const MainSystem& mainSystem = (const MainSystem&)*context.system;
+	const Index nHistory = material.userHistorySize;
+	static thread_local StdVector history0, history; //they keep their memory over the points and steps
+	static thread_local Vector values;
+	history0.assign(h0, h0 + nHistory);
+	history.assign(h, h + nHistory);
+	UserFunctionExceptionHandling([&]
+	{
+		EvaluateUserFunctionIntoVector(function, values, mainSystem, context.time, context.itemNumber, X, E, E_t,
+			history0, history, material.userParameters);
+	}, "MaterialSolidUser::postNewtonUserFunction");
+	if (values.NumberOfItems() != 2 + nHistory)
+	{
+		PyError("MaterialSolidUser: the postNewtonUserFunction returned a vector of size " + EXUstd::ToString(values.NumberOfItems())
+			+ ", but the error, the recommended step size and the " + EXUstd::ToString(nHistory)
+			+ " values of the new history (numberOfHistoryVariables) are needed", PyErrorType::valueError);
+	}
+	result.error = EXUstd::Maximum(result.error, values[0]);
+	if (values[1] >= 0. && (result.recommendedStepSize < 0. || values[1] < result.recommendedStepSize)) { result.recommendedStepSize = values[1]; }
+	for (Index k = 0; k < nHistory; k++) { hNew[k] = values[2 + k]; }
 }

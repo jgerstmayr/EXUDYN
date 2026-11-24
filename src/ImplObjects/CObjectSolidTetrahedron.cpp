@@ -156,7 +156,8 @@ void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoor
 		DataNodeHistory(*this, ConfigurationType::StartOfStep), nullptr, StepSize(*this), InitialStress(*this), &userContext); //the history of the start of the step (#3545)
 }
 
-//! the history of the converged step into the data node: the return mapping once more with the current coordinates (#3545)
+//! the history of the converged step into the data node: the return mapping once more with the current coordinates (#3545);
+//! with the postNewtonUserFunction of MaterialSolidUser its new history, error and recommended step size (#3691)
 Real CObjectSolidTetrahedron::PostNewtonStepBody(Real& recommendedStepSize)
 {
 	recommendedStepSize = -1.;
@@ -171,12 +172,14 @@ Real CObjectSolidTetrahedron::PostNewtonStepBody(Real& recommendedStepSize)
 	ElementVector X;
 	GetNodalPositions(X, ConfigurationType::Reference);
 	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), DataNodeHistory(*this, ConfigurationType::Current));
+	MaterialSolid::UserPostNewtonResult postNewton;
 	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, false, unused, unused,
-		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew, StepSize(*this), InitialStress(*this), &userContext);
+		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew, StepSize(*this), InitialStress(*this), &userContext, &postNewton);
 	LinkedDataVector current = ((CNodeData*)GetCNode(parameters.nodeNumbers.NumberOfItems()))->GetCoordinateVector(ConfigurationType::Current);
 	for (Index k = 0; k < numberOfPoints * nHistory; k++) { current[k] = historyNew[k]; }
-	return 0.; //the nonlinearity is inside the residual: no discontinuous iteration
+	recommendedStepSize = postNewton.recommendedStepSize;
+	return postNewton.error; //0 without a postNewtonUserFunction: the nonlinearity is inside the residual
 }
 
 void CObjectSolidTetrahedron::ComputeMassMatrix(EXUmath::MatrixContainer& massMatrixC, const ArrayIndex& ltg, bool computeInverse) const
