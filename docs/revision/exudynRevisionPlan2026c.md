@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point and keeps a history; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10), the post-Newton function of the user law (RG22.1.7); exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10); exudyn.diagnostics, which they report to, exists.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -102,7 +102,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
-  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (2 open sub-steps)
+  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra
   - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (1 open sub-step)
@@ -134,7 +134,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 8 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 7 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
@@ -5863,7 +5863,7 @@ Mass and Jacobian into a fixed pattern, superelement interface, nodal outputs, i
 
 CLOSED 2026-11-16 (#3531 resolved): ObjectSolidFEM, a mesh of TET4/TET10 on NodePoint nodes with the element formulas of ObjectSolidTetrahedron in SolidTetrahedronKernel.h: forces, analytic Jacobian and mass as element triplets, M q_tt without forming M, one task per elementsPerTask elements, the superelement interface, strains and stresses averaged at the mesh nodes, MarkerBodyMass and LoadMassProportional; FEMinterface.CreateSolidFEM, GetSolidElements, CreateTetrahedralBlockMesh, exudyn.FEM.CreateSolidTetrahedraFromFEM; the elements compute with the nodal displacements. solidFEMTest.py (tests 2, 3, 7: equal to the single elements, Abaqus matrices to 1e-15, eigenfrequencies 1e-12, threads), solidFEMCantilever.py (test 6: 0.55 % against ObjectBeamGeometricallyExact), perfSolidFEM.py (residuals 5.8 times faster on 8 threads). The fixed pattern of the Jacobian left until a measurement needs it. [log](exudynRevisionLog2026c.md#rg22-1-6)
 
-#### **OPEN_RG22.1.7** The symbolic user law in the elements
+#### **CLOSED_RG22.1.7** The symbolic user law in the elements
 
 #3522. The user law of the solid elements, as material type `MaterialSolidUser` (materials.md M14) - the former RG22.3.3,
 merged into this step (2026-11-22). PROPOSAL for the maintainer's decision (2026-11-22):
@@ -5968,6 +5968,8 @@ Open for the maintainer: (P1) the signature above, $h_0$ and $h$ as two argument
 
 Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one history, the step size by the recordable mbs.systemData.GetTime, the temperature through the point context of GetObjectOutputBody, the sub-steps .1-.5 (#3688-#3692).
 
+CLOSED 2026-11-24: sub-steps .1-.5 (#3688-#3692): MaterialSolidUser with the stress function, symbolic and Python, the two tangents, the time and the integration point in the recording, the history and HistoryLocal, the postNewtonUserFunction, the piezo test model and the manual section Material laws.
+
 ##### **CLOSED_RG22.1.7.1** MaterialSolidUser: the stress function, symbolic and Python, the two tangents, no history
 
 #3688. stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters) -> S; dS/dE and dS/dE_t by esym.Jacobian, central differences for a Python law; against Neo-Hooke and MooneyRivlin to round-off, Kelvin-Voigt against the damping of the material.
@@ -5992,9 +5994,11 @@ CLOSED 2026-11-24 (#3690 resolved): numberOfHistoryVariables, h0 of the start of
 
 CLOSED 2026-11-24 (#3691 resolved): postNewtonUserFunction of MaterialSolidUser per integration point after a converged Newton solve, [error, step size, new history], the discontinuous iteration; materialSolidUserPostNewtonTest.py: a 3D Prandtl element switched between stick and slip against LawPlasticityJ2 under a cyclic load, 2e-14, symbolic and Python, 2 threads. [log](exudynRevisionLog2026c.md#rg22-1-7-4)
 
-##### **OPEN_RG22.1.7.5** The piezo test model and the documentation of the user laws
+##### **CLOSED_RG22.1.7.5** The piezo test model and the documentation of the user laws
 
 #3692. solidPiezoPatchTest.py against the patch-actuator formula; a manual section with law examples.
+
+CLOSED 2026-11-24 (#3692 resolved): solidPiezoPatchTest.py, a PZT patch with electrodes near the clamping of a steel strip, the voltage as eigenstress, the charge density as history: against initialStress 3e-14, against the bimetal beam theory 3.7%; the manual section Material laws of symbolicUserFunctions.md. [log](exudynRevisionLog2026c.md#rg22-1-7-5)
 
 #### **CLOSED_RG22.1.8** History data: J2 plasticity, generalized Maxwell
 

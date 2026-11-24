@@ -321,6 +321,7 @@ solidFEMPressureTest
 solidFEMTest
 solidInitialStressTest
 solidMeanDilatationTest
+solidPiezoPatchTest
 solidPlasticityJ2Test
 solidPlasticStrainNodesTest
 solidPressureTest

@@ -7568,6 +7568,30 @@ right away.)*
   TET4 under one cycle of a sinusoidal tip load (60 steps) against LawPlasticityJ2: $2.2 \cdot 10^{-14}$ relative, with
   a symbolic and a Python PostNewton function and with the stress in 2 threads; 525 switches stick to slip and 455
   slip to stick.
+<a id="rg22-1-7-5"></a>
+### RG22.1.7.5 — The piezo test model and the documentation of the user laws (2026-11-24, #3692)
+
+- **solidPiezoPatchTest.py** (0.5 s): a steel strip 100 x 10 x 1 mm with a PZT layer of 0.5 mm on top, TET10
+  (20 x 2 x 3 cells; the PZT the top layer, an element set of its own, a second ObjectSolidFEM on the same nodes),
+  clamped; electrodes on the PZT for x < 50 mm, decided in the law by `IfThenElse(X[0] < Le, ...)` of the reference
+  position of the point. The law: St. Venant-Kirchhoff (PZT-5A taken isotropic, 63 GPa) plus the eigenstress
+  $-e_{31} \mathcal{E}_z$ in xx and yy of the field $\mathcal{E}_z = -V/t_p$, the voltage a ramp 0 to 100 V in the
+  time of the static solver (4 load steps); the history: $D_z = e_{31}(E_{xx} + E_{yy}) + \epsilon_{33} \mathcal{E}_z$.
+- Tip deflection -0.02856 mm; the same strip with MaterialSolidBasic and the eigenstress as initialStress
+  $2.7 \cdot 10^{-14}$ relative; Timoshenko's bimetal formula for the electrode part (free strain of the layer
+  $\varepsilon_0 = -\sigma_0 (1-\nu)/E$ of the biaxial eigenstress, curvature $\kappa$, tip $\kappa L_e (L - L_e/2)$)
+  -0.02754 mm, 3.7% less - the strip of 10 mm width between beam and plate. $D_z$ at the 200 nodes of the electrode
+  part against $e_{31}(E_{xx} + E_{yy}) + \epsilon_{33} \mathcal{E}_z$ of StrainLocal there: $1.4 \cdot 10^{-9}$
+  C/m$^2$, 3e-5 of the strain part - the history and the strain are taken to the nodes in different ways; checked to 1%.
+- First tries: the initialStress needs `numberOfIntegrationPoints` given (0, the default, gave no rows: the reference
+  deflected 0); the mesh nodes of an ObjectSolidFEM of an element set are its own, in the order of the mesh.
+- Raytraced at deformation scale 1 and 1000 with the stress xx as contour and looked at: curved over the electrodes,
+  straight beyond. The CoordinateConstraints of the clamping draw a large ring to the ground node; the viewer of the
+  test hides the connectors.
+- Manual: the section *Material laws* in symbolicUserFunctions.md (anchor sec-symbolicuserfunctions-material-laws) -
+  a Kelvin-Voigt law as example, a table of what a law needs beyond the strain and the test model showing it, J2,
+  Maxwell, the Prandtl element and the piezo layer in one sentence each, what is not covered; linked from the
+  description of MaterialSolidUser.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

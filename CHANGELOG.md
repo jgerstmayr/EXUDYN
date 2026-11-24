@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 816 | 1.13.885 |
+| 1.13 | Newborn | 817 | 1.13.886 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.886** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A piezoelectric patch on a cantilever of ObjectSolidFEM with a user law; the documentation of the user laws (#3692)
+  - description: solidPiezoPatchTest.py: a steel cantilever of ObjectSolidFEM with a PZT patch near the clamping, the patch with a user law of the stress-charge form, the voltage as a named variable; the tip deflection against the patch-actuator formula. A documentation section with examples of user laws (hyperelastic, anisotropic, viscous, plastic).
+  - **notes:** solidPiezoPatchTest.py: a piezoelectric patch actuator as MaterialSolidUser, the voltage as eigenstress, the charge density as history; the manual section Material laws of the symbolic user functions shows how a law gets the temperature, a history, the step size, a switch and an output.
+  - date resolved: **2026-11-24 18:45**, date raised: 2026-11-24
 - **1.13.885** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MaterialSolidUser: a postNewtonUserFunction for switching states (#3691)
   - description: postNewtonUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) per integration point returns the error, a recommended step size and the new history, as the postNewtonStepUserFunction of ObjectGenericDAE; the discontinuous iteration of the solver repeats the step. Test: a stick/slip hysteresis (Prandtl element).
   - **notes:** MaterialSolidUser.postNewtonUserFunction: at each integration point after a converged Newton solve, returns an error, a recommended step size and the new history - stick and slip, a crack open or closed; the solver repeats the step by the discontinuous iteration.

@@ -2,10 +2,14 @@
   "number": 3692,
   "title": "A piezoelectric patch on a cantilever of ObjectSolidFEM with a user law; the documentation of the user laws",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "solidPiezoPatchTest.py: a steel cantilever of ObjectSolidFEM with a PZT patch near the clamping, the patch with a user law of the stress-charge form, the voltage as a named variable; the tip deflection against the patch-actuator formula. A documentation section with examples of user laws (hyperelastic, anisotropic, viscous, plastic).",
   "dateRaised": "2026-11-24",
-  "deadline": "2027-05-23"
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 18:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "solidPiezoPatchTest.py: a piezoelectric patch actuator as MaterialSolidUser, the voltage as eigenstress, the charge density as history; the manual section Material laws of the symbolic user functions shows how a law gets the temperature, a history, the step size, a switch and an output.",
+  "resolvedInVersion": "1.13.886"
 }

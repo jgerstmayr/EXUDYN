@@ -255,6 +255,9 @@ postNewtonFunction = CreateSymbolicUserFunction(mbs, UFpostNewton, 'postNewtonUs
     The output variables StressLocal and Stress are the stress of the user function at $\dot \Em = \mathbf{0}$; a
     Python function gives them in the main thread only, so that an element with it is drawn in the main thread. The
     material has no strain energy: the PotentialEnergy of an element with it is refused.
+
+    Laws written so - hyperelastic, thermal, plastic, viscous, switching and piezoelectric - and their test models:
+    [](#sec-symbolicuserfunctions-material-laws).
     """,
     ))
 

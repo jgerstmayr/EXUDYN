@@ -123,6 +123,11 @@ stick and slip, a crack open or closed; the solver repeats the step while the er
 `discontinuous.iterationTolerance`. `materialSolidUserPostNewtonTest.py`: a Prandtl element in 3D, whose stress function
 reads its state from the history, gives the results of `LawPlasticityJ2` under a cyclic load.
 
+**Material laws as user functions, a guide** (#3692): the section *Material laws* of the symbolic user functions
+collects how a law of `MaterialSolidUser` gets what it needs beyond the strain - the temperature, the position, a
+history, the step size, a switch, an output - with the test models; `solidPiezoPatchTest.py` is a piezoelectric patch
+actuator of the user law, whose voltage acts by the eigenstress and whose charge density is a history entry.
+
 **A symbolic user function shared by several systems in threads** (#3705): a recording assigned to an item after it
 had been evaluated in threads - e.g. to the items of a second system - deleted its copies for the threads, and the
 next solve with `parallel.numberOfThreads > 1` corrupted the heap or crashed; now one recording serves any number of

@@ -192,6 +192,56 @@ the nodal temperatures, the reference temperature without them), `Position`, `Di
 stress outputs, which are evaluated at the strain rate 0), in the current configuration. The element gives these
 values, in the threads too; the other outputs are computed from the law and are refused.
 
+(sec-symbolicuserfunctions-material-laws)=
+## Material laws
+
+A solid law of `ObjectSolidTetrahedron` and `ObjectSolidFEM` is written as the `stressUserFunction` of
+`MaterialSolidUser`: at each integration point it gets the Green-Lagrange strain `E` and its rate `E_t` (Voigt, xx,
+yy, zz, yz, xz, xy, engineering shear) and returns the second Piola-Kirchhoff stress, its derivatives by `E` and `E_t`
+being those of the recording. One recording serves every material with this function; the constants of a law are its
+`userParameters`:
+
+```python
+def UFkelvinVoigt(mbs, t, itemNumber, X, E, E_t, h0, h, parameters):
+    lam, mu, beta = parameters[0], parameters[1], parameters[2]
+    def Hooke(e): #S = lambda tr(e) I + 2 mu e, engineering shear
+        trace = e[0] + e[1] + e[2]
+        return [lam*trace + 2*mu*e[i] if i < 3 else mu*e[i] for i in range(6)]
+    S, S_t = Hooke(E), Hooke(E_t)
+    return [S[i] + beta*S_t[i] for i in range(6)] #St. Venant-Kirchhoff with Kelvin-Voigt damping
+
+law = CreateSymbolicUserFunction(mbs, UFkelvinVoigt, 'stressUserFunction', itemTypeName='MaterialSolidUser')
+material = mbs.AddMaterial(MaterialSolidUser(density=1000, stressUserFunction=law, userParameters=[lam, mu, 1e-3]))
+```
+
+What a law needs beyond the strain, and the test model that shows it:
+
+- hyperelasticity, Neo-Hooke and Mooney-Rivlin: the invariants of $\mathbf{C} = \mathbf{I} + 2\mathbf{E}$ with
+  `esym.log` and `esym.pow` - `materialSolidUserTest.py`;
+- the temperature, a graded or a local property: `mbs.GetObjectOutputBody(itemNumber,
+  exu.OutputVariableType.Temperature, X)`, or a function of `X` - `materialSolidUserTest.py`, `solidPiezoPatchTest.py`;
+- a history - plastic or viscous strains, a damage: `numberOfHistoryVariables` $n_h$, the function returns
+  $[\Sm, \hv_1]$ with $\hv_1$ computed from `h0`, the history of the start of the step -
+  `materialSolidUserHistoryTest.py`;
+- the step size of a rate law: `t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)` -
+  `materialSolidUserHistoryTest.py`;
+- a switch - stick and slip, a crack open or closed: the `postNewtonUserFunction` sets it in the history after a
+  converged Newton solve, the stress function reads it from `h` - `materialSolidUserPostNewtonTest.py`;
+- an output of the point, e.g. a charge density: an entry of the history, the output `HistoryLocal` -
+  `solidPiezoPatchTest.py`.
+
+- J2 plasticity with linear hardening is the radial return of the trial stress from the plastic strain of `h0`, the
+  yield condition by `esym.IfThenElse`; it gives the results of `LawPlasticityJ2` to round-off, as a Maxwell branch by
+  a backward Euler step those of `LawViscoelasticMaxwell`. The same law with the decision moved into the
+  `postNewtonUserFunction` - stick (elastic) or slip (return mapping) as a switch in the history - is a Prandtl element
+  in 3D, with the same results.
+- A linear piezoelectric layer in the stress-charge form, $\Sm = \mathbb{C} \Em - \mathbf{e}^T \mathcal{E}$,
+  $D = \mathbf{e} \Em + \epsilon \mathcal{E}$, with the field $\mathcal{E}$ of a prescribed voltage across the layer:
+  the actuator is the eigenstress $-\mathbf{e}^T \mathcal{E}$, the charge density $D$ an entry of the history; the
+  voltage is a function of `t`, or a variable that a preStepUserFunction sets.
+- Not covered: laws of the principal stretches (eigenvalues are not recorded), local iterations to a tolerance
+  (nonlinear hardening), nonlocal laws, and a voltage or temperature as an unknown of the system.
+
 ## Speed and threads
 
 - `CreateSymbolicUserFunction(..., optimize=True)`, the default, applies `esym.Optimize`: an expression written twice
