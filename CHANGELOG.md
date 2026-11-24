@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 811 | 1.13.880 |
+| 1.13 | Newborn | 812 | 1.13.881 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.881** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Beams drawn with a deformation scale: the rotations of the cross sections scaled too (#3704)
+  - description: With bodies.deformationScaleFactor the beams are drawn at the reference position plus the scaled displacement, but the cross sections of the 3D beams keep their current rotation, and the section of a 2D beam, drawn from the points at its height, shrinks as it turns. Everything is scaled (maintainer 2026-11-24, for quality, not performance): the rotation of a 3D section relative to the reference rotation by its rotation vector, R0 exp(s log(R0^T R)); a point off the axis of a 2D beam turned by the scaled angle of its offset, with its length scaled.
+  - **notes:** Beams drawn with bodies.deformationScaleFactor: the cross sections of the 3D beams turn by the scaled rotation relative to the reference (they had been drawn unrotated with a factor other than 1), the height of the 2D beams by the scaled angle
+  - date resolved: **2026-11-24 15:36**, date raised: 2026-11-24
 - **1.13.880** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve: the curve of the element shapes as an option (#3700)
   - description: MarkerBeamCurve takes the shape of the elements instead of the quasi-interpolating B-spline of the nodes, on request: on ANCF cables the cubic Hermite shape (C1 at the nodes, through the nodes), on the other beams the interpolation of their nodes; the curve then passes through the nodes and a point load acts on the nodes of its element only, a transparent method next to the C2 spline. Test: ANCFslidingJoint-like model against ObjectJointSliding.
   - **notes:** MarkerBeamCurve.elementShape: each segment of the curve is the shape of its element (the Hermite polynomial of an ANCF cable, the polynomial through the nodes of the other beams), so that a joint on it acts on the nodes of its element only; ObjectJointCurve on it gives the results of ObjectJointSliding

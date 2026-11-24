@@ -6,6 +6,7 @@
 #           ObjectBeamGeometricallyExact), bent by a static tip force, drawn with the scale 0, 1 and 3: relative
 #           to the drawing with the scale 0, the reference configuration, the largest drawn deflection is the
 #           computed one and three times it, from SC.renderer.GetGraphicsData.
+#           The cross section of a twisted ObjectBeamGeometricallyExact is drawn turned by the scaled twist.
 #           The result is the number of passed checks plus the drawn tip deflection of the ANCF beam with the scale 3.
 #
 # Author:   Johannes Gerstmayr
@@ -18,6 +19,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
+from exudyn import cMath
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -96,6 +98,41 @@ for kind in ['ANCFCable2D', 'ANCFCable', 'ANCFBeam', 'GE2D', 'GE']:
     tolerance = 2e-2 if kind == 'GE2D' else 1e-5 #the edge of the band turns with the section
     checks += [abs(deflections[0]/tip - 1) < tolerance, abs(deflections[1]/(3*tip) - 1) < tolerance]
     if kind == 'ANCFBeam': drawnANCF = deflections[1]
+
+#the rotation of the cross sections scaled as well (#3704): ObjectBeamGeometricallyExact with a square section,
+#twisted by a tip torque; drawn with the scale 3, the tip section is the reference section turned by 3 times the twist
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+nodes = [mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[L/n*i, 0, 0, 0, 0, 0])) for i in range(n + 1)]
+sectionGeometry = exu.BeamSectionGeometry()
+corners = [[-0.02, -0.02], [0.02, -0.02], [0.02, 0.02], [-0.02, 0.02]]
+polygon = exu.Vector2DList()
+for p in corners:
+    polygon.Append(p)
+sectionGeometry.polygonalPoints = polygon
+elements = [mbs.AddObject(ObjectBeamGeometricallyExact(nodeNumbers=nodes[i:i + 2], length=L/n, sectionData=Section(),
+                                                       visualization=VObjectBeamGeometricallyExact(sectionGeometry=sectionGeometry)))
+            for i in range(n)]
+for k in range(6):
+    mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[0], coordinate=k))]))
+mbs.AddLoad(Torque(markerNumber=mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[-1])), loadVector=[5, 0, 0]))
+mbs.Assemble()
+settings = exu.SimulationSettings()
+settings.staticSolver.verboseMode = 0
+settings.solution.file.write = False
+mbs.SolveStatic(settings)
+twist = mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Rotation)[0]
+SC.visualizationSettings.bodies.deformationScaleFactor = 3.
+triangles = SC.renderer.GetGraphicsData()['triangles']
+points = np.array(triangles['points'])[(triangles['items'][:, 1] == int(exu.ItemType.Object)) & (triangles['items'][:, 2] == int(elements[-1]))].reshape(-1, 3)
+tipPoints = points[points[:, 0] > L - 1e-4]
+angle = 3*twist
+expected = [np.array([L, c*cMath.cos(angle) - s*cMath.sin(angle), c*cMath.sin(angle) + s*cMath.cos(angle)]) for (c, s) in corners]
+sectionError = max(min(cMath.norm(p - q) for q in expected) for p in tipPoints)
+exu.Print('the twisted beam, the twist', twist, ': the tip section drawn with the scale 3 against the section turned by 3 times it',
+          sectionError, '(', len(tipPoints), 'points)')
+checks += [len(tipPoints) > 0, sectionError < 1e-6]
 
 exu.Print('checks', checks)
 u = float(sum(checks) + round(drawnANCF, 6))

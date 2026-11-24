@@ -25,15 +25,45 @@
 
 static constexpr bool drawNodesMarkersLoadsWithFaces = true; //! preivously set to (at each call): visualizationSettings.openGL.showFaces; since showFaces has been moved to view.scene.showFaces, we have to build graphics independently of settings
 
+//! the rotation of the drawing with the deformation scale: the rotation R relative to the reference rotation R0 scaled
+//! by its rotation vector, R0 exp(scale log(R0^T R)), so that a scaled cross section keeps its shape (#3704)
+inline Matrix3D BeamDrawingRotation(const Matrix3D& referenceRotation, const Matrix3D& rotation, Real scale)
+{
+	if (scale == 1.) { return rotation; }
+	Vector3D relative = EXUlie::LogSO3Vector(Matrix3D(referenceRotation.GetTransposed() * rotation));
+	return referenceRotation * EXUlie::ExpSO3(Vector3D(scale * relative));
+}
+
 //! the drawn position of a beam at localPosition: the reference position plus the displacement scaled by scale
-//! (visualizationSettings.bodies.deformationScaleFactor)
+//! (visualizationSettings.bodies.deformationScaleFactor); a point off the axis, (x, y, z) with y or z not 0, is the
+//! scaled axis point (x, 0, 0) plus its offset d from it, turned by the scaled rotation from the reference offset d0
+//! and of the scaled length, so that the section of a 2D beam keeps its height (#3704)
 template<class TCObject>
 inline Vector3D BeamDrawingPosition(const TCObject* cObject, const Vector3D& localPosition, Real scale)
 {
 	Vector3D position = cObject->GetPosition(localPosition, ConfigurationType::Visualization);
 	if (scale == 1.) { return position; }
 	Vector3D referencePosition = cObject->GetPosition(localPosition, ConfigurationType::Reference);
-	return referencePosition + scale * (position - referencePosition);
+	if (localPosition[1] == 0. && localPosition[2] == 0.) { return referencePosition + scale * (position - referencePosition); }
+
+	const Vector3D axisLocal({ localPosition[0], 0., 0. });
+	Vector3D axis = cObject->GetPosition(axisLocal, ConfigurationType::Visualization);
+	Vector3D axisReference = cObject->GetPosition(axisLocal, ConfigurationType::Reference);
+	Vector3D offset = position - axis;
+	Vector3D offsetReference = referencePosition - axisReference;
+	Real length = offset.GetL2Norm();
+	Real lengthReference = offsetReference.GetL2Norm();
+	Vector3D drawnAxis = axisReference + scale * (axis - axisReference);
+	if (length == 0. || lengthReference == 0.) { return drawnAxis + offsetReference + scale * (offset - offsetReference); }
+
+	Vector3D direction = (1. / lengthReference) * offsetReference;
+	Vector3D normal = offsetReference.CrossProduct(offset); //the axis of the rotation from d0 to d
+	Real sine = normal.GetL2Norm();
+	Real angle = EM::Atan2(sine, offsetReference * offset);
+	if (sine != 0.) { normal *= 1. / sine; }
+	else if (angle != 0.) { normal = Vector3D({ 0., 0., 1. }); } //turned by pi: about z, the normal of the plane of a 2D beam
+	Vector3D drawnOffset = (lengthReference + scale * (length - lengthReference)) * (EXUlie::ExpSO3(Vector3D((scale * angle) * normal)) * direction);
+	return drawnAxis + drawnOffset;
 }
 
 template<typename TANCFCable>
@@ -393,7 +423,11 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 			Real x = (Real)i *deltaX - 0.5*L;
 			Vector3D pLoc({ x, 0., 0. });
 			HomogeneousTransformation HT1 = cObject->GetLocalPositionFrame(pLoc, ConfigurationType::Visualization);
-			if (scale != 1.) { HT1.SetTranslation(BeamDrawingPosition(cObject, pLoc, scale)); }
+			if (scale != 1.) //the axis and the rotation of the section scaled (#3704)
+			{
+				HT1.Set(BeamDrawingRotation(cObject->GetLocalPositionFrame(pLoc, ConfigurationType::Reference).GetRotation(), HT1.GetRotation(), scale),
+					BeamDrawingPosition(cObject, pLoc, scale)); //SetTranslation would reset the rotation
+			}
 
 
 			if (i != 0)

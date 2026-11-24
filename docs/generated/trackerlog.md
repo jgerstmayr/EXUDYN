@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.880.dev1
+- Exudyn version = 1.13.881.dev1
 - last change = 2026-11-24
 - Number of issues = 3705
-- Number of resolved issues = 3657 (880 in current version)
+- Number of resolved issues = 3658 (881 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Beams drawn with a deformation scale: the rotations of the cross sections scaled too (#3704)
-  - description: With bodies.deformationScaleFactor the beams are drawn at the reference position plus the scaled displacement, but the cross sections of the 3D beams keep their current rotation, and the section of a 2D beam, drawn from the points at its height, shrinks as it turns. Everything is scaled (maintainer 2026-11-24, for quality, not performance): the rotation of a 3D section relative to the reference rotation by its rotation vector, R0 exp(s log(R0^T R)); a point off the axis of a 2D beam turned by the scaled angle of its offset, with its length scaled.
-  - date raised: 2026-11-24
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCircleCurve: an analytic Jacobian (#3698)
   - description: The Jacobian of ObjectContactCircleCurve is computed numerically over the coordinates of the body of the circle and the nodes of the curve segment; an analytic Jacobian from the closest point and its derivatives, checked against the numerical one. rollerCoasterFlexible.py with the car on wheels takes about 40 minutes for 8 s.
   - date raised: 2026-11-24

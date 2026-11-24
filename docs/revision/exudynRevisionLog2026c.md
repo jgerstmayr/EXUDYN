@@ -7476,6 +7476,21 @@ right away.)*
   B-spline comparison only.
 - ANCFslidingJoint.py is left on the B-spline; `elementShape=True` there would give the kink of the cable under the
   load as ObjectJointSliding did.
+<a id="rg23-12-4-1"></a>
+### RG23.12.4.1 — The rotations of the cross sections scaled with the deformation scale (2026-11-24, #3704)
+
+- **Found**: the scaled drawing of the 3D beams with a section geometry (RG23.12.4) called
+  `HT1.SetTranslation(...)`, which also sets the unit rotation: with a scale other than 1 every section was drawn in the
+  global orientation, not in its current frame - likely the "flip" of the rails seen in rollerCoasterFlexible.py with a scale. The
+  test of RG23.12.4 measured only the size of the section, which an unrotated section keeps.
+- Now `BeamDrawingRotation`: $\Rm_0 \exp(s \log(\Rm_0^T \Rm))$ of the reference and the current frame of the section,
+  set with the scaled translation by `HT.Set`. The 2D beams draw points off the axis (the band of the height):
+  `BeamDrawingPosition` turns the offset of such a point from the axis by the scaled angle from its reference offset
+  and scales its length, instead of scaling its displacement linearly (which shortened the section as it turned).
+- beamDeformationScaleTest.py (9.949977 -> 11.949977, two checks more): a twisted ObjectBeamGeometricallyExact with a
+  square section, drawn with the scale 3: the tip section is the reference section turned by 3 times the twist to
+  $9.5 \cdot 10^{-10}$ (float graphics); the deflections of the other cases unchanged. Raytraced: a twisted and bent
+  flat strip with the scales 1 and 3, looked at.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

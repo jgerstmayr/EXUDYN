@@ -106,6 +106,11 @@ element - the Hermite polynomial of an ANCF cable, the polynomial through the no
 the curvature continuous B-spline, so that a joint acts on the nodes of its element only. `ObjectJointCurve` on it
 gives the results of `ObjectJointSliding`, to round-off.
 
+**Beams drawn with a deformation scale: the cross sections turn with it** (#3704): with
+`bodies.deformationScaleFactor` the sections of the 3D beams are drawn with their rotation relative to the reference
+scaled by the factor; before, they were drawn in the global orientation as soon as the factor was not 1. The height
+of the 2D beams turns with the scaled angle and keeps its length.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.
