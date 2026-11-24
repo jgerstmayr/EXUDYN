@@ -209,6 +209,7 @@ mainSystemExtensionsTests
 mainSystemUserFunctionsTest
 manualExplicitIntegrator
 markerBeamCurveBeamsTest
+markerBeamCurveElementShapeTest
 markerBeamCurveTest
 markerNodeCoordinateReferenceTest
 markerRigidCurveTest

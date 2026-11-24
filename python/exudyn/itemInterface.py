@@ -12101,6 +12101,8 @@ class MarkerBeamCurve:
 
         closed: true for a closed chain (a belt), whose last element ends at the first node; type: bool
 
+        elementShape: false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only; type: bool
+
         director: on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections; type: [float,float,float]
 
         sectionOffset: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point :math:`[y,\, z]` of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables; type: [float,float]
@@ -12110,10 +12112,11 @@ class MarkerBeamCurve:
         visualization: visualization data, see VMarkerBeamCurve
 
     """
-    def __init__(self, name = '', bodyNumbers = [], closed = False, director = [0.,0.,1.], sectionOffset = [0.,0.], referenceSegments = [], visualization = None):
+    def __init__(self, name = '', bodyNumbers = [], closed = False, elementShape = False, director = [0.,0.,1.], sectionOffset = [0.,0.], referenceSegments = [], visualization = None):
         self.name = name
         self.bodyNumbers = copy.copy(bodyNumbers)
         self.closed = closed
+        self.elementShape = elementShape
         self.director = np.array(director)
         self.sectionOffset = np.array(sectionOffset)
         self.referenceSegments = CheckForValidNumpyArray(referenceSegments)
@@ -12124,6 +12127,7 @@ class MarkerBeamCurve:
         yield 'name', self.name
         yield 'bodyNumbers', self.bodyNumbers
         yield 'closed', self.closed
+        yield 'elementShape', self.elementShape
         yield 'director', self.director
         yield 'sectionOffset', self.sectionOffset
         yield 'referenceSegments', self.referenceSegments

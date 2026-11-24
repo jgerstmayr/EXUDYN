@@ -2686,6 +2686,18 @@ definitions.append(ItemDefinition(
     an arc. The frame is that of the tangent and the unit part of the director normal to it, and their cross product, as
     in a polynomial curve segment of exudyn.cUtilities.Curve. On the cables the director is the constant `director`.
 
+    #### The curve of the elements
+
+    With `elementShape`, segment $i$ is the shape of the element it belongs to, with the same Bernstein form: on a
+    cable the cubic Hermite polynomial of the positions $\pv_i$, $\pv_{i+1}$ and slopes $\pv'_i$, $\pv'_{i+1}$ of its
+    two nodes, $\bv_0 = \pv_i$, $\bv_1 = \pv_i + \frac{h_i}{3} \pv'_i$, $\bv_2 = \pv_{i+1} - \frac{h_i}{3} \pv'_{i+1}$,
+    $\bv_3 = \pv_{i+1}$ - the curve of the cable itself, continuous with its tangent at the nodes, not with its
+    curvature; on the other beams the Lagrange polynomial through the points $\pv_k$ of the nodes of the element, linear
+    between the two nodes of ObjectBeamGeometricallyExact (whose axis between the nodes follows the interpolation on
+    SE(3)), quadratic over a 3-node ObjectANCFBeam, the axis of the element. The director is interpolated in the same
+    way. A segment depends on the nodes of its element only: a force of a joint acts there, as on the element itself,
+    and the angular velocity of a guided body jumps at the nodes where the tangent turns.
+
     #### The cross section on the 3D beams
 
     ObjectANCFBeam and ObjectBeamGeometricallyExact have a cross section at each node, with the axes $\yv_k$ and $\zv_k$:
@@ -2714,6 +2726,8 @@ definitions.append(ItemDefinition(
     mutable ResizableVector nodeParameters; //!< the curve parameters of the nodes, the cumulated reference lengths of the elements
     mutable Index positionDimension = 3; //!< 3, 2 for ObjectANCFCable2D
     mutable Index carrierType = carrierCable; //!< the kind of elements, set at Assemble
+    mutable ArrayIndex segmentElementFirst; //!< per segment, the chain index of the first node of its element (elementShape)
+    mutable ArrayIndex segmentElementNodes; //!< per segment, the number of nodes of its element (elementShape)
     //! the number of segments, one between two neighboring nodes of the chain
     Index GetNumberOfSegments() const;
     //! on the 3D beams the point of the cross section at sectionOffset of a node and, if director != nullptr, the y-axis of its cross section
@@ -2732,6 +2746,10 @@ definitions.append(ItemDefinition(
             pythonName='closed',
             defaultValue=False,
             description=r'true for a closed chain (a belt), whose last element ends at the first node'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='elementShape',
+            defaultValue=False,
+            description=r'false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only'),
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='director',
             defaultValue=CppValue('Vector3D({0.,0.,1.})', '[0.,0.,1.]'),

@@ -114,11 +114,56 @@ static void BeamCurveSegmentNodes(const CMarkerBeamCurve& marker, Index segment,
 		}
 		return e;
 	};
+	Index last = nNodes - 1;
+	bool cable = marker.carrierType == CMarkerBeamCurve::carrierCable;
+	if (marker.GetParameters().elementShape) //the shape of the element of the segment (#3700)
+	{
+		//the Bernstein points of a polynomial of degree 3 or lower from its values and derivatives at the ends a, b of
+		//the segment: P_0 = r(a), P_1 = r(a) + h/3 r'(a), P_2 = r(b) - h/3 r'(b), P_3 = r(b)
+		const Index first = marker.segmentElementFirst[segment]; //the chain index of the first node of the element
+		const Index count = marker.segmentElementNodes[segment];
+		const Real a = map.sStart, h = map.length, b = a + h;
+		auto ChainIndex = [&](Index v) { return closed ? ((v % n) + n) % n : v; };
+		if (cable) //the cubic Hermite polynomial of the positions and slopes of the two nodes, the shape of the cable
+		{
+			const Index e0 = Add(ChainIndex(first), 0, 1.), slope0 = Add(ChainIndex(first), 1, 1.);
+			const Index e1 = Add(ChainIndex(first + 1), 0, 1.), slope1 = Add(ChainIndex(first + 1), 1, 1.);
+			map.M[0][e0] = 1.;
+			map.M[1][e0] = 1.; map.M[1][slope0] = h / 3.;
+			map.M[2][e1] = 1.; map.M[2][slope1] = -h / 3.;
+			map.M[3][e1] = 1.;
+			return;
+		}
+		Real t[3]; //the Lagrange polynomial through the points of the nodes of the element
+		for (Index j = 0; j < count; j++) { t[j] = BeamCurveNodeParameter(marker, first + j); }
+		auto Lagrange = [&](Index j, Real x, Real& value, Real& derivative)
+		{
+			value = 1.;
+			derivative = 0.;
+			for (Index k = 0; k < count; k++)
+			{
+				if (k == j) { continue; }
+				derivative = derivative * (x - t[k]) / (t[j] - t[k]) + value / (t[j] - t[k]);
+				value *= (x - t[k]) / (t[j] - t[k]);
+			}
+		};
+		for (Index j = 0; j < count; j++)
+		{
+			Real La, dLa, Lb, dLb;
+			Lagrange(j, a, La, dLa);
+			Lagrange(j, b, Lb, dLb);
+			const Index e = Add(ChainIndex(first + j), 0, 1.);
+			map.M[0][e] = La;
+			map.M[1][e] = La + h / 3. * dLa;
+			map.M[2][e] = Lb - h / 3. * dLb;
+			map.M[3][e] = Lb;
+		}
+		return;
+	}
+
 	//the virtual node v with the weight w in the Bernstein point l: a node, or beyond the end of an open chain the cubic
 	//polynomial of the end element of a cable, of the positions and slopes of its nodes, or the polynomial through the
 	//end nodes of a beam, of degree 3 or lower
-	Index last = nNodes - 1;
-	bool cable = marker.carrierType == CMarkerBeamCurve::carrierCable;
 	auto AddNode = [&](Index v, Index l, Real w)
 	{
 		if (closed) { Index e = Add(((v % n) + n) % n, 0, 1.); map.M[l][e] += w; return; }
@@ -209,6 +254,8 @@ void CMarkerBeamCurve::AssembleCoordinates(const CSystemData& cSystemData)
 	Index numberOfSegments = 0;
 	for (Index i = 0; i < n; i++) { numberOfSegments += cSystemData.GetCObjects()[bodies[i]]->GetNumberOfNodes() - 1; }
 	nodeParameters.SetNumberOfItems(numberOfSegments + 1);
+	segmentElementFirst.SetNumberOfItems(numberOfSegments);
+	segmentElementNodes.SetNumberOfItems(numberOfSegments);
 	Real s = 0.;
 	Index k = 0;
 	for (Index i = 0; i < n; i++)
@@ -216,9 +263,12 @@ void CMarkerBeamCurve::AssembleCoordinates(const CSystemData& cSystemData)
 		const CObject* object = cSystemData.GetCObjects()[bodies[i]];
 		Index nNodes = object->GetNumberOfNodes();
 		Real length = BeamCurveElementLength(object);
+		Index first = k;
 		for (Index j = 0; j < nNodes - 1; j++)
 		{
 			chainNodes.Append(object->GetNodeNumber(j));
+			segmentElementFirst[k] = first;
+			segmentElementNodes[k] = nNodes;
 			nodeParameters[k++] = s + length * (Real)j / (Real)(nNodes - 1);
 		}
 		s += length;

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 810 | 1.13.879 |
+| 1.13 | Newborn | 811 | 1.13.880 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.880** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve: the curve of the element shapes as an option (#3700)
+  - description: MarkerBeamCurve takes the shape of the elements instead of the quasi-interpolating B-spline of the nodes, on request: on ANCF cables the cubic Hermite shape (C1 at the nodes, through the nodes), on the other beams the interpolation of their nodes; the curve then passes through the nodes and a point load acts on the nodes of its element only, a transparent method next to the C2 spline. Test: ANCFslidingJoint-like model against ObjectJointSliding.
+  - **notes:** MarkerBeamCurve.elementShape: each segment of the curve is the shape of its element (the Hermite polynomial of an ANCF cable, the polynomial through the nodes of the other beams), so that a joint on it acts on the nodes of its element only; ObjectJointCurve on it gives the results of ObjectJointSliding
+  - date resolved: **2026-11-24 15:36**, date raised: 2026-11-24
 - **1.13.879** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Symbolic user functions: the time of a configuration and the outputs of the current integration point (#3689)
   - description: mbs.systemData.GetTime(configuration) recordable in symbolic user functions, so that a law gets its step size as t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep); mbs.GetObjectOutputBody(itemNumber, outputVariable, X) with the arguments itemNumber and X of a material law reads the current integration point (the point context): Temperature, Position, Displacement, Velocity, answered by the element from its evaluation; outputs computed from the law raise at recording. Test: a thermal user law against the built-in thermal expansion.
   - **notes:** In a symbolic user function, mbs.systemData.GetTime(configurationType) is read at every call, e.g. the step size t - GetTime(StartOfStep); in the stressUserFunction of MaterialSolidUser, mbs.GetObjectOutputBody(itemNumber, Temperature\|Position\|Displacement\|Velocity, X) reads the integration point; both keep the function in the threads

@@ -7457,6 +7457,25 @@ right away.)*
   are unchanged.
 - Documented in symbolicUserFunctions.md (*Reading other items*, with an anchor) and in the description of
   MaterialSolidUser.
+<a id="rg23-10-4"></a>
+### RG23.10.4 — MarkerBeamCurve: the curve of the element shapes as an option (2026-11-24, #3700)
+
+- `elementShape` (default False). The segment map keeps its Bernstein form, built from the values and derivatives at
+  the ends of the segment, $P_1 = r(a) + h/3\, r'(a)$, $P_2 = r(b) - h/3\, r'(b)$: on the cables the Hermite polynomial
+  of the positions and slopes of the two nodes (the cable itself), on the beams the Lagrange polynomial through the
+  points of the nodes of the element (linear on ObjectBeamGeometricallyExact, the chord; quadratic over a 3-node
+  ObjectANCFBeam, its axis); the director the same. Everything else - Jacobians, frame, velocities, the switching
+  of the segments, the drawing - comes from the map unchanged. New members segmentElementFirst/segmentElementNodes.
+- **markerBeamCurveElementShapeTest.py** (0.5 s): the curve against the cable $4.5 \cdot 10^{-16}$ (the B-spline
+  $7 \cdot 10^{-5}$), tangent continuous at the nodes, the second derivative jumps $10^{-3}$; against the axis of
+  ObjectANCFBeam (3 nodes) and the chord of ObjectBeamGeometricallyExact $4 \cdot 10^{-16}$. **The model of
+  ANCFslidingJoint.py** (24 elements, 0.5 s): ObjectJointCurve on the curve of the elements gives s = 0.477718439184091,
+  ObjectJointSliding 0.4777184391840922, the body positions equal to $10^{-15}$ - the two joints are the same on the
+  same curve; the B-spline 0.48609 (the difference of RG23.10.2). The joint has the 12 coordinates of the 2 nodes of
+  its element. The test uses the deprecated items as reference; with their removal (RG23.10.3) part (c) keeps the
+  B-spline comparison only.
+- ANCFslidingJoint.py is left on the B-spline; `elementShape=True` there would give the kink of the cable under the
+  load as ObjectJointSliding did.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  17:45:35 (last modified)
+* @date         2026-11-24  15:09:53 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -104,6 +104,7 @@ public: // AUTO:
     {
         if (EPyUtils::DictItemExists(d, "bodyNumbers")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["bodyNumbers"], cMarkerBeamCurve->GetParameters().bodyNumbers); }
         if (EPyUtils::DictItemExists(d, "closed")) { EPyUtils::FromPython(d["closed"], cMarkerBeamCurve->GetParameters().closed, "MarkerBeamCurve.closed"); }
+        if (EPyUtils::DictItemExists(d, "elementShape")) { EPyUtils::FromPython(d["elementShape"], cMarkerBeamCurve->GetParameters().elementShape, "MarkerBeamCurve.elementShape"); }
         if (EPyUtils::DictItemExists(d, "director")) { EPyUtils::FromPython(d["director"], cMarkerBeamCurve->GetParameters().director); }
         if (EPyUtils::DictItemExists(d, "sectionOffset")) { EPyUtils::FromPython(d["sectionOffset"], cMarkerBeamCurve->GetParameters().sectionOffset); }
         if (EPyUtils::DictItemExists(d, "referenceSegments")) { EPyUtils::FromPython(d["referenceSegments"], cMarkerBeamCurve->GetParameters().referenceSegments); }
@@ -121,6 +122,7 @@ public: // AUTO:
         d["markerType"] = (std::string)GetTypeName();
         d["bodyNumbers"] = EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBeamCurve->GetParameters().bodyNumbers);
         d["closed"] = (bool)cMarkerBeamCurve->GetParameters().closed;
+        d["elementShape"] = (bool)cMarkerBeamCurve->GetParameters().elementShape;
         d["director"] = EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().director);
         d["sectionOffset"] = EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().sectionOffset);
         d["referenceSegments"] = EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().referenceSegments);
@@ -137,6 +139,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
         else if (parameterName.compare("bodyNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBeamCurve->GetParameters().bodyNumbers)); } //! AUTO: get parameter
         else if (parameterName.compare("closed") == 0) { return py::cast((bool)cMarkerBeamCurve->GetParameters().closed); } //! AUTO: get parameter
+        else if (parameterName.compare("elementShape") == 0) { return py::cast((bool)cMarkerBeamCurve->GetParameters().elementShape); } //! AUTO: get parameter
         else if (parameterName.compare("director") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().director); } //! AUTO: get parameter
         else if (parameterName.compare("sectionOffset") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().sectionOffset); } //! AUTO: get parameter
         else if (parameterName.compare("referenceSegments") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().referenceSegments); } //! AUTO: get parameter
@@ -154,6 +157,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("bodyNumbers") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBeamCurve->GetParameters().bodyNumbers); } //! AUTO: set parameter
         else if (parameterName.compare("closed") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().closed, "MarkerBeamCurve.closed"); } //! AUTO: set parameter
+        else if (parameterName.compare("elementShape") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().elementShape, "MarkerBeamCurve.elementShape"); } //! AUTO: set parameter
         else if (parameterName.compare("director") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().director); } //! AUTO: set parameter
         else if (parameterName.compare("sectionOffset") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().sectionOffset); } //! AUTO: set parameter
         else if (parameterName.compare("referenceSegments") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().referenceSegments); } //! AUTO: set parameter

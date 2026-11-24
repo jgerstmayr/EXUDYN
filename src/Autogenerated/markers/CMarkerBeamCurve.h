@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  12:48:03 (last modified)
+* @date         2026-11-24  15:09:53 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -31,6 +31,7 @@ class CMarkerBeamCurveParameters // AUTO:
 public: // AUTO:
     ArrayIndex bodyNumbers;                       //!< AUTO: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact
     bool closed;                                  //!< AUTO: true for a closed chain (a belt), whose last element ends at the first node
+    bool elementShape;                            //!< AUTO: false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only
     Vector3D director;                            //!< AUTO: on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections
     Vector2D sectionOffset;                       //!< AUTO: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point \f$[y,\, z]\f$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables
     Matrix referenceSegments;                     //!< AUTO: the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions
@@ -39,6 +40,7 @@ public: // AUTO:
     {
         bodyNumbers = ArrayIndex();
         closed = false;
+        elementShape = false;
         director = Vector3D({0.,0.,1.});
         sectionOffset = Vector2D({0.,0.});
         referenceSegments = Matrix();
@@ -81,6 +83,8 @@ public: // AUTO:
     mutable ResizableVector nodeParameters; //!< the curve parameters of the nodes, the cumulated reference lengths of the elements
     mutable Index positionDimension = 3; //!< 3, 2 for ObjectANCFCable2D
     mutable Index carrierType = carrierCable; //!< the kind of elements, set at Assemble
+    mutable ArrayIndex segmentElementFirst; //!< per segment, the chain index of the first node of its element (elementShape)
+    mutable ArrayIndex segmentElementNodes; //!< per segment, the number of nodes of its element (elementShape)
     //! the number of segments, one between two neighboring nodes of the chain
     Index GetNumberOfSegments() const;
     //! on the 3D beams the point of the cross section at sectionOffset of a node and, if director != nullptr, the y-axis of its cross section

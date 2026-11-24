@@ -101,6 +101,11 @@ law, without keeping it from the threads. In the `stressUserFunction` of `Materi
 `mbs.GetObjectOutputBody(itemNumber, variableType, X)` with the arguments of the law reads the temperature, position,
 displacement and velocity of the integration point, which the element gives.
 
+**`MarkerBeamCurve` on the shapes of the elements** (#3700): with `elementShape=True` each segment is the shape of its
+element - the Hermite polynomial of an ANCF cable, the polynomial through the nodes of the other beams - instead of
+the curvature continuous B-spline, so that a joint acts on the nodes of its element only. `ObjectJointCurve` on it
+gives the results of `ObjectJointSliding`, to round-off.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.
