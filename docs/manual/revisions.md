@@ -80,6 +80,9 @@ a concentrated load on a very flexible beam the results differ, e.g. by 0.7 % of
 **`ObjectContactFrictionCircleCable2D` with `offset`** (#3695): the offset of the contact, as the frictionless
 `ObjectContactCircleCable2D` has; the two items compute the gap and the forces on the markers in the same code.
 
+**`CompileExport` on Linux and macOS** (#3701): the compiled export of a `SymbolicSystem` links the C++ runtime; before,
+the library could not be loaded there.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.

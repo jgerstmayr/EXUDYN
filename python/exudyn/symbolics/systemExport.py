@@ -20,6 +20,7 @@
 import ctypes
 import json
 import os
+import sys
 import numpy as np
 import exudyn
 from exudyn.symbolics import codeExport
@@ -773,7 +774,9 @@ def _Compiler():
     compiler = new_compiler()
     customize_compiler(compiler)
     isMSVC = compiler.compiler_type == 'msvc'
-    return (compiler, isMSVC, ['/O2', '/EHsc'] if isMSVC else ['-O2', '-fPIC', '-std=c++11'])
+    #gcc and clang link C++ objects as C, without the C++ runtime: it is named, else the library misses its symbols
+    libraries = [] if isMSVC else ['m', 'c++' if sys.platform == 'darwin' else 'stdc++']
+    return (compiler, isMSVC, ['/O2', '/EHsc'] if isMSVC else ['-O2', '-fPIC', '-std=c++11'], libraries)
 
 
 def CompileExport(files, driver=None):
@@ -796,19 +799,19 @@ def CompileExport(files, driver=None):
         raise ValueError('CompileExport: the export ' + description['name'] + ' is ' + description['language'] + ', not C++')
     directory = os.path.dirname(os.path.abspath(files['description']))
     name = description['name']
-    (compiler, isMSVC, options) = _Compiler()
+    (compiler, isMSVC, options, libraries) = _Compiler()
     withDriver = 'driver' in description['files'] if driver is None else driver
     workingDirectory = os.getcwd()
     try: #in the directory of the export: setuptools puts the objects of an absolute path into subdirectories
         os.chdir(directory)
         objects = compiler.compile([name + '.cpp'], extra_postargs=options)
         library = compiler.library_filename(name, lib_type='shared')
-        compiler.link_shared_object(objects, library, libraries=[] if isMSVC else ['m'],
+        compiler.link_shared_object(objects, library, libraries=libraries,
                                     export_symbols=description['exports'] if isMSVC else None)
         files['library'] = os.path.join(directory, library)
         if withDriver:
             driverObjects = compiler.compile([name + 'Driver.cpp'], extra_postargs=options)
-            compiler.link_executable(driverObjects + objects, name + 'Driver', libraries=[] if isMSVC else ['m'])
+            compiler.link_executable(driverObjects + objects, name + 'Driver', libraries=libraries)
             files['program'] = os.path.join(directory, compiler.executable_filename(name + 'Driver'))
     except Exception as error: #CompileError, LinkError, or no compiler found
         raise RuntimeError('CompileExport: ' + name + ' could not be compiled: ' + str(error)) from error

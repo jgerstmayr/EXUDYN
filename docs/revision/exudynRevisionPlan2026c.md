@@ -5032,6 +5032,12 @@ A section in the manual page of the symbolic system; python/Examples/symbolicSys
 
 CLOSED 2026-11-16 (#3520 resolved): the section 'Export of the equations' of symbolicSystem.md - the files, compiling and loading, whole simulations, Jacobians and the implicit step, outputs, the measured gain -, and python/Examples/symbolicSystemExportRobot.py: the TX2-90L exported with its tool point, compiled, SolveExplicit against Simulate RK44 (1.5 ms against 140 ms) and generalized-alpha. [log](exudynRevisionLog2026c.md#rg14-5-7)
 
+#### **CLOSED_RG14.5.8** CompileExport on Linux and macOS links the C++ runtime
+
+#3701. Found by the GitLab runners (maintainer 2026-11-25): symbolicSystemExportTest.py failed on Linux; reproduced in WSL (Ubuntu 24.04, gcc): setuptools links the C++ export as a C library, the .so misses __gxx_personality_v0 and the driver does not link. libstdc++ (libc++ on macOS) named in both links; the test passes in WSL.
+
+CLOSED 2026-11-25: the C++ runtime in the links; the test passes in WSL. [log](exudynRevisionLog2026c.md#rg14-5-8)
+
 ### **CLOSED_RG14.6** User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests
 
 #3200 (maintainer 2026-11-01: low priority, not for now and not among the next steps; more user items are not needed before the symbolic core features are finished, the planar items not at all for now).

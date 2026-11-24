@@ -1,0 +1,15 @@
+{
+  "number": 3701,
+  "title": "CompileExport on Linux and macOS: the library misses the C++ runtime",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "symbolics CompileExport links the C++ export with gcc or clang as a C library, without libstdc++ (libc++ on macOS): loading it fails with undefined symbol __gxx_personality_v0, the driver does not link; symbolicSystemExportTest.py fails on the Linux runners. The C++ runtime is named in the link of the library and of the driver.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 11:40",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "symbolics CompileExport links the C++ runtime (libstdc++, libc++ on macOS) into the library and the driver on Linux and macOS; before, the library could not be loaded (undefined symbol __gxx_personality_v0).",
+  "resolvedInVersion": "1.13.874"
+}

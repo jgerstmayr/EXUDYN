@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.873.dev1
+- Exudyn version = 1.13.874.dev1
 - last change = 2026-11-24
-- Number of issues = 3701
-- Number of resolved issues = 3650 (873 in current version)
+- Number of issues = 3702
+- Number of resolved issues = 3651 (874 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 

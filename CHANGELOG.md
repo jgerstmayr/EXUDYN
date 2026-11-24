@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 804 | 1.13.873 |
+| 1.13 | Newborn | 805 | 1.13.874 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.874** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CompileExport on Linux and macOS: the library misses the C++ runtime (#3701)
+  - description: symbolics CompileExport links the C++ export with gcc or clang as a C library, without libstdc++ (libc++ on macOS): loading it fails with undefined symbol \_\_gxx\_personality\_v0, the driver does not link; symbolicSystemExportTest.py fails on the Linux runners. The C++ runtime is named in the link of the library and of the driver.
+  - **notes:** symbolics CompileExport links the C++ runtime (libstdc++, libc++ on macOS) into the library and the driver on Linux and macOS; before, the library could not be loaded (undefined symbol \_\_gxx\_personality\_v0).
+  - date resolved: **2026-11-24 11:40**, date raised: 2026-11-24
 - **1.13.873** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One implementation of the two circle-cable contacts; offset for ObjectContactFrictionCircleCable2D (#3695)
   - description: ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D share one implementation of the gap, the forces and the Jacobian; both interfaces stay. ObjectContactFrictionCircleCable2D gets the parameter offset of the frictionless item.
   - **notes:** ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D compute the gap and the forces on their markers in one code; ObjectContactFrictionCircleCable2D has the parameter offset, added to the circle radius in the gap; test model contactCircleCable2DTest.py.

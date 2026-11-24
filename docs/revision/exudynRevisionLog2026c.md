@@ -7321,6 +7321,17 @@ right away.)*
   fixed to the car (a generic joint in its turned frame) and only the front one turns with the twist of the track.
   8 s with the numerical Jacobian: 2713 s, the largest load factor 6.15, the deflection below the car 4.4 cm;
   raytraced at 0.48 s, 2.64 s, in the loop at 3.2 s and at 8 s, looked at - the car upright on its bogies.
+<a id="rg14-5-8"></a>
+### RG14.5.8 — CompileExport on Linux and macOS links the C++ runtime (2026-11-25)
+
+- #3701. The GitLab runners: symbolicSystemExportTest.py failed on Linux (1.13.873.dev1). Reproduced in WSL (Ubuntu
+  24.04, gcc 13, conda Python 3.13, a pip install of the repository): setuptools links the export with gcc, which
+  links C++ objects as C - the library misses `__gxx_personality_v0` (ctypes cannot load it) and the driver does not
+  link. `_Compiler()` now returns the libraries, `m` and `stdc++` (`c++` on macOS), for the library and the driver;
+  the test passes in WSL (C++ outputs against the sensors 1.3e-15), unchanged on Windows (MSVC).
+- The sanitizer job (3 UndefinedBehavior reports on the runner) was not reproduced locally: the WSL build of
+  buildSanitizers.sh failed before compiling, in the metadata of pyproject.toml (`project.license` matches two
+  definitions) with the setuptools of that environment - the runner's log of the 3 reports is needed.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 
