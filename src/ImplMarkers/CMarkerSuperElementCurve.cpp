@@ -109,6 +109,12 @@ void CMarkerSuperElementCurve::GetCurveRange(Real& sStart, Real& sEnd, Index& nu
 	periodic = parameters.closed;
 }
 
+void CMarkerSuperElementCurve::GetCurveSegmentRange(Index segment, Real& sStart, Real& sEnd) const
+{
+	sStart = SuperElementCurveParameter(*this, segment);
+	sEnd = SuperElementCurveParameter(*this, segment + 1);
+}
+
 Index CMarkerSuperElementCurve::FindCurveSegment(Real s) const
 {
 	const Vector& t = parameters.sampleParameters;

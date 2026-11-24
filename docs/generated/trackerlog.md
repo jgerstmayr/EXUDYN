@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.875.dev1
+- Exudyn version = 1.13.876.dev1
 - last change = 2026-11-24
 - Number of issues = 3702
-- Number of resolved issues = 3652 (875 in current version)
+- Number of resolved issues = 3653 (876 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9041,9 +9041,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MarkerBeamCurve: the curve of the element shapes as an option (#3700)
   - description: MarkerBeamCurve takes the shape of the elements instead of the quasi-interpolating B-spline of the nodes, on request: on ANCF cables the cubic Hermite shape (C1 at the nodes, through the nodes), on the other beams the interpolation of their nodes; the curve then passes through the nodes and a point load acts on the nodes of its element only, a transparent method next to the C2 spline. Test: ANCFslidingJoint-like model against ObjectJointSliding.
-  - date raised: 2026-11-24
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` A floor for the tube contacts: flexible beams coming to rest on a plane (#3699)
-  - description: A contact of a tube (a curve marker with a radius) against a plane, so that flexible beams lying on the ground come to rest; flexibleBeamsFalling.py with a floor until the beams rest.
   - date raised: 2026-11-24
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCircleCurve: an analytic Jacobian (#3698)
   - description: The Jacobian of ObjectContactCircleCurve is computed numerically over the coordinates of the body of the circle and the nodes of the curve segment; an analytic Jacobian from the closest point and its derivatives, checked against the numerical one. rollerCoasterFlexible.py with the car on wheels takes about 40 minutes for 8 s.

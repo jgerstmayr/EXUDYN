@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve and a floor for the tubes (RG23.7.10, RG23.7.11), the point context, the history and the post-Newton function of the user law (RG22.1.7); exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10), the point context, the history and the post-Newton function of the user law (RG22.1.7); exudyn.diagnostics, which they report to, exists.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -106,7 +106,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (5 open sub-steps)
   - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
-  - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (2 open sub-steps)
+  - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (1 open sub-step)
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (2 open sub-steps)
   - RG23.11 The 2D cable markers (MarkerBodyCable2DShape, MarkerBodyCable2DCoordinates): whether and how far to adapt them (2 open sub-steps)
 - **RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
@@ -136,7 +136,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
 | RG22 | OPEN | 11 | Nonlinear finite elements: tetrahedra |
-| RG23 | OPEN | 9 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
+| RG23 | OPEN | 8 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
 
@@ -6497,11 +6497,13 @@ CLOSED 2026-11-24: the car on two bogies with running wheels and guide rollers o
 
 2026-11-25 (maintainer: go ahead with the full Jacobian): the full derivative agrees to 2.7e-5 in contactCircleCurveTest.py, but in the coaster on wheels it differs by 30-80 % (rails with section offset on geometrically exact beams, the circle at an offset on an Euler-parameter body) and Newton stalls - not yet taken; next the curve terms at fixed s. [log](exudynRevisionLog2026c.md#rg23-7-10-full)
 
-#### **OPEN_RG23.7.11** A floor for the tube contacts: flexible beams coming to rest on a plane
+#### **CLOSED_RG23.7.11** A floor for the tube contacts: flexible beams coming to rest on a plane
 
 #3699. no item has a tube against a plane; a lying beam touches a plane along its length, so the closest point is not unique - the contact is a line load, integrated along the segments (penalty at Gauss points). Proposal and question before the implementation.
 
 Maintainer 2026-11-25: the floor as a triangle or a quad, as in ObjectContactSphereTriangle - a step towards the contact module. Proposal: ObjectContactCurveTriangle, a tube (curve marker with a radius) against a triangle given by 3 points in the frame of a rigid marker (a quad as two triangles), the contact as a line load: the curve sampled at Gauss points of each segment (or of the active segments), each point with its closest point in the triangle as in ObjectContactSphereTriangle, the penalty and friction of the primitive contacts per point weighted by its length; the same geometric kernel (point-triangle) the contact module takes. Open: Gauss points per segment (proposed 4), a box of the triangle against the boxes of the segments to skip segments far away.
+
+CLOSED 2026-11-24 (#3699 resolved): ObjectContactCurveTriangle, a tube against a triangle or a planar quad of a rigid marker, one-sided, without edges; 4 Gauss points per segment of the curve at fixed curve parameters, the law of the primitive contacts per length, the data node 3 values per point (active set), no recommended step size; the Jacobian per point (finite differences of the point force by its position and velocity, M = J - [c]x Jr), numerical on a moving face; CMarker::GetCurveSegmentRange. contactCurveTriangleTest.py: a rigid rod at rest and sliding with friction to 1e-9 and 5e-13, a geometrically exact beam at rest on the floor; flexibleBeamsFalling.py with the floor, two beams slipping off a rod onto it. No bounding boxes: points out of contact are skipped through the active set. [log](exudynRevisionLog2026c.md#rg23-7-11)
 
 ### **CLOSED_RG23.8** The documentation of the curve markers
 

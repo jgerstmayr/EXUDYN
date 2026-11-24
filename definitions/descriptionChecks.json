@@ -27,9 +27,9 @@
    "fingerprint": "05680455be7f"
   },
   "MarkerBeamCurve": {
-   "checked": "2026-11-23",
+   "checked": "2026-11-24",
    "by": "Claude-JG",
-   "fingerprint": "0e92f37697eb"
+   "fingerprint": "a0453c566eaa"
   },
   "MarkerBodiesRelativeRotationCoordinate": {
    "checked": "2026-11-14",
@@ -110,6 +110,16 @@
    "checked": "2026-11-06",
    "by": "Claude-JG",
    "fingerprint": "b5cc743602d5"
+  },
+  "MarkerRigidCurve": {
+   "checked": "2026-11-24",
+   "by": "Claude-JG",
+   "fingerprint": "a3409ba9832e"
+  },
+  "MarkerSuperElementCurve": {
+   "checked": "2026-11-24",
+   "by": "Claude-JG",
+   "fingerprint": "d14f413ddbc1"
   },
   "MarkerSuperElementPosition": {
    "checked": "2026-11-21",
@@ -350,6 +360,11 @@
    "checked": "2026-11-23",
    "by": "Claude-JG",
    "fingerprint": "89478d430204"
+  },
+  "ObjectContactCurveTriangle": {
+   "checked": "2026-11-24",
+   "by": "Claude-JG",
+   "fingerprint": "7ac7ff633188"
   },
   "ObjectContactCylinderCylinder": {
    "checked": "2026-11-18",

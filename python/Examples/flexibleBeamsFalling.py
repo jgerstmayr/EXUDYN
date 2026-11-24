@@ -5,7 +5,8 @@
 #           dropped from different heights and at different angles across two fixed rods, with MarkerBeamCurve along
 #           each beam and ObjectContactCurveCurve between each beam and each rod and between each two beams, point
 #           contacts where they cross, with friction and the impact model of Gonthier et al.; the beams bend under
-#           the impacts, bounce and come to rest across the rods and on each other.
+#           the impacts, bounce, and two of them slip off a rod onto the floor - ObjectContactCurveTriangle, a line
+#           contact along each beam - where they lie between the floor and the other rod.
 #           Printed: the heights of the middles of the beams at the end and the events of exudyn.diagnostics.
 #
 # Author:   Johannes Gerstmayr
@@ -78,9 +79,17 @@ for (b, (elements, nodes, mBeam)) in enumerate(beams):
         contacts.append(Contact(mBeam, mRod, 1.))
     for (elements1, nodes1, mBeam1) in beams[b + 1:]:
         contacts.append(Contact(mBeam, mBeam1, 0.5*L))
+#the floor at z = 0, a quad of the ground, for each beam: a line contact along the beam
+floor = exu.Vector3DList([[-1.5, -1.5, 0.], [1.5, -1.5, 0.], [1.5, 1.5, 0.], [-1.5, 1.5, 0.]])
+for (elements, nodes, mBeam) in beams:
+    nSegments = 2*nElements #a segment between two neighbouring nodes of the curve
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12*nSegments, initialCoordinates=[1]*(12*nSegments)))
+    contacts.append(mbs.AddObject(ObjectContactCurveTriangle(markerNumbers=[mBeam, mGround], nodeNumber=nData, curveRadius=radius, trianglePoints=floor,
+                                                             contactStiffness=2e5, contactDamping=200, dynamicFriction=0.3,
+                                                             frictionProportionalZone=0.01, visualization=VObjectContactCurveTriangle(show=False))))
 mbs.Assemble()
 
-tEnd = 1.6 #the beams lie on the rods and on each other; later two of them slide off the rods, there is no floor
+tEnd = 3 #the beams lie on the rods and on each other; two of them slip off a rod and lean between the floor and the other rod
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/1e-3)

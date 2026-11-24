@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  11:10:47 (last modified)
+* @date         2026-11-24  12:48:03 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -117,6 +117,12 @@ public: // AUTO:
     virtual void GetCurveRange(Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic) const override
     {
         sStart = curve.SegmentStart(0); sEnd = curve.Length(); numberOfSegments = curve.NumberOfSegments(); periodic = false;
+    }
+
+    //! AUTO:  the range of the curve parameter of a segment of a curve marker (#3699)
+    virtual void GetCurveSegmentRange(Index segment, Real& sStart, Real& sEnd) const override
+    {
+        sStart = curve.SegmentStart(segment); sEnd = (segment + 1 < curve.NumberOfSegments()) ? curve.SegmentStart(segment + 1) : curve.Length();
     }
 
     //! AUTO:  appends the ODE2 coordinates on which the curve of a curve marker at segment depends, in the order of the columns of its Jacobians; segment = -1: all coordinates of the curve

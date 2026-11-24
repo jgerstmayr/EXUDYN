@@ -66,6 +66,7 @@ contactCurveCirclesModelsTest
 contactCurveCurveFrictionTest
 contactCurveCurveTest
 contactCurveExample
+contactCurveTriangleTest
 contactCylinderCylinderRollingTest
 contactCylinderTriangleRollingTest
 contactDistanceOutputTest

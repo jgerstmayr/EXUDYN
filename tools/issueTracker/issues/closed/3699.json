@@ -1,0 +1,15 @@
+{
+  "number": 3699,
+  "title": "A floor for the tube contacts: flexible beams coming to rest on a plane",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "A contact of a tube (a curve marker with a radius) against a plane, so that flexible beams lying on the ground come to rest; flexibleBeamsFalling.py with a floor until the beams rest.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 14:15",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactCurveTriangle: a tube - a curve marker with a radius, e.g. along beams - against a triangle or a planar quad of a rigid marker, a line contact by 4 Gauss points per segment of the curve with the contact law and friction of the primitive contacts; beams come to rest on a floor; flexibleBeamsFalling.py has one",
+  "resolvedInVersion": "1.13.876"
+}

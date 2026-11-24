@@ -291,6 +291,8 @@ public: //
 	//! the range of the curve parameter of a curve marker and its number of segments; periodic: a closed curve, of the
 	//! period sEnd - sStart
 	virtual void GetCurveRange(Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic) const { CHECKandTHROWstring("Invalid call to CMarker::GetCurveRange"); }
+	//! the range of the curve parameter of a segment of a curve marker (#3699)
+	virtual void GetCurveSegmentRange(Index segment, Real& sStart, Real& sEnd) const { CHECKandTHROWstring("Invalid call to CMarker::GetCurveSegmentRange"); }
 	//! true if the coordinates of a curve marker depend on the segment, so that a user updates its lists with the segment
 	virtual bool CurveCoordinatesDependOnSegment() const { return false; }
 

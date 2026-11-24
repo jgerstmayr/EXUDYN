@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  17:45:35 (last modified)
+* @date         2026-11-24  12:48:03 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -129,6 +129,12 @@ public: // AUTO:
     virtual void GetCurveRange(Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic) const override
     {
         numberOfSegments = GetNumberOfSegments(); sStart = nodeParameters[0]; sEnd = nodeParameters[numberOfSegments]; periodic = parameters.closed;
+    }
+
+    //! AUTO:  the range of the curve parameter of a segment of a curve marker (#3699)
+    virtual void GetCurveSegmentRange(Index segment, Real& sStart, Real& sEnd) const override
+    {
+        sStart = nodeParameters[segment]; sEnd = nodeParameters[segment + 1];
     }
 
     //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker

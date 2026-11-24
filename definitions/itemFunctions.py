@@ -898,6 +898,12 @@ markerFunctions = [
         args='Real& sStart, Real& sEnd, Index& numberOfSegments, bool& periodic',
         description='the range of the curve parameter of a curve marker and its number of segments; periodic: a closed curve, of the period sEnd - sStart'),
 
+    ItemFunctionLib(classType='Marker', pythonName='GetCurveSegmentRange',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='Index segment, Real& sStart, Real& sEnd',
+        description='the range of the curve parameter of a segment of a curve marker (#3699)'),
+
     ItemFunctionLib(classType='Marker', pythonName='CurveCoordinatesDependOnSegment',
         type=TBool, destination=DestComp,
         cFlags=CFConst,

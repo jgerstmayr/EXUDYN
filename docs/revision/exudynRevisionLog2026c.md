@@ -7362,6 +7362,44 @@ right away.)*
   the stress output 2.9e-14. The Jacobian of the Kelvin-Voigt law at a deformed and moving TET10 against the
   numerical one: by the positions 3.9e-11 (recording) and 5.9e-10 (Python), by the velocities 2.0e-9 and 8.3e-9.
 - symbolicUserFunctionSignaturesTest.py counts 75 signatures, one more.
+<a id="rg23-7-11"></a>
+### RG23.7.11 — ObjectContactCurveTriangle: a floor for the tubes, a line contact (2026-11-24, #3699)
+
+- The maintainer's answer to the proposal was to continue with it (4 Gauss points per segment). A tube (a curve marker
+  with a radius, marker 0) against a triangle or a planar quad of 4 points in the frame of a rigid marker (marker 1).
+  Each segment of the curve has 4 Gauss points at fixed curve parameters. A point over the face - its projection in
+  the triangle, or in one of the two triangles of the quad - has the signed gap from the plane minus the radius. The
+  face is one-sided and its edges do not act, so the diagonal of a quad gives no artefact. The force per length is
+  that of the primitive contacts (ContactPrimitiveForce: penalty, damping, impact models, regularized friction),
+  weighted by $w\,|r'|$. On the curve it acts by the position Jacobian at the point, with the friction torque by the
+  rotation Jacobian; marker 1 takes its negative.
+- The data node has 3 values per point (gap, tangential velocity, impact velocity) and gives the active set. Its size
+  is checked at the first evaluation, because the curve markers build their curves after CheckPreAssembleConsistency:
+  the check in the consistency routine crashed on a MarkerRigidCurve whose curve did not exist yet. No step size is
+  recommended. The points of a lying beam switch at many instants; the recommendation reduced the step to 3.6e-6, and
+  the solver stopped.
+- The columns of the curve in the item are those of all its coordinates (`GetCurveODE2Coordinates(-1)`). The columns
+  of each segment are mapped into them once after Assemble (PreCompute). New in CMarker:
+  `GetCurveSegmentRange(segment, sStart, sEnd)`, for the rigid, beam and superelement curve markers.
+- The Jacobian is analytic per point: $-M^T (K_r J + K_v M)$ with $M = J - [c]_\times J_r$, where $c$ is the lever of
+  the contact point. $K_r$ and $K_v$ are central differences of the force of the point by its position and its
+  velocity. The derivative of the weight $|r'|$ is left out, and with it the coupling to the stretching of the curve.
+  On a face that moves, the system differentiates numerically.
+- A trap found on the way: `Matrix3D K(0.)` compiles through the explicit `SlimMatrixBase(bool)` constructor and
+  leaves the matrix uninitialized. The first Jacobian summed the K of all points, 8.5 times too large, and Newton
+  converged linearly. Against a finite-difference Jacobian of the item: the rod $3.5 \cdot 10^{-5}$ of $10^5$; the
+  ANCF beam 33 of 14000, from the weight term.
+- contactCurveTriangleTest.py (1.2 s):
+  - a rigid rod, a MarkerRigidCurve of 4 segments, at rest on a quad: $z = r - m g/(k L)$ to $10^{-9}$, the force equals
+    the weight;
+  - the rod sliding down a tilted triangle with friction: $v = v_0 + g(\sin\alpha - \mu\cos\alpha)t$ to $5 \cdot
+    10^{-13}$;
+  - a beam of 8 ObjectBeamGeometricallyExact elements dropped onto the quad: at rest at $r - \rho A g/k$, within
+    $1.5 \cdot 10^{-5}$ (the ends against the middle), the force equals the weight to $10^{-13}$;
+  - a data node of the wrong size is refused.
+- flexibleBeamsFalling.py has the floor, one contact per beam, and runs 3 s (279 s): two beams slip off a rod and
+  lie between the floor and the other rod, the third stays across the rods; raytraced at the start and at 3 s, looked
+  at.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

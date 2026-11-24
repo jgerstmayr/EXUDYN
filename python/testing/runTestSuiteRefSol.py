@@ -282,6 +282,7 @@ def TestExamplesReferenceSolution():
         'contactBeamImpactTest.py':8.710623, #new 2026-11-23: flexible beams (ObjectANCFBeam, ObjectBeamGeometricallyExact) hitting a rod and each other through ObjectContactCurveCurve, energy and momentum (#3671)
         'contactCircleCurveTest.py':11.333289, #new 2026-11-24: ObjectContactCircleCurve, a wheel at rest, a disc thrown along a tube rolling with 2/3 v0, the user function, a wheel on a flexible rail, a tilted wheel (#3674)
         'contactCircleCable2DTest.py':1.999191631789848, #new 2026-11-25: the frictionless and the friction circle-cable contact with an offset agree at rest (#3695)
+        'contactCurveTriangleTest.py':0.01985441, #new 2026-11-24: ObjectContactCurveTriangle, a rigid rod at rest on a quad and sliding on a tilted triangle with friction, a flexible beam at rest on the floor (#3699)
         'materialSolidUserTest.py':-0.03581885, #new 2026-11-24: MaterialSolidUser, Neo-Hooke, Mooney-Rivlin, Hooke and Kelvin-Voigt as user laws against the built-in materials, symbolic and Python, its Jacobian (#3688)
         'geometricallyExactBeamDampingTest.py':6.03513, #new 2026-11-24: the damping of ObjectBeamGeometricallyExact, its Jacobian by the velocities, the damping ratio of a cantilever against c omega/2 and ObjectANCFBeam (#3675)
         'curveBuilderBeamsTest.py':10.000285, #new 2026-11-24: exudyn.curves.CurveBuilder (#3686) and beams.GenerateBeamElementsAlongCurve for all beam types (#3687)
@@ -756,6 +757,7 @@ def MiniExamplesReferenceSolution():
         'ObjectJointSliding.py':1.0999999999999979,
         'MarkerBeamCurve.py':1.2,
         'ObjectContactSphereCurve.py':0.1499018999999999, #new 2026-11-23 (#3658)
+        'ObjectContactCurveTriangle.py':0.019852081369420734, #new 2026-11-24 (#3699)
         'ObjectContactCurveCurve.py':0.03987672390427313, #new 2026-11-23 (#3662)
         'ObjectContactCircleCurve.py':0.21997534478085465, #new 2026-11-24 (#3674)
         'MarkerSuperElementCurve.py':1.2000000000000002,

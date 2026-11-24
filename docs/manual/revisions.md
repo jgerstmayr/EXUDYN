@@ -90,6 +90,11 @@ or in Python, its derivatives by central differences; the parameters of the law 
 invariants (Neo-Hooke, Mooney-Rivlin), anisotropic and viscous laws (Kelvin-Voigt with $\dot \Em$) are written in a
 few lines; `materialSolidUserTest.py` checks Neo-Hooke and Mooney-Rivlin against the built-in materials.
 
+**`ObjectContactCurveTriangle`, a floor for beams** (#3699): a tube - a curve marker with a radius, e.g. a
+`MarkerBeamCurve` along beams - against a triangle or a planar quad of a rigid marker, a line contact integrated by 4
+Gauss points per segment of the curve, with the contact law and friction of the primitive contacts; beams lying on the
+ground come to rest. `flexibleBeamsFalling.py` has the floor.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.
