@@ -133,6 +133,20 @@ had been evaluated in threads - e.g. to the items of a second system - deleted i
 next solve with `parallel.numberOfThreads > 1` corrupted the heap or crashed; now one recording serves any number of
 items and systems.
 
+**`MarkerBeamCurve` on `ObjectBeamGeometricallyExact2D`** (#3696): the curve of the positions of the nodes of 2- or
+3-node elements in the plane, with the constant `director` as on `ObjectANCFCable2D`; `sectionOffset` must be zero.
+
+**`ObjectJointCurve2D`** (#3697): `ObjectJointCurve` in the plane - 2 position equations and, with
+`constrainRotation`, the rotation about $z$ locked to the tangent - for 2D bodies on a planar curve marker, e.g.
+`MarkerBeamCurve` on 2D cables or 2D geometrically exact beams; on the curve of the cable elements (`elementShape`) it
+gives the results of `ObjectJointSliding2D`, on the B-spline a curvature continuous path with the segment switching of
+the curve markers.
+
+**`CoordinateConstraint` drawn smaller, without a circle at the ground** (#3707): the circles at the markers have the
+diameter of a twentieth of `connectors.defaultSize` (5 mm by default) instead of the whole size, and a marker on a
+ground node gets none, whose position has no meaning for a coordinate; a solid clamped by constraints to one ground
+node showed a large ring there.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.

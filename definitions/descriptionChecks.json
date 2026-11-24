@@ -29,7 +29,7 @@
   "MarkerBeamCurve": {
    "checked": "2026-11-24",
    "by": "Claude-JG",
-   "fingerprint": "97fc489b5d78"
+   "fingerprint": "512a58cb3e37"
   },
   "MarkerBodiesRelativeRotationCoordinate": {
    "checked": "2026-11-14",
@@ -257,9 +257,9 @@
    "fingerprint": "8aef81d6571a"
   },
   "ObjectConnectorCoordinate": {
-   "checked": "2026-11-08",
+   "checked": "2026-11-24",
    "by": "Claude-JG",
-   "fingerprint": "ea3afa639235"
+   "fingerprint": "e44941a35ef2"
   },
   "ObjectConnectorCoordinateSpringDamper": {
    "checked": "2026-11-08",
@@ -437,9 +437,14 @@
    "fingerprint": "7f12371c2f1e"
   },
   "ObjectJointCurve": {
-   "checked": "2026-11-23",
+   "checked": "2026-11-24",
    "by": "Claude-JG",
-   "fingerprint": "c610d57389d2"
+   "fingerprint": "a8314320b7ae"
+  },
+  "ObjectJointCurve2D": {
+   "checked": "2026-11-24",
+   "by": "Claude-JG",
+   "fingerprint": "13638bf12c60"
   },
   "ObjectJointGeneric": {
    "checked": "2026-11-18",

@@ -4,7 +4,8 @@
 *               converted to and from the one computational class CMaterial (docs/dev/design/materials.md M9, M12).
 * @details      The material types are named by their solid law: 'SolidBasic' (isotropic, St. Venant-Kirchhoff in a
 *               nonlinear element, Hooke's law in a linear one), 'SolidNeoHooke' (compressible Neo-Hooke) and
-*               'SolidMooneyRivlin', 'SolidUser' (a stressUserFunction, #3688); every type has the density and the group damping, a dictionary
+*               'SolidMooneyRivlin', 'SolidUser' (a stressUserFunction, #3688); every type has the density and the groups
+*               damping, thermalExpansion, plasticity and viscoelasticity, each a dictionary such as
 *               {'lawType': 'DampingRayleigh', 'alpha': ..., 'beta': ...}. A key not given keeps its value, an unknown
 *               key or an invalid value is refused with the material named.
 *

@@ -165,21 +165,25 @@ void VisualizationObjectConnectorCoordinate::UpdateGraphics(const VisualizationS
 
 	CObjectConnectorCoordinate* cItem = (CObjectConnectorCoordinate*)vSystem->systemData->GetCObjects()[itemNumber];
 
-	//const ArrayIndex& markerNumbers = cItem->GetMarkerNumbers();
-
-	Vector3D pos[2];
-	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[0]]->GetPosition(*vSystem->systemData, pos[0], ConfigurationType::Visualization);
-	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetPosition(*vSystem->systemData, pos[1], ConfigurationType::Visualization);
-
-
 	if (color[0] != -1.f) { currentColor = color; }
 
 	float r = 0.5f*drawSize; //radius connectorCoordinate
-	if (drawSize == -1.f) { r = 0.5f*visualizationSettings.connectors.defaultSize; } //use default size
+	if (drawSize == -1.f) { r = 0.025f*visualizationSettings.connectors.defaultSize; } //the diameter a twentieth of the default size, about twice a node
 
-	vSystem->graphicsData.AddCircleXY(pos[0], r, Float4({ 1.,0.,0.,1. }), 0, itemID);
-	vSystem->graphicsData.AddCircleXY(pos[1], r, currentColor, 0, itemID);
+	Vector3D posNumber(0.);
+	Index nDrawn = 0;
+	for (Index i = 0; i < 2; i++)
+	{
+		const CMarker* marker = vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[i]];
+		//a coordinate of a ground node has no place: the circle at the other marker shows the constraint
+		if ((marker->GetType() & Marker::Node) && vSystem->systemData->GetCNodes()[marker->GetNodeNumber()]->IsGroundNode()) { continue; }
 
-	if (visualizationSettings.connectors.showNumbers) { EXUvis::DrawItemNumber(0.5*(pos[0] + pos[1]), vSystem, itemID, "", currentColor); }
+		Vector3D pos;
+		marker->GetPosition(*vSystem->systemData, pos, ConfigurationType::Visualization);
+		vSystem->graphicsData.AddCircleXY(pos, r, (i == 0) ? Float4({ 1.,0.,0.,1. }) : currentColor, 0, itemID);
+		posNumber += pos;
+		nDrawn++;
+	}
 
+	if (visualizationSettings.connectors.showNumbers && nDrawn != 0) { EXUvis::DrawItemNumber((1. / nDrawn)*posNumber, vSystem, itemID, "", currentColor); }
 }

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.887.dev1
+- Exudyn version = 1.13.893.dev1
 - last change = 2026-11-24
-- Number of issues = 3707
-- Number of resolved issues = 3664 (887 in current version)
+- Number of issues = 3710
+- Number of resolved issues = 3670 (893 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,14 +9039,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Solid elements: the code shared by ObjectSolidFEM and ObjectSolidTetrahedron, and the history sizes in one place (#3709)
+  - description: Found in the cleanup review of the nonlinear tetrahedra. GetMaterial, UserLawContext, GetUserFunctions, AccessFunctionsCallUserFunctions and StepSize are the same in CObjectSolidFEM.cpp and CObjectSolidTetrahedron.cpp, and so is the check of the material number and its solid law in checkPreAssembleConsistenciesObjects.cpp; they become functions of the kernel. The history sizes (7 for J2, 6 per Maxwell branch, the bound 48 of the buffers) are literals in CMaterial.h, MainMaterial.h and the kernel, and FEM.CreateSolidFEM repeats the rule and the default number of points; one C++ constant per size, and the size of the history given to Python so that CreateSolidFEM does not repeat it. Also: the consistency checks repeat SolidTetrahedron::NumberOfPoints and check initialStress before numberOfIntegrationPoints is validated; SolidElementsSurface repeats the face logic of VolumeToSurfaceElements; a few overlong patched comments in the kernel.
+  - date raised: 2026-11-24
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCircleCurve: an analytic Jacobian (#3698)
   - description: The Jacobian of ObjectContactCircleCurve is computed numerically over the coordinates of the body of the circle and the nodes of the curve segment; an analytic Jacobian from the closest point and its derivatives, checked against the numerical one. rollerCoasterFlexible.py with the car on wheels takes about 40 minutes for 8 s.
-  - date raised: 2026-11-24
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectJointCurve2D: a point or frame of a 2D body on a curve marker in the plane (#3697)
-  - description: ObjectJointCurve2D, a separate object of the planar case: two position equations and optionally the rotation about z, between a 2D position or rigid marker and a curve marker in the plane (MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, MarkerRigidCurve), with the data node \[segment, s\], the segment switching of the curve class, a prescribed s, axialForce; shares functions with ObjectJointCurve. Test against ObjectJointSliding2D.
-  - date raised: 2026-11-24
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MarkerBeamCurve on ObjectBeamGeometricallyExact2D (#3696)
-  - description: ObjectBeamGeometricallyExact2D as carrier of MarkerBeamCurve: the chain of 2D elements on NodeRigidBody2D nodes, the director constant along z, sectionOffset zero; a test against the same curve on ObjectANCFCable2D.
   - date raised: 2026-11-24
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
@@ -9057,12 +9054,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - date raised: 2026-11-15
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` Materials as items: the sixth item category Material with groups by physics (#3522)
-  - description: A material item (mbs.AddMaterial, MaterialIndex) holding the density and, by physics, one law per group: mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam (BeamSection), .plate (PlateSection); thermal.expansion, .conduction, .capacity; later electrical, magnetic, fluid. A group is considered only if active (IsGroupActive, by the defining parameters of its law). Objects look the material up by index and recompute precomputed constants when its change counter differs. First user: the solid elements of \#3453; helpers in exudyn.materials feed beams, the plate and FEMinterface from a material. Design: docs/dev/design/materials.md. \[2026-11-15, Claude-JG\]: Decided: material types named by their solid law are the item classes (MaterialSolidBasic, later MaterialSolidNeoHooke, ...), with the other groups as their structure parameters (damping=LawDampingRayleigh(...), plasticity, thermalExpansion, beamSection, plateSection, ...); no general class Material. The activation rule of a group is internal, not exposed to Python; one C++ class CMaterial, not bound. KirchhoffMaterial is renamed NGSolveKirchhoffMaterial, the data carrier of the NGsolve workflow, and KirchhoffMaterial stays as a Python name of it. Standard materials: exudyn.materials.StandardMaterial(MaterialName, groups).
-  - date raised: 2026-11-15
-- `EXTENSION` `HUGE EFF` `raised by: Claude-JG` Nonlinear finite elements: 4- and 10-node tetrahedra (#3453)
-  - description: Geometrically nonlinear solid finite elements in Exudyn, linear (4 nodes) and quadratic (10 nodes) tetrahedra on NodePoint coordinates, with a mass matrix, the internal forces and an analytic Jacobian, for meshes imported through FEMinterface (NGsolve, Abaqus); they give fully nonlinear reference solutions for the reduced-order and FFRF bodies (\#3451) and the very large sparse systems for which PARDISO is expected to pay.
-  - date raised: 2026-11-12
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` Solve the systems of one SystemContainer in parallel (#3433)
   - description: A model of independent parts can be split by the user into several MainSystems of one SystemContainer; they are solved one after the other today. Solving them in parallel, each on its own thread with its own solver, needs the shared resources of the SystemContainer (renderer, visualization data, Python user functions and the GIL, output files, the TaskManager) to be sorted out first; a study of what is shared, then a design.
   - date raised: 2026-11-11

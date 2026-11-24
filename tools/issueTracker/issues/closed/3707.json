@@ -1,0 +1,16 @@
+{
+  "number": 3707,
+  "title": "CoordinateConstraint: no circle at a ground coordinate, a smaller default size",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "ObjectConnectorCoordinate draws a circle of the diameter connectors.defaultSize (0.1) at both markers, also at a marker on a ground node, whose position has no meaning for a coordinate. A model that fixes many coordinates by constraints to one ground node shows a large ring of coincident circles at that node, e.g. 0.1 m around the clamp of a 0.1 m solid. The marker on a ground node is not drawn, and the default diameter becomes a fifth of connectors.defaultSize.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 21:57",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectConnectorCoordinate.cpp",
+  "releaseNotes": "CoordinateConstraint draws its circles with a twentieth of connectors.defaultSize and none at a marker on a ground node.",
+  "resolvedInVersion": "1.13.892"
+}

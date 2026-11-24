@@ -88,7 +88,8 @@ public:
 
 //! true if a group of the material is considered by its users: the rule each law declares, its defining parameters
 //! non-zero (M8): the solid law Basic or NeoHooke if youngsModulus != 0, MooneyRivlin if c10 or c01 != 0, User if it has
-//! a stressUserFunction; Rayleigh damping if alpha or beta != 0; thermal expansion if its coefficient != 0
+//! a stressUserFunction; Rayleigh damping if alpha or beta != 0; thermal expansion if its coefficient != 0; J2
+//! plasticity if yieldStress != 0; Maxwell viscoelasticity if a branch has a shear modulus != 0
 inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group)
 {
 	switch (group)

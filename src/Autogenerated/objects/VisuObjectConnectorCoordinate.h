@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-09-15  11:13:32 (last modified)
+* @date         2026-11-24  20:43:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -25,7 +25,7 @@
 class VisualizationObjectConnectorCoordinate: public VisualizationObject // AUTO:
 {
 protected: // AUTO:
-    float drawSize;                               //!< AUTO: drawing size = link size; size == -1.f means that default connector size is used
+    float drawSize;                               //!< AUTO: diameter of the circles at the markers; -1 means a twentieth of connectors.defaultSize
     Float4 color;                                 //!< AUTO: RGBA connector color; if R==-1, use default color
 
 public: // AUTO:
@@ -47,11 +47,11 @@ public: // AUTO:
         return true;
     }
 
-    //! AUTO:  Write (Reference) access to:drawing size = link size; size == -1.f means that default connector size is used
+    //! AUTO:  Write (Reference) access to:diameter of the circles at the markers; -1 means a twentieth of connectors.defaultSize
     void SetDrawSize(const float& value) { drawSize = value; }
-    //! AUTO:  Read (Reference) access to:drawing size = link size; size == -1.f means that default connector size is used
+    //! AUTO:  Read (Reference) access to:diameter of the circles at the markers; -1 means a twentieth of connectors.defaultSize
     const float& GetDrawSize() const { return drawSize; }
-    //! AUTO:  Read (Reference) access to:drawing size = link size; size == -1.f means that default connector size is used
+    //! AUTO:  Read (Reference) access to:diameter of the circles at the markers; -1 means a twentieth of connectors.defaultSize
     float& GetDrawSize() { return drawSize; }
 
     //! AUTO:  Write (Reference) access to:RGBA connector color; if R==-1, use default color

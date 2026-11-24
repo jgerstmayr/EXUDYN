@@ -62,31 +62,32 @@ __all__ = [
     'ObjectContactCylinderTriangleContactForceUserFunction',
     'ObjectJournalBearingForceUserFunction', 'ObjectJointGenericOffsetUserFunction',
     'ObjectJointGenericOffsetUserFunction_t', 'ObjectJointCurveCurveCoordinateUserFunction',
-    'MarkerBodyUserPositionUserFunction', 'MarkerBodyUserPositionJacobianUserFunction',
-    'MarkerBodyUserRotationMatrixUserFunction', 'MarkerBodyUserRotationJacobianUserFunction',
-    'MarkerNodeUserCoordinateUserFunction', 'MarkerNodeUserCoordinateJacobianUserFunction',
-    'LoadForceVectorLoadVectorUserFunction', 'LoadTorqueVectorLoadVectorUserFunction',
-    'LoadMassProportionalLoadVectorUserFunction', 'LoadCoordinateLoadUserFunction',
-    'LoadDistributedLoadUserFunction', 'SensorUserFunctionSensorUserFunction',
-    'MaterialSolidUserStressUserFunction', 'MaterialSolidUserPostNewtonUserFunction', 'VNodePoint',
-    'NodePoint', 'Point', 'VPoint', 'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D',
-    'VNodeRigidBodyEP', 'NodeRigidBodyEP', 'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz',
-    'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz', 'VNodeRigidBodyRotVecLG',
-    'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG', 'VNodeRigidBody2D',
-    'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D', 'VNodePoint2DSlope1',
-    'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1', 'NodePointSlope1',
-    'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23', 'NodePointSlope23',
-    'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1', 'NodeGenericODE1', 'VNodeGenericAE',
-    'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData', 'VNodePointGround', 'NodePointGround',
-    'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser', 'VObjectGround', 'ObjectGround',
-    'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint', 'VMassPoint', 'VObjectMassPoint2D',
-    'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D', 'VObjectMass1D', 'ObjectMass1D', 'Mass1D',
-    'VMass1D', 'VObjectRotationalMass1D', 'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D',
-    'VObjectRigidBody', 'ObjectRigidBody', 'RigidBody', 'VRigidBody', 'VObjectRigidBody2D',
-    'ObjectRigidBody2D', 'RigidBody2D', 'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2',
-    'VObjectGenericODE1', 'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE',
-    'VObjectUserBody', 'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree',
-    'KinematicTree', 'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
+    'ObjectJointCurve2DCurveCoordinateUserFunction', 'MarkerBodyUserPositionUserFunction',
+    'MarkerBodyUserPositionJacobianUserFunction', 'MarkerBodyUserRotationMatrixUserFunction',
+    'MarkerBodyUserRotationJacobianUserFunction', 'MarkerNodeUserCoordinateUserFunction',
+    'MarkerNodeUserCoordinateJacobianUserFunction', 'LoadForceVectorLoadVectorUserFunction',
+    'LoadTorqueVectorLoadVectorUserFunction', 'LoadMassProportionalLoadVectorUserFunction',
+    'LoadCoordinateLoadUserFunction', 'LoadDistributedLoadUserFunction',
+    'SensorUserFunctionSensorUserFunction', 'MaterialSolidUserStressUserFunction',
+    'MaterialSolidUserPostNewtonUserFunction', 'VNodePoint', 'NodePoint', 'Point', 'VPoint',
+    'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D', 'VNodeRigidBodyEP', 'NodeRigidBodyEP',
+    'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz', 'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz',
+    'VNodeRigidBodyRotVecLG', 'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG',
+    'VNodeRigidBody2D', 'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D',
+    'VNodePoint2DSlope1', 'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1',
+    'NodePointSlope1', 'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23',
+    'NodePointSlope23', 'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1',
+    'NodeGenericODE1', 'VNodeGenericAE', 'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData',
+    'VNodePointGround', 'NodePointGround', 'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser',
+    'VObjectGround', 'ObjectGround', 'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint',
+    'VMassPoint', 'VObjectMassPoint2D', 'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D',
+    'VObjectMass1D', 'ObjectMass1D', 'Mass1D', 'VMass1D', 'VObjectRotationalMass1D',
+    'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D', 'VObjectRigidBody', 'ObjectRigidBody',
+    'RigidBody', 'VRigidBody', 'VObjectRigidBody2D', 'ObjectRigidBody2D', 'RigidBody2D',
+    'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2', 'VObjectGenericODE1',
+    'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE', 'VObjectUserBody',
+    'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree', 'KinematicTree',
+    'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
     'ObjectFFRFreducedOrder', 'CMSobject', 'VCMSobject', 'VObjectANCFCable', 'ObjectANCFCable',
     'Cable', 'VCable', 'VObjectANCFCable2D', 'ObjectANCFCable2D', 'Cable2D', 'VCable2D',
     'VObjectALEANCFCable2D', 'ObjectALEANCFCable2D', 'ALECable2D', 'VALECable2D', 'VObjectANCFBeam',
@@ -140,7 +141,8 @@ __all__ = [
     'ObjectJointRevolute2D', 'RevoluteJoint2D', 'VRevoluteJoint2D', 'VObjectJointPrismatic2D',
     'ObjectJointPrismatic2D', 'PrismaticJoint2D', 'VPrismaticJoint2D', 'VObjectJointSliding',
     'ObjectJointSliding', 'SlidingJoint', 'VSlidingJoint', 'VObjectJointCurve', 'ObjectJointCurve',
-    'CurveJoint', 'VCurveJoint', 'VObjectJointSliding2D', 'ObjectJointSliding2D', 'SlidingJoint2D',
+    'CurveJoint', 'VCurveJoint', 'VObjectJointCurve2D', 'ObjectJointCurve2D', 'CurveJoint2D',
+    'VCurveJoint2D', 'VObjectJointSliding2D', 'ObjectJointSliding2D', 'SlidingJoint2D',
     'VSlidingJoint2D', 'VObjectJointALEMoving2D', 'ObjectJointALEMoving2D', 'ALEMovingJoint2D',
     'VALEMovingJoint2D', 'VMarkerBodyMass', 'MarkerBodyMass', 'VMarkerBodyPosition',
     'MarkerBodyPosition', 'VMarkerBodyRigid', 'MarkerBodyRigid', 'VMarkerNodePosition',
@@ -306,6 +308,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'ObjectJointGeneric,offsetUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'offsetUserFunctionParameters'], ['StdVector6D'], ['ObjectJointGenericOffsetUserFunction']],
         'ObjectJointGeneric,offsetUserFunction_t': [['MainSystem', 'Real', 'Index', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'offsetUserFunctionParameters'], ['StdVector6D'], ['ObjectJointGenericOffsetUserFunction_t']],
         'ObjectJointCurve,curveCoordinateUserFunction': [['MainSystem', 'Real', 'Index'], ['mbs', 't', 'itemNumber'], ['Real'], ['ObjectJointCurveCurveCoordinateUserFunction']],
+        'ObjectJointCurve2D,curveCoordinateUserFunction': [['MainSystem', 'Real', 'Index'], ['mbs', 't', 'itemNumber'], ['Real'], ['ObjectJointCurve2DCurveCoordinateUserFunction']],
         'MarkerBodyUser,positionUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['StdVector3D'], ['MarkerBodyUserPositionUserFunction']],
         'MarkerBodyUser,positionJacobianUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['py::object'], ['MarkerBodyUserPositionJacobianUserFunction']],
         'MarkerBodyUser,rotationMatrixUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'qRef', 'qTotal', 'q_t', 'parameters'], ['py::object'], ['MarkerBodyUserRotationMatrixUserFunction']],
@@ -2126,6 +2129,27 @@ class ObjectJointCurveCurveCoordinateUserFunction(Protocol):
     """A user function, which prescribes the curve parameter :math:`s` as a function of time: the joint keeps the point of.
     
     marker m0 at the point :math:`s` of the curve with its 3 position equations, and the part of its force along the tangent
+    drives marker m0 along the curve.
+    
+    The function must be smooth and agree with the initial position of marker m0 on the curve; the initial velocity
+    of marker m0 must agree with its time derivative.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+
+    Returns:
+        float: the curve parameter :math:`s`
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int) -> float: ...
+
+class ObjectJointCurve2DCurveCoordinateUserFunction(Protocol):
+    """A user function, which prescribes the curve parameter :math:`s` as a function of time: the joint keeps the point of.
+    
+    marker m0 at the point :math:`s` of the curve with its 2 position equations, and the part of its force along the tangent
     drives marker m0 along the curve.
     
     The function must be smooth and agree with the initial position of marker m0 on the curve; the initial velocity
@@ -5748,7 +5772,7 @@ class ObjectSolidTetrahedron:
 
         nodeNumbers: 4 (TET4) or 10 (TET10) NodePoint node numbers, in the node order of Abaqus C3D4 and C3D10; type: ArrayNodeIndex
 
-        materialNumber: the material item, with a solid law; its density, solid law and damping are used (#3522); type: MaterialIndex
+        materialNumber: the material item, with a solid law; its density, solid law and damping are used; type: MaterialIndex
 
         numberOfIntegrationPoints: the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
 
@@ -5756,19 +5780,19 @@ class ObjectSolidTetrahedron:
 
         linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element; type: bool
 
-        meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544); type: bool
+        meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics; type: bool
 
         numericalJacobian: True: the Jacobian of the element by central differences of its forces, a check of the analytic one; type: bool
 
         temperature: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
 
-        initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none (#3597); type: array_like
+        initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none; type: array_like
 
         activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
 
-        dataNodeNumber: a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551); type: NodeIndex
+        dataNodeNumber: a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law; type: NodeIndex
 
-        pressureFaces: the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559); type: array_like
+        pressureFaces: the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure; type: array_like
 
         pressures: [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver; type: array_like
 
@@ -5859,7 +5883,7 @@ class ObjectSolidFEM:
 
         elementNodes: one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10); type: array_like
 
-        materialNumber: the material item, with a solid law; its density, solid law and damping are used (#3522); type: MaterialIndex
+        materialNumber: the material item, with a solid law; its density, solid law and damping are used; type: MaterialIndex
 
         numberOfIntegrationPoints: the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
 
@@ -5867,15 +5891,15 @@ class ObjectSolidFEM:
 
         linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; type: bool
 
-        meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544); type: bool
+        meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics; type: bool
 
         numericalJacobian: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; type: bool
 
         temperature: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
 
-        initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597); type: array_like
+        initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none; type: array_like
 
-        pressureFaces: the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure (#3599); type: array_like
+        pressureFaces: the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure; type: array_like
 
         pressures: [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver; type: array_like
 
@@ -5883,7 +5907,7 @@ class ObjectSolidFEM:
 
         elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
 
-        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551); type: ArrayNodeIndex
+        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; type: ArrayNodeIndex
 
         visualization: visualization data, see VObjectSolidFEM
 
@@ -7255,7 +7279,7 @@ class VObjectConnectorCoordinate:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        drawSize: drawing size = link size; size == -1.f means that default connector size is used; type: float
+        drawSize: diameter of the circles at the markers; -1 means a twentieth of connectors.defaultSize; type: float
 
         color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
 
@@ -10790,6 +10814,94 @@ class ObjectJointCurve:
 CurveJoint = ObjectJointCurve
 VCurveJoint = VObjectJointCurve
 
+class VObjectJointCurve2D:
+    """Visualization data for ObjectJointCurve2D.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        drawSize: drawing size = diameter of the sphere at marker m0; size == -1.f means that default connector size is used; type: float
+
+        color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, drawSize = -1., color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.drawSize = drawSize
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'drawSize', self.drawSize
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectJointCurve2D:
+    """A joint in the plane :math:`z = 0` that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, MarkerRigidCurve of a planar curve), at the curve parameter :math:`s`, a coordinate of the joint, with 2 position equations; the rotation of marker m0 about the :math:`z`-axis can be locked to the tangent.
+    
+    The data node holds the active segment of the curve and :math:`s` at the start of the step, as in ObjectJointCurve.
+    
+    Args:
+        name: constraints's unique name
+
+        markerNumbers: marker m0: position or rigid marker of the guided point; marker m1: the curve marker, a curve in the plane :math:`z = 0`; type: ArrayMarkerIndex
+
+        nodeNumber: a NodeGenericData with 2 data coordinates: the active segment of the curve (initially -1 for the segment that contains :math:`s`) and the curve parameter :math:`s`, given initially and stored after each step; type: NodeIndex
+
+        constrainRotation: true: the rotation of marker m0 about the :math:`z`-axis is locked, its :math:`x`-axis follows the tangent of the curve; needs a rigid marker m0; type: bool
+
+        axialForce: a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative; not used with curveCoordinateUserFunction; type: float
+
+        curveCoordinateUserFunction: a Python function, which prescribes the curve parameter :math:`s` as a function of time; 0 for a free :math:`s`; type: ObjectJointCurve2DCurveCoordinateUserFunction
+
+        segmentHysteresis: the distance in :math:`s` beyond the end of the active segment, from which on the segment is switched after a step; type: float
+
+        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
+
+        visualization: visualization data, see VObjectJointCurve2D
+
+    Notes:
+        Object has/provides the following types: ``Connector``, ``Constraint``
+
+        Requested Marker type: ``_None``
+
+        Requested Node type: ``GenericData``
+
+    """
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), constrainRotation = False, axialForce = 0, curveCoordinateUserFunction: Union[ObjectJointCurve2DCurveCoordinateUserFunction, int] = 0, segmentHysteresis = 0, activeConnector = True, visualization = None):
+        self.name = name
+        self.markerNumbers = copy.copy(markerNumbers)
+        self.nodeNumber = nodeNumber
+        self.constrainRotation = constrainRotation
+        self.axialForce = axialForce
+        self.curveCoordinateUserFunction = curveCoordinateUserFunction
+        self.segmentHysteresis = segmentHysteresis
+        self.activeConnector = activeConnector
+        self.visualization = _ItemVisualization(visualization, VObjectJointCurve2D)
+
+    def __iter__(self):
+        yield 'objectType', 'JointCurve2D'
+        yield 'name', self.name
+        yield 'markerNumbers', self.markerNumbers
+        yield 'nodeNumber', self.nodeNumber
+        yield 'constrainRotation', self.constrainRotation
+        yield 'axialForce', self.axialForce
+        yield 'curveCoordinateUserFunction', self.curveCoordinateUserFunction
+        yield 'segmentHysteresis', self.segmentHysteresis
+        yield 'activeConnector', self.activeConnector
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VdrawSize', dict(self.visualization)["drawSize"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+#add typedef for short usage:
+CurveJoint2D = ObjectJointCurve2D
+VCurveJoint2D = VObjectJointCurve2D
+
 class VObjectJointSliding2D:
     """Visualization data for ObjectJointSliding2D.
     
@@ -12120,22 +12232,22 @@ class VMarkerBeamCurve:
         return str(dict(self))
 
 class MarkerBeamCurve:
-    r"""A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections.
+    r"""A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact, ObjectBeamGeometricallyExact2D -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections.
     
     The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.
     
     Args:
         name: marker's unique name; type: str
 
-        bodyNumbers: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact; type: ArrayObjectIndex
+        bodyNumbers: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes), ObjectBeamGeometricallyExact or ObjectBeamGeometricallyExact2D (2 or 3 nodes); type: ArrayObjectIndex
 
         closed: true for a closed chain (a belt), whose last element ends at the first node; type: bool
 
         elementShape: false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only; type: bool
 
-        director: on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections; type: [float,float,float]
+        director: on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections; type: [float,float,float]
 
-        sectionOffset: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point :math:`[y,\, z]` of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables; type: [float,float]
+        sectionOffset: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point :math:`[y,\, z]` of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables and on ObjectBeamGeometricallyExact2D; type: [float,float]
 
         referenceSegments: the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions; type: array_like
 
@@ -13125,9 +13237,9 @@ class MaterialSolidBasic:
 
         thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
 
-        plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
+        plasticity: the law of the group plasticity; with its defaults the material is elastic; a law of the group plasticity, default LawPlasticityJ2()
 
-        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
     Notes:
         The solid law is active if youngsModulus is not zero.
@@ -13173,9 +13285,9 @@ class MaterialSolidNeoHooke:
 
         thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
 
-        plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
+        plasticity: the law of the group plasticity; with its defaults the material is elastic; a law of the group plasticity, default LawPlasticityJ2()
 
-        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
     Notes:
         The solid law is active if youngsModulus is not zero.
@@ -13223,9 +13335,9 @@ class MaterialSolidMooneyRivlin:
 
         thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
 
-        plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
+        plasticity: the law of the group plasticity; with its defaults the material is elastic; a law of the group plasticity, default LawPlasticityJ2()
 
-        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
     Notes:
         The solid law is active if c10 or c01 is not zero.
@@ -13277,9 +13389,9 @@ class MaterialSolidUser:
 
         thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
 
-        plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
+        plasticity: the law of the group plasticity; with its defaults the material is elastic; a law of the group plasticity, default LawPlasticityJ2()
 
-        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
     Notes:
         The solid law is active if stressUserFunction is not zero.

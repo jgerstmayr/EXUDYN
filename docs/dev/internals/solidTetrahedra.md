@@ -67,8 +67,19 @@ several materials is several objects on shared nodes (`elementSet` of `CreateSol
   of `elementNodes`), nPoints x nHistory data coordinates, the size from the material and checked at `Assemble`. The
   residual reads the history of the start of the step and performs the local update, so that it stays a function of
   the coordinates, safe in the threads; `PostNewtonStepBody` repeats the update with the converged coordinates and
-  writes the current data coordinates, returning 0 (the nonlinearity is in the residual). A rejected step restores the
-  data coordinates with the state.
+  writes the current data coordinates, returning 0 for the built-in laws (the nonlinearity is in the residual) and the
+  largest error of the `postNewtonUserFunction` of a `MaterialSolidUser`. A rejected step restores the data
+  coordinates with the state.
+- **The user law** (`MaterialSolidUser`, #3688-#3691): `MaterialSolid::UserStress` (evaluateUserFunctions.cpp) calls
+  `stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters)` for $[\Sm,\, \hv_1]$ and its two tangents by
+  $\Em$ and $\dot\Em$ - of a recording by its Jacobian, of a Python function by central differences. $\hv_0$ is the
+  history of the start of the step, $\hv$ the current one, $\hv_1$ the update written by the residual as for J2. A
+  `SymbolicEvaluationScope` puts the values of the integration point (`UserLawPointValues`: temperature, position,
+  displacement, velocity) into the context of the thread, which `mbs.GetObjectOutputBody(itemNumber, type, X)` and
+  `mbs.systemData.GetTime` read in a recording. A Python law runs in the main thread only (the object is then
+  serial). `postNewtonUserFunction` is called in `PostNewtonStepBody`, serially, with $\hv$ of the converged solve,
+  returns $[\varepsilon_{PN},\, \Delta t_{rec},\, \hv_{new}]$, and $\hv_{new}$ replaces the current history. The
+  output `HistoryLocal` gives the history at the points and nodes.
 - **J2 plasticity** (`LawPlasticityJ2`, #3545): additive in the Green-Lagrange strain, $\Em = \Em_e + \Em_p$, linear
   isotropic hardening, radial return with the consistent tangent; 7 values per point ($\Em_p$, the equivalent plastic
   strain); only with `MaterialSolidBasic`, without temperature and mean dilatation. A point within 1e-10 of the yield
@@ -173,4 +184,9 @@ evaluation of a field in the parallel tasks of the mesh.
 | `solidInitialStressTest.py` | relaxation of a free cube, the stress stiffening of a clamped bar against the Rayleigh quotient, the hoop stress of a ring, yield with $\Sm_0$ |
 | `solidPressureTest.py`, `solidFEMPressureTest.py` | uniaxial stress exactly, the load-factor ramp, follower against reference faces, the follower stiffness, a closed surface in equilibrium, a thick-walled cylinder 0.2 percent from Lamé |
 | `loadDistributedTest.py` | `LoadDistributed`: a mass point in the centrifugal field at the node and the body marker, analytic; `Acceleration` against `LoadMassProportional` (1e-12), the tetrahedra against the mesh; a rotating annular disc in plane strain 0.1 percent from the analytic solution; the Jacobians of the built-in field and of user functions of the position and the velocity against differences of the right-hand side; a symbolic user function |
+| `materialItemsTest.py` | the material items: their groups, defaults, refusals and the dictionaries |
+| `materialSolidUserTest.py` | user laws against the built-in laws, symbolic and Python, in threads, the temperature of the point, the Jacobian |
+| `materialSolidUserHistoryTest.py` | J2 and Maxwell as user laws with a history against the built-in laws |
+| `materialSolidUserPostNewtonTest.py` | a stick/slip element of the postNewtonUserFunction against `LawPlasticityJ2` |
+| `solidPiezoPatchTest.py` | a piezo patch of a user law against `initialStress` and the bimetal beam theory, the charge density as history |
 | `NGsolveTetrahedraImportTest.py` | the NGsolve import of TET10 in the C3D10 order, one element set per material |

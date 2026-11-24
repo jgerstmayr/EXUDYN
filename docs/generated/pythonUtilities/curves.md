@@ -98,7 +98,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleBea
 - **output**: the row of the segment, for CurveMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`jointCurve2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurve2DTest.py) (TM), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`jointCurveTracksTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)
 
 
 (sec-curves-helixsegment)=

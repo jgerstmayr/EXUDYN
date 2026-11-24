@@ -506,6 +506,13 @@ public:
                     return this->EvaluateReal(mainSystem, arg0, arg1);
                 };
         }
+        else if (itemTypeName == "ObjectJointCurve2D" && userFunctionName == "curveCoordinateUserFunction")
+        {            //define the user function as lambda function of this
+            objectJointCurveCurveCoordinateUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1)
+                {
+                    return this->EvaluateReal(mainSystem, arg0, arg1);
+                };
+        }
         else if (itemTypeName == "MarkerBodyUser" && userFunctionName == "positionUserFunction")
         {            //define the user function as lambda function of this
             nodeUserPositionUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, const StdVector& arg2, const StdVector& arg3, const StdVector& arg4, const StdVector& arg5)

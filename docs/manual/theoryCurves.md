@@ -9,9 +9,10 @@ bodies and how their users pass from one segment to the next. The items themselv
 | item | what it is |
 |---|---|
 | [](#sec-item-markerrigidcurve) | a curve fixed in the frame of a rigid marker - rigid bodies, rigid nodes, links of a kinematic tree, the frame of a superelement |
-| [](#sec-item-markerbeamcurve) | the curve along a chain of ANCF cable elements, which deforms with the cable |
+| [](#sec-item-markerbeamcurve) | the curve along a chain of beam elements, which deforms with the beam |
 | [](#sec-item-markersuperelementcurve) | the curve through points embedded in a superelement - `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` |
 | [](#sec-item-objectjointcurve) | a point or a rigid body guided along a curve, with the curve parameter as a coordinate of the joint |
+| [](#sec-item-objectjointcurve2d) | the same in the plane $z = 0$, with 2 position equations and the rotation about $z$, for 2D bodies on planar curves, e.g. on `ObjectANCFCable2D` or `ObjectBeamGeometricallyExact2D` |
 | [](#sec-item-objectcontactspherecurve) | a penalty contact of a sphere with a tube, a curve with a radius |
 | [](#sec-item-objectcontactcirclecurve) | a penalty contact of a circle of a rigid marker, a wheel or a roller, with a tube |
 | [](#sec-item-objectcontactcurvecurve) | a penalty contact of two tubes, point contact where they cross, line contact where they are nearly parallel, with friction |
@@ -124,7 +125,7 @@ same points; at the points of the C1 wire its force jumps and rings, on the C2 w
 | marker | carrier | the curve | the coordinates of a segment |
 |---|---|---|---|
 | `MarkerRigidCurve` | any rigid marker | given in the frame of that marker | those of the marker underneath |
-| `MarkerBeamCurve` | a chain of `ObjectANCFCable`, `ObjectANCFCable2D`, `ObjectANCFBeam` (2 or 3 nodes) or `ObjectBeamGeometricallyExact` elements, open or closed | the cubic B-spline of the nodal positions - on the 3D beams of a point of the cross section, the frame from the cross sections -, or an exact reference curve plus the B-spline of the nodal displacements | those of the 6 nodes nearest to the segment |
+| `MarkerBeamCurve` | a chain of `ObjectANCFCable`, `ObjectANCFCable2D`, `ObjectANCFBeam` (2 or 3 nodes), `ObjectBeamGeometricallyExact` or `ObjectBeamGeometricallyExact2D` elements, open or closed | the cubic B-spline of the nodal positions - on the 3D beams of a point of the cross section, the frame from the cross sections -, or an exact reference curve plus the B-spline of the nodal displacements | those of the 6 nodes nearest to the segment |
 | `MarkerSuperElementCurve` | `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectSolidFEM`, `ObjectGenericODE2` | the cubic B-spline through samples, each a weighted mean of mesh nodes, or an exact reference curve in the body frame plus the B-spline of the displacements of the samples | on meshes the frame and the mesh nodes of the samples near the segment; on `ObjectFFRFreducedOrder` the frame and all modal coordinates |
 
 A rigid curve is evaluated once in the marker frame and moved with it, the cheapest of the three. On a flexible

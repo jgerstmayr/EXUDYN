@@ -20,8 +20,8 @@ The parameters of the material type; in a dictionary, its `materialType` is 'Sol
 | **poissonsRatio** | Real | 0. | (symbol: $\nu$) Poisson's ratio, $-1 < \nu < 0.5$ |
 | **damping** | a law of the group damping | LawDampingRayleigh() | the law of the damping group; with its defaults the material has no damping; the laws: [LawDampingRayleigh](#sec-item-lawdampingrayleigh) |
 | **thermalExpansion** | a law of the group thermalExpansion | LawThermalExpansion() | the law of the group thermalExpansion; with its defaults the material has no thermal strain; the laws: [LawThermalExpansion](#sec-item-lawthermalexpansion) |
-| **plasticity** | a law of the group plasticity | LawPlasticityJ2() | the law of the group plasticity; with its defaults the material is elastic (#3545); the laws: [LawPlasticityJ2](#sec-item-lawplasticityj2) |
-| **viscoelasticity** | a law of the group viscoelasticity | LawViscoelasticMaxwell() | the law of the group viscoelasticity; with its defaults the material is elastic (#3551); the laws: [LawViscoelasticMaxwell](#sec-item-lawviscoelasticmaxwell) |
+| **plasticity** | a law of the group plasticity | LawPlasticityJ2() | the law of the group plasticity; with its defaults the material is elastic; the laws: [LawPlasticityJ2](#sec-item-lawplasticityj2) |
+| **viscoelasticity** | a law of the group viscoelasticity | LawViscoelasticMaxwell() | the law of the group viscoelasticity; with its defaults the material is elastic; the laws: [LawViscoelasticMaxwell](#sec-item-lawviscoelasticmaxwell) |
 
 ## Active
 

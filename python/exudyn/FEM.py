@@ -3587,7 +3587,7 @@ class FEMinterface:
         """create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x
         divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10
         (meshOrder=2) in the node order of Abaqus C3D4 or C3D10, with its surface; for tests and examples of
-        ObjectSolidFEM (#3531)
+        ObjectSolidFEM
 
         Args:
             size: the edge lengths of the block in x, y and z
@@ -3635,7 +3635,6 @@ class FEMinterface:
     def GetSolidElements(self, elementSet=None):
         """the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as
         ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
-        (#3531)
 
         Args:
             elementSet: None for all elements, or the name or the index of an element set of fem.elementSets, whose
@@ -3663,7 +3662,7 @@ class FEMinterface:
         """the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for
         pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the
         numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3,
-        face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface (#3599)
+        face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 
         Args:
             nodeNumbers: the mesh node numbers of the surface
@@ -3686,9 +3685,9 @@ class FEMinterface:
     def CreateSolidFEM(self, mbs, materialNumber, elementSet=None, nodeNumbers=None, color=[0.9,0.4,0.4,1.], **parameters):
         """add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on
         NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword
-        arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5 (#3531); for a
+        arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a
         material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element
-        for the history, as dataNodeNumbers (#3550, #3551)
+        for the history, as dataNodeNumbers
 
         Args:
             mbs: the system to which the nodes and the object are added
@@ -4883,7 +4882,7 @@ class FEMinterface:
 def SolidElementsSurface(elements):
     """the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns
     for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the
-    triangleMesh of ObjectSolidFEM takes them (#3531)
+    triangleMesh of ObjectSolidFEM takes them
 
     Args:
         elements: one element per row in the node order of Abaqus C3D4 or C3D10
@@ -4915,9 +4914,9 @@ def SolidElementsSurface(elements):
 def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None, activeElement=False, show=False):
     """add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive,
     as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active,
-    the whole mesh as single elements; the parameters are copied once, the objects stay independent (#3531); each
+    the whole mesh as single elements; the parameters are copied once, the objects stay independent; each
     takes the data node of the history of its element, the temperatures of its nodes and the initial stress of its
-    integration points, if the mesh has them (#3596, #3597)
+    integration points, if the mesh has them
 
     Args:
         mbs: the system of the ObjectSolidFEM
@@ -4979,7 +4978,7 @@ def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None,
 def InitialStressFromFunction(mbs, objectNumber, function):
     """the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the
     reference position, evaluated once at the integration points of the object, in the form of its parameter
-    initialStress (#3597)
+    initialStress
 
     Args:
         mbs: the system of the object, after mbs.Assemble(), as the points are those of the object

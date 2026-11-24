@@ -41,12 +41,12 @@ The parameters of `VObjectConnectorCoordinate`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **drawSize** | float |  | -1. | drawing size = link size; size == -1.f means that default connector size is used |
+| **drawSize** | float |  | -1. | diameter of the circles at the markers; -1 means a twentieth of connectors.defaultSize |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA connector color; if R==-1, use default color |
 
 ## Drawing
 
-Drawn as [all constraints](#sec-drawing-objectsconstraint); a circle of diameter `drawSize` at the position of each marker, the one of marker 0 red.
+Drawn as [all constraints](#sec-drawing-objectsconstraint); a circle of diameter `drawSize` at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate.
 
 ## Output variables
 

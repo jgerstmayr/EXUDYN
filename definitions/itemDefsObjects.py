@@ -7289,7 +7289,7 @@ definitions.append(ItemDefinition(
     className='ObjectSolidTetrahedron',
     addIncludesC=r"""#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidFEM (#3531)
 """,
-    drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners (#3585).',
+    drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.',
     drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
     addProtectedC=r"""    static constexpr Index maxNodes = 10; //!< TET10
     static constexpr Index maxCoordinates = 30; //!< 3 per node
@@ -7396,7 +7396,7 @@ definitions.append(ItemDefinition(
     $v = \int_{V} J\,\mathrm{d}V$ divided by its reference volume $V$, and the isochoric part of the law at the integration points:
     one pressure $p = K(\bar J - 1)$ per element. The elements do not lock for $K \gg \mu$; a coarse mesh of TET10 is
     somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$: 1.03 of the converged deflection,
-    0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point (#3544).
+    0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point.
 
     #### Plasticity
 
@@ -7407,7 +7407,7 @@ definitions.append(ItemDefinition(
     element writes the updated history into the data node, so that the history is part of the system state, restored
     with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
     are those of the elastic law of the total strain minus the plastic strain at the position, the linear field of the
-    plastic strains of the integration points (#3545, #3550, #3596).
+    plastic strains of the integration points.
 
     #### Viscoelasticity
 
@@ -7415,7 +7415,7 @@ definitions.append(ItemDefinition(
     branch and integration point, the viscous strains of the branches in Voigt form with engineering shear, all zero
     for a material at rest. The forces use the viscous strains of the start of the step and the size of the step;
     after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
-    stresses of the branches (#3551).
+    stresses of the branches.
 
     #### Initial stress
 
@@ -7428,7 +7428,7 @@ definitions.append(ItemDefinition(
     linear field of the points. It turns with the element. An initial stress not in equilibrium - a traction on a free
     surface - makes the body move until it is; a static solution before the dynamics finds that state.
     `mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, and `InitialStressFromFunction` in
-    `exudyn.FEM` evaluates a function of the reference position at the points (#3597).
+    `exudyn.FEM` evaluates a function of the reference position at the points.
 
     #### Surface pressure
 
@@ -7452,13 +7452,13 @@ definitions.append(ItemDefinition(
     A `LoadDistributed` on the `MarkerBodyMass` of the element is integrated at the points of the mass rule (4 for TET4,
     14 for TET10), $\Qm = \sum_g w_g\, \mathbf{N}\tp(\xi_g)\, \bv(\LU{0}{\pv}_g, \LU{0}{\pv}_{0,g}, \LU{0}{\vv}_g, \rho)$
     with the weights $w_g$ of the reference volume, so that a field linear in the position, as the centrifugal field, is
-    integrated exactly; its derivatives by the coordinates and the velocities are added at the same points (#3600).
+    integrated exactly; its derivatives by the coordinates and the velocities are added at the same points.
 
     #### Inactive element
 
     With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces, no
     distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an element
-    of a mesh (#3453). Its surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
+    of a mesh (#3453). Its surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces`.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #one TET4 of steel, the face z = 0 clamped, pulled at its top corner
@@ -7485,8 +7485,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVVelocity, r"""$\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$global velocity vector of the local position"""),
         ItemOutputVariable(OVAcceleration, r"""$\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$global acceleration vector of the local position"""),
         ItemOutputVariable(OVStrainLocal, r"""$\Em$Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain"""),
-        ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 (#3596) -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575)"""),
-        ItemOutputVariable(OVTemperature, r"""$T(\xi,\eta,\zeta) = \sum_i N_i T_i$the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material (#3586)"""),
+        ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain"""),
+        ItemOutputVariable(OVTemperature, r"""$T(\xi,\eta,\zeta) = \sum_i N_i T_i$the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material"""),
         ItemOutputVariable(OVHistoryLocal, r"""$\hv$the history variables of the material at the local position, from their values at the integration points as StrainPlasticLocal: the numberOfHistoryVariables of MaterialSolidUser, the 7 of LawPlasticityJ2, 6 per branch of LawViscoelasticMaxwell; empty without the data node; as contour, the component chooses one"""),
         ItemOutputVariable(OVStressLocal, r"""$\Sm$second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress"""),
         ItemOutputVariable(OVStrain, r"""$\mathbf{e}$Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal"""),
@@ -7507,7 +7507,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemMaterial), destination=DestComp+DestParam,
             pythonName='materialNumber',
             defaultValue=DVInvalidIndex,
-            description=r'the material item, with a solid law; its density, solid law and damping are used (#3522)'),
+            description=r'the material item, with a solid law; its density, solid law and damping are used'),
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=0,
@@ -7523,7 +7523,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='meanDilatation',
             defaultValue=False,
-            description=r'True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)'),
+            description=r'True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='numericalJacobian',
             defaultValue=False,
@@ -7535,7 +7535,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='initialStress',
             defaultValue='Vector()',
-            description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none (#3597)'),
+            description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeElement',
             defaultValue=True,
@@ -7543,11 +7543,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551)'),
+            description=r'a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law'),
         ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
             pythonName='pressureFaces',
             defaultValue='ArrayIndex()',
-            description=r'the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559)'),
+            description=r'the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='pressures',
             defaultValue='Vector()',
@@ -7598,10 +7598,10 @@ definitions.append(ItemDefinition(
         ItemRequestedTypes('Node', [], description=r'the NodePoint nodes, and the NodeGenericData of dataNodeNumber; checked by CheckPreAssembleConsistency'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPostNewtonStepBody', implementation='return parameters.dataNodeNumber != EXUstd::InvalidIndex;',
-            description=r'true with a data node: the history of the plasticity is written after each step (#3545)'),
+            description=r'true with a data node: the history of the integration points (plasticity, viscoelasticity, the user law) is written after each step'),
         ItemFunction(type=TReal, destination=DestComp,
             pythonName='PostNewtonStepBody', args='Real& recommendedStepSize',
-            description=r'writes the history of the integration points of the converged step into the data node; returns 0 (#3545)'),
+            description=r'writes the history of the integration points of the converged step into the data node; returns the error of the postNewtonUserFunction of a MaterialSolidUser, else 0'),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded);',
@@ -7714,7 +7714,7 @@ definitions.append(ItemDefinition(
     A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) or `LawViscoelasticMaxwell` needs `dataNodeNumbers`,
     one `NodeGenericData` per element in the order of the rows of `elementNodes`, each with the data coordinates of the
     `dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
-    `FEMinterface.CreateSolidFEM` adds the data nodes for such a material (#3550, #3551). The data nodes are nodes of the object after
+    `FEMinterface.CreateSolidFEM` adds the data nodes for such a material. The data nodes are nodes of the object after
     the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
 
     #### Initial stress
@@ -7724,7 +7724,7 @@ definitions.append(ItemDefinition(
     `ObjectSolidTetrahedron`. `mbs.GetObjectOutputIntegrationPoints` gives, in this order, the reference positions of the
     points (`Position` in the reference configuration) and their stresses (`StressLocal`), which are the initial stress
     for another model on the same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference
-    position at the points, for a stress given as a field (#3597).
+    position at the points, for a stress given as a field.
 
     #### Surface pressure
 
@@ -7734,19 +7734,19 @@ definitions.append(ItemDefinition(
     in a list of nodes, for example of `GetNodesInPlane`. `pressures` gives one pressure per face or one for all faces,
     positive pushing into the body; the forces, the follower stiffness with `followerPressure` and the scaling by the
     load factor of the static solver are those of `ObjectSolidTetrahedron`. The faces are computed with their element,
-    in the parallel tasks of the mesh (#3599).
+    in the parallel tasks of the mesh.
 
     #### Parallel computation
 
     The object gives the parallel loops of the residual, the Jacobian and the mass matrix one task per `elementsPerTask`
-    elements, so that one mesh is computed on all threads, together with the other items of the system (#3530).
+    elements, so that one mesh is computed on all threads, together with the other items of the system.
 
     #### Markers, loads and outputs
 
     `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes; `MarkerNodePosition` on a single
     node; `MarkerBodyMass`, and so `LoadMassProportional`, on the whole mesh with the mass integrals
     $\int_{V_0} \rho N_k\, dV$ of the mesh nodes; a `LoadDistributed` on `MarkerBodyMass` is integrated element by
-    element as in `ObjectSolidTetrahedron` (#3600). `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
+    element as in `ObjectSolidTetrahedron`. `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
     an element is reached by an inactive `ObjectSolidTetrahedron` on the nodes of that element, see
     `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
 
@@ -7755,8 +7755,8 @@ definitions.append(ItemDefinition(
     contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`,
     `Stress` and `HistoryLocal` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and
     averaged over these elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
-    $\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$ (#3575). `Temperature` is the
-    prescribed temperature of the mesh node, without `temperature` the reference temperature of the material (#3586).
+    $\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$. `Temperature` is the
+    prescribed temperature of the mesh node, without `temperature` the reference temperature of the material.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #a cube of six TET4 of a soft material, the face z = 0 clamped, under gravity
@@ -7804,7 +7804,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemMaterial), destination=DestComp+DestParam,
             pythonName='materialNumber',
             defaultValue=DVInvalidIndex,
-            description=r'the material item, with a solid law; its density, solid law and damping are used (#3522)'),
+            description=r'the material item, with a solid law; its density, solid law and damping are used'),
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=0,
@@ -7820,7 +7820,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='meanDilatation',
             defaultValue=False,
-            description=r'True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)'),
+            description=r'True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='numericalJacobian',
             defaultValue=False,
@@ -7832,11 +7832,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='initialStress',
             defaultValue='Matrix()',
-            description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597)'),
+            description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none'),
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='pressureFaces',
             defaultValue='MatrixI()',
-            description=r'the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure (#3599)'),
+            description=r'the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='pressures',
             defaultValue='Vector()',
@@ -7852,7 +7852,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumbers',
             defaultValue='ArrayIndex()',
-            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551)'),
+            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPreCompute', implementation='return true;',
             description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),
@@ -7909,10 +7909,10 @@ definitions.append(ItemDefinition(
         ItemRequestedTypes('Node', [], description=r'the NodePoint nodes, and the NodeGenericData of dataNodeNumbers; checked by CheckPreAssembleConsistency'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPostNewtonStepBody', implementation='return parameters.dataNodeNumbers.NumberOfItems() != 0;',
-            description=r'true with data nodes: the history of the plasticity is written after each step (#3550)'),
+            description=r'true with data nodes: the history of the integration points (plasticity, viscoelasticity, the user law) is written after each step'),
         ItemFunction(type=TReal, destination=DestComp,
             pythonName='PostNewtonStepBody', args='Real& recommendedStepSize',
-            description=r'writes the history of the integration points of the converged step into the data nodes of the elements; returns 0 (#3550)'),
+            description=r'writes the history of the integration points of the converged step into the data nodes of the elements; returns the error of the postNewtonUserFunction of a MaterialSolidUser, else 0'),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::MultiNoded + (Index)CObjectType::SuperElement);',
@@ -11738,7 +11738,7 @@ def ObjectConnectorCoordinate_offsetUserFunction_t(mbs: MainSystem, t: Real, ite
 
 definitions.append(ItemDefinition(
     className='ObjectConnectorCoordinate',
-    drawing=r'A circle of diameter `drawSize` at the position of each marker, the one of marker 0 red.',
+    drawing=r'A circle of diameter `drawSize` at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate.',
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCObjectConstraint,
@@ -11948,7 +11948,7 @@ mbs.AddObject(CoordinateConstraint(markerNumbers = [groundMarker, nodeMarker],
         ItemParameter(type=Tfloat, destination=DestVisu,
             pythonName='drawSize',
             defaultValue=-1.,
-            description=r'drawing size = link size; size == -1.f means that default connector size is used'),
+            description=r'diameter of the circles at the markers; -1 means a twentieth of connectors.defaultSize'),
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
@@ -20920,6 +20920,266 @@ mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(b
             pythonName='HasRotationConstraints',
             implementation='return !(parameters.constrainRotations==0);',
             description=r'add 3 rotation constraints if any is non-zero'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='CurveCoordinate',
+            args='ConfigurationType configuration = ConfigurationType::Current',
+            description=r'the curve parameter s: the start-of-step value of the data node plus the change in the step; the stored value for the visualization'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ActiveSegment',
+            args='ConfigurationType configuration = ConfigurationType::Current',
+            description=r'the active segment of the curve, from the data node'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=Tfloat, destination=DestVisu,
+            pythonName='drawSize',
+            defaultValue=-1.,
+            description=r'drawing size = diameter of the sphere at marker m0; size == -1.f means that default connector size is used'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA connector color; if R==-1, use default color'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectJointCurve2D   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+def ObjectJointCurve2D_curveCoordinateUserFunction(mbs: MainSystem, t: Real, itemNumber: Index) -> Real:
+    r"""A user function, which prescribes the curve parameter $s$ as a function of time: the joint keeps the point of
+    marker m0 at the point $s$ of the curve with its 2 position equations, and the part of its force along the tangent
+    drives marker m0 along the curve.
+
+    The function must be smooth and agree with the initial position of marker m0 on the curve; the initial velocity
+    of marker m0 must agree with its time derivative.
+
+    Args:
+        mbs: provides MainSystem mbs in which underlying item is defined
+        t: current time in mbs
+        itemNumber: integer number of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+    Returns:
+        the curve parameter $s$
+    """
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectJointCurve2D',
+    drawing=r'A sphere of diameter `drawSize` at the point of marker m0 and a smaller one at the point on the curve.',
+    addPublicC=r"""    static constexpr Index curveCoordinateIndex = 0; //!< index of the algebraic coordinate of the change of s in the step
+    static constexpr Index forcesStartIndex = 1; //!< first algebraic coordinate of the 2 forces
+    static constexpr Index torqueIndex = 3; //!< algebraic coordinate of the torque (with constrainRotation)
+""",
+    cParentClass=ParentClassCObjectConstraint,
+    overallDescription=r'A joint in the plane $z = 0$ that keeps the point of a position or rigid marker m0 on the curve of a curve marker m1 (MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, MarkerRigidCurve of a planar curve), at the curve parameter $s$, a coordinate of the joint, with 2 position equations; the rotation of marker m0 about the $z$-axis can be locked to the tangent. The data node holds the active segment of the curve and $s$ at the start of the step, as in ObjectJointCurve.',
+    classType=ClassTypeObject,
+    miniExample=r"""    #a mass point driven by a tangential force along a quarter circle of 2D geometrically exact beams, clamped at both ends
+    nodes = [mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[np.cos(phi), np.sin(phi), phi + 0.5*np.pi]))
+             for phi in np.linspace(0, 0.5*np.pi, 9)]
+    elements = [mbs.AddObject(ObjectBeamGeometricallyExact2D(nodeNumbers=[nodes[i], nodes[i+1]], length=np.pi/16,
+                massPerLength=1, crossSectionInertia=1e-3, bendingStiffness=1e3,
+                axialStiffness=1e5, shearStiffness=1e5)) for i in range(8)]
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    for node in [nodes[0], nodes[-1]]:
+        for k in range(3):
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=node, coordinate=k))]))
+    mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements))
+
+    mass = mbs.CreateMassPoint(referencePosition=[1, 0, 0], mass=0.1, create2D=True,
+                               graphicsDataList=[graphics.Sphere(radius=0.03, color=graphics.color.red)])
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0])) #segment 0, s = 0
+    joint = mbs.AddObject(ObjectJointCurve2D(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCurve],
+                                             nodeNumber=nData, axialForce=0.1))
+
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.endTime = 0.5
+    mbs.SolveDynamic(simulationSettings)
+    #the mass moves along the stiff arc nearly as along a line: s = F/(2 m) t^2 = 0.125; the arc yields a little
+    exu.sys['testResult'] = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)
+""",
+    detailedDescription=r"""    How the curves are built, their frame and continuity, and how the users switch the segments: [](#sec-theory-curves).
+    The joint is ObjectJointCurve in the plane: the same curve parameter, data node, segment switching, prescribed
+    $s$ and `axialForce`, with 2 position equations instead of 3 and one locked rotation about the $z$-axis instead of
+    three - so that a point of a 2D body (ObjectMassPoint2D, ObjectRigidBody2D, a node of a 2D beam) is not
+    over-constrained, and the equations are not singular.
+
+    #### Definition of quantities
+
+    | intermediate variables | symbol | description |
+    |---|---|---|
+    | marker m0 position | $\LU{0}{\pv}_{m0} = [p_0,\, p_1,\, p_2]\tp$ | the point that is kept on the curve; $p_2$ is not used |
+    | marker m0 orientation | $\LU{0,m0}{\Rot} = [\av_0,\, \av_1,\, \av_2]$ | the axes of marker m0, for the locked rotation |
+    | curve parameter | $s = x_{data1} + \Delta s$ | the start-of-step value $x_{data1}$ of the data node and the change $\Delta s$ in the step, the algebraic coordinate 0 |
+    | curve | $\LU{0}{\rv}(s) = [r_0,\, r_1,\, r_2]\tp$, $\LU{0}{\rv}'$, $\LU{0}{\rv}''$ | position of the curve of marker m1 at $s$ in its active segment $x_{data0}$, and its derivatives by $s$; $r_2$ is not used |
+    | tangent | $\cv_0$ | the unit tangent of the curve, with $\cv_0' = \LU{0}{\tkappa} \times \cv_0$ and the curvature vector $\LU{0}{\tkappa}$ |
+    | forces | $\tlambda = [\lambda_0,\, \lambda_1,\, 0]\tp$ | the algebraic coordinates 1 and 2, the force on marker m0 in the plane |
+    | torque multiplier | $\mu$ | the algebraic coordinate 3, with `constrainRotation` |
+
+    #### Algebraic equations
+
+    The point of marker m0 is on the curve in the plane,
+
+    $$
+    g_i = r_i(s) - p_i = 0, \quad i = 0,\, 1 ,
+    $$
+
+    and with `constrainRotation` the $y$-axis of marker m0 is normal to the tangent, so that its $x$-axis follows the
+    tangent, if they agree initially:
+
+    $$
+    h = \av_1 \tp \cv_0 = 0 .
+    $$
+
+    The equation of $s$ is the derivative of the constraints, weighted with their multipliers, by $s$, and with the
+    tangential force $f_{ax}$ on marker m0,
+
+    $$
+    \LU{0}{\rv}' \tp \tlambda + \mu\, \av_1 \tp \cv_0' - |\LU{0}{\rv}'|\, f_{ax} = 0 ,
+    $$
+
+    the term of $\mu$ only with `constrainRotation`. With a `curveCoordinateUserFunction` $s_p(t)$, the equation of
+    $s$ is $s - s_p(t) = 0$, and the part of $\tlambda$ along the tangent drives marker m0 along the curve.
+
+    The reaction forces on the coordinates are those of $g_i$ and $h$; the equation of $s$ adds none. The Jacobian is
+    analytic, from the Jacobians of the curve marker at fixed $s$ and their derivatives by $s$. The active segment is
+    switched after a converged step as in ObjectJointCurve; on MarkerBeamCurve the joint then takes the coordinates of
+    the new segment.
+
+    The joint is an algebraic constraint and needs an implicit solver or the static solver.
+""",
+    mainParentClass=MainParentClassMainObjectConnector,
+    objectType=ObjectTypeJoint,
+    outputVariables=[
+        ItemOutputVariable(OVPosition, 'the position of the point on the curve'),
+        ItemOutputVariable(OVVelocity, 'the velocity of marker m0'),
+        ItemOutputVariable(OVSlidingCoordinate, r'the curve parameter $s$'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = \tlambda$the joint force on marker m0, global, $[\lambda_0,\, \lambda_1,\, 0]$; the curve gets the negative at the point on the curve'),
+        ItemOutputVariable(OVTorque, r'the torque of the locked rotation on marker m0, global, $-\mu\, \av_1 \times \cv_0$'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$the residual of the position constraints $g_0$, $g_1$ and, with constrainRotation, of $h$, the drift'),
+        ],
+    pythonShortName='CurveJoint2D',
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"constraints's unique name"),
+        ItemParameter(type=TArrayIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m0,m1]\tp$marker m0: position or rigid marker of the guided point; marker m1: the curve marker, a curve in the plane $z = 0$"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_{GD}$a NodeGenericData with 2 data coordinates: the active segment of the curve (initially -1 for the segment that contains $s$) and the curve parameter $s$, given initially and stored after each step'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='constrainRotation',
+            defaultValue=False,
+            description=r'true: the rotation of marker m0 about the $z$-axis is locked, its $x$-axis follows the tangent of the curve; needs a rigid marker m0'),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='axialForce',
+            defaultValue=0,
+            description=r"""$f_{ax}$a force on marker m0 along the tangent of the curve, which drives it along the curve; the curve gets the negative; not used with curveCoordinateUserFunction"""),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='curveCoordinateUserFunction',
+            defaultValue=0,
+            description=r"""$\mathrm{UF} \in \Rcal$a Python function, which prescribes the curve parameter $s$ as a function of time; 0 for a free $s$""",
+            userFunction=ObjectJointCurve2D_curveCoordinateUserFunction,
+            userFunctionExample=r'''
+#a mass point driven along a circle of radius 1 in the plane with the angular velocity 2
+def UFcurveCoordinate(mbs, t, itemNumber):
+    return 2*t
+
+segments = curves.CurveMatrix([curves.ArcSegment([1, 0, 0], [0, 1, 0], [-1, 0, 0], 1, 2*np.pi)])
+mCircle = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)), segments=segments))
+mass = mbs.CreateMassPoint(referencePosition=[1, 0, 0], initialVelocity=[0, 2, 0], mass=1, create2D=True)
+nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+mbs.AddObject(ObjectJointCurve2D(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCircle], nodeNumber=nData,
+                                 curveCoordinateUserFunction=UFcurveCoordinate))
+'''),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='segmentHysteresis',
+            defaultValue=0,
+            description=r"""the distance in $s$ beyond the end of the active segment, from which on the segment is switched after a step"""),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;"""),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetDataVariablesSize',
+            implementation='return 2;',
+            description='data variables: [0] the active segment of the curve, [1] the curve parameter at the start of the step'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return false;'),
+        ItemFunctionDef('ComputeAlgebraicEquations',
+            args='Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel = false'),
+        ItemFunctionDef('ComputeJacobianAE'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::AE_ODE2 + JacobianType::AE_ODE2_function + JacobianType::AE_AE + JacobianType::AE_AE_function);'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='ComputeReactionForcesConnector',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const Vector& reactionForces, Vector& localODE2',
+            description=r'the reaction forces of the constraints g and h, without the equation of s'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='activeSegment',
+            defaultValue=DVInvalidIndex,
+            description=r'the segment of the curve in the equations and the coordinates of the joint, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep'),
+        ItemParameter(type=TReal, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='initialCurveCoordinate',
+            defaultValue=0.,
+            description=r'the initial curve parameter, from the data node at Assemble, for an initial segment -1'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateUserFunctionCurveCoordinate',
+            args='Real& curveCoordinate, const MainSystemBase& mainSystem, Real t',
+            description=r'call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
+            pythonName='GetCurveSegment',
+            args='Index localMarker',
+            implementation='return (localMarker == 1) ? ActiveSegment() : EXUstd::InvalidIndex;',
+            description=r'the segment of the curve marker m1, which selects its coordinates'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return true;'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='IsConstraintEquation',
+            args='Index localIndex',
+            implementation='return localIndex != curveCoordinateIndex || parameters.curveCoordinateUserFunction;',
+            description=r'the equation of s is no constraint, unless s is prescribed'),
+        ItemRequestedTypes('Marker', [],
+            description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
+        ItemRequestedTypes('Node', ['GenericData']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector + (Index)CObjectType::Constraint);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunctionDef('GetAlgebraicEquationsSize',
+            implementation='return 3 + (Index)parameters.constrainRotation;',
+            description='the change of the curve parameter, 2 positions, optionally the rotation'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "JointCurve2D";',
+            description=r"Get type name of object (without keyword 'Object'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
         ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='CurveCoordinate',
             args='ConfigurationType configuration = ConfigurationType::Current',

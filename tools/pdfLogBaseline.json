@@ -144,6 +144,11 @@
   },
   {
    "kind": "line too wide",
+   "key": "ObjectJointCurve2DCurveCoordinateUserFunction",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
    "key": "ObjectJournalBearing (\\#3335)",
    "count": 1
   },
@@ -1240,6 +1245,11 @@
   {
    "kind": "line too wide",
    "key": "\\sphinxstylestrong{contactForceUserFunction}",
+   "count": 1
+  },
+  {
+   "kind": "line too wide",
+   "key": "\\sphinxstylestrong{curveCoordinateUserFunction}",
    "count": 1
   },
   {

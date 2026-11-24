@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  15:09:53 (last modified)
+* @date         2026-11-24  20:59:23 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -29,11 +29,11 @@ class CNodeODE2;
 class CMarkerBeamCurveParameters // AUTO:
 {
 public: // AUTO:
-    ArrayIndex bodyNumbers;                       //!< AUTO: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact
+    ArrayIndex bodyNumbers;                       //!< AUTO: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes), ObjectBeamGeometricallyExact or ObjectBeamGeometricallyExact2D (2 or 3 nodes)
     bool closed;                                  //!< AUTO: true for a closed chain (a belt), whose last element ends at the first node
     bool elementShape;                            //!< AUTO: false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only
-    Vector3D director;                            //!< AUTO: on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections
-    Vector2D sectionOffset;                       //!< AUTO: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point \f$[y,\, z]\f$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables
+    Vector3D director;                            //!< AUTO: on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections
+    Vector2D sectionOffset;                       //!< AUTO: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point \f$[y,\, z]\f$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables and on ObjectBeamGeometricallyExact2D
     Matrix referenceSegments;                     //!< AUTO: the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions
     //! AUTO: default constructor with parameter initialization
     CMarkerBeamCurveParameters()
@@ -50,7 +50,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerBeamCurve
-* @brief        A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections. The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.
+* @brief        A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact, ObjectBeamGeometricallyExact2D -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections. The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -79,9 +79,10 @@ public: // AUTO:
     static constexpr Index carrierCable = 0;       //!< ObjectANCFCable or ObjectANCFCable2D: the constant director
     static constexpr Index carrierBeam = 1;        //!< ObjectANCFBeam: the cross section of the slopes
     static constexpr Index carrierRigidNodes = 2;  //!< ObjectBeamGeometricallyExact: the cross section of the rigid-body nodes
+    static constexpr Index carrierRigidNodes2D = 3; //!< ObjectBeamGeometricallyExact2D: the positions of the nodes, the constant director
     mutable ArrayIndex chainNodes;    //!< the nodes of the chain, built at Assemble
     mutable ResizableVector nodeParameters; //!< the curve parameters of the nodes, the cumulated reference lengths of the elements
-    mutable Index positionDimension = 3; //!< 3, 2 for ObjectANCFCable2D
+    mutable Index positionDimension = 3; //!< 3, 2 for ObjectANCFCable2D and ObjectBeamGeometricallyExact2D
     mutable Index carrierType = carrierCable; //!< the kind of elements, set at Assemble
     mutable ArrayIndex segmentElementFirst; //!< per segment, the chain index of the first node of its element (elementShape)
     mutable ArrayIndex segmentElementNodes; //!< per segment, the number of nodes of its element (elementShape)

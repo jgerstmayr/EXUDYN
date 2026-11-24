@@ -183,6 +183,7 @@ inspectTest
 itemParameterRenamesTest
 itemVisualizationArgumentTest
 jointArgsTest
+jointCurve2DTest
 jointCurveTest
 jointCurveTracksTest
 jointForce3DTest
@@ -208,6 +209,7 @@ LShapeGeomExactBeam2D
 mainSystemExtensionsTests
 mainSystemUserFunctionsTest
 manualExplicitIntegrator
+markerBeamCurveBeam2DTest
 markerBeamCurveBeamsTest
 markerBeamCurveElementShapeTest
 markerBeamCurveTest

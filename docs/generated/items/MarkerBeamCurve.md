@@ -6,7 +6,7 @@
 (sec-item-markerbeamcurve)=
 # MarkerBeamCurve
 
-A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections. The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.
+A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact, ObjectBeamGeometricallyExact2D -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections. The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.
 
 ## Parameters
 
@@ -15,11 +15,11 @@ The parameters of the item; in a dictionary, its type is 'BeamCurve':
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
-| **bodyNumbers** | ArrayObjectIndex |  | [] | the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes) or ObjectBeamGeometricallyExact |
+| **bodyNumbers** | ArrayObjectIndex |  | [] | the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes), ObjectBeamGeometricallyExact or ObjectBeamGeometricallyExact2D (2 or 3 nodes) |
 | **closed** | Bool |  | False | true for a closed chain (a belt), whose last element ends at the first node |
 | **elementShape** | Bool |  | False | false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only |
-| **director** | Vector3D | 3 | [0.,0.,1.] | on the cables, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections |
-| **sectionOffset** | Vector2D | 2 | [0.,0.] | on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point $[y,\, z]$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables |
+| **director** | Vector3D | 3 | [0.,0.,1.] | on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections |
+| **sectionOffset** | Vector2D | 2 | [0.,0.] | on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point $[y,\, z]$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables and on ObjectBeamGeometricallyExact2D |
 | **referenceSegments** | NumpyMatrix |  | [] | the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions |
 | **visualization** | VMarkerBeamCurve |  |  | parameters for visualization of item |
 
@@ -45,7 +45,7 @@ How the curves are built, their frame and continuity, and how the users switch t
 
 The elements $e_0, \ldots, e_{n-1}$ of `bodyNumbers` form a chain, the last node of each the first of the next;
 with `closed`, the last node of the last element is the first of the first. The nodes of the chain are the nodes of
-the elements in their order, for the 3-node ObjectANCFBeam left, middle, right. The node $k$ has the curve parameter
+the elements in their order, for the 3-node ObjectANCFBeam and ObjectBeamGeometricallyExact2D left, middle, right. The node $k$ has the curve parameter
 $t_k$, the sum of the reference lengths of the elements before it, the middle node of a 3-node element at the half of
 its length, and segment $i$ is the part between the nodes $i$ and $i+1$, on $s \in [t_i,\, t_{i+1}]$ - one segment
 per element of a 2-node chain, two per 3-node element. With the current positions $\pv_k$ of the nodes, the curve is the cubic B-spline with the knots
@@ -84,6 +84,11 @@ the displacements of the nodes from their reference positions: exact in the refe
 an arc. The frame is that of the tangent and the unit part of the director normal to it, and their cross product, as
 in a polynomial curve segment of exudyn.cUtilities.Curve. On the cables the director is the constant `director`.
 
+On ObjectBeamGeometricallyExact2D the points $\pv_k$ are the positions of its NodeRigidBody2D nodes in the plane
+$z = 0$, without a cross section (`sectionOffset` zero), and the director is the constant `director`, as on
+ObjectANCFCable2D: with the default $[0,\, 0,\, 1]$ the normal of the frame is the normal of the plane and the
+binormal lies in it; the rotation coordinates of the nodes do not enter the curve.
+
 ### The curve of the elements
 
 With `elementShape`, segment $i$ is the shape of the element it belongs to, with the same Bernstein form: on a
@@ -92,7 +97,8 @@ two nodes, $\bv_0 = \pv_i$, $\bv_1 = \pv_i + \frac{h_i}{3} \pv'_i$, $\bv_2 = \pv
 $\bv_3 = \pv_{i+1}$ - the curve of the cable itself, continuous with its tangent at the nodes, not with its
 curvature; on the other beams the Lagrange polynomial through the points $\pv_k$ of the nodes of the element, linear
 between the two nodes of ObjectBeamGeometricallyExact (whose axis between the nodes follows the interpolation on
-SE(3)), quadratic over a 3-node ObjectANCFBeam, the axis of the element. The director is interpolated in the same
+SE(3)) and of ObjectBeamGeometricallyExact2D, quadratic over a 3-node ObjectANCFBeam or
+ObjectBeamGeometricallyExact2D, the axis of the element. The director is interpolated in the same
 way. A segment depends on the nodes of its element only: a force of a joint acts there, as on the element itself,
 and the angular velocity of a guided body jumps at the nodes where the tangent turns.
 
@@ -133,4 +139,4 @@ exu.sys['testResult'] = curve['position'][0][0] #1.2
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py) (Ex), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM), [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py) (TM), [`contactCurveTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveTriangleTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`markerBeamCurveBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveBeamsTest.py) (TM), [`markerBeamCurveElementShapeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveElementShapeTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py) (Ex), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM), [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py) (TM), [`contactCurveTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveTriangleTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM), [`jointCurve2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurve2DTest.py) (TM), [`markerBeamCurveBeam2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveBeam2DTest.py) (TM), [`markerBeamCurveBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveBeamsTest.py) (TM), [`markerBeamCurveElementShapeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveElementShapeTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM)

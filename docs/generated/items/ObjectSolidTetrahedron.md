@@ -21,17 +21,17 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 |---|---|---|---|---|
 | **name** | String |  | '' | objects's unique name |
 | **nodeNumbers** | ArrayNodeIndex |  | [] | 4 (TET4) or 10 (TET10) NodePoint node numbers, in the node order of Abaqus C3D4 and C3D10 |
-| **materialNumber** | MaterialIndex |  | invalid (-1) | the material item, with a solid law; its density, solid law and damping are used (#3522) |
+| **materialNumber** | MaterialIndex |  | invalid (-1) | the material item, with a solid law; its density, solid law and damping are used |
 | **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5 |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element |
-| **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544) |
+| **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
-| **initialStress** | NumpyVector |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none (#3597) |
+| **initialStress** | NumpyVector |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none |
 | **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh |
-| **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law (#3545, #3551) |
-| **pressureFaces** | ArrayIndex |  | [] | the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure (#3559) |
+| **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law |
+| **pressureFaces** | ArrayIndex |  | [] | the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure |
 | **pressures** | NumpyVector |  | [] | [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver |
 | **followerPressure** | Bool |  | True | True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces |
 | **visualization** | VObjectSolidTetrahedron |  |  | parameters for visualization of item |
@@ -47,7 +47,7 @@ The parameters of `VObjectSolidTetrahedron`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners (#3585).
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.
 
 Settings beyond those of all finite elements: [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour).
 
@@ -65,8 +65,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Velocity | $\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$ | global velocity vector of the local position |
 | Acceleration | $\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$ | global acceleration vector of the local position |
 | StrainLocal | $\Em$ | Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain |
-| StrainPlasticLocal | $\Em_p$ | the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 (#3596) -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575) |
-| Temperature | $T(\xi,\eta,\zeta) = \sum_i N_i T_i$ | the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material (#3586) |
+| StrainPlasticLocal | $\Em_p$ | the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain |
+| Temperature | $T(\xi,\eta,\zeta) = \sum_i N_i T_i$ | the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material |
 | HistoryLocal | $\hv$ | the history variables of the material at the local position, from their values at the integration points as StrainPlasticLocal: the numberOfHistoryVariables of MaterialSolidUser, the 7 of LawPlasticityJ2, 6 per branch of LawViscoelasticMaxwell; empty without the data node; as contour, the component chooses one |
 | StressLocal | $\Sm$ | second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress |
 | Strain | $\mathbf{e}$ | Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal |
@@ -133,7 +133,7 @@ $U = \frac{K}{2}(\bar J - 1)^2$ is taken with the mean dilatation $\bar J = v/V$
 $v = \int_{V} J\,\mathrm{d}V$ divided by its reference volume $V$, and the isochoric part of the law at the integration points:
 one pressure $p = K(\bar J - 1)$ per element. The elements do not lock for $K \gg \mu$; a coarse mesh of TET10 is
 somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$: 1.03 of the converged deflection,
-0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point (#3544).
+0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point.
 
 ### Plasticity
 
@@ -144,7 +144,7 @@ step: the radial return gives the stress and the consistent tangent of the curre
 element writes the updated history into the data node, so that the history is part of the system state, restored
 with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
 are those of the elastic law of the total strain minus the plastic strain at the position, the linear field of the
-plastic strains of the integration points (#3545, #3550, #3596).
+plastic strains of the integration points.
 
 ### Viscoelasticity
 
@@ -152,7 +152,7 @@ A material with `LawViscoelasticMaxwell` needs the data node in the same way, wi
 branch and integration point, the viscous strains of the branches in Voigt form with engineering shear, all zero
 for a material at rest. The forces use the viscous strains of the start of the step and the size of the step;
 after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
-stresses of the branches (#3551).
+stresses of the branches.
 
 ### Initial stress
 
@@ -165,7 +165,7 @@ stress of `LawPlasticityJ2`, so that the yield limit sees it, and in the stress 
 linear field of the points. It turns with the element. An initial stress not in equilibrium - a traction on a free
 surface - makes the body move until it is; a static solution before the dynamics finds that state.
 `mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, and `InitialStressFromFunction` in
-`exudyn.FEM` evaluates a function of the reference position at the points (#3597).
+`exudyn.FEM` evaluates a function of the reference position at the points.
 
 ### Surface pressure
 
@@ -190,13 +190,13 @@ it scales the loads, so that a static solve ramps them; in time they are changed
 A `LoadDistributed` on the `MarkerBodyMass` of the element is integrated at the points of the mass rule (4 for TET4,
 14 for TET10), $\Qm = \sum_g w_g\, \mathbf{N}\tp(\xi_g)\, \bv(\LU{0}{\pv}_g, \LU{0}{\pv}_{0,g}, \LU{0}{\vv}_g, \rho)$
 with the weights $w_g$ of the reference volume, so that a field linear in the position, as the centrifugal field, is
-integrated exactly; its derivatives by the coordinates and the velocities are added at the same points (#3600).
+integrated exactly; its derivatives by the coordinates and the velocities are added at the same points.
 
 ### Inactive element
 
 With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces, no
 distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an element
-of a mesh (#3453). Its surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces` (#3599).
+of a mesh (#3453). Its surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces`.
 
 (miniexample-objectsolidtetrahedron)=
 ## Mini example

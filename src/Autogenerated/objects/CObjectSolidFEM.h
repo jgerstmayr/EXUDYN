@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  15:43:12 (last modified)
+* @date         2026-11-24  21:30:28 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -30,19 +30,19 @@ class CObjectSolidFEMParameters // AUTO:
 public: // AUTO:
     ArrayIndex nodeNumbers;                       //!< AUTO: the NodePoint nodes of the mesh; mesh node \f$k\f$ is nodeNumbers[k]
     MatrixI elementNodes;                         //!< AUTO: one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10)
-    Index materialNumber;                         //!< AUTO: the material item, with a solid law; its density, solid law and damping are used (#3522)
+    Index materialNumber;                         //!< AUTO: the material item, with a solid law; its density, solid law and damping are used
     Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh
-    bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics (#3544)
+    bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
-    Matrix initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none (#3597)
-    MatrixI pressureFaces;                        //!< AUTO: the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure (#3599)
+    Matrix initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none
+    MatrixI pressureFaces;                        //!< AUTO: the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure
     Vector pressures;                             //!< AUTO: [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver
     bool followerPressure;                        //!< AUTO: True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces
     Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)
-    ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law (#3550, #3551)
+    ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law
     //! AUTO: default constructor with parameter initialization
     CObjectSolidFEMParameters()
     {
@@ -253,13 +253,13 @@ public: // AUTO:
         return 3*parameters.nodeNumbers.NumberOfItems();
     }
 
-    //! AUTO:  true with data nodes: the history of the plasticity is written after each step (#3550)
+    //! AUTO:  true with data nodes: the history of the integration points (plasticity, viscoelasticity, the user law) is written after each step
     virtual bool HasPostNewtonStepBody() const override
     {
         return parameters.dataNodeNumbers.NumberOfItems() != 0;
     }
 
-    //! AUTO:  writes the history of the integration points of the converged step into the data nodes of the elements; returns 0 (#3550)
+    //! AUTO:  writes the history of the integration points of the converged step into the data nodes of the elements; returns the error of the postNewtonUserFunction of a MaterialSolidUser, else 0
     virtual Real PostNewtonStepBody(Real& recommendedStepSize) override;
 
     //! AUTO:  Get type of object, e.g. to categorize and distinguish during assembly and computation

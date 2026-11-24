@@ -322,8 +322,9 @@ sMarkerY = (carrierLength*0.5-sDim*0.5)
 
 addSlidingJoint = True
 if addSlidingJoint:
-    #one curve marker over the chain of elements of each cable, shared by its sliders
-    mCableCurve = [mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'])) for ancf in ancfList]
+    #one curve marker over the chain of elements of each cable, shared by its sliders, on the shape of the cable
+    #elements (elementShape): the force of a slider acts on the nodes of its element only
+    mCableCurve = [mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'], elementShape=True)) for ancf in ancfList]
     for iANCF, markerList in enumerate([mCarrierSlidersRight,mCarrierSlidersLeft]):
 
         for i, mSlider in enumerate(markerList):

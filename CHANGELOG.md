@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 818 | 1.13.887 |
+| 1.13 | Newborn | 824 | 1.13.893 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,30 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.893** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py on the curve of the cable elements (#3708)
+  - description: The two examples of the former ObjectJointSliding run ObjectJointCurve on MarkerBeamCurve with elementShape=True: the curve is the cable itself, as ObjectJointSliding used it, and the force of a slider acts on the nodes of its element only; their results stay those of the former joint. The roller coaster examples keep the B-spline with the exact reference curve, a curvature continuous track.
+  - **notes:** ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py guide their sliders on the curve of the cable elements (elementShape).
+  - date resolved: **2026-11-24 21:57**, date raised: 2026-11-24
+- **1.13.892** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CoordinateConstraint: no circle at a ground coordinate, a smaller default size (#3707)
+  - description: ObjectConnectorCoordinate draws a circle of the diameter connectors.defaultSize (0.1) at both markers, also at a marker on a ground node, whose position has no meaning for a coordinate. A model that fixes many coordinates by constraints to one ground node shows a large ring of coincident circles at that node, e.g. 0.1 m around the clamp of a 0.1 m solid. The marker on a ground node is not drawn, and the default diameter becomes a fifth of connectors.defaultSize.
+  - **notes:** CoordinateConstraint draws its circles with a twentieth of connectors.defaultSize and none at a marker on a ground node.
+  - date resolved: **2026-11-24 21:57**, date raised: 2026-11-24
+- **1.13.891** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJointCurve2D: a point or frame of a 2D body on a curve marker in the plane (#3697)
+  - description: ObjectJointCurve2D, a separate object of the planar case: two position equations and optionally the rotation about z, between a 2D position or rigid marker and a curve marker in the plane (MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, MarkerRigidCurve), with the data node \[segment, s\], the segment switching of the curve class, a prescribed s, axialForce; shares functions with ObjectJointCurve. Test against ObjectJointSliding2D.
+  - **notes:** ObjectJointCurve2D: a point or a 2D body guided along a planar curve marker, with 2 position equations and optionally its rotation locked to the tangent; the curve parameter, data node and segment switching as ObjectJointCurve.
+  - date resolved: **2026-11-24 21:57**, date raised: 2026-11-24
+- **1.13.890** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerBeamCurve on ObjectBeamGeometricallyExact2D (#3696)
+  - description: ObjectBeamGeometricallyExact2D as carrier of MarkerBeamCurve: the chain of 2D elements on NodeRigidBody2D nodes, the director constant along z, sectionOffset zero; a test against the same curve on ObjectANCFCable2D.
+  - **notes:** MarkerBeamCurve on ObjectBeamGeometricallyExact2D: the curve of the node positions of 2- or 3-node elements in the plane, with the constant director.
+  - date resolved: **2026-11-24 21:57**, date raised: 2026-11-24
+- **1.13.889** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Materials as items: the sixth item category Material with groups by physics (#3522)
+  - description: A material item (mbs.AddMaterial, MaterialIndex) holding the density and, by physics, one law per group: mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam (BeamSection), .plate (PlateSection); thermal.expansion, .conduction, .capacity; later electrical, magnetic, fluid. A group is considered only if active (IsGroupActive, by the defining parameters of its law). Objects look the material up by index and recompute precomputed constants when its change counter differs. First user: the solid elements of \#3453; helpers in exudyn.materials feed beams, the plate and FEMinterface from a material. Design: docs/dev/design/materials.md. \[2026-11-15, Claude-JG\]: Decided: material types named by their solid law are the item classes (MaterialSolidBasic, later MaterialSolidNeoHooke, ...), with the other groups as their structure parameters (damping=LawDampingRayleigh(...), plasticity, thermalExpansion, beamSection, plateSection, ...); no general class Material. The activation rule of a group is internal, not exposed to Python; one C++ class CMaterial, not bound. KirchhoffMaterial is renamed NGSolveKirchhoffMaterial, the data carrier of the NGsolve workflow, and KirchhoffMaterial stays as a Python name of it. Standard materials: exudyn.materials.StandardMaterial(MaterialName, groups).
+  - **notes:** MaterialSolidUser: the solid law of a symbolic or Python stress function of the strain and its rate, with a history per integration point, the time and the values of the point in the recording, and a postNewtonUserFunction for switches.
+  - date resolved: **2026-11-24 21:57**, date raised: 2026-11-15
+- **1.13.888** `EXTENSION` `HUGE EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Nonlinear finite elements: 4- and 10-node tetrahedra (#3453)
+  - description: Geometrically nonlinear solid finite elements in Exudyn, linear (4 nodes) and quadratic (10 nodes) tetrahedra on NodePoint coordinates, with a mass matrix, the internal forces and an analytic Jacobian, for meshes imported through FEMinterface (NGsolve, Abaqus); they give fully nonlinear reference solutions for the reduced-order and FFRF bodies (\#3451) and the very large sparse systems for which PARDISO is expected to pay.
+  - **notes:** Geometrically nonlinear tetrahedra: ObjectSolidTetrahedron and the mesh object ObjectSolidFEM with TET4 and TET10, total Lagrangian with an analytic Jacobian, the materials as items with St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin, a user law, thermal expansion, J2 plasticity, Maxwell viscoelasticity, initial stress, mean dilatation and surface pressure.
+  - date resolved: **2026-11-24 21:57**, date raised: 2026-11-12
 - **1.13.887** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The sanitizer job of GitLab uploads its log also when the suite takes long (#3706)
   - description: The sanitizer job (sanitizers\_linux of .gitlab-ci.yml) took longer than the default hour of a GitLab job: the wheel 25 minutes, the instrumented suite was killed after 35 (exit 143), and GitLab uploads no artifact of a job cancelled at its timeout, so the log was lost (2026-11-24). The job gets timeout 2h; buildSanitizers.sh stops the suite itself at EXUDYN\_SANITIZER\_TIME\_LIMIT (6600 s of the script), names the last model started and fails the job, so that the log is uploaded.
   - **notes:** The sanitizer job of GitLab has 2 hours and stops the test suite itself before, naming the last model, so that its log is always uploaded.

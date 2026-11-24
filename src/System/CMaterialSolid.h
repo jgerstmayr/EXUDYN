@@ -3,7 +3,7 @@
 *               D = dS/dE in Voigt form and the strain energy density, for a deformation gradient F, total
 *               Lagrangian; St. Venant-Kirchhoff (MaterialSolidBasic), compressible Neo-Hooke and compressible
 *               Mooney-Rivlin, the hyperelastic laws by the invariants of C = F^T F (docs/dev/design/materials.md,
-*               nonlinearTetrahedra.md section 3). Voigt order xx, yy, zz, yz, xz, xy; strains with the engineering
+*               docs/dev/internals/solidTetrahedra.md section 3). Voigt order xx, yy, zz, yz, xz, xy; strains with the engineering
 *               shear 2 E_yz, ...
 *
 * @author       Gerstmayr Johannes

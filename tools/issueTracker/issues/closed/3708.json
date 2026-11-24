@@ -1,0 +1,16 @@
+{
+  "number": 3708,
+  "title": "ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py on the curve of the cable elements",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "The two examples of the former ObjectJointSliding run ObjectJointCurve on MarkerBeamCurve with elementShape=True: the curve is the cable itself, as ObjectJointSliding used it, and the force of a slider acts on the nodes of its element only; their results stay those of the former joint. The roller coaster examples keep the B-spline with the exact reference curve, a curvature continuous track.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 21:57",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/ANCFslidingJoint.py",
+  "releaseNotes": "ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py guide their sliders on the curve of the cable elements (elementShape).",
+  "resolvedInVersion": "1.13.893"
+}

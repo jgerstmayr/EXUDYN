@@ -57,12 +57,12 @@ The title of each says what it does; the sentence after it, why it comes now.
    release around the end of November 2026, before the removal date of #3361.
 2. **The next steps of RG22** - the materials, the single tetrahedron, the mesh object, thermal expansion, mean
    dilatation, J2 plasticity (also at unloading), generalized Maxwell viscoelasticity, the surface pressure and a
-   plasticity example exist, and MarkerSuperElementRigid on large rotations is decided and studied; open:
-   plastic strain, temperature and the initial stress as output, contour and parameter, and the distributed loads of
-   the position.
+   plasticity example exist, and MarkerSuperElementRigid on large rotations is decided and studied; the outputs,
+   the distributed loads and the user material law MaterialSolidUser too; open: the rest of the
+   materials (RG22.3: sections, FEMinterface, standard materials, the heat equation, the shared solid code).
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10); exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; open: their removal in 1.15 (RG23.10.3), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10); exudyn.diagnostics, which they report to, exists.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -102,12 +102,10 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
-  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra
-  - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
+  - RG22.3 Materials as items: the sixth item category, with groups by physics (5 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (1 open sub-step)
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
-  - RG23.11 The 2D cable markers (MarkerBodyCable2DShape, MarkerBodyCable2DCoordinates): whether and how far to adapt them (2 open sub-steps)
 - **RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
   - RG24.1 Evaluate the surface markers: the polynomial interface, the ties, the contact surface, the literature
 <!-- planManager: end open steps - generated by docs/revision/planManager.py update, do not edit -->
@@ -135,7 +133,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
 | RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
-| RG23 | OPEN | 7 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
+| RG23 | OPEN | 4 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
 
@@ -1033,6 +1031,10 @@ CLOSED 2026-11-23: a flag of the state written from Python, the graphics functio
 Found in RG22.1.7.3 (2026-11-24): one recording assigned to items of a SystemContainer and, while it is alive, of a second one, solved with numberOfThreads = 2, ends with heap corruption (0xc0000374) or an access violation; the same recording solved repeatedly in one system, or a recording per system, is fine. Present at 1.13.875 (#3688) already, reproduced with LoadForceVector (local script tmp/issue/symbolicThreadsTwoSystems.py, mode keep). Suspected: the thread copies of the recording (PrepareThreads, CurrentThreadCopy) and the thread pool of the second system. materialSolidUserTest.py has the pattern (its SolutionViewer system kept, then a run in two threads) and passed by chance. #3705.
 
 CLOSED 2026-11-24 (#3705 resolved): the assignment of a recording to an item took a temporary copy of it, whose destructor deleted the copies of the threads of the original; the function is taken as pointer, SymbolicFunction cannot be copied. symbolicUserFunctionThreadsTest.py: a second system takes the recordings of the first after a threaded solve (crashed before the fix). [log](exudynRevisionLog2026c.md#rg4-49)
+
+### **CLOSED_RG4.50** CoordinateConstraint: no circle at a ground coordinate, a smaller default size
+
+#3707 (maintainer 2026-11-24: draw it in an appropriate way, the default size possibly too large). The circles have a twentieth of connectors.defaultSize as diameter, none at a marker on a ground node; the piezo patch raytraced with the constraints shown. [log](exudynRevisionLog2026c.md#rg4-50)
 
 ## **OPEN_RG5** Performance
 
@@ -5807,7 +5809,7 @@ CLOSED 2026-11-20 (#3610): the checks of FitCapsuleToPoints and ConvexHullOfMesh
 
 Maintainer 2026-11-12: nonlinear tetrahedra in Exudyn, so that the reduced-order and FFRF bodies can be compared with fully nonlinear solutions; #3451 waits on them. Also the very large sparse systems for which PARDISO is expected to pay (RG5.9).
 
-### **OPEN_RG22.1** Geometrically nonlinear 4- and 10-node tetrahedra
+### **CLOSED_RG22.1** Geometrically nonlinear 4- and 10-node tetrahedra
 
 #3453. Linear and quadratic tetrahedra on NodePoint coordinates, total Lagrangian, with the mass matrix, the internal forces and an analytic Jacobian, for meshes imported through FEMinterface (NGsolve, Abaqus).
 
@@ -5820,6 +5822,8 @@ Maintainer 2026-11-12: nonlinear tetrahedra in Exudyn, so that the reduced-order
 2026-11-15 (maintainer: P2): D18 one data node per element, its size from the material, consecutive numbers only in the efficient mode; open P5. [log](exudynRevisionLog2026c.md#rg22-3-m12)
 
 2026-11-15 (maintainer: P5): D19 the efficient mode detected at Assemble, requireContiguous; no open point. [log](exudynRevisionLog2026c.md#rg22-final)
+
+CLOSED 2026-11-24 with the cleanup review: the issue numbers taken out of the descriptions of the solid objects, the materials and the docstrings of FEM.py, the stale descriptions of PostNewtonStepBody and of the material comments fixed, the internals page with the user law and its tests; the duplicated code and the history sizes go to RG22.3.9 (#3709); materials.md is still the design note of the open RG22.3. [log](exudynRevisionLog2026c.md#rg22-1-close)
 
 #### **CLOSED_RG22.1.1** The design note
 
@@ -5871,108 +5875,7 @@ CLOSED 2026-11-16 (#3531 resolved): ObjectSolidFEM, a mesh of TET4/TET10 on Node
 
 #### **CLOSED_RG22.1.7** The symbolic user law in the elements
 
-#3522. The user law of the solid elements, as material type `MaterialSolidUser` (materials.md M14) - the former RG22.3.3,
-merged into this step (2026-11-22). PROPOSAL for the maintainer's decision (2026-11-22):
-
-**Where it acts.** At each integration point the kernel (`SolidTetrahedronKernel.h`, `ElementForces`) computes the
-Green-Lagrange strain $E$ (Voigt, engineering shear) and calls the solid law for the 2nd Piola-Kirchhoff stress $S$
-and the tangent $D = \partial S/\partial E$; everything else - integration, mass, damping, temperature input, surface
-pressure, the Jacobian assembly, the threads, the data node per element (D18) - stays. The user law replaces the
-built-in law there, so ObjectSolidTetrahedron and ObjectSolidFEM take it without change of their interface.
-
-**The functions** (symbolic for speed and threads; a Python function for experiments, the object then serial), with
-the arguments of one integration point:
-
-- `stressUserFunction(mbs, t, itemNumber, point, X, E, E_t, temperature, h0, data, timeStep, parameters)` returns
-  the vector $[S_{6},\, h_1]$: the stress and the updated history of the point ($n_h$ values, none without history).
-  `point` the index of the integration point, `X` its reference position, `E_t` the strain rate (viscous laws),
-  `temperature` the interpolated nodal temperature (0 without), `h0` the history at the start of the step, `data`
-  the user data of the element, `parameters` the vector `userParameters` of the material - one recording serves all
-  materials and elements of the law, as the ParameterLayout of the user items.
-- or `strainEnergyUserFunction(...)` with the same arguments returns $\psi$, and $S = \partial\psi/\partial E$,
-  $D = \partial^2\psi/\partial E^2$ follow from `esym.Jacobian` (hyperelastic laws, a symmetric tangent, the energy as
-  output).
-- The tangent: of a symbolic law by `esym.Jacobian` of $S$ by $E$, recorded once; of a Python law by central
-  differences of $S$ (6 calls more per point), or a `tangentUserFunction`.
-- `postNewtonUserFunction(mbs, t, itemNumber, point, X, E, h0, h1, data, parameters)`, optional, per point, returns
-  $[\varepsilon_{PN},\, \Delta t_{recom},\, h_{new}]$ as the postNewtonStepUserFunction of ObjectGenericDAE:
-  states that switch (crack open/closed, stick/slip, a damage threshold) are changed there, the step is iterated
-  while the largest error of the points exceeds `discontinuous.iterationTolerance`, the smallest recommended step
-  size is taken. A history that $S$ depends on smoothly ($h_1$ from the stress function) is consistent in the Newton
-  iteration and needs no PostNewton.
-
-**The data variables.** `numberOfHistoryVariables` (per integration point) and `numberOfUserDataVariables` (per element)
-in `MaterialSolidUser`; the data node of an element (D18) gets $n_{points} n_h + n_d$ values, CreateSolidFEM and
-CreateSolidTetrahedraFromFEM create them as for J2. The history is written by the element at the end of a step (as
-J2), the user data by the user (initial values of the data node, `mbs.systemData.SetDataCoordinates` in a
-preStepUserFunction) or by the postNewtonUserFunction; the history at the points goes to the nodes as the plastic
-strain does (RG22.1.22), as output `HistoryLocal` with an index. A value equal for many elements - the voltage of a
-patch - is simpler a named variable `esym.Real('V', scope=mbs)`, which the recording reads and a preStepUserFunction
-sets.
-
-**What it covers:**
-- hyperelastic laws of the invariants of $C = I + 2E$: compressible Neo-Hooke, Mooney-Rivlin, Yeoh, Gent,
-  Arruda-Boyce (as series), with `pow`, `log`, `exp`;
-- anisotropy by structural tensors in `parameters` or depending on `X`: transversely isotropic and orthotropic
-  St. Venant-Kirchhoff (any 6x6 matrix), fibre-reinforced laws with $I_4 = a \cdot C a$ (Holzapfel-Gasser-Ogden for
-  soft tissue, with `IfThenElse` for fibres in compression), graded materials $E(X)$;
-- temperature dependent moduli and anisotropic thermal strain;
-- history laws whose update is closed-form: J2 with linear hardening (radial return with `IfThenElse`), generalized
-  Maxwell and Kelvin-Voigt (backward Euler), continuum damage $d(\max \kappa)$ irreversible through $h$, Mullins-type
-  softening;
-- with the PostNewton function: switching states, damage thresholds, simple crack closure.
-
-**What it does not cover:** laws of the principal stretches (Ogden: eigenvalues are not recorded), local iterations
-to a tolerance (nonlinear hardening, Perzyna with exponents: a loop that depends on values is not recorded; an
-unrolled Newton of fixed count is possible but not exact), nonlocal and gradient laws (neighbour points), mixed
-incompressible formulations (mean dilatation needs a law split into isochoric and volumetric parts - possible later
-with a second function for $U(J)$), coupled fields with their own unknowns (a voltage or temperature as coordinate).
-
-**Piezoelectricity.** The linear law in the stress-charge form, $S = C E - e^T \mathcal{E}$, $D_{el} = e E + \epsilon
-\mathcal{E}$, with the electric field $\mathcal{E} = -(V/h)\, n$ of a patch of thickness $h$ poled along $n$: with
-the voltage $V$ prescribed (a user data value per element, or the named variable of the patch), the mechanical part
-is the eigenstress $-e^T\mathcal{E}$ - the actuator (converse effect) works with the proposal, $D = C$. The sensor
-(direct effect) is an output: $D_{el}$ as history of the points (written by the stress function) and the charge
-$\int D_{el} \cdot n\, dA$ summed by the user; a voltage coupled to a circuit (shunt damping) needs the voltage as a
-coordinate and is not covered. Test model `solidPiezoPatchTest.py` with the implementation: a cantilever of
-ObjectSolidFEM (steel) with a PZT patch near the clamping, the patch elements of the user law with $e_{31}$, the voltage
-as a ramp; tip deflection against the classical patch-actuator formula (bending moment $M = e_{31} V\, b\,
-(t_b + t_p)/2$ for a thin patch), the beam drawn with contour of the stress, the patch in another colour.
-
-**Sub-steps** (after the decision): .1 MaterialSolidUser with the stress and the energy function, symbolic and
-Python, the tangent, no history - check against Neo-Hooke and MooneyRivlin to round-off; .2 history and user data, the
-output; .3 the postNewtonUserFunction; .4 the piezo test model and a documentation section with the law examples.
-
-Open for the maintainer: (a) the argument list (a dict-like `PointData` instead of 12 arguments?); (b) strain energy
-and stress function both, or the stress function only; (c) the user data per element or only the named variables
-for now.
-
-
-**Answers of the maintainer (2026-11-24, first round).** (a) single arguments, but fewer; (b) the stress function only; (c) no user data per element, named variables instead. The second proposal - `stressUserFunction(mbs, t, itemNumber, X, E, dt, h0, parameters)`, the point index, $\dot E$, the temperature and the data dropped, the history split into history values and switch states - was answered (second round, 2026-11-24): the arguments are the values a recorded function cannot get otherwise, assuming the symbolic functions are extended where needed; performance of user laws is secondary (a law is developed as user law and moved into C++ when needed). (Q1) no split of the history without a significant gain; (Q2) the step size from `mbs`, as the time - later possibly also the integrator, for the interpolation appropriate locally; (Q3) the temperature through the output variables; (Q4) $\dot E$ kept, hysteresis laws need it.
-
-**Third proposal (2026-11-24), for the decision.** The rule: an argument is what is local to the integration point and known only to the element during its evaluation; what belongs to the system (the step, later the integrator) comes from `mbs`, a field value at the point (the temperature) from the outputs of the item.
-
-`stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters)` returns $[S_6,\, h_1]$:
-
-| argument | meaning |
-|---|---|
-| mbs, t, itemNumber | system, time, the object (the mesh for ObjectSolidFEM) - the convention of all user functions |
-| X | the reference position of the point: graded materials, fibre directions, regions |
-| E, E_t | Green-Lagrange strain and its rate, Voigt, engineering shear; $\dot E = \mathrm{sym}(F^T \dot F)$ from the nodal velocities the kernel has (of $F_e = F/\theta$ with thermal expansion) |
-| h0, h | the history of the point ($n_h$ = `numberOfHistoryVariables` values, one vector, no split): $h_0$ at the start of the step (StartOfStep of the data node, constant through repeated Newton solves of a step), $h$ as stored now (Current: the $h_1$ of the last Newton solve, or what the PostNewton function set) |
-| parameters | the vector `userParameters` of the material: one recording for all materials of the law |
-
-- *Why both h0 and h, without a split.* A smooth history law (J2 radial return, Maxwell by backward Euler, damage of $\max\kappa$) computes $h_1$ from $h_0$ only - this keeps the tangent consistent. A switch (stick/slip, crack open/closed) set by the PostNewton function must survive the next Newton solve of the same step, which recomputes $h_1$ from $h_0$; the law reads it from $h$. Which entries are switches is the law's own convention. This is the ObjectGenericDAE pattern (current and start-of-step data), with one count.
-- *The tangents.* $D = \partial S/\partial E$ into the Jacobian of the positions and $\partial S/\partial \dot E$ into that of the velocities (the kernel has both parts, as for its damping), each by `esym.Jacobian`, recorded once; a Python law by central differences (12 calls more per point). A law without $\dot E$ gives a zero second tangent, detected at recording and skipped.
-- *The step size: `t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)`.* Extension: `mbs.systemData.GetTime(configuration)` becomes recordable as the item outputs (reads `cData.Get(configuration).time`; the solvers set the start-of-step state at each step, static and dynamic, CSolverBase). In implicit solvers it is the step size $h$ (load step in statics), 0 at the initial accelerations - a rate law must take $dt = 0$ (backward Euler then gives $h_1 = h_0$); in explicit solvers the offset of the stage. The integrator, for a later interpolation, as a recordable `mbs.systemData` value too - an issue, not part of this step.
-- *The temperature: `mbs.GetObjectOutputBody(itemNumber, exu.OutputVariableType.Temperature, X)`.* Today this does not work: in a recording, the item number and the local position of an output are constants of the recording (Symbolic.cpp, VectorExpressionItemOutput), an item cannot read its own output (the read would call its function again, SymbolicUtilities.h), and ObjectSolidFEM would have to search the element of X in its mesh. Extension, the *point context*: when the item number and the position of `GetObjectOutputBody` are the arguments `itemNumber` and `X` of the law, the recording stores a read of the current point; the element answers it from its evaluation (the temperature it interpolated for the thermal stretch) - no search, no recursion, exact, and in the threads, as it reads nothing outside the element. The outputs allowed so: those not computed from the law - Temperature, and Position, Displacement, Velocity of the point; others (StressLocal, StrainLocal) raise at recording. The same read with constant arguments, in another item, stays as it is.
-- `postNewtonUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters)` - $h$ the $h_1$ of the converged Newton solve - returns $[\varepsilon_{PN},\, \Delta t_{recom},\, h_{new}]$; $h_{new}$ replaces the Current history (sub-step .4).
-
-**Sub-steps** (after the decision): .1 MaterialSolidUser with the stress function, symbolic and Python, the two tangents, no history - against Neo-Hooke and MooneyRivlin to round-off, and a Kelvin-Voigt law of $\dot E$ against the damping of the material; .2 the recordable `mbs.systemData.GetTime` and the point context of `GetObjectOutputBody` - a thermal law against the built-in thermal expansion; .3 the history $h_0$, $h$, the output `HistoryLocal` - J2 with linear hardening against LawPlasticityJ2, Maxwell against LawViscoelasticMaxwell; .4 the postNewtonUserFunction - a stick/slip (Prandtl element) hysteresis; .5 the piezo test model and a documentation section with the law examples.
-
-Open for the maintainer: (P1) the signature above, $h_0$ and $h$ as two arguments of one history; (P2) the step size through the recordable `mbs.systemData.GetTime` (proposed), or a recordable `mbs.systemData.GetStepSize()` named for it; (P3) the temperature through the point context of `GetObjectOutputBody` (proposed), or as argument after all - the point context is the larger change (recording and the element evaluation), the argument a few lines; (P4) the sub-steps .1-.5.
-
-Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one history, the step size by the recordable mbs.systemData.GetTime, the temperature through the point context of GetObjectOutputBody, the sub-steps .1-.5 (#3688-#3692).
+#3522. The user law of the solid elements as material MaterialSolidUser (materials.md M14), the former RG22.3.3. Three proposals and the maintainer's decisions (2026-11-22 to 2026-11-24): the stress function only, stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters) returning [S, h1], no user data per element (named variables instead), the step size by the recordable mbs.systemData.GetTime, the temperature by the point context of GetObjectOutputBody, a postNewtonUserFunction for switches. [design and decisions](exudynRevisionLog2026c.md#rg22-1-7-design)
 
 CLOSED 2026-11-24: sub-steps .1-.5 (#3688-#3692): MaterialSolidUser with the stress function, symbolic and Python, the two tangents, the time and the integration point in the recording, the history and HistoryLocal, the postNewtonUserFunction, the piezo test model and the manual section Material laws.
 
@@ -6287,6 +6190,10 @@ materials.md section 5 (M13): density, Young's modulus and Poisson's ratio of 8 
 #### **OPEN_RG22.3.8** thermalConduction and thermalCapacity with the heat equation of the solid
 
 Moved from RG22.3.2: the laws of the groups when the temperature becomes an unknown of the solid (temperature as ODE1 coordinates, materials.md section 8, from nonlinearTetrahedra.md section 6.2.2).
+
+#### **OPEN_RG22.3.9** The code shared by the two solid objects and the history sizes in one place
+
+#3709, from the cleanup review when RG22.1 closed (2026-11-24): the identical functions of CObjectSolidFEM and CObjectSolidTetrahedron and their material checks into the kernel; one constant per history size, the size given to Python for CreateSolidFEM; the point count of the checks from NumberOfPoints; one face routine for SolidElementsSurface and VolumeToSurfaceElements.
 
 ### **CLOSED_RG22.4** LoadDistributed: a load of a field of the position, evaluated by the body at its points
 
@@ -6616,7 +6523,11 @@ After the 1.14 release: the items, their C++, test models and test data removed;
 
 CLOSED 2026-11-24 (#3700 resolved): MarkerBeamCurve.elementShape - the Hermite polynomial of a cable element, the Lagrange polynomial through the nodes of the beams, in the Bernstein form of the segment map; markerBeamCurveElementShapeTest.py: the curve equals the cable, the ANCFBeam axis and the chord of the geometrically exact beam to 4e-16; in the model of ANCFslidingJoint.py ObjectJointCurve on it equals ObjectJointSliding to 1e-15. [log](exudynRevisionLog2026c.md#rg23-10-4)
 
-### **OPEN_RG23.11** The 2D cable markers (MarkerBodyCable2DShape, MarkerBodyCable2DCoordinates): whether and how far to adapt them
+#### **CLOSED_RG23.10.5** The examples of the former ObjectJointSliding on the curve of the cable elements
+
+#3708 (maintainer 2026-11-24). ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py with elementShape=True; the roller coasters keep the B-spline with the exact reference curve. [log](exudynRevisionLog2026c.md#rg23-10-5)
+
+### **CLOSED_RG23.11** The 2D cable markers (MarkerBodyCable2DShape, MarkerBodyCable2DCoordinates): whether and how far to adapt them
 
 Maintainer 2026-11-22: for the 2D beams it is open whether and how much the current markers are adapted. Starts with an evaluation once the curve markers work: the users (ObjectJointSliding2D, ObjectJointALEMoving2D, the cable contacts ContactCircleCable2D and ContactFrictionCircleCable2D, ObjectContactCurveCircles on cables), whether a planar case of MarkerBeamCurve on ObjectANCFCable2D gives them a C2 curve and the segment switching of the curve class, and what changes for the existing models; then the decision and its sub-steps.
 
@@ -6642,6 +6553,8 @@ Maintainer 2026-11-24: a cleanup would be good anyway; the 2D markers are rather
 
 Maintainer 2026-11-24: G1-G6 accepted, except G4: a separate ObjectJointCurve2D instead of a planar mode of ObjectJointCurve - it shares functions with ObjectJointCurve, but is an object of its own, which keeps both simpler (agreed). Sub-steps .2 (#3695), .3 (#3696), .4 (#3697); the planar disc-curve contact (G6) stays deferred, without a step.
 
+2026-11-24: closed with .3 and .4; the planar disc-curve contact (G6) stays deferred.
+
 #### **CLOSED_RG23.11.1** ObjectContactCircleCable2D: the force on the circle counted the share of a neighbouring segment twice
 
 Found in the evaluation of RG23.11: the force on the circle is summed from the accumulated nodal forces of the cable (CObjectContactCircleCable2D.cpp), so with two neighbouring segments in contact the earlier share counts twice; the force on the cable is right. The circle gets the sum of the contact forces, as in the friction item.
@@ -6656,13 +6569,17 @@ CLOSED 2026-11-24: the force of each segment summed; ANCFmovingRigidBodyTest.py 
 
 CLOSED 2026-11-25: ContactCircleCable2D.h with the gap and the forces on the markers, results unchanged; offset of the friction item; contactCircleCable2DTest.py. [log](exudynRevisionLog2026c.md#rg23-11-2)
 
-#### **OPEN_RG23.11.3** MarkerBeamCurve on ObjectBeamGeometricallyExact2D (G3)
+#### **CLOSED_RG23.11.3** MarkerBeamCurve on ObjectBeamGeometricallyExact2D (G3)
 
 #3696. the constant director, sectionOffset zero; against the same curve on ObjectANCFCable2D.
 
-#### **OPEN_RG23.11.4** ObjectJointCurve2D (G4)
+2026-11-24: done - a fourth carrier type, the node positions with the constant director as on ObjectANCFCable2D; markerBeamCurveBeam2DTest.py: O(h^4) on a half circle, the interior segments equal to those of the cable to round-off. [log](exudynRevisionLog2026c.md#rg23-11-3)
+
+#### **CLOSED_RG23.11.4** ObjectJointCurve2D (G4)
 
 #3697. two position equations and optionally the rotation about z, the data node [segment, s], segment switching, prescribed s, axialForce; against ObjectJointSliding2D.
+
+2026-11-24: done - an object of its own, the curve parameter, active segment and switching shared with ObjectJointCurve (JointCurve.h); jointCurve2DTest.py: against ObjectJointSliding2D 1.2e-9 in s, a 2D rigid body locked to the tangent in a valley of 2D geometrically exact beams. [log](exudynRevisionLog2026c.md#rg23-11-4)
 
 ### **CLOSED_RG23.12** ObjectBeamGeometricallyExact: MarkerBeamCurve on it; a 3-node element evaluated
 

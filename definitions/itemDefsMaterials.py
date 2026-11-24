@@ -40,10 +40,10 @@ def _Groups():
                               description=r"""the law of the group thermalExpansion; with its defaults the material has no thermal strain"""),
             MaterialParameter(pythonName='plasticity', type=TypeSpec('LawPlasticityJ2'), defaultValue='LawPlasticityJ2()',
                               group='plasticity',
-                              description=r"""the law of the group plasticity; with its defaults the material is elastic (#3545)"""),
+                              description=r"""the law of the group plasticity; with its defaults the material is elastic"""),
             MaterialParameter(pythonName='viscoelasticity', type=TypeSpec('LawViscoelasticMaxwell'), defaultValue='LawViscoelasticMaxwell()',
                               group='viscoelasticity',
-                              description=r"""the law of the group viscoelasticity; with its defaults the material is elastic (#3551)""")]
+                              description=r"""the law of the group viscoelasticity; with its defaults the material is elastic""")]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MaterialSolidBasic   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

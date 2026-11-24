@@ -2,7 +2,7 @@
 # This is an EXUDYN example
 #
 # Details:  a rigid body hanging on a 3D ANCF cable by a sliding joint: ObjectJointCurve on a MarkerBeamCurve over
-#           the chain of cable elements
+#           the chain of cable elements, on the shape of the cable elements (elementShape)
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-03-02
@@ -75,8 +75,10 @@ mRigidTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=[0,0.
 
 addSlidingJoint = True
 if addSlidingJoint:
-    #one curve marker over the chain of cable elements; the curve parameter s is the arc length along the cable
-    mCable = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements']))
+    #one curve marker over the chain of cable elements; the curve parameter s is the arc length along the cable;
+    #elementShape: the curve is the cable itself, the force of the joint acts on the nodes of its element only;
+    #False gives the curvature continuous B-spline of the nodes
+    mCable = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'], elementShape=True))
     #the data node: the active segment (-1: the one that contains s) and the initial curve parameter s
     nodeDataSJ = mbs.AddNode(NodeGenericData(initialCoordinates=[-1, slidingCoordinateInit], numberOfDataCoordinates=2))
     slidingJoint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mRigidTop, mCable], nodeNumber=nodeDataSJ))

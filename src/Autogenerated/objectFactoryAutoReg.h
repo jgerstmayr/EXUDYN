@@ -1001,6 +1001,17 @@ bool MainObjectJointCurveIsRegistered = ClassFactoryItemsSystemData<MainObject>:
 		return object;
 	});
 
+bool MainObjectJointCurve2DIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("JointCurve2D", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectJointCurve2D();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectJointCurve2D(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectJointCurve2D* vObject = new VisualizationObjectJointCurve2D();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectJointSliding2DIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("JointSliding2D", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectJointSliding2D();
