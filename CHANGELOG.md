@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 807 | 1.13.876 |
+| 1.13 | Newborn | 808 | 1.13.877 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.877** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Matrix3D(0.) and ConstSizeMatrix(0.) compile through the bool constructor: an uninitialized or an empty matrix (#3702)
+  - description: SlimMatrixBase has explicit SlimMatrixBase(bool), whose data is not initialized, and ConstSizeMatrixBase(bool init = true), the empty 0 x 0 matrix. A number converts to bool, so Matrix3D K(0.) or {Matrix3D(0.), ...} compiles and leaves the matrix uninitialized (found in ObjectContactCurveTriangle, whose first Jacobian was wrong by a factor of 8.5); with ConstSizeMatrix it is an empty matrix. The constructors from any number other than bool are deleted, so that such a line does not compile; a matrix of zeros is SetAll(0.), a diagonal one SetScalarMatrix.
+  - **notes:** SlimMatrix and ConstSizeMatrix refuse a number in the constructor at compile time: Matrix3D(0.) had left the matrix uninitialized, ConstSizeMatrix(0.) had given an empty matrix
+  - date resolved: **2026-11-24 14:47**, date raised: 2026-11-24
 - **1.13.876** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A floor for the tube contacts: flexible beams coming to rest on a plane (#3699)
   - description: A contact of a tube (a curve marker with a radius) against a plane, so that flexible beams lying on the ground come to rest; flexibleBeamsFalling.py with a floor until the beams rest.
   - **notes:** ObjectContactCurveTriangle: a tube - a curve marker with a radius, e.g. along beams - against a triangle or a planar quad of a rigid marker, a line contact by 4 Gauss points per segment of the curve with the contact law and friction of the primitive contacts; beams come to rest on a floor; flexibleBeamsFalling.py has one

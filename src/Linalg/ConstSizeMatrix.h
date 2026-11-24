@@ -35,6 +35,7 @@
 
 #include <initializer_list> //for initializer_list in constructor
 #include <ostream>          //ostream for matrix output as text
+#include <type_traits>      //the deleted constructor from a number
 #include <iostream>         //for cout @todo remove cout from class matrix ==> add Error handling
 
 #include "Utilities/ReleaseAssert.h"
@@ -59,6 +60,10 @@ public:
 		this->numberOfRows = 0;
 		this->numberOfColumns = 0;
 	}
+
+	//! a number would convert to bool and give the empty matrix; zeros: (rows, columns, 0.), diagonal: SetScalarMatrix (#3702)
+	template<typename U, typename std::enable_if<std::is_arithmetic<U>::value && !std::is_same<U, bool>::value, int>::type = 0>
+	ConstSizeMatrixBase(U) = delete;
 
 	ConstSizeMatrixBase(ConstSizeMatrixBase<T, dataSize> const& other) = default;
 	ConstSizeMatrixBase<T, dataSize>& operator=(ConstSizeMatrixBase<T, dataSize> const& other) = default;

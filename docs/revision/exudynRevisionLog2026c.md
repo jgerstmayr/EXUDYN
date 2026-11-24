@@ -7400,6 +7400,18 @@ right away.)*
 - flexibleBeamsFalling.py has the floor, one contact per beam, and runs 3 s (279 s): two beams slip off a rod and
   lie between the floor and the other rod, the third stays across the rods; raytraced at the start and at 3 s, looked
   at.
+<a id="rg5-2-10"></a>
+### RG5.2.10 — A number does not construct a SlimMatrix or a ConstSizeMatrix (2026-11-24, #3702)
+
+- `SlimMatrixBase` keeps `explicit SlimMatrixBase(bool)` for the uninitialized matrix of the templated code
+  (`Matrix3DBase<T> R(false)` in RigidBodyMath.h); `ConstSizeMatrixBase(bool init = true)` is its empty 0 x 0
+  matrix. A `0.` converted to bool and chose these: `Matrix3D K(0.)` was uninitialized (the first Jacobian of
+  ObjectContactCurveTriangle, RG23.7.11), `ConstSizeMatrix<9> A(0.)` empty. A constructor template from any
+  arithmetic type except bool is deleted in both classes, so such a line does not compile.
+- No code used the form: the build passed unchanged. The C++ unit tests are not compiled by default
+  (`performUnitTests`, setup.py), and they tested the constructors that exist, not the absence of one; static_asserts
+  in SlimMatrixUnitTests.h now state it (built with `--unittests`, RunCppUnitTests passed). ConstSizeMatrix never had
+  a constructor of a diagonal from a number; `SetScalarMatrix` does that, for both classes.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

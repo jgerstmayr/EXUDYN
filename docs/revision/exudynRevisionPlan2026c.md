@@ -1262,6 +1262,12 @@ Linux (gcc 13.3, WSL, 2026-11-12, RG4.28): Matrix3D as SlimMatrix and as ConstSi
 
 CLOSED 2026-11-12 (#3467; maintainer 2026-11-12: switch fully to the new Matrix3D, by the measured gains): the switch removed, Matrix3D = SlimMatrix<3,3>, Matrix3DBase<T> kept; the 3x3 cases of ConstSizeMatrix stay for Matrix3DF. [log](exudynRevisionLog2026c.md#rg4-30)
 
+#### **CLOSED_RG5.2.10** A number does not construct a SlimMatrix or a ConstSizeMatrix
+
+Found in RG23.7.11 (maintainer 2026-11-24: fix it the proposed way): Matrix3D K(0.) compiled through explicit SlimMatrixBase(bool) and left the matrix uninitialized; ConstSizeMatrix(0.) gave the empty matrix. #3702.
+
+CLOSED 2026-11-24: the constructors from a number other than bool deleted in both classes; static_asserts in SlimMatrixUnitTests.h. [log](exudynRevisionLog2026c.md#rg5-2-10)
+
 ### **CLOSED_RG5.3** Assemble the analytic Jacobians in parallel with ParallelFor and a cost per item
 
 CLOSED 2026-11-01 (maintainer 2026-11-01: the Jacobians revised as a whole): moved to RG9.11.5.

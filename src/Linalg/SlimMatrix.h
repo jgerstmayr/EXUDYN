@@ -66,6 +66,10 @@ public:
 	//! as ConstSizeMatrixBase(bool): the data is not initialized
 	explicit SlimMatrixBase(bool) {}
 
+	//! a number would convert to bool and leave the data uninitialized; zeros: SetAll(0.), diagonal: SetScalarMatrix (#3702)
+	template<typename U, typename std::enable_if<std::is_arithmetic<U>::value && !std::is_same<U, bool>::value, int>::type = 0>
+	SlimMatrixBase(U) = delete;
+
 	//! as ConstSizeMatrixBase(numberOfRows, numberOfColumns): the sizes must be rows and columns; data not initialized
 	SlimMatrixBase(Index numberOfRowsInit, Index numberOfColumnsInit)
 	{

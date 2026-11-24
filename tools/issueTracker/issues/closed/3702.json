@@ -1,0 +1,18 @@
+{
+  "number": 3702,
+  "title": "Matrix3D(0.) and ConstSizeMatrix(0.) compile through the bool constructor: an uninitialized or an empty matrix",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "SlimMatrixBase has explicit SlimMatrixBase(bool), whose data is not initialized, and ConstSizeMatrixBase(bool init = true), the empty 0 x 0 matrix. A number converts to bool, so Matrix3D K(0.) or {Matrix3D(0.), ...} compiles and leaves the matrix uninitialized (found in ObjectContactCurveTriangle, whose first Jacobian was wrong by a factor of 8.5); with ConstSizeMatrix it is an empty matrix. The constructors from any number other than bool are deleted, so that such a line does not compile; a matrix of zeros is SetAll(0.), a diagonal one SetScalarMatrix.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 14:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Linalg/SlimMatrix.h",
+  "line": "67",
+  "releaseNotes": "SlimMatrix and ConstSizeMatrix refuse a number in the constructor at compile time: Matrix3D(0.) had left the matrix uninitialized, ConstSizeMatrix(0.) had given an empty matrix",
+  "resolvedInVersion": "1.13.877"
+}

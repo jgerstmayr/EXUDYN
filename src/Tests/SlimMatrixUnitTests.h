@@ -54,6 +54,15 @@ inline bool SlimVectorTestSame(const SlimVector<n>& v, const SlimVector<n>& w)
 	return true;
 }
 
+//a number does not construct a matrix: it would convert to bool, the uninitialized (SlimMatrix) or the empty
+//(ConstSizeMatrix) matrix (#3702); bool stays, for the uninitialized matrix of the templated code
+static_assert(!std::is_constructible<Matrix3D, Real>::value && !std::is_constructible<Matrix3D, int>::value
+	&& !std::is_convertible<Real, Matrix3D>::value && std::is_constructible<Matrix3D, bool>::value,
+	"SlimMatrix: a number must not construct a matrix");
+static_assert(!std::is_constructible<ConstSizeMatrix<9>, Real>::value && !std::is_constructible<ConstSizeMatrix<9>, int>::value
+	&& !std::is_convertible<Real, ConstSizeMatrix<9>>::value && std::is_constructible<ConstSizeMatrix<9>, bool>::value,
+	"ConstSizeMatrix: a number must not construct a matrix");
+
 const lest::test slimMatrix_specific_test[] =
 {
 	CASE("SlimMatrix: the size is the type's, and the conversions to and from ConstSizeMatrix")
