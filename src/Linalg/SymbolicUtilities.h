@@ -245,6 +245,9 @@ protected:
 public:
 	SymbolicFunction() : //scalarType(true), vectorSize(0), 
 		returnValue() {};
+	//not copyable: a copy would share the copies of the threads and the leaves of the recording, and delete them (#3705)
+	SymbolicFunction(const SymbolicFunction&) = delete;
+	SymbolicFunction& operator=(const SymbolicFunction&) = delete;
 
 	//! set function name
 	void SetFunctionName(const STDstring& s) { functionName = s; }

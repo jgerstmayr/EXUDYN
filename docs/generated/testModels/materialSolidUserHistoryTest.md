@@ -131,8 +131,6 @@ userJ2 = MaterialSolidUser(density=density, damping=damping, stressUserFunction=
 qUser, SCview, mbsView, oUser, _ = Cantilever(userJ2)
 Compare('J2 plasticity, symbolic', qUser, qJ2, 1e-10)
 lastCoordinate = qUser[-1]
-#a recording of its own for the threads: one used by a living system and solved in threads in another corrupts the heap (#3705)
-userJ2.stressUserFunction = CreateSymbolicUserFunction(mbs, UFplasticityJ2, 'stressUserFunction', itemTypeName='MaterialSolidUser')
 qThreads, _, _, _, _ = Cantilever(userJ2, numberOfThreads=2)
 Compare('J2 plasticity, symbolic in two threads', qThreads, qJ2, 1e-10)
 plasticStrain = np.array([mbsJ2.GetObjectOutputSuperElement(oJ2, exu.OutputVariableType.StrainPlasticLocal, i) for i in clamped])

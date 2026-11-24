@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.883.dev1
+- Exudyn version = 1.13.884.dev1
 - last change = 2026-11-24
 - Number of issues = 3706
-- Number of resolved issues = 3660 (883 in current version)
+- Number of resolved issues = 3661 (884 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9204,6 +9204,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` A symbolic user function used by items of two living systems, solved with threads, corrupts the heap (#3705)
-  - description: One recording of CreateSymbolicUserFunction assigned to the loads (or the material) of a SystemContainer, then to those of a second SystemContainer while the first is still alive, both solved with simulationSettings.parallel.numberOfThreads = 2: the process ends with heap corruption (0xc0000374) or an access violation, also garbage text in an error (UnicodeDecodeError); the same recording solved 5 times in one system, or a new recording per system, is fine. Found with MaterialSolidUser (materialSolidUserTest.py keeps a system for its SolutionViewer and solves again in two threads: it passed by chance) and reproduced with LoadForceVector on 40 mass points. Present since the thread copies of the recordings (PrepareThreads, CurrentThreadCopy); the cause is not found yet.
-  - date raised: 2026-11-24

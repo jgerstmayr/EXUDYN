@@ -7529,6 +7529,26 @@ right away.)*
   of its Newton iterations - the first differing operation was not searched further, as nothing differs now.
 - The model is out of UnresolvedOnMacOS; the set keeps objectFFRFreducedOrderTest (numpy's eigenvalue solver) and the
   models of UnresolvedOnLinux (empty).
+<a id="rg4-49"></a>
+### RG4.49 — A symbolic user function shared by two systems in threads (2026-11-24, #3705)
+
+- **Cause**: `PythonUserFunctionBase::SetPythonUserFunction` (Symbolic.cpp) took the function by
+  `py::cast<PySymbolicUserFunction>(object)` - a temporary *copy* of the C++ object held by the Python object, by the
+  implicit copy constructor. The copy shared the raw pointers of `threadCopies`; its destructor (`Delete`,
+  `DeleteThreadCopies`) deleted the copies of the threads of the original. So every assignment of a recording to an
+  item after the recording had been evaluated in threads (`PrepareThreads` at the first threaded solve) left dangling
+  copies, used by the next threaded solve (the count of the copies was still right, so none were made again):
+  heap corruption 0xc0000374, an access violation or garbage text. Before a threaded solve there were no copies to
+  delete - why 'same' and 'fresh' of the reproduction passed, and 'keep' (a second system taking the recording of the
+  first after its solve) failed; with 1 load instead of 40 the freed memory was not reused yet and it passed by chance.
+- **Fix**: the function is taken as the pointer of the object (`py::cast<PySymbolicUserFunction*>`), which was already
+  stored as `symbolicFunction`; `SymbolicFunction` has its copy constructor and assignment deleted, so that no copy
+  can be made again (the build shows there was no other).
+- **symbolicUserFunctionThreadsTest.py**: a second system, built while the first lives, takes the two spring
+  recordings of the first after its solve in 4 threads; its positions equal those of 1 thread (0.0). On the build
+  before the fix the test crashes (0xc0000374, 3 of 3 runs), with the fix it passes; the reproduction
+  (tmp/issue/symbolicThreadsTwoSystems.py keep, and the variants with 2 and 4 threads, systems kept or not) passes.
+  materialSolidUserHistoryTest.py uses the recording of J2 for the threads again instead of a second one.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

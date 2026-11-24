@@ -340,12 +340,12 @@ void PythonUserFunctionBase<UFT>::SetPythonUserFunction(const PyUFobject& pyObje
 {
 	if (py::isinstance<Symbolic::PySymbolicUserFunction>(pyObjectInit))
 	{
-		const auto& symUF = py::cast<Symbolic::PySymbolicUserFunction>(pyObjectInit);
-		userFunction = symUF.GetSTDfunction<UFT>();
+		//the object pyObject holds, not a copy: the destructor of a copy deleted the copies of the threads (#3705)
+		symbolicFunction = py::cast<Symbolic::PySymbolicUserFunction*>(pyObjectInit);
+		userFunction = symbolicFunction->GetSTDfunction<UFT>();
 
 		*pyObject = pyObjectInit;
 		ufType = UserFunctionType::Symbolic;
-		symbolicFunction = py::cast<Symbolic::PySymbolicUserFunction*>(pyObjectInit); //the object pyObject holds
 		userFunctionAssignmentCount++;
 	}
 	else //all other cases

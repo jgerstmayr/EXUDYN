@@ -7,7 +7,8 @@
 #           points as ObjectUserBody with symbolic user functions - a constant mass matrix and a position - and
 #           spring-dampers without user functions between them, which are computed in the threads as the bodies; a
 #           rigid body on an ObjectConnectorRigidBodySpringDamper with a Python postNewtonStepUserFunction, whose
-#           loop is then computed in the main thread. The positions with 4 threads equal those with 1 thread.
+#           loop is then computed in the main thread. The positions with 4 threads equal those with 1 thread, also
+#           of a second system, built while the first lives, that takes the spring recordings of the first.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-25
@@ -47,8 +48,9 @@ def PostNewton(mbs, t, itemNumber, dataCoordinates, displacement, rotation, velo
     return [0, -1, dataCoordinates[0] + 1]
 
 n = 40
-def Solve(numberOfThreads):
-    """the system, solved with numberOfThreads; the positions of the mass points, user bodies and rigid body"""
+def Solve(numberOfThreads, shared=None):
+    """the system, solved with numberOfThreads; the positions of the mass points, user bodies and rigid body; shared
+    (a dict): its spring recordings are used, or the ones made here are put into it, with the SystemContainer"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     ground = mbs.AddObject(ObjectGround())
@@ -64,9 +66,12 @@ def Solve(numberOfThreads):
     for i in range(n):
         connectors.append(mbs.AddObject(ObjectConnectorSpringDamper(markerNumbers=[markers[i], markers[i+1]], referenceLength=1,
                                                                     stiffness=100 + i, damping=0.1)))
-        if i == 0:
+        if i == 0 and shared is not None and 'springs' in shared:
+            keep += shared['springs']
+        elif i == 0:
             keep += [CreateSymbolicUserFunction(mbs, SpringForce, 'springForceUserFunction', connectors[0]),
                      CreateSymbolicUserFunction(mbs, SpringForceSoft, 'springForceUserFunction', connectors[0])]
+            if shared is not None: shared.update({'springs': keep[0:2], 'SC': SC})
         mbs.SetObjectParameter(connectors[-1], 'springForceUserFunction', SpringForce if i == n//2 else keep[0])
     mbs.AddLoad(LoadForceVector(markerNumber=markers[-1], loadVector=[10, 0, 0]))
 
@@ -120,8 +125,11 @@ def Solve(numberOfThreads):
     return np.array(positions)
 
 serial = Solve(1)
-parallel = Solve(4)
-difference = float(np.max(np.abs(parallel - serial)))
+shared = {}
+parallel = Solve(4, shared)
+#the recordings of the first, living system: their copies for the threads stay valid when a second system takes them
+parallelSecond = Solve(4, shared)
+difference = float(max(np.max(np.abs(parallel - serial)), np.max(np.abs(parallelSecond - serial))))
 exu.Print('largest difference of 4 threads to 1 thread:', difference)
 
 u = float(np.sum(serial)) + int(difference > 1e-14)

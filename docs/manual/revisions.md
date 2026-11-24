@@ -117,6 +117,11 @@ the updated history, which the element keeps in its data node. Plasticity, visco
 laws: `materialSolidUserHistoryTest.py` reproduces `LawPlasticityJ2` and `LawViscoelasticMaxwell` to round-off. The
 output variable `HistoryLocal` gives the history of a material at a local position or a mesh node.
 
+**A symbolic user function shared by several systems in threads** (#3705): a recording assigned to an item after it
+had been evaluated in threads - e.g. to the items of a second system - deleted its copies for the threads, and the
+next solve with `parallel.numberOfThreads > 1` corrupted the heap or crashed; now one recording serves any number of
+items and systems.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.
