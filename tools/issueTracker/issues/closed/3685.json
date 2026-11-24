@@ -1,0 +1,15 @@
+{
+  "number": 3685,
+  "title": "ObjectContactCircleCable2D: the force on the circle counts the share of a neighbouring segment twice",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The force on the circle marker is summed from the accumulated nodal forces of the cable, so with two neighbouring segments in contact the share of the earlier segment is counted twice; the forces on the cable are right, the circle on a moving body gets a wrong force. ObjectContactFrictionCircleCable2D sums the contact forces and is right.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 04:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactCircleCable2D no longer counts the force share of a neighbouring segment twice in the force on the circle.",
+  "resolvedInVersion": "1.13.868"
+}

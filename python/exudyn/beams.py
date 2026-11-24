@@ -23,7 +23,7 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'GenerateStraightLineANCFCable2D', 'GenerateStraightLineANCFCable',
-    'GenerateBeamElementsAlongLine', 'GenerateStraightBeam', 'GenerateCircularArcANCFCable2D',
+    'GenerateBeamElementsAlongLine', 'GenerateBeamElementsAlongCurve', 'GenerateStraightBeam', 'GenerateCircularArcANCFCable2D',
     'CreateReevingCurve', 'PointsAndSlopes2ANCFCable2D', 'GenerateSlidingJoint',
     'GenerateAleSlidingJoint',
     ]
@@ -96,6 +96,22 @@ def GenerateStraightLineANCFCable(mbs, positionOfNode0, positionOfNode1, numberO
                                 nodeNumber0=nodeNumber0, nodeNumber1=nodeNumber1)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def _BeamNode(className, nodeType, position, A, slope):
+    """the node item of a beam of className at position, with the frame A = [t, n, b] of the cross section and the
+    slope (the derivative of the axis, for the ANCF cables)"""
+    from exudyn.rigidBodyUtilities import GetRigidBodyNode
+    p = list(position)
+    if className in ['ObjectANCFCable2D', 'ObjectALEANCFCable2D']:
+        return eii.NodePoint2DSlope1(referenceCoordinates=p[0:2] + list(slope[0:2]))
+    if className == 'ObjectANCFCable':
+        return eii.NodePointSlope1(referenceCoordinates=p + list(slope))
+    if className == 'ObjectBeamGeometricallyExact2D':
+        return eii.NodeRigidBody2D(referenceCoordinates=p[0:2] + [atan2(A[1, 0], A[0, 0])])
+    if className == 'ObjectANCFBeam':
+        return eii.NodePointSlope23(referenceCoordinates=p + list(A[:, 1]) + list(A[:, 2]))
+    return GetRigidBodyNode(nodeType, position=p, rotationMatrix=A)
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfElements,
                            beamTemplate=None,
                            gravity=[0,0,0],
@@ -143,7 +159,7 @@ def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfEleme
                                                  groundConstraintsStart=[True]*9, axisY=[0, 1, 0])
         #beamData['nodes'], beamData['elements'], ...; assemble and solve
     """
-    from exudyn.rigidBodyUtilities import ComputeOrthonormalBasis, GetRigidBodyNode
+    from exudyn.rigidBodyUtilities import ComputeOrthonormalBasis
     if beamTemplate is None or '__class__' not in beamTemplate.__dir__():
         raise ValueError('GenerateBeamElementsAlongLine: beamTemplate must be a beam object, e.g. ObjectANCFBeam(...)')
     className = str(beamTemplate.__class__.__name__)
@@ -178,15 +194,7 @@ def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfEleme
         raise ValueError('GenerateBeamElementsAlongLine: invalid beamTemplate "'+className+'" (maybe not implemented)')
     def Node(p):
         """the node of the beam type at the position p"""
-        if className in ['ObjectANCFCable2D', 'ObjectALEANCFCable2D']:
-            return eii.NodePoint2DSlope1(referenceCoordinates=list(p[0:2]) + list(direction[0:2]))
-        if className == 'ObjectANCFCable':
-            return eii.NodePointSlope1(referenceCoordinates=list(p) + list(direction))
-        if className == 'ObjectBeamGeometricallyExact2D':
-            return eii.NodeRigidBody2D(referenceCoordinates=list(p[0:2]) + [atan2(direction[1], direction[0])])
-        if className == 'ObjectANCFBeam':
-            return eii.NodePointSlope23(referenceCoordinates=list(p) + list(A[:, 1]) + list(A[:, 2]))
-        return GetRigidBodyNode(nodeType, position=list(p), rotationMatrix=A)
+        return _BeamNode(className, nodeType, p, A, direction)
     #3 nodes in an element: the middle node at the middle of the element
     numberOfNodes = 3 if (className in ['ObjectBeamGeometricallyExact2D', 'ObjectANCFBeam'] and len(beamTemplate.nodeNumbers) == 3) else 2
 
@@ -236,6 +244,158 @@ def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfEleme
             'constraintObjects': constraintObjects,
             'loads': loads,
             }
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def GenerateBeamElementsAlongCurve(mbs, curve, beamTemplate, numberOfElements=None, globalElementMaxLength=None,
+                                   nodesAtJoints=True, closed=None, nodeType=exudyn.NodeType.RotationEulerParameters,
+                                   gravity=[0,0,0], groundConstraintsStart=None, groundConstraintsEnd=None,
+                                   addCurveMarker=False):
+    """create beam elements of any beam type along a curve of exudyn.curves; the nodes lie on the curve with its frame
+    [t, n, b] as the frame of the cross section (n the local y-axis); the curved reference configuration is stress-free:
+    the ANCF elements get strainIsRelativeToReference = 1, ObjectBeamGeometricallyExact2D includeReferenceRotations =
+    True and the reference curvature of its element (the 2-node element the length of its chord; the quadratic axis of
+    the 3-node element follows the curve to a small strain), and
+    ObjectBeamGeometricallyExact takes its nodes as reference anyway
+
+    Args:
+        mbs: the system where beam elements are added
+        curve: an exudyn.curves.CurveBuilder, or the matrix of the segments (CurveMatrix, SplineCurve, CurveBuilder.Segments())
+        beamTemplate: a beam object (ObjectANCFCable2D, ObjectBeamGeometricallyExact2D, ObjectANCFCable, ObjectANCFBeam, ObjectBeamGeometricallyExact) with its properties; the size of nodeNumbers defines the order of ObjectBeamGeometricallyExact2D and ObjectANCFBeam (2 or 3 nodes); length and node numbers are filled in; the 2D beams need a curve in the x-y plane
+        numberOfElements: the number of elements, distributed over the pieces by their lengths, at least one per piece; or None
+        globalElementMaxLength: the largest element length, the elements of each piece of equal length; or None; one of numberOfElements and globalElementMaxLength must be given
+        nodesAtJoints: True: nodes at the joints of the pieces (of the CurveBuilder, else of the segments); False: the elements of equal length along the whole curve
+        closed: True for a closed chain, the last node being the first one; None: closed if the CurveBuilder is closed (False for a matrix)
+        nodeType: for ObjectBeamGeometricallyExact, the exudyn.NodeType of its rigid body nodes
+        gravity: a 3D list or np.array, containing the gravity vector or zero
+        groundConstraintsStart: a list of True/False values for the coordinates of the first node, constrained to ground; None for none
+        groundConstraintsEnd: a list of True/False values for the coordinates of the last node, constrained to ground; None for none
+        addCurveMarker: True: a MarkerBeamCurve on the elements, with the curve as reference curve, under 'curveMarker'
+
+    Returns:
+        returns a dict containing created items {'nodes', 'elements', 'nodePositions', 'constraintObjects', 'loads', 'curveParameters', 'curveMarker'}; curveParameters are the curve parameters of the nodes, curveMarker the marker or None
+
+    Example:
+        import numpy as np
+        import exudyn as exu
+        from exudyn.utilities import * #includes itemInterface
+        from exudyn.beams import GenerateBeamElementsAlongCurve
+        import exudyn.curves as curves
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        c = curves.CurveBuilder(position=[0, 0, 0], tangent=[1, 0, 0], up=[0, 0, 1])
+        c.Line(1.).Arc(radius=0.5, angle=np.pi, bank=np.pi/2).Line(1.)
+        section = exu.BeamSection()
+        section.stiffnessMatrix = np.diag([1e6, 4e5, 4e5, 50, 100, 100])
+        section.massPerLength = 1.
+        section.inertia = 1e-4*np.diag([2, 1, 1])
+        beamData = GenerateBeamElementsAlongCurve(mbs, c, ObjectBeamGeometricallyExact(nodeNumbers=[0, 0], sectionData=section),
+                                                  globalElementMaxLength=0.1, groundConstraintsStart=[True]*7)
+    """
+    from exudyn.cUtilities import Curve
+    from exudyn.curves import CurveBuilder, CurveMatrix
+    if isinstance(curve, CurveBuilder):
+        segments = curve.Segments()
+        joints = list(curve.joints)
+        if closed is None: closed = curve.closed
+    else:
+        segments = CurveMatrix([curve])
+        joints = list(np.concatenate([[0.], np.cumsum(segments[:, 1])]))
+        if closed is None: closed = False
+    if beamTemplate is None or '__class__' not in beamTemplate.__dir__():
+        raise ValueError('GenerateBeamElementsAlongCurve: beamTemplate must be a beam object, e.g. ObjectANCFBeam(...)')
+    className = str(beamTemplate.__class__.__name__)
+    if className not in ['ObjectANCFCable2D', 'ObjectANCFCable', 'ObjectBeamGeometricallyExact2D', 'ObjectANCFBeam', 'ObjectBeamGeometricallyExact']:
+        raise ValueError('GenerateBeamElementsAlongCurve: invalid beamTemplate "'+className+'"')
+    if (numberOfElements is None) == (globalElementMaxLength is None):
+        raise ValueError('GenerateBeamElementsAlongCurve: give either numberOfElements or globalElementMaxLength')
+    c = Curve(segments)
+    length = c.Length()
+    if not nodesAtJoints: joints = [0., length]
+    pieces = [joints[i + 1] - joints[i] for i in range(len(joints) - 1)]
+    if globalElementMaxLength is not None:
+        if not globalElementMaxLength > 0: raise ValueError('GenerateBeamElementsAlongCurve: globalElementMaxLength must be positive')
+        counts = [max(1, int(np.ceil(piece/globalElementMaxLength - 1e-12))) for piece in pieces]
+    else:
+        if numberOfElements != int(numberOfElements) or numberOfElements < len(pieces):
+            raise ValueError('GenerateBeamElementsAlongCurve: numberOfElements must be an integer, at least the number of pieces ('+str(len(pieces))+')')
+        counts = [max(1, int(round(numberOfElements*piece/length))) for piece in pieces]
+        while sum(counts) > numberOfElements: counts[int(np.argmax([counts[i] if counts[i] > 1 else 0 for i in range(len(counts))]))] -= 1
+        while sum(counts) < numberOfElements: counts[int(np.argmax([pieces[i]/counts[i] for i in range(len(counts))]))] += 1
+    #the curve parameters of the element ends
+    sEnds = [joints[0]]
+    for (i, n) in enumerate(counts):
+        sEnds += list(joints[i] + (joints[i + 1] - joints[i])*np.arange(1, n + 1)/n)
+
+    numberOfNodes = 3 if (className in ['ObjectBeamGeometricallyExact2D', 'ObjectANCFBeam'] and len(beamTemplate.nodeNumbers) == 3) else 2
+    is2D = className in ['ObjectANCFCable2D', 'ObjectBeamGeometricallyExact2D']
+    def State(s):
+        e = c.Evaluate(c.FindSegment(s), s)
+        return np.array(e['position']), np.array(e['frame'])
+    def NodeItem(s):
+        position, A = State(s)
+        if is2D and (abs(position[0][2]) > 1e-12*max(1., length) or abs(A[2, 0]) > 1e-12):
+            raise ValueError('GenerateBeamElementsAlongCurve: the 2D beams need a curve in the x-y plane')
+        return _BeamNode(className, nodeType, position[0], A, position[1])
+
+    if className in ['ObjectANCFCable2D', 'ObjectANCFCable', 'ObjectANCFBeam']:
+        beamTemplate.strainIsRelativeToReference = 1.
+    elif className == 'ObjectBeamGeometricallyExact2D':
+        beamTemplate.includeReferenceRotations = True #with the reference curvature of each element, below
+
+    nDOFnode = len(NodeItem(sEnds[0]).referenceCoordinates)
+    for constraints in [groundConstraintsStart, groundConstraintsEnd]:
+        if constraints is not None and len(constraints) != nDOFnode:
+            raise ValueError('GenerateBeamElementsAlongCurve: the ground constraints must have the size '+str(nDOFnode)+' of the coordinates of the node')
+
+    nodes = [mbs.AddNode(NodeItem(sEnds[0]))]
+    curveParameters = [sEnds[0]]
+    nodePositions = [State(sEnds[0])[0][0].tolist()]
+    elements, loads = [], []
+    nElements = len(sEnds) - 1
+    for i in range(nElements):
+        if numberOfNodes == 3:
+            sMid = 0.5*(sEnds[i] + sEnds[i + 1])
+            nodes += [mbs.AddNode(NodeItem(sMid))]
+            curveParameters += [sMid]
+            nodePositions += [State(sMid)[0][0].tolist()]
+        if closed and i == nElements - 1:
+            nodes += [nodes[0]]
+        else:
+            nodes += [mbs.AddNode(NodeItem(sEnds[i + 1]))]
+            curveParameters += [sEnds[i + 1]]
+            nodePositions += [State(sEnds[i + 1])[0][0].tolist()]
+        beamTemplate.length = sEnds[i + 1] - sEnds[i]
+        if className == 'ObjectBeamGeometricallyExact2D':
+            #the curvature of the reference rotations is its reference curvature; the 2-node element has the length of
+            #its chord, so that the axial strain of its straight reference axis vanishes at its integration point
+            A0, A1 = State(sEnds[i])[1], State(sEnds[i + 1])[1]
+            angle = atan2(A0[0, 0]*A1[1, 0] - A0[1, 0]*A1[0, 0], A0[0, 0]*A1[0, 0] + A0[1, 0]*A1[1, 0])
+            pEnd = np.array(nodePositions[0] if (closed and i == nElements - 1) else nodePositions[-1])
+            if numberOfNodes == 2:
+                beamTemplate.length = cMath.norm(pEnd - np.array(nodePositions[-2 if not (closed and i == nElements - 1) else -1]))
+            beamTemplate.referenceCurvature = angle/beamTemplate.length
+        beamTemplate.nodeNumbers[0:numberOfNodes] = nodes[-numberOfNodes:]
+        oBeam = mbs.AddObject(beamTemplate)
+        elements += [oBeam]
+        if cMath.norm(gravity) != 0:
+            loads += [mbs.AddLoad(eii.Gravity(markerNumber=mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=oBeam)), loadVector=gravity))]
+    if closed: nodes = nodes[:-1]
+
+    constraintObjects = []
+    lastNode = nodes[0] if closed else nodes[-1]
+    for (constraints, node, position) in [(groundConstraintsStart, nodes[0], nodePositions[0]), (groundConstraintsEnd, lastNode, nodePositions[-1])]:
+        if constraints is not None:
+            mGround = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=mbs.AddNode(eii.NodePointGround(referenceCoordinates=position)), coordinate=0))
+            for j in range(len(constraints)):
+                if constraints[j] != 0:
+                    mNode = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=node, coordinate=j))
+                    constraintObjects += [mbs.AddObject(eii.CoordinateConstraint(markerNumbers=[mGround, mNode]))]
+    curveMarker = None
+    if addCurveMarker:
+        curveMarker = mbs.AddMarker(eii.MarkerBeamCurve(bodyNumbers=elements, closed=bool(closed), referenceSegments=segments,
+                                                        visualization=eii.VMarkerBeamCurve(show=False)))
+    return {'nodes': nodes, 'elements': elements, 'nodePositions': nodePositions, 'constraintObjects': constraintObjects,
+            'loads': loads, 'curveParameters': curveParameters, 'curveMarker': curveMarker}
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @Deprecated('1.11.0', 2029, use='beams.GenerateBeamElementsAlongLine')

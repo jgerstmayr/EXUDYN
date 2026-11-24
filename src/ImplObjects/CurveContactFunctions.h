@@ -73,7 +73,9 @@ namespace CurveContact {
 	//! distance from s[0], s[1], on segment[0], segment[1] or with switchSegments on the segments that contain them;
 	//! each step limited to the distance of the curves; where the Hessian is not positive definite, s[0] is kept and
 	//! s[1] goes to the point of curve 1 closest to curve 0 there (unique = false: parallel curves, a ring about an
-	//! axis); the parameters within open curves; false if it did not converge
+	//! axis); the parameters within open curves: a parameter at the end of its curve whose step points outwards stays
+	//! there and the other one takes the Newton step of its own (the closest point to an end, #3683); false if it did
+	//! not converge
 	inline bool ClosestPointsOfCurves(const CSystemData& cSystemData, const CMarker& marker0, const CMarker& marker1,
 		Index segment[2], Real s[2], bool switchSegments, ConfigurationType configuration, bool& unique)
 	{
@@ -118,6 +120,20 @@ namespace CurveContact {
 			{
 				step[0] = 0.;
 				step[1] = (h11 > 0.) ? -g[1] / h11 : -EXUstd::SignReal(g[1]) * limit[1];
+			}
+			//a parameter at the end of an open curve that would leave it: fixed there, the other one by its own Newton step
+			const Real hkk[2] = { h00, h11 };
+			for (Index k = 0; k < 2; k++)
+			{
+				const bool atEnd = !periodic[k] && ((s[k] <= sStart[k] && step[k] < 0.) || (s[k] >= sEnd[k] && step[k] > 0.));
+				if (atEnd)
+				{
+					const Index j = 1 - k;
+					step[k] = 0.;
+					step[j] = (hkk[j] > 0.) ? -g[j] / hkk[j] : -EXUstd::SignReal(g[j]) * limit[j];
+					if (!periodic[j] && ((s[j] <= sStart[j] && step[j] < 0.) || (s[j] >= sEnd[j] && step[j] > 0.))) { step[j] = 0.; }
+					break;
+				}
 			}
 			bool converged = true;
 			for (Index k = 0; k < 2; k++)

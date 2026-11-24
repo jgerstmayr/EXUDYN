@@ -1,0 +1,15 @@
+{
+  "number": 3683,
+  "title": "The closest points of two tubes when beams lie on each other: the non-converging iterations analysed; flexibleBeamsFalling.py longer",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "A run of flexibleBeamsFalling.py to 1.5 s logged many closest-point iterations of ObjectContactCurveCurve that did not converge once the beams lay on each other. The cause is analysed and removed, and the example runs until the beams are at rest.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 04:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactCurveCurve finds the closest points also at the end of an open curve, e.g. a beam end lying on another beam; flexibleBeamsFalling.py runs until 1.6 s.",
+  "resolvedInVersion": "1.13.866"
+}

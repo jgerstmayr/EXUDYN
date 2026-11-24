@@ -101,6 +101,7 @@ createSphereQuadContact
 createSphereQuadContact2
 createSphereTriangleContact
 ctrlCStopTest
+curveBuilderBeamsTest
 curvesTest
 cUtilitiesTest
 cylinderContactTest

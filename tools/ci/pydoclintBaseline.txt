@@ -30,8 +30,6 @@ python/exudyn/basicUtilities.py
     DOC202: Function `RecoverSolutionFile` has a return section in docstring, but there are no return statements or annotations
 --------------------
 python/exudyn/beams.py
-    DOC101: Function `GenerateBeamElementsAlongLine`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `GenerateBeamElementsAlongLine`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [EA: , EI: , GA: ].
     DOC104: Function `CreateReevingCurve`: Arguments are the same in the docstring and the function signature, but are in a different order.
     DOC101: Function `GenerateSlidingJoint`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `GenerateSlidingJoint`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [cableObjectList: , localMarkerIndexOfStartCable: , markerBodyPositionOfSlidingBody: , mbs: , slidingCoordinateStartPosition: ].

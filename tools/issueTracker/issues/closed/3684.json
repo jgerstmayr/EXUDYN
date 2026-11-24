@@ -1,0 +1,15 @@
+{
+  "number": 3684,
+  "title": "A car rolling on wheels on the flexible roller coaster track, with ObjectContactCircleCurve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "rollerCoasterFlexible.py guides the car by ObjectJointCurve with locked rotations; a version with wheels (or rollers) in contact with the tubes of the flexible track by ObjectContactCircleCurve shows the rolling on a deforming rail.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 04:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "rollerCoasterFlexible.py runs the car on two bogies with wheels and guide rollers on two rails of the flexible track, through ObjectContactCircleCurve.",
+  "resolvedInVersion": "1.13.867"
+}

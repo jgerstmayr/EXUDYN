@@ -1,0 +1,15 @@
+{
+  "number": 3687,
+  "title": "beams.GenerateBeamElementsAlongCurve: beam elements of any type along the segments of a curve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Beam elements of every beam type along a curve of exudyn.curves, with a number of elements or a global maximum element length, nodes at the joints of the pieces, closed chains, the nodes on the curve with its frames; optionally the curve marker on the chain (beamCurves.md, B4).",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 04:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "beams.GenerateBeamElementsAlongCurve creates beam elements of every beam type along a curve, stress-free in the curved reference configuration.",
+  "resolvedInVersion": "1.13.870"
+}

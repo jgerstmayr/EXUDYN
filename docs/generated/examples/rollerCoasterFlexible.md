@@ -12,12 +12,17 @@ You can view and download this file on Github: [rollerCoasterFlexible.py](https:
 #
 # Details:  The roller coaster of rollerCoaster.py on a flexible track: the track is a closed chain of geometrically
 #           exact beam elements (ObjectBeamGeometricallyExact) along the same spline, clamped on posts every few
-#           meters, and the car runs on MarkerBeamCurve over the chain, with the spline as its reference curve, so
-#           that the car follows the exact track where the track is undeformed. The rails sag under the weight of the
-#           car between the posts and swing after it has passed; ObjectJointCurve keeps the car on the deformed track
-#           with its rotations locked to the frame of the curve, which turns with the twist of the beams. The
-#           track sags under its weight first, by a static solution; a thin grey line shows the undeformed track,
+#           meters, with two tubular rails beside the girder. With carOnWheels the car rolls on two bogies, which turn
+#           about its long axis with the twist of the track: each has a running wheel on top of each rail, a rigid body
+#           on a revolute joint in contact with the rail by ObjectContactCircleCurve with friction, and guide rollers
+#           without friction below and outside the rails; the rails are MarkerBeamCurve on the chain at a point of
+#           the cross section (sectionOffset), with the offset of the spline as reference curve;
+#           else ObjectJointCurve keeps the car on the curve of the axis with its rotations locked to the frame
+#           of the curve. The rails sag under the weight of the car between the posts and swing after it has passed.
+#           The track sags under its weight first, by a static solution; a thin grey line shows the undeformed track,
 #           and deformationScale draws the deflection of the track larger (the car is drawn where it is).
+#           The car on wheels runs 8 s, the drop, the loop and the first turn, in about 40 minutes (the contacts have
+#           numerical Jacobians); with the joint 20 s, more than a lap, in a minute.
 #           Printed: the sag under the weight, the largest deflection below the car and the largest load factor.
 #
 # Author:   Johannes Gerstmayr
@@ -70,9 +75,20 @@ section.dampingMatrix = 5e-4*section.stiffnessMatrix #Kelvin-Voigt damping of th
 rhoA = 40.
 section.massPerLength = rhoA
 section.inertia = rhoA*np.diag([0.08, 0.04, 0.04])
+#the rails: tubes of radius rRail at (yRail, +-zRail) of the cross section, on arms beside the girder
+carOnWheels = True #False: the car on ObjectJointCurve along the axis
+rRail, yRail, zRail = 0.05, -0.1, 0.55
 sectionGeometry = exu.BeamSectionGeometry()
 box = exu.Vector2DList()
-for p in [[-0.25, -0.45], [-0.05, -0.45], [-0.05, 0.45], [-0.25, 0.45]]: #(y, z) of the cross section, below the car
+def RailPoints(zCenter, psi0, psi1):
+    #the points (y, z) of a rail tube from the angle psi0 to psi1 in the (z, y) plane
+    return [[yRail + rRail*cMath.sin(psi), zCenter + rRail*cMath.cos(psi)] for psi in np.linspace(psi0, psi1, 12)]
+armAngle = cMath.asin(0.6) #where the arms of half height 0.6 rRail meet the tubes
+outline = ([[-0.25, -0.45], [-0.25, 0.45], [yRail - 0.6*rRail, 0.45]] + RailPoints(zRail, np.pi + armAngle, 3*np.pi - armAngle) +
+           [[yRail + 0.6*rRail, 0.45], [-0.05, 0.45], [-0.05, -0.45], [yRail + 0.6*rRail, -0.45]] + RailPoints(-zRail, armAngle, 2*np.pi - armAngle) +
+           [[yRail - 0.6*rRail, -0.45]]) #(y, z) of the cross section: the girder below the car and the arms with the rails
+if not carOnWheels: outline = [[-0.25, -0.45], [-0.05, -0.45], [-0.05, 0.45], [-0.25, 0.45]]
+for p in outline:
     box.Append(p)
 sectionGeometry.polygonalPoints = box
 nodes, frames, positions = [], [], []
@@ -127,6 +143,13 @@ sagMax = max(cMath.norm(sagged[i] - np.array(curve.Evaluate(curve.FindSegment(i*
 #the car of rollerCoaster.py, its frame on the frame of the curve at s = 0, on the sagging track: x along the track,
 #y up, z sideways
 start = mbs.GetMarkerCurveOutput(mTrack, s=0.)
+if carOnWheels: #the car on the chord of its axles at s = -0.6 and 0.6, so that all four running wheels touch the rails
+    front, rear = mbs.GetMarkerCurveOutput(mTrack, s=0.6), mbs.GetMarkerCurveOutput(mTrack, s=length - 0.6)
+    chord = np.array(front['position'][0]) - np.array(rear['position'][0])
+    up = np.array(front['frame'])[:, 1] + np.array(rear['frame'])[:, 1]
+    axleUp = {-0.6: np.array(rear['frame'])[:, 1], 0.6: np.array(front['frame'])[:, 1]} #the up directions of the track at the axles
+    start['frame'] = np.array(curves.CurveState(curves.LineSegment([0, 0, 0], chord, normal=up), 0.)['frame'])
+    start['position'][0] = 0.5*(np.array(front['position'][0]) + np.array(rear['position'][0]))
 v0, mCar = 4., 500.
 sizeCar = [1.6, 0.6, 1.0]
 tangent = np.array(start['position'][1])
@@ -136,21 +159,97 @@ car = mbs.CreateRigidBody(inertia=InertiaCuboid(density=mCar/np.prod(sizeCar), s
                           initialAngularVelocity=v0/cMath.norm(tangent)*np.array(start['curvature']), gravity=[0, 0, -g],
                           graphicsDataList=[graphics.Brick(centerPoint=[0, 0.45, 0], size=sizeCar, color=graphics.color.red),
                                             graphics.Brick(centerPoint=[-0.3, 0.9, 0], size=[0.5, 0.4, 0.8], color=graphics.color.lightgrey)])
-nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
-joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=car)), mTrack], nodeNumber=nData,
-                                       constrainRotations=[1, 1, 1], visualization=VObjectJointCurve(show=False)))
-sForce = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.Force))
-sS = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.SlidingCoordinate))
-sPosition = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.Position))
+if not carOnWheels:
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+    joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=car)), mTrack], nodeNumber=nData,
+                                           constrainRotations=[1, 1, 1], visualization=VObjectJointCurve(show=False)))
+    sForce = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.Force))
+    sS = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.SlidingCoordinate))
+    sPosition = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.Position))
+else:
+    #the rails: curves on the chain at the points of the rails in the cross section, with the offset curve of the
+    #spline as reference curve, quintic in each element from the position, frame and their derivatives
+    def RailSegments(offset):
+        def State(s):
+            e = curve.Evaluate(curve.FindSegment(s), s)
+            r, F, F_s = np.array(e['position']), np.array(e['frame']), np.array(e['frame_s'])
+            return r[0] + F @ offset, r[1] + F_s @ offset, F[:, 1]
+        rows = []
+        for k in range(nElements):
+            s0, s1 = k*h, (k + 1)*h
+            (p0, t0, d0), (p1, t1, d1) = State(s0), State(s1)
+            a0 = (State(s0 + 1e-5)[1] - State(s0 - 1e-5)[1])/2e-5 #the second derivative by differences
+            a1 = (State(s1 + 1e-5)[1] - State(s1 - 1e-5)[1])/2e-5
+            rows.append(curves.HermiteSegment(p0, p1, t0, t1, h, a0, a1, d0, d1))
+        return curves.CurveMatrix(rows)
+    rails = [mbs.AddMarker(MarkerBeamCurve(bodyNumbers=beams, closed=True, sectionOffset=[yRail, side*zRail],
+                                           referenceSegments=RailSegments(np.array([0, yRail, side*zRail])),
+                                           visualization=VMarkerBeamCurve(show=False))) for side in [1, -1]]
+    #two bogies under the car, at the axles x = -0.6 and 0.6, each on a revolute joint about the x-axis of the car, so
+    #that they follow the twist of the track; on each bogie and rail a running wheel on top, rolling with friction on
+    #a revolute joint, and two guide rollers without friction, fixed to the bogie: below the rail and outside it.
+    #The positions in the frame of the car (x along the track, y up, z sideways): [x, y, z], the radius, the axis,
+    #the clearance to the rail, rolling
+    rWheel, rSmall, clearance, mWheel, mBogie = 0.1, 0.06, 0.003, 10., 30.
+    A0 = np.array(start['frame'])
+    omega0 = v0/cMath.norm(tangent)*np.array(start['curvature']) #global
+    vCar = v0*tangent/cMath.norm(tangent)
+    contactLaw = dict(contactStiffness=2e7, contactDamping=1e4, curveRadius=rRail)
+    contacts = []
+    for x in [-0.6, 0.6]:
+        #the bogie turned about the x-axis of the car to the frame of the track at its axle
+        up = axleUp[x]
+        angle = cMath.atan2(np.cross(A0[:, 1], up) @ A0[:, 0], A0[:, 1] @ up)
+        AB = A0 @ RotationMatrixX(angle)
+        center = np.array(start['position'][0]) + A0 @ np.array([x, yRail, 0])
+        bogie = mbs.CreateRigidBody(inertia=InertiaCuboid(density=mBogie/(0.3*0.1*1.2), sideLengths=[0.3, 0.1, 1.2]),
+                                    referencePosition=center, referenceRotationMatrix=AB, initialVelocity=vCar + np.cross(omega0, center - np.array(start['position'][0])),
+                                    initialAngularVelocity=omega0, gravity=[0, 0, -g],
+                                    graphicsDataList=[graphics.Brick(centerPoint=[0, 0.02, 0], size=[0.3, 0.06, 1.0], color=graphics.color.grey)])
+        mbs.CreateRevoluteJoint(itemNumbers=[car, bogie], position=center, axis=A0[:, 0], useGlobalFrame=True, show=False)
+        for (k, side) in enumerate([1, -1]):
+            for (local, radius, axis, gap, rolling) in [([0, rRail + rWheel, side*zRail], rWheel, 2, 0., True), #in the frame of the bogie
+                                                        ([0, -rRail - rSmall - clearance, side*zRail], rSmall, 2, clearance, False),
+                                                        ([0, 0, side*(zRail + rRail + rSmall + clearance)], rSmall, 1, clearance, False)]:
+                position = center + AB @ np.array(local)
+                axisGlobal = AB[:, axis]
+                wheelGraphics = [graphics.Cylinder(pAxis=-0.02*np.eye(3)[axis], vAxis=0.04*np.eye(3)[axis], radius=radius,
+                                                   color=graphics.color.darkgrey, nTiles=24, addEdges=True)]
+                if rolling:
+                    #rolling at the start: the lowest point of the wheel at rest relative to the rail
+                    spin = -(np.cross(axisGlobal, -radius*AB[:, 1]) @ vCar)/(radius**2)
+                    wheel = mbs.CreateRigidBody(inertia=InertiaCylinder(density=mWheel/(np.pi*radius**2*0.04), length=0.04, outerRadius=radius, axis=axis),
+                                                referencePosition=position, referenceRotationMatrix=AB,
+                                                initialVelocity=vCar + np.cross(omega0, position - np.array(start['position'][0])),
+                                                initialAngularVelocity=omega0 + spin*axisGlobal, gravity=[0, 0, -g], graphicsDataList=wheelGraphics)
+                    mbs.CreateRevoluteJoint(itemNumbers=[bogie, wheel], position=position, axis=axisGlobal, useGlobalFrame=True, show=False)
+                    mWheelCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=wheel))
+                    friction = dict(dynamicFriction=0.2, frictionProportionalZone=0.1)
+                else:
+                    mbs.SetObjectParameter(bogie, 'VgraphicsData', mbs.GetObjectParameter(bogie, 'VgraphicsData') +
+                                           [graphics.Move(item, np.array(local), np.eye(3)) for item in wheelGraphics])
+                    mWheelCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bogie, localPosition=local))
+                    friction = {}
+                nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1 if gap == 0 else 1, x % length, 0, 0, 0]))
+                contacts.append(mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheelCenter, rails[k]], nodeNumber=nData, circleRadius=radius,
+                                                                       circleAxis=np.eye(3)[axis], **contactLaw, **friction,
+                                                                       visualization=VObjectContactCircleCurve(show=False))))
+    #the load factor from the forces of all contacts on the car, the position of the car along the track by the first wheel
+    sForces = [mbs.AddSensor(SensorObject(objectNumber=c, storeInternal=True, outputVariableType=exu.OutputVariableType.Force)) for c in contacts]
+    sS = mbs.AddSensor(SensorObject(objectNumber=contacts[6], storeInternal=True, outputVariableType=exu.OutputVariableType.SlidingCoordinate))
+    sPosition = mbs.AddSensor(SensorObject(objectNumber=contacts[6], storeInternal=True, outputVariableType=exu.OutputVariableType.Position))
 mbs.Assemble()
+if carOnWheels: #the sagging rail, for the deflection under the first running wheel
+    sagged = [mbs.GetMarkerCurveOutput(rails[0], s=i*ds)['position'][0] for i in range(int(length/ds) + 1)]
 
-tEnd = 20
+tEnd = 8 if carOnWheels else 20 #the wheels through the drop and the loop; the joint for more than a lap
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/2e-3)
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.9 #little numerical damping: the energy of the car is needed for the climb at the end
 simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize = False #the wheel contacts would reduce the step at each impact
 simulationSettings.solution.file.writePeriod = 0.02
 simulationSettings.solution.sensors.writePeriod = 0.02
 
@@ -169,12 +268,18 @@ SC.renderer.DoIdleTasks()
 mbs.SolveDynamic(simulationSettings)
 SC.renderer.Stop()
 
-#the deflection of the track below the car: the distance of the curve point of the joint from the sagging track at its s
+#the deflection of the track below the car: the distance of the curve point of the joint from the sagging track at its
+#s; with the wheels, the contact point of the first running wheel on the rail against the sagging rail, less its radius
 sData = mbs.GetSensorStoredData(sS)[:, 1]
 pData = mbs.GetSensorStoredData(sPosition)[:, 1:4]
-deflections = [cMath.norm(p - sagged[int(round((s % length)/ds))]) for (s, p) in zip(sData, pData)]
-forces = mbs.GetSensorStoredData(sForce)[:, 1:4]
-loadFactor = max(cMath.norm(f) for f in forces)/(mCar*g)
+if not carOnWheels:
+    deflections = [cMath.norm(p - sagged[int(round((s % length)/ds))]) for (s, p) in zip(sData, pData)]
+    forces = mbs.GetSensorStoredData(sForce)[:, 1:4]
+    loadFactor = max(cMath.norm(f) for f in forces)/(mCar*g)
+else:
+    deflections = [abs(cMath.norm(p - sagged[int(round((s % length)/ds))]) - rRail) for (s, p) in zip(sData, pData)]
+    forces = sum(mbs.GetSensorStoredData(sensor)[:, 1:4] for sensor in sForces) #on the wheels, from the rails
+    loadFactor = max(cMath.norm(f) for f in forces)/((mCar + 2*mBogie + 4*mWheel)*g)
 exu.Print('track length', length, ', laps', sData[-1]/length, ', sag of the track under its weight', sagMax,
           'm, largest deflection of the track below the car', max(deflections), 'm, largest load factor', loadFactor)
 mbs.SolutionViewer()

@@ -187,7 +187,7 @@ namespace ScopePlot
 
 	void AddScope(const VSettingsScope& scope, const VSettingsScopes& style, const std::vector<Curve>& curves, const Vector2D& xRange,
 		const Float4& regionPixels, float fontSize, Graphics& graphics, const std::vector<StaticItem>& statics,
-		const Vector2D* yRange, std::array<Real, 4>* drawnRange, std::array<float, 4>* boxOut)
+		const Vector2D* yRange, std::array<Real, 4>* drawnRange, std::array<float, 4>* boxOut, const STDstring& automaticYLabel)
 	{
 		const float lineWidth = style.lineWidth;
 		const float cw = characterWidthFactor * fontSize;
@@ -227,8 +227,8 @@ namespace ScopePlot
 		//the plot area; the labels of the vertical axis decide the left margin; a small scope leaves out the axis labels
 		const bool withLabels = (y1 - y0) > 5.5f * ch;
 		const STDstring xLabel = withLabels ? scope.xLabel : STDstring();
-		const STDstring yLabel = withLabels ? scope.yLabel : STDstring();
-		const float top = y1 - pad - (yLabel.size() ? ch : 0.5f * ch);
+		const STDstring yLabel = withLabels ? (scope.yLabel.size() ? scope.yLabel : automaticYLabel) : STDstring();
+		const float top = y1 - pad - 0.5f * ch;
 		const float bottom = y0 + pad + ch + (xLabel.size() ? ch : 0.f);
 		if (top - bottom < 1.5f * ch) { return; } //nothing more fits
 		Real ySpacing = TickSpacing(yMax - yMin, std::max(2.f, (top - bottom) / (2.5f * ch)));
@@ -236,7 +236,8 @@ namespace ScopePlot
 		if (yLast - yFirst > 100) { yLast = yFirst + 100; }
 		size_t yLabelChars = 1;
 		for (Index k = yFirst; k <= yLast; k++) { yLabelChars = std::max(yLabelChars, TickLabel(k * ySpacing, ySpacing).size()); }
-		const float left = x0 + pad + (float)yLabelChars * cw + 0.5f * pad;
+		const float yLabelWidth = yLabel.size() ? ch : 0.f; //the vertical label left of the tick labels
+		const float left = x0 + pad + yLabelWidth + (float)yLabelChars * cw + 0.5f * pad;
 		const float right = x1 - pad - 2.f * cw;
 		if (right - left < 4.f * fontSize) { return; }
 		const Float4 box({ left, bottom, right, top });
@@ -298,9 +299,10 @@ namespace ScopePlot
 		{
 			graphics.AddText(Float2({ 0.5f * (left + right) - 0.5f * (float)xLabel.size() * cw, y0 + 0.5f * pad }), xLabel, style.axesColor, fontSize);
 		}
-		if (yLabel.size())
+		if (yLabel.size()) //turned about its start, so that it lies left of x0 + pad + ch, centred on the plot height
 		{
-			graphics.AddText(Float2({ left, top + 0.2f * pad }), yLabel, style.axesColor, fontSize);
+			float length = (float)yLabel.size() * cw;
+			graphics.AddText(Float2({ x0 + pad + ch, std::max(bottom, 0.5f * (bottom + top - length)) }), yLabel, style.axesColor, fontSize, true);
 		}
 
 		//the lines, between the static items behind and in front of them
@@ -493,6 +495,31 @@ namespace ScopePlot
 					LineName(*mainSensors[row[0]], *sensorY, component, componentsY) + overX });
 			}
 		}
+	}
+
+	//! the label of the vertical axis from the lines: the output variable if all lines show the same one, with the
+	//! component if they show the same one of a vector or tensor ("Position Y"); empty for loads, user functions,
+	//! different variables and no lines (#3682)
+	STDstring AutomaticYLabel(const std::vector<LineSource>& sources)
+	{
+		if (sources.empty()) { return ""; }
+		STDstring variable;
+		Index component = sources[0].componentY;
+		for (const LineSource& source : sources)
+		{
+			SensorType type = source.sensorY->GetType();
+			if (type == SensorType::Load || type == SensorType::UserFunction) { return ""; }
+			STDstring name = VariableName(*source.sensorY);
+			if (variable.size() && name != variable) { return ""; }
+			variable = name;
+			if (source.componentY != component) { component = -1; }
+		}
+		if (component >= 0)
+		{
+			STDstring componentName = ComponentName(variable, component);
+			if (componentName[0] != '[') { return variable + " " + componentName; }
+		}
+		return variable;
 	}
 
 	//! the range of the horizontal axis: horizontalZoom, else the last timeHistory seconds of the time, else the values
@@ -697,7 +724,7 @@ namespace ScopePlot
 			view.drawn = false;
 			view.box = {};
 			AddScope(scope, style, curves, xRange, regionPixels, fontSize, graphics, statics, view.active ? &yRange : nullptr,
-				&view.drawnRange, &view.box);
+				&view.drawnRange, &view.box, AutomaticYLabel(sources));
 			view.drawn = view.box[2] > view.box[0];
 		}
 	}

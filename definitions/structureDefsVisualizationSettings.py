@@ -1256,7 +1256,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=TString,
             pythonName='yLabel',
             defaultValue='',
-            description=r'label of the vertical axis, written above the plot'),
+            description=r'label of the vertical axis, drawn upwards left of the tick labels; if empty, the output variable of the lines if they all show the same one (with the component if they show the same one, e.g. Position Y); none for different variables, loads and user function sensors'),
         StructureParameter(type=Tfloat(greaterThan=0),
             pythonName='xResolution',
             defaultValue=1.,

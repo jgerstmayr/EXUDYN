@@ -39,8 +39,9 @@ size and color (`ScopePlot::Graphics`). `BuildScopes` is called by both renderer
   5 % margin, a constant signal +-1 % of its value (or +-1).
 - **The layout** (`AddScope`): background and frame; ticks at 1, 2 or 5 times a power of ten
   (`TickSpacing`), sub-ticks between them, labels with the digits the spacing needs (`TickLabel`); the left margin
-  from the widest tick label; the grid by `useGrid`; `yLabel` above the plot, `xLabel` below the tick labels; a small
-  scope leaves the axis labels out.
+  from the widest tick label; the grid by `useGrid`; `yLabel` (or `AutomaticYLabel` of the lines) turned by 90 degrees left of the tick labels -
+  a text item with `vertical`, which OpenGL draws rotated about its start and the raytracer with its glyphs
+  transposed - and `xLabel` below the tick labels; a small scope leaves the axis labels out.
 - **The lines**: 16 colors, the first seven those of `PlotLineCode`, solid, beyond 16 dotted and beyond 32 dashed
   (`LineColor`, `LineStyle`), at most 48 lines; clipped to the plot area (Liang-Barsky), dotted and dashed by the
   length along the line (`AddPolyline`).

@@ -80,12 +80,13 @@ for (b, (elements, nodes, mBeam)) in enumerate(beams):
         contacts.append(Contact(mBeam, mBeam1, 0.5*L))
 mbs.Assemble()
 
-tEnd = 1.
+tEnd = 1.6 #the beams lie on the rods and on each other; later two of them slide off the rods, there is no floor
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/1e-3)
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
 simulationSettings.timeIntegration.verboseMode = 1
+simulationSettings.timeIntegration.newton.relativeTolerance = 1e-6 #lying contacts keep a round-off residual near 1e-8, which made the steps tiny
 simulationSettings.timeIntegration.discontinuous.iterationTolerance = 1e-2
 simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize = False #the contacts would reduce the step to the instant of each impact
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse

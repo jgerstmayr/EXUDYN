@@ -38,7 +38,8 @@ namespace ScopePlot
 	enum class ItemType { Rectangle, Line, Text };
 
 	//! a primitive in pixels of the window from its bottom left corner: a filled rectangle p0-p1, a line p0-p1 of the
-	//! given width, or a text with the bottom left corner of its first character cell at p0 and the font size as width
+	//! given width, or a text with the bottom left corner of its first character cell at p0 and the font size as width;
+	//! a vertical text is turned by 90 degrees about p0, reading upwards (#3682)
 	class Item
 	{
 	public:
@@ -48,6 +49,7 @@ namespace ScopePlot
 		Float4 color;
 		float width;
 		STDstring text;
+		bool vertical = false;
 	};
 
 	//! the drawing of the scopes of a view; the items are drawn in their order
@@ -60,7 +62,7 @@ namespace ScopePlot
 		void Clear() { items.clear(); message.clear(); }
 		void AddRectangle(const Float2& p0, const Float2& p1, const Float4& color) { items.push_back({ ItemType::Rectangle, p0, p1, color, 0.f, "" }); }
 		void AddLine(const Float2& p0, const Float2& p1, const Float4& color, float width) { items.push_back({ ItemType::Line, p0, p1, color, width, "" }); }
-		void AddText(const Float2& position, const STDstring& text, const Float4& color, float fontSize) { items.push_back({ ItemType::Text, position, position, color, fontSize, text }); }
+		void AddText(const Float2& position, const STDstring& text, const Float4& color, float fontSize, bool vertical = false) { items.push_back({ ItemType::Text, position, position, color, fontSize, text, vertical }); }
 	};
 
 	enum class StaticItemType { Line, Text, Point };
@@ -115,9 +117,12 @@ namespace ScopePlot
 	//! and in front of the lines, outside the automatic range
 	//! yRange, if given, replaces the vertical range of the settings (the zoom of the mouse, #3401); drawnRange and box,
 	//! if given, receive [xMin, xMax, yMin, yMax] and the plot area [left, bottom, right, top] as drawn
+	//! the label of the vertical axis is scope.yLabel, or if it is empty automaticYLabel; drawn vertically left of the
+	//! tick labels
 	void AddScope(const VSettingsScope& scope, const VSettingsScopes& style, const std::vector<Curve>& curves, const Vector2D& xRange,
 		const Float4& regionPixels, float fontSize, Graphics& graphics, const std::vector<StaticItem>& statics = {},
-		const Vector2D* yRange = nullptr, std::array<Real, 4>* drawnRange = nullptr, std::array<float, 4>* box = nullptr);
+		const Vector2D* yRange = nullptr, std::array<Real, 4>* drawnRange = nullptr, std::array<float, 4>* box = nullptr,
+		const STDstring& automaticYLabel = "");
 	//! the location, minMaxX and minMaxY of a scope, which the zoom of the mouse compares to reset itself (#3401)
 	std::array<float, 8> ScopeViewSettings(const VSettingsScope& scope);
 

@@ -7226,6 +7226,115 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg23-7-9"></a>
+### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
+
+- #3684. rollerCoasterFlexible.py with `carOnWheels` (default True): two rails, tubes of radius 0.05 on arms beside
+  the girder (one polygon of the section geometry with the girder), each MarkerBeamCurve on the chain at its point
+  of the cross section (sectionOffset) with the offset of the spline as reference curve (a quintic per element from
+  the position, frame and their derivatives; without it the B-spline over the offset node points lies up to 1.4 cm
+  off the exact rail at the start). Two bogies on revolute joints about the long axis of the car, so that they follow
+  the twist of the track; on each bogie and rail a running wheel (radius 0.1, 10 kg, a body on a revolute joint,
+  rolling with friction 0.2) and two guide rollers without friction fixed to the bogie, below and outside the rail
+  with a clearance of 3 mm; 12 ObjectContactCircleCurve, stiffness 2e7 N/m. The car starts on the chord of its axles.
+- Found on the way: a rigid car with four wheels cannot keep all wheels on this track - its twist over the 1.2 m of
+  the axles is up to 0.05 rad, which lifts a wheel by up to 2.7 cm against 3 mm of clearance (load factors of 40 to
+  60 at the start); the bogies take the twist. With the frictionProportionalZone of 0.01 the Newton iteration
+  needed twice the time of 0.1.
+- 8 s (the drop, the loop and the first turn, 0.66 laps): the largest load factor 5.95 (in the loop; 8.9 with the
+  joint and its locked rotations), the deflection of the rail under the front wheel up to 3.5 cm; raytraced at
+  0.5 s, in the loop and at the end, looked at. The run takes 2436 s against 2 s per simulated second with the joint:
+  the 12 contacts have numerical Jacobians over the coordinates of the bodies and of the beam nodes of their
+  segment, and about 10 Newton iterations per step at the relative error floor of 1e-8. An analytic Jacobian of
+  ObjectContactCircleCurve is the way to make it faster (proposed as a next step). The joint version (carOnWheels =
+  False) is unchanged: 20 s, 1.26 laps.
+<a id="rg23-7-8"></a>
+### RG23.7.8 — The closest points of two tubes at the end of a curve; flexibleBeamsFalling.py longer (2026-11-24)
+
+- #3683. Analysis: flexibleBeamsFalling.py to 1.6 s with steps of 5e-4 and `diagnostics.localIterations.reportLevel`
+  = 1: 16938 non-converged closest points, all of one contact (object 18, a beam against a beam), all with the
+  parameter of curve 0 at 0, from 0.925 s to 0.950 s: the closest point at the end of a beam lying on the other one.
+  The Newton step of both parameters was cut to the end for the parameter that would leave the curve, while the
+  other one kept the step of the coupled system, which assumes the first one moves - so the second parameter never
+  converged to the point closest to the end. Now (CurveContact::ClosestPointsOfCurves) a parameter at the end of an
+  open curve whose step points outwards stays there and the other one takes the Newton step of its own (both at an
+  end: converged). After the fix: no event in the same run (283.7 s against 245.6 s).
+- The example longer: to 2 s the beams lie on the rods and on each other; later two of them slide off the rods
+  (there is no floor; at 4 s one is 6.7 m below). The steps near 1.2 s became tiny: the Newton iteration of the
+  lying contacts stalled at a relative error of 1e-8 to 3e-8 (round-off of the contact forces), each failure halved
+  the step and the step grew back only slowly - 2700 s for 2 s. With `newton.relativeTolerance` = 1e-6 the same 2 s
+  take 216 s with the same heights (0.3401). flexibleBeamsFalling.py runs to 1.6 s with that tolerance.
+<a id="rg23-13-4"></a>
+### RG23.13.4 — beams.GenerateBeamElementsAlongCurve (2026-11-24)
+
+- #3687. Beam elements of ObjectANCFCable2D, ObjectBeamGeometricallyExact2D (2 or 3 nodes), ObjectANCFCable,
+  ObjectANCFBeam (2 or 3 nodes) and ObjectBeamGeometricallyExact along a CurveBuilder or a segment matrix: the elements
+  of each piece of equal parameter length, by `numberOfElements` (distributed by the lengths, at least one per piece)
+  or `globalElementMaxLength`; nodes at the joints of the pieces (`nodesAtJoints`), closed chains with the last node
+  the first one; the nodes from the position, the derivative and the frame of the curve (the slope of the ANCF cables
+  is $\mathbf{r}'(s)$, the element length the parameter length, so that they are consistent with MarkerBeamCurve).
+  Stress-free reference: strainIsRelativeToReference = 1 for the ANCF elements; for ObjectBeamGeometricallyExact2D
+  includeReferenceRotations and the reference curvature of each element (the angle between its end tangents over
+  its length; the 2-node element gets the length of its chord, so that its axial strain at the one integration point
+  vanishes; the 3-node element keeps a small residual, 1.6e-7 m of displacement in the test, as its quadratic axis
+  through three points of the arc with the parameter length does not have a unit slope at the integration points -
+  a length from the slope at the Gauss points did not change it, so the cause is elsewhere, left as it is). The
+  node of each type in one helper `_BeamNode`, shared with GenerateBeamElementsAlongLine. `addCurveMarker` adds
+  MarkerBeamCurve with the curve as reference curve.
+- **curveBuilderBeamsTest.py** (10.000285), parts (c), (d): a quarter circle R = 2 of each of the 7 types (both GE2D
+  orders), 16 elements, clamped: without load the displacement 0 (ANCF, GE2D 2 nodes $7\cdot10^{-16}$, GE
+  $10^{-15}$; GE2D 3 nodes $1.6\cdot10^{-7}$), under a tip force against Castigliano $(3\pi/4 - 2) F R^3/EI$: the
+  cables and the 3-node elements to 0.06 %, the 2-node ObjectANCFBeam and ObjectBeamGeometricallyExact 0.5 %; a ring
+  of two half circles, 26 elements of at most 0.5, its curve marker on the circle to $5\cdot10^{-16}$. The first
+  version of the test failed: a tip force of 0.1 bent the quarter circle by $FR^2/EI = 0.004$, and the change of the
+  geometry moved the deflection by 0.3 %; with 0.01 it is below the discretization error.
+<a id="rg23-13-3"></a>
+### RG23.13.3 — curves.CurveBuilder (2026-11-24)
+
+- #3686. The builder in exudyn.curves (B1-B3): Line, Twist, Arc (bank about the tangent), Helix (radius, pitch, turns,
+  bank, handedness; its director the principal normal, the frame of the screw) as exact screw segments; Transition
+  (a quintic Hermite segment from the current curvature to that of a radius, its end state from the clothoid
+  integrated with linearly changing curvature by 400 midpoint steps, so that the curvature is continuous: C2);
+  Points (a C2 quintic Hermite spline: at each point the tangent and the second derivative of the circle through it
+  and its neighbours, the segment length from the angle between its end tangents - circles and lines kept to
+  round-off between equally spaced points; at the start the state of the previous piece, for the first piece the
+  circle through the first three points); Function (r(t), first derivative symbolic or by differences, the second
+  by differences; the arc length by 5-point Gauss on 512 intervals, the points at equal arc length by Newton, the
+  number of segments doubled from 4 until the deviation at the middles is below the tolerance, recorded in
+  `deviations`); Close (a quintic segment back to the start with both end states). The director: rotation-minimizing
+  by default (curves without twist need nothing), the part of `up` normal to the tangent, or given frames; a twist
+  over Points and Function. Segments(), Length(), State(), `joints`, `closed`.
+- Not done: the automatic insertion of transitions by a continuity argument (beamCurves.md section 5): a transition
+  changes the geometry of the following pieces, so it is a piece the user places, Transition(length, radius, bank).
+- **curveBuilderBeamsTest.py**, parts (a), (b): a line, transition, arc, transition, line, helix, points and twist:
+  the jumps of position, tangent and frame at all joints below $3\cdot10^{-15}$, of the curvature at the joints with
+  transitions $10^{-13}$; Points of 9 points of a half circle: the radius to $1.6\cdot10^{-7}$ (random points with
+  angles up to 1 rad: $3\cdot10^{-4}$ - the quintic of an arc); Function of a helix: the deviation $8\cdot10^{-8}$
+  with 32 segments, the length to $3\cdot10^{-15}$; Close to $10^{-14}$.
+<a id="rg23-11-1"></a>
+### RG23.11.1 — ObjectContactCircleCable2D: the force on the circle (2026-11-24)
+
+- #3685, found in the evaluation of RG23.11. The force on the circle was summed from the nodal forces after each
+  segment had added its shares to them, so the share of the previous segment at the common node counted again; the
+  force of each segment in contact is summed now, as in ObjectContactFrictionCircleCable2D. The forces on the cable
+  are unchanged. The evaluation measured it on a circle on a free body over a segment point with all 4 segments in
+  contact: (-91.2, -403.2) before, (0, -268.8) of the friction item and now. Models with the circle on ground do not
+  change.
+<a id="rg6-35"></a>
+### RG6.35 — Scopes: the label of the vertical axis (2026-11-24)
+
+- #3682. ScopePlot.Item gets `vertical`; AddScope puts the label upwards left of the tick labels, centred on the plot
+  height (the left margin one character height wider, the line above the plot no longer needed); `AutomaticYLabel`
+  of the lines: the output variable if all lines show the same one, with the component name if all show the same
+  component of a vector or tensor ("Position Y"); empty for different variables, Load and UserFunction sensors (the
+  quantity is not known) and no lines; a given `yLabel` wins, the sensor name never (maintainer 2026-11-24). OpenGL
+  draws a vertical text with its glyph quads rotated about the start (glPushMatrix, glRotatef); the raytracer writes
+  the glyph pixels transposed (RasterizeCharacter, DrawString with `vertical`), only for 90 degrees. No setting:
+  `yLabel` was written above the plot before and is now drawn vertically as well.
+- **scopeTest.py**: the automatic label of two components of the position is a tall, narrow group of dark pixels in
+  the strip left of the tick labels, a given shorter label replaces it, and with two output variables there is no
+  label - the frame of the plot moves left by the width of the label. A raytraced image of three scopes looked at
+  (Position, Velocity, none for position and velocity together).
 <a id="rg23-13-2"></a>
 ### RG23.13.2 — Design: a curve builder and beam elements along a curve (2026-11-23)
 

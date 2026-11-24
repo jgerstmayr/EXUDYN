@@ -70,6 +70,28 @@ track = Curve(curves.CurveMatrix([line, transition, arc2]))
 print(track.JointJump(0, 2), track.JointJump(1, 2))  #both about 1e-13: C2
 ```
 
+### Curves built piece by piece
+
+`curves.CurveBuilder` builds the matrix of the segments as a row of pieces, each starting where the previous one ends,
+with its position, tangent and director: `Line`, `Twist` (the director turned about the tangent along a straight
+piece), `Arc` (towards the director turned by `bank`), `Helix`, `Transition` (from the current curvature to that of a
+radius over a length, with the curvature changing as along a clothoid, so that a line and an arc join C2), `Points` (a
+C2 spline through points, or through the positions and frames of homogeneous transformations), `Function` (a curve
+$\rv(t)$, also with `exu.symbolic` functions, as a spline in the arc length within a tolerance, which `deviations`
+records) and `Close`. The director follows the pieces without twist unless `up`, frames or a twist are given.
+`Segments()` gives the matrix for the curve markers, and `beams.GenerateBeamElementsAlongCurve` turns the curve into
+beam elements of any type, stress-free in the curved reference configuration, with the curve marker on request. The
+track of the example above:
+
+```python
+import numpy as np
+import exudyn.curves as curves
+
+c = curves.CurveBuilder(position=[0, 0, 0], tangent=[1, 0, 0], up=[0, 0, 1])
+c.Line(1.).Transition(0.5, radius=1., bank=-np.pi/2).Arc(radius=1., angle=np.pi/2 - 0.25, bank=-np.pi/2) #to the left, +y
+segments = c.Segments() #for MarkerRigidCurve, MarkerBeamCurve or GenerateBeamElementsAlongCurve
+```
+
 ## The frame: the tangent and a director
 
 The frame of a curve is $\Cm(s) = [\cv_0,\, \cv_1,\, \cv_2]$: the unit tangent $\cv_0$, the normal $\cv_1$, the unit

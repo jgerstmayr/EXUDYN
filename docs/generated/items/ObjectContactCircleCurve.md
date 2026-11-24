@@ -192,4 +192,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(wheel, exu.OutputVariableType.Po
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py) (Ex), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM)

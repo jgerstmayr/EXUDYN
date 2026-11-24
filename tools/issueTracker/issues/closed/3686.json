@@ -1,0 +1,15 @@
+{
+  "number": 3686,
+  "title": "exudyn.curves.CurveBuilder: curves built piece by piece, with standard curves, frames and continuity",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A builder of the segment matrix of exudyn.curves: lines, arcs, helices, a twist, splines through points or frames, symbolic curves approximated with a tolerance, transitions for C2, closed curves; the orientation by the rotation-minimizing director, an up-vector or given frames, plus a twist (beamCurves.md, B1-B3).",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 04:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.curves.CurveBuilder builds curves piece by piece: lines, arcs, helices, twists, transitions of continuous curvature, splines through points or frames, symbolic curves and closed curves.",
+  "resolvedInVersion": "1.13.869"
+}

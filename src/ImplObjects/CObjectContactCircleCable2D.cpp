@@ -122,10 +122,9 @@ void CObjectContactCircleCable2D::ComputeODE2LHS(Vector& ode2Lhs, const MarkerDa
 				forcePerPoint[(i + 1) * 2] += xDirectionGap[i] * (referenceCoordinatePerSegment[i] * gapPerSegment[i] * parameters.contactStiffness); // +gap_t * parameters.contactDamping);
 				forcePerPoint[i * 2 + 1] += yDirectionGap[i] * ((1. - referenceCoordinatePerSegment[i])*gapPerSegment[i] * parameters.contactStiffness); // +gap_t * parameters.contactDamping);
 				forcePerPoint[(i + 1) * 2 + 1] += yDirectionGap[i] * (referenceCoordinatePerSegment[i] * gapPerSegment[i] * parameters.contactStiffness); // +gap_t * parameters.contactDamping);
-				forceSum[0] += forcePerPoint[i * 2];
-				forceSum[0] += forcePerPoint[(i + 1) * 2];
-				forceSum[1] += forcePerPoint[i * 2 + 1];
-				forceSum[1] += forcePerPoint[(i + 1) * 2 + 1];
+				//the force of this segment, not the nodal sums, which hold the share of the previous segment too (#3685)
+				forceSum[0] += xDirectionGap[i] * gapPerSegment[i] * parameters.contactStiffness;
+				forceSum[1] += yDirectionGap[i] * gapPerSegment[i] * parameters.contactStiffness;
 			}
 		}
 

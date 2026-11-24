@@ -50,6 +50,26 @@ the rates of its strains, Kelvin-Voigt; it was not used before, and a damping ma
 scales the displacements of the ANCF cables, `ObjectANCFBeam` and the geometrically exact beams in the drawing, for
 structures that do not move as a whole; `rollerCoasterFlexible.py` has the damped track and the setting.
 
+**The label of the vertical axis of the scopes** (#3682): drawn upwards left of the tick labels, `yLabel` or, if it is
+empty, the output variable shared by all lines of the scope (`Position`, `Velocity Y`); before, only a given `yLabel`
+was written above the plot.
+
+**The closest points of two tubes at the end of a curve** (#3683): `ObjectContactCurveCurve` converges when the
+closest point lies at the end of an open curve, e.g. at the end of a beam lying on another one; before, the iteration
+did not converge there and the contact force was that of the last iterate.
+
+**`ObjectContactCircleCable2D` on a moving circle** (#3685): the force on the circle no longer counts the share of a
+neighbouring segment twice; the results change where the circle is on a moving body and two neighbouring segments are
+in contact.
+
+**`exudyn.curves.CurveBuilder`** (#3686): curves built piece by piece - lines, arcs, helices, twists, transitions of
+continuous curvature, splines through points or frames, symbolic curves with a tolerance, closed curves - for the
+curve markers and for beams.
+
+**`beams.GenerateBeamElementsAlongCurve`** (#3687): beam elements of every beam type along a curve, stress-free in the
+curved reference configuration, with a number of elements or a largest element length, and the curve marker on
+request.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.
@@ -66,8 +86,13 @@ and `TorqueLocal`, for sensors and contour plots, as the other 3D beams have the
 **`GenerateBeamElementsAlongLine` for all beams** (#3680): also `ObjectANCFBeam` with 2 and 3 nodes and
 `ObjectBeamGeometricallyExact`, with the new arguments `axisY` (the orientation of the cross section) and `nodeType`.
 
+**The roller coaster on wheels** (#3684): `rollerCoasterFlexible.py` runs the car on two bogies with wheels and
+guide rollers on two rails of the flexible track, through `ObjectContactCircleCurve`; the joint version stays as an
+option.
+
 **`flexibleBeamsFalling.py`** (#3672): three flexible beams falling across two rods and onto each other through
-`ObjectContactCurveCurve`; the manual section on curves explains the step size at impacts.
+`ObjectContactCurveCurve`, until 1.6 s, when they lie on the rods and on each other; the manual section on curves
+explains the step size at impacts.
 
 **`rollerCoasterFlexible.py`** (#3673): the roller coaster on a flexible track of geometrically exact beams on posts,
 the car on `MarkerBeamCurve` with the spline of the track as reference curve.

@@ -378,13 +378,13 @@ public:
 		ResizableArray<RTfloat>& zdepths, ResizableArray<unsigned char>& pixelsRGBA, const RaytracingSettings& RTS, 
 		bool isStaticObject, RTfloat nearPlaneZ);
 	void RasterizeCharacter(int charIndex, const RTVector3D& posPixels, const RTVector4D& color,
-		RTfloat fontFactor, bool alwaysInFront);
+		RTfloat fontFactor, bool alwaysInFront, bool vertical = false);
 
 	//! draw a 0-terminated text string with fontSize, including monitor scaling factor; 
 	//! position p is in modelview coordinates, like in OpenGL DrawString!
 	//! offset is given relative to character width (X), height (Y) and scene Z-size (Z); offset is not rotated
 	void DrawString(const char* text, float fontSizeScaled, const RTVector3D& p, const RTVector3D& offset, Float4 color,
-		bool transparent = true, bool alwaysInFront = false, bool isStaticObject = false);
+		bool transparent = true, bool alwaysInFront = false, bool isStaticObject = false, bool vertical = false);
 
 	//! use most of openGL settings also for RTS
 	void CopyVisSettings2RTS(Index viewID);

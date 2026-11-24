@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 795 | 1.13.864 |
+| 1.13 | Newborn | 801 | 1.13.870 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,30 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.870** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` beams.GenerateBeamElementsAlongCurve: beam elements of any type along the segments of a curve (#3687)
+  - description: Beam elements of every beam type along a curve of exudyn.curves, with a number of elements or a global maximum element length, nodes at the joints of the pieces, closed chains, the nodes on the curve with its frames; optionally the curve marker on the chain (beamCurves.md, B4).
+  - **notes:** beams.GenerateBeamElementsAlongCurve creates beam elements of every beam type along a curve, stress-free in the curved reference configuration.
+  - date resolved: **2026-11-24 04:30**, date raised: 2026-11-24
+- **1.13.869** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.curves.CurveBuilder: curves built piece by piece, with standard curves, frames and continuity (#3686)
+  - description: A builder of the segment matrix of exudyn.curves: lines, arcs, helices, a twist, splines through points or frames, symbolic curves approximated with a tolerance, transitions for C2, closed curves; the orientation by the rotation-minimizing director, an up-vector or given frames, plus a twist (beamCurves.md, B1-B3).
+  - **notes:** exudyn.curves.CurveBuilder builds curves piece by piece: lines, arcs, helices, twists, transitions of continuous curvature, splines through points or frames, symbolic curves and closed curves.
+  - date resolved: **2026-11-24 04:30**, date raised: 2026-11-24
+- **1.13.868** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCircleCable2D: the force on the circle counts the share of a neighbouring segment twice (#3685)
+  - description: The force on the circle marker is summed from the accumulated nodal forces of the cable, so with two neighbouring segments in contact the share of the earlier segment is counted twice; the forces on the cable are right, the circle on a moving body gets a wrong force. ObjectContactFrictionCircleCable2D sums the contact forces and is right.
+  - **notes:** ObjectContactCircleCable2D no longer counts the force share of a neighbouring segment twice in the force on the circle.
+  - date resolved: **2026-11-24 04:30**, date raised: 2026-11-24
+- **1.13.867** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A car rolling on wheels on the flexible roller coaster track, with ObjectContactCircleCurve (#3684)
+  - description: rollerCoasterFlexible.py guides the car by ObjectJointCurve with locked rotations; a version with wheels (or rollers) in contact with the tubes of the flexible track by ObjectContactCircleCurve shows the rolling on a deforming rail.
+  - **notes:** rollerCoasterFlexible.py runs the car on two bogies with wheels and guide rollers on two rails of the flexible track, through ObjectContactCircleCurve.
+  - date resolved: **2026-11-24 04:30**, date raised: 2026-11-24
+- **1.13.866** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The closest points of two tubes when beams lie on each other: the non-converging iterations analysed; flexibleBeamsFalling.py longer (#3683)
+  - description: A run of flexibleBeamsFalling.py to 1.5 s logged many closest-point iterations of ObjectContactCurveCurve that did not converge once the beams lay on each other. The cause is analysed and removed, and the example runs until the beams are at rest.
+  - **notes:** ObjectContactCurveCurve finds the closest points also at the end of an open curve, e.g. a beam end lying on another beam; flexibleBeamsFalling.py runs until 1.6 s.
+  - date resolved: **2026-11-24 04:30**, date raised: 2026-11-24
+- **1.13.865** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Scopes: the name of the output variable drawn vertically on the left of the plot (#3682)
+  - description: The scopes of the render window show the legend, but not the quantity of the vertical axis; for the known output variable types (Position, Velocity, Force, ...) the name could be drawn vertically on the left of the plot. Overlay texts are not rotated yet; a rotation in the plane of the screen is needed for OpenGL and the raytracer.
+  - **notes:** The scopes draw the label of the vertical axis upwards left of the tick labels: yLabel, or if it is empty the output variable shared by the lines of the scope.
+  - date resolved: **2026-11-24 04:30**, date raised: 2026-11-23
 - **1.13.864** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Design note: a creator of space curves for beams, rigid curve markers and reeving systems (#3681)
   - description: A design of a curve creator, analogous to the shell creator of exudyn.shells: standard curves (straight, circular, helix), curves from points and frames with selectable continuity, symbolic curves with derivatives, concatenation, the orientation of the cross section, the conversion into beam elements with a discretization and an element template, and the use for rigid curve markers and reeving systems; what works, what does not, how FEM codes do it.
   - **notes:** The design note docs/dev/design/beamCurves.md proposes a curve builder in exudyn.curves and GenerateBeamElementsAlongCurve, with what works, what does not and how FEM codes do it.

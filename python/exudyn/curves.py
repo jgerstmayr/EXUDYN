@@ -21,6 +21,7 @@ from exudyn.cUtilities import Curve, ComputeOrthonormalBasisVectors
 __all__ = [
     'CurveMatrix', 'CurveState', 'PolynomialSegment', 'ScrewSegment', 'LineSegment', 'ArcSegment', 'HelixSegment',
     'HermiteSegment', 'TransitionSegment', 'RotationMinimizingDirectors', 'SplineCurve',
+    'CurveBuilder',
     ]
 
 _screwType = 1
@@ -370,3 +371,333 @@ def SplineCurve(points, degree=3, closed=False, directors=None, normal0=None):
             raise ValueError('SplineCurve: directors must have the shape of points, ' + str(x.shape) + '; received ' + str(d.shape))
     director = _SplineCoefficients(d, lengths, degree, closed)
     return CurveMatrix([PolynomialSegment(_Bernstein(position[i]), _Bernstein(director[i]), lengths[i]) for i in range(nSegments)])
+
+
+def _CircleDerivatives(p0, p1, p2):
+    """the unit tangent and the second derivative by the arc length at p1 of the circle through p0, p1, p2 (a line
+    if they are collinear), and the arc lengths p0-p1 and p1-p2 on it"""
+    a, b = p1 - p0, p2 - p1
+    la, lb = cMath.norm(a), cMath.norm(b)
+    c = p2 - p0
+    cross = np.cross(a, b)
+    area2 = cMath.norm(cross) #twice the area of the triangle
+    if area2 <= 1e-14*la*lb:
+        t = c/cMath.norm(c)
+        return t, np.zeros(3), la, lb
+    kappa = 2*area2/(la*lb*cMath.norm(c)) #1/R of the circumscribed circle
+    axis = cross/area2
+    #the tangent at p1: the chord p0-p1 turned in the plane of the circle by half the central angle of the arc p0-p1
+    u = a/la
+    w = np.cross(axis, u)
+    alpha = cMath.asin(min(1., 0.5*la*kappa))
+    t = cMath.cos(alpha)*u + cMath.sin(alpha)*w
+    normal = np.cross(axis, t)
+    def Arc(chord): return 2/kappa*cMath.asin(min(1., 0.5*chord*kappa))
+    return t, kappa*normal, Arc(la), Arc(lb)
+
+
+class CurveBuilder:
+    """
+    a curve built piece by piece for exudyn.curves, independent of items: each piece starts with the position and the
+    frame where the previous one ends, so the curve is continuous in position, tangent and director; Segments() gives
+    the matrix of the segments for MarkerRigidCurve, MarkerBeamCurve, cUtilities.Curve and
+    beams.GenerateBeamElementsAlongCurve. The frame is [t, n, b], the unit tangent, the director n (the local y-axis of a
+    cross section) and b = t x n. The director follows the pieces without twist (rotation-minimizing) unless a twist or
+    frames are given; with up, the pieces through points take the part of up normal to the tangent as director.
+    Lines, arcs, helices and twists are exact screw segments; Points and Function are quintic splines, C2 inside and
+    with the curvature of the previous piece at the start; a jump of the curvature between pieces (a line into an arc)
+    is removed by a Transition piece.
+
+    Example:
+        import numpy as np
+        import exudyn.curves as curves
+        c = curves.CurveBuilder(position=[0, 0, 0], tangent=[1, 0, 0], up=[0, 0, 1])
+        c.Line(2.)
+        c.Transition(1., radius=1.5, bank=-np.pi/2)   #from the line into the curvature of the arc, to the left (+y)
+        c.Arc(radius=1.5, angle=np.pi/2, bank=-np.pi/2)
+        c.Helix(radius=0.5, pitch=0.3, turns=2)
+        c.Points([[5, 4, 1], [3, 6, 1.5]])
+        segments = c.Segments()
+    """
+    def __init__(self, position=[0, 0, 0], rotationMatrix=None, tangent=[1, 0, 0], up=None):
+        """
+        the builder at the start of the curve
+
+        Args:
+            position: the start of the curve
+            rotationMatrix: the frame [t, n, b] at the start as a 3x3 matrix; None for the frame of tangent and up
+            tangent: the tangent at the start, if rotationMatrix is None
+            up: a direction whose part normal to the tangent is the director: at the start, if rotationMatrix is None,
+                and at the points of Points and Function; None for any normal at the start and the rotation-minimizing
+                director
+        """
+        self.up = None if up is None else _Vector(up, 'CurveBuilder: up')
+        if rotationMatrix is None:
+            R = _Frame(tangent, self.up, 'CurveBuilder')
+        else:
+            R = np.array(rotationMatrix, dtype=float)
+            if R.shape != (3, 3):
+                raise ValueError('CurveBuilder: rotationMatrix must be a 3x3 matrix')
+        self.rows = []         #the rows of the segments
+        self.joints = [0.]     #the curve parameters of the joints of the pieces
+        self.closed = False
+        self.deviations = []   #the largest deviation of each Function piece from its function
+        self._start = (_Vector(position, 'CurveBuilder: position'), R)
+        self._position = self._start[0]
+        self._frame = R
+        self._secondDerivative = np.zeros(3)
+
+    def _Add(self, rows):
+        """add the rows of a piece and take its end state"""
+        for row in rows: self.rows.append(np.array(row, dtype=float))
+        state = CurveState(CurveMatrix(rows))
+        self.joints.append(self.joints[-1] + sum(row[1] for row in rows))
+        self._position = np.array(state['position'][0])
+        self._frame = np.array(state['frame'])
+        r1 = np.array(state['position'][1])
+        self._secondDerivative = np.array(state['position'][2])/max(r1 @ r1, 1e-300) #by the arc length, approximately
+        return self
+
+    def _Screw(self, frame, curvature, length):
+        return self._Add([ScrewSegment(self._position, frame, curvature, length)])
+
+    def Line(self, length):
+        """a straight piece of length along the current tangent"""
+        if not length > 0: raise ValueError('CurveBuilder.Line: length must be positive')
+        return self._Screw(self._frame, [0, 0, 0], length)
+
+    def Twist(self, angle, length):
+        """a straight piece of length along which the director turns by angle (radians) about the tangent"""
+        if not length > 0: raise ValueError('CurveBuilder.Twist: length must be positive')
+        return self._Screw(self._frame, [angle/length, 0, 0], length)
+
+    def Arc(self, radius, angle, bank=0.):
+        """a circular arc of radius and angle (radians), towards the director turned by bank (radians) about the
+        tangent: bank 0 bends towards n, pi/2 towards b = t x n (with up = z: to the right), -pi/2 to the left; the frame
+        turns with the arc, without twist"""
+        if not (radius > 0 and angle > 0): raise ValueError('CurveBuilder.Arc: radius and angle must be positive')
+        return self._Screw(self._frame, [0, -cMath.sin(bank)/radius, cMath.cos(bank)/radius], radius*angle)
+
+    def Helix(self, radius, pitch, turns, bank=0., rightHanded=True):
+        """a helix of radius and pitch (the rise per turn) with turns turns, starting along the current tangent, its
+        axis on the side of the director turned by bank; the director of the helix is its principal normal (the
+        frame of the screw), towards the axis"""
+        if not (radius > 0 and turns > 0): raise ValueError('CurveBuilder.Helix: radius and turns must be positive')
+        c = pitch/(2*np.pi)
+        h = radius**2 + c**2
+        R0 = self._frame @ np.array([[1, 0, 0], [0, cMath.cos(bank), -cMath.sin(bank)], [0, cMath.sin(bank), cMath.cos(bank)]])
+        torsion = (c if rightHanded else -c)/h
+        return self._Screw(R0, [torsion, 0, radius/h], turns*2*np.pi*cMath.sqrt(h))
+
+    def Transition(self, length, radius=None, bank=0.):
+        """a quintic piece of length from the current curvature to the curvature 1/radius (None: a straight end)
+        towards the director turned by bank, the curvature changing linearly along it as in a clothoid; it joins a
+        line and an arc with continuous curvature (C2)"""
+        if not length > 0: raise ValueError('CurveBuilder.Transition: length must be positive')
+        t, n, b = self._frame[:, 0], self._frame[:, 1], self._frame[:, 2]
+        k0 = self._secondDerivative
+        omega0 = np.array([0., -(k0 @ b), k0 @ n]) #the curvature vector in the frame
+        omega1 = np.zeros(3) if radius is None else np.array([0., -cMath.sin(bank), cMath.cos(bank)])/radius
+        #the clothoid: dp/ds = t, dR/ds = R Skew(omega(s)), omega linear in s; integrated by the midpoint rule
+        steps = 400
+        ds = length/steps
+        p, R = self._position.copy(), self._frame.copy()
+        def Rotation(w):
+            angle = cMath.norm(w)
+            if angle == 0: return np.eye(3)
+            k = w/angle
+            K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+            return np.eye(3) + cMath.sin(angle)*K + (1 - cMath.cos(angle))*(K @ K)
+        for i in range(steps):
+            w = omega0 + (omega1 - omega0)*(i + 0.5)/steps
+            Rhalf = R @ Rotation(0.5*ds*w)
+            p = p + ds*Rhalf[:, 0]
+            R = R @ Rotation(ds*w)
+        a0 = k0
+        a1 = R @ np.array([0., omega1[2], -omega1[1]])
+        return self._Add([HermiteSegment(self._position, p, t, R[:, 0], length, a0, a1, n, R[:, 1])])
+
+    def _Hermite(self, points, tangents, accelerations, directors, lengths):
+        rows = [HermiteSegment(points[i], points[i + 1], tangents[i], tangents[i + 1], lengths[i], accelerations[i],
+                               accelerations[i + 1], directors[i], directors[i + 1]) for i in range(len(points) - 1)]
+        return self._Add(rows)
+
+    def _Directors(self, points, tangents, frames, twist):
+        """the directors at the points: of the frames, of up, or rotation-minimizing from the current director; plus
+        the twist distributed along the points"""
+        if frames is not None:
+            d = [np.array(f, dtype=float)[0:3, 1] for f in frames]
+            d = [self._frame[:, 1]] + d
+        elif self.up is not None:
+            d = [self._frame[:, 1]] + [_Frame(t, self.up, 'CurveBuilder')[:, 1] for t in tangents[1:]]
+        else:
+            d = list(RotationMinimizingDirectors(points, tangents, self._frame[:, 1])[0])
+        if twist != 0.:
+            arc = np.concatenate([[0], np.cumsum([cMath.norm(points[i + 1] - points[i]) for i in range(len(points) - 1)])])
+            for i in range(1, len(points)):
+                angle = twist*arc[i]/arc[-1]
+                t = tangents[i]/cMath.norm(tangents[i])
+                n = d[i] - (d[i] @ t)*t
+                n = n/cMath.norm(n)
+                d[i] = cMath.cos(angle)*n + cMath.sin(angle)*np.cross(t, n)
+        return d
+
+    def Points(self, points, frames=None, twist=0.):
+        """a C2 quintic spline from the current position through points; the tangent and the second derivative at
+        each point from the circle through it and its neighbours, so that circles and lines are kept to round-off;
+        the curve parameter close to the arc length
+        Args:
+            points: the further points, as rows
+            frames: None, or for each point a rotation matrix or homogeneous transformation whose first column is
+                the tangent and whose second column the director there
+            twist: the angle (radians) by which the director turns about the tangent over the piece
+
+        Returns:
+            the builder, for the next piece
+        """
+        x = [self._position] + [_Vector(p, 'CurveBuilder.Points: point') for p in points]
+        n = len(x)
+        if n < 2: raise ValueError('CurveBuilder.Points: at least one point needed')
+        if frames is not None and len(frames) != n - 1:
+            raise ValueError('CurveBuilder.Points: one frame per point needed')
+        tangents, accelerations, arcs = [self._frame[:, 0]], [self._secondDerivative], []
+        if not self.rows and n >= 3: #the first piece: the curvature at the start from the circle through the first three points
+            tm, am, la0, lb0 = _CircleDerivatives(x[0], x[1], x[2])
+            kappa = cMath.norm(am)
+            if kappa > 0:
+                phi = la0*kappa
+                a0 = kappa*(cMath.cos(phi)*am/kappa + cMath.sin(phi)*tm)
+                accelerations[0] = a0 - (a0 @ tangents[0])*tangents[0]
+        for i in range(1, n):
+            if i < n - 1:
+                t, a, la, lb = _CircleDerivatives(x[i - 1], x[i], x[i + 1])
+            else: #the last point: the circle through the last three points, or the line of the last two
+                if n >= 3:
+                    tm, am, la0, lb0 = _CircleDerivatives(x[i - 2], x[i - 1], x[i])
+                    #the tangent at the end of the arc through the last three points: turned by the angle of the last arc
+                    kappa = cMath.norm(am)
+                    if kappa > 0:
+                        nm = am/kappa
+                        phi = lb0*kappa
+                        t = cMath.cos(phi)*tm + cMath.sin(phi)*nm
+                        a = kappa*(cMath.cos(phi)*nm - cMath.sin(phi)*tm)
+                    else:
+                        t, a = tm, np.zeros(3)
+                else:
+                    t, a = (x[1] - x[0])/cMath.norm(x[1] - x[0]), np.zeros(3)
+            if frames is not None:
+                ft = np.array(frames[i - 1], dtype=float)[0:3, 0]
+                t = ft/cMath.norm(ft)
+                a = a - (a @ t)*t
+            tangents.append(t)
+            accelerations.append(a)
+        for i in range(n - 1): #the arc length of each segment, from the angle between its end tangents
+            chord = cMath.norm(x[i + 1] - x[i])
+            if not chord > 0: raise ValueError('CurveBuilder.Points: neighbouring points must not coincide')
+            c = max(-1., min(1., tangents[i] @ tangents[i + 1]))
+            phi = cMath.acos(c)
+            arcs.append(chord if phi < 1e-8 else chord*phi/(2*cMath.sin(0.5*phi)))
+        return self._Hermite(x, tangents, accelerations, self._Directors(np.array(x), tangents, frames, twist), arcs)
+
+    def Function(self, r, t0, t1, tolerance=1e-6, twist=0., maxSegments=4096):
+        """a curve r(t) for t from t0 to t1, as a C2 quintic spline whose curve parameter is the arc length: the
+        points at equal arc length, with the tangent and the curvature of r there; the number of segments doubled
+        until the largest deviation from r at the middles of the segments is below tolerance, which deviations then
+        records; the curve is moved so that r(t0) lies at the current position, and it should start along the
+        current tangent for a smooth joint
+        Args:
+            r: a function of t returning [x, y, z]; with exu.symbolic.Real (exudyn.symbolic.sin, ...) the first
+                derivative is exact, else by central differences
+            t0: the start of the parameter
+            t1: the end of the parameter
+            tolerance: the largest deviation from r
+            twist: the angle (radians) by which the director turns about the tangent over the piece
+            maxSegments: the largest number of segments
+
+        Returns:
+            the builder, for the next piece
+        """
+        import exudyn
+        SymReal = exudyn.symbolic.Real
+        dtFD = 1e-5*abs(t1 - t0)
+        def R(t): return np.array([float(v.Evaluate()) if hasattr(v, 'Evaluate') else float(v) for v in r(float(t))])
+        def R1(t):
+            try:
+                scope = exudyn.symbolic.VariableSet()
+                tt = SymReal('t', float(t), scope=scope)
+                v = r(tt)
+                d = np.array([float(c.Diff(tt)) if hasattr(c, 'Diff') else 0. for c in v])
+                if any(hasattr(c, 'Diff') for c in v): return d
+            except (TypeError, ValueError, AttributeError):
+                pass
+            return (R(t + dtFD) - R(t - dtFD))/(2*dtFD)
+        def R2(t): return (R1(t + dtFD) - R1(t - dtFD))/(2*dtFD)
+        #the arc length s(t) by Gauss integration on a fine grid
+        nGrid = 512
+        gx, gw = np.polynomial.legendre.leggauss(5)
+        tg = np.linspace(t0, t1, nGrid + 1)
+        sg = [0.]
+        for k in range(nGrid):
+            a, b = tg[k], tg[k + 1]
+            sg.append(sg[-1] + 0.5*(b - a)*sum(w*cMath.norm(R1(0.5*(b - a)*x + 0.5*(b + a))) for x, w in zip(gx, gw)))
+        sg = np.array(sg)
+        def TofS(s): #Newton on s(t) = s from the grid
+            k = min(max(int(np.searchsorted(sg, s)) - 1, 0), nGrid - 1)
+            t = tg[k] + (s - sg[k])/max(sg[k + 1] - sg[k], 1e-300)*(tg[k + 1] - tg[k])
+            for it in range(8):
+                gk = 0.5*(t - tg[k])*sum(w*cMath.norm(R1(0.5*(t - tg[k])*x + 0.5*(t + tg[k]))) for x, w in zip(gx, gw))
+                t -= (sg[k] + gk - s)/cMath.norm(R1(t))
+            return t
+        length = sg[-1]
+        offset = self._position - R(t0)
+        nSegments = 4
+        while True:
+            s = np.linspace(0, length, nSegments + 1)
+            ts = [TofS(si) for si in s]
+            x, tangents, accelerations = [], [], []
+            for t in ts:
+                d1, d2 = R1(t), R2(t)
+                speed = cMath.norm(d1)
+                tn = d1/speed
+                x.append(R(t) + offset)
+                tangents.append(tn)
+                accelerations.append((d2 - (d2 @ tn)*tn)/speed**2)
+            rows = [HermiteSegment(x[i], x[i + 1], tangents[i], tangents[i + 1], s[i + 1] - s[i], accelerations[i], accelerations[i + 1])
+                    for i in range(nSegments)]
+            curve = Curve(CurveMatrix(rows))
+            deviation = max(cMath.norm(curve.Position(i, 0.5*(s[i] + s[i + 1])) - (R(TofS(0.5*(s[i] + s[i + 1]))) + offset)) for i in range(nSegments))
+            if deviation <= tolerance or 2*nSegments > maxSegments: break
+            nSegments *= 2
+        self.deviations.append(deviation)
+        return self._Hermite(x, tangents, accelerations, self._Directors(np.array(x), tangents, None, twist), list(np.diff(s)))
+
+    def Close(self):
+        """a quintic piece from the current position back to the start, with the tangents, curvatures and directors of
+        both ends, so that the curve is closed and C2 at the start (for a C1 start, the start of the first piece)"""
+        p0, R0 = self._start
+        first = Curve(CurveMatrix([self.rows[0]]))
+        e = first.Evaluate(0, 0.)
+        r1 = np.array(e['position'][1])
+        a0 = np.array(e['position'][2])/max(r1 @ r1, 1e-300)
+        t1 = np.array(e['frame'])[:, 0]
+        chord = cMath.norm(p0 - self._position)
+        if not chord > 0: raise ValueError('CurveBuilder.Close: the curve is closed already, or remove the last piece')
+        phi = cMath.acos(max(-1., min(1., self._frame[:, 0] @ t1)))
+        length = chord if phi < 1e-8 else chord*phi/(2*cMath.sin(0.5*phi))
+        self._Add([HermiteSegment(self._position, p0, self._frame[:, 0], t1, length, self._secondDerivative, a0,
+                                  self._frame[:, 1], np.array(e['frame'])[:, 1])])
+        self.closed = True
+        return self
+
+    def Segments(self):
+        """the matrix of the segments, for the curve markers, cUtilities.Curve and GenerateBeamElementsAlongCurve"""
+        if not self.rows: raise ValueError('CurveBuilder.Segments: the curve has no piece')
+        return CurveMatrix(self.rows)
+
+    def Length(self):
+        """the curve parameter at the end, the sum of the lengths of the segments"""
+        return self.joints[-1]
+
+    def State(self):
+        """the position, the frame and the second derivative by the arc length at the current end of the curve"""
+        return {'position': self._position.copy(), 'frame': self._frame.copy(), 'secondDerivative': self._secondDerivative.copy()}

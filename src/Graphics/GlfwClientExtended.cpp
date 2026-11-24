@@ -654,7 +654,15 @@ void GlfwRenderer::RenderScopes(Index viewID, int width, int height)
 		else
 		{
 			Float2 p = P(item.p0);
-			DrawString(viewID, item.text.c_str(), item.width, Float3({ p[0], p[1], 0.f }), Float3({ 0.f, 0.f, 0.f }), c, true);
+			if (item.vertical) //turned by 90 degrees about its start (#3682)
+			{
+				glPushMatrix();
+				glTranslatef(p[0], p[1], 0.f);
+				glRotatef(90.f, 0.f, 0.f, 1.f);
+				DrawString(viewID, item.text.c_str(), item.width, Float3({ 0.f, 0.f, 0.f }), Float3({ 0.f, 0.f, 0.f }), c, true);
+				glPopMatrix();
+			}
+			else { DrawString(viewID, item.text.c_str(), item.width, Float3({ p[0], p[1], 0.f }), Float3({ 0.f, 0.f, 0.f }), c, true); }
 		}
 	}
 	if (inLines) { glEnd(); }

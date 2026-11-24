@@ -166,7 +166,9 @@ with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytr
 - **The place and the axes** of each scope: `location`, `[[xmin, ymin], [xmax, ymax]]` relative to the window from
   its top left corner (the defaults are the right third of the width, a third of the height each, so that the three
   scopes fill the height), `useGrid`
-  (0, 1 at the ticks, 2 also at the sub-ticks), `xLabel`, `yLabel` (above the plot) and `showLegend`.
+  (0, 1 at the ticks, 2 also at the sub-ticks), `xLabel`, `yLabel` and `showLegend`. The label of the vertical axis is
+  drawn upwards left of the tick labels: `yLabel`, or if it is empty the output variable that all lines of the scope
+  show, such as `Position` or `Velocity Y`; lines of different variables, loads and user function sensors get none.
 - **The look of all scopes** is in `visualizationSettings.sensors.scopes` (#3251): `backgroundColor`, `frameColor`,
   `axesColor`, `lineWidth` and `fontSizeFactor`, the font size relative to `window.globalFontSize` of the view. The
   lines take 16 colors, the first seven those of `PlotSensor`, and are dotted beyond 16 lines and dashed beyond 32.

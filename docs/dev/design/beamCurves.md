@@ -1,8 +1,8 @@
 # Curves for beams: a curve builder, and beam elements along a curve
 
 The design of revision2026c step RG23.13.2 (#3681): one way to define a space curve with the orientation of a cross
-section, so that the curve can become beam elements, a rigid curve marker or the path of a reeving system. Not
-implemented; the proposals in section 5 wait for the decisions.
+section, so that the curve can become beam elements, a rigid curve marker or the path of a reeving system. The
+decisions are at the end of section 5; the implementation in RG23.13.3 and RG23.13.4.
 
 ## 1. The request
 
@@ -156,7 +156,12 @@ marker on the chain on request (`MarkerBeamCurve` with the segments as reference
   wrap, the spans by a Newton iteration on the two tangent points), giving the segments for an ANCF cable and the
   circle list of `ObjectConnectorReevingSystemSprings` (proposed: after B1-B4 work).
 
-## 6. Steps, once decided
+Decided (maintainer 2026-11-24): B1, B2 as proposed; B3 as proposed, with a simple way to design curves that need no
+twist (the rotation-minimizing director as default); B4 as proposed, for now with one `globalElementMaxLength`
+(None by default, so that other options can follow), nodes at the joints by default; B5 as proposed; B6 later, without
+a step or an issue now.
+
+## 6. Steps (RG23.13.3, RG23.13.4)
 
 1. `CurveBuilder` with Line, Arc, Helix, Twist, Points, Close and the transitions; tests against the exact screws and
    the measured jumps.

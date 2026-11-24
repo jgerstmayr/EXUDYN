@@ -7,7 +7,8 @@
 #           Without sensor lists the scopes show the first sensors that store their values, one per scope, with all
 #           components; a sensor without storeInternal and a minMaxY beside the values show no line; a scope
 #           over another sensor draws its line. The static graphics of SC.renderer.scopes: a line, a point and a text
-#           drawn in their view and scope, clipped to the plot, cleared, and wrong items refused.
+#           drawn in their view and scope, clipped to the plot, cleared, and wrong items refused. The label of the
+#           vertical axis: given, or the output variable shared by the lines, drawn upwards left of the tick labels.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-04
@@ -117,6 +118,31 @@ window.scope1.sensors = []
 window.scope2.sensors = [[sVelocity, 1, sPosition, 1, 0]]
 image = Image()
 Check(Colored(Region(image, 2)) > 30 and np.array_equal(Region(image, 0), Region(background, 0)), 'over another sensor')
+
+#the label of the vertical axis, drawn upwards left of the tick labels: automatic for the components of one output
+#variable, none for two variables
+def LabelPixels(region):
+    """the rows and columns of the dark pixels (the axes color) in the strip left of the tick labels"""
+    strip = region[:, 0:14]
+    rows, columns = np.nonzero(strip.max(axis=2) < 100)
+    return rows, columns
+window.scope2.sensors = []
+window.scope1.sensors = [[sPosition, 0], [sPosition, 1]]
+rows, columns = LabelPixels(Region(Image(), 1))
+Check(len(rows) > 20 and np.ptp(rows) > 3*np.ptp(columns), 'the automatic vertical label Position is not drawn')
+window.scope1.yLabel = 'y (m)'
+rowsGiven, columnsGiven = LabelPixels(Region(Image(), 1))
+Check(len(rowsGiven) > 10 and np.ptp(rowsGiven) < np.ptp(rows), 'the given label is not drawn instead')
+def FrameColumn(region):
+    """the left line of the frame of the plot: the first column dark over more than half of the height"""
+    dark = np.sum(region.max(axis=2) < 100, axis=0)
+    return int(np.argmax(dark > 0.5*region.shape[0]))
+frameWithLabel = FrameColumn(Region(Image(), 1))
+window.scope1.yLabel = ''
+window.scope1.sensors = [[sPosition, 0], [sVelocity, 0]]
+frameWithoutLabel = FrameColumn(Region(Image(), 1))
+Check(frameWithLabel > frameWithoutLabel + 5, 'a label for two output variables, or no space for the label')
+window.scope1.sensors = []
 
 #static graphics in the coordinates of the graph (SC.renderer.scopes): the sensor line far below the zoom, so that
 #only the static items are colored; outside the zoom they are clipped

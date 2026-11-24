@@ -1056,7 +1056,7 @@ void Raytracer::RasterizeLine(const RTVector3D& p0, const RTVector3D& p1, const 
 }
 
 void Raytracer::RasterizeCharacter(int charIndex, const RTVector3D& posPixels,
-	const RTVector4D& color, RTfloat fontFactor, bool alwaysInFront)
+	const RTVector4D& color, RTfloat fontFactor, bool alwaysInFront, bool vertical)
 {
 	RTfloat originZ = posPixels[2];
 
@@ -1067,8 +1067,8 @@ void Raytracer::RasterizeCharacter(int charIndex, const RTVector3D& posPixels,
 
 	// 1. Basic Image Bounds Check for the Origin
 	//if (ix < 0 || ix >= RTS.imageWidth || iy < 0 || iy >= RTS.imageHeight) return;
-	if (ix < -fontFactor * (RTfloat)bitmapFont.characterWidth || ix >= RTS.imageWidth ||
-		iy < -fontFactor * (RTfloat)bitmapFont.characterHeight || iy >= RTS.imageHeight) { return; }
+	const RTfloat extent = fontFactor * (RTfloat)(RTfloat)EXUstd::Maximum((Index)bitmapFont.characterWidth, (Index)bitmapFont.characterHeight);
+	if (ix < -extent || ix >= RTS.imageWidth + (vertical ? extent : 0.f) || iy < -extent || iy >= RTS.imageHeight) { return; }
 
 	// 2. Visibility Check (Per request: check origin only to avoid artifacts)
 	// The reference code implies that larger Z values are "in front" or overwrite 
@@ -1098,8 +1098,8 @@ void Raytracer::RasterizeCharacter(int charIndex, const RTVector3D& posPixels,
 		for (int dx = 0; dx < dstW; ++dx)
 		{
 			// Calculate screen coordinates
-			int px = ix + dx;
-			int py = iy + dy;
+			int px = vertical ? ix - dy : ix + dx; //vertical: turned by 90 degrees about the origin, reading upwards
+			int py = vertical ? iy + dx : iy + dy;
 
 			// Clip against screen boundaries
 			if (px < 0 || px >= RTS.imageWidth || py < 0 || py >= RTS.imageHeight) { continue; }
@@ -1162,7 +1162,7 @@ void Raytracer::RasterizeCharacter(int charIndex, const RTVector3D& posPixels,
 //! position p is in modelview coordinates, like in OpenGL DrawString!
 //! offset is given relative to character width (X), height (Y) and scene Z-size (Z); offset is not rotated
 void Raytracer::DrawString(const char* text, float fontSizeScaled, const RTVector3D& p, const RTVector3D& offset, Float4 color,
-	bool transparent, bool alwaysInFront, bool isStaticObject)
+	bool transparent, bool alwaysInFront, bool isStaticObject, bool vertical)
 {
 	float fontScaling = fontSizeScaled / (float)bitmapFont.fontSize;
 	fontScaling *= RTS.AAfactor / (float)RTS.imageSizeFactor;
@@ -1230,7 +1230,8 @@ void Raytracer::DrawString(const char* text, float fontSizeScaled, const RTVecto
 			{
 				//print character
 				//std::cout << (char)cUnicode;
-				RasterizeCharacter(cUnicode, Float3({ posPixels[0] + colOff, posPixels[1] + lineOff, p[2] + zOffset }), color, fontScaling, alwaysInFront);
+				if (vertical) { RasterizeCharacter(cUnicode, Float3({ posPixels[0] - lineOff, posPixels[1] + colOff, p[2] + zOffset }), color, fontScaling, alwaysInFront, true); }
+				else { RasterizeCharacter(cUnicode, Float3({ posPixels[0] + colOff, posPixels[1] + lineOff, p[2] + zOffset }), color, fontScaling, alwaysInFront); }
 			}
 			colOff += w;
 		}
@@ -1294,7 +1295,7 @@ void Raytracer::DrawScopes(const ScopePlot::Graphics& scopeGraphics, Index width
 		}
 		else
 		{
-			DrawString(item.text.c_str(), item.width, ModelView(item.p0), RTVector3D({ 0.f, 0.f, 0.f }), item.color, true, true, true);
+			DrawString(item.text.c_str(), item.width, ModelView(item.p0), RTVector3D({ 0.f, 0.f, 0.f }), item.color, true, true, true, item.vertical);
 		}
 	}
 	RTS.lineWidth = lineWidth;
