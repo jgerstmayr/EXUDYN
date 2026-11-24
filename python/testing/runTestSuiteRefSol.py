@@ -674,6 +674,7 @@ def UnresolvedOnMacOS():
     macOS ARM gives the Windows results: V1.13.90.dev1, Python 3.13
     (tmp/MacOS/testSuiteLog_V1.13.90.dev1_darwin-ARM-64bit-P3.13.txt), all 193 test models and 94 mini
     examples within their tolerance, the seven models of this list with an error of 0 or 1e-16.
+    V1.13.876.dev1: all 430 test models and 120 mini examples, contactPrimitivesTableTest with an error of 0.
 
     A model that is in this set and passes is not a problem: the set says "a difference here proves
     nothing", not "there must be one"."""
@@ -682,10 +683,6 @@ def UnresolvedOnMacOS():
         #GitHub CI of 1.13.3 on cp314 only (numpy 2.5.3): the modes of the reduced order FFRF model come from numpy's
         #eigenvalue solver, not from Exudyn; passed with Python 3.13 on 2026-10-16 (#2919)
         'objectFFRFreducedOrderTest.py',        #rel. 1.3e-08
-        #GitHub CI of 1.13.629 (macos-15, cp312 and cp313): 8.5e-4 (rel. 8e-5) against its own tolerance 1e-7; many
-        #impacts of the primitives amplify a difference in the last bits, as the fast module drifts by 6.2e-4; Linux
-        #x86-64 and aarch64 give the Windows result; the cause on macOS is open (#3496)
-        'contactPrimitivesTableTest.py',
         ])
 
     return unresolved

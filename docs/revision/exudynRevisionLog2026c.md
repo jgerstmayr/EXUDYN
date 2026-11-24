@@ -7519,6 +7519,16 @@ right away.)*
   system that is kept for the SolutionViewer, was solved in two threads in another system. Reproduced with a load
   function and without the material law, present at 1.13.875: #3705, RG4.49. The test records its own function for
   the threads.
+<a id="rg4-31"></a>
+### RG4.31 — contactPrimitivesTableTest on macOS ARM (2026-11-24, #3496)
+
+- The maintainer's test suite on a Mac (V1.13.876.dev1, Python 3.13.16, numpy 2.4.6; tmp/MacOS/testSuiteLog_V1.13.876.dev1_darwin-ARM-64bit-P3.13.txt):
+  all 430 test models and 120 mini examples pass, contactPrimitivesTableTest gives 10.52156600189437, the Windows value
+  of V1.13.877 to the last digit (error 0). The difference of 1.13.629 (8.5e-4 on macos-15) is gone; between them
+  lies the Jacobian update after a switch of a contact (#3574), which changed the reference of this model and the path
+  of its Newton iterations - the first differing operation was not searched further, as nothing differs now.
+- The model is out of UnresolvedOnMacOS; the set keeps objectFFRFreducedOrderTest (numpy's eigenvalue solver) and the
+  models of UnresolvedOnLinux (empty).
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

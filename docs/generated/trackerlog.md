@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.882.dev1
+- Exudyn version = 1.13.883.dev1
 - last change = 2026-11-24
 - Number of issues = 3706
-- Number of resolved issues = 3659 (882 in current version)
+- Number of resolved issues = 3660 (883 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9066,9 +9066,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` Materials as items: the sixth item category Material with groups by physics (#3522)
   - description: A material item (mbs.AddMaterial, MaterialIndex) holding the density and, by physics, one law per group: mechanical.solid, .plasticity, .viscoelasticity, .damping, .beam (BeamSection), .plate (PlateSection); thermal.expansion, .conduction, .capacity; later electrical, magnetic, fluid. A group is considered only if active (IsGroupActive, by the defining parameters of its law). Objects look the material up by index and recompute precomputed constants when its change counter differs. First user: the solid elements of \#3453; helpers in exudyn.materials feed beams, the plate and FEMinterface from a material. Design: docs/dev/design/materials.md. \[2026-11-15, Claude-JG\]: Decided: material types named by their solid law are the item classes (MaterialSolidBasic, later MaterialSolidNeoHooke, ...), with the other groups as their structure parameters (damping=LawDampingRayleigh(...), plasticity, thermalExpansion, beamSection, plateSection, ...); no general class Material. The activation rule of a group is internal, not exposed to Python; one C++ class CMaterial, not bound. KirchhoffMaterial is renamed NGSolveKirchhoffMaterial, the data carrier of the NGsolve workflow, and KirchhoffMaterial stays as a Python name of it. Standard materials: exudyn.materials.StandardMaterial(MaterialName, groups).
   - date raised: 2026-11-15
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
-  - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
-  - date raised: 2026-11-13
 - `EXTENSION` `HUGE EFF` `raised by: Claude-JG` Nonlinear finite elements: 4- and 10-node tetrahedra (#3453)
   - description: Geometrically nonlinear solid finite elements in Exudyn, linear (4 nodes) and quadratic (10 nodes) tetrahedra on NodePoint coordinates, with a mass matrix, the internal forces and an analytic Jacobian, for meshes imported through FEMinterface (NGsolve, Abaqus); they give fully nonlinear reference solutions for the reduced-order and FFRF bodies (\#3451) and the very large sparse systems for which PARDISO is expected to pay.
   - date raised: 2026-11-12

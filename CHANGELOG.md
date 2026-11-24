@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 813 | 1.13.882 |
+| 1.13 | Newborn | 814 | 1.13.883 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.883** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` contactPrimitivesTableTest differs on macOS ARM by 8.5e-4 (#3496)
+  - description: On GitHub's macos-15 (arm64, clang) contactPrimitivesTableTest gives 10.521949247439636 against 10.5211014088147 on Windows, Linux x86-64 and Linux aarch64 (\#3495). The model has many impacts of spheres, cylinders, cones, a cube and an icosahedron, which amplify a difference in the last bits; find the first operation that differs on macOS (a math function, fused multiply-add of clang, an ordering), as \#2954 and \#2990 did for the earlier differences, and remove the model from UnresolvedOnMacOS.
+  - **notes:** macOS ARM gives the Windows result of contactPrimitivesTableTest (V1.13.876, error 0); the model is judged on macOS again.
+  - date resolved: **2026-11-24 17:23**, date raised: 2026-11-13
 - **1.13.882** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MaterialSolidUser: history variables of the integration points (#3690)
   - description: numberOfHistoryVariables of MaterialSolidUser; the data node of an element holds them per integration point; the stress function gets h0 (start of step) and h (current) and returns the new history h1, written after each Newton solve; output HistoryLocal at the nodes. Tests: J2 with linear hardening against LawPlasticityJ2, generalized Maxwell against LawViscoelasticMaxwell.
   - **notes:** MaterialSolidUser.numberOfHistoryVariables: the stressUserFunction gets the history of its point at the start of the step and as stored now and returns the stress and the updated history, which the elements keep in their data nodes; plasticity and Maxwell laws as user laws reproduce LawPlasticityJ2 and LawViscoelasticMaxwell; the output variable HistoryLocal; mbs.systemData.GetTime is also read in the derivative of a recording
