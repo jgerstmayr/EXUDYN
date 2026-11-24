@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.893.dev1
 - last change = 2026-11-24
-- Number of issues = 3710
+- Number of issues = 3711
 - Number of resolved issues = 3670 (893 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` The solution stored in memory: solution.storeInternal, a size limit, mbs.GetSolutionData and SolutionViewer without a file (#3710)
+  - description: The coordinates of a simulation are written only to the solution file, a problem for tests, parallel runs and the creation and deletion of files. As the sensors with storeInternal, the coordinates are kept in memory at the times of solution.file.writePeriod, with the quantities of solution.file.export and its append mode, in a small storage class of the system with rows of their own sizes (data coordinates may grow), a size limit in MB (50 by default, -1 unlimited) with a warning when it is reached. mbs.GetSolutionData returns the internal data or the solution file, the file preferred when the internal data reached the limit; SolutionViewer uses it and runs without a file, so that test models need not write solution files. Design: docs/dev/design/solutionStorage.md.
+  - date raised: 2026-11-24
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Solid elements: the code shared by ObjectSolidFEM and ObjectSolidTetrahedron, and the history sizes in one place (#3709)
   - description: Found in the cleanup review of the nonlinear tetrahedra. GetMaterial, UserLawContext, GetUserFunctions, AccessFunctionsCallUserFunctions and StepSize are the same in CObjectSolidFEM.cpp and CObjectSolidTetrahedron.cpp, and so is the check of the material number and its solid law in checkPreAssembleConsistenciesObjects.cpp; they become functions of the kernel. The history sizes (7 for J2, 6 per Maxwell branch, the bound 48 of the buffers) are literals in CMaterial.h, MainMaterial.h and the kernel, and FEM.CreateSolidFEM repeats the rule and the default number of points; one C++ constant per size, and the size of the history given to Python so that CreateSolidFEM does not repeat it. Also: the consistency checks repeat SolidTetrahedron::NumberOfPoints and check initialStress before numberOfIntegrationPoints is validated; SolidElementsSurface repeats the face logic of VolumeToSurfaceElements; a few overlong patched comments in the kernel.
   - date raised: 2026-11-24

@@ -1,156 +1,173 @@
 # Markers for 3D surfaces
 
-The evaluation of revision2026c step RG24.1: surfaces of higher-order interpolation on bodies - first as an extension
-of the RBE2/RBE3 interfaces of meshes (an interface with a rigid motion and a polynomial deformation), then as surfaces
-for contact. It continues RG9.7 (#2980) for surfaces; the curves are in `curveMarkers.md` (RG23), whose concept of a
-reference geometry plus a field linear in the coordinates, and whose recording of local iterations (section 5 there),
-this note takes over.
+The evaluation of revision2026c step RG24.1: surfaces on bodies - first the interfaces of reduced bodies between the
+too stiff RBE2 and the too soft RBE3, then the surfaces for contact. The curves are in `curveMarkers.md` (RG23), whose
+pattern - a marker that provides the geometry, users that do not see what carries it, a segment as a state of the user,
+the recording of local iterations - this note takes over for surfaces. Revised 2026-11-24 with the use cases of the
+maintainer; the first version (2026-11-21) proposed one polynomial interface marker for everything.
 
-## 1. The request
+## 1. The use cases (maintainer 2026-11-24)
 
-Maintainer 2026-11-21, for 1.14:
+**(A) Interfaces between `ObjectFFRFreducedOrder` bodies.** Today RBE2 or RBE3 static modes (`HCBstaticModeSelection`
+of `FEMinterface.ComputeHurtyCraigBamptonModes`): RBE2 is too stiff, RBE3 too soft. A polynomial enhancement is
+valuable and works in many cases with a few deformation modes attached to the interface: the in-plane deformation (3
+modes: two stretches and the shear), the out-of-plane deformation (warping). The case in view: two beam-like structures
+with open cross-sections connected, which includes warping. The enhancement acts first in the computation of the modes
+in the FEM module, as an extension of RBE3 (its name to be chosen, section 4.1); then a marker on the superelement
+(`MarkerSuperElement...`, section 4.2) gives these deformation coordinates to a connector, possibly of higher order.
 
-- extend the RBE2/RBE3 idea - rigid interfaces and interfaces of averaged deformation - to surfaces with a higher-order
-  interpolation, of the geometry and of the deformation; more accurate than RBE3, for example where a beam-like
-  structure is connected; also for contact with the surfaces of `ObjectFFRFreducedOrder` and between meshes;
-- the reference geometry also on a cylinder or an ellipsoid (or a generalization), with a polynomial deformation on it;
-- the tied connection of two such surfaces (an extended RBE3), and contact;
-- which interpolation fits (cubic or higher; patches with continuous tangents, ideally continuous curvatures, would
-  improve contact much, unlike thin plates with their discontinuities at the boundaries);
-- in 1.14 at least the RBE2/RBE3 extension, and a good starting point for contact.
+**(B) Contact of surfaces** of `ObjectFFRFreducedOrder`, `ObjectANCFThinPlate`, `ObjectSolidFEM` and rigid bodies -
+the interface of the surface always the same, deformable or rigid. Patches rectangular (triangular possibly), flat in
+the reference configuration, arbitrarily curved, or of a special shape - cylindrical, elliptical, spherical, where an
+exact reference geometry is an advantage (a cylinder that stays a cylinder). Applications: body-body contact (gears,
+joints, impact), press fits, bolted joints. For sliding contact, G1-continuous Gregory patches are the candidates; for
+the other contacts the compatibility with the underlying elements counts (e.g. the cubic plate element).
 
-## 2. What exists
+**(C) Contact of a surface with a sphere, a cylinder, a curve** (later further primitives).
 
-- `MarkerSuperElementRigid` (RBE3-like: the weighted mean position and a rotation of the node set, `rotationMode`
-  `Alternative` or `BestFit`, design `markerSuperElementRigid.md`, RG22.2), `MarkerSuperElementPosition` (the weighted
-  mean). RBE2 appears only as a choice of static modes in `ComputeHurtyCraigBamptonModes` (`HCBstaticModeSelection`).
-- The surface functions of `FEM.py`: `GetSurfaceTriangles`, `GetSurfaceTriangles6` (the 6-node faces of TET10),
-  `GetNodeWeightsFromSurfaceAreas`, the node selectors on cylinders, circles, lines and boxes.
-- No surface marker with interpolated geometry; the pressure faces of `ObjectSolidFEM` are object parameters. When the
-  pressure faces were decided (maintainer 2026-11-17, RG22), the name `MarkerBodySurface` was not taken because "a
-  MarkerSuperElementSurface would mean something else" - this.
-- `futureContactModule.md` section 3 lists FEM surfaces (triangles moving with the nodes) as shapes of the module.
+**(D) The contact module.** The single contact items are developed first, as for the curves and the primitives; what
+handles large numbers of contacts goes into the future contact module (`futureContactModule.md`). The single items make
+the basic functionality testable, so that the module is easier to build.
 
-## 3. Literature
+**Answers to the questions of the first version:** RBE2 or RBE3 is chosen today by the modes computed in the FEM
+module, not by a marker or connector. One polynomial field per interface - probably yes; but Gregory patches should
+be possible already, and somehow connectable.
 
-- **RBE2, RBE3.** RBE3 (Nastran; *distributing coupling* in Abaqus): the reference node moves with the weighted average
-  of the nodes, distributes loads without adding stiffness; its rotation is a least-squares fit, not rigid. RBE2
-  (*kinematic coupling*): the nodes follow the rigid motion - it stiffens the interface. Both carry no deformation of the
-  interface itself.
-- **Interface reduction.** Craig, Chang (1977), and Krattiger et al., *Interface reduction for Hurty/Craig-Bampton
-  substructured models: review and improvements*, MSSP (2019): the interface motion reduced to a few shapes; arXiv
-  2501.14586 (2025): an interface reduction on an orthogonal polynomial series - the closest match to the polynomial
-  interface proposed here.
-- **Tying of non-matching meshes.** Puso, *A 3D mortar method for solid mechanics*, IJNME 59 (2004),
-  doi:10.1002/nme.865; Puso, Laursen, mesh tying on curved interfaces (2003).
-- **Smooth contact surfaces.** Puso, Laursen, *A 3D contact smoothing method using Gregory patches*, IJNME 54 (2002),
-  doi:10.1002/nme.466: Gregory patches interpolate the nodes with G1 continuity on regular and irregular meshes;
-  Krstulovic-Opara, Wriggers, Korelc (2002): quartic Bezier surfaces, only quasi-C1 across edge nodes; Stadler,
-  Holzapfel, Korelc (2003): NURBS; De Lorenzis, Wriggers, Hughes, *Isogeometric contact: a review*, GAMM-Mitt. 37
-  (2014); Temizer, Wriggers, Hughes, CMAME 200 (2011). Loop, Schaefer, Ni, Castano, ACM TOG 28 (2009): Gregory patches
-  at extraordinary vertices.
-- **Reference shape plus deformation.** Terzopoulos, Metaxas, *Deformable superquadrics*, IEEE PAMI 13 (1991): a
-  superellipsoid with global deformation parameters plus local displacements - the same idea as a cylinder or ellipsoid
-  with a superimposed polynomial field. The floating frame of reference is the analogy within multibody dynamics.
+## 2. The principle: the marker provides the surface
+
+As rigid-body nodes and rigid markers fit every place where a frame is needed - a rigid body, the node of a beam, a
+superelement - without duplicating anything, a **surface marker** provides the surface, and the connectors and contacts
+work on any surface marker, without distinguishing what is behind it (a rigid body, `ObjectFFRFreducedOrder`,
+`ObjectANCFThinPlate`, `ObjectSolidFEM`). The curve markers are the model: `Marker::Curve` and
+`ComputeCurveData(segment, s)` give position, frame, derivatives and Jacobians; `Marker::Surface` and
+`ComputeSurfaceData(patch, u, v)` give
+
+- the position $\mathbf{r}(u, v)$, the tangents $\mathbf{r}_u$, $\mathbf{r}_v$, the second derivatives, the normal;
+- the velocity at $(u, v)$;
+- the Jacobians of the position, of the tangents and of the normal by the coordinates of the patch.
+
+The patch is a state of the user, kept in its data node with $(u, v)$, and switched after a step - as the segment of a
+curve. A patch depends on a few coordinates (the nodes around it), which the user takes as its coordinates.
+
+Two capabilities are kept apart, because they serve different users:
+
+| capability | what it gives | users |
+|---|---|---|
+| **interface** (A) | the pose of the interface plus its deformation coordinates $\mathbf{a}$ (the rigid motion and the polynomial modes), with Jacobians | connectors that tie two interfaces, loads |
+| **surface** (B, C) | the geometry $\mathbf{r}(u, v)$ of the patches, with derivatives and Jacobians | contacts |
+
+A polynomial interface also gives a surface (its reference surface plus the polynomial field), so one marker may have
+both; a Gregory patch network has only the surface.
+
+## 3. What exists
+
+- `MarkerSuperElementRigid` (RBE3-like weighted mean and rotation, `rotationMode` `Alternative` or `BestFit`,
+  `markerSuperElementRigid.md`), `MarkerSuperElementPosition`. RBE2 and RBE3 as static modes of
+  `ComputeHurtyCraigBamptonModes` (`HCBstaticModeSelection.RBE2`, `.RBE3`, with `RBE3secondMomentOfAreaWeighting`): 6
+  static modes per interface, of a rigid motion of the interface (RBE2) or of its averaged rigid motion (RBE3).
+- The surface functions of `FEM.py`: `GetSurfaceTriangles`, `GetSurfaceTriangles6` (TET10), `VolumeToSurfaceElements`,
+  `GetNodeWeightsFromSurfaceAreas`, node selectors on cylinders, circles, lines, boxes.
+- The curve markers and their users (RG23): `EGeometry::Curve`, segments, closest points by local Newton, boxes.
+- `ObjectANCFThinPlate`: the cubic plate element, whose shape functions give its surface within an element.
 
 ## 4. The concept
 
-### 4.1 The interface: a rigid motion plus polynomial deformation coordinates
+### 4.1 (A) Polynomial interface modes in the FEM module
 
-The mesh nodes $i$ of an interface get surface parameters $(u_i, v_i)$ on a **reference surface**
-$\mathbf{S}(u, v)$ - a plane, a cylinder, a sphere, an ellipsoid (a torus or a surface of revolution later) - fitted to
-their reference positions $\mathbf{X}_i$ once, in Python. The motion of the nodes is split as
+The interface nodes $i$ get coordinates $(u_i, v_i)$ on the plane (or the reference surface) of the interface, fitted in
+Python. Besides the 6 rigid motions, a set of **polynomial interface fields** $\boldsymbol{\Phi}_k(u, v)$ - each a
+displacement field of the interface nodes:
+
+- in-plane: the stretches $u$ along $u$, $v$ along $v$ and the shear (3 fields, degree 1);
+- out-of-plane: the warping $w = u v$ and the bending of the cross-section $w = u^2$, $v^2$ (degree 2);
+- higher degrees by the tensor product of Legendre polynomials, the rigid motions removed.
+
+Two ways to make modes of them, as RBE2 and RBE3 differ:
+
+1. **Constrained** (RBE2-like on the enlarged space): the interface nodes follow exactly the rigid motions plus the
+   polynomial fields; a static mode per field. Stiffer than RBE3, as soft as the fields allow.
+2. **Distributed** (RBE3-like): the averaged motion of each field by a weighted least-squares projection, the
+   interface otherwise free; a mode per field from the load that the projection distributes.
+
+Recommended: the constrained way first - it converges to the exact interface with the degree, and with degree 0 it is
+RBE2; the distributed way as an option later. Names to choose: `HCBstaticModeSelection.RBE2Poly`,
+`RBE3Ext`, `RBE3Flex`, or `InterfacePolynomial` with the degree and the fields as parameters - proposed:
+**`RBEpoly`**, which names neither of the two and says what it adds, with `interfaceFields` = a list of the fields
+('stretch', 'shear', 'warping', 'bending' or a degree).
+
+The modes then carry the interface deformation; `ObjectFFRFreducedOrder` needs nothing new. The interface coordinates
+$\mathbf{a}$ (rigid pose plus the amplitudes of the fields) are the weighted least-squares fit of the nodal
+displacements, a constant projector $\mathbf{P}$ applied to the modes, precomputed like `precomputeMarkerModes`.
+
+### 4.2 (A) The interface marker and the tie
+
+`MarkerSuperElementInterface` (name to be chosen): on `ObjectFFRFreducedOrder` (later `ObjectSolidFEM`,
+`ObjectGenericODE2`), the pose of `MarkerSuperElementRigid` plus the vector $\mathbf{a}$ of the field amplitudes in the
+co-rotated frame, with Jacobians. `ObjectConnectorInterfaceTie` (name to be chosen): equal poses (6 equations) and equal
+field amplitudes of the fields the two interfaces share (or a penalty on their difference); the two interfaces must
+have the same fields on the same parametrization, which the constructor in Python checks. A beam node on the pose with
+the fields free is RBE3-like, with the fields zero RBE2-like.
+
+The test of the use case: two beam-like FFRF bodies with an open cross-section (a C or an I profile) under torsion,
+tied, against the one-body FE solution - RBE2, RBE3 and the polynomial interface with and without warping.
+
+### 4.3 (B) The surface: patches with a reference geometry and a deformation
+
+A surface marker holds **patches**, each on a rectangle $(u, v) \in [0, 1]^2$ (triangles later). A patch is a reference
+geometry plus a deformation linear in the coordinates:
 
 $$
-\mathbf{x}_i \approx \bar{\mathbf{x}} + \mathbf{R} \left( \mathbf{X}_i + \sum_k \Phi_k(u_i, v_i)\, \mathbf{a}_k \right),
+\mathbf{r}(u, v) = \mathbf{S}(u, v) + \sum_e W_e(u, v)\, \mathbf{d}_e ,
 $$
 
-with the rigid part $(\bar{\mathbf{x}}, \mathbf{R})$ as `MarkerSuperElementRigid` computes it (the weighted mean and
-the best-fit or alternative rotation, RG22.2), and a polynomial deformation field in the co-rotated frame: the basis
-$\Phi_k$ a tensor product of Legendre polynomials in $(u, v)$ (orthogonal, so the coefficients are well conditioned) up
-to a degree $n$, each with three vector components $\mathbf{a}_k$, the rigid motions removed from the basis. The
-coefficients are the weighted least-squares fit
+with the reference $\mathbf{S}$ - a polynomial (Bezier) patch, or an exact analytic patch: a part of a plane, a cylinder,
+a sphere, an ellipsoid, so that a cylinder stays a cylinder - and the displacements $\mathbf{d}_e$ of the nodes (or the
+modes) around the patch, weighted by $W_e$ - the shape functions of the patch type. This is the pattern of the curve
+markers with a reference curve plus the B-spline of the displacements.
 
-$$
-\mathbf{a} = \mathbf{P} \left( \mathbf{R}^T (\mathbf{x} - \bar{\mathbf{x}}) - \mathbf{X} \right),
-$$
-
-with a constant projector $\mathbf{P}$ ($n_a \times 3 n_{nodes}$), precomputed in Python from the weights (areas) and
-the basis at the nodes. So:
-
-- degree 0 (no deformation coordinates): today's RBE3-like marker;
-- deformation coordinates left free: RBE3 - the interface deforms as the mesh wants, loads are distributed;
-- deformation coordinates constrained to zero: RBE2 on the polynomial space - the interface keeps its shape
-  (rigid);
-- deformation coordinates tied to those of another interface: the extended RBE3 of the request, a connection that
-  transmits the deformation up to degree $n$ - bending of the cross-section, ovalization of a tube, warping - and is
-  exact for the deformations in the polynomial space (a patch test).
-
-The marker - `MarkerSuperElementSurface`, on `ObjectSolidFEM`, `ObjectFFRFreducedOrder` (the projector applied to the
-modes, precomputed, like `precomputeMarkerModes`) and `ObjectGenericODE2` - gives the pose with its Jacobians, as
-`MarkerSuperElementRigid` does, plus the vector $\mathbf{a}$ and its Jacobian $\mathbf{P}(\ldots)$ - linear in the
-nodal coordinates up to the rotation. It works on the coordinate subset of its mesh nodes (RG22.2.5).
-
-### 4.2 The connectors on it
-
-- **Tied interfaces** (two meshes, or a mesh and an FFRF body): equal poses (6 equations, or a penalty) and equal
-  deformation coordinates (or a penalty on their difference); the two interfaces need the same reference surface and
-  basis, which the Python constructor checks. Test: a cantilever cut in two meshes of different size, tied, against
-  one mesh - the error of the tip displacement and of the stresses near the cut, for degrees 0 (RBE3), 1, 2, 3.
-- **Beam to solid**: the node of a beam on the rigid part; the deformation coordinates free (RBE3) or zero (RBE2-like);
-  later coupled to the cross-section of a beam with warping.
-- **Loads**: a force and torque distributed by the weights (as today), and a pressure given as a polynomial in
-  $(u, v)$.
-
-### 4.3 The surface for contact
-
-The deformed surface is $\mathbf{x}(u, v) = \bar{\mathbf{x}} + \mathbf{R} \left( \mathbf{S}(u, v) + \sum_k \Phi_k(u,
-v)\,\mathbf{a}_k \right)$ - smooth everywhere inside the interface (C-infinity), the analytic reference plus a
-polynomial. This is the starting point for contact:
-
-- **a sphere (and a point) against the surface**: the closest point by a local Newton iteration in $(u, v)$, started
-  from the previous step, clamped to the parameter range of the interface, with the recording of `curveMarkers.md`
-  section 5; the force law of the contact primitives (`ContactPrimitiveForce.h`);
-- **bounding boxes**: the box of the reference surface over its parameter range (analytic for planes, cylinders,
-  spheres, ellipsoids) enlarged by a bound of the deformation; the deformation in Bernstein form is bounded by its
-  coefficients for any degree, so the bound is cheap and conservative - the bound "of the small influences of the
-  higher orders" the request asks for;
-- surface against surface, and curve against surface (RG23), in the contact module.
-
-### 4.4 Free-form surfaces of meshes
-
-An interface on a reference surface covers cylinders, faces, tubes, spheres and similar - most connections and many
-contact surfaces of machine parts. For an arbitrary surface of a mesh (a gear tooth, a free-form part) the surface needs
-patches:
-
-| patch | continuity | cost | remark |
+| patch type | continuity | carriers | for |
 |---|---|---|---|
-| the faces of the mesh (TET4, TET10 triangles) | C0 (the normal jumps) | lowest | what the contact module starts with |
-| bicubic Bezier/Hermite on a structured quad grid | C1 | low | only for grids: extrusions, surfaces of revolution |
-| quartic Bezier triangles (Krstulovic-Opara et al.) | quasi-C1 | medium | loses C1 at edge nodes |
-| Gregory patches (Puso, Laursen) | G1 everywhere, also at irregular vertices | medium, rational twist terms | the established smoothing of FE meshes for contact |
-| subdivision, NURBS (isogeometric) | C2 except at extraordinary vertices | high, a different discretization | not for meshes from NGsolve or Abaqus |
+| analytic (plane, cylinder, sphere, ellipsoid part) + polynomial deformation | inside the patch C-infinity | rigid bodies, polynomial interfaces | bearings, press fits, pins, balls |
+| the element shape (cubic plate, the faces of TET4/TET10) | C1 (plate) or C0 (tetrahedra) at the element edges | `ObjectANCFThinPlate`, `ObjectSolidFEM`, FFRF meshes | compatibility with the elements: press fits, bolted joints |
+| Gregory patches over the surface nodes | G1 everywhere, also at irregular vertices | meshes of `ObjectSolidFEM`, `ObjectFFRFreducedOrder` | sliding contact: gears, joints |
+| bicubic B-spline on a structured grid | C2 | extrusions, surfaces of revolution | later |
 
-Recommended: free-form patches stay with the contact module; for 1.14 only this evaluation of which one, with Gregory
-patches as the candidate, and a prototype measured on one surface if time allows. A curvature-continuous patch network
-on arbitrary meshes (G2) has no established cheap construction.
+Gregory patches over a mesh are "connected" by construction: the network shares the edge curves and the tangents along
+them, built from the nodal positions and normals of the mesh; each patch depends on the nodes of its face and its
+neighbours. A patch of the rigid surface is the same patch with no coordinates. So one interface - `ComputeSurfaceData`
+- serves the rigid, the FFRF, the plate and the solid surfaces.
 
-## 5. Sub-steps
+### 4.4 (B, C) The contacts on surface markers
+
+As the tube contacts on curve markers, each a single item first, with the contact law of the primitives
+(`ContactPrimitiveForce.h`, friction, user function), the closest point by a local Newton iteration in $(u, v)$ started
+from the previous step, the patch switched after a step, the boxes from the control points:
+
+1. `ObjectContactSphereSurface`: a sphere against a surface marker - the simplest, the test of every surface.
+2. `ObjectContactCurveSurface`: a tube (a curve marker with a radius) against a surface - covers a cylinder as a
+   straight tube.
+3. `ObjectContactSurfaceSurface`: the points of a grid of one surface (Gauss points of its patches) against the other,
+   a penalty per point - press fits, bolted joints, impacts of plates; the mortar version later.
+
+What handles many patches and many pairs - the broad phase, the parallel loop - goes to the contact module.
+
+## 5. The development, simple first without losing generality
 
 | step | content |
 |---|---|
-| RG24.1 | this evaluation |
-| RG24.2 | the surface geometry in C++: the reference surfaces (plane, cylinder, sphere, ellipsoid), the Legendre basis in $(u, v)$, derivatives up to the second, normals, boxes, the closest point by local Newton; tests in `cUtilities` |
-| RG24.3 | the fit in Python (`FEMinterface`): the surface parameters of the interface nodes on a reference surface, the weights, the projector $\mathbf{P}$; patch tests: polynomial displacements up to degree $n$ reproduced exactly |
-| RG24.4 | `MarkerSuperElementSurface` on `ObjectSolidFEM`, `ObjectFFRFreducedOrder`, `ObjectGenericODE2`: the pose of `MarkerSuperElementRigid` plus the deformation coordinates, the Jacobians, numerical-Jacobian tests |
-| RG24.5 | the connectors: tied interfaces (constraint and penalty), RBE2 by fixed deformation coordinates, beam to solid; the study of the split cantilever over the degree; the manual section on interfaces (RBE2, RBE3 and the polynomial interface) |
-| RG24.6 | contact of a sphere with a surface marker (rigid and deformable); tests: a ball on a cylinder (analytic), a ball on a deforming tube |
-| RG24.7 | the evaluation of free-form patches for meshes (Gregory patches), for the contact module |
+| RG24.2 | (A) the polynomial interface modes in `FEMinterface` (`RBEpoly`, the fields, constrained first), their test on two beam-like FFRF bodies with open cross-sections against the one-body solution |
+| RG24.3 | (A) the interface marker with the field amplitudes and the tie connector; the manual section on interfaces (RBE2, RBE3, polynomial) |
+| RG24.4 | (B) the surface geometry in C++ (`EGeometry::Surface`): patches of the analytic types and Bezier, derivatives to the second order, normals, boxes, the closest point; in `cUtilities`, tested |
+| RG24.5 | (B) `Marker::Surface` with `ComputeSurfaceData`; `MarkerRigidSurface` (patches on a rigid marker) and `ObjectContactSphereSurface`; tests: a ball on a plane, in a cylinder, on a sphere (analytic) |
+| RG24.6 | (B) the element shape as surface: `ObjectANCFThinPlate` and the faces of `ObjectSolidFEM`; a ball on a plate against the plate as rigid |
+| RG24.7 | (B) Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces |
+| RG24.8 | (C) the curve and the surface-surface contact, single items |
 
-Questions to the maintainer:
+## 6. Open questions for the maintainer
 
-1. The extended RBE3 as one marker with the deformation coordinates (`MarkerSuperElementSurface`), and the RBE2/RBE3
-   behaviour chosen by the connector (free, fixed or tied coordinates) - or the choice in the marker?
-2. Legendre polynomials in $(u, v)$ on the reference surface: enough as the deformation space, or is a local
-   (piecewise) field over the interface wanted already in 1.14 (more coordinates, local refinement)?
-3. The free-form patches (section 4.4) after 1.14 with the contact module - agreed?
+1. The name of the RBE3 extension: `RBEpoly` (proposed), `RBE3Ext`, `RBE3Flex`, `InterfacePolynomial`?
+2. The constrained (RBE2-like) polynomial modes first, the distributed (RBE3-like) later - agreed?
+3. The interface marker and the surface marker as two markers (proposed), or one marker with both capabilities?
+4. Triangular patches: needed early (the faces of tetrahedra, Gregory triangles), or rectangles first and the triangles
+   with the meshes (RG24.6, RG24.7)?
+5. The order (A) first (RG24.2, RG24.3), then (B), as above?

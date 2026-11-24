@@ -13,6 +13,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [systemJacobians.md](systemJacobians.md) | the system Jacobians: the local Jacobians of the items, the connector interface, the parallel assembly, the checks, the arrays of the connector interface (FlatArray) |
 | [solvers.md](solvers.md) | the C++ solvers: the files, the classes, the step loop, the step size control, the output, the Python layer, the implicit Runge-Kutta solvers |
 | [contactPrimitives.md](contactPrimitives.md) | the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing |
+| [robotics.md](robotics.md) | exudyn.robotics inside: the files, Robot and its two models, the control, the kinematic chain in C++ and Python, the inverse kinematics, the trajectories, the URDF import and the inertias, the models and their data |
 | [robotPlanning.md](robotPlanning.md) | path planning and navigation of robots: the collision shapes and the check in C++, RRT-Connect, the trajectory along a path, the occupancy grid |
 | [helicalJoint.md](helicalJoint.md) | ObjectJointHelicalZ: the coupling on the turn of the axial position, the rows, the locking, the tests; the point on a helix, not built |
 | [linearAlgebra.md](linearAlgebra.md) | the linear algebra of src/Linalg: the vectors and matrices, SlimMatrix, the EXUmath kernels and the order of their sums, the transposed view instead of expression templates, the benchmark RunLinalgBenchmark with its results, the decisions |
@@ -40,6 +41,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/solvers
 /docs/dev/internals/helicalJoint
 /docs/dev/internals/contactPrimitives
+/docs/dev/internals/robotics
 /docs/dev/internals/robotPlanning
 /docs/dev/internals/linearAlgebra
 /docs/dev/internals/sparseSolvers

@@ -89,6 +89,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
   - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
+  - RG9.18 The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -97,8 +98,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
-- **RG19** Revision of the robotics submodule
-  - RG19.15 The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period (1 open sub-step)
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
@@ -123,13 +122,13 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 2 | Structural core improvements |
+| RG9 | OPEN | 3 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG19 | OPEN | 2 | Revision of the robotics submodule |
+| RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
 | RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
@@ -3303,6 +3302,10 @@ CLOSED 2026-11-22. [log](exudynRevisionLog2026c.md#rg9-16-6)
 
 #3638, approved 2026-11-22 as proposed. CLOSED 2026-11-22: a mutex on the path of an event, the lines printed by the main thread after a step; test model diagnosticsTest.py, solver.md. [log](exudynRevisionLog2026c.md#rg9-17)
 
+### **OPEN_RG9.18** The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file
+
+#3710. Maintainer 2026-11-24: the coordinates kept in memory as the sensors with storeInternal, with the writePeriod, append and export of the solution file; a storage class with rows of their own sizes; a size limit in MB (50, -1 unlimited) with a warning; mbs.GetSolutionData from the memory or the file; SolutionViewer without a file, used by the test models. Design docs/dev/design/solutionStorage.md, with the open questions Q1-Q4 and the proposed sub-steps.
+
 ## **CLOSED_RG10** Tooling and process
 
 exudev, the issue tracker, the generators, the checks of the commit gate, CI. Open without a step: #2541 (`exudyn.config`
@@ -5093,11 +5096,13 @@ CLOSED 2026-11-11 (#3413): ObjectJointSpherical constrainedAxes and markerNumber
 
 #3524, moved from RG14.5.6 (maintainer 2026-11-15: the GPU-related parts are not done within RG14.5; done by another agent). docs/dev/design/systemExport.md section 3, form B: one program per kind and a parameter table per item, form='kinds' of SymbolicSystem.Export, the same scalar writer as RG14.5.1; together with RG14.3 (CuPy) and RG14.4 (Numba).
 
-## **OPEN_RG19** Revision of the robotics submodule
+## **CLOSED_RG19** Revision of the robotics submodule
 
 Maintainer 2026-11-04: the URDF import and the connection to the Robotics Toolbox for Python revised as a whole (RG11.8.11 closed), the class Robot built on the kinematic tree for both models, a unified control and sensors, trajectories with polynomial and Cartesian paths, analytic and numerical inverse kinematics, models.py and the scripts cleaned up. Design docs/dev/design/robotics.md; no issues before the evaluation is decided. Requested as group 15, a number that revision2026b has taken, as 16 to 18 (step numbers are permanent).
 
 Maintainer 2026-11-06: paused; the open tasks are listed in section 1 of the design note, first the storage of the URDF files and of the models saved as HDF5, for which the maintainer brings a solution.
+
+Closed 2026-11-24 (maintainer): the design note docs/dev/design/robotics.md is integrated into docs/dev/internals/robotics.md; the removal of the deprecated joint torque loads is the deferred issue #3361. [log](exudynRevisionLog2026c.md#rg19-close)
 
 ### **CLOSED_RG19.1** Analyze the robotics submodule and propose the revision
 
@@ -5343,17 +5348,21 @@ CLOSED 2026-11-14 (#3506): spotReinforcementLearningSAC.zip beside the example, 
 
 CLOSED 2026-11-15 (#3519): Robot.CreateKinematicTree(userItemCreator=...), PreStepControl and AddSensors for the user tree, GetKinematicTreeParameter; robotUserKinematicTreeTest.py against ObjectKinematicTree to 1e-13 (TX2-90L with control and sensors, ANYmal on a floating base), SymbolicSystem. [log](exudynRevisionLog2026c.md#rg19-14-7)
 
-### **OPEN_RG19.15** The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period
+### **CLOSED_RG19.15** The joint torque loads: the test models on SetControl now, the deprecated parameters removed at the end of the deprecation period
 
 #3361. Maintainer 2026-11-08: as suggested, when the deprecation period ends.
+
+Closed 2026-11-24 with RG19.15.2; the removal is the deferred issue #3361.
 
 #### **CLOSED_RG19.15.1** serialRobotTest.py and movingGroundRobotTest.py on Robot.SetControl
 
 CLOSED 2026-11-08 (#3363; maintainer 2026-11-08): serialRobotTest.py and movingGroundRobotTest.py on PDcontrol of the links, SetControl with the static compensation, PreStepControl and AddSensors. [log](exudynRevisionLog2026c.md#rg19-15-1)
 
-#### **OPEN_RG19.15.2** jointLoadUserFunctionList and createJointTorqueLoads removed at the end of the deprecation period
+#### **CLOSED_RG19.15.2** jointLoadUserFunctionList and createJointTorqueLoads removed at the end of the deprecation period
 
 #3361.
+
+Closed 2026-11-24 (maintainer): the deferred issue #3361 (2027-01-01) carries the removal; no step needed.
 
 #### **CLOSED_RG19.15.3** createJointTorqueLoads and jointLoadUserFunctionList deprecated with a warning, removal 2027-01-01
 
@@ -6692,3 +6701,5 @@ CLOSED 2026-11-21 (#3623): docs/dev/design/surfaceMarkers.md - the interface nod
 [log](exudynRevisionLog2026c.md#rg24-1)
 
 Reopened 2026-11-21 (maintainer): the sub-steps removed, as they are not what is wanted; the evaluation is revised with the maintainer's description of the surfaces.
+
+Revised 2026-11-24 with the maintainer's use cases (interfaces of FFRF bodies between RBE2 and RBE3, contact of FFRF, plate, solid and rigid surfaces, sphere/cylinder/curve contact, the contact module later): docs/dev/design/surfaceMarkers.md - the marker provides the surface (Marker::Surface, ComputeSurfaceData(patch, u, v)), interface and surface as two capabilities; polynomial interface modes in FEMinterface (RBEpoly proposed) with an interface marker and a tie; patches as reference geometry (analytic or Bezier) plus a deformation linear in the coordinates, element shapes and Gregory patches; single contact items first. The proposed steps (section 5 there) and questions 1-5 wait for the maintainer.

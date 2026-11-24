@@ -7795,6 +7795,16 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   solidPressureTest.py and solidPlasticityJ2Test.py (they test ObjectSolidTetrahedron) would be renames of tracked
   files, not done.
 - The plan text of RG22.1.7 (104 lines, the proposals) moved to [the log](#rg22-1-7-design).
+<a id="rg19-close"></a>
+### RG19 — The robotics revision closed (2026-11-24)
+
+- RG19.15.2 closed without its removal: the deferred issue #3361 (2027-01-01) removes `jointLoadUserFunctionList` and
+  `createJointTorqueLoads` of `CreateRedundantCoordinateMBS` when the deprecation period ends (maintainer).
+- The design note docs/dev/design/robotics.md (the request, the decisions 1-18, the proposals of 3.5 and the table of
+  the done steps) leaves the repository; what it decided is described as built in docs/dev/internals/robotics.md: the
+  files, Robot and its two models with the control, friction, end stops and sensors, the kinematic chain in C++ and its
+  Python twin, the IK, the trajectories, the URDF import and the workflow of the inertias, models.py and the data in
+  CommonData_git. The history of the decisions stays in the log entries RG19.* and in the plan steps.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

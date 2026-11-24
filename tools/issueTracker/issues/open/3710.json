@@ -1,0 +1,12 @@
+{
+  "number": 3710,
+  "title": "The solution stored in memory: solution.storeInternal, a size limit, mbs.GetSolutionData and SolutionViewer without a file",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The coordinates of a simulation are written only to the solution file, a problem for tests, parallel runs and the creation and deletion of files. As the sensors with storeInternal, the coordinates are kept in memory at the times of solution.file.writePeriod, with the quantities of solution.file.export and its append mode, in a small storage class of the system with rows of their own sizes (data coordinates may grow), a size limit in MB (50 by default, -1 unlimited) with a warning when it is reached. mbs.GetSolutionData returns the internal data or the solution file, the file preferred when the internal data reached the limit; SolutionViewer uses it and runs without a file, so that test models need not write solution files. Design: docs/dev/design/solutionStorage.md.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "file": "src/Solver/CSolverBase.cpp"
+}
