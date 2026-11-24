@@ -3718,18 +3718,9 @@ class FEMinterface:
         local[used] = np.arange(len(used))
         triangles = SolidElementsSurface(elements)
         if 'dataNodeNumbers' not in parameters:
-            material = mbs.GetMaterial(materialNumber)
-            nHistory = 7 if material.get('plasticity', {}).get('yieldStress', 0.) != 0. else 0 #per integration point (#3550)
-            shearModuli = material.get('viscoelasticity', {}).get('shearModuli', [])
-            if any(G != 0. for G in shearModuli):
-                nHistory += 6*len(shearModuli) #per Maxwell branch (#3551)
-            if material['materialType'] == 'SolidUser':
-                nHistory += material['numberOfHistoryVariables'] #of the user law (#3690)
+            nHistory = mbs.GetMaterialHistorySize(materialNumber) #per integration point
             if nHistory != 0:
-                nPoints = parameters.get('numberOfIntegrationPoints', 0)
-                if nPoints == 0:
-                    nPoints = 1 if elements.shape[1] == 4 else 4
-                nData = nHistory*nPoints
+                nData = nHistory*_SolidPointsPerElement(elements.shape[1], parameters.get('numberOfIntegrationPoints', 0))
                 parameters['dataNodeNumbers'] = [mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData,
                                                                                  initialCoordinates=[0.]*nData))
                                                  for e in range(len(elements))]
@@ -4879,6 +4870,13 @@ class FEMinterface:
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def _SolidPointsPerElement(nodesPerElement, numberOfIntegrationPoints):
+    """the integration points of a solid tetrahedron: numberOfIntegrationPoints, or with 0 the default, 1 for Tet4 and 4
+    for Tet10, as SolidTetrahedron::NumberOfPoints in C++"""
+    if numberOfIntegrationPoints != 0:
+        return numberOfIntegrationPoints
+    return 1 if nodesPerElement == 4 else 4
+
 def SolidElementsSurface(elements):
     """the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns
     for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the
@@ -4953,7 +4951,7 @@ def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None,
     dataNodeNumbers = list(data['dataNodeNumbers'])
     temperature = np.array(data['temperature'], dtype=float)
     initialStress = np.array(data['initialStress'], dtype=float).reshape(-1, 6) if np.size(data['initialStress']) else None
-    nPoints = data['numberOfIntegrationPoints'] if data['numberOfIntegrationPoints'] != 0 else (1 if elementNodes.shape[1] == 4 else 4)
+    nPoints = _SolidPointsPerElement(elementNodes.shape[1], data['numberOfIntegrationPoints'])
     for e in elements:
         #the element's data node of the history and the temperatures of its nodes, so that a view of a plastic or a
         #heated mesh shows its element (#3596)

@@ -24,8 +24,5 @@ The law is active if `coefficient` is not zero.
 ## Detailed description
 
 At the temperature $T$ a material point without stress is stretched equally in all directions by
-$\vartheta = 1 + \alpha_T (T - T_0)$. A geometrically nonlinear element splits the deformation gradient into the
-thermal stretch and the elastic part, $\Fm = \vartheta \Fm_e$, and evaluates the solid law with $\Fm_e$: the second
-Piola-Kirchhoff stress is $\Sm = \vartheta \, \Sm(\Fm_e)$ and the strain energy $\vartheta^3 \psi(\Fm_e)$, per unit volume
-of the reference configuration. A linear element subtracts the thermal strain $\alpha_T (T - T_0) \Im$ from the strain.
-The temperature is given to the element, see `ObjectSolidTetrahedron` and `ObjectSolidFEM`.
+$\vartheta = 1 + \alpha_T (T - T_0)$. How the solid elements split the deformation into the thermal stretch and the
+elastic part, and where the temperature comes from: [](#sec-theory-solids).

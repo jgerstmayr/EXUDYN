@@ -2886,12 +2886,20 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.ModifyMaterial(materialNumber, {'youngsModulus': 7e10})
   ```
 
-- **`GetMaterialDefaults(typeName)`**: get the default dictionary of a material type: SolidBasic, SolidNeoHooke or SolidMooneyRivlin; every parameter zero
+- **`GetMaterialDefaults(typeName)`**: get the default dictionary of a material type: SolidBasic, SolidNeoHooke, SolidMooneyRivlin or SolidUser; every parameter zero
 
   *Example*:
 
   ```python
   materialDict = mbs.GetMaterialDefaults('SolidBasic')
+  ```
+
+- **`GetMaterialHistorySize(materialNumber)`**: get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history
+
+  *Example*:
+
+  ```python
+  nHistory = mbs.GetMaterialHistorySize(0)
   ```
 
 - **`GetMaterialParameter(materialNumber, parameterName)`**: get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'

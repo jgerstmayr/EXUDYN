@@ -1208,10 +1208,18 @@ class MainSystem:
         ...
     @overload
     def GetMaterialDefaults(self, typeName: str) -> dict: 
-        """Get the default dictionary of a material type: SolidBasic, SolidNeoHooke or SolidMooneyRivlin; every parameter zero.
+        """Get the default dictionary of a material type: SolidBasic, SolidNeoHooke, SolidMooneyRivlin or SolidUser; every parameter zero.
         
         Examples:
             materialDict = mbs.GetMaterialDefaults('SolidBasic')
+        """
+        ...
+    @overload
+    def GetMaterialHistorySize(self, materialNumber: MaterialIndex) -> int: 
+        """Get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history.
+        
+        Examples:
+            nHistory = mbs.GetMaterialHistorySize(0)
         """
         ...
     @overload

@@ -297,11 +297,8 @@ definitions.append(MaterialDefinition(
         ],
     detailedDescription=r"""
     At the temperature $T$ a material point without stress is stretched equally in all directions by
-    $\vartheta = 1 + \alpha_T (T - T_0)$. A geometrically nonlinear element splits the deformation gradient into the
-    thermal stretch and the elastic part, $\Fm = \vartheta \Fm_e$, and evaluates the solid law with $\Fm_e$: the second
-    Piola-Kirchhoff stress is $\Sm = \vartheta \, \Sm(\Fm_e)$ and the strain energy $\vartheta^3 \psi(\Fm_e)$, per unit volume
-    of the reference configuration. A linear element subtracts the thermal strain $\alpha_T (T - T_0) \Im$ from the strain.
-    The temperature is given to the element, see `ObjectSolidTetrahedron` and `ObjectSolidFEM`.
+    $\vartheta = 1 + \alpha_T (T - T_0)$. How the solid elements split the deformation into the thermal stretch and the
+    elastic part, and where the temperature comes from: [](#sec-theory-solids).
     """,
     ))
 
@@ -329,13 +326,10 @@ definitions.append(MaterialDefinition(
     f = \sqrt{\frac{3}{2}\, \Sm^{dev} : \Sm^{dev}} - (\sigma_y + H \alpha) \le 0 .
     $$
 
-    An element computes the stress by the radial return from the history of the start of the step and uses the
-    consistent tangent; after each step it stores $\Em_p$ and $\alpha$, 7 values per integration point, in its data
-    node (`ObjectSolidTetrahedron`). In a uniaxial test the stress follows $E$ up to $\sigma_y$ and then the slope
-    $E H / (E + H)$; unloading is elastic. A linear element uses the linearized strain and the small-strain stress.
-
-    A point on the yield surface within a relative $10^{-10}$ counts as elastic, so that each step starts with the
-    elastic tangent; an unloading step, also a release in one step, then converges like an elastic one. A sudden
+    In a uniaxial test the stress follows $E$ up to $\sigma_y$ and then the slope $E H / (E + H)$; unloading is elastic.
+    The solid elements integrate the law by the radial return with the consistent tangent and keep $\Em_p$ and $\alpha$
+    as the history of their integration points: [](#sec-theory-solids-history). A linear element uses the linearized
+    strain and the small-strain stress. An unloading step, also a release in one step, converges like an elastic one. A sudden
     release in a dynamic simulation gives the light nodes of the mesh large initial accelerations, which Newton does
     not overcome in the first step: set `generalizedAlpha.computeInitialAccelerations` to False there, or start with
     small steps.
@@ -366,12 +360,9 @@ definitions.append(MaterialDefinition(
 
     The stress of the material is that of its solid law plus the stresses of the branches. At a sudden strain the
     material responds with its solid law plus all $G_i$; held at that strain, the stress of branch $i$ relaxes with
-    $e^{-t/\tau_i}$ to that of the solid law alone. An element integrates the viscous strains by the backward Euler
-    method over the step $\Delta t$,
-    $\Em_{v,i} = \Em^{dev} - \frac{\tau_i}{\tau_i + \Delta t}\left(\Em^{dev} - \Em_{v,i}^{0}\right)$ from those of the
-    start of the step $\Em_{v,i}^{0}$, and uses the consistent tangent; after each step it stores the viscous strains,
-    6 values per branch and integration point, in its data node (`ObjectSolidTetrahedron`, `ObjectSolidFEM`). A linear
-    element uses the linearized strain. In a static solve, $\Delta t$ is the step of the load factor. The law works
-    with every solid law, not together with `LawPlasticityJ2`, the temperature of the nodes or `meanDilatation`.
+    $e^{-t/\tau_i}$ to that of the solid law alone. The solid elements integrate the viscous strains by the backward
+    Euler method with the consistent tangent and keep them as the history of their integration points:
+    [](#sec-theory-solids-history). The law works with every solid law but `MaterialSolidUser`, not together with
+    `LawPlasticityJ2`, the temperature of the nodes or `meanDilatation`.
     """,
     ))

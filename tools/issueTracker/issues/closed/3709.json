@@ -2,11 +2,15 @@
   "number": 3709,
   "title": "Solid elements: the code shared by ObjectSolidFEM and ObjectSolidTetrahedron, and the history sizes in one place",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "Found in the cleanup review of the nonlinear tetrahedra. GetMaterial, UserLawContext, GetUserFunctions, AccessFunctionsCallUserFunctions and StepSize are the same in CObjectSolidFEM.cpp and CObjectSolidTetrahedron.cpp, and so is the check of the material number and its solid law in checkPreAssembleConsistenciesObjects.cpp; they become functions of the kernel. The history sizes (7 for J2, 6 per Maxwell branch, the bound 48 of the buffers) are literals in CMaterial.h, MainMaterial.h and the kernel, and FEM.CreateSolidFEM repeats the rule and the default number of points; one C++ constant per size, and the size of the history given to Python so that CreateSolidFEM does not repeat it. Also: the consistency checks repeat SolidTetrahedron::NumberOfPoints and check initialStress before numberOfIntegrationPoints is validated; SolidElementsSurface repeats the face logic of VolumeToSurfaceElements; a few overlong patched comments in the kernel.",
   "dateRaised": "2026-11-24",
   "deadline": "2027-05-23",
-  "file": "src/ImplObjects/CObjectSolidFEM.cpp"
+  "dateResolved": "2026-11-24 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectSolidFEM.cpp",
+  "releaseNotes": "The solid elements share their material and user-law functions and their checks; the history sizes are constants in one place and mbs.GetMaterialHistorySize gives them to Python; a theory section of the manual describes the nonlinear solid elements, their item pages what is particular to each.",
+  "resolvedInVersion": "1.13.894"
 }

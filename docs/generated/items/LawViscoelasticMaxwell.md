@@ -33,10 +33,7 @@ $$
 
 The stress of the material is that of its solid law plus the stresses of the branches. At a sudden strain the
 material responds with its solid law plus all $G_i$; held at that strain, the stress of branch $i$ relaxes with
-$e^{-t/\tau_i}$ to that of the solid law alone. An element integrates the viscous strains by the backward Euler
-method over the step $\Delta t$,
-$\Em_{v,i} = \Em^{dev} - \frac{\tau_i}{\tau_i + \Delta t}\left(\Em^{dev} - \Em_{v,i}^{0}\right)$ from those of the
-start of the step $\Em_{v,i}^{0}$, and uses the consistent tangent; after each step it stores the viscous strains,
-6 values per branch and integration point, in its data node (`ObjectSolidTetrahedron`, `ObjectSolidFEM`). A linear
-element uses the linearized strain. In a static solve, $\Delta t$ is the step of the load factor. The law works
-with every solid law, not together with `LawPlasticityJ2`, the temperature of the nodes or `meanDilatation`.
+$e^{-t/\tau_i}$ to that of the solid law alone. The solid elements integrate the viscous strains by the backward
+Euler method with the consistent tangent and keep them as the history of their integration points:
+[](#sec-theory-solids-history). The law works with every solid law but `MaterialSolidUser`, not together with
+`LawPlasticityJ2`, the temperature of the nodes or `meanDilatation`.

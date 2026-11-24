@@ -180,8 +180,8 @@ public:
 				else if (key == "numberOfHistoryVariables")
 				{
 					Real n = ReadReal(item.second, key);
-					CHECKandTHROW(n == (Real)(Index)n && n <= 48., ("material '" + name + "' (" + materialType
-						+ "): numberOfHistoryVariables must be an integer from 0 to 48, but received " + EXUstd::ToString(n)).c_str(), ExudynValueError);
+					CHECKandTHROW(n == (Real)(Index)n && n <= (Real)materialMaxHistory, ("material '" + name + "' (" + materialType
+						+ "): numberOfHistoryVariables must be an integer from 0 to " + EXUstd::ToString(materialMaxHistory) + ", but received " + EXUstd::ToString(n)).c_str(), ExudynValueError);
 					cMaterial->userHistorySize = (Index)n;
 				}
 				else if (key == "stressUserFunction")

@@ -2,8 +2,9 @@
 
 How `ObjectSolidFEM` (a mesh of tetrahedra) and `ObjectSolidTetrahedron` (one element) compute: the shared element
 kernel, the integration, the materials and their history, the outputs, the surface pressure, the parallel tasks, the
-decisions and the measurements. For whoever changes these objects; what a user does with them is in their reference
-pages, the materials are items of their own (`definitions/itemDefsMaterials.py`).
+decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
+{ref}`sec-theory-solids`, the parameters are on the item pages, the materials are items of their own
+(`definitions/itemDefsMaterials.py`).
 
 ## 1. Files and objects
 

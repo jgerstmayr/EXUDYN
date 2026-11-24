@@ -422,7 +422,7 @@ namespace SolidTetrahedron
 
 	//! the number of history values per integration point of J2 plasticity: the plastic strain (Voigt, engineering
 	//! shear) and the equivalent plastic strain (#3545)
-	static constexpr Index historyJ2 = 7;
+	static constexpr Index historyJ2 = materialHistoryJ2;
 	//! the relative distance to the yield surface below which a point counts as elastic: round-off of the stress (#3570)
 	static constexpr Real yieldTolerance = 1e-10;
 
@@ -437,8 +437,8 @@ namespace SolidTetrahedron
 	}
 
 	//! the most branches of the Maxwell law, and the most history values per integration point (#3551)
-	static constexpr Index maxMaxwellBranches = 8;
-	static constexpr Index maxHistory = 6 * maxMaxwellBranches;
+	static constexpr Index maxMaxwellBranches = materialMaxMaxwellBranches;
+	static constexpr Index maxHistory = materialMaxHistory;
 
 	//! the generalized Maxwell law of the element (#3551): branches and relaxation times of the same number, at most
 	//! maxMaxwellBranches, relaxation times positive; not with plasticity, temperature and mean dilatation; the history
@@ -987,13 +987,15 @@ namespace SolidTetrahedron
 		PointFieldAt(history, historyJ2, nPoints, p, plasticStrain);
 	}
 
-	//! StrainLocal, StressLocal (Green-Lagrange, second Piola-Kirchhoff), Strain or Stress (Euler-Almansi, Cauchy) at
-	//! natural coordinates p, of the reference positions X and the nodal displacements u, as Voigt vector with engineering
-	//! shear strains, of the elastic law without damping; StrainPlasticLocal the plasticStrain given (#3575); the strains are the total ones, the stresses those of the elastic
-	//! part with the nodal temperatures (nullptr: none); with plasticStrain (Voigt, engineering shear; nullptr: none) the
-	//! stress of MaterialSolidBasic of the strain minus the plastic strain (#3550); with initialStress (Voigt, nullptr:
-	//! none) the stresses include the initial stress at p (#3597); with userContext the stress of MaterialSolidUser at the
-	//! strain rate 0 (#3688), with userHistory as its history h0 and h (nullptr: zeros, #3690)
+	//! an output at the natural coordinates p, of the reference positions X and the nodal displacements u, as Voigt
+	//! vector with engineering shear strains: StrainLocal and StressLocal (Green-Lagrange, second Piola-Kirchhoff),
+	//! Strain and Stress (Euler-Almansi, Cauchy), StrainPlasticLocal the plasticStrain given (#3575). The strains are the
+	//! total ones; the stresses are those of the elastic law without damping:
+	//! - with the nodal temperatures (nullptr: none) of the elastic part;
+	//! - with plasticStrain (nullptr: none) of MaterialSolidBasic of the strain minus the plastic strain (#3550);
+	//! - with initialStress (nullptr: none) including the initial stress at p (#3597);
+	//! - with userContext of MaterialSolidUser at the strain rate 0 (#3688), with userHistory as its history h0 and h
+	//!   (nullptr: zeros, #3690)
 	inline Vector6D StrainOrStress(OutputVariableType variableType, const CMaterial& material, Index nNodes, bool linear,
 		const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures, const Real* plasticStrain = nullptr,
 		const Real* initialStress = nullptr, const MaterialSolid::UserLawContext* userContext = nullptr, const Real* userHistory = nullptr)

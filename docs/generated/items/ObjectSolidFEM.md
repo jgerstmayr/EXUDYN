@@ -72,73 +72,51 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 (description-objectsolidfem)=
 ## Detailed description
 
+The elements, their strains, equations, integration, materials, history, loads and outputs:
+[](#sec-theory-solids). This page gives what is particular to the mesh; the elements are those of
+`ObjectSolidTetrahedron`, and a mesh and the same mesh of single elements agree to round-off.
+
 ### Mesh, nodes and elements
 
 The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
 `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
-columns, TET10), as for `ObjectSolidTetrahedron`. `FEMinterface.CreateSolidFEM` adds the nodes and the object from a
-mesh of the `FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
+columns, TET10). `FEMinterface.CreateSolidFEM` adds the nodes, the data nodes and the object from a mesh of the
+`FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
 
-### Equations
+The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
+`computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
+summed over the elements.
 
-The forces, the mass matrix, the damping and the Jacobian of each element are those of `ObjectSolidTetrahedron`,
-with the same parameters, summed over the elements. The mass matrix is constant and given as sparse triplets, so
-that the object is meant for the sparse solvers; `computeMassMatrixInversePerBody` of the explicit solvers needs
-`lumpedMass = True` and inverts the nodal masses summed over the elements.
+### Its data
 
-### Temperature
-
-With `temperature`, one temperature per mesh node, the thermal expansion of the material acts as for
-`ObjectSolidTetrahedron`.
-
-### Plasticity and viscoelasticity
-
-A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) or `LawViscoelasticMaxwell` needs `dataNodeNumbers`,
-one `NodeGenericData` per element in the order of the rows of `elementNodes`, each with the data coordinates of the
-`dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
-`FEMinterface.CreateSolidFEM` adds the data nodes for such a material. The data nodes are nodes of the object after
-the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
-
-### Initial stress
-
-`initialStress` is a matrix of one row per integration point of the elements - the points of element 0, then those
-of element 1, ... -, with 6 columns in Voigt form; empty: none. It acts as `initialStress` of
-`ObjectSolidTetrahedron`. `mbs.GetObjectOutputIntegrationPoints` gives, in this order, the reference positions of the
-points (`Position` in the reference configuration) and their stresses (`StressLocal`), which are the initial stress
-for another model on the same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference
-position at the points, for a stress given as a field.
-
-### Surface pressure
-
-Each row of `pressureFaces` is a face with a pressure, `[element, face]`: the row of `elementNodes` and the local
-face 0..3 in the numbering of Abaqus C3D4 and C3D10, as `pressureFaces` of `ObjectSolidTetrahedron` - the element
-faces of a surface of an Abaqus input file. `FEMinterface.GetSolidElementFaces` gives the faces whose corners are
-in a list of nodes, for example of `GetNodesInPlane`. `pressures` gives one pressure per face or one for all faces,
-positive pushing into the body; the forces, the follower stiffness with `followerPressure` and the scaling by the
-load factor of the static solver are those of `ObjectSolidTetrahedron`. The faces are computed with their element,
-in the parallel tasks of the mesh.
-
-### Parallel computation
-
-The object gives the parallel loops of the residual, the Jacobian and the mass matrix one task per `elementsPerTask`
-elements, so that one mesh is computed on all threads, together with the other items of the system.
+- `temperature`: one temperature per mesh node, or empty.
+- `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
+`elementNodes`, each with `mbs.GetMaterialHistorySize(materialNumber)` values per integration point (section
+[](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
+numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
+- `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
+of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
+points and their stresses in this order.
+- `pressureFaces`: one row `[element, face]` per face, the row of `elementNodes` and the local face 0..3 of Abaqus
+C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMinterface.GetSolidElementFaces` gives
+the faces whose corners are in a list of nodes, e.g. of `GetNodesInPlane`. `pressures` one pressure per face or
+one for all.
+- `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
+matrix, so that one mesh is computed on all threads.
 
 ### Markers, loads and outputs
 
-`MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes; `MarkerNodePosition` on a single
-node; `MarkerBodyMass`, and so `LoadMassProportional`, on the whole mesh with the mass integrals
-$\int_{V_0} \rho N_k\, dV$ of the mesh nodes; a `LoadDistributed` on `MarkerBodyMass` is integrated element by
-element as in `ObjectSolidTetrahedron`. `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
-an element is reached by an inactive `ObjectSolidTetrahedron` on the nodes of that element, see
-`CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
+`MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes, `MarkerNodePosition` on a single
+node, `MarkerBodyMass` - and so `LoadMassProportional` and `LoadDistributed` - on the whole mesh. `MarkerBodyPosition`
+and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron` on
+the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
 
 As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
 energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
 contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`,
-`Stress` and `HistoryLocal` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and
-averaged over these elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
-$\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$. `Temperature` is the
-prescribed temperature of the mesh node, without `temperature` the reference temperature of the material.
+`Stress` and `HistoryLocal` averaged over the elements of the node; with the contour component -1 the von Mises
+stress or the equivalent strain. `Temperature` is the prescribed temperature of the mesh node, without
+`temperature` the reference temperature of the material.
 
 (miniexample-objectsolidfem)=
 ## Mini example

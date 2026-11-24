@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 824 | 1.13.893 |
+| 1.13 | Newborn | 825 | 1.13.894 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.894** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solid elements: the code shared by ObjectSolidFEM and ObjectSolidTetrahedron, and the history sizes in one place (#3709)
+  - description: Found in the cleanup review of the nonlinear tetrahedra. GetMaterial, UserLawContext, GetUserFunctions, AccessFunctionsCallUserFunctions and StepSize are the same in CObjectSolidFEM.cpp and CObjectSolidTetrahedron.cpp, and so is the check of the material number and its solid law in checkPreAssembleConsistenciesObjects.cpp; they become functions of the kernel. The history sizes (7 for J2, 6 per Maxwell branch, the bound 48 of the buffers) are literals in CMaterial.h, MainMaterial.h and the kernel, and FEM.CreateSolidFEM repeats the rule and the default number of points; one C++ constant per size, and the size of the history given to Python so that CreateSolidFEM does not repeat it. Also: the consistency checks repeat SolidTetrahedron::NumberOfPoints and check initialStress before numberOfIntegrationPoints is validated; SolidElementsSurface repeats the face logic of VolumeToSurfaceElements; a few overlong patched comments in the kernel.
+  - **notes:** The solid elements share their material and user-law functions and their checks; the history sizes are constants in one place and mbs.GetMaterialHistorySize gives them to Python; a theory section of the manual describes the nonlinear solid elements, their item pages what is particular to each.
+  - date resolved: **2026-11-24 23:10**, date raised: 2026-11-24
 - **1.13.893** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py on the curve of the cable elements (#3708)
   - description: The two examples of the former ObjectJointSliding run ObjectJointCurve on MarkerBeamCurve with elementShape=True: the curve is the cable itself, as ObjectJointSliding used it, and the force of a slider acts on the nodes of its element only; their results stay those of the former joint. The roller coaster examples keep the B-spline with the exact reference curve, a curvature continuous track.
   - **notes:** ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py guide their sliders on the curve of the cable elements (elementShape).

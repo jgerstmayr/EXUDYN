@@ -2787,6 +2787,11 @@ py::dict MainSystem::PyGetMaterialDefaults(STDstring typeName) const
 	return mainMaterial.GetDictionary();
 }
 
+Index MainSystem::PyGetMaterialHistorySize(const py::object& materialNumber) const
+{
+	return MaterialNumberOfHistoryVariables(*mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, "MainSystem::GetMaterialHistorySize")]->GetCMaterial());
+}
+
 py::object MainSystem::PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const
 {
 	return mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, "MainSystem::GetMaterialParameter")]->GetParameter(parameterName);

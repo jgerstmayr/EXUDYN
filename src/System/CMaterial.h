@@ -117,14 +117,21 @@ inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group
 	}
 }
 
-//! the number of history variables per integration point of the material: 7 for J2 plasticity (the plastic strain in
-//! Voigt form and the equivalent plastic strain, #3545), 6 per branch of the Maxwell law (the viscous strain of the
-//! branch in Voigt form, #3551), numberOfHistoryVariables of the user law (#3690), 0 without history
+//! the history per integration point: J2 plasticity (the plastic strain in Voigt form and the equivalent plastic
+//! strain), a branch of the Maxwell law (its viscous strain in Voigt form), the most branches, and the largest history
+//! of a point - the bound of the buffers of the elements and of numberOfHistoryVariables of the user law (#3709)
+static constexpr Index materialHistoryJ2 = 7;
+static constexpr Index materialHistoryMaxwellBranch = 6;
+static constexpr Index materialMaxMaxwellBranches = 8;
+static constexpr Index materialMaxHistory = materialHistoryMaxwellBranch * materialMaxMaxwellBranches;
+
+//! the number of history variables per integration point of the material: of J2 plasticity, of the Maxwell branches,
+//! numberOfHistoryVariables of the user law, 0 without history; plasticity, Maxwell and the user law exclude each other
 inline Index MaterialNumberOfHistoryVariables(const CMaterial& material)
 {
-	Index n = MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? 7 : 0;
+	Index n = MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? materialHistoryJ2 : 0;
 	if (material.solidLaw == MaterialSolidLaw::User) { n += material.userHistorySize; }
-	if (MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity)) { n += 6 * (Index)material.maxwellShearModuli.size(); }
+	if (MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity)) { n += materialHistoryMaxwellBranch * (Index)material.maxwellShearModuli.size(); }
 	return n;
 }
 

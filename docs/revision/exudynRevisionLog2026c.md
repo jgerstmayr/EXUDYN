@@ -7805,6 +7805,33 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   files, Robot and its two models with the control, friction, end stops and sensors, the kinematic chain in C++ and its
   Python twin, the IK, the trajectories, the URDF import and the workflow of the inertias, models.py and the data in
   CommonData_git. The history of the decisions stays in the log entries RG19.* and in the plan steps.
+<a id="rg22-3-9"></a>
+### RG22.3.9 — The code shared by the two solid objects, the history sizes in one place, the theory of the solids (2026-11-24, #3709)
+
+- src/ImplObjects/SolidObjects.h: the material of the object, the context of a user law, its user functions, whether
+  the outputs call them, the step size - templates on the object, which both .cpp files call instead of their own
+  copies. The consistency checks share the check of the integration points and of the material
+  (`CheckSolidIntegrationPoints`, `CheckSolidMaterial`); the point count of the initial stress comes from
+  `SolidTetrahedron::NumberOfPoints`, after the number of points is checked (before, an invalid number gave the
+  message of the initial stress first).
+- The history sizes as constants of CMaterial.h (`materialHistoryJ2` 7, `materialHistoryMaxwellBranch` 6,
+  `materialMaxMaxwellBranches` 8, `materialMaxHistory` 48), used by `MaterialNumberOfHistoryVariables`, the kernel and
+  the check of `numberOfHistoryVariables`; `mbs.GetMaterialHistorySize(materialNumber)` gives the size to Python, so
+  `CreateSolidFEM` no longer repeats the rule; the default number of points in FEM.py in one helper. A user law with
+  Maxwell branches (which could have exceeded the buffers of 48 values) is refused already by `CheckUserLaw`.
+- Kept apart: `SolidElementsSurface` (the outer faces of a subset of tetrahedra, as the triangle mesh of
+  ObjectSolidFEM) and `FEMinterface.VolumeToSurfaceElements` (all element sets, hexahedra too, the Trigs6 of the FFRF
+  drawing) - one face routine for both would change the surface of the FFRF imports, without a gain for the solids.
+- The theory (maintainer 2026-11-24: the theory of ObjectSolidFEM and the tetrahedra in the manual, the item pages
+  element-specific): docs/manual/theorySolids.md, a section of the theory chapter - the workflow, the element and its
+  shape functions, the strains, the equations with the tangent, the integration rules with their points and weights,
+  the materials and their combinations, thermal expansion, mean dilatation, the history at the points with J2 and
+  Maxwell as integrated, the initial stress, the surface pressure, the distributed loads, the outputs, the single
+  element and the mesh, accuracy and limits. The pages of ObjectSolidTetrahedron and ObjectSolidFEM keep their nodes,
+  their data (temperature, data nodes, initial stress, pressure faces, tasks) and what is particular to them, and
+  refer to it (237 lines of descriptions down to 124); LawThermalExpansion, LawPlasticityJ2 and LawViscoelasticMaxwell
+  keep the laws and refer to it for the integration in the elements.
+- The 17 solid and material test models give their references; the suite and pytest pass.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

@@ -2740,6 +2740,35 @@ bool MainObjectJointALEMoving2D::CheckPreAssembleConsistency(const MainSystem& m
 	return true;
 }
 
+//! the checks both solid objects share: the number of integration points, and the material with an active solid law
+static bool CheckSolidIntegrationPoints(const char* itemName, Index points, STDstring& errorString)
+{
+	if (points != 0 && points != 1 && points != 4 && points != 5)
+	{
+		errorString = STDstring(itemName) + ": numberOfIntegrationPoints must be 0 (the default), 1, 4 or 5, but received " + EXUstd::ToString(points);
+		return false;
+	}
+	return true;
+}
+
+static bool CheckSolidMaterial(const MainSystem& mainSystem, const char* itemName, Index materialNumber, STDstring& errorString)
+{
+	const ResizableArray<CMaterial*>& materials = mainSystem.GetCSystem().GetSystemData().GetCMaterials();
+	if (!EXUstd::IndexIsInRange(materialNumber, 0, materials.NumberOfItems()))
+	{
+		errorString = STDstring(itemName) + ": materialNumber " + EXUstd::ToString(materialNumber) + " is not a material of the system, which has "
+			+ EXUstd::ToString(materials.NumberOfItems()) + " materials";
+		return false;
+	}
+	if (!MaterialIsGroupActive(*materials[materialNumber], MaterialGroup::Solid))
+	{
+		errorString = STDstring(itemName) + ": material " + EXUstd::ToString(materialNumber) + " '"
+			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName() + "': the solid law is not active (its stiffness is 0)";
+		return false;
+	}
+	return true;
+}
+
 //! the nodes (4 or 10 NodePoint, the corners positively oriented), the material with an active solid law, the
 //! integration points (#3453)
 bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
@@ -2767,12 +2796,14 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 			+ ", but has " + EXUstd::ToString(nTemperatures);
 		return false;
 	}
+	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
+	if (!CheckSolidIntegrationPoints("ObjectSolidTetrahedron", points, errorString)) { return false; }
+	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(nNodes, points);
 	//the initial stress: 6 values per integration point (#3597)
 	const Index nInitialStress = cObject->GetParameters().initialStress.NumberOfItems();
-	const Index pointsTetrahedron = cObject->GetParameters().numberOfIntegrationPoints != 0 ? cObject->GetParameters().numberOfIntegrationPoints : (nNodes == 4 ? 1 : 4);
-	if (nInitialStress != 0 && nInitialStress != 6 * pointsTetrahedron)
+	if (nInitialStress != 0 && nInitialStress != 6 * nPointsUsed)
 	{
-		errorString = "ObjectSolidTetrahedron: initialStress must be empty or have 6 values (Voigt) per integration point, " + EXUstd::ToString(6 * pointsTetrahedron)
+		errorString = "ObjectSolidTetrahedron: initialStress must be empty or have 6 values (Voigt) per integration point, " + EXUstd::ToString(6 * nPointsUsed)
 			+ ", but has " + EXUstd::ToString(nInitialStress);
 		return false;
 	}
@@ -2793,30 +2824,11 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 			+ ") or one value for all faces, and be empty without pressureFaces, but has " + EXUstd::ToString(nPressures) + " values";
 		return false;
 	}
-	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
-	if (points != 0 && points != 1 && points != 4 && points != 5)
-	{
-		errorString = "ObjectSolidTetrahedron: numberOfIntegrationPoints must be 0 (the default), 1, 4 or 5, but received " + EXUstd::ToString(points);
-		return false;
-	}
 	const Index materialNumber = cObject->GetParameters().materialNumber;
-	const ResizableArray<CMaterial*>& materials = mainSystem.GetCSystem().GetSystemData().GetCMaterials();
-	if (!EXUstd::IndexIsInRange(materialNumber, 0, materials.NumberOfItems()))
-	{
-		errorString = "ObjectSolidTetrahedron: materialNumber " + EXUstd::ToString(materialNumber) + " is not a material of the system, which has "
-			+ EXUstd::ToString(materials.NumberOfItems()) + " materials";
-		return false;
-	}
-	if (!MaterialIsGroupActive(*materials[materialNumber], MaterialGroup::Solid))
-	{
-		errorString = "ObjectSolidTetrahedron: material " + EXUstd::ToString(materialNumber) + " '"
-			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName() + "': the solid law is not active (its stiffness is 0)";
-		return false;
-	}
+	if (!CheckSolidMaterial(mainSystem, "ObjectSolidTetrahedron", materialNumber, errorString)) { return false; }
 	//the history in the data node: NodeGenericData of numberOfIntegrationPoints x nHistory coordinates (#3545, #3551)
-	const Index nHistory = MaterialNumberOfHistoryVariables(*materials[materialNumber]);
+	const Index nHistory = MaterialNumberOfHistoryVariables(*mainSystem.GetCSystem().GetSystemData().GetCMaterials()[materialNumber]);
 	const Index dataNode = cObject->GetParameters().dataNodeNumber;
-	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(nNodes, points);
 	if (nHistory != 0 && dataNode == EXUstd::InvalidIndex)
 	{
 		errorString = "ObjectSolidTetrahedron: the material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), which needs a NodeGenericData with "
@@ -2900,15 +2912,11 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 		return false;
 	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
-	if (points != 0 && points != 1 && points != 4 && points != 5)
-	{
-		errorString = "ObjectSolidFEM: numberOfIntegrationPoints must be 0 (the default), 1, 4 or 5, but received " + EXUstd::ToString(points);
-		return false;
-	}
+	if (!CheckSolidIntegrationPoints("ObjectSolidFEM", points, errorString)) { return false; }
+	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(elements.NumberOfColumns(), points);
 	//the initial stress: one row of 6 values (Voigt) per integration point of the elements (#3597)
 	const Matrix& initialStress = cObject->GetParameters().initialStress;
-	const Index pointsFEM = points != 0 ? points : (cObject->GetParameters().elementNodes.NumberOfColumns() == 4 ? 1 : 4);
-	const Index rowsFEM = pointsFEM * cObject->GetParameters().elementNodes.NumberOfRows();
+	const Index rowsFEM = nPointsUsed * elements.NumberOfRows();
 	if (initialStress.NumberOfRows() * initialStress.NumberOfColumns() != 0 && (initialStress.NumberOfRows() != rowsFEM || initialStress.NumberOfColumns() != 6))
 	{
 		errorString = "ObjectSolidFEM: initialStress must be empty or have one row of 6 values (Voigt) per integration point of the elements, "
@@ -2941,24 +2949,11 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 		return false;
 	}
 	const Index materialNumber = cObject->GetParameters().materialNumber;
-	const ResizableArray<CMaterial*>& materials = mainSystem.GetCSystem().GetSystemData().GetCMaterials();
-	if (!EXUstd::IndexIsInRange(materialNumber, 0, materials.NumberOfItems()))
-	{
-		errorString = "ObjectSolidFEM: materialNumber " + EXUstd::ToString(materialNumber) + " is not a material of the system, which has "
-			+ EXUstd::ToString(materials.NumberOfItems()) + " materials";
-		return false;
-	}
-	if (!MaterialIsGroupActive(*materials[materialNumber], MaterialGroup::Solid))
-	{
-		errorString = "ObjectSolidFEM: material " + EXUstd::ToString(materialNumber) + " '"
-			+ mainSystem.GetMainSystemData().GetMainMaterials()[materialNumber]->GetName() + "': the solid law is not active (its stiffness is 0)";
-		return false;
-	}
+	if (!CheckSolidMaterial(mainSystem, "ObjectSolidFEM", materialNumber, errorString)) { return false; }
 	//the history: one NodeGenericData of numberOfIntegrationPoints x nHistory coordinates per element (#3550, #3551)
-	const Index nHistory = MaterialNumberOfHistoryVariables(*materials[materialNumber]);
+	const Index nHistory = MaterialNumberOfHistoryVariables(*mainSystem.GetCSystem().GetSystemData().GetCMaterials()[materialNumber]);
 	const Index nElements = elements.NumberOfRows();
 	const Index nData = cObject->GetParameters().dataNodeNumbers.NumberOfItems();
-	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(elements.NumberOfColumns(), points);
 	if (nHistory != 0 && nData != nElements)
 	{
 		errorString = "ObjectSolidFEM: the material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), which needs one NodeGenericData with "

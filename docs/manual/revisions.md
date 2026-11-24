@@ -133,6 +133,12 @@ had been evaluated in threads - e.g. to the items of a second system - deleted i
 next solve with `parallel.numberOfThreads > 1` corrupted the heap or crashed; now one recording serves any number of
 items and systems.
 
+**The theory of the nonlinear solid elements** (#3709): a section of the theory chapter, {ref}`sec-theory-solids`,
+gives the theory `ObjectSolidTetrahedron` and `ObjectSolidFEM` share - the element, the strains, the equations, the
+integration rules, the materials, the history at the integration points, the initial stress, the loads, the outputs -,
+and their reference pages what is particular to each. `mbs.GetMaterialHistorySize(materialNumber)` gives the number of
+history values per integration point of a material, the size of the data nodes of the solid elements.
+
 **`MarkerBeamCurve` on `ObjectBeamGeometricallyExact2D`** (#3696): the curve of the positions of the nodes of 2- or
 3-node elements in the plane, with the constant `director` as on `ObjectANCFCable2D`; `sectionOffset` must be zero.
 

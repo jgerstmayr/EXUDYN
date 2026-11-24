@@ -33,13 +33,10 @@ $$
 f = \sqrt{\frac{3}{2}\, \Sm^{dev} : \Sm^{dev}} - (\sigma_y + H \alpha) \le 0 .
 $$
 
-An element computes the stress by the radial return from the history of the start of the step and uses the
-consistent tangent; after each step it stores $\Em_p$ and $\alpha$, 7 values per integration point, in its data
-node (`ObjectSolidTetrahedron`). In a uniaxial test the stress follows $E$ up to $\sigma_y$ and then the slope
-$E H / (E + H)$; unloading is elastic. A linear element uses the linearized strain and the small-strain stress.
-
-A point on the yield surface within a relative $10^{-10}$ counts as elastic, so that each step starts with the
-elastic tangent; an unloading step, also a release in one step, then converges like an elastic one. A sudden
+In a uniaxial test the stress follows $E$ up to $\sigma_y$ and then the slope $E H / (E + H)$; unloading is elastic.
+The solid elements integrate the law by the radial return with the consistent tangent and keep $\Em_p$ and $\alpha$
+as the history of their integration points: [](#sec-theory-solids-history). A linear element uses the linearized
+strain and the small-strain stress. An unloading step, also a release in one step, converges like an elastic one. A sudden
 release in a dynamic simulation gives the light nodes of the mesh large initial accelerations, which Newton does
 not overcome in the first step: set `generalizedAlpha.computeInitialAccelerations` to False there, or start with
 small steps.

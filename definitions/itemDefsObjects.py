@@ -7340,125 +7340,34 @@ definitions.append(ItemDefinition(
     overallDescription=r'A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.',
     classType=ClassTypeObject,
     detailedDescription=r"""
-    #### Nodes and coordinates
+    The element, its strains, equations, integration, materials, history, loads and outputs: [](#sec-theory-solids).
+    This page gives what is particular to the single element; `ObjectSolidFEM` is a mesh of these elements in one
+    object.
 
-    Four nodes (TET4) or ten nodes (TET10) of type `NodePoint`, in the node order of Abaqus C3D4 and C3D10: the corners
-    $0, 1, 2, 3$ positively oriented, $(\pv_1 - \pv_0) \times (\pv_2 - \pv_0) \cdot (\pv_3 - \pv_0) > 0$, then the mid
-    nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3. `FEMinterface.ImportMeshFromNGsolve` and the Abaqus import give this
-    order. The local position is given in the natural coordinates $(\xi,\,\eta,\,\zeta)$ of the element, the barycentric
-    coordinates $L_1 = \xi$, $L_2 = \eta$, $L_3 = \zeta$, $L_0 = 1 - \xi - \eta - \zeta$; corner $k$ is at $L_k = 1$.
+    #### Nodes
 
-    #### Kinematics
+    `nodeNumbers` are four (TET4) or ten (TET10) nodes of type `NodePoint`, in the node order of Abaqus C3D4 and C3D10,
+    the corners positively oriented. The local position of the outputs and markers is given in the natural coordinates
+    $(\xi,\,\eta,\,\zeta)$ of the element; corner 0 is at the origin, corner $k = 1, 2, 3$ at the unit point of the
+    $k$-th coordinate.
 
-    The shape functions are $N_k = L_k$ (TET4), and $N_k = L_k(2L_k - 1)$ at the corners and $4 L_k L_l$ at the mid nodes
-    (TET10). With the reference positions $\mathbf{X}_i$ and the current positions $\xv_i$ of the nodes, the deformation gradient
-    is $\Fm = \sum_i \xv_i \otimes \nabla_X N_i$, the Green-Lagrange strain $\Em = \frac{1}{2}(\Fm\tp\Fm - \Im)$. The material
-    item `materialNumber` gives the second Piola-Kirchhoff stress $\Sm(\Fm)$ and its tangent $\mathbb{D} = \partial\Sm/\partial\Em$;
-    with `linearKinematics`, $\Em = \frac{1}{2}(\Hm + \Hm\tp)$ with the displacement gradient $\Hm = \Fm - \Im$ and $\Sm = \mathbb{D}_0 \Em$,
-    $\mathbb{D}_0$ the linear elasticity of the small-strain limit of the material. A `MaterialSolidUser` gives the
-    stress of its user function of $\Em$ and of its rate $\dot\Em$ at each integration point, with its derivatives by
-    both in the Jacobians of the positions and of the velocities; the element is then computed in the main thread if
-    the function is a Python function.
+    #### Its data
 
-    #### Forces, mass matrix, damping and Jacobian
+    - `temperature`: one temperature per node, or empty.
+    - `dataNodeNumber`: for a material with a history, a `NodeGenericData` with `mbs.GetMaterialHistorySize(materialNumber)`
+      values per integration point, all zero for a virgin material (section
+      [](#sec-theory-solids-history)).
+    - `initialStress`: 6 values per integration point in Voigt form $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]$,
+      point after point; empty: none.
+    - `pressureFaces`: the local faces 0..3 with a pressure, in the numbering of Abaqus C3D4 and C3D10; `pressures` one
+      pressure per face or one for all.
 
-    The elastic forces $\fv_i = \int_{V_0} \Fm\,\Sm\,\nabla_X N_i\, dV$ are integrated with 1 point (TET4) or 4 points (TET10), or
-    with `numberOfIntegrationPoints` 1, 4 or 5. The mass matrix $\Mm_{ij} = \int_{V_0} \rho N_i N_j\, dV\,\Im$ is constant and
-    integrated exactly for straight edges; `lumpedMass` gives $\rho V/4$ per node (TET4) or the diagonal of the consistent
-    matrix scaled to the mass of the element (TET10). The damping of the material: $\alpha \Mm \dot\qv$, and the
-    Kelvin-Voigt stress $\beta\, \mathbb{D}_0\, \dot\Em$ with $\dot\Em = \mathrm{sym}(\Fm\tp\dot\Fm)$, which vanishes for a rigid
-    body motion. The Jacobian is analytic - the material and the geometric stiffness, the derivatives of the damping
-    forces -, or with `numericalJacobian` by central differences of the element forces.
+    #### A body of one element
 
-    #### Outputs
-
-    At a local position: `StrainLocal` $= \Em$ and `StressLocal` $= \Sm$ in the reference configuration, `Strain` the
-    Euler-Almansi strain $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$ and `Stress` the Cauchy stress $J^{-1}\Fm\Sm\Fm\tp$ in global
-    coordinates, all as $[\cdot_{xx},\, \cdot_{yy},\, \cdot_{zz},\, \cdot_{yz},\, \cdot_{xz},\, \cdot_{xy}]$ with the engineering
-    shear strains $2E_{yz}$, ..., the order of `FEMinterface.ComputePostProcessingModes`; they are evaluated at the
-    position itself, not extrapolated. The stresses are those of the elastic law, without damping.
-
-    #### Temperature
-
-    With `temperature`, one temperature per node, the material's group `thermalExpansion` (`LawThermalExpansion`) gives
-    the thermal stretch $\vartheta = 1 + \alpha_T (T - T_0)$ at each integration point, of the temperature interpolated by
-    the shape functions. The deformation gradient is the elastic part times the thermal stretch, $\Fm = \vartheta\Fm_e$;
-    the solid law is evaluated with $\Fm_e$, so that $\Sm = \vartheta\,\Sm(\Fm_e)$, and with `linearKinematics` the thermal
-    strain $(\vartheta - 1)\Im$ is subtracted from the strain. A free material point heated by $\Delta T$ is stretched by
-    $\alpha_T \Delta T$ without stress. The temperatures are prescribed: they can be changed in a
-    `preStepUserFunction`, and each change computes the reference data of the element again. `StrainLocal` and `Strain` are
-    the total strains, the stresses those of the elastic part.
-
-    #### Mean dilatation
-
-    With `meanDilatation`, for a nearly incompressible `MaterialSolidMooneyRivlin`, the volumetric energy
-    $U = \frac{K}{2}(\bar J - 1)^2$ is taken with the mean dilatation $\bar J = v/V$ of the element, its current volume
-    $v = \int_{V} J\,\mathrm{d}V$ divided by its reference volume $V$, and the isochoric part of the law at the integration points:
-    one pressure $p = K(\bar J - 1)$ per element. The elements do not lock for $K \gg \mu$; a coarse mesh of TET10 is
-    somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$: 1.03 of the converged deflection,
-    0.94 without), and both converge with the mesh. The stresses of the outputs are those of the law at the point.
-
-    #### Plasticity
-
-    A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) needs a `NodeGenericData` as `dataNodeNumber`, with
-    7 data coordinates per integration point: the plastic strain $\Em_p$ in Voigt form with engineering shear and the
-    equivalent plastic strain $\alpha$, all zero for a virgin material. The forces use the history of the start of the
-    step: the radial return gives the stress and the consistent tangent of the current strain; after each step the
-    element writes the updated history into the data node, so that the history is part of the system state, restored
-    with a rejected step and written to the solution file with `exportDataCoordinates`. The stresses of the outputs
-    are those of the elastic law of the total strain minus the plastic strain at the position, the linear field of the
-    plastic strains of the integration points.
-
-    #### Viscoelasticity
-
-    A material with `LawViscoelasticMaxwell` needs the data node in the same way, with 6 data coordinates per Maxwell
-    branch and integration point, the viscous strains of the branches in Voigt form with engineering shear, all zero
-    for a material at rest. The forces use the viscous strains of the start of the step and the size of the step;
-    after each step the element writes the updated ones. The stress outputs are those of the solid law, without the
-    stresses of the branches.
-
-    #### Initial stress
-
-    `initialStress` gives an initial second Piola-Kirchhoff stress $\Sm_0$ at each integration point, 6 values per
-    point in Voigt form $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]$, point after point; empty: none. It is
-    a stress of the reference configuration, there equal to the Cauchy stress in global coordinates, and it is added to
-    the stress of the law, $\Sm = \Sm(\Em) + \Sm_0$: in the forces, in the geometric stiffness - the stress stiffening of
-    a prestressed part, which `linearKinematics` does not have -, in the strain energy $\psi + \Sm_0 : \Em$, in the trial
-    stress of `LawPlasticityJ2`, so that the yield limit sees it, and in the stress outputs, at a local position the
-    linear field of the points. It turns with the element. An initial stress not in equilibrium - a traction on a free
-    surface - makes the body move until it is; a static solution before the dynamics finds that state.
-    `mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, and `InitialStressFromFunction` in
-    `exudyn.FEM` evaluates a function of the reference position at the points.
-
-    #### Surface pressure
-
-    `pressureFaces` lists the local faces with a pressure, in the numbering of Abaqus C3D4 and C3D10: face 0 through the
-    corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3, with the mid nodes of their
-    edges for TET10. `pressures` gives one pressure $p$ per face, or one for all of them; a positive pressure pushes into
-    the body. The nodal forces of a face are
-    $$
-      \fv_i = -p \int_A N_i\, \nv\, \mathrm{d}A = -p \int N_i\, (\xv_{,\xi} \times \xv_{,\eta})\, \mathrm{d}\xi\, \mathrm{d}\eta ,
-    $$
-    with the shape functions $N_i$ of the 3-node or 6-node face and the outward normal $\nv$; for a flat 3-node face
-    $\fv_i = -\frac{p}{6}(\xv_1 - \xv_0) \times (\xv_2 - \xv_0)$ at each corner, for a flat 6-node face the corners get
-    nothing and the mid nodes a third each. With `followerPressure` (the default) the pressure acts on the current face,
-    normal to it and on its current area, and the Jacobian contains its analytic derivative, the follower stiffness;
-    otherwise on the reference face, as constant forces. The static solver scales the pressures with its load factor, as
-    it scales the loads, so that a static solve ramps them; in time they are changed by a `preStepUserFunction` with
-    `mbs.SetObjectParameter`.
-
-    #### Distributed load
-
-    A `LoadDistributed` on the `MarkerBodyMass` of the element is integrated at the points of the mass rule (4 for TET4,
-    14 for TET10), $\Qm = \sum_g w_g\, \mathbf{N}\tp(\xi_g)\, \bv(\LU{0}{\pv}_g, \LU{0}{\pv}_{0,g}, \LU{0}{\vv}_g, \rho)$
-    with the weights $w_g$ of the reference volume, so that a field linear in the position, as the centrifugal field, is
-    integrated exactly; its derivatives by the coordinates and the velocities are added at the same points.
-
-    #### Inactive element
-
-    With `activeElement = False` the element contributes nothing to the equations - no mass, no elastic forces, no
-    distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an element
-    of a mesh (#3453). Its surface pressure still acts. A pressure on an ObjectSolidFEM is given by its own `pressureFaces`.
+    As a body, the element takes `MarkerBodyPosition`, `MarkerBodyRigid`, `MarkerBodyMass` and `SensorBody` at any local
+    position. With `activeElement = False` it contributes nothing to the equations - no mass, no elastic forces, no
+    distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an
+    element of a mesh, for a point inside an `ObjectSolidFEM`; its surface pressure still acts.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #one TET4 of steel, the face z = 0 clamped, pulled at its top corner
@@ -7690,73 +7599,51 @@ definitions.append(ItemDefinition(
     overallDescription=r'A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.',
     classType=ClassTypeObject,
     detailedDescription=r"""
+    The elements, their strains, equations, integration, materials, history, loads and outputs:
+    [](#sec-theory-solids). This page gives what is particular to the mesh; the elements are those of
+    `ObjectSolidTetrahedron`, and a mesh and the same mesh of single elements agree to round-off.
+
     #### Mesh, nodes and elements
 
     The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
     `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
-    columns, TET10), as for `ObjectSolidTetrahedron`. `FEMinterface.CreateSolidFEM` adds the nodes and the object from a
-    mesh of the `FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
+    columns, TET10). `FEMinterface.CreateSolidFEM` adds the nodes, the data nodes and the object from a mesh of the
+    `FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
 
-    #### Equations
+    The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
+    `computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
+    summed over the elements.
 
-    The forces, the mass matrix, the damping and the Jacobian of each element are those of `ObjectSolidTetrahedron`,
-    with the same parameters, summed over the elements. The mass matrix is constant and given as sparse triplets, so
-    that the object is meant for the sparse solvers; `computeMassMatrixInversePerBody` of the explicit solvers needs
-    `lumpedMass = True` and inverts the nodal masses summed over the elements.
+    #### Its data
 
-    #### Temperature
-
-    With `temperature`, one temperature per mesh node, the thermal expansion of the material acts as for
-    `ObjectSolidTetrahedron`.
-
-    #### Plasticity and viscoelasticity
-
-    A material with `LawPlasticityJ2` (with `MaterialSolidBasic`) or `LawViscoelasticMaxwell` needs `dataNodeNumbers`,
-    one `NodeGenericData` per element in the order of the rows of `elementNodes`, each with the data coordinates of the
-    `dataNodeNumber` of `ObjectSolidTetrahedron`; the history of the elements is computed and written as there.
-    `FEMinterface.CreateSolidFEM` adds the data nodes for such a material. The data nodes are nodes of the object after
-    the mesh nodes; the mesh node numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
-
-    #### Initial stress
-
-    `initialStress` is a matrix of one row per integration point of the elements - the points of element 0, then those
-    of element 1, ... -, with 6 columns in Voigt form; empty: none. It acts as `initialStress` of
-    `ObjectSolidTetrahedron`. `mbs.GetObjectOutputIntegrationPoints` gives, in this order, the reference positions of the
-    points (`Position` in the reference configuration) and their stresses (`StressLocal`), which are the initial stress
-    for another model on the same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference
-    position at the points, for a stress given as a field.
-
-    #### Surface pressure
-
-    Each row of `pressureFaces` is a face with a pressure, `[element, face]`: the row of `elementNodes` and the local
-    face 0..3 in the numbering of Abaqus C3D4 and C3D10, as `pressureFaces` of `ObjectSolidTetrahedron` - the element
-    faces of a surface of an Abaqus input file. `FEMinterface.GetSolidElementFaces` gives the faces whose corners are
-    in a list of nodes, for example of `GetNodesInPlane`. `pressures` gives one pressure per face or one for all faces,
-    positive pushing into the body; the forces, the follower stiffness with `followerPressure` and the scaling by the
-    load factor of the static solver are those of `ObjectSolidTetrahedron`. The faces are computed with their element,
-    in the parallel tasks of the mesh.
-
-    #### Parallel computation
-
-    The object gives the parallel loops of the residual, the Jacobian and the mass matrix one task per `elementsPerTask`
-    elements, so that one mesh is computed on all threads, together with the other items of the system.
+    - `temperature`: one temperature per mesh node, or empty.
+    - `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
+      `elementNodes`, each with `mbs.GetMaterialHistorySize(materialNumber)` values per integration point (section
+      [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
+      numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
+    - `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
+      of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
+      points and their stresses in this order.
+    - `pressureFaces`: one row `[element, face]` per face, the row of `elementNodes` and the local face 0..3 of Abaqus
+      C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMinterface.GetSolidElementFaces` gives
+      the faces whose corners are in a list of nodes, e.g. of `GetNodesInPlane`. `pressures` one pressure per face or
+      one for all.
+    - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
+      matrix, so that one mesh is computed on all threads.
 
     #### Markers, loads and outputs
 
-    `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes; `MarkerNodePosition` on a single
-    node; `MarkerBodyMass`, and so `LoadMassProportional`, on the whole mesh with the mass integrals
-    $\int_{V_0} \rho N_k\, dV$ of the mesh nodes; a `LoadDistributed` on `MarkerBodyMass` is integrated element by
-    element as in `ObjectSolidTetrahedron`. `MarkerBodyPosition` and `MarkerBodyRigid` are refused; a point inside
-    an element is reached by an inactive `ObjectSolidTetrahedron` on the nodes of that element, see
-    `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
+    `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes, `MarkerNodePosition` on a single
+    node, `MarkerBodyMass` - and so `LoadMassProportional` and `LoadDistributed` - on the whole mesh. `MarkerBodyPosition`
+    and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron` on
+    the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
 
     As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
     contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`,
-    `Stress` and `HistoryLocal` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and
-    averaged over these elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
-    $\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$. `Temperature` is the
-    prescribed temperature of the mesh node, without `temperature` the reference temperature of the material.
+    `Stress` and `HistoryLocal` averaged over the elements of the node; with the contour component -1 the von Mises
+    stress or the equivalent strain. `Temperature` is the prescribed temperature of the mesh node, without
+    `temperature` the reference temperature of the material.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #a cube of six TET4 of a soft material, the face z = 0 clamped, under gravity

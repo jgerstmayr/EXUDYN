@@ -945,11 +945,19 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='ModifyMaterial', cName='PyModify
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialDefaults', cName='PyGetMaterialDefaults',
-                                description="get the default dictionary of a material type: SolidBasic, SolidNeoHooke or SolidMooneyRivlin; every parameter zero",
+                                description="get the default dictionary of a material type: SolidBasic, SolidNeoHooke, SolidMooneyRivlin or SolidUser; every parameter zero",
                                 argList=['typeName'],
                                 example = r"""materialDict = mbs.GetMaterialDefaults('SolidBasic')""",
                                 argTypes=['str'],
                                 returnType='dict',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialHistorySize', cName='PyGetMaterialHistorySize',
+                                description="get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history",
+                                argList=['materialNumber'],
+                                argTypes=['MaterialIndex'],
+                                example = "nHistory = mbs.GetMaterialHistorySize(0)",
+                                returnType='int',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialParameter', cName='PyGetMaterialParameter',

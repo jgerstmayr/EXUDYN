@@ -657,7 +657,8 @@
         .def("GetMaterialNumber", &MainSystem::PyGetMaterialNumber, "get the material's number by its name (string); an invalid index if there is none", py::arg("materialName"))
         .def("GetMaterial", &MainSystem::PyGetMaterial, "get the material's dictionary by its number, a copy", py::arg("materialNumber"))
         .def("ModifyMaterial", &MainSystem::PyModifyMaterial, "modify the material with the keys of a dictionary; keys not given keep their values; the materialType cannot change", py::arg("materialNumber"), py::arg("materialDict"))
-        .def("GetMaterialDefaults", &MainSystem::PyGetMaterialDefaults, "get the default dictionary of a material type: SolidBasic, SolidNeoHooke or SolidMooneyRivlin; every parameter zero", py::arg("typeName"))
+        .def("GetMaterialDefaults", &MainSystem::PyGetMaterialDefaults, "get the default dictionary of a material type: SolidBasic, SolidNeoHooke, SolidMooneyRivlin or SolidUser; every parameter zero", py::arg("typeName"))
+        .def("GetMaterialHistorySize", &MainSystem::PyGetMaterialHistorySize, "get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history", py::arg("materialNumber"))
         .def("GetMaterialParameter", &MainSystem::PyGetMaterialParameter, "get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'", py::arg("materialNumber"), py::arg("parameterName"))
         .def("SetMaterialParameter", &MainSystem::PySetMaterialParameter, "set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; it acts in the next evaluation, also during a simulation", py::arg("materialNumber"), py::arg("parameterName"), py::arg("value"))
         ; // end of MainSystem pybind definitions

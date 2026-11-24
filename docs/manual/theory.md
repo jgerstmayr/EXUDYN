@@ -12,6 +12,7 @@ theoryMultibody
 theoryDynamics
 theoryRotations
 theoryFEM
+theorySolids
 theoryModal
 theoryContact
 theoryCurves

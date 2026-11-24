@@ -393,6 +393,7 @@ public:
 	py::dict PyGetMaterial(const py::object& materialNumber) const;
 	void PyModifyMaterial(const py::object& materialNumber, const py::object& materialDict);
 	py::dict PyGetMaterialDefaults(STDstring typeName) const;
+	Index PyGetMaterialHistorySize(const py::object& materialNumber) const;
 	py::object PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const;
 	void PySetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName, const py::object& value);
 	//! the material number of a Python index, checked
