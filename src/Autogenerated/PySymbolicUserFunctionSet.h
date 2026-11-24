@@ -46,6 +46,7 @@ public:
     std::function<Real(const MainSystem&,Real,Real)> loadCoordinateLoadUserFunction;
     std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,Real,const StdVector&)> loadDistributedLoadUserFunction;
     std::function<StdVector(const MainSystem&,Real,StdArrayIndex,const StdVector&,ConfigurationType)> sensorUserFunctionSensorUserFunction;
+    std::function<StdVector(const MainSystem&,Real,Index,StdVector3D,StdVector6D,StdVector6D,const StdVector&,const StdVector&,const StdVector&)> materialSolidUserStressUserFunction;
 
 	//! set up general user function from dictionary:
 	void SetUserFunctionFromDict(MainSystem& mainSystem, py::dict pyObject, const STDstring& userFunctionName, py::object itemIndex, STDstring itemTypeName)
@@ -582,6 +583,13 @@ public:
                     return this->EvaluateStdVector3D(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
                 };
         }
+        else if (itemTypeName == "MaterialSolidUser" && userFunctionName == "stressUserFunction")
+        {            //define the user function as lambda function of this
+            materialSolidUserStressUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, StdVector3D arg2, StdVector6D arg3, StdVector6D arg4, const StdVector& arg5, const StdVector& arg6, const StdVector& arg7)
+                {
+                    return this->EvaluateStdVector(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+                };
+        }
 		else
 		{
 			PyError(STDstring("Symbolic::SetUserFunctionFromDict<") + itemTypeName + "," + userFunctionName +
@@ -763,6 +771,10 @@ public:
         else if constexpr (std::is_same_v<UFT, std::function<StdVector(const MainSystem&,Real,StdArrayIndex,const StdVector&,ConfigurationType)>>)
 		{
 			return sensorUserFunctionSensorUserFunction;
+		}
+        else if constexpr (std::is_same_v<UFT, std::function<StdVector(const MainSystem&,Real,Index,StdVector3D,StdVector6D,StdVector6D,const StdVector&,const StdVector&,const StdVector&)>>)
+		{
+			return materialSolidUserStressUserFunction;
 		}
 
 		return UFT(0); //will never happen, but avoids errors/warnings

@@ -10,6 +10,7 @@ materialGeneral
 MaterialSolidBasic
 MaterialSolidNeoHooke
 MaterialSolidMooneyRivlin
+MaterialSolidUser
 LawDampingRayleigh
 LawThermalExpansion
 LawPlasticityJ2

@@ -273,6 +273,41 @@ def UserFunctionsOf(definition):
     return found
 
 
+def UserFunctionDocumentation(parameter):
+    """the description block of one user function, as a definition file would have written it
+
+    The block is generated from the Python def the parameter carries: the signature line from its
+    arguments, the prose from its docstring, the table from the annotations and the Args:/Returns:
+    lines, and the example from userFunctionExample (#2664). The text
+    returned is Markdown in the form definitions/README.md describes, so it goes through the same
+    converter as a hand-written description and the same constructs work in it."""
+    userFunction = ReadUserFunction(parameter['userFunction'], parameter['pythonName'])
+
+    text = '**Userfunction**: `' + userFunction.Signature() + '`\n'
+    text += userFunction.summary + '\n'
+    if userFunction.details != '':
+        text += userFunction.details + '\n'
+    #one space after the slash: 21 of the hand-written headers have two and three have one, and a
+    #generated header is the same everywhere (#2664)
+    text += '\n| arguments / return | type or size | description |\n|---|---|---|\n'
+    for (name, annotation) in userFunction.arguments:
+        text += ('| `' + name + '` | '
+                 + userFunction.TypeAndSize(annotation, userFunction.argumentSize.get(name, ''))
+                 + ' | ' + userFunction.argumentText.get(name, '') + ' |\n')
+    if userFunction.returnType != '':
+        text += ('| **return value** | '
+                 + userFunction.TypeAndSize(userFunction.returnType, userFunction.returnSize)
+                 + ' | ' + userFunction.returnText + ' |\n')
+    #the general rule, said once in the manual, linked where it applies (#3008)
+    if any(annotation in ['Vector', 'Vector2D', 'Vector3D', 'Vector6D', 'Matrix3D', 'Matrix6D']
+           for (name, annotation) in userFunction.arguments):
+        text += ('\nA Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during '
+                 'the call, see [](#sec-userfunctions).\n')
+    if parameter['userFunctionExample'] != '':
+        text += '\n*Example*:\n\n```python\n' + parameter['userFunctionExample'].strip('\n') + '\n```\n'
+    return text
+
+
 def main():
     """read every user function the definitions carry, and print what was read"""
     import os

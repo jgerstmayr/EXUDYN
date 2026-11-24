@@ -190,6 +190,51 @@ namespace SolidTetrahedron
 		if (computeTangent) { D *= 1. / theta; }
 	}
 
+	//! the stress S (Voigt) of the user law of MaterialSolidUser and, if computeTangent, D = dS/dE and D_t = dS/dE_t, of the
+	//! strain E and its rate E_t (Voigt, engineering shear) with the thermal stretch theta: the law of the elastic strain
+	//! E_e = (C/theta^2 - I)/2 and its rate E_t/theta^2, S = theta S_u, D = D_u/theta, D_t = D_t,u/theta (#3688); X the
+	//! reference position of the point
+	inline void UserLawStress(const CMaterial& material, const MaterialSolid::UserLawContext& context, const Vector3D& X,
+		const Vector6D& E, const Vector6D& E_t, Real theta, Vector6D& S, Matrix6D& D, Matrix6D& D_t, bool computeTangent)
+	{
+		if (theta == 1.)
+		{
+			MaterialSolid::UserStress(material, context, X, E, E_t, S, computeTangent ? &D : nullptr, computeTangent ? &D_t : nullptr);
+			return;
+		}
+		const Real factor = 1. / (theta * theta);
+		Vector6D elasticStrain, elasticStrain_t;
+		for (Index I = 0; I < 6; I++)
+		{
+			elasticStrain[I] = (I < 3) ? (E[I] + 0.5) * factor - 0.5 : E[I] * factor;
+			elasticStrain_t[I] = E_t[I] * factor;
+		}
+		MaterialSolid::UserStress(material, context, X, elasticStrain, elasticStrain_t, S, computeTangent ? &D : nullptr, computeTangent ? &D_t : nullptr);
+		S *= theta;
+		if (computeTangent) { D *= 1. / theta; D_t *= 1. / theta; }
+	}
+
+	//! the reference position of the integration point g of an element, of the reference positions of its nodes
+	inline Vector3D PointReferencePosition(Index nNodes, Index nPoints, Index g, const Real* referencePositions)
+	{
+		const Real* N = PointShapeFunctions(nNodes, nPoints) + g * nNodes;
+		Vector3D X(0.);
+		for (Index i = 0; i < nNodes; i++) { for (Index a = 0; a < 3; a++) { X[a] += N[i] * referencePositions[3 * i + a]; } }
+		return X;
+	}
+
+	//! the user law of the element (#3688): the context of the stressUserFunction, no stiffness-proportional damping - the
+	//! law gives the damping as a stress of the strain rate -, no Maxwell branches; plasticity and mean dilatation refuse
+	//! the law themselves
+	inline void CheckUserLaw(const CMaterial& material, const MaterialSolid::UserLawContext* context)
+	{
+		CHECKandTHROW(context != nullptr && context->system != nullptr, "MaterialSolidUser: the element gives no context to the stressUserFunction here", ExudynModelError);
+		CHECKandTHROW(!(material.dampingLaw == MaterialDampingLaw::Rayleigh && material.dampingBeta != 0.), "MaterialSolidUser: damping.beta is not available; "
+			"the stressUserFunction gives the damping as a stress of the strain rate E_t", ExudynModelError);
+		CHECKandTHROW(!MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity), "MaterialSolidUser: the group viscoelasticity is not available; "
+			"the stressUserFunction gives the viscous stress", ExudynModelError);
+	}
+
 	//! the linearized strain (Voigt, engineering shear) of the displacement gradient H, minus the thermal strain
 	//! (theta - 1) I of the linear limit
 	inline Vector6D LinearStrain(const Matrix3D& H, Real theta)
@@ -483,13 +528,17 @@ namespace SolidTetrahedron
 	//! positions, which would cancel digits and leave a residual of round-off far above that of the displacements;
 	//! temperatures: the nodal temperatures for the thermal strain, or nullptr (#3533); history: the history of the
 	//! start of the step, historyOut: the updated one or nullptr, timeStep: the size of the step, for the Maxwell law;
-	//! initialStress: the initial stress S0 (Voigt) of the points, 6 values per point, or nullptr (#3597)
+	//! initialStress: the initial stress S0 (Voigt) of the points, 6 values per point, or nullptr (#3597); userContext: what
+	//! the stressUserFunction of MaterialSolidUser gets, nullptr for the other materials (#3688)
 	inline void ElementForces(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
 		const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& u, const ElementVector& v, const Real* temperatures,
 		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
-		const Real* history = nullptr, Real* historyOut = nullptr, Real timeStep = 0., const Real* initialStress = nullptr)
+		const Real* history = nullptr, Real* historyOut = nullptr, Real timeStep = 0., const Real* initialStress = nullptr,
+		const MaterialSolid::UserLawContext* userContext = nullptr)
 	{
 		const Index n = 3 * nNodes;
+		const bool userLaw = material.solidLaw == MaterialSolidLaw::User; //the stress of a user function (#3688)
+		if (userLaw) { CheckUserLaw(material, userContext); }
 		const bool plastic = MaterialIsGroupActive(material, MaterialGroup::Plasticity); //(#3545)
 		if (plastic) { CheckPlasticity(material, temperatures, meanDilatation, history); }
 		const bool viscous = MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity); //(#3551)
@@ -532,17 +581,24 @@ namespace SolidTetrahedron
 			for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
 			const Real theta = PointThermalStretch(material, nNodes, nPoints, g, temperatures);
 			Vector6D S;
-			Matrix6D D;
-			if (linear)
+			Matrix6D D, D_t; //D_t = dS/dE_t of the user law
+			StrainOperator(nNodes, grad, linear ? EXUmath::unitMatrix3D : F, B);
+			if (userLaw) //the strain, its rate B v and the stress of the user function (#3688)
+			{
+				Vector6D strainRate(0.);
+				for (Index I = 0; I < 6; I++) { for (Index c = 0; c < n; c++) { strainRate[I] += B[I][c] * v[c]; } }
+				const Vector3D X = PointReferencePosition(nNodes, nPoints, g, userContext->referencePositions);
+				UserLawStress(material, *userContext, X, linear ? LinearStrain(H, theta) : HistoryStrain(false, H), strainRate,
+					linear ? 1. : theta, S, D, D_t, computeJacobian);
+			}
+			else if (linear)
 			{
 				S = D0 * LinearStrain(H, theta);
 				D = D0;
-				StrainOperator(nNodes, grad, EXUmath::unitMatrix3D, B);
 			}
 			else
 			{
 				ThermoelasticStress(pointMaterial, F, theta, S, D, computeJacobian);
-				StrainOperator(nNodes, grad, F, B);
 			}
 			const Real* S0 = initialStress ? &initialStress[g * 6] : nullptr; //S = S(E) + S0, D unchanged (#3597)
 			if (plastic) //the stress and the tangent of the return mapping from the history of the start of the step (#3545)
@@ -619,6 +675,29 @@ namespace SolidTetrahedron
 					if (beta != 0.) { jacobianV(r, c) += w * beta * damping; }
 				}
 			}
+			if (userLaw) //the stress of the strain rate B v: B^T D_t B by the velocities, B^T D_t B(Fdot) by the positions (#3688)
+			{
+				if (!linear) { StrainOperator(nNodes, grad, NodalGradient(nNodes, grad, v), Bdot); }
+				for (Index I = 0; I < 6; I++)
+				{
+					for (Index c = 0; c < n; c++)
+					{
+						DB[I][c] = 0.;
+						D0B[I][c] = 0.;
+						for (Index J = 0; J < 6; J++) { DB[I][c] += D_t(I, J) * B[J][c]; if (!linear) { D0B[I][c] += D_t(I, J) * Bdot[J][c]; } }
+					}
+				}
+				for (Index r = 0; r < n; r++)
+				{
+					for (Index c = 0; c < n; c++)
+					{
+						Real damping = 0., rateStiffness = 0.;
+						for (Index I = 0; I < 6; I++) { damping += B[I][r] * DB[I][c]; rateStiffness += B[I][r] * D0B[I][c]; }
+						jacobianV(r, c) += w * damping;
+						if (!linear) { jacobianX(r, c) += w * rateStiffness; }
+					}
+				}
+			}
 			if (linear) { continue; } //no geometric terms
 
 			//the geometric stiffness of the total stress, g_i^T S g_j on the diagonal of each 3 x 3 block
@@ -686,7 +765,8 @@ namespace SolidTetrahedron
 	inline void ElementJacobianNumerical(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients,
 		const Real* weights, const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& X, const ElementVector& u,
 		const ElementVector& v, const Real* temperatures, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
-		const Real* history = nullptr, Real timeStep = 0., const Real* initialStress = nullptr)
+		const Real* history = nullptr, Real timeStep = 0., const Real* initialStress = nullptr,
+		const MaterialSolid::UserLawContext* userContext = nullptr)
 	{
 		const Index n = 3 * nNodes;
 		jacobianX.SetNumberOfRowsAndColumns(n, n);
@@ -704,9 +784,9 @@ namespace SolidTetrahedron
 				const Real epsilon = 1e-6 * EXUstd::Maximum(1e-3, which == 0 ? scale : 1.);
 				const Real value = perturbed[c];
 				perturbed[c] = value + epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, plus, false, unused, unused, history, nullptr, timeStep, initialStress);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, plus, false, unused, unused, history, nullptr, timeStep, initialStress, userContext);
 				perturbed[c] = value - epsilon;
-				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, minus, false, unused, unused, history, nullptr, timeStep, initialStress);
+				ElementForces(material, nNodes, nPoints, gradients, weights, nodalMass, linear, meanDilatation, uu, vv, temperatures, minus, false, unused, unused, history, nullptr, timeStep, initialStress, userContext);
 				ElementMatrix& jacobian = (which == 0) ? jacobianX : jacobianV;
 				for (Index r = 0; r < n; r++) { jacobian(r, c) = (plus[r] - minus[r]) / (2. * epsilon); }
 			}
@@ -719,6 +799,7 @@ namespace SolidTetrahedron
 		bool linear, bool meanDilatation, const ElementVector& u, const Real* temperatures, const Real* history = nullptr,
 		const Real* initialStress = nullptr)
 	{
+		CHECKandTHROW(material.solidLaw != MaterialSolidLaw::User, "MaterialSolidUser has no strain energy: the potential energy of an element with it is not available", ExudynModelError);
 		Matrix6D D0;
 		MaterialSolid::LinearElasticity(material, D0);
 		Real energy = 0.;
@@ -845,11 +926,14 @@ namespace SolidTetrahedron
 	//! shear strains, of the elastic law without damping; StrainPlasticLocal the plasticStrain given (#3575); the strains are the total ones, the stresses those of the elastic
 	//! part with the nodal temperatures (nullptr: none); with plasticStrain (Voigt, engineering shear; nullptr: none) the
 	//! stress of MaterialSolidBasic of the strain minus the plastic strain (#3550); with initialStress (Voigt, nullptr:
-	//! none) the stresses include the initial stress at p (#3597)
+	//! none) the stresses include the initial stress at p (#3597); with userContext the stress of MaterialSolidUser at the
+	//! strain rate 0 (#3688)
 	inline Vector6D StrainOrStress(OutputVariableType variableType, const CMaterial& material, Index nNodes, bool linear,
 		const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures, const Real* plasticStrain = nullptr,
-		const Real* initialStress = nullptr)
+		const Real* initialStress = nullptr, const MaterialSolid::UserLawContext* userContext = nullptr)
 	{
+		const bool userLaw = material.solidLaw == MaterialSolidLaw::User;
+		if (userLaw) { CheckUserLaw(material, userContext); }
 		const Matrix3D F = DeformationGradient(nNodes, p, X, u);
 		Matrix3D H = F;
 		for (Index a = 0; a < 3; a++) { H(a, a) -= 1.; }
@@ -871,6 +955,19 @@ namespace SolidTetrahedron
 			Vector6D elasticStrain = StrainToVoigt(E);
 			for (Index I = 0; I < 6; I++) { elasticStrain[I] -= plasticStrain[I]; }
 			S = FromVoigt(D0 * elasticStrain);
+		}
+		else if (userLaw) //the stress at the strain rate 0 (#3688)
+		{
+			E = linear ? 0.5 * (H + H.GetTransposed()) : 0.5 * (F.GetTransposed() * F - EXUmath::unitMatrix3D);
+			Real N[10], dN[10][3];
+			ShapeFunctions(nNodes, p, N, dN);
+			Vector3D Xp(0.);
+			for (Index i = 0; i < nNodes; i++) { for (Index a = 0; a < 3; a++) { Xp[a] += N[i] * X[3 * i + a]; } }
+			Vector6D SVoigt;
+			Matrix6D unused, unused_t;
+			UserLawStress(material, *userContext, Xp, linear ? LinearStrain(H, theta) : StrainToVoigt(E), Vector6D(0.), linear ? 1. : theta,
+				SVoigt, unused, unused_t, false);
+			S = FromVoigt(SVoigt);
 		}
 		else if (linear)
 		{
@@ -920,7 +1017,7 @@ namespace SolidTetrahedron
 	//! no elastic strain of the material, and its stress exceeds the yield stress there (#3598)
 	inline Vector6D StrainOrStressAt(OutputVariableType variableType, const CMaterial& material, Index nNodes, Index nPoints,
 		bool linear, const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures,
-		const Real* history, const Real* initialStress)
+		const Real* history, const Real* initialStress, const MaterialSolid::UserLawContext* userContext = nullptr)
 	{
 		Vector6D result;
 		if (history && (variableType == OutputVariableType::StressLocal || variableType == OutputVariableType::Stress))
@@ -930,7 +1027,7 @@ namespace SolidTetrahedron
 			for (Index g = 0; g < nPoints; g++)
 			{
 				const Vector6D v = StrainOrStress(variableType, material, nNodes, linear, X, u, rule.points[g], temperatures,
-					&history[g * historyJ2], initialStress ? &initialStress[g * 6] : nullptr);
+					&history[g * historyJ2], initialStress ? &initialStress[g * 6] : nullptr, userContext);
 				for (Index I = 0; I < 6; I++) { values[g * 6 + I] = v[I]; }
 			}
 			PointFieldAt(values, 6, nPoints, p, result.GetDataPointer());
@@ -940,7 +1037,7 @@ namespace SolidTetrahedron
 		if (history) { PlasticStrainAt(history, nPoints, p, plasticStrain); }
 		if (initialStress) { PointFieldAt(initialStress, 6, nPoints, p, S0); }
 		return StrainOrStress(variableType, material, nNodes, linear, X, u, p, temperatures, history ? plasticStrain : nullptr,
-			initialStress ? S0 : nullptr);
+			initialStress ? S0 : nullptr, userContext);
 	}
 
 	//! the output variable of an element at its integration points into the rows firstRow, firstRow + 1, ... of value:
@@ -948,7 +1045,7 @@ namespace SolidTetrahedron
 	//! the points themselves (#3597)
 	inline void IntegrationPointValues(OutputVariableType variableType, const CMaterial& material, Index nNodes, Index nPoints, bool linear,
 		const ElementVector& X, const ElementVector& u, const Real* temperatures, const Real* history, const Real* initialStress,
-		Index firstRow, Matrix& value)
+		Index firstRow, Matrix& value, const MaterialSolid::UserLawContext* userContext = nullptr)
 	{
 		const Rule rule = IntegrationRule(nPoints);
 		const bool plastic = history && MaterialIsGroupActive(material, MaterialGroup::Plasticity);
@@ -970,7 +1067,7 @@ namespace SolidTetrahedron
 			else
 			{
 				const Vector6D v = StrainOrStress(variableType, material, nNodes, linear, X, u, p, temperatures,
-					plastic ? &history[g * nHistory] : nullptr, initialStress ? &initialStress[g * 6] : nullptr);
+					plastic ? &history[g * nHistory] : nullptr, initialStress ? &initialStress[g * 6] : nullptr, userContext);
 				for (Index I = 0; I < 6; I++) { value(firstRow + g, I) = v[I]; }
 			}
 		}

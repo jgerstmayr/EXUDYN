@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-19  08:12:24 (last modified)
+* @date         2026-11-24  12:21:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -114,6 +114,12 @@ public: // AUTO:
     Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
     //! the material of the object
     const CMaterial& GetMaterial() const;
+    //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
+    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions) const;
+    //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
+    virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
+    //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
+    virtual bool AccessFunctionsCallUserFunctions() const override;
     //! the reference positions X, the displacements u and, if v != nullptr, the velocities of the nodes of an element
     void GetElementCoordinates(Index element, ElementVector& X, ElementVector& u, ElementVector* v, ConfigurationType configuration) const;
     //! the forces of an element and, with computeJacobian, their derivatives by the positions and the velocities

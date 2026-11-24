@@ -563,6 +563,9 @@
     <ClInclude Include="..\src\System\CMaterialSolid.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\System\CMaterialUser.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\ImplObjects\SolidTetrahedronKernel.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>

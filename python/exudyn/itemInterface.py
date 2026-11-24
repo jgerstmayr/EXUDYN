@@ -67,25 +67,26 @@ __all__ = [
     'MarkerNodeUserCoordinateUserFunction', 'MarkerNodeUserCoordinateJacobianUserFunction',
     'LoadForceVectorLoadVectorUserFunction', 'LoadTorqueVectorLoadVectorUserFunction',
     'LoadMassProportionalLoadVectorUserFunction', 'LoadCoordinateLoadUserFunction',
-    'LoadDistributedLoadUserFunction', 'SensorUserFunctionSensorUserFunction', 'VNodePoint',
-    'NodePoint', 'Point', 'VPoint', 'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D',
-    'VNodeRigidBodyEP', 'NodeRigidBodyEP', 'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz',
-    'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz', 'VNodeRigidBodyRotVecLG',
-    'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG', 'VNodeRigidBody2D',
-    'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D', 'VNodePoint2DSlope1',
-    'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1', 'NodePointSlope1',
-    'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23', 'NodePointSlope23',
-    'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1', 'NodeGenericODE1', 'VNodeGenericAE',
-    'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData', 'VNodePointGround', 'NodePointGround',
-    'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser', 'VObjectGround', 'ObjectGround',
-    'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint', 'VMassPoint', 'VObjectMassPoint2D',
-    'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D', 'VObjectMass1D', 'ObjectMass1D', 'Mass1D',
-    'VMass1D', 'VObjectRotationalMass1D', 'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D',
-    'VObjectRigidBody', 'ObjectRigidBody', 'RigidBody', 'VRigidBody', 'VObjectRigidBody2D',
-    'ObjectRigidBody2D', 'RigidBody2D', 'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2',
-    'VObjectGenericODE1', 'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE',
-    'VObjectUserBody', 'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree',
-    'KinematicTree', 'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
+    'LoadDistributedLoadUserFunction', 'SensorUserFunctionSensorUserFunction',
+    'MaterialSolidUserStressUserFunction', 'VNodePoint', 'NodePoint', 'Point', 'VPoint',
+    'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D', 'VNodeRigidBodyEP', 'NodeRigidBodyEP',
+    'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz', 'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz',
+    'VNodeRigidBodyRotVecLG', 'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG',
+    'VNodeRigidBody2D', 'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D',
+    'VNodePoint2DSlope1', 'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1',
+    'NodePointSlope1', 'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23',
+    'NodePointSlope23', 'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1',
+    'NodeGenericODE1', 'VNodeGenericAE', 'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData',
+    'VNodePointGround', 'NodePointGround', 'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser',
+    'VObjectGround', 'ObjectGround', 'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint',
+    'VMassPoint', 'VObjectMassPoint2D', 'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D',
+    'VObjectMass1D', 'ObjectMass1D', 'Mass1D', 'VMass1D', 'VObjectRotationalMass1D',
+    'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D', 'VObjectRigidBody', 'ObjectRigidBody',
+    'RigidBody', 'VRigidBody', 'VObjectRigidBody2D', 'ObjectRigidBody2D', 'RigidBody2D',
+    'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2', 'VObjectGenericODE1',
+    'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE', 'VObjectUserBody',
+    'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree', 'KinematicTree',
+    'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
     'ObjectFFRFreducedOrder', 'CMSobject', 'VCMSobject', 'VObjectANCFCable', 'ObjectANCFCable',
     'Cable', 'VCable', 'VObjectANCFCable2D', 'ObjectANCFCable2D', 'Cable2D', 'VCable2D',
     'VObjectALEANCFCable2D', 'ObjectALEANCFCable2D', 'ALECable2D', 'VALECable2D', 'VObjectANCFBeam',
@@ -163,7 +164,7 @@ __all__ = [
     'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
     'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
     'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
-    'MaterialSolidMooneyRivlin',
+    'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
     ]
 
 
@@ -316,7 +317,8 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'LoadMassProportional,loadVectorUserFunction': [['MainSystem', 'Real', 'StdVector3D'], ['mbs', 't', 'loadVector'], ['StdVector3D'], ['LoadMassProportionalLoadVectorUserFunction']],
         'LoadCoordinate,loadUserFunction': [['MainSystem', 'Real', 'Real'], ['mbs', 't', 'load'], ['Real'], ['LoadCoordinateLoadUserFunction']],
         'LoadDistributed,loadUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'Real', 'StdVector'], ['mbs', 't', 'loadNumber', 'position', 'referencePosition', 'velocity', 'density', 'parameters'], ['StdVector3D'], ['LoadDistributedLoadUserFunction']],
-        'SensorUserFunction,sensorUserFunction': [['MainSystem', 'Real', 'StdArrayIndex', 'StdVector', 'ConfigurationType'], ['mbs', 't', 'numbers', 'factors', 'configuration'], ['StdVector'], ['SensorUserFunctionSensorUserFunction']]}
+        'SensorUserFunction,sensorUserFunction': [['MainSystem', 'Real', 'StdArrayIndex', 'StdVector', 'ConfigurationType'], ['mbs', 't', 'numbers', 'factors', 'configuration'], ['StdVector'], ['SensorUserFunctionSensorUserFunction']],
+        'MaterialSolidUser,stressUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector6D', 'StdVector6D', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'X', 'E', 'E_t', 'h0', 'h', 'parameters'], ['StdVector'], ['MaterialSolidUserStressUserFunction']]}
 
 
 class NodeUserPositionUserFunction(Protocol):
@@ -2389,6 +2391,35 @@ class SensorUserFunctionSensorUserFunction(Protocol):
         np.ndarray: returns list or numpy array of sensor output values; size :math:`n_r` is implicitly defined by the returned list and may not be changed during simulation.
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, numbers: np.ndarray, factors: np.ndarray, configuration: exudyn.ConfigurationType) -> np.ndarray: ...
+
+class MaterialSolidUserStressUserFunction(Protocol):
+    r"""A user function, which computes the second Piola-Kirchhoff stress of the material at an integration point of a solid element from the strain and the strain rate there.
+    
+    The strains and the stress are Voigt vectors in the order xx, yy, zz, yz, xz, xy, the strains with the engineering shear :math:`2 E_{yz}`, ... A symbolic function is recorded once and serves all elements and all materials with this function; it is evaluated in the threads of the parallel loops.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs to which the element belongs
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number :math:`i_N` of the object in mbs: the element, or the mesh of an ObjectSolidFEM
+
+        X (np.ndarray): :math:`\mathbf{X}` the position of the integration point in the reference configuration
+
+        E (np.ndarray): :math:`\Em \in \Rcal^6` the Green-Lagrange strain at the point, in a linear element the linearized strain; with thermal expansion that of the elastic part
+
+        E_t (np.ndarray): :math:`\dot \Em \in \Rcal^6` the rate of the strain
+
+        h0 (np.ndarray): the history of the point at the start of the step; empty, as the material has no history variables
+
+        h (np.ndarray): the history of the point as stored now; empty, as the material has no history variables
+
+        parameters (np.ndarray): :math:`\mathbf{p}_{par}` the vector userParameters of the material
+
+    Returns:
+        np.ndarray: :math:`\Sm \in \Rcal^6`, the second Piola-Kirchhoff stress, as list or numpy array
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, X: np.ndarray, E: np.ndarray, E_t: np.ndarray, h0: np.ndarray, h: np.ndarray, parameters: np.ndarray) -> np.ndarray: ...
 
 #+++++++++++++++++++++++++++++++
 #NODE
@@ -13076,6 +13107,54 @@ class MaterialSolidMooneyRivlin:
         yield 'c10', self.c10
         yield 'c01', self.c01
         yield 'bulkModulus', self.bulkModulus
+        yield 'damping', dict(self.damping)
+        yield 'thermalExpansion', dict(self.thermalExpansion)
+        yield 'plasticity', dict(self.plasticity)
+        yield 'viscoelasticity', dict(self.viscoelasticity)
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MaterialSolidUser:
+    """A solid whose second Piola-Kirchhoff stress is a user function of the strain and the strain rate, evaluated at each integration point; symbolic, or a Python function.
+    
+    Args:
+        name: the material's unique name; empty gives 'material' followed by its number
+
+        density: [SI:kg/m^3] mass density in the reference configuration
+
+        stressUserFunction: the user function of the stress, a Python function or an exudyn.symbolic.UserFunction; 0: none
+
+        userParameters: the parameters of the law, the argument parameters of the stressUserFunction
+
+        damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
+
+        thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
+
+        plasticity: the law of the group plasticity; with its defaults the material is elastic (#3545); a law of the group plasticity, default LawPlasticityJ2()
+
+        viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic (#3551); a law of the group viscoelasticity, default LawViscoelasticMaxwell()
+
+    Notes:
+        The solid law is active if stressUserFunction is not zero.
+
+    """
+    def __init__(self, name = '', density = 0., stressUserFunction = 0, userParameters = [], damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
+        self.name = name
+        self.density = density
+        self.stressUserFunction = stressUserFunction
+        self.userParameters = userParameters
+        self.damping = LawDampingRayleigh() if damping is None else damping
+        self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
+        self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
+        self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
+
+    def __iter__(self):
+        yield 'materialType', 'SolidUser'
+        yield 'name', self.name
+        yield 'density', self.density
+        yield 'stressUserFunction', self.stressUserFunction
+        yield 'userParameters', self.userParameters
         yield 'damping', dict(self.damping)
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)

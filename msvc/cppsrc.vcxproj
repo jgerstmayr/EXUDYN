@@ -721,6 +721,7 @@
     <ClInclude Include="..\src\System\CMarker.h" />
     <ClInclude Include="..\src\System\CMaterial.h" />
     <ClInclude Include="..\src\System\CMaterialSolid.h" />
+    <ClInclude Include="..\src\System\CMaterialUser.h" />
     <ClInclude Include="..\src\ImplObjects\SolidTetrahedronKernel.h" />
     <ClInclude Include="..\src\System\CNode.h" />
     <ClInclude Include="..\src\System\CObject.h" />

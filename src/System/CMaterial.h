@@ -20,9 +20,10 @@
 #include "Utilities/ReleaseAssert.h"
 #include "Utilities/BasicDefinitions.h" //Real, Index
 #include <vector>
+#include <memory>
 
-//! the law of the group solid; the material type chooses it
-enum class MaterialSolidLaw { None = 0, Basic = 1, NeoHooke = 2, MooneyRivlin = 3 };
+//! the law of the group solid; the material type chooses it; User: the stressUserFunction of MaterialSolidUser (#3688)
+enum class MaterialSolidLaw { None = 0, Basic = 1, NeoHooke = 2, MooneyRivlin = 3, User = 4 };
 //! the law of the group damping
 enum class MaterialDampingLaw { None = 0, Rayleigh = 1 };
 //! the law of the group thermalExpansion
@@ -33,6 +34,9 @@ enum class MaterialPlasticityLaw { None = 0, J2 = 1 };
 enum class MaterialViscoelasticityLaw { None = 0, Maxwell = 1 };
 //! the groups of a material, for MaterialIsGroupActive
 enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2, Plasticity = 3, Viscoelasticity = 4 };
+
+//! the user function of MaterialSolidUser, in CMaterialUser.h, which needs pybind11 (#3688)
+class MaterialUserLaw;
 
 class CMaterial
 {
@@ -45,6 +49,9 @@ public:
 	Real c10 = 0.;                                     //!< first Mooney-Rivlin constant [SI:N/m^2]
 	Real c01 = 0.;                                     //!< second Mooney-Rivlin constant [SI:N/m^2]
 	Real bulkModulus = 0.;                             //!< bulk modulus [SI:N/m^2] of Mooney-Rivlin
+	std::vector<Real> userParameters;                  //!< the parameters of the user law (#3688)
+	std::shared_ptr<MaterialUserLaw> userLaw;          //!< the user function of the law User; shared, so that a copy of the material does not copy Python objects
+	bool hasStressUserFunction = false;                //!< true if userLaw holds a stressUserFunction
 
 	MaterialDampingLaw dampingLaw = MaterialDampingLaw::Rayleigh; //!< the damping law
 	Real dampingAlpha = 0.;                            //!< Rayleigh damping, mass-proportional [SI:1/s]
@@ -78,8 +85,8 @@ public:
 };
 
 //! true if a group of the material is considered by its users: the rule each law declares, its defining parameters
-//! non-zero (M8): the solid law Basic or NeoHooke if youngsModulus != 0, MooneyRivlin if c10 or c01 != 0; Rayleigh
-//! damping if alpha or beta != 0; thermal expansion if its coefficient != 0
+//! non-zero (M8): the solid law Basic or NeoHooke if youngsModulus != 0, MooneyRivlin if c10 or c01 != 0, User if it has
+//! a stressUserFunction; Rayleigh damping if alpha or beta != 0; thermal expansion if its coefficient != 0
 inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group)
 {
 	switch (group)
@@ -90,6 +97,7 @@ inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group
 		case MaterialSolidLaw::Basic:
 		case MaterialSolidLaw::NeoHooke: return material.youngsModulus != 0.;
 		case MaterialSolidLaw::MooneyRivlin: return material.c10 != 0. || material.c01 != 0.;
+		case MaterialSolidLaw::User: return material.hasStressUserFunction;
 		default: return false;
 		}
 	case MaterialGroup::Damping:

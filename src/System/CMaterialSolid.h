@@ -23,8 +23,26 @@
 #include "Utilities/MathFunctions.h" //EM::Pow, EM::Log (#2953)
 #include "System/CMaterial.h"
 
+class MainSystemBase;
+
 namespace MaterialSolid
 {
+	//! what an element gives the stressUserFunction of MaterialSolidUser (#3688): the system, the time, the number of the
+	//! object and the reference positions of its nodes, 3 per node
+	struct UserLawContext
+	{
+		const MainSystemBase* system = nullptr;
+		Real time = 0.;
+		Index itemNumber = -1;
+		const Real* referencePositions = nullptr;
+	};
+
+	//! the stress S (Voigt) of the stressUserFunction of the material at the point X for the strain E and its rate E_t
+	//! (Voigt, engineering shear); with D and D_t not nullptr its derivatives by E and by E_t: of a symbolic function by
+	//! the derivative of its recording, of a Python function by central differences; in evaluateUserFunctions.cpp (#3688)
+	void UserStress(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Vector6D& E,
+		const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t);
+
 	//! the index pairs of the Voigt components
 	static const Index voigtI[6] = { 0, 1, 2, 1, 0, 0 };
 	static const Index voigtJ[6] = { 0, 1, 2, 2, 2, 1 };

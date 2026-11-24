@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 805 | 1.13.874 |
+| 1.13 | Newborn | 806 | 1.13.875 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.875** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MaterialSolidUser: a user material law of the solid elements by a stress function (#3688)
+  - description: MaterialSolidUser for ObjectSolidTetrahedron and ObjectSolidFEM: stressUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) returns the 2nd Piola-Kirchhoff stress (Voigt) at an integration point, symbolic (recorded once, in the threads) or a Python function (the object then serial); the tangents dS/dE and dS/dE\_t by esym.Jacobian (central differences for a Python law), the second skipped when the law does not use E\_t; userParameters of the material. Without history in this issue. Tests against MaterialSolidNeoHooke and MaterialSolidMooneyRivlin to round-off and a Kelvin-Voigt law against the damping of the material.
+  - **notes:** MaterialSolidUser: the second Piola-Kirchhoff stress of a stressUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) at the integration points of ObjectSolidTetrahedron and ObjectSolidFEM, symbolic (in the threads, the tangents by E and E\_t from the recording) or Python (central differences); userParameters; Neo-Hooke, Mooney-Rivlin and Kelvin-Voigt laws agree with the built-in materials to round-off
+  - date resolved: **2026-11-24 12:47**, date raised: 2026-11-24
 - **1.13.874** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CompileExport on Linux and macOS: the library misses the C++ runtime (#3701)
   - description: symbolics CompileExport links the C++ export with gcc or clang as a C library, without libstdc++ (libc++ on macOS): loading it fails with undefined symbol \_\_gxx\_personality\_v0, the driver does not link; symbolicSystemExportTest.py fails on the Linux runners. The C++ runtime is named in the link of the library and of the driver.
   - **notes:** symbolics CompileExport links the C++ runtime (libstdc++, libc++ on macOS) into the library and the driver on Linux and macOS; before, the library could not be loaded (undefined symbol \_\_gxx\_personality\_v0).

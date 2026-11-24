@@ -91,7 +91,10 @@ The shape functions are $N_k = L_k$ (TET4), and $N_k = L_k(2L_k - 1)$ at the cor
 is $\Fm = \sum_i \xv_i \otimes \nabla_X N_i$, the Green-Lagrange strain $\Em = \frac{1}{2}(\Fm\tp\Fm - \Im)$. The material
 item `materialNumber` gives the second Piola-Kirchhoff stress $\Sm(\Fm)$ and its tangent $\mathbb{D} = \partial\Sm/\partial\Em$;
 with `linearKinematics`, $\Em = \frac{1}{2}(\Hm + \Hm\tp)$ with the displacement gradient $\Hm = \Fm - \Im$ and $\Sm = \mathbb{D}_0 \Em$,
-$\mathbb{D}_0$ the linear elasticity of the small-strain limit of the material.
+$\mathbb{D}_0$ the linear elasticity of the small-strain limit of the material. A `MaterialSolidUser` gives the
+stress of its user function of $\Em$ and of its rate $\dot\Em$ at each integration point, with its derivatives by
+both in the Jacobians of the positions and of the velocities; the element is then computed in the main thread if
+the function is a Python function.
 
 ### Forces, mass matrix, damping and Jacobian
 
@@ -218,4 +221,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadDistributedTest.py) (TM), [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadDistributedTest.py) (TM), [`materialSolidUserTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserTest.py) (TM), [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)

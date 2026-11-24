@@ -217,6 +217,7 @@ markerSuperElementRigidBeamTest
 markerSuperElementRigidSolidTest
 massPointNodesTest
 materialItemsTest
+materialSolidUserTest
 MathematicalPendulumTest
 matrixContainerTest
 mecanumWheelRollingDiscTest

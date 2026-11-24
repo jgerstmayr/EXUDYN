@@ -34,6 +34,7 @@ if toolsDirectory not in sys.path:
 import itemModel as im                                                              # noqa: E402
 from itemModel import *                                                             # noqa: E402,F403
 import typeModel as tm                                                              # noqa: E402
+import materialEmitter                                                              # noqa: E402
 from autoGenerateHelper import GenerateHeader, Str2Doxygen, IsEqualIgnoringDateStrings, CountLines  # noqa: E402
 
 space4 = '    '
@@ -1199,6 +1200,7 @@ def WriteItemHeaders(directoryString):
     incFiles = []    
     # incFiles += [[CreateStringSymbolicUserFunctionTransfer(symbolicUserFunctionSet), 
     #              'PySymbolicUserFunctionTransfer']]
+    symbolicUserFunctionSet += materialEmitter.MaterialSymbolicUserFunctions() #the materials have no generated C++ else (#3688)
     incFiles += CreateStringSymbolicUserFunctionSet(symbolicUserFunctionSet)
     for [pyStr, name] in incFiles:
         fileUserFunction = directoryString + name+'.h'

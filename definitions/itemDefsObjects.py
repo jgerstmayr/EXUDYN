@@ -7314,6 +7314,12 @@ definitions.append(ItemDefinition(
     void PreCompute() const;
     //! the material of the object
     const CMaterial& GetMaterial() const;
+    //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
+    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions) const;
+    //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
+    virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
+    //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
+    virtual bool AccessFunctionsCallUserFunctions() const override;
     //! the nodal positions (3 per node) in a configuration; reference: the reference positions
     void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
     //! the nodal temperatures, or nullptr without temperatures (#3533)
@@ -7349,7 +7355,10 @@ definitions.append(ItemDefinition(
     is $\Fm = \sum_i \xv_i \otimes \nabla_X N_i$, the Green-Lagrange strain $\Em = \frac{1}{2}(\Fm\tp\Fm - \Im)$. The material
     item `materialNumber` gives the second Piola-Kirchhoff stress $\Sm(\Fm)$ and its tangent $\mathbb{D} = \partial\Sm/\partial\Em$;
     with `linearKinematics`, $\Em = \frac{1}{2}(\Hm + \Hm\tp)$ with the displacement gradient $\Hm = \Fm - \Im$ and $\Sm = \mathbb{D}_0 \Em$,
-    $\mathbb{D}_0$ the linear elasticity of the small-strain limit of the material.
+    $\mathbb{D}_0$ the linear elasticity of the small-strain limit of the material. A `MaterialSolidUser` gives the
+    stress of its user function of $\Em$ and of its rate $\dot\Em$ at each integration point, with its derivatives by
+    both in the Jacobians of the positions and of the velocities; the element is then computed in the main thread if
+    the function is a Python function.
 
     #### Forces, mass matrix, damping and Jacobian
 
@@ -7645,6 +7654,12 @@ definitions.append(ItemDefinition(
     Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
     //! the material of the object
     const CMaterial& GetMaterial() const;
+    //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
+    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions) const;
+    //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
+    virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
+    //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
+    virtual bool AccessFunctionsCallUserFunctions() const override;
     //! the reference positions X, the displacements u and, if v != nullptr, the velocities of the nodes of an element
     void GetElementCoordinates(Index element, ElementVector& X, ElementVector& u, ElementVector* v, ConfigurationType configuration) const;
     //! the forces of an element and, with computeJacobian, their derivatives by the positions and the velocities

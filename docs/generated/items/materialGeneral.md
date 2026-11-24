@@ -9,8 +9,9 @@
 
 A material is an item of its own category, with the index type `MaterialIndex`; it has no
 coordinates, no output variables and is not drawn. Its **type** is named by its solid law -
-`MaterialSolidBasic`, `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin` - and holds `name`,
-`density`, the parameters of the solid law and **the groups**: `damping` holds one law of the
+`MaterialSolidBasic`, `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin`, and `MaterialSolidUser`
+with a stress of a user function - and holds `name`, `density`, the parameters of the solid law and
+**the groups**: `damping` holds one law of the
 damping group, `LawDampingRayleigh`, and `thermalExpansion` one of the thermal expansion,
 `LawThermalExpansion`. A law is not a material, and `mbs.AddMaterial` refuses it.
 

@@ -1064,11 +1064,15 @@ def ItemKindDefinition(kind, overallDescription, detailedDescription='', drawing
 ClassTypeMaterial    = 'Material'   #a material type, the type name its class name without 'Material'
 ClassTypeLaw         = 'Law'        #a law of a group, the type name its class name without 'Law'
 
-def MaterialParameter(pythonName, type, defaultValue, description, group=''):
+def MaterialParameter(pythonName, type, defaultValue, description, group='', userFunction=None, userFunctionExample=''):
     """a parameter of a material type or a law; group: the parameter holds a law of this group (damping, ...), its
-    type is the class of the default law and its default that law with its defaults"""
+    type is the class of the default law and its default that law with its defaults; userFunction: the Python def of a
+    parameter that is a user function, as for ItemParameter - its type is then set by MaterialDefinition"""
+    if userFunction is not None:
+        type = TypeSpec('PyFunction') #completed by MaterialDefinition, which knows the class
     return {'kind': 'MaterialParameter', 'pythonName': pythonName, 'type': type, 'defaultValue': defaultValue,
-            'description': description, 'group': group}
+            'description': description, 'group': group, 'userFunction': userFunction,
+            'userFunctionExample': userFunctionExample}
 
 
 def MaterialDefinition(className, members, overallDescription, active, detailedDescription='', group=''):
@@ -1085,6 +1089,13 @@ def MaterialDefinition(className, members, overallDescription, active, detailedD
     names = [member['pythonName'] for member in members]
     if active[0] not in ('any', 'all') or not set(active[1]) <= set(names):
         raise ValueError(className + ': active is (any|all, [names of its parameters])')
+    #a user function's type is its own, PyFunction<Class><Parameter>, with the std::function of its def, as of an item
+    for member in members:
+        if member.get('userFunction') is not None:
+            name = 'PyFunction' + className + member['pythonName'][0].upper() + member['pythonName'][1:]
+            member['type'] = TypeSpec(name)
+            userFunctionSignatures[name] = UserFunctionSignature(member['userFunction'])
+            userFunctionMatrixResults[name] = False
     return {'className': className, 'classType': classType, 'typeName': className[len(prefix):], 'members': members,
             'overallDescription': overallDescription, 'detailedDescription': detailedDescription,
             'active': active, 'group': group}

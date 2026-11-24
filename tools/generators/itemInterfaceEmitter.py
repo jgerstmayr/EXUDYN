@@ -331,6 +331,7 @@ def EmitItemInterface(definitions):
     symbolicUserFunctionSet = list(im.mainSystemUserFunctions)
     for definition in definitions:
         symbolicUserFunctionSet += im.SymbolicUserFunctions(definition)
+    symbolicUserFunctionSet += materialEmitter.MaterialSymbolicUserFunctions()
     userFunctionArgsDict = CreateStringSymbolicUserFunctionArgs(symbolicUserFunctionSet)
 
     s = fileHeader
@@ -338,7 +339,7 @@ def EmitItemInterface(definitions):
 
     #one Protocol per user function that is written as a Python def, before the classes that use it
     #(#2664)
-    for definition in definitions:
+    for definition in definitions + materialEmitter.MaterialDefinitions():
         for member in definition['members']:
             if member.get('userFunction') is not None:
                 s += ProtocolText(definition['className'], member['pythonName'],

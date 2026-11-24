@@ -4,7 +4,7 @@
 *               converted to and from the one computational class CMaterial (docs/dev/design/materials.md M9, M12).
 * @details      The material types are named by their solid law: 'SolidBasic' (isotropic, St. Venant-Kirchhoff in a
 *               nonlinear element, Hooke's law in a linear one), 'SolidNeoHooke' (compressible Neo-Hooke) and
-*               'SolidMooneyRivlin'; every type has the density and the group damping, a dictionary
+*               'SolidMooneyRivlin', 'SolidUser' (a stressUserFunction, #3688); every type has the density and the group damping, a dictionary
 *               {'lawType': 'DampingRayleigh', 'alpha': ..., 'beta': ...}. A key not given keeps its value, an unknown
 *               key or an invalid value is refused with the material named.
 *
@@ -23,6 +23,7 @@
 #include "Utilities/ReleaseAssert.h"
 #include "Utilities/BasicDefinitions.h"
 #include "System/CMaterial.h"
+#include "System/CMaterialUser.h" //the stressUserFunction of SolidUser (#3688)
 #include <algorithm>
 
 #include <pybind11/pybind11.h>      //! include pybind for dictionary access
@@ -33,7 +34,7 @@ class MainMaterial
 {
 protected:
 	STDstring name;
-	STDstring materialType;  //!< 'SolidBasic', 'SolidNeoHooke' or 'SolidMooneyRivlin'
+	STDstring materialType;  //!< 'SolidBasic', 'SolidNeoHooke', 'SolidMooneyRivlin' or 'SolidUser'
 	CMaterial* cMaterial = nullptr; //!< the computational material, owned by CSystemData
 
 public:
@@ -42,7 +43,7 @@ public:
 	//! the material types and their solid laws
 	static const std::vector<STDstring>& MaterialTypes()
 	{
-		static const std::vector<STDstring> types = { "SolidBasic", "SolidNeoHooke", "SolidMooneyRivlin" };
+		static const std::vector<STDstring> types = { "SolidBasic", "SolidNeoHooke", "SolidMooneyRivlin", "SolidUser" };
 		return types;
 	}
 	//! the solid law of a material type; throws for an unknown type
@@ -51,6 +52,7 @@ public:
 		if (type == "SolidBasic") { return MaterialSolidLaw::Basic; }
 		if (type == "SolidNeoHooke") { return MaterialSolidLaw::NeoHooke; }
 		if (type == "SolidMooneyRivlin") { return MaterialSolidLaw::MooneyRivlin; }
+		if (type == "SolidUser") { return MaterialSolidLaw::User; }
 		STDstring types;
 		for (const STDstring& t : MaterialTypes()) { types += (types.size() ? ", " : "") + t; }
 		CHECKandTHROWstring(("material: unknown materialType '" + type + "'; the material types: " + types).c_str(), ExudynValueError);
@@ -73,6 +75,7 @@ public:
 	std::vector<STDstring> SolidParameterNames() const
 	{
 		if (materialType == "SolidMooneyRivlin") { return { "c10", "c01", "bulkModulus" }; }
+		if (materialType == "SolidUser") { return { "stressUserFunction", "userParameters" }; }
 		return { "youngsModulus", "poissonsRatio" };
 	}
 
@@ -88,6 +91,11 @@ public:
 			d["c10"] = cMaterial->c10;
 			d["c01"] = cMaterial->c01;
 			d["bulkModulus"] = cMaterial->bulkModulus;
+		}
+		else if (materialType == "SolidUser")
+		{
+			d["stressUserFunction"] = cMaterial->userLaw ? (py::object)cMaterial->userLaw->stressUserFunction : py::cast((Index)0);
+			d["userParameters"] = py::cast(cMaterial->userParameters);
 		}
 		else
 		{
@@ -165,6 +173,13 @@ public:
 				else if (key == "c10") { cMaterial->c10 = ReadReal(item.second, key, false); }
 				else if (key == "c01") { cMaterial->c01 = ReadReal(item.second, key, false); }
 				else if (key == "bulkModulus") { cMaterial->bulkModulus = ReadReal(item.second, key); }
+				else if (key == "userParameters") { cMaterial->userParameters = ReadRealList(item.second, key, false); }
+				else if (key == "stressUserFunction")
+				{
+					if (!cMaterial->userLaw) { cMaterial->userLaw = std::make_shared<MaterialUserLaw>(); }
+					cMaterial->userLaw->stressUserFunction = py::reinterpret_borrow<py::object>(item.second);
+					cMaterial->hasStressUserFunction = cMaterial->userLaw->stressUserFunction.IsValid();
+				}
 			}
 			else
 			{
@@ -252,8 +267,8 @@ public:
 		}
 	}
 
-	//! a list of non-negative numbers of the dictionary, refused with the material and the key named
-	std::vector<Real> ReadRealList(const py::handle& value, const STDstring& key) const
+	//! a list of numbers of the dictionary, with positiveOrZero non-negative, refused with the material and the key named
+	std::vector<Real> ReadRealList(const py::handle& value, const STDstring& key, bool positiveOrZero = true) const
 	{
 		std::vector<Real> list;
 		try { list = py::cast<std::vector<Real>>(value); }
@@ -264,7 +279,7 @@ public:
 		}
 		for (Real x : list)
 		{
-			CHECKandTHROW(x >= 0., ("material '" + name + "' (" + materialType + "): " + key
+			CHECKandTHROW(!positiveOrZero || x >= 0., ("material '" + name + "' (" + materialType + "): " + key
 				+ " must have values zero or positive, but has " + EXUstd::ToString(x)).c_str(), ExudynValueError);
 		}
 		return list;

@@ -14,7 +14,7 @@
 #           description", before writing or changing one - what the text may
 #           contain, and how it is checked.
 #
-# Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh,
+# Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, MaterialSolidUser, LawDampingRayleigh,
 #           LawThermalExpansion, LawPlasticityJ2, LawViscoelasticMaxwell
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
@@ -120,6 +120,74 @@ definitions.append(MaterialDefinition(
     $$
 
     The small-strain shear modulus is $\mu = 2 (c_{10} + c_{01})$.
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MaterialSolidUser   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def MaterialSolidUser_stressUserFunction(mbs: MainSystem, t: Real, itemNumber: Index, X: Vector3D, E: Vector6D,
+                                         E_t: Vector6D, h0: Vector, h: Vector, parameters: Vector) -> Vector:
+    r"""A user function, which computes the second Piola-Kirchhoff stress of the material at an integration point of a solid element from the strain and the strain rate there.
+
+    The strains and the stress are Voigt vectors in the order xx, yy, zz, yz, xz, xy, the strains with the engineering shear $2 E_{yz}$, ... A symbolic function is recorded once and serves all elements and all materials with this function; it is evaluated in the threads of the parallel loops.
+
+    Args:
+        mbs: provides MainSystem mbs to which the element belongs
+        t: current time in mbs
+        itemNumber: integer number $i_N$ of the object in mbs: the element, or the mesh of an ObjectSolidFEM
+        X: $\mathbf{X}$ the position of the integration point in the reference configuration
+        E: $\Em \in \Rcal^6$ the Green-Lagrange strain at the point, in a linear element the linearized strain; with thermal expansion that of the elastic part
+        E_t: $\dot \Em \in \Rcal^6$ the rate of the strain
+        h0: the history of the point at the start of the step; empty, as the material has no history variables
+        h: the history of the point as stored now; empty, as the material has no history variables
+        parameters: $\pv_{par}$ the vector userParameters of the material
+    Returns:
+        $\Sm \in \Rcal^6$, the second Piola-Kirchhoff stress, as list or numpy array
+    """
+
+definitions.append(MaterialDefinition(
+    className='MaterialSolidUser',
+    overallDescription=r"""A solid whose second Piola-Kirchhoff stress is a user function of the strain and the strain rate, evaluated at each integration point; symbolic, or a Python function.""",
+    active=('any', ['stressUserFunction']),
+    members=_NameDensity() + [
+        MaterialParameter(pythonName='stressUserFunction', type=None, defaultValue=0,
+                          description=r"""the user function of the stress, a Python function or an exudyn.symbolic.UserFunction; 0: none""",
+                          userFunction=MaterialSolidUser_stressUserFunction,
+                          userFunctionExample=r'''
+#St. Venant-Kirchhoff with the Lame constants in the parameters, symbolic
+import exudyn as exu
+from exudyn.utilities import * #includes itemInterface
+from exudyn.advancedUtilities import CreateSymbolicUserFunction
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+def UFstress(mbs, t, itemNumber, X, E, E_t, h0, h, parameters):
+    lam, mu = parameters[0], parameters[1]
+    trace = E[0] + E[1] + E[2]
+    return [lam*trace + 2*mu*E[0], lam*trace + 2*mu*E[1], lam*trace + 2*mu*E[2], mu*E[3], mu*E[4], mu*E[5]]
+stressFunction = CreateSymbolicUserFunction(mbs, UFstress, 'stressUserFunction', itemTypeName='MaterialSolidUser')
+material = mbs.AddMaterial(MaterialSolidUser(density=1000., stressUserFunction=stressFunction,
+                                             userParameters=[5.77e8, 3.85e8]))
+'''),
+        MaterialParameter(pythonName='userParameters', type=TNumpyVector, defaultValue='Vector()',
+                          description=r"""$\pv_{par}$ the parameters of the law, the argument parameters of the stressUserFunction"""),
+        ] + _Groups(),
+    detailedDescription=r"""
+    At each integration point an element computes the Green-Lagrange strain $\Em$ and its rate $\dot \Em$ and takes the
+    second Piola-Kirchhoff stress from the user function, $\Sm = \Sm(\Em, \dot \Em)$. The derivatives
+    $\partial \Sm / \partial \Em$ and $\partial \Sm / \partial \dot \Em$ enter the Jacobian of the positions and of the
+    velocities; of a symbolic function they are the derivatives of the recording, of a Python function central
+    differences, with 24 calls more per point. A symbolic function is evaluated in the threads of the parallel loops, an
+    element with a Python function in the main thread. The stress of the strain rate is the damping of the material: a
+    Kelvin-Voigt law adds $\beta \mathbb{D}_0 \dot \Em$ to the elastic stress.
+
+    The group damping takes only the mass-proportional part $\alpha$; the stiffness-proportional part $\beta$ is
+    refused, as the law has no elasticity tensor of its own - its damping is a stress of $\dot \Em$. The group
+    thermalExpansion acts as for the other solid laws, the user function getting the strain of the elastic part. The
+    groups plasticity and viscoelasticity and the option `meanDilatation` of the elements are refused.
+
+    The output variables StressLocal and Stress are the stress of the user function at $\dot \Em = \mathbf{0}$; a
+    Python function gives them in the main thread only, so that an element with it is drawn in the main thread. The
+    material has no strain energy: the PotentialEnergy of an element with it is refused.
     """,
     ))
 

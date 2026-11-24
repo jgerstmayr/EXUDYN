@@ -27,6 +27,7 @@ from itemModel import ExtractMathSymbol                                         
 from autoGenerateHelper import (SplitSummaryDescription, GoogleDocstringRenderer,  # noqa: E402
                                 CleanStringForPyiDescription, MarkdownLabel, MarkdownHeading, MarkdownCell)
 from latexToMarkdown import ConvertText as LatexText2Markdown                       # noqa: E402
+from userFunctionModel import UserFunctionDocumentation                             # noqa: E402
 
 space4 = '    '
 materialModule = 'itemDefsMaterials'
@@ -43,8 +44,14 @@ def TypeKey(definition):
     return 'materialType' if definition['classType'] == definitionTypes.ClassTypeMaterial else 'lawType'
 
 
+def IsUserFunction(member):
+    return member.get('userFunction') is not None
+
+
 def DefaultPython(member):
     """the default as the Python of the class: a law of a group is created per instance, so it is None in the signature"""
+    if IsUserFunction(member):
+        return '0'
     if member['group'] != '':
         return 'None'
     if str(member['type']) == 'String':
@@ -53,6 +60,8 @@ def DefaultPython(member):
 
 
 def DefaultDocument(member):
+    if IsUserFunction(member):
+        return '0'
     if member['group'] != '':
         return str(member['defaultValue'])
     if str(member['type']) == 'String':
@@ -115,6 +124,20 @@ def MaterialClasses():
     return s
 
 
+def MaterialSymbolicUserFunctions():
+    """the user functions of the material types, as the symbolic user-function set of the items records them: the
+    C++ of the recordings and userFunctionArgsDict are generated from it with those of the items"""
+    result = []
+    for definition in MaterialDefinitions():
+        for member in definition['members']:
+            if IsUserFunction(member):
+                name = str(member['type'])
+                result.append({'itemType': definition['typeName'], 'classType': definition['classType'],
+                               'userFunctionName': member['pythonName'], 'pyUserFunctionType': name,
+                               'stdFunctionType': im.pyFunctionTypeConversion[name], 'userFunction': member['userFunction']})
+    return result
+
+
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def MaterialPage(definition):
     """the page of one material type or law"""
@@ -135,6 +158,8 @@ def MaterialPage(definition):
         if symbol != '':
             text = '(symbol: ' + symbol + ') ' + text.strip()
         typeText = str(member['type'])
+        if IsUserFunction(member):
+            typeText = 'user function, see below'
         if member['group'] != '':
             typeText = 'a law of the group ' + member['group']
             text = text.strip() + '; the laws: ' + ', '.join(
@@ -143,6 +168,10 @@ def MaterialPage(definition):
         s += ('| **' + member['pythonName'] + '** | ' + typeText + ' | ' + MarkdownCell(DefaultDocument(member)) + ' | '
               + MarkdownCell(LatexText2Markdown(text.strip())) + ' |\n')
     s += '\n' + MarkdownHeading('Active', 1) + '\n\n' + ActiveText(definition) + '\n'
+    for member in definition['members']:
+        if IsUserFunction(member):
+            s += ('\n' + MarkdownHeading('User function ' + member['pythonName'], 1) + '\n\n'
+                  + LatexText2Markdown(UserFunctionDocumentation(member)) + '\n')
     if definition['detailedDescription'].strip() != '':
         s += ('\n' + MarkdownHeading('Detailed description', 1) + '\n\n'
               + LatexText2Markdown(textwrap.dedent(definition['detailedDescription']).strip()) + '\n')

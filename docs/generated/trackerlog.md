@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.874.dev1
+- Exudyn version = 1.13.875.dev1
 - last change = 2026-11-24
 - Number of issues = 3702
-- Number of resolved issues = 3651 (874 in current version)
+- Number of resolved issues = 3652 (875 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9065,9 +9065,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-24
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Symbolic user functions: the time of a configuration and the outputs of the current integration point (#3689)
   - description: mbs.systemData.GetTime(configuration) recordable in symbolic user functions, so that a law gets its step size as t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep); mbs.GetObjectOutputBody(itemNumber, outputVariable, X) with the arguments itemNumber and X of a material law reads the current integration point (the point context): Temperature, Position, Displacement, Velocity, answered by the element from its evaluation; outputs computed from the law raise at recording. Test: a thermal user law against the built-in thermal expansion.
-  - date raised: 2026-11-24
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` MaterialSolidUser: a user material law of the solid elements by a stress function (#3688)
-  - description: MaterialSolidUser for ObjectSolidTetrahedron and ObjectSolidFEM: stressUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) returns the 2nd Piola-Kirchhoff stress (Voigt) at an integration point, symbolic (recorded once, in the threads) or a Python function (the object then serial); the tangents dS/dE and dS/dE\_t by esym.Jacobian (central differences for a Python law), the second skipped when the law does not use E\_t; userParameters of the material. Without history in this issue. Tests against MaterialSolidNeoHooke and MaterialSolidMooneyRivlin to round-off and a Kelvin-Voigt law against the damping of the material.
   - date raised: 2026-11-24
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.

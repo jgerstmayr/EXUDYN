@@ -7332,6 +7332,36 @@ right away.)*
 - The sanitizer job (3 UndefinedBehavior reports on the runner) was not reproduced locally: the WSL build of
   buildSanitizers.sh failed before compiling, in the metadata of pyproject.toml (`project.license` matches two
   definitions) with the setuptools of that environment - the runner's log of the 3 reports is needed.
+<a id="rg22-1-7-1"></a>
+### RG22.1.7.1 — MaterialSolidUser: the stress of a user function, symbolic and Python, its two tangents (2026-11-24, #3688)
+
+- The material type `MaterialSolidUser` with `stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters)`
+  and `userParameters`, the groups as for the other types. The definitions take a user function in a
+  `MaterialParameter` as an `ItemParameter` does (its def, its `PyFunction<Class><Parameter>` type); the generators
+  put it into the symbolic set (the C++ of the recordings, `userFunctionArgsDict`, the Protocol) and its block on the
+  page of the material - `UserFunctionDocumentation` moved to `userFunctionModel.py`, shared by the item and the
+  material pages.
+- C++: `CMaterial` holds the function in a shared `MaterialUserLaw` (CMaterialUser.h), so that copies of the
+  material - the kernel copies it per call for the mean dilatation - copy no Python object, and CMaterial.h stays free
+  of pybind11. `MaterialSolid::UserStress` (evaluateUserFunctions.cpp) evaluates it into a vector; the tangents of a
+  recording by `EvaluateJacobianAdd` by the arguments E (3) and E_t (4), of a Python function by central differences
+  (step 1e-7 of the largest component, at least 1e-9). The element gives it a context - the system, the time, the
+  object and the reference positions of its nodes, from which the point X is interpolated.
+- The kernel (`ElementForces`): the strain rate is $B \dot q$; $B^T D B$ and the geometric stiffness of the total
+  stress as before, $B^T D_t B$ into the Jacobian of the velocities and $B^T D_t B(\dot F)$ into that of the positions;
+  the thermal stretch as for the built-in laws (the law of the elastic strain and its rate). Refused: damping.beta (the
+  law has no $\mathbb{D}_0$; its damping is a stress of $\dot E$), viscoelasticity, and through their own checks
+  plasticity and meanDilatation. StressLocal and Stress are the law at $\dot E = 0$; PotentialEnergy is refused.
+- Threads: the objects list the material's function in `GetUserFunctions` - a Python function puts them into the main
+  thread - and draw in the main thread with a user law (`AccessFunctionsCallUserFunctions`); a Python call from
+  another thread returns zeros and is reported (#3003).
+- materialSolidUserTest.py: a cantilever of 4 TET10 (ObjectSolidFEM) under a tip load, 10 dynamic steps: Neo-Hooke
+  as a recording 1.2e-15 against MaterialSolidNeoHooke, in two threads (a task per element) 9.6e-16, in Python
+  1.0e-15; with thermal expansion 2.7e-15; Mooney-Rivlin 2.4e-15; Hooke in the linear element 3.8e-16; a Kelvin-Voigt
+  law (St. Venant-Kirchhoff plus $\beta \mathbb{D}_0 \dot E$) against MaterialSolidBasic with damping.beta 5.5e-16;
+  the stress output 2.9e-14. The Jacobian of the Kelvin-Voigt law at a deformed and moving TET10 against the
+  numerical one: by the positions 3.9e-11 (recording) and 5.9e-10 (Python), by the velocities 2.0e-9 and 8.3e-9.
+- symbolicUserFunctionSignaturesTest.py counts 75 signatures, one more.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

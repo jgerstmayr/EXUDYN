@@ -83,6 +83,13 @@ a concentrated load on a very flexible beam the results differ, e.g. by 0.7 % of
 **`CompileExport` on Linux and macOS** (#3701): the compiled export of a `SymbolicSystem` links the C++ runtime; before,
 the library could not be loaded there.
 
+**`MaterialSolidUser`, a solid law of a user function** (#3688): the second Piola-Kirchhoff stress of a
+`stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters)` of the strain and its rate at each integration
+point of `ObjectSolidTetrahedron` and `ObjectSolidFEM`, symbolic - in the threads, its derivatives from the recording -
+or in Python, its derivatives by central differences; the parameters of the law in `userParameters`. Laws of the
+invariants (Neo-Hooke, Mooney-Rivlin), anisotropic and viscous laws (Kelvin-Voigt with $\dot \Em$) are written in a
+few lines; `materialSolidUserTest.py` checks Neo-Hooke and Mooney-Rivlin against the built-in materials.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.
