@@ -195,11 +195,11 @@ namespace SolidTetrahedron
 	//! E_e = (C/theta^2 - I)/2 and its rate E_t/theta^2, S = theta S_u, D = D_u/theta, D_t = D_t,u/theta (#3688); X the
 	//! reference position of the point
 	inline void UserLawStress(const CMaterial& material, const MaterialSolid::UserLawContext& context, const Vector3D& X,
-		const Vector6D& E, const Vector6D& E_t, Real theta, Vector6D& S, Matrix6D& D, Matrix6D& D_t, bool computeTangent)
+		const Real* pointValues, const Vector6D& E, const Vector6D& E_t, Real theta, Vector6D& S, Matrix6D& D, Matrix6D& D_t, bool computeTangent)
 	{
 		if (theta == 1.)
 		{
-			MaterialSolid::UserStress(material, context, X, E, E_t, S, computeTangent ? &D : nullptr, computeTangent ? &D_t : nullptr);
+			MaterialSolid::UserStress(material, context, X, pointValues, E, E_t, S, computeTangent ? &D : nullptr, computeTangent ? &D_t : nullptr);
 			return;
 		}
 		const Real factor = 1. / (theta * theta);
@@ -209,9 +209,35 @@ namespace SolidTetrahedron
 			elasticStrain[I] = (I < 3) ? (E[I] + 0.5) * factor - 0.5 : E[I] * factor;
 			elasticStrain_t[I] = E_t[I] * factor;
 		}
-		MaterialSolid::UserStress(material, context, X, elasticStrain, elasticStrain_t, S, computeTangent ? &D : nullptr, computeTangent ? &D_t : nullptr);
+		MaterialSolid::UserStress(material, context, X, pointValues, elasticStrain, elasticStrain_t, S, computeTangent ? &D : nullptr, computeTangent ? &D_t : nullptr);
 		S *= theta;
 		if (computeTangent) { D *= 1. / theta; D_t *= 1. / theta; }
+	}
+
+	//! the values of a point for a recorded user law (#3689), MaterialSolid::userLawPointValuesSize: the temperature of the
+	//! nodal temperatures (nullptr: the reference temperature of the material), the position X + u, the displacement u and
+	//! the velocity (v nullptr: 0), interpolated by the shape functions N
+	inline void UserLawPointValues(const CMaterial& material, Index nNodes, const Real* N, const Vector3D& X, const ElementVector& u,
+		const ElementVector* v, const Real* temperatures, Real* values)
+	{
+		values[0] = material.referenceTemperature;
+		if (temperatures)
+		{
+			values[0] = 0.;
+			for (Index i = 0; i < nNodes; i++) { values[0] += N[i] * temperatures[i]; }
+		}
+		for (Index a = 0; a < 3; a++)
+		{
+			Real displacement = 0., velocity = 0.;
+			for (Index i = 0; i < nNodes; i++)
+			{
+				displacement += N[i] * u[3 * i + a];
+				if (v) { velocity += N[i] * (*v)[3 * i + a]; }
+			}
+			values[1 + a] = X[a] + displacement;
+			values[4 + a] = displacement;
+			values[7 + a] = velocity;
+		}
 	}
 
 	//! the reference position of the integration point g of an element, of the reference positions of its nodes
@@ -588,7 +614,9 @@ namespace SolidTetrahedron
 				Vector6D strainRate(0.);
 				for (Index I = 0; I < 6; I++) { for (Index c = 0; c < n; c++) { strainRate[I] += B[I][c] * v[c]; } }
 				const Vector3D X = PointReferencePosition(nNodes, nPoints, g, userContext->referencePositions);
-				UserLawStress(material, *userContext, X, linear ? LinearStrain(H, theta) : HistoryStrain(false, H), strainRate,
+				Real pointValues[MaterialSolid::userLawPointValuesSize];
+				UserLawPointValues(material, nNodes, PointShapeFunctions(nNodes, nPoints) + g * nNodes, X, u, &v, temperatures, pointValues);
+				UserLawStress(material, *userContext, X, pointValues, linear ? LinearStrain(H, theta) : HistoryStrain(false, H), strainRate,
 					linear ? 1. : theta, S, D, D_t, computeJacobian);
 			}
 			else if (linear)
@@ -965,7 +993,9 @@ namespace SolidTetrahedron
 			for (Index i = 0; i < nNodes; i++) { for (Index a = 0; a < 3; a++) { Xp[a] += N[i] * X[3 * i + a]; } }
 			Vector6D SVoigt;
 			Matrix6D unused, unused_t;
-			UserLawStress(material, *userContext, Xp, linear ? LinearStrain(H, theta) : StrainToVoigt(E), Vector6D(0.), linear ? 1. : theta,
+			Real pointValues[MaterialSolid::userLawPointValuesSize]; //the velocity 0, as the strain rate
+			UserLawPointValues(material, nNodes, N, Xp, u, nullptr, temperatures, pointValues);
+			UserLawStress(material, *userContext, Xp, pointValues, linear ? LinearStrain(H, theta) : StrainToVoigt(E), Vector6D(0.), linear ? 1. : theta,
 				SVoigt, unused, unused_t, false);
 			S = FromVoigt(SVoigt);
 		}

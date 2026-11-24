@@ -154,7 +154,9 @@ protected:
 	struct ItemOutputScope
 	{
 		SymbolicFunction& function;
-		ItemOutputScope(SymbolicFunction& functionInit, const MainSystem& mainSystem) : function(functionInit)
+		SymbolicEvaluationScope evaluationScope; //the MainSystem for mbs.systemData.GetTime, in every thread (#3689)
+		ItemOutputScope(SymbolicFunction& functionInit, const MainSystem& mainSystem) : function(functionInit),
+			evaluationScope(&mainSystem, nullptr)
 		{
 			if (function.itemOutputs.empty()) { return; }
 			CHECKandTHROW(!function.evaluatingItemOutputs, "symbolic user function " + function.functionName

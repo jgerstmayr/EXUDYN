@@ -185,6 +185,13 @@ material = mbs.AddMaterial(MaterialSolidUser(density=1000., stressUserFunction=s
     thermalExpansion acts as for the other solid laws, the user function getting the strain of the elastic part. The
     groups plasticity and viscoelasticity and the option `meanDilatation` of the elements are refused.
 
+    A symbolic function reads the values of its integration point with
+    `mbs.GetObjectOutputBody(itemNumber, variableType, X)`, of its own arguments `itemNumber` and `X`: the Temperature of
+    the nodal temperatures (the reference temperature without them), the Position, Displacement and Velocity of the
+    point; the element gives them, also in the threads. The step of a rate law is
+    `t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)`, read at every call as well
+    ([](#sec-symbolicuserfunctions-reading-other-items)).
+
     The output variables StressLocal and Stress are the stress of the user function at $\dot \Em = \mathbf{0}$; a
     Python function gives them in the main thread only, so that an element with it is drawn in the main thread. The
     material has no strain energy: the PotentialEnergy of an element with it is refused.

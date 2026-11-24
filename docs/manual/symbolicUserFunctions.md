@@ -147,6 +147,7 @@ samples - a value read at the instants - is a data coordinate of ObjectGenericDA
 their post-Newton function (#3195). `SparseMatrix(rows, columns, triplets)` of the same module is a matrix of few
 nonzero entries: `A @ v` records only the products of its entries, with the results of the dense product (#3199).
 
+(sec-symbolicuserfunctions-reading-other-items)=
 ## Reading other items
 
 Inside a recorded function, `mbs.GetNodeOutput`, `mbs.GetObjectOutput` (of connectors and the other objects that have
@@ -179,6 +180,17 @@ mbs.Assemble()
   in its user function.
 - `UserFunction.Evaluate(mbs, ...)` reads the outputs from the `mbs` it gets; outside a call, an expression has the
   value of the recording.
+
+`mbs.systemData.GetTime(configurationType)` is read at every call as well, e.g. the step of a rate law,
+`t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)`: the step size in the implicit solvers (the load step
+in statics), 0 at the initial accelerations, the offset of the stage in the explicit ones. Unlike the outputs of items,
+it does not keep the function from the threads; the other members of `mbs.systemData` raise while recording.
+
+In the `stressUserFunction` of MaterialSolidUser, `mbs.GetObjectOutputBody(itemNumber, variableType, X)` with the
+arguments `itemNumber` and `X` of the law reads the integration point that the element evaluates: `Temperature` (of
+the nodal temperatures, the reference temperature without them), `Position`, `Displacement` and `Velocity` (0 in the
+stress outputs, which are evaluated at the strain rate 0), in the current configuration. The element gives these
+values, in the threads too; the other outputs are computed from the law and are refused.
 
 ## Speed and threads
 

@@ -817,13 +817,20 @@ class _SymbolicMainSystem:
     mbs.symbolicVariables are read at every call (#3208); every other attribute
     raises, as its value would be a constant of the recording"""
 
-    def __init__(self, mbs):
+    def __init__(self, mbs, pointArguments=None):
         object.__setattr__(self, '_mbs', mbs)
+        #the names of the arguments itemNumber and X of a user law, whose GetObjectOutputBody reads the point (#3689)
+        object.__setattr__(self, '_pointArguments', pointArguments)
 
     @property
     def variables(self):
         """mbs.variables, read while recording"""
         return self._mbs.variables
+
+    @property
+    def systemData(self):
+        """mbs.systemData with GetTime, read at every call (#3689)"""
+        return _SymbolicSystemData(self._mbs)
 
     @property
     def symbolicVariables(self):
@@ -864,9 +871,31 @@ class _SymbolicMainSystem:
 
     def GetObjectOutputBody(self, objectNumber, variableType, localPosition=[0, 0, 0],
                             configuration=exudyn.ConfigurationType.Current):
-        """as MainSystem.GetObjectOutputBody, read at every call"""
+        """as MainSystem.GetObjectOutputBody, read at every call; in a user law with its arguments itemNumber and X, the
+        value of the integration point that the element evaluates (#3689)"""
+        if self._pointArguments is not None and (objectNumber is self._pointArguments[0] or localPosition is self._pointArguments[1]):
+            return self._PointOutput(objectNumber, variableType, localPosition, configuration)
         return self._Output('ObjectBody', self._mbs.GetObjectOutputBody, objectNumber, variableType, configuration,
                             localPosition)
+
+    def _PointOutput(self, objectNumber, variableType, localPosition, configuration):
+        """the value of the integration point of a user law, read from the element at every call (#3689)"""
+        offsets = {exudyn.OutputVariableType.Temperature: (0, 1), exudyn.OutputVariableType.Position: (1, 3),
+                   exudyn.OutputVariableType.Displacement: (4, 3), exudyn.OutputVariableType.Velocity: (7, 3)}
+        if objectNumber is not self._pointArguments[0] or localPosition is not self._pointArguments[1]:
+            raise ValueError('mbs.GetObjectOutputBody in a user law: the value of the integration point is read with the '
+                             'arguments itemNumber and X of the law themselves, mbs.GetObjectOutputBody(itemNumber, '
+                             'variableType, X)')
+        if variableType not in offsets:
+            raise ValueError('mbs.GetObjectOutputBody(itemNumber, ' + str(variableType) + ', X) in a user law: only '
+                             'Temperature, Position, Displacement and Velocity of the integration point are available, '
+                             'as the other outputs are computed from the law')
+        if configuration != exudyn.ConfigurationType.Current:
+            raise ValueError('mbs.GetObjectOutputBody(itemNumber, variableType, X) in a user law: only the current '
+                             'configuration is available')
+        start, size = offsets[variableType]
+        values = [exudyn.symbolic._ContextValue('PointValue', start + i, 0.) for i in range(size)]
+        return values[0] if size == 1 else exudyn.symbolic.Vector(values)
 
     def GetMarkerOutput(self, markerNumber, variableType, configuration=exudyn.ConfigurationType.Current):
         """as MainSystem.GetMarkerOutput, read at every call"""
@@ -885,6 +914,29 @@ class _SymbolicMainSystem:
 
     def __setattr__(self, name, value):
         raise AttributeError('mbs.' + name + ' cannot be set in a symbolic user function (#2984)')
+
+
+class _SymbolicSystemData:
+    """mbs.systemData of a function recorded by CreateSymbolicUserFunction (#3689): GetTime gives a symbolic expression,
+    read at every call of the user function in C++, e.g. the step size t - mbs.systemData.GetTime(StartOfStep); every
+    other attribute raises, as its value would be a constant of the recording"""
+
+    def __init__(self, mbs):
+        object.__setattr__(self, '_mbs', mbs)
+
+    def GetTime(self, configurationType=exudyn.ConfigurationType.Current):
+        """as MainSystemData.GetTime, read at every call"""
+        if configurationType == exudyn.ConfigurationType._None:
+            raise ValueError('mbs.systemData.GetTime in a symbolic user function: configurationType must not be _None')
+        return exudyn.symbolic._ContextValue('Time', int(configurationType),
+                                             self._mbs.systemData.GetTime(configurationType=configurationType))
+
+    def __getattr__(self, name):
+        raise AttributeError('mbs.systemData.' + name + ' is not available in a symbolic user function, as it would be a '
+                             'constant of the recording; mbs.systemData.GetTime is read at every call (#3689)')
+
+    def __setattr__(self, name, value):
+        raise AttributeError('mbs.systemData.' + name + ' cannot be set in a symbolic user function (#3689)')
 
 
 
@@ -1037,6 +1089,10 @@ def ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex=None, i
         argNameList += [arg]
         fnDict[arg] = var
         
+    #a user law reads the values of its integration point by mbs.GetObjectOutputBody(itemNumber, variableType, X) (#3689)
+    if itemTypeNameCopy.startswith('MaterialSolidUser') and isinstance(fnDict.get(fnArgs[0]), _SymbolicMainSystem):
+        object.__setattr__(fnDict[fnArgs[0]], '_pointArguments', (fnDict[fnArgs[2]], fnDict[fnArgs[3]]))
+
     if verbose > 1:
         exudyn.Print('\nargList=[mbs]+', argList[1:])
         exudyn.Print('\nfnDict=', fnDict)

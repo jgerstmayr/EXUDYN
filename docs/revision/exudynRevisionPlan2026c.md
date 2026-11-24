@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10), the point context, the history and the post-Newton function of the user law (RG22.1.7); exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10), the history and the post-Newton function of the user law (RG22.1.7); exudyn.diagnostics, which they report to, exists.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -103,7 +103,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
-  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (5 open sub-steps)
+  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (4 open sub-steps)
   - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (1 open sub-step)
@@ -136,7 +136,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 11 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 10 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 11 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
@@ -5968,9 +5968,11 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
 
 CLOSED 2026-11-24 (#3688 resolved): MaterialSolidUser with stressUserFunction and userParameters, the user function of a material type through the generators (symbolic set, userFunctionArgsDict, Protocol, page); C++ CMaterial with a shared MaterialUserLaw, MaterialSolid::UserStress with the tangents of the recording (EvaluateJacobianAdd) or by central differences; in the kernel the strain rate B q_t, B^T D_t B by the velocities and B^T D_t B(F_t) by the positions, thermal expansion as for the built-in laws; damping.beta, viscoelasticity, plasticity and meanDilatation refused, StressLocal at E_t = 0, no PotentialEnergy; a Python law in the main thread. materialSolidUserTest.py: Neo-Hooke, Mooney-Rivlin, Hooke and Kelvin-Voigt as user laws against the built-in materials to round-off (1e-15), symbolic, in two threads and Python; the Jacobian against the numerical one. [log](exudynRevisionLog2026c.md#rg22-1-7-1)
 
-##### **OPEN_RG22.1.7.2** The recordable mbs.systemData.GetTime and the point context of GetObjectOutputBody
+##### **CLOSED_RG22.1.7.2** The recordable mbs.systemData.GetTime and the point context of GetObjectOutputBody
 
 #3689. dt = t - mbs.systemData.GetTime(StartOfStep) in a recording; GetObjectOutputBody(itemNumber, Temperature|Position|Displacement|Velocity, X) of the current point, answered by the element; a thermal user law against the built-in thermal expansion.
+
+CLOSED 2026-11-24 (#3689 resolved): ExpressionContextReal, a leaf reading the thread_local context of the evaluation - the MainSystem for mbs.systemData.GetTime(configurationType), the 10 values of the integration point for mbs.GetObjectOutputBody(itemNumber, Temperature|Position|Displacement|Velocity, X) in a MaterialSolidUser recording; the recordings stay in the threads. Tests: the step size by a load in symbolicItemOutputTest.py, the thermal Neo-Hooke of the point temperature against the built-in thermal expansion in materialSolidUserTest.py (2.7e-15, 1 and 2 threads). [log](exudynRevisionLog2026c.md#rg22-1-7-2)
 
 ##### **OPEN_RG22.1.7.3** MaterialSolidUser: the history h0, h, the output HistoryLocal
 

@@ -17,6 +17,7 @@ You can view and download this file on Github: [symbolicItemOutputTest.py](https
 #           them; the model is solved with the Python functions and with the symbolic ones, with 1 and with 4 threads,
 #           and gives the same result. Every other attribute of mbs raises while recording, mbs.variables are
 #           constants of the recording, an output of two dimensions is refused, UserFunction.Evaluate needs the mbs.
+#           mbs.systemData.GetTime is read at every call, also in the threads: the step size t - GetTime(StartOfStep).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-25
@@ -28,7 +29,7 @@ You can view and download this file on Github: [symbolicItemOutputTest.py](https
 import exudyn as exu
 from exudyn.utilities import (NodePoint, MassPoint, RigidBodyInertia, InertiaCuboid, ObjectGround, MarkerNodePosition,
                               MarkerBodyRigid, MarkerBodyPosition, ObjectConnectorSpringDamper, LoadForceVector,
-                              SensorNode, SensorBody)
+                              SensorNode, SensorBody, SensorLoad)
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
 import numpy as np
 import time
@@ -147,6 +148,37 @@ failed += int(np.max(np.abs(np.array(rotation.Evaluate(mbs, 0., [0, 0, 0]))
 def ReadsTransformation(mbs, t, loadVector):
     return mbs.GetObjectOutputBody(body, ovt.HomogeneousTransformation)
 failed += 1 - Raises(lambda: CreateSymbolicUserFunction(mbs, ReadsTransformation, 'loadVectorUserFunction', load), ValueError)
+
+#mbs.systemData.GetTime is read at every call (#3689): the step size t - GetTime(StartOfStep), in 1 and in 2 threads;
+#the other members of mbs.systemData raise while recording
+def StepSize(mbs, t, loadVector):
+    return [t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep), mbs.systemData.GetTime(), 0]
+def ReadsCoordinates(mbs, t, loadVector):
+    return mbs.systemData.GetODE2Coordinates()[0:3]
+stepSize = 0.01
+for numberOfThreads in [1, 2]:
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    nMass = mbs.AddNode(NodePoint(referenceCoordinates=[0, 0, 0]))
+    mbs.AddObject(MassPoint(mass=1e6, nodeNumber=nMass))
+    load = mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=nMass)), loadVector=[0, 0, 0]))
+    mbs.Assemble()
+    function = CreateSymbolicUserFunction(mbs, StepSize, 'loadVectorUserFunction', load)
+    mbs.SetLoadParameter(load, 'loadVectorUserFunction', function)
+    sLoad = mbs.AddSensor(SensorLoad(loadNumber=load, storeInternal=True))
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 10
+    simulationSettings.timeIntegration.endTime = 10*stepSize
+    simulationSettings.timeIntegration.verboseMode = 0
+    simulationSettings.solution.file.write = False
+    simulationSettings.parallel.numberOfThreads = numberOfThreads
+    mbs.SolveDynamic(simulationSettings)
+    values = mbs.GetSensorStoredData(sLoad)
+    exu.Print('t - GetTime(StartOfStep) and GetTime() at the sensor times, ' + str(numberOfThreads) + ' thread(s):', values[1:4, 1:3].tolist())
+    failed += int(np.max(np.abs(values[1:, 1] - stepSize)) > 1e-14 or np.max(np.abs(values[1:, 2] - values[1:, 0])) > 1e-14)
+failed += 1 - Raises(lambda: CreateSymbolicUserFunction(mbs, ReadsCoordinates, 'loadVectorUserFunction', load), AttributeError)
+failed += int('mbs.systemData.GetTime(StartOfStep)' not in function.GetFlatProgram())
 
 exu.Print('failed checks:', failed)
 u += failed

@@ -95,6 +95,12 @@ few lines; `materialSolidUserTest.py` checks Neo-Hooke and Mooney-Rivlin against
 Gauss points per segment of the curve, with the contact law and friction of the primitive contacts; beams lying on the
 ground come to rest. `flexibleBeamsFalling.py` has the floor.
 
+**The time and the integration point in symbolic user functions** (#3689): `mbs.systemData.GetTime(configurationType)`
+is read at every call of a recorded function, e.g. the step size `t - mbs.systemData.GetTime(StartOfStep)` of a rate
+law, without keeping it from the threads. In the `stressUserFunction` of `MaterialSolidUser`,
+`mbs.GetObjectOutputBody(itemNumber, variableType, X)` with the arguments of the law reads the temperature, position,
+displacement and velocity of the integration point, which the element gives.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.

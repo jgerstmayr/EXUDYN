@@ -1199,10 +1199,12 @@ void CSensorUserFunction::EvaluateUserFunction(Vector& sensorValues, const MainS
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! the stress of the stressUserFunction of MaterialSolidUser and its derivatives by E and E_t (#3688)
-void MaterialSolid::UserStress(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Vector6D& E,
-	const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t)
+void MaterialSolid::UserStress(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Real* pointValues,
+	const Vector6D& E, const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t)
 {
 	CHECKandTHROW(material.userLaw && material.hasStressUserFunction, "MaterialSolidUser: the material has no stressUserFunction", ExudynModelError);
+	static_assert(MaterialSolid::userLawPointValuesSize == Symbolic::SymbolicEvaluationContext::pointValuesSize, "the point values of the user law");
+	Symbolic::SymbolicEvaluationScope pointScope(nullptr, pointValues); //read by mbs.GetObjectOutputBody(itemNumber, type, X) (#3689)
 	const PythonUserFunctionBase<MaterialStressUserFunction>& function = material.userLaw->stressUserFunction;
 	const MainSystem& mainSystem = (const MainSystem&)*context.system;
 	static const StdVector noHistory; //the history of the points (#3690)

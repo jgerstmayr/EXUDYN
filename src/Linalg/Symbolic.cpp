@@ -866,6 +866,62 @@ STDstring VectorExpressionItemOutput::ToString() const
 	return text + ")";
 }
 
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//the values of the context of an evaluation (#3689)
+
+SymbolicEvaluationContext& CurrentSymbolicEvaluationContext()
+{
+	thread_local SymbolicEvaluationContext context;
+	return context;
+}
+
+static const char* configurationNames[] = { "_None", "Initial", "Current", "Reference", "StartOfStep", "Visualization" };
+
+Real ExpressionContextReal::Evaluate() const
+{
+	const SymbolicEvaluationContext& context = CurrentSymbolicEvaluationContext();
+	if (kind == Kind::Time)
+	{
+		if (context.mainSystem == nullptr) { return valueAtRecording; }
+		const CData& data = context.mainSystem->GetCSystem().GetSystemData().GetCData();
+		switch ((ConfigurationType)index)
+		{
+		case ConfigurationType::Initial: return data.GetInitial().time;
+		case ConfigurationType::Reference: return data.GetReference().time;
+		case ConfigurationType::StartOfStep: return data.GetStartOfStep().time;
+		case ConfigurationType::Visualization: return data.GetVisualization().time;
+		default: return data.GetCurrent().time;
+		}
+	}
+	return context.pointValues ? context.pointValues[index] : valueAtRecording;
+}
+
+STDstring ExpressionContextReal::ToString() const
+{
+	if (kind == Kind::Time) { return STDstring("mbs.systemData.GetTime(") + configurationNames[index] + ")"; }
+	const char* names[] = { "Temperature", "Position", "Displacement", "Velocity" };
+	Index which = (index + 2) / 3; //0 temperature, 1-3 position, 4-6 displacement, 7-9 velocity
+	STDstring text = STDstring("mbs.GetObjectOutputBody(itemNumber, ") + names[which] + ", X)";
+	return (index == 0) ? text : text + "[" + EXUstd::ToString((index - 1) % 3) + "]";
+}
+
+//! esym._ContextValue, for the MainSystem of CreateSymbolicUserFunction: the leaf of a value of the context
+SReal ContextValueExpression(const STDstring& kind, Index index, Real valueAtRecording)
+{
+	CHECKandTHROW(kind == "Time" || kind == "PointValue", "symbolic._ContextValue: invalid kind " + kind, ExudynValueError);
+	if (kind == "Time")
+	{
+		CHECKandTHROW(index > 0 && index < 6, "symbolic._ContextValue: invalid configuration", ExudynValueError);
+	}
+	else
+	{
+		CHECKandTHROW(index >= 0 && index < SymbolicEvaluationContext::pointValuesSize, "symbolic._ContextValue: invalid index of a point value", ExudynValueError);
+	}
+	ExpressionBase::NewCount()++;
+	return SReal(new ExpressionContextReal(kind == "Time" ? ExpressionContextReal::Kind::Time : ExpressionContextReal::Kind::PointValue,
+		index, valueAtRecording));
+}
+
 //! esym._ItemOutput, for the MainSystem of CreateSymbolicUserFunction: the node of an output, with its value at recording
 SymbolicRealVector ItemOutputExpression(const STDstring& kind, Index itemNumber, OutputVariableType variableType,
 	ConfigurationType configuration, const std::vector<Real>& localPosition, const std::vector<Real>& valueAtRecording)
@@ -1794,12 +1850,13 @@ public:
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //the copies of a recording for the threads of the parallel loops (#2978)
 
-//! a leaf of values: a number, a vector or a matrix, named or not
+//! a leaf of values: a number, a vector or a matrix, named or not, or a value of the context of the evaluating thread
 static bool IsValueLeaf(const FlatNode& node)
 {
 	switch (node.kind)
 	{
-	case FlatKind::Real: return dynamic_cast<const ExpressionReal*>((const ExpressionBase*)node.node) != nullptr;
+	case FlatKind::Real: return dynamic_cast<const ExpressionReal*>((const ExpressionBase*)node.node) != nullptr
+		|| dynamic_cast<const ExpressionContextReal*>((const ExpressionBase*)node.node) != nullptr;
 	case FlatKind::Vector: return dynamic_cast<const VectorExpressionReal*>((const VectorExpressionBase*)node.node) != nullptr;
 	default: return dynamic_cast<const MatrixExpressionReal*>((const MatrixExpressionBase*)node.node) != nullptr;
 	}
@@ -2316,6 +2373,10 @@ void Init_Pybind_Symbolic(py::module& m) {
 		"for the MainSystem of CreateSymbolicUserFunction: the output of an item, read at each evaluation (#2984)",
 		py::arg("kind"), py::arg("itemNumber"), py::arg("variableType"), py::arg("configuration"), py::arg("localPosition"),
 		py::arg("valueAtRecording"));
+	m.def("_ContextValue", &Symbolic::ContextValueExpression,
+		"for the MainSystem of CreateSymbolicUserFunction: the time of a configuration (kind 'Time', index the ConfigurationType) "
+		"or a value of the integration point of a user law (kind 'PointValue'), read at each evaluation (#3689)",
+		py::arg("kind"), py::arg("index"), py::arg("valueAtRecording"));
 	m.def("GetDepth", &Symbolic::DepthOfExpressions, "the number of operations on the longest path to a leaf (#3090)",
 		py::arg("expressions"));
 	m.def("Function", &Symbolic::FunctionOfExpression,

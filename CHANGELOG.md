@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 809 | 1.13.878 |
+| 1.13 | Newborn | 810 | 1.13.879 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.879** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Symbolic user functions: the time of a configuration and the outputs of the current integration point (#3689)
+  - description: mbs.systemData.GetTime(configuration) recordable in symbolic user functions, so that a law gets its step size as t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep); mbs.GetObjectOutputBody(itemNumber, outputVariable, X) with the arguments itemNumber and X of a material law reads the current integration point (the point context): Temperature, Position, Displacement, Velocity, answered by the element from its evaluation; outputs computed from the law raise at recording. Test: a thermal user law against the built-in thermal expansion.
+  - **notes:** In a symbolic user function, mbs.systemData.GetTime(configurationType) is read at every call, e.g. the step size t - GetTime(StartOfStep); in the stressUserFunction of MaterialSolidUser, mbs.GetObjectOutputBody(itemNumber, Temperature\|Position\|Displacement\|Velocity, X) reads the integration point; both keep the function in the threads
+  - date resolved: **2026-11-24 15:35**, date raised: 2026-11-24
 - **1.13.878** `FIX` `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An enumeration parameter takes any int: MarkerType -1 is undefined behaviour, the sanitizer job reported it (#3703)
   - description: The UndefinedBehaviorSanitizer of the GitLab job sanitizers\_linux (2026-11-24) reported 'load of value 4294967295, which is not a valid value for type Type' in MainMarkerBodyUser.h (GetParameter of providedMarkerType), MainObjectConnectorUser.h (requestedMarkerType) and the pybind11 type caster: parameterConversionTest.py writes the probe -1 into these parameters, which are converted by a plain cast, and reads them back; Marker::Type has no fixed underlying type, so -1 is not a value of it. The enum class parameters (impactModel, bearingModel, primitiveType, loadType, rotationMode) took -1 and 7 as well, without undefined behaviour but as values outside the enumeration. Every enumeration parameter is converted by one function that refuses a value outside 0 to its largest value (for MarkerType every combination of its bits), from the class, the dictionary and SetParameter.
   - **notes:** An enumeration parameter (MarkerType, ContactImpactModel, JournalBearingModel, ContactPrimitiveType, DistributedLoadType, MarkerRotationMode) refuses a value outside its enumeration and an item index; a MarkerType of -1 had been undefined behaviour

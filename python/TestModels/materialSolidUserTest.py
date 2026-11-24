@@ -5,7 +5,9 @@
 #           the strain E and its rate E_t, symbolic or in Python. (1) The material item with its function and
 #           parameters. (2) A cantilever of TET10 (ObjectSolidFEM) under a tip load, dynamic: Neo-Hooke and
 #           Mooney-Rivlin written as user laws against MaterialSolidNeoHooke and MaterialSolidMooneyRivlin, symbolic
-#           (also in two threads) and in Python, with thermal expansion, and Hooke's law in the linear element. (3) A
+#           (also in two threads) and in Python, with thermal expansion, and Hooke's law in the linear element; the
+#           thermal expansion in the law, of the temperature of the point by mbs.GetObjectOutputBody(itemNumber,
+#           Temperature, X), and the outputs refused there that the law computes. (3) A
 #           Kelvin-Voigt law of E_t against MaterialSolidBasic with the damping beta. (4) The analytic Jacobian of the
 #           Kelvin-Voigt law at a deformed and moving state against numericalJacobian=True. (5) The stress output and the
 #           refused damping beta and potential energy. The result is the number of failed checks plus the last
@@ -159,6 +161,33 @@ qUserThermal, _, _, _ = Cantilever(MaterialSolidUser(stressUserFunction=neoHooke
                                                      thermalExpansion=LawThermalExpansion(coefficient=alphaT, referenceTemperature=T0), **material),
                                    temperature=True)
 Compare('Neo-Hooke with thermal expansion, symbolic', qUserThermal, qThermal, 1e-10)
+
+#the thermal expansion in the law itself (#3689): the temperature of the integration point by
+#mbs.GetObjectOutputBody(itemNumber, Temperature, X), the elastic strain of F/theta and S = theta S(E_e); the position
+#of the point is X plus its displacement, a term that vanishes
+def UFneoHookeThermalSymbolic(mbs, t, itemNumber, X, E, E_t, h0, h, parameters):
+    temperature = mbs.GetObjectOutputBody(itemNumber, exu.OutputVariableType.Temperature, X)
+    position = mbs.GetObjectOutputBody(itemNumber, exu.OutputVariableType.Position, X)
+    displacement = mbs.GetObjectOutputBody(itemNumber, exu.OutputVariableType.Displacement, X)
+    theta = 1 + parameters[2]*(temperature - parameters[3])
+    elasticStrain = [(E[i] + 0.5)/theta**2 - 0.5 if i < 3 else E[i]/theta**2 for i in range(6)]
+    gap = position - X - displacement
+    return [theta*S + 1e3*gap[i % 3] for (i, S) in enumerate(NeoHooke(esym, elasticStrain, parameters))]
+neoHookeThermalSymbolic = CreateSymbolicUserFunction(mbs, UFneoHookeThermalSymbolic, 'stressUserFunction', itemTypeName='MaterialSolidUser')
+for numberOfThreads in [1, 2]:
+    qUserThermal, _, _, _ = Cantilever(MaterialSolidUser(stressUserFunction=neoHookeThermalSymbolic, userParameters=[lam, mu, alphaT, T0], **material),
+                                       temperature=True, numberOfThreads=numberOfThreads)
+    Compare('Neo-Hooke with the temperature of the point in the law, symbolic, ' + str(numberOfThreads) + ' thread(s)', qUserThermal, qThermal, 1e-10)
+def UFreadsStrainOutput(mbs, t, itemNumber, X, E, E_t, h0, h, parameters):
+    return mbs.GetObjectOutputBody(itemNumber, exu.OutputVariableType.StrainLocal, X)
+def UFreadsOtherPoint(mbs, t, itemNumber, X, E, E_t, h0, h, parameters):
+    return mbs.GetObjectOutputBody(itemNumber, exu.OutputVariableType.Temperature, [0, 0, 0])*E
+for function in [UFreadsStrainOutput, UFreadsOtherPoint]:
+    try:
+        CreateSymbolicUserFunction(mbs, function, 'stressUserFunction', itemTypeName='MaterialSolidUser')
+        Check(False, function.__name__ + ' is refused')
+    except ValueError as e:
+        Check('itemNumber' in str(e), 'the error of ' + function.__name__ + ': ' + str(e)[:300])
 
 mooneyRivlinSymbolic = CreateSymbolicUserFunction(mbs, UFmooneyRivlinSymbolic, 'stressUserFunction', itemTypeName='MaterialSolidUser')
 qMooneyRivlin, _, _, _ = Cantilever(MaterialSolidMooneyRivlin(c10=c10, c01=c01, bulkModulus=bulkModulus, **material))

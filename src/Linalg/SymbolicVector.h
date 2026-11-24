@@ -110,6 +110,49 @@ public:
 	virtual STDstring ToString() const override;
 };
 
+//! what an evaluation of a recording reads besides its arguments (#3689), per thread: the MainSystem of the call, for
+//! mbs.systemData.GetTime, and the values of the integration point of a user law, for mbs.GetObjectOutputBody(itemNumber,
+//! type, X) with the arguments itemNumber and X; pointValues: temperature, position (3), displacement (3), velocity (3)
+struct SymbolicEvaluationContext
+{
+	const MainSystem* mainSystem = nullptr;
+	const Real* pointValues = nullptr;
+	static const Index pointTemperature = 0, pointPosition = 1, pointDisplacement = 4, pointVelocity = 7, pointValuesSize = 10;
+};
+//! the context of the evaluations of this thread; in Symbolic.cpp
+SymbolicEvaluationContext& CurrentSymbolicEvaluationContext();
+
+//! sets the MainSystem and the point values of the context of this thread and takes them back, also on an error
+struct SymbolicEvaluationScope
+{
+	SymbolicEvaluationContext previous;
+	SymbolicEvaluationScope(const MainSystem* mainSystem, const Real* pointValues)
+	{
+		SymbolicEvaluationContext& context = CurrentSymbolicEvaluationContext();
+		previous = context;
+		if (mainSystem) { context.mainSystem = mainSystem; }
+		if (pointValues) { context.pointValues = pointValues; }
+	}
+	~SymbolicEvaluationScope() { CurrentSymbolicEvaluationContext() = previous; }
+};
+
+//! a value of the context of the evaluation (#3689), a leaf: the time of a configuration, mbs.systemData.GetTime, or a
+//! component of a value of the integration point of a user law; without the context, the value at recording; a leaf of
+//! the threads, as it keeps nothing of an evaluation
+class ExpressionContextReal : public ExpressionBase
+{
+public:
+	enum class Kind { Time, PointValue };
+	Kind kind;
+	Index index;			//!< the ConfigurationType of Time; the index in SymbolicEvaluationContext::pointValues
+	Real valueAtRecording;
+	ExpressionContextReal(Kind kindInit, Index indexInit, Real valueAtRecordingInit) : ExpressionBase(), kind(kindInit),
+		index(indexInit), valueAtRecording(valueAtRecordingInit) {}
+	virtual void Destroy() override {}
+	virtual Real Evaluate() const override; //in Symbolic.cpp, which has the MainSystem
+	virtual STDstring ToString() const override;
+};
+
 //! class which represents a vector of expressions
 //! in contrast to SReal, SymbolicRealVector stores a VectorExpressionBase*, thus needing VectorExpressionSReal to store a list of expressions
 class VectorExpressionSReal: public VectorExpressionBase

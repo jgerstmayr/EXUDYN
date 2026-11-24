@@ -7431,6 +7431,32 @@ right away.)*
   reference of parameterConversionTest.py: these rows now say ExudynValueError for -1, ExudynTypeError instead of
   RuntimeError for the wrong types and for the item indices, and bearingModel refuses 2.
 - The time limit of the job is not changed here (`.gitlab-ci.yml`, asked).
+<a id="rg22-1-7-2"></a>
+### RG22.1.7.2 — The recordable mbs.systemData.GetTime and the point context of GetObjectOutputBody (2026-11-24, #3689)
+
+- A new leaf of the recordings, `ExpressionContextReal` (SymbolicVector.h): a real value of the context of the
+  evaluating thread, `SymbolicEvaluationContext` (thread_local, Symbolic.cpp) - the MainSystem of the call and a
+  pointer to 10 values of the integration point. It keeps nothing of an evaluation, so the recordings that read it stay
+  in the threads (IsValueLeaf accepts it, PrepareThreads shares it); unlike the item outputs of #2984, which force the
+  main thread. Without a context it gives the value at recording. `esym._ContextValue(kind, index, value)`.
+- **GetTime**: `_SymbolicMainSystem.systemData` gives `_SymbolicSystemData`, whose `GetTime(configurationType)` is the
+  leaf of the time of that configuration; the other members raise while recording. The MainSystem of the context is
+  set by every evaluation (ItemOutputScope, now also for recordings without item outputs). symbolicItemOutputTest.py:
+  a load of `[t - GetTime(StartOfStep), GetTime(), 0]` and a SensorLoad: 0.01 and t at every stored step, in 1 and 2
+  threads (the sensor is written before the start of the next step, so StartOfStep is still that of the step).
+- **The point context**: in a recording of MaterialSolidUser (itemTypeName 'MaterialSolidUser'),
+  `mbs.GetObjectOutputBody(itemNumber, variableType, X)` with the arguments `itemNumber` and `X` themselves gives the
+  leaves of the point: Temperature (a Real), Position, Displacement, Velocity (vectors of 3 leaves); other output
+  types, other configurations and other arguments raise a ValueError. The kernel fills the values per point
+  (`UserLawPointValues`: the temperature of the nodal temperatures or the reference temperature of the material, X + u,
+  u, v; in the stress outputs v = 0, as E_t) and `MaterialSolid::UserStress` sets them into the context around all its
+  evaluations, also those of the derivatives. A Python law calls the real mbs and is not given the point.
+- materialSolidUserTest.py: Neo-Hooke with the thermal stretch computed in the law from the temperature of the point,
+  against MaterialSolidNeoHooke with thermal expansion: $2.7 \cdot 10^{-15}$ relative, in 1 and 2 threads; the term
+  Position - X - Displacement vanishes; StrainLocal and a constant position refused. The results of both test models
+  are unchanged.
+- Documented in symbolicUserFunctions.md (*Reading other items*, with an anchor) and in the description of
+  MaterialSolidUser.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 
