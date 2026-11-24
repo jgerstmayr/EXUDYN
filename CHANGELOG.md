@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 817 | 1.13.886 |
+| 1.13 | Newborn | 818 | 1.13.887 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.887** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The sanitizer job of GitLab uploads its log also when the suite takes long (#3706)
+  - description: The sanitizer job (sanitizers\_linux of .gitlab-ci.yml) took longer than the default hour of a GitLab job: the wheel 25 minutes, the instrumented suite was killed after 35 (exit 143), and GitLab uploads no artifact of a job cancelled at its timeout, so the log was lost (2026-11-24). The job gets timeout 2h; buildSanitizers.sh stops the suite itself at EXUDYN\_SANITIZER\_TIME\_LIMIT (6600 s of the script), names the last model started and fails the job, so that the log is uploaded.
+  - **notes:** The sanitizer job of GitLab has 2 hours and stops the test suite itself before, naming the last model, so that its log is always uploaded.
+  - date resolved: **2026-11-24 18:46**, date raised: 2026-11-24
 - **1.13.886** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A piezoelectric patch on a cantilever of ObjectSolidFEM with a user law; the documentation of the user laws (#3692)
   - description: solidPiezoPatchTest.py: a steel cantilever of ObjectSolidFEM with a PZT patch near the clamping, the patch with a user law of the stress-charge form, the voltage as a named variable; the tip deflection against the patch-actuator formula. A documentation section with examples of user laws (hyperelastic, anisotropic, viscous, plastic).
   - **notes:** solidPiezoPatchTest.py: a piezoelectric patch actuator as MaterialSolidUser, the voltage as eigenstress, the charge density as history; the manual section Material laws of the symbolic user functions shows how a law gets the temperature, a history, the step size, a switch and an output.

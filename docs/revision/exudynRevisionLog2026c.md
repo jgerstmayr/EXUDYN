@@ -7592,6 +7592,19 @@ right away.)*
   a Kelvin-Voigt law as example, a table of what a law needs beyond the strain and the test model showing it, J2,
   Maxwell, the Prandtl element and the piezo layer in one sentence each, what is not covered; linked from the
   description of MaterialSolidUser.
+<a id="rg7-15-11"></a>
+### RG7.15.11 — The sanitizer job uploads its log also when the suite takes long (2026-11-24, #3706)
+
+- The job of 2026-11-24 ran into GitLab's default hour: the wheel took 25 minutes, the instrumented suite was killed
+  after 35 (exit 143), and GitLab uploads no artifact of a job cancelled at its timeout - "there is nothing to
+  download". `.gitlab-ci.yml`: `timeout: 2h` for sanitizers_linux (the maximum timeout of the project and of the
+  runner must allow it) and `EXUDYN_SANITIZER_TIME_LIMIT: "6600"`.
+- `buildSanitizers.sh`: the suite gets the time left of the limit (counted by bash's SECONDS from the start of the
+  script) less 2 minutes, under `timeout --kill-after=30`, the interpreter with `-u` so that the log holds every line
+  up to the stop; at exit code 124 or 137 the summary names the last model started (START TESTMODEL / START MINI
+  EXAMPLE) and the job fails - the models after it were not checked, so the run is not clean. Checked locally:
+  timeout of a `python -u` loop gives 124 and the log up to the stop; `bash -n` of the script. The job itself runs at
+  the next schedule of GitLab.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

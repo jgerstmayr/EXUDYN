@@ -1,0 +1,16 @@
+{
+  "number": 3706,
+  "title": "The sanitizer job of GitLab uploads its log also when the suite takes long",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "The sanitizer job (sanitizers_linux of .gitlab-ci.yml) took longer than the default hour of a GitLab job: the wheel 25 minutes, the instrumented suite was killed after 35 (exit 143), and GitLab uploads no artifact of a job cancelled at its timeout, so the log was lost (2026-11-24). The job gets timeout 2h; buildSanitizers.sh stops the suite itself at EXUDYN_SANITIZER_TIME_LIMIT (6600 s of the script), names the last model started and fails the job, so that the log is uploaded.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 18:46",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/ci/buildSanitizers.sh",
+  "releaseNotes": "The sanitizer job of GitLab has 2 hours and stops the test suite itself before, naming the last model, so that its log is always uploaded.",
+  "resolvedInVersion": "1.13.887"
+}

@@ -37,6 +37,9 @@
 #
 #           EXUDYN_SANITIZER_REPORT_ONLY=1   print the findings but exit 0 (for the first runs,
 #                                            while the backlog is being triaged)
+#           EXUDYN_SANITIZER_TIME_LIMIT=s    the seconds this script may take (default 6600): the
+#                                            suite is stopped in time for the summary, so that a CI
+#                                            job with a timeout still uploads the log
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-09-18
@@ -47,6 +50,7 @@
 set -euo pipefail
 
 basePython="${1:-python3}"
+timeLimit="${EXUDYN_SANITIZER_TIME_LIMIT:-6600}" #seconds of the whole script, counted by SECONDS
 
 if ! command -v "$basePython" >/dev/null 2>&1; then
     echo "ERROR: no interpreter '$basePython'" >&2
@@ -140,10 +144,15 @@ export ASAN_OPTIONS="detect_leaks=0:abort_on_error=0:print_stacktrace=1:handle_a
 export UBSAN_OPTIONS="print_stacktrace=1:report_error_type=1"
 
 #the suite must not run its models in child processes here: each one would pay the preload cost
-#again and the findings would be spread over processes that the parent never shows
+#again and the findings would be spread over processes that the parent never shows.
+#The suite gets the time left of timeLimit, less 2 minutes for the summary; timeout stops it with
+#SIGTERM (exit code 124), and -u writes every line at once, so that the log holds all up to there
+suiteTime=$((timeLimit - SECONDS - 120))
+if [ "$suiteTime" -lt 60 ]; then suiteTime=60; fi
+echo "=== the test suite, at most $suiteTime s"
 cd "$repoRoot/python/testing"
 set +e
-"$venvPython" runTestSuite.py -quiet --exit-code > "$reportFile" 2>&1
+timeout --kill-after=30 "$suiteTime" "$venvPython" -u runTestSuite.py -quiet --exit-code > "$reportFile" 2>&1
 suiteExit=$?
 set -e
 cd "$repoRoot"
@@ -161,6 +170,10 @@ undefinedFindings=$(grep -c "runtime error:" "$reportFile" || true)
 echo ""
 echo "=== sanitizer summary"
 echo "    test suite exit code      : $suiteExit"
+if [ "$suiteExit" = "124" ] || [ "$suiteExit" = "137" ]; then
+    lastModel="$(grep "START TESTMODEL\|START MINI EXAMPLE" "$reportFile" | tail -n 1 || true)"
+    echo "    STOPPED after $suiteTime s (EXUDYN_SANITIZER_TIME_LIMIT=$timeLimit), the last started: $lastModel"
+fi
 echo "    AddressSanitizer errors   : $addressFindings"
 echo "    UndefinedBehavior reports : $undefinedFindings"
 echo "    full log                  : $reportFile"
@@ -189,6 +202,12 @@ fi
 #for reasons that have nothing to do with memory safety, which is the one thing it exists to check.
 #The count is printed; correctness is the business of wheels_linux. An exit code that is neither 0
 #nor 1 DOES fail: that is a crash or a Python-level error, not a failed comparison.
+#A suite stopped at the time limit fails too: the models after it were not checked, so the run is
+#not clean; the findings up to there are in the summary and the log.
+if [ "$suiteExit" = "124" ] || [ "$suiteExit" = "137" ]; then
+    echo "the test suite was stopped at the time limit - not all models were checked; failing the job"
+    exit 1
+fi
 if [ "$suiteExit" != "0" ] && [ "$suiteExit" != "1" ]; then
     echo "the test suite exited $suiteExit - that is not a failed comparison; failing the job"
     exit 1

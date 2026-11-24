@@ -2504,6 +2504,12 @@ Found by the sanitizer job of the GitLab runners (log of 2026-11-24, maintainer 
 
 CLOSED 2026-11-24: EPyUtils::EnumFromPython for the MarkerType and the enum class parameters, the largest value from definitions/enumTypes.py; the reference of parameterConversionTest.py rewritten. [log](exudynRevisionLog2026c.md#rg7-15-10)
 
+#### **CLOSED_RG7.15.11** The sanitizer job uploads its log also when the suite takes long
+
+Maintainer 2026-11-24: the job of GitLab 2 h, and buildSanitizers.sh stops the suite itself before, so that the log is uploaded. #3706.
+
+CLOSED 2026-11-24 (#3706 resolved): timeout 2h of the job, the suite stopped by buildSanitizers.sh at EXUDYN_SANITIZER_TIME_LIMIT with the last model named; the log is uploaded. [log](exudynRevisionLog2026c.md#rg7-15-11)
+
 ### **CLOSED_RG7.16** Add the marker type Coordinates to MarkerBodyUser, and user shapes for contact and flexible interfaces
 
 #3106 (maintainer 2026-10-26): a coordinatesUserFunction returning the values and their Jacobian, for CoordinateSpringDamper, CoordinateConstraint and LoadCoordinate; then shapes given by the user, such as a polynomial curve and a polynomial shell surface, for contact and flexible interfaces.

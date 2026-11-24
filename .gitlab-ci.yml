@@ -161,11 +161,19 @@ check_sources:
 # UndefinedBehaviorSanitizer reports over 114 test models. There is nothing to baseline, so the
 # allowance was removed (revision2026 step R5.6.1, 2026-09-18). A finding from now on is new, and
 # is worth stopping for.
+#
+# TIMEOUT: the build takes about 25 minutes and the instrumented suite longer than the default hour
+# of a job; GitLab uploads no artifact of a job it cancels at its timeout, so the log was lost. The
+# job has 2 hours (the maximum timeout of the project and of the runner must allow it), and
+# buildSanitizers.sh stops the suite itself before (EXUDYN_SANITIZER_TIME_LIMIT), so that the log
+# is always uploaded.
 sanitizers_linux:
   stage: build
   image: python:3.13
+  timeout: 2h
   variables:
     GIT_DEPTH: "1"
+    EXUDYN_SANITIZER_TIME_LIMIT: "6600"         # seconds of the script: 1 h 50 min of the 2 h
   before_script:
     # g++ pulls libasan8/libubsan1; the graphics packages are what setup.py links against
     - apt-get update -qq
