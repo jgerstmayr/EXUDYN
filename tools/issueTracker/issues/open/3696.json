@@ -1,0 +1,11 @@
+{
+  "number": 3696,
+  "title": "MarkerBeamCurve on ObjectBeamGeometricallyExact2D",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectBeamGeometricallyExact2D as carrier of MarkerBeamCurve: the chain of 2D elements on NodeRigidBody2D nodes, the director constant along z, sectionOffset zero; a test against the same curve on ObjectANCFCable2D.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23"
+}

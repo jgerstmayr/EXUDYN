@@ -1,0 +1,11 @@
+{
+  "number": 3689,
+  "title": "Symbolic user functions: the time of a configuration and the outputs of the current integration point",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "mbs.systemData.GetTime(configuration) recordable in symbolic user functions, so that a law gets its step size as t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep); mbs.GetObjectOutputBody(itemNumber, outputVariable, X) with the arguments itemNumber and X of a material law reads the current integration point (the point context): Temperature, Position, Displacement, Velocity, answered by the element from its evaluation; outputs computed from the law raise at recording. Test: a thermal user law against the built-in thermal expansion.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23"
+}

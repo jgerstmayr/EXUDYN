@@ -1,0 +1,11 @@
+{
+  "number": 3688,
+  "title": "MaterialSolidUser: a user material law of the solid elements by a stress function",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "MaterialSolidUser for ObjectSolidTetrahedron and ObjectSolidFEM: stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters) returns the 2nd Piola-Kirchhoff stress (Voigt) at an integration point, symbolic (recorded once, in the threads) or a Python function (the object then serial); the tangents dS/dE and dS/dE_t by esym.Jacobian (central differences for a Python law), the second skipped when the law does not use E_t; userParameters of the material. Without history in this issue. Tests against MaterialSolidNeoHooke and MaterialSolidMooneyRivlin to round-off and a Kelvin-Voigt law against the damping of the material.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23"
+}

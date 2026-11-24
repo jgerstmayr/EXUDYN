@@ -1,0 +1,11 @@
+{
+  "number": 3698,
+  "title": "ObjectContactCircleCurve: an analytic Jacobian",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "The Jacobian of ObjectContactCircleCurve is computed numerically over the coordinates of the body of the circle and the nodes of the curve segment; an analytic Jacobian from the closest point and its derivatives, checked against the numerical one. rollerCoasterFlexible.py with the car on wheels takes about 40 minutes for 8 s.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23"
+}

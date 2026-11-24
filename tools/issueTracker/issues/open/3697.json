@@ -1,0 +1,11 @@
+{
+  "number": 3697,
+  "title": "ObjectJointCurve2D: a point or frame of a 2D body on a curve marker in the plane",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "ObjectJointCurve2D, a separate object of the planar case: two position equations and optionally the rotation about z, between a 2D position or rigid marker and a curve marker in the plane (MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, MarkerRigidCurve), with the data node [segment, s], the segment switching of the curve class, a prescribed s, axialForce; shares functions with ObjectJointCurve. Test against ObjectJointSliding2D.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23"
+}

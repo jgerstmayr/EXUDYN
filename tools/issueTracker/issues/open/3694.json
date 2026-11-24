@@ -1,0 +1,11 @@
+{
+  "number": 3694,
+  "title": "The 3D sliding joints of the examples on ObjectJointCurve",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "ANCFslidingJoint.py, NGsolveFFRFSlidingJoint.py and the mini example use ObjectJointCurve on MarkerBeamCurve instead of ObjectJointSliding; the test models of ObjectJointSliding stay until its removal.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23"
+}

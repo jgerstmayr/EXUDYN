@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.870.dev1
 - last change = 2026-11-24
-- Number of issues = 3688
+- Number of issues = 3700
 - Number of resolved issues = 3647 (870 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,42 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` A floor for the tube contacts: flexible beams coming to rest on a plane (#3699)
+  - description: A contact of a tube (a curve marker with a radius) against a plane, so that flexible beams lying on the ground come to rest; flexibleBeamsFalling.py with a floor until the beams rest.
+  - date raised: 2026-11-24
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCircleCurve: an analytic Jacobian (#3698)
+  - description: The Jacobian of ObjectContactCircleCurve is computed numerically over the coordinates of the body of the circle and the nodes of the curve segment; an analytic Jacobian from the closest point and its derivatives, checked against the numerical one. rollerCoasterFlexible.py with the car on wheels takes about 40 minutes for 8 s.
+  - date raised: 2026-11-24
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectJointCurve2D: a point or frame of a 2D body on a curve marker in the plane (#3697)
+  - description: ObjectJointCurve2D, a separate object of the planar case: two position equations and optionally the rotation about z, between a 2D position or rigid marker and a curve marker in the plane (MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, MarkerRigidCurve), with the data node \[segment, s\], the segment switching of the curve class, a prescribed s, axialForce; shares functions with ObjectJointCurve. Test against ObjectJointSliding2D.
+  - date raised: 2026-11-24
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MarkerBeamCurve on ObjectBeamGeometricallyExact2D (#3696)
+  - description: ObjectBeamGeometricallyExact2D as carrier of MarkerBeamCurve: the chain of 2D elements on NodeRigidBody2D nodes, the director constant along z, sectionOffset zero; a test against the same curve on ObjectANCFCable2D.
+  - date raised: 2026-11-24
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` One implementation of the two circle-cable contacts; offset for ObjectContactFrictionCircleCable2D (#3695)
+  - description: ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D share one implementation of the gap, the forces and the Jacobian; both interfaces stay. ObjectContactFrictionCircleCable2D gets the parameter offset of the frictionless item.
+  - date raised: 2026-11-24
+- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` The 3D sliding joints of the examples on ObjectJointCurve (#3694)
+  - description: ANCFslidingJoint.py, NGsolveFFRFSlidingJoint.py and the mini example use ObjectJointCurve on MarkerBeamCurve instead of ObjectJointSliding; the test models of ObjectJointSliding stay until its removal.
+  - date raised: 2026-11-24
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` ObjectJointSliding and MarkerBodyBeamShape deprecated, removed in 1.15 (#3693)
+  - description: ObjectJointSliding and MarkerBodyBeamShape (3D sliding joint on beam elements) are deprecated: a DeprecationWarning when one is added, with the advice to use ObjectJointCurve on MarkerBeamCurve; their pages say so; removed in 1.15.
+  - date raised: 2026-11-24
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` A piezoelectric patch on a cantilever of ObjectSolidFEM with a user law; the documentation of the user laws (#3692)
+  - description: solidPiezoPatchTest.py: a steel cantilever of ObjectSolidFEM with a PZT patch near the clamping, the patch with a user law of the stress-charge form, the voltage as a named variable; the tip deflection against the patch-actuator formula. A documentation section with examples of user laws (hyperelastic, anisotropic, viscous, plastic).
+  - date raised: 2026-11-24
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MaterialSolidUser: a postNewtonUserFunction for switching states (#3691)
+  - description: postNewtonUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) per integration point returns the error, a recommended step size and the new history, as the postNewtonStepUserFunction of ObjectGenericDAE; the discontinuous iteration of the solver repeats the step. Test: a stick/slip hysteresis (Prandtl element).
+  - date raised: 2026-11-24
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MaterialSolidUser: history variables of the integration points (#3690)
+  - description: numberOfHistoryVariables of MaterialSolidUser; the data node of an element holds them per integration point; the stress function gets h0 (start of step) and h (current) and returns the new history h1, written after each Newton solve; output HistoryLocal at the nodes. Tests: J2 with linear hardening against LawPlasticityJ2, generalized Maxwell against LawViscoelasticMaxwell.
+  - date raised: 2026-11-24
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Symbolic user functions: the time of a configuration and the outputs of the current integration point (#3689)
+  - description: mbs.systemData.GetTime(configuration) recordable in symbolic user functions, so that a law gets its step size as t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep); mbs.GetObjectOutputBody(itemNumber, outputVariable, X) with the arguments itemNumber and X of a material law reads the current integration point (the point context): Temperature, Position, Displacement, Velocity, answered by the element from its evaluation; outputs computed from the law raise at recording. Test: a thermal user law against the built-in thermal expansion.
+  - date raised: 2026-11-24
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` MaterialSolidUser: a user material law of the solid elements by a stress function (#3688)
+  - description: MaterialSolidUser for ObjectSolidTetrahedron and ObjectSolidFEM: stressUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) returns the 2nd Piola-Kirchhoff stress (Voigt) at an integration point, symbolic (recorded once, in the threads) or a Python function (the object then serial); the tangents dS/dE and dS/dE\_t by esym.Jacobian (central differences for a Python law), the second skipped when the law does not use E\_t; userParameters of the material. Without history in this issue. Tests against MaterialSolidNeoHooke and MaterialSolidMooneyRivlin to round-off and a Kelvin-Voigt law against the damping of the material.
+  - date raised: 2026-11-24
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21
