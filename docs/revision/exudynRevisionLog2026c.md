@@ -7293,6 +7293,34 @@ right away.)*
   repository. Next: the full derivative, with ds/dq from the closest-point condition (positionJacobian_s of the
   curve data is there) and the velocity derivatives of the markers (GetVelocity_q, as ObjectContactCurveCircles
   uses them).
+<a id="rg23-7-10-full"></a>
+### RG23.7.10 — The full analytic Jacobian of ObjectContactCircleCurve, second trial, not yet taken (2026-11-25)
+
+- #3698, open. The full derivative: per coordinate the linearized geometry - the point of the circle closest to the
+  curve point ($c = x_0 + R u$, $u$ the normalized projection of $r - x_0$ onto the plane of the circle, with the
+  turning of the axis), the gap, the normal, the contact point and the relative velocity there - and the change of
+  the curve parameter from the condition $r'(s)\cdot(r(s) - c) = 0$, $ds = -h_q\,dq/h_s$; the contact law by central
+  differences in the gap, the relative velocity and the normal; the lever arms, the Jacobian derivative of the
+  circle marker, the curve Jacobian by $s$, the velocities of the circle marker by its coordinates (GetVelocity_q).
+- contactCircleCurveTest.py (d), a wheel (marker at the body center) on a rail of ObjectANCFBeam: against the
+  numerical Jacobian $2.7\cdot10^{-5}$ by the coordinates (the first trial $1.3\cdot10^{-3}$), $7\cdot10^{-10}$ by the
+  velocities. rollerCoasterFlexible.py on wheels: much faster up to 5 s (5.25 s after 4000 steps), but Newton stalls
+  from 5.3 s (relativeTolerance $10^{-8}$) or at 2.51 s ($10^{-6}$). At a state of the run at 2.45 s the 6 active
+  contacts differ from the numerical Jacobian by 30 - 80 % by the coordinates (by the velocities $10^{-8}$), the
+  largest entries in the columns of the rail (a MarkerBeamCurve with sectionOffset on ObjectBeamGeometricallyExact)
+  and of the Euler parameters of the bogie (the circle on a marker at an offset of 0.6 m). Candidates: the change of
+  the curve frame and of the curve Jacobians by the coordinates at fixed s, left out - with the section offset not
+  small; the derivative by single Euler parameters off the unit sphere, which the numerical Jacobian contains. Not
+  taken; the patch kept outside the repository; next: the curve terms, checked on a rail with section offset.
+
+<a id="rg23-7-9-bogie"></a>
+### RG23.7.9 (fix) — The car of rollerCoasterFlexible.py rolled about the axis of its bogies (2026-11-25)
+
+- Seen by the maintainer: the car hung beside the track. Both bogies were on revolute joints about the same x-axis
+  of the car, so the car could turn freely about that axis - in the loop it swung to the side. Now the rear bogie is
+  fixed to the car (a generic joint in its turned frame) and only the front one turns with the twist of the track.
+  8 s with the numerical Jacobian: 2713 s, the largest load factor 6.15, the deflection below the car 4.4 cm;
+  raytraced at 0.48 s, 2.64 s, in the loop at 3.2 s and at 8 s, looked at - the car upright on its bogies.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

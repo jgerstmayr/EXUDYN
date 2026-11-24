@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.13.873.dev1
 - last change = 2026-11-24
-- Number of issues = 3700
+- Number of issues = 3701
 - Number of resolved issues = 3650 (873 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MarkerBeamCurve: the curve of the element shapes as an option (#3700)
+  - description: MarkerBeamCurve takes the shape of the elements instead of the quasi-interpolating B-spline of the nodes, on request: on ANCF cables the cubic Hermite shape (C1 at the nodes, through the nodes), on the other beams the interpolation of their nodes; the curve then passes through the nodes and a point load acts on the nodes of its element only, a transparent method next to the C2 spline. Test: ANCFslidingJoint-like model against ObjectJointSliding.
+  - date raised: 2026-11-24
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` A floor for the tube contacts: flexible beams coming to rest on a plane (#3699)
   - description: A contact of a tube (a curve marker with a radius) against a plane, so that flexible beams lying on the ground come to rest; flexibleBeamsFalling.py with a floor until the beams rest.
   - date raised: 2026-11-24

@@ -12,8 +12,8 @@ You can view and download this file on Github: [rollerCoasterFlexible.py](https:
 #
 # Details:  The roller coaster of rollerCoaster.py on a flexible track: the track is a closed chain of geometrically
 #           exact beam elements (ObjectBeamGeometricallyExact) along the same spline, clamped on posts every few
-#           meters, with two tubular rails beside the girder. With carOnWheels the car rolls on two bogies, which turn
-#           about its long axis with the twist of the track: each has a running wheel on top of each rail, a rigid body
+#           meters, with two tubular rails beside the girder. With carOnWheels the car rolls on two bogies, the rear one
+#           fixed to it and the front one turning about its long axis with the twist of the track: each has a running wheel on top of each rail, a rigid body
 #           on a revolute joint in contact with the rail by ObjectContactCircleCurve with friction, and guide rollers
 #           without friction below and outside the rails; the rails are MarkerBeamCurve on the chain at a point of
 #           the cross section (sectionOffset), with the offset of the spline as reference curve;
@@ -185,8 +185,8 @@ else:
     rails = [mbs.AddMarker(MarkerBeamCurve(bodyNumbers=beams, closed=True, sectionOffset=[yRail, side*zRail],
                                            referenceSegments=RailSegments(np.array([0, yRail, side*zRail])),
                                            visualization=VMarkerBeamCurve(show=False))) for side in [1, -1]]
-    #two bogies under the car, at the axles x = -0.6 and 0.6, each on a revolute joint about the x-axis of the car, so
-    #that they follow the twist of the track; on each bogie and rail a running wheel on top, rolling with friction on
+    #two bogies under the car, at the axles x = -0.6 and 0.6: the rear one fixed to the car, the front one on a revolute
+    #joint about the x-axis of the car, so that it follows the twist of the track; on each bogie and rail a running wheel on top, rolling with friction on
     #a revolute joint, and two guide rollers without friction, fixed to the bogie: below the rail and outside it.
     #The positions in the frame of the car (x along the track, y up, z sideways): [x, y, z], the radius, the axis,
     #the clearance to the rail, rolling
@@ -206,7 +206,12 @@ else:
                                     referencePosition=center, referenceRotationMatrix=AB, initialVelocity=vCar + np.cross(omega0, center - np.array(start['position'][0])),
                                     initialAngularVelocity=omega0, gravity=[0, 0, -g],
                                     graphicsDataList=[graphics.Brick(centerPoint=[0, 0.02, 0], size=[0.3, 0.06, 1.0], color=graphics.color.grey)])
-        mbs.CreateRevoluteJoint(itemNumbers=[car, bogie], position=center, axis=A0[:, 0], useGlobalFrame=True, show=False)
+        if x > 0: #the front bogie turns about the x-axis of the car; with both turning, the car could roll about their axis
+            mbs.CreateRevoluteJoint(itemNumbers=[car, bogie], position=center, axis=A0[:, 0], useGlobalFrame=True, show=False)
+        else: #the rear bogie fixed to the car, in its turned frame
+            mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=car, localHT=HomogeneousTransformation(RotationMatrixX(angle), A0.T @ (center - np.array(start['position'][0]))))),
+                                                      mbs.AddMarker(MarkerBodyRigid(bodyNumber=bogie))],
+                                       constrainedAxes=[1]*6, visualization=VGenericJoint(show=False)))
         for (k, side) in enumerate([1, -1]):
             for (local, radius, axis, gap, rolling) in [([0, rRail + rWheel, side*zRail], rWheel, 2, 0., True), #in the frame of the bogie
                                                         ([0, -rRail - rSmall - clearance, side*zRail], rSmall, 2, clearance, False),

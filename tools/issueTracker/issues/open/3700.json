@@ -1,0 +1,11 @@
+{
+  "number": 3700,
+  "title": "MarkerBeamCurve: the curve of the element shapes as an option",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "MarkerBeamCurve takes the shape of the elements instead of the quasi-interpolating B-spline of the nodes, on request: on ANCF cables the cubic Hermite shape (C1 at the nodes, through the nodes), on the other beams the interpolation of their nodes; the curve then passes through the nodes and a point load acts on the nodes of its element only, a transparent method next to the C2 spline. Test: ANCFslidingJoint-like model against ObjectJointSliding.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23"
+}
