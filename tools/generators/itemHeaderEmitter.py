@@ -838,6 +838,9 @@ def ItemCppHeaders(definition):
     sList[3] += '\n    //! AUTO:  dictionary write access\n'
     sList[3] += space4+'virtual void SetWithDictionary(const py::dict& d) override\n'
     sList[3] += space4+'{\n'
+    if definition.get('deprecated') is not None: #a deprecated item warns when it is created or changed (#3693)
+        sList[3] += (space8 + 'PyDeprecated("items", "' + definition['className'] + '", "' + DeprecatedItemText(definition)
+                     + '"); //! AUTO: a deprecated item\n')
     for i in range(nClasses):
         sList[3] += dictListWrite[i]
     sList[3] += deprecatedDictWrite

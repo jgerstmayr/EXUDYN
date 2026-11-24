@@ -1,7 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  3D ANCF Cable element with sliding joint test
+# Details:  a rigid body hanging on a 3D ANCF cable by a sliding joint: ObjectJointCurve on a MarkerBeamCurve over
+#           the chain of cable elements
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-03-02
@@ -12,7 +13,7 @@
 
 import exudyn as exu
 from exudyn.utilities import ObjectANCFCable, VObjectANCFCable, InertiaCuboid, MarkerBodyRigid,\
-                        NodeGenericData, ObjectJointSliding, MarkerBodyBeamShape
+                        NodeGenericData, ObjectJointCurve, MarkerBeamCurve
 import exudyn.graphics as graphics
 from exudyn.beams import GenerateBeamElementsAlongLine
 
@@ -58,10 +59,8 @@ for i in range(nCables):
                   )
     #ancf=[cableNodeList, cableObjectList, loadList, cableNodePositionList, cableCoordinateConstraintList]
 
-lElem = mbs.GetObject(ancf['elements'][0])['length']
 
 slidingCoordinateInit = 0.1*L
-initialLocalMarker = int(slidingCoordinateInit/lElem) #second element
 
 hy = 0.4 #height of rigid body
 sz = 5*rCable #z-displacement of rigid body
@@ -76,22 +75,11 @@ mRigidTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=[0,0.
 
 addSlidingJoint = True
 if addSlidingJoint:
-
-
-    cableMarkerList = []#list of MarkerBodyBeamShape
-    offsetList = []     #list of offsets counted from first cable element; needed in sliding joint
-    offset = 0          #first cable element has offset 0
-    for item in ancf['elements']: #create markers for cable elements
-        m = mbs.AddMarker(MarkerBodyBeamShape(bodyNumber = item))
-        cableMarkerList += [m]
-        offsetList += [offset]
-        offset += lElem
-
-    nodeDataSJ = mbs.AddNode(NodeGenericData(initialCoordinates=[initialLocalMarker,slidingCoordinateInit],numberOfDataCoordinates=2)) #initial index in cable list
-    slidingJoint = mbs.AddObject(ObjectJointSliding(markerNumbers=[mRigidTop,cableMarkerList[initialLocalMarker]], 
-                                                    constrainRotations=[0,0,0],
-                                                    slidingMarkerNumbers=cableMarkerList, slidingMarkerOffsets=offsetList, 
-                                                    nodeNumber=nodeDataSJ))
+    #one curve marker over the chain of cable elements; the curve parameter s is the arc length along the cable
+    mCable = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements']))
+    #the data node: the active segment (-1: the one that contains s) and the initial curve parameter s
+    nodeDataSJ = mbs.AddNode(NodeGenericData(initialCoordinates=[-1, slidingCoordinateInit], numberOfDataCoordinates=2))
+    slidingJoint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mRigidTop, mCable], nodeNumber=nodeDataSJ))
 
 
 #assemble and solve system for default parameters

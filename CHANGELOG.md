@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 801 | 1.13.870 |
+| 1.13 | Newborn | 804 | 1.13.873 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.873** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One implementation of the two circle-cable contacts; offset for ObjectContactFrictionCircleCable2D (#3695)
+  - description: ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D share one implementation of the gap, the forces and the Jacobian; both interfaces stay. ObjectContactFrictionCircleCable2D gets the parameter offset of the frictionless item.
+  - **notes:** ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D compute the gap and the forces on their markers in one code; ObjectContactFrictionCircleCable2D has the parameter offset, added to the circle radius in the gap; test model contactCircleCable2DTest.py.
+  - date resolved: **2026-11-24 09:13**, date raised: 2026-11-24
+- **1.13.872** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The 3D sliding joints of the examples on ObjectJointCurve (#3694)
+  - description: ANCFslidingJoint.py, NGsolveFFRFSlidingJoint.py and the mini example use ObjectJointCurve on MarkerBeamCurve instead of ObjectJointSliding; the test models of ObjectJointSliding stay until its removal.
+  - **notes:** ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py use ObjectJointCurve on one MarkerBeamCurve per cable; NGsolveFFRFSlidingJoint.py sets localHT instead of the deprecated offset of its markers.
+  - date resolved: **2026-11-24 09:13**, date raised: 2026-11-24
+- **1.13.871** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJointSliding and MarkerBodyBeamShape deprecated, removed in 1.15 (#3693)
+  - description: ObjectJointSliding and MarkerBodyBeamShape (3D sliding joint on beam elements) are deprecated: a DeprecationWarning when one is added, with the advice to use ObjectJointCurve on MarkerBeamCurve; their pages say so; removed in 1.15.
+  - **notes:** ObjectJointSliding and MarkerBodyBeamShape are deprecated: a DeprecationWarning when one is added, with the advice to use ObjectJointCurve on MarkerBeamCurve; removed in 1.15. Whole items can be declared deprecated in their definition (deprecated=Deprecated(since, expires, advice)): the warning, the description and the list of deprecations follow.
+  - date resolved: **2026-11-24 09:13**, date raised: 2026-11-24
 - **1.13.870** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` beams.GenerateBeamElementsAlongCurve: beam elements of any type along the segments of a curve (#3687)
   - description: Beam elements of every beam type along a curve of exudyn.curves, with a number of elements or a global maximum element length, nodes at the joints of the pieces, closed chains, the nodes on the curve with its frames; optionally the curve marker on the chain (beamCurves.md, B4).
   - **notes:** beams.GenerateBeamElementsAlongCurve creates beam elements of every beam type along a curve, stress-free in the curved reference configuration.

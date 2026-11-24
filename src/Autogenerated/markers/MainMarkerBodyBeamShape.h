@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  07:57:29 (last modified)
+* @date         2026-11-24  07:49:40 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,7 +38,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainMarkerBodyBeamShape
-* @brief        A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
+* @brief        DEPRECATED since 1.13.870: removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve. A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -108,6 +108,7 @@ public: // AUTO:
     //! AUTO:  dictionary write access
     virtual void SetWithDictionary(const py::dict& d) override
     {
+        PyDeprecated("items", "MarkerBodyBeamShape", "MarkerBodyBeamShape is deprecated since 1.13.870: removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve"); //! AUTO: a deprecated item
         if (EPyUtils::DictItemExists(d, "bodyNumber")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["bodyNumber"], cMarkerBodyBeamShape->GetParameters().bodyNumber); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerBodyBeamShape->GetShow(), "MarkerBodyBeamShape.Vshow"); }

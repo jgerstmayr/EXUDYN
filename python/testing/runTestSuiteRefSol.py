@@ -281,6 +281,7 @@ def TestExamplesReferenceSolution():
         'contactCurveCurveFrictionTest.py':10.169895, #new 2026-11-23: ObjectContactCurveCurve with friction at point and line contact, the impact model against ObjectContactSphereSphere, contactForceUserFunction; the user function of ObjectContactSphereCurve (#3669)
         'contactBeamImpactTest.py':8.710623, #new 2026-11-23: flexible beams (ObjectANCFBeam, ObjectBeamGeometricallyExact) hitting a rod and each other through ObjectContactCurveCurve, energy and momentum (#3671)
         'contactCircleCurveTest.py':11.333289, #new 2026-11-24: ObjectContactCircleCurve, a wheel at rest, a disc thrown along a tube rolling with 2/3 v0, the user function, a wheel on a flexible rail, a tilted wheel (#3674)
+        'contactCircleCable2DTest.py':1.999191631789848, #new 2026-11-25: the frictionless and the friction circle-cable contact with an offset agree at rest (#3695)
         'geometricallyExactBeamDampingTest.py':6.03513, #new 2026-11-24: the damping of ObjectBeamGeometricallyExact, its Jacobian by the velocities, the damping ratio of a cantilever against c omega/2 and ObjectANCFBeam (#3675)
         'curveBuilderBeamsTest.py':10.000285, #new 2026-11-24: exudyn.curves.CurveBuilder (#3686) and beams.GenerateBeamElementsAlongCurve for all beam types (#3687)
         'beamSectionOutputDrawingTest.py':8.5, #new 2026-11-23: StrainLocal, CurvatureLocal, ForceLocal, TorqueLocal of ObjectANCFBeam (#3679), the contour on the section geometry of the 3D beams (#3677), the slopes of the ANCF nodes drawn as a basis (#3678)

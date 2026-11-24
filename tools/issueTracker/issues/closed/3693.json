@@ -1,0 +1,15 @@
+{
+  "number": 3693,
+  "title": "ObjectJointSliding and MarkerBodyBeamShape deprecated, removed in 1.15",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "ObjectJointSliding and MarkerBodyBeamShape (3D sliding joint on beam elements) are deprecated: a DeprecationWarning when one is added, with the advice to use ObjectJointCurve on MarkerBeamCurve; their pages say so; removed in 1.15.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 09:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectJointSliding and MarkerBodyBeamShape are deprecated: a DeprecationWarning when one is added, with the advice to use ObjectJointCurve on MarkerBeamCurve; removed in 1.15. Whole items can be declared deprecated in their definition (deprecated=Deprecated(since, expires, advice)): the warning, the description and the list of deprecations follow.",
+  "resolvedInVersion": "1.13.871"
+}

@@ -319,7 +319,7 @@
   "ObjectContactCircleCable2D": {
    "checked": "2026-11-24",
    "by": "Claude-JG",
-   "fingerprint": "f51cffd08081"
+   "fingerprint": "eb7c90e1fdff"
   },
   "ObjectContactCircleCurve": {
    "checked": "2026-11-23",
@@ -362,9 +362,9 @@
    "fingerprint": "aca755143ecd"
   },
   "ObjectContactFrictionCircleCable2D": {
-   "checked": "2026-11-12",
+   "checked": "2026-11-24",
    "by": "Claude-JG",
-   "fingerprint": "bab29944c404"
+   "fingerprint": "d5c30b1aebc3"
   },
   "ObjectContactSphereCurve": {
    "checked": "2026-11-23",

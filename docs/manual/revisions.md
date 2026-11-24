@@ -70,6 +70,16 @@ curve markers and for beams.
 curved reference configuration, with a number of elements or a largest element length, and the curve marker on
 request.
 
+**`ObjectJointSliding` and `MarkerBodyBeamShape` deprecated** (#3693, #3694): they warn when added and are removed in
+1.15; `ObjectJointCurve` on one `MarkerBeamCurve` over the chain of beam elements replaces them - no list of markers
+and offsets, the data node `[segment, s]` with `segment = -1` for the one that contains `s`. `ANCFslidingJoint.py`
+and `NGsolveFFRFSlidingJoint.py` use it. The curve is a C2 B-spline of the nodes, not the shape of the elements: under
+a concentrated load on a very flexible beam the results differ, e.g. by 0.7 % of the sliding coordinate in
+`ANCFslidingJoint.py` with 48 elements, and by less with more elements.
+
+**`ObjectContactFrictionCircleCable2D` with `offset`** (#3695): the offset of the contact, as the frictionless
+`ObjectContactCircleCable2D` has; the two items compute the gap and the forces on the markers in the same code.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.

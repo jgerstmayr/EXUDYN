@@ -1347,6 +1347,7 @@ items = {
       'frictionCoefficient': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'friction coefficient [SI: 1]; tangential specific friction forces (per length) :math:`f_t` must fulfill the condition :math:`f_t \\le \\mu f_n`'},
       'circleRadius': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'radius [SI:m] of contact circle'},
       'useSegmentNormals': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'True: use normal and tangent according to linear segment; this is appropriate for very long (compared to circle) segments; False: use normals at segment points according to vector to circle center; this is more consistent for short segments, as forces are only applied in beam tangent and normal direction'},
+      'offset': {'type': 'Real', 'size': '', 'range': '', 'default': '0.', 'mustBeGiven': False, 'description': 'offset [SI:m] of the contact, added to the circle radius in the gap, e.g. the half thickness of the cable; the friction acts at the circle radius'},
       'activeConnector': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'},
     },
     'visualization': {

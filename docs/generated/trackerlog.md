@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.870.dev1
+- Exudyn version = 1.13.873.dev1
 - last change = 2026-11-24
 - Number of issues = 3700
-- Number of resolved issues = 3647 (870 in current version)
+- Number of resolved issues = 3650 (873 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9050,15 +9050,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-24
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MarkerBeamCurve on ObjectBeamGeometricallyExact2D (#3696)
   - description: ObjectBeamGeometricallyExact2D as carrier of MarkerBeamCurve: the chain of 2D elements on NodeRigidBody2D nodes, the director constant along z, sectionOffset zero; a test against the same curve on ObjectANCFCable2D.
-  - date raised: 2026-11-24
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` One implementation of the two circle-cable contacts; offset for ObjectContactFrictionCircleCable2D (#3695)
-  - description: ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D share one implementation of the gap, the forces and the Jacobian; both interfaces stay. ObjectContactFrictionCircleCable2D gets the parameter offset of the frictionless item.
-  - date raised: 2026-11-24
-- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` The 3D sliding joints of the examples on ObjectJointCurve (#3694)
-  - description: ANCFslidingJoint.py, NGsolveFFRFSlidingJoint.py and the mini example use ObjectJointCurve on MarkerBeamCurve instead of ObjectJointSliding; the test models of ObjectJointSliding stay until its removal.
-  - date raised: 2026-11-24
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` ObjectJointSliding and MarkerBodyBeamShape deprecated, removed in 1.15 (#3693)
-  - description: ObjectJointSliding and MarkerBodyBeamShape (3D sliding joint on beam elements) are deprecated: a DeprecationWarning when one is added, with the advice to use ObjectJointCurve on MarkerBeamCurve; their pages say so; removed in 1.15.
   - date raised: 2026-11-24
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` A piezoelectric patch on a cantilever of ObjectSolidFEM with a user law; the documentation of the user laws (#3692)
   - description: solidPiezoPatchTest.py: a steel cantilever of ObjectSolidFEM with a PZT patch near the clamping, the patch with a user law of the stress-charge form, the voltage as a named variable; the tip deflection against the patch-actuator formula. A documentation section with examples of user laws (hyperelastic, anisotropic, viscous, plastic).

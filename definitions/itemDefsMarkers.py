@@ -2084,6 +2084,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='MarkerBodyBeamShape',
+    deprecated=Deprecated('1.13.870', 2027, advice='removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve'),
     drawing=r'Spheres at the points of the beam it acts on.',
     cParentClass=ParentClassCMarker,
     overallDescription=r'A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.',

@@ -431,6 +431,13 @@ def OverallDescription(definition):
     return Mangle(str(definition.get('overallDescription', '') or ''), 'overallDescription', 'items')
 
 
+def DeprecatedItemText(definition):
+    """the warning of a deprecated item, without quotes or backslashes, for the C++ string (#3693)"""
+    deprecated = definition['deprecated']
+    return (definition['className'] + ' is deprecated since ' + str(deprecated.since) + ': '
+            + deprecated.advice).replace('"', "'").replace('\\', '')
+
+
 def FunctionImplementation(definition, pythonName):
     """the C++ body of a function member, '' if absent or declaration only"""
     for member in definition['members']:

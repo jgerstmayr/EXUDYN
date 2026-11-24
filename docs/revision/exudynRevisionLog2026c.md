@@ -7226,6 +7226,73 @@ right away.)*
   with $v_0 = 0$; the test sets 1e-8. Recorded in RG9.15.3 for the new model and the analytic Jacobian.
 - The friction torque on the circle body moved to RG9.15.3, where friction is part of the new contact model.
 
+<a id="rg22-1-7-decisions"></a>
+### RG22.1.7 — The arguments of the user law, third proposal and decision (2026-11-24)
+
+- The maintainer's answers to the second proposal: no split of the history; the step size from `mbs`; the temperature
+  through the output variables; $\dot E$ kept (hysteresis laws). Found for the proposal: in a recording the item number
+  and the position of an output read are constants (Symbolic.cpp, VectorExpressionItemOutput), an item cannot read its
+  own output (the read calls its function again, SymbolicUtilities.h), and ObjectSolidFEM would have to search the
+  element of a point - so the temperature needs a *point context*: `GetObjectOutputBody(itemNumber, Temperature, X)`
+  with the arguments of the law reads the current integration point. The start-of-step time is set by CSolverBase in
+  every step, static and dynamic, so `t - mbs.systemData.GetTime(StartOfStep)` is the step size once `GetTime` is
+  recordable. Both $h_0$ and $h$ are arguments: a switch set by the PostNewton function must survive the next Newton
+  solve of the step, which recomputes $h_1$ from $h_0$.
+- Accepted (P1-P4): `stressUserFunction(mbs, t, itemNumber, X, E, E_t, h0, h, parameters)`; sub-steps .1-.5, #3688-#3692.
+
+<a id="rg23-10-1"></a>
+### RG23.10.1 — ObjectJointSliding and MarkerBodyBeamShape deprecated (2026-11-25)
+
+- #3693. The maintainer decided against a translator (too complicated): both items warn when added and are removed
+  in 1.15. A deprecated item is declared in its definition, `deprecated=Deprecated(since, expires, advice=...)`: the
+  generator writes the warning into SetWithDictionary of the main item (once per session with `warnOnce`, at the line
+  of the script), the description and the docstring start with "DEPRECATED since ...", and the list of deprecations
+  (deprecationModel, docs/generated/deprecations.md) has the item. The year of removal is 2027, the advice says 1.15.
+  The test models of the old items (slidingJointReactionTest.py, slidingJointRotationTest.py, the reference cases of
+  markerBeamCurveTest.py and jointCurveTest.py) stay until the removal (RG23.10.3).
+
+<a id="rg23-10-2"></a>
+### RG23.10.2 — The examples of the 3D sliding joint on ObjectJointCurve (2026-11-25)
+
+- #3694. ANCFslidingJoint.py and NGsolveFFRFSlidingJoint.py on one MarkerBeamCurve per cable and ObjectJointCurve, the
+  data node [-1, s]; NGsolveFFRFSlidingJoint.py also with `localHT` instead of the deprecated `offset` of its markers,
+  and the curve parameter measured from the start of the cable (the old one took the x coordinate, the cable starts
+  at x = 0.5 bDimX). Raytraced at the start and after 2 s, looked at.
+- **Found**: in ANCFslidingJoint.py (a heavy block on a cable of EI = 1, the cable kinked under the joint) the two
+  joints differ more than in the cantilever of RG23.10 ($7.5\cdot10^{-7}$ with 40 elements): the sliding coordinate
+  at 0.5 s with 24, 48, 96 elements 0.4861, 0.4772, 0.4749 (ObjectJointCurve) against 0.4777, 0.4738, 0.4735
+  (ObjectJointSliding) - the new joint converges to the same value at about first order. The quasi-interpolating
+  B-spline does not pass through the nodes and spreads the point load over four nodes instead of the two of the
+  element, so the cable cannot form the kink under the load as sharply. An option of MarkerBeamCurve with the shape of
+  the elements (C1 on the cable) would remove the difference - an open question for the maintainer.
+
+<a id="rg23-11-2"></a>
+### RG23.11.2 — One gap and force code of the two circle-cable contacts; offset for the friction item (2026-11-25)
+
+- #3695. ContactCircleCable2D.h: the gap of the segments against the circle and the forces on the two markers, used
+  by ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D; the force of a segment stays in each item (with
+  friction the tangential force and the normals at the points), in the arithmetic of before, so the results of both are
+  unchanged. ObjectContactFrictionCircleCable2D has `offset`, added to the radius in the gap; the friction acts at the
+  circle radius. contactCircleCable2DTest.py: a cantilever falling onto a circle, the frictionless and the friction
+  contact without friction agree, and the offset lifts the cable by about itself.
+
+<a id="rg23-7-10-trial"></a>
+### RG23.7.10 — A first analytic Jacobian of ObjectContactCircleCurve, not taken (2026-11-25)
+
+- #3698, open. Tried: the closest points once; the contact law by central differences in its four inputs (the gap and
+  the relative velocity, the friction regime from the data node); the gap by the Jacobians of the rim point of the
+  circle and of the curve point at fixed s and circle angle (both extremal, so the gap does not change with them to
+  first order); the relative velocity by the contact point on both; the turning of the normal and of the lever arms
+  left out. Against the numerical Jacobian in contactCircleCurveTest.py (d), a wheel at rest on a flexible rail with
+  friction and damping: by the velocities $7\cdot10^{-10}$, by the coordinates $1.3\cdot10^{-3}$ relative.
+- But rollerCoasterFlexible.py on wheels failed with it: Newton stalled from 2.4 s on and the step size went down to
+  $10^{-8}$ at 2.61 s (relativeTolerance $10^{-6}$); with the default $10^{-8}$ the steps went down to
+  $6\cdot10^{-8}$ at 6.48 s. With the large forces of the car, the left-out terms - the turning of the normal (force
+  over the radii of tube and rim), the lever arms, the change of the contact velocity with the coordinates of the
+  rotating wheels - are not small against the contact stiffness. Not taken; the trial is kept as a patch outside the
+  repository. Next: the full derivative, with ds/dq from the closest-point condition (positionJacobian_s of the
+  curve data is there) and the velocity derivatives of the markers (GetVelocity_q, as ObjectContactCurveCircles
+  uses them).
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

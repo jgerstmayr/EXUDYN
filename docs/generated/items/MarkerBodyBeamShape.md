@@ -6,7 +6,7 @@
 (sec-item-markerbodybeamshape)=
 # MarkerBodyBeamShape
 
-A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
+DEPRECATED since 1.13.870: removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve. A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
 
 ## Interface
 
@@ -83,4 +83,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Position
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM), [`slidingJointReactionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointReactionTest.py) (TM), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM), [`slidingJointReactionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointReactionTest.py) (TM), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)

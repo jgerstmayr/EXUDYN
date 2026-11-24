@@ -322,9 +322,9 @@ sMarkerY = (carrierLength*0.5-sDim*0.5)
 
 addSlidingJoint = True
 if addSlidingJoint:
+    #one curve marker over the chain of elements of each cable, shared by its sliders
+    mCableCurve = [mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'])) for ancf in ancfList]
     for iANCF, markerList in enumerate([mCarrierSlidersRight,mCarrierSlidersLeft]):
-        ancf = ancfList[iANCF]
-        lElem = mbs.GetObject(ancf['elements'][0])['length']
 
         for i, mSlider in enumerate(markerList):
             pMarker = mbs.GetMarkerOutput(mSlider,exu.OutputVariableType.Position, 
@@ -335,29 +335,16 @@ if addSlidingJoint:
             else:
                 offsetY = (sMarkerY - abs(pMarker[1]))
             offsetZ = sMarkerZ- pMarker[2]
-            mbs.SetMarkerParameter(mSlider, 'offset', [0,offsetY,offsetZ])
+            mbs.SetMarkerParameter(mSlider, 'localHT', HTtranslate([0,offsetY,offsetZ]))
             pMarkerCorr = mbs.GetMarkerOutput(mSlider,exu.OutputVariableType.Position, 
                                           exu.ConfigurationType.Reference)
             print('pMarkerCorr=',pMarkerCorr)
             
-            slidingCoordinateInit = pMarker[0] #X-coordinate
-            initialLocalMarker = int(slidingCoordinateInit/lElem) #second element
-            
-        
-            cableMarkerList = []#list of MarkerBodyBeamShape
-            offsetList = []     #list of offsets counted from first cable element; needed in sliding joint
-            offset = 0          #first cable element has offset 0
-            for item in ancf['elements']: #create markers for cable elements
-                m = mbs.AddMarker(MarkerBodyBeamShape(bodyNumber = item))
-                cableMarkerList += [m]
-                offsetList += [offset]
-                offset += lElem
-        
-            nodeDataSJ = mbs.AddNode(NodeGenericData(initialCoordinates=[initialLocalMarker,slidingCoordinateInit],numberOfDataCoordinates=2)) #initial index in cable list
-            slidingJoint = mbs.AddObject(ObjectJointSliding(markerNumbers=[mSlider,cableMarkerList[initialLocalMarker]], 
-                                                            constrainRotations=[0,0,0],
-                                                            slidingMarkerNumbers=cableMarkerList, slidingMarkerOffsets=offsetList, 
-                                                            nodeNumber=nodeDataSJ))
+            slidingCoordinateInit = pMarker[0] - ancfList[iANCF]['nodePositions'][0][0] #the arc length along the straight cable
+
+            #the data node: the active segment (-1: the one that contains s) and the initial curve parameter s
+            nodeDataSJ = mbs.AddNode(NodeGenericData(initialCoordinates=[-1, slidingCoordinateInit], numberOfDataCoordinates=2))
+            slidingJoint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mSlider, mCableCurve[iANCF]], nodeNumber=nodeDataSJ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++
 #driving force and measurement:

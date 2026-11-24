@@ -7820,6 +7820,8 @@ class ObjectContactFrictionCircleCable2D:
 
         useSegmentNormals: True: use normal and tangent according to linear segment; this is appropriate for very long (compared to circle) segments; False: use normals at segment points according to vector to circle center; this is more consistent for short segments, as forces are only applied in beam tangent and normal direction; type: bool
 
+        offset: offset [SI:m] of the contact, added to the circle radius in the gap, e.g. the half thickness of the cable; the friction acts at the circle radius; type: float
+
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
         visualization: visualization data, see VObjectContactFrictionCircleCable2D
@@ -7832,7 +7834,7 @@ class ObjectContactFrictionCircleCable2D:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), numberOfContactSegments = 3, contactStiffness = 0., contactDamping = 0., frictionVelocityPenalty = 0., frictionStiffness = 0., frictionCoefficient = 0., circleRadius = 0., useSegmentNormals = True, activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), numberOfContactSegments = 3, contactStiffness = 0., contactDamping = 0., frictionVelocityPenalty = 0., frictionStiffness = 0., frictionCoefficient = 0., circleRadius = 0., useSegmentNormals = True, offset = 0., activeConnector = True, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -7844,6 +7846,7 @@ class ObjectContactFrictionCircleCable2D:
         self.frictionCoefficient = frictionCoefficient
         self.circleRadius = circleRadius
         self.useSegmentNormals = useSegmentNormals
+        self.offset = offset
         self.activeConnector = activeConnector
         self.visualization = _ItemVisualization(visualization, VObjectContactFrictionCircleCable2D)
 
@@ -7860,6 +7863,7 @@ class ObjectContactFrictionCircleCable2D:
         yield 'frictionCoefficient', self.frictionCoefficient
         yield 'circleRadius', self.circleRadius
         yield 'useSegmentNormals', self.useSegmentNormals
+        yield 'offset', self.offset
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VshowContactCircle', dict(self.visualization)["showContactCircle"]
@@ -10458,7 +10462,9 @@ class VObjectJointSliding:
         return str(dict(self))
 
 class ObjectJointSliding:
-    """A specialized 3D sliding joint between a list of beam elements - ANCF cable or ANCF beam - (updated marker1) and a position-based or rigid body marker (marker0), which may lock the rotations of marker0 relative to the beam; the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the beam element at the beginning of the timestep.
+    """DEPRECATED since 1.13.870: removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements.
+    
+    A specialized 3D sliding joint between a list of beam elements - ANCF cable or ANCF beam - (updated marker1) and a position-based or rigid body marker (marker0), which may lock the rotations of marker0 relative to the beam; the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the beam element at the beginning of the timestep.
     
     Args:
         name: constraints's unique name
@@ -11708,7 +11714,9 @@ class VMarkerBodyBeamShape:
         return str(dict(self))
 
 class MarkerBodyBeamShape:
-    """A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
+    """DEPRECATED since 1.13.870: removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve.
+    
+    A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
     
     Args:
         name: marker's unique name; type: str

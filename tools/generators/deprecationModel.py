@@ -63,6 +63,9 @@ def _Items():
     import itemModel                                                        # noqa: PLC0415
     entries = []
     for definition in itemModel.ItemDefinitions():
+        if definition.get('deprecated') is not None: #a deprecated item (#3693)
+            entries.append(Entry('items', definition['className'], 'definitions (' + definition['className'] + ')',
+                                 definition['deprecated'], use=definition['deprecated'].advice))
         for member in definition['members']:
             deprecated = member.get('deprecated')
             if deprecated is not None and 'Function' not in member['kind']:

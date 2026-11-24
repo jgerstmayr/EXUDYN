@@ -13787,6 +13787,10 @@ definitions.append(ItemDefinition(
             pythonName='useSegmentNormals',
             defaultValue=True,
             description=r' True: use normal and tangent according to linear segment; this is appropriate for very long (compared to circle) segments; False: use normals at segment points according to vector to circle center; this is more consistent for short segments, as forces are only applied in beam tangent and normal direction'),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='offset',
+            defaultValue=0.,
+            description=r'offset [SI:m] of the contact, added to the circle radius in the gap, e.g. the half thickness of the cable; the friction acts at the circle radius'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -20065,6 +20069,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectJointSliding',
+    deprecated=Deprecated('1.13.870', 2027, advice='removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements'),
     drawing=r'A sphere of diameter `drawSize` at each marker.',
     addProtectedC=r"""    static constexpr Index slidingCoordinateIndex = 0; //!< index of alqebraic coordinate
     static constexpr Index forcesStartIndex = 1; //!< starting index of alqebraic coordinates for forces

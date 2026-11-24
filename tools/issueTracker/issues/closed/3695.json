@@ -2,10 +2,14 @@
   "number": 3695,
   "title": "One implementation of the two circle-cable contacts; offset for ObjectContactFrictionCircleCable2D",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D share one implementation of the gap, the forces and the Jacobian; both interfaces stay. ObjectContactFrictionCircleCable2D gets the parameter offset of the frictionless item.",
   "dateRaised": "2026-11-24",
-  "deadline": "2027-05-23"
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 09:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D compute the gap and the forces on their markers in one code; ObjectContactFrictionCircleCable2D has the parameter offset, added to the circle radius in the gap; test model contactCircleCable2DTest.py.",
+  "resolvedInVersion": "1.13.873"
 }

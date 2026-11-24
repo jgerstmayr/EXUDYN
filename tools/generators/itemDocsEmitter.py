@@ -660,6 +660,7 @@ def main():
                  'examples':'',         #the examples of the page, instead of those found by name (#2737)
                  'image':'',            #the representative image of the item, a file in docs/figures/ (#2830)
                  'drawing':'',          #how the item is drawn, in words, beyond the drawing of its kind (#2840)
+                 'deprecated':'',       #Deprecated(since, expires, advice) of a deprecated item; the description says it (#3693)
                  'drawingSettings':'',  #the visualization settings its drawing reads beyond those of its kind (#2840)
                  'miniExamplePerformanceTest':''} #the steps of the MiniExample's performance run (#2745); not on the page
     #this defines the columns of the line, which is then filled into this structure

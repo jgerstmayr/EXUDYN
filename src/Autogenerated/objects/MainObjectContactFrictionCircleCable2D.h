@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-11-24  08:49:06 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -124,6 +124,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "frictionCoefficient")) { EPyUtils::FromPython(d["frictionCoefficient"], cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionCoefficient"); }
         if (EPyUtils::DictItemExists(d, "circleRadius")) { EPyUtils::FromPython(d["circleRadius"], cObjectContactFrictionCircleCable2D->GetParameters().circleRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.circleRadius"); }
         if (EPyUtils::DictItemExists(d, "useSegmentNormals")) { EPyUtils::FromPython(d["useSegmentNormals"], cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals, "ObjectContactFrictionCircleCable2D.useSegmentNormals"); }
+        if (EPyUtils::DictItemExists(d, "offset")) { EPyUtils::FromPython(d["offset"], cObjectContactFrictionCircleCable2D->GetParameters().offset, "ObjectContactFrictionCircleCable2D.offset"); }
         if (EPyUtils::DictItemExists(d, "activeConnector")) { EPyUtils::FromPython(d["activeConnector"], cObjectContactFrictionCircleCable2D->GetParameters().activeConnector, "ObjectContactFrictionCircleCable2D.activeConnector"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectContactFrictionCircleCable2D->GetShow(), "ObjectContactFrictionCircleCable2D.Vshow"); }
@@ -148,6 +149,7 @@ public: // AUTO:
         d["frictionCoefficient"] = (Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient;
         d["circleRadius"] = (Real)cObjectContactFrictionCircleCable2D->GetParameters().circleRadius;
         d["useSegmentNormals"] = (bool)cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals;
+        d["offset"] = (Real)cObjectContactFrictionCircleCable2D->GetParameters().offset;
         d["activeConnector"] = (bool)cObjectContactFrictionCircleCable2D->GetParameters().activeConnector;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectContactFrictionCircleCable2D->GetShow();
@@ -171,6 +173,7 @@ public: // AUTO:
         else if (parameterName.compare("frictionCoefficient") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient); } //! AUTO: get parameter
         else if (parameterName.compare("circleRadius") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().circleRadius); } //! AUTO: get parameter
         else if (parameterName.compare("useSegmentNormals") == 0) { return py::cast((bool)cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals); } //! AUTO: get parameter
+        else if (parameterName.compare("offset") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().offset); } //! AUTO: get parameter
         else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactFrictionCircleCable2D->GetParameters().activeConnector); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactFrictionCircleCable2D->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VshowContactCircle") == 0) { return py::cast((bool)visualizationObjectContactFrictionCircleCable2D->GetShowContactCircle()); } //! AUTO: get parameter
@@ -195,6 +198,7 @@ public: // AUTO:
         else if (parameterName.compare("frictionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionCoefficient"); } //! AUTO: set parameter
         else if (parameterName.compare("circleRadius") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().circleRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.circleRadius"); } //! AUTO: set parameter
         else if (parameterName.compare("useSegmentNormals") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals, "ObjectContactFrictionCircleCable2D.useSegmentNormals"); } //! AUTO: set parameter
+        else if (parameterName.compare("offset") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().offset, "ObjectContactFrictionCircleCable2D.offset"); } //! AUTO: set parameter
         else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().activeConnector, "ObjectContactFrictionCircleCable2D.activeConnector"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetShow(), "ObjectContactFrictionCircleCable2D.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VshowContactCircle") == 0) { EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetShowContactCircle(), "ObjectContactFrictionCircleCable2D.VshowContactCircle"); } //! AUTO: set parameter

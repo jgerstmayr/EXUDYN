@@ -1100,6 +1100,13 @@ def ItemDefinition(className, members, **header):
                for m in members]
     header['className'] = className
     header['members'] = members
+    #a deprecated item (deprecated=Deprecated(since, expires, advice=...)) says so first in its description (#3693)
+    deprecated = header.get('deprecated')
+    if deprecated is not None:
+        if not deprecated.advice:
+            raise ValueError(className + ': a deprecated item needs advice=, what to use instead')
+        header['overallDescription'] = ('DEPRECATED since ' + str(deprecated.since) + ': ' + deprecated.advice + '. '
+                                        + header.get('overallDescription', ''))
     for member in members:
         if member.get('deriveAccess', False):
             _DeriveAccessFunctionTypes(member, members, header.get('cParentClass', ''))
