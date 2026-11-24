@@ -1,0 +1,13 @@
+{
+  "number": 3704,
+  "title": "Beams drawn with a deformation scale: the rotations of the cross sections scaled too",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "With bodies.deformationScaleFactor the beams are drawn at the reference position plus the scaled displacement, but the cross sections of the 3D beams keep their current rotation, and the section of a 2D beam, drawn from the points at its height, shrinks as it turns. Everything is scaled (maintainer 2026-11-24, for quality, not performance): the rotation of a 3D section relative to the reference rotation by its rotation vector, R0 exp(s log(R0^T R)); a point off the axis of a 2D beam turned by the scaled angle of its offset, with its length scaled.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "file": "src/Graphics/VisualizationItemHelpers.h"
+}

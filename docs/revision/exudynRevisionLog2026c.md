@@ -7412,6 +7412,25 @@ right away.)*
   (`performUnitTests`, setup.py), and they tested the constructors that exist, not the absence of one; static_asserts
   in SlimMatrixUnitTests.h now state it (built with `--unittests`, RunCppUnitTests passed). ConstSizeMatrix never had
   a constructor of a diagonal from a number; `SetScalarMatrix` does that, for both classes.
+<a id="rg7-15-10"></a>
+### RG7.15.10 — An enumeration parameter refuses a value outside its enumeration (2026-11-24, #3703)
+
+- The sanitizer job of 2026-11-24 (commit 39c0d5aac, the copied job log; the artifact `sanitizerRun.log` was not
+  uploaded, as the job ran into the 1 h limit of GitLab: the wheel 25 min, the suite killed after 35 min, exit 143)
+  listed three distinct UndefinedBehaviorSanitizer reports, all "load of value 4294967295, which is not a valid value
+  for type 'Type'": the GetParameter lines of `MarkerBodyUser.providedMarkerType` and
+  `ObjectConnectorUser.requestedMarkerType` and the pybind11 type caster. parameterConversionTest.py writes the probe
+  -1 into every parameter and reads it back; the two were converted by a plain cast, and `Marker::Type` has no fixed
+  underlying type, so -1 is outside its values. No AddressSanitizer error.
+- The enum class parameters (impactModel, bearingModel, primitiveType, distributedLoadType, rotationMode) took -1,
+  and a NodeIndex or ObjectIndex as its number, without undefined behaviour but outside the enumeration.
+- `EPyUtils::EnumFromPython` (PyConversion.h) for all of them, on the three write paths: None and item indices raise
+  a TypeError, a value outside 0 to the largest one a ValueError, also with the range checks switched off. The
+  largest value comes from definitions/enumTypes.py: every combination of the bits below EndOfEnumList for
+  MarkerType, the last value of an enum class (the generator refuses values that are not 0, 1, 2, ...). The
+  reference of parameterConversionTest.py: these rows now say ExudynValueError for -1, ExudynTypeError instead of
+  RuntimeError for the wrong types and for the item indices, and bearingModel refuses 2.
+- The time limit of the job is not changed here (`.gitlab-ci.yml`, asked).
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

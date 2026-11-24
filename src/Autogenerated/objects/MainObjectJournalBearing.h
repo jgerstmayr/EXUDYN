@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-07  17:46:57 (last modified)
+* @date         2026-11-24  14:48:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -114,7 +114,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "bearingRadius")) { EPyUtils::RequireGiven(d["bearingRadius"], 0., "ObjectJournalBearing.bearingRadius"); EPyUtils::FromPython(d["bearingRadius"], cObjectJournalBearing->GetParameters().bearingRadius, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingRadius"); } else { EPyUtils::RequireGiven(py::cast(cObjectJournalBearing->GetParameters().bearingRadius), 0., "ObjectJournalBearing.bearingRadius"); }
         if (EPyUtils::DictItemExists(d, "bearingLength")) { EPyUtils::RequireGiven(d["bearingLength"], 0., "ObjectJournalBearing.bearingLength"); EPyUtils::FromPython(d["bearingLength"], cObjectJournalBearing->GetParameters().bearingLength, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingLength"); } else { EPyUtils::RequireGiven(py::cast(cObjectJournalBearing->GetParameters().bearingLength), 0., "ObjectJournalBearing.bearingLength"); }
         if (EPyUtils::DictItemExists(d, "viscosity")) { EPyUtils::FromPython(d["viscosity"], cObjectJournalBearing->GetParameters().viscosity, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.viscosity"); }
-        if (EPyUtils::DictItemExists(d, "bearingModel")) { cObjectJournalBearing->GetParameters().bearingModel = (JournalBearingModel)py::cast<Index>(d["bearingModel"]); }
+        if (EPyUtils::DictItemExists(d, "bearingModel")) { EPyUtils::EnumFromPython(d["bearingModel"], cObjectJournalBearing->GetParameters().bearingModel, (Index)JournalBearingModel::Long, "ObjectJournalBearing.bearingModel"); }
         if (EPyUtils::DictItemExists(d, "maximumEccentricityRatio")) { EPyUtils::FromPython(d["maximumEccentricityRatio"], cObjectJournalBearing->GetParameters().maximumEccentricityRatio, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.maximumEccentricityRatio"); }
         if (EPyUtils::DictItemExists(d, "contactStiffness")) { EPyUtils::FromPython(d["contactStiffness"], cObjectJournalBearing->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactStiffness"); }
         if (EPyUtils::DictItemExists(d, "contactDamping")) { EPyUtils::FromPython(d["contactDamping"], cObjectJournalBearing->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactDamping"); }
@@ -179,7 +179,7 @@ public: // AUTO:
         else if (parameterName.compare("bearingRadius") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().bearingRadius, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingRadius"); } //! AUTO: set parameter
         else if (parameterName.compare("bearingLength") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().bearingLength, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingLength"); } //! AUTO: set parameter
         else if (parameterName.compare("viscosity") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().viscosity, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.viscosity"); } //! AUTO: set parameter
-        else if (parameterName.compare("bearingModel") == 0) { cObjectJournalBearing->GetParameters().bearingModel = (JournalBearingModel)py::cast<Index>(value); } //! AUTO: set parameter
+        else if (parameterName.compare("bearingModel") == 0) { EPyUtils::EnumFromPython(value, cObjectJournalBearing->GetParameters().bearingModel, (Index)JournalBearingModel::Long, "ObjectJournalBearing.bearingModel"); } //! AUTO: set parameter
         else if (parameterName.compare("maximumEccentricityRatio") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().maximumEccentricityRatio, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.maximumEccentricityRatio"); } //! AUTO: set parameter
         else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactStiffness"); } //! AUTO: set parameter
         else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactDamping"); } //! AUTO: set parameter

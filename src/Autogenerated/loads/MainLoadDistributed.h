@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-19  08:12:25 (last modified)
+* @date         2026-11-24  14:48:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -110,7 +110,7 @@ public: // AUTO:
     virtual void SetWithDictionary(const py::dict& d) override
     {
         if (EPyUtils::DictItemExists(d, "markerNumber")) { EPyUtils::ItemIndexFromPython<MarkerIndex>(d["markerNumber"], cLoadDistributed->GetParameters().markerNumber); }
-        if (EPyUtils::DictItemExists(d, "distributedLoadType")) { cLoadDistributed->GetParameters().distributedLoadType = (DistributedLoadType)py::cast<Index>(d["distributedLoadType"]); }
+        if (EPyUtils::DictItemExists(d, "distributedLoadType")) { EPyUtils::EnumFromPython(d["distributedLoadType"], cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::UserFunction, "LoadDistributed.distributedLoadType"); }
         if (EPyUtils::DictItemExists(d, "parameters")) { EPyUtils::FromPython(d["parameters"], cLoadDistributed->GetParameters().parameters); }
         if (EPyUtils::DictItemExists(d, "pointWeight")) { EPyUtils::FromPython(d["pointWeight"], cLoadDistributed->GetParameters().pointWeight, EPyUtils::RangeCheck::nonNegative, "LoadDistributed.pointWeight"); }
         if (EPyUtils::DictItemExists(d, "densityWeighted")) { EPyUtils::FromPython(d["densityWeighted"], cLoadDistributed->GetParameters().densityWeighted, "LoadDistributed.densityWeighted"); }
@@ -156,7 +156,7 @@ public: // AUTO:
     {
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("markerNumber") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cLoadDistributed->GetParameters().markerNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("distributedLoadType") == 0) { cLoadDistributed->GetParameters().distributedLoadType = (DistributedLoadType)py::cast<Index>(value); } //! AUTO: set parameter
+        else if (parameterName.compare("distributedLoadType") == 0) { EPyUtils::EnumFromPython(value, cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::UserFunction, "LoadDistributed.distributedLoadType"); } //! AUTO: set parameter
         else if (parameterName.compare("parameters") == 0) { EPyUtils::FromPython(value, cLoadDistributed->GetParameters().parameters); } //! AUTO: set parameter
         else if (parameterName.compare("pointWeight") == 0) { EPyUtils::FromPython(value, cLoadDistributed->GetParameters().pointWeight, EPyUtils::RangeCheck::nonNegative, "LoadDistributed.pointWeight"); } //! AUTO: set parameter
         else if (parameterName.compare("densityWeighted") == 0) { EPyUtils::FromPython(value, cLoadDistributed->GetParameters().densityWeighted, "LoadDistributed.densityWeighted"); } //! AUTO: set parameter

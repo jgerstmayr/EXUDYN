@@ -194,6 +194,27 @@ namespace EPyUtils {
 		destination = scalar;
 	}
 
+	//! an enumeration value or its int, e.g. exu.ContactImpactModel.HuntCrossley or 1; context names item and parameter
+	//! for the message; a value outside [0, maxValue] raises even with the range checks switched off, because it is
+	//! not a value of the enumeration (for Marker::Type, without a fixed underlying type, undefined behaviour)
+	template<class TEnum>
+	inline void EnumFromPython(const py::object& value, TEnum& destination, Index maxValue, const char* context)
+	{
+		RejectNone(value, context);
+		if (Conversion::IsItemIndex(value))
+		{
+			PyError(STDstring("parameter ") + context + " expects a value of its enum type, but received the item index " +
+				EXUstd::ToString(value) + " of type " + EXUstd::ToString(value.get_type()), PyErrorType::typeError);
+		}
+		Index number = Conversion::CastOrRaise<Index>(value, "a value of its enum type", context);
+		if (number < 0 || number > maxValue)
+		{
+			PyError(STDstring("parameter ") + context + " received " + EXUstd::ToString(number) +
+				", which is not a value of its enum type (0 to " + EXUstd::ToString(maxValue) + ")", PyErrorType::valueError);
+		}
+		destination = (TEnum)number;
+	}
+
 	//! a string; any other type raises
 	inline void FromPython(const py::object& value, STDstring& destination)
 	{

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-18  07:14:08 (last modified)
+* @date         2026-11-24  14:48:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -136,7 +136,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "constantPullOffForce")) { EPyUtils::FromPython(d["constantPullOffForce"], cObjectContactCylinderTriangle->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.constantPullOffForce"); }
         if (EPyUtils::DictItemExists(d, "restitutionCoefficient")) { EPyUtils::FromPython(d["restitutionCoefficient"], cObjectContactCylinderTriangle->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCylinderTriangle.restitutionCoefficient"); }
         if (EPyUtils::DictItemExists(d, "minimumImpactVelocity")) { EPyUtils::FromPython(d["minimumImpactVelocity"], cObjectContactCylinderTriangle->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.minimumImpactVelocity"); }
-        if (EPyUtils::DictItemExists(d, "impactModel")) { cObjectContactCylinderTriangle->GetParameters().impactModel = (ContactImpactModel)py::cast<Index>(d["impactModel"]); }
+        if (EPyUtils::DictItemExists(d, "impactModel")) { EPyUtils::EnumFromPython(d["impactModel"], cObjectContactCylinderTriangle->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCylinderTriangle.impactModel"); }
         if (EPyUtils::DictItemExists(d, "activeConnector")) { EPyUtils::FromPython(d["activeConnector"], cObjectContactCylinderTriangle->GetParameters().activeConnector, "ObjectContactCylinderTriangle.activeConnector"); }
         if (EPyUtils::DictItemExists(d, "contactForceUserFunction")) { cObjectContactCylinderTriangle->GetParameters().contactForceUserFunction = d["contactForceUserFunction"]; }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
@@ -240,7 +240,7 @@ public: // AUTO:
         else if (parameterName.compare("constantPullOffForce") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.constantPullOffForce"); } //! AUTO: set parameter
         else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCylinderTriangle.restitutionCoefficient"); } //! AUTO: set parameter
         else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderTriangle.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { cObjectContactCylinderTriangle->GetParameters().impactModel = (ContactImpactModel)py::cast<Index>(value); } //! AUTO: set parameter
+        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactCylinderTriangle->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCylinderTriangle.impactModel"); } //! AUTO: set parameter
         else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderTriangle->GetParameters().activeConnector, "ObjectContactCylinderTriangle.activeConnector"); } //! AUTO: set parameter
         else if (parameterName.compare("contactForceUserFunction") == 0) { cObjectContactCylinderTriangle->GetParameters().contactForceUserFunction = value; } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCylinderTriangle->GetShow(), "ObjectContactCylinderTriangle.Vshow"); } //! AUTO: set parameter

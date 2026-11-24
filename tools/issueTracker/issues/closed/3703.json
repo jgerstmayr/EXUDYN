@@ -1,0 +1,17 @@
+{
+  "number": 3703,
+  "title": "An enumeration parameter takes any int: MarkerType -1 is undefined behaviour, the sanitizer job reported it",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "The UndefinedBehaviorSanitizer of the GitLab job sanitizers_linux (2026-11-24) reported 'load of value 4294967295, which is not a valid value for type Type' in MainMarkerBodyUser.h (GetParameter of providedMarkerType), MainObjectConnectorUser.h (requestedMarkerType) and the pybind11 type caster: parameterConversionTest.py writes the probe -1 into these parameters, which are converted by a plain cast, and reads them back; Marker::Type has no fixed underlying type, so -1 is not a value of it. The enum class parameters (impactModel, bearingModel, primitiveType, loadType, rotationMode) took -1 and 7 as well, without undefined behaviour but as values outside the enumeration. Every enumeration parameter is converted by one function that refuses a value outside 0 to its largest value (for MarkerType every combination of its bits), from the class, the dictionary and SetParameter.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "dateResolved": "2026-11-24 15:08",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/generators/itemHeaderEmitter.py",
+  "releaseNotes": "An enumeration parameter (MarkerType, ContactImpactModel, JournalBearingModel, ContactPrimitiveType, DistributedLoadType, MarkerRotationMode) refuses a value outside its enumeration and an item index; a MarkerType of -1 had been undefined behaviour",
+  "resolvedInVersion": "1.13.878"
+}

@@ -83,6 +83,22 @@ rangeCheckForms = {'UReal': 'nonNegative', 'UFloat': 'nonNegative', 'UInt': 'non
                    'PReal': 'positive', 'PFloat': 'positive', 'PInt': 'positive'}
 
 
+def EnumMaximumValue(typeName):
+    """the C++ expression of the largest value an enumeration parameter may take, from definitions/enumTypes.py:
+    every combination of the bits below EndOfEnumList for MarkerType, the last value of an enum class otherwise;
+    a value outside [0, maximum] is not one of the enumeration (for Marker::Type undefined behaviour, #3703)"""
+    if im.definitionsDirectory not in sys.path:
+        sys.path.insert(0, im.definitionsDirectory)
+    from enumTypes import enumTypes
+    enumType = [e for e in enumTypes if e.pythonName == typeName][0]
+    if enumType.bits:
+        return '(Index)' + enumType.Namespace() + '::EndOfEnumList - 1'
+    values = [v.value for v in enumType.values]
+    if values != list(range(len(values))):
+        raise ValueError('EnumMaximumValue: the values of ' + typeName + ' are not 0, 1, 2, ...')
+    return '(Index)' + enumType.cppName + '::' + enumType.values[-1].name
+
+
 def ParameterWriteStatement(parameter, typeCastStr, destStr, pyName, fromDictionary, className):
     """the C++ statement that writes one parameter from Python: the same
     conversion for SetWithDictionary (source d["name"]) and SetParameter (source value); only
@@ -118,10 +134,10 @@ def ParameterWriteStatement(parameter, typeCastStr, destStr, pyName, fromDiction
     if typeCastStr == 'OutputVariableType' and fromDictionary:
         #Index64: the bits of OutputVariableType go beyond 32 (KineticEnergy is bit 32, #2766)
         return destStr + ' = (OutputVariableType)py::cast<Index64>(' + source + ');'
-    if typeName in ['ContactImpactModel', 'JournalBearingModel', 'ContactPrimitiveType', 'DistributedLoadType', 'MarkerRotationMode']: #an enumeration value or its int (#3327, #3335, #3364, #3600, #3613)
-        return destStr + ' = (' + typeName + ')py::cast<Index>(' + source + ');'
-    if typeName == 'MarkerType': #an exu.MarkerType or the int that | gives for a combination (#3103)
-        return destStr + ' = (Marker::Type)py::cast<Index>(' + source + ');'
+    if typeName in ['ContactImpactModel', 'JournalBearingModel', 'ContactPrimitiveType', 'DistributedLoadType', 'MarkerRotationMode',
+                    'MarkerType']: #an enumeration value or its int, for MarkerType also the int that | gives for a combination
+        return ('EPyUtils::EnumFromPython(' + source + ', ' + destStr + ', ' + EnumMaximumValue(typeName)
+                + ', "' + context + '");')
     if typeName in ['Float3', 'Float4', 'ArrayIndex', 'Vector']: #the same overloads as the structure members
         return 'EPyUtils::FromPython(' + source + ', ' + destStr + ', "' + context + '");'
     if typeCastStr in ['bool', 'Real', 'float', 'Index']: #plain scalars: None raises

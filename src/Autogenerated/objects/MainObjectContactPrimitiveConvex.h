@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-13  22:27:06 (last modified)
+* @date         2026-11-24  14:48:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -117,7 +117,7 @@ public: // AUTO:
     {
         if (EPyUtils::DictItemExists(d, "markerNumbers")) { EPyUtils::ItemIndexFromPython<MarkerIndex>(d["markerNumbers"], cObjectContactPrimitiveConvex->GetParameters().markerNumbers); }
         if (EPyUtils::DictItemExists(d, "nodeNumber")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["nodeNumber"], cObjectContactPrimitiveConvex->GetParameters().nodeNumber); }
-        if (EPyUtils::DictItemExists(d, "primitiveType")) { cObjectContactPrimitiveConvex->GetParameters().primitiveType = (ContactPrimitiveType)py::cast<Index>(d["primitiveType"]); }
+        if (EPyUtils::DictItemExists(d, "primitiveType")) { EPyUtils::EnumFromPython(d["primitiveType"], cObjectContactPrimitiveConvex->GetParameters().primitiveType, (Index)ContactPrimitiveType::Cone, "ObjectContactPrimitiveConvex.primitiveType"); }
         if (EPyUtils::DictItemExists(d, "radius")) { EPyUtils::FromPython(d["radius"], cObjectContactPrimitiveConvex->GetParameters().radius, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius"); }
         if (EPyUtils::DictItemExists(d, "radius1")) { EPyUtils::FromPython(d["radius1"], cObjectContactPrimitiveConvex->GetParameters().radius1, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius1"); }
         if (EPyUtils::DictItemExists(d, "length")) { EPyUtils::FromPython(d["length"], cObjectContactPrimitiveConvex->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.length"); }
@@ -134,7 +134,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "constantPullOffForce")) { EPyUtils::FromPython(d["constantPullOffForce"], cObjectContactPrimitiveConvex->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.constantPullOffForce"); }
         if (EPyUtils::DictItemExists(d, "restitutionCoefficient")) { EPyUtils::FromPython(d["restitutionCoefficient"], cObjectContactPrimitiveConvex->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactPrimitiveConvex.restitutionCoefficient"); }
         if (EPyUtils::DictItemExists(d, "minimumImpactVelocity")) { EPyUtils::FromPython(d["minimumImpactVelocity"], cObjectContactPrimitiveConvex->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.minimumImpactVelocity"); }
-        if (EPyUtils::DictItemExists(d, "impactModel")) { cObjectContactPrimitiveConvex->GetParameters().impactModel = (ContactImpactModel)py::cast<Index>(d["impactModel"]); }
+        if (EPyUtils::DictItemExists(d, "impactModel")) { EPyUtils::EnumFromPython(d["impactModel"], cObjectContactPrimitiveConvex->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactPrimitiveConvex.impactModel"); }
         if (EPyUtils::DictItemExists(d, "activeConnector")) { EPyUtils::FromPython(d["activeConnector"], cObjectContactPrimitiveConvex->GetParameters().activeConnector, "ObjectContactPrimitiveConvex.activeConnector"); }
         if (EPyUtils::DictItemExists(d, "contactForceUserFunction")) { cObjectContactPrimitiveConvex->GetParameters().contactForceUserFunction = d["contactForceUserFunction"]; }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
@@ -215,7 +215,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactPrimitiveConvex->GetParameters().markerNumbers); } //! AUTO: set parameter
         else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactPrimitiveConvex->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("primitiveType") == 0) { cObjectContactPrimitiveConvex->GetParameters().primitiveType = (ContactPrimitiveType)py::cast<Index>(value); } //! AUTO: set parameter
+        else if (parameterName.compare("primitiveType") == 0) { EPyUtils::EnumFromPython(value, cObjectContactPrimitiveConvex->GetParameters().primitiveType, (Index)ContactPrimitiveType::Cone, "ObjectContactPrimitiveConvex.primitiveType"); } //! AUTO: set parameter
         else if (parameterName.compare("radius") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().radius, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius"); } //! AUTO: set parameter
         else if (parameterName.compare("radius1") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().radius1, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius1"); } //! AUTO: set parameter
         else if (parameterName.compare("length") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.length"); } //! AUTO: set parameter
@@ -232,7 +232,7 @@ public: // AUTO:
         else if (parameterName.compare("constantPullOffForce") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.constantPullOffForce"); } //! AUTO: set parameter
         else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactPrimitiveConvex.restitutionCoefficient"); } //! AUTO: set parameter
         else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { cObjectContactPrimitiveConvex->GetParameters().impactModel = (ContactImpactModel)py::cast<Index>(value); } //! AUTO: set parameter
+        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactPrimitiveConvex->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactPrimitiveConvex.impactModel"); } //! AUTO: set parameter
         else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().activeConnector, "ObjectContactPrimitiveConvex.activeConnector"); } //! AUTO: set parameter
         else if (parameterName.compare("contactForceUserFunction") == 0) { cObjectContactPrimitiveConvex->GetParameters().contactForceUserFunction = value; } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactPrimitiveConvex->GetShow(), "ObjectContactPrimitiveConvex.Vshow"); } //! AUTO: set parameter

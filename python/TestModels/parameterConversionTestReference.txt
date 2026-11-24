@@ -629,6 +629,42 @@ outcome: !ExudynValueError !ExudynValueError int=2.0 !ExudynTypeError !ExudynTyp
   VisualizationSettings.raytracer.advanced: searchTreeFactor(attribute,dict) tilesPerThread(attribute,dict)
   VisualizationSettings.sensors.traces: positionsShowEvery(attribute,dict) triadsShowEvery(attribute,dict) vectorsShowEvery(attribute,dict)
 
+outcome: !ExudynValueError ContactImpactModel ContactImpactModel !ExudynTypeError !ExudynTypeError ContactImpactModel !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  ObjectContactCircleCurve: impactModel(class,dict,set)
+  ObjectContactConeCone: impactModel(class,dict,set)
+  ObjectContactConeTriangle: impactModel(class,dict,set)
+  ObjectContactConvexConvex: impactModel(class,dict,set)
+  ObjectContactCoordinate: impactModel(class,dict,set)
+  ObjectContactCurveCurve: impactModel(class,dict,set)
+  ObjectContactCurveTriangle: impactModel(class,dict,set)
+  ObjectContactCylinderCylinder: impactModel(class,dict,set)
+  ObjectContactCylinderTriangle: impactModel(class,dict,set)
+  ObjectContactPrimitiveConvex: impactModel(class,dict,set)
+  ObjectContactSphereCurve: impactModel(class,dict,set)
+  ObjectContactSphereCylinder: impactModel(class,dict,set)
+  ObjectContactSphereSphere: impactModel(class,dict,set)
+  ObjectContactSphereTorus: impactModel(class,dict,set)
+  ObjectContactSphereTriangle: impactModel(class,dict,set)
+
+outcome: !ExudynValueError ContactPrimitiveType ContactPrimitiveType !ExudynTypeError !ExudynTypeError ContactPrimitiveType !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  ObjectContactPrimitiveConvex: primitiveType(class,dict,set)
+
+outcome: !ExudynValueError DistributedLoadType DistributedLoadType !ExudynTypeError !ExudynTypeError DistributedLoadType !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  LoadDistributed: distributedLoadType(class,dict,set)
+
+outcome: !ExudynValueError JournalBearingModel !ExudynValueError !ExudynTypeError !ExudynTypeError JournalBearingModel !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  ObjectJournalBearing: bearingModel(class,dict,set)
+
+outcome: !ExudynValueError MarkerRotationMode MarkerRotationMode !ExudynTypeError !ExudynTypeError MarkerRotationMode !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  MarkerSuperElementRigid: rotationMode(class,dict,set) useAlternativeApproach(set)
+
+outcome: !ExudynValueError MarkerRotationMode MarkerRotationMode !ExudynTypeError !ExudynTypeError MarkerRotationMode !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError MarkerRotationMode
+  MarkerSuperElementRigid: useAlternativeApproach(class,dict)
+
+outcome: !ExudynValueError MarkerType MarkerType !ExudynTypeError !ExudynTypeError MarkerType !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  MarkerBodyUser: providedMarkerType(class,dict,set)
+  ObjectConnectorUser: requestedMarkerType(class,dict,set)
+
 outcome: !ExudynValueError float=0.0 float=2.0 float=2.5 !ExudynTypeError float=1.0 !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   LoadDistributed: pointWeight(class,dict,set)
   ObjectALEANCFCable2D: axialDamping(set) axialStiffness(set) bendingDamping(set) bendingStiffness(set) length(set) massPerLength(set) movingMassFactor(set) physicsAxialDamping(set) physicsAxialStiffness(set) physicsBendingDamping(set) physicsBendingStiffness(set) physicsLength(set) physicsMassPerLength(set) physicsMovingMassFactor(set)
@@ -849,32 +885,6 @@ outcome: !TypeError !TypeError !TypeError !TypeError !TypeError !TypeError !Type
 outcome: !TypeError !TypeError !TypeError !TypeError !TypeError !TypeError list2=[1.0,2.0] list3=[1.0,2.0,3.0] list4=[1.0,2.0,3.0,4.0] list3=[1.0,2.0,3.0] !TypeError !TypeError !TypeError list2=[0.0,1.0] !TypeError
   VisualizationSettings.sensors.traces: traceColors(attribute)
 
-outcome: ContactImpactModel ContactImpactModel ContactImpactModel !RuntimeError !RuntimeError ContactImpactModel !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError ContactImpactModel ContactImpactModel !RuntimeError !RuntimeError
-  ObjectContactCircleCurve: impactModel(class,dict,set)
-  ObjectContactConeCone: impactModel(class,dict,set)
-  ObjectContactConeTriangle: impactModel(class,dict,set)
-  ObjectContactConvexConvex: impactModel(class,dict,set)
-  ObjectContactCoordinate: impactModel(class,dict,set)
-  ObjectContactCurveCurve: impactModel(class,dict,set)
-  ObjectContactCurveTriangle: impactModel(class,dict,set)
-  ObjectContactCylinderCylinder: impactModel(class,dict,set)
-  ObjectContactCylinderTriangle: impactModel(class,dict,set)
-  ObjectContactPrimitiveConvex: impactModel(class,dict,set)
-  ObjectContactSphereCurve: impactModel(class,dict,set)
-  ObjectContactSphereCylinder: impactModel(class,dict,set)
-  ObjectContactSphereSphere: impactModel(class,dict,set)
-  ObjectContactSphereTorus: impactModel(class,dict,set)
-  ObjectContactSphereTriangle: impactModel(class,dict,set)
-
-outcome: ContactPrimitiveType ContactPrimitiveType ContactPrimitiveType !RuntimeError !RuntimeError ContactPrimitiveType !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError ContactPrimitiveType ContactPrimitiveType !RuntimeError !RuntimeError
-  ObjectContactPrimitiveConvex: primitiveType(class,dict,set)
-
-outcome: DistributedLoadType DistributedLoadType DistributedLoadType !RuntimeError !RuntimeError DistributedLoadType !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError DistributedLoadType DistributedLoadType !RuntimeError !RuntimeError
-  LoadDistributed: distributedLoadType(class,dict,set)
-
-outcome: JournalBearingModel JournalBearingModel JournalBearingModel !RuntimeError !RuntimeError JournalBearingModel !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError JournalBearingModel JournalBearingModel !RuntimeError !RuntimeError
-  ObjectJournalBearing: bearingModel(class,dict,set)
-
 outcome: LoadIndex LoadIndex
   LoadCoordinate: (defaults)
   LoadDistributed: (defaults)
@@ -914,16 +924,6 @@ outcome: MarkerIndex MarkerIndex MarkerIndex !ExudynTypeError !ExudynTypeError M
   LoadTorqueVector: markerNumber(class,dict,set)
   MarkerRigidCurve: markerNumber(class,dict,set)
   SensorMarker: markerNumber(class,dict,set)
-
-outcome: MarkerRotationMode MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError MarkerRotationMode !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError
-  MarkerSuperElementRigid: rotationMode(class,dict,set) useAlternativeApproach(set)
-
-outcome: MarkerRotationMode MarkerRotationMode MarkerRotationMode !RuntimeError !RuntimeError MarkerRotationMode !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError MarkerRotationMode MarkerRotationMode !RuntimeError MarkerRotationMode
-  MarkerSuperElementRigid: useAlternativeApproach(class,dict)
-
-outcome: MarkerType MarkerType MarkerType !RuntimeError !RuntimeError MarkerType !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError MarkerType MarkerType !RuntimeError !RuntimeError
-  MarkerBodyUser: providedMarkerType(class,dict,set)
-  ObjectConnectorUser: requestedMarkerType(class,dict,set)
 
 outcome: MaterialIndex MaterialIndex MaterialIndex !ExudynTypeError !ExudynTypeError MaterialIndex !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   ObjectSolidFEM: materialNumber(class,dict,set)

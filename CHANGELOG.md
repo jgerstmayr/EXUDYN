@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 808 | 1.13.877 |
+| 1.13 | Newborn | 809 | 1.13.878 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.878** `FIX` `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An enumeration parameter takes any int: MarkerType -1 is undefined behaviour, the sanitizer job reported it (#3703)
+  - description: The UndefinedBehaviorSanitizer of the GitLab job sanitizers\_linux (2026-11-24) reported 'load of value 4294967295, which is not a valid value for type Type' in MainMarkerBodyUser.h (GetParameter of providedMarkerType), MainObjectConnectorUser.h (requestedMarkerType) and the pybind11 type caster: parameterConversionTest.py writes the probe -1 into these parameters, which are converted by a plain cast, and reads them back; Marker::Type has no fixed underlying type, so -1 is not a value of it. The enum class parameters (impactModel, bearingModel, primitiveType, loadType, rotationMode) took -1 and 7 as well, without undefined behaviour but as values outside the enumeration. Every enumeration parameter is converted by one function that refuses a value outside 0 to its largest value (for MarkerType every combination of its bits), from the class, the dictionary and SetParameter.
+  - **notes:** An enumeration parameter (MarkerType, ContactImpactModel, JournalBearingModel, ContactPrimitiveType, DistributedLoadType, MarkerRotationMode) refuses a value outside its enumeration and an item index; a MarkerType of -1 had been undefined behaviour
+  - date resolved: **2026-11-24 15:08**, date raised: 2026-11-24
 - **1.13.877** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Matrix3D(0.) and ConstSizeMatrix(0.) compile through the bool constructor: an uninitialized or an empty matrix (#3702)
   - description: SlimMatrixBase has explicit SlimMatrixBase(bool), whose data is not initialized, and ConstSizeMatrixBase(bool init = true), the empty 0 x 0 matrix. A number converts to bool, so Matrix3D K(0.) or {Matrix3D(0.), ...} compiles and leaves the matrix uninitialized (found in ObjectContactCurveTriangle, whose first Jacobian was wrong by a factor of 8.5); with ConstSizeMatrix it is an empty matrix. The constructors from any number other than bool are deleted, so that such a line does not compile; a matrix of zeros is SetAll(0.), a diagonal one SetScalarMatrix.
   - **notes:** SlimMatrix and ConstSizeMatrix refuse a number in the constructor at compile time: Matrix3D(0.) had left the matrix uninitialized, ConstSizeMatrix(0.) had given an empty matrix

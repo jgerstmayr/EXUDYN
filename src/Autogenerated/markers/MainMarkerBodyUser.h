@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  07:57:29 (last modified)
+* @date         2026-11-24  14:48:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -110,7 +110,7 @@ public: // AUTO:
     virtual void SetWithDictionary(const py::dict& d) override
     {
         if (EPyUtils::DictItemExists(d, "bodyNumbers")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["bodyNumbers"], cMarkerBodyUser->GetParameters().bodyNumbers); }
-        if (EPyUtils::DictItemExists(d, "providedMarkerType")) { cMarkerBodyUser->GetParameters().providedMarkerType = (Marker::Type)py::cast<Index>(d["providedMarkerType"]); }
+        if (EPyUtils::DictItemExists(d, "providedMarkerType")) { EPyUtils::EnumFromPython(d["providedMarkerType"], cMarkerBodyUser->GetParameters().providedMarkerType, (Index)Marker::EndOfEnumList - 1, "MarkerBodyUser.providedMarkerType"); }
         if (EPyUtils::DictItemExists(d, "parameters")) { EPyUtils::FromPython(d["parameters"], cMarkerBodyUser->GetParameters().parameters); }
         if (EPyUtils::DictItemExists(d, "positionUserFunction")) { cMarkerBodyUser->GetParameters().positionUserFunction = d["positionUserFunction"]; }
         if (EPyUtils::DictItemExists(d, "positionJacobianUserFunction")) { cMarkerBodyUser->GetParameters().positionJacobianUserFunction = d["positionJacobianUserFunction"]; }
@@ -160,7 +160,7 @@ public: // AUTO:
     {
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("bodyNumbers") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodyUser->GetParameters().bodyNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("providedMarkerType") == 0) { cMarkerBodyUser->GetParameters().providedMarkerType = (Marker::Type)py::cast<Index>(value); } //! AUTO: set parameter
+        else if (parameterName.compare("providedMarkerType") == 0) { EPyUtils::EnumFromPython(value, cMarkerBodyUser->GetParameters().providedMarkerType, (Index)Marker::EndOfEnumList - 1, "MarkerBodyUser.providedMarkerType"); } //! AUTO: set parameter
         else if (parameterName.compare("parameters") == 0) { EPyUtils::FromPython(value, cMarkerBodyUser->GetParameters().parameters); } //! AUTO: set parameter
         else if (parameterName.compare("positionUserFunction") == 0) { cMarkerBodyUser->GetParameters().positionUserFunction = value; } //! AUTO: set parameter
         else if (parameterName.compare("positionJacobianUserFunction") == 0) { cMarkerBodyUser->GetParameters().positionJacobianUserFunction = value; } //! AUTO: set parameter
