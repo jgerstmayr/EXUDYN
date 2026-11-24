@@ -6450,6 +6450,8 @@ CLOSED 2026-11-24: the car on two bogies with running wheels and guide rollers o
 
 2026-11-25 (maintainer: go ahead with the full Jacobian): the full derivative agrees to 2.7e-5 in contactCircleCurveTest.py, but in the coaster on wheels it differs by 30-80 % (rails with section offset on geometrically exact beams, the circle at an offset on an Euler-parameter body) and Newton stalls - not yet taken; next the curve terms at fixed s. [log](exudynRevisionLog2026c.md#rg23-7-10-full)
 
+2026-11-24 (third trial): the change of the curve at fixed s added (a curve-marker function ComputeCurveJacobianDerivative); the remaining difference to the numerical Jacobian lies in the radial direction of the Euler parameters, 0^{-4}$ in their tangent space; the first second of the coaster 19 times faster, but the run still stalls at 5.36 s - not taken; next a restart file before the stall to examine the step in its own state. [log](exudynRevisionLog2026c.md#rg23-7-10-third)
+
 #### **CLOSED_RG23.7.11** A floor for the tube contacts: flexible beams coming to rest on a plane
 
 #3699. no item has a tube against a plane; a lying beam touches a plane along its length, so the closest point is not unique - the contact is a line load, integrated along the segments (penalty at Gauss points). Proposal and question before the implementation.

@@ -7832,6 +7832,31 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   refer to it (237 lines of descriptions down to 124); LawThermalExpansion, LawPlasticityJ2 and LawViscoelasticMaxwell
   keep the laws and refer to it for the integration in the elements.
 - The 17 solid and material test models give their references; the suite and pytest pass.
+<a id="rg23-7-10-third"></a>
+### RG23.7.10 — The analytic Jacobian of ObjectContactCircleCurve, third trial, not yet taken (2026-11-24)
+
+- #3698, open. Added to the second trial the change of the curve at fixed s by its coordinates, as a new curve-marker
+  function `ComputeCurveJacobianDerivative` (d(J_pos^T f)/dq and dv/dq): on MarkerBeamCurve zero for the cables and
+  ObjectANCFBeam, on ObjectBeamGeometricallyExact with sectionOffset from the point p + R o of the cross section,
+  d(G^T tau)/dq at tau = (R o) x f plus G^T f~ (R o)~ G, and the velocity by `RigidBodyNodeVelocity_q`; markers without
+  it (MarkerRigidCurve, MarkerSuperElementCurve) leave the contact to the numerical Jacobian.
+- Measured: contactCircleCurveTest.py (d) unchanged, $2.7\cdot10^{-5}$ (a rail without offset). In
+  rollerCoasterFlexible.py on wheels the difference to the numerical Jacobian at 1.0 s is 30-80 % - but it lies
+  entirely in the radial direction of the Euler parameters of the rail nodes: projected onto the tangent space of the
+  Euler parameters (rows and columns), the difference is $6.8\cdot10^{-5}$ to $8\cdot10^{-4}$ per contact. The radial
+  direction is the one the Euler parameter constraint fixes, so it does not enter the Newton update.
+- The run: the first second in 500 steps and 3.1 s with the analytic Jacobian, against 1775 steps (step reductions)
+  and 58 s with the numerical one - 19 times faster. But the 8 s run stalls at 5.357 s: Newton ends at relative errors
+  of $2\cdot10^{-8}$ to $2\cdot10^{-6}$ (tolerance $10^{-8}$) and the step size goes down to $8\cdot10^{-6}$; the second
+  trial stalled at the same place. The trajectories of the analytic and the numerical run part from 2 s on (1.3 m at
+  4 s, the contacts switching), so the numerical run does not pass the same state.
+- A diagnosis from the stored solution failed: a state set from the solution file (Current and StartOfStep) gives the
+  contacts after 1 s a zero force output but a left-hand side of $10^{12}$ to $10^{13}$, so the stored data of the
+  contacts do not reproduce their state in the run; the comparisons at 5.34 s are not valid.
+- Not taken; the patch kept outside the repository (jac3698_third.diff). Next: a restart file of the analytic run
+  before 5.35 s, so that the stalled step can be examined in the run's own state (the item outputs, the closest point,
+  a numerical Jacobian of that step) - whether a Jacobian term, the noise of the closest-point iteration or a contact
+  event stops Newton.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 
