@@ -111,6 +111,12 @@ gives the results of `ObjectJointSliding`, to round-off.
 scaled by the factor; before, they were drawn in the global orientation as soon as the factor was not 1. The height
 of the 2D beams turns with the scaled angle and keeps its length.
 
+**`MaterialSolidUser` with a history** (#3690): `numberOfHistoryVariables` per integration point; the
+`stressUserFunction` gets the history of the start of the step `h0` and as stored now `h`, and returns the stress and
+the updated history, which the element keeps in its data node. Plasticity, viscous and damage laws are written as user
+laws: `materialSolidUserHistoryTest.py` reproduces `LawPlasticityJ2` and `LawViscoelasticMaxwell` to round-off. The
+output variable `HistoryLocal` gives the history of a material at a local position or a mesh node.
+
 **Contour plots of beams with a cross section** (#3677): `ObjectBeamGeometricallyExact` and `ObjectANCFBeam` drawn
 with a `sectionGeometry` show the contour colors on the section; before, only the line drawing had them, and a contour
 plot of their strains or section forces showed nothing.

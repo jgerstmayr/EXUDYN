@@ -2801,7 +2801,7 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(nNodes, points);
 	if (nHistory != 0 && dataNode == EXUstd::InvalidIndex)
 	{
-		errorString = "ObjectSolidTetrahedron: the material has plasticity or viscoelasticity, whose history needs a NodeGenericData with "
+		errorString = "ObjectSolidTetrahedron: the material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), which needs a NodeGenericData with "
 			+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates as dataNodeNumber";
 		return false;
 	}
@@ -2943,7 +2943,7 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(elements.NumberOfColumns(), points);
 	if (nHistory != 0 && nData != nElements)
 	{
-		errorString = "ObjectSolidFEM: the material has plasticity or viscoelasticity, whose history needs one NodeGenericData with "
+		errorString = "ObjectSolidFEM: the material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), which needs one NodeGenericData with "
 			+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates per element in dataNodeNumbers, " + EXUstd::ToString(nElements)
 			+ " data nodes, but there are " + EXUstd::ToString(nData) + "; FEMinterface.CreateSolidFEM adds them";
 		return false;

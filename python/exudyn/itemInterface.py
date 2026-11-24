@@ -2410,14 +2410,14 @@ class MaterialSolidUserStressUserFunction(Protocol):
 
         E_t (np.ndarray): :math:`\dot \Em \in \Rcal^6` the rate of the strain
 
-        h0 (np.ndarray): the history of the point at the start of the step; empty, as the material has no history variables
+        h0 (np.ndarray): :math:`\hv_0 \in \Rcal^{n_h}` the history of the point at the start of the step, :math:`n_h` = numberOfHistoryVariables; empty without history
 
-        h (np.ndarray): the history of the point as stored now; empty, as the material has no history variables
+        h (np.ndarray): :math:`\hv \in \Rcal^{n_h}` the history of the point as stored now: the update of the last converged Newton solve of the step, :math:`\hv_0` before it
 
         parameters (np.ndarray): :math:`\mathbf{p}_{par}` the vector userParameters of the material
 
     Returns:
-        np.ndarray: :math:`\Sm \in \Rcal^6`, the second Piola-Kirchhoff stress, as list or numpy array
+        np.ndarray: :math:`[\Sm,\, \hv_1] \in \Rcal^{6 + n_h}`, the second Piola-Kirchhoff stress and the updated history of the point, as list or numpy array
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, X: np.ndarray, E: np.ndarray, E_t: np.ndarray, h0: np.ndarray, h: np.ndarray, parameters: np.ndarray) -> np.ndarray: ...
 
@@ -13239,6 +13239,8 @@ class MaterialSolidUser:
 
         userParameters: the parameters of the law, the argument parameters of the stressUserFunction
 
+        numberOfHistoryVariables: the number of history variables per integration point, at most 48; the stressUserFunction returns their update after the stress, the elements keep them in their data nodes
+
         damping: the law of the damping group; with its defaults the material has no damping; a law of the group damping, default LawDampingRayleigh()
 
         thermalExpansion: the law of the group thermalExpansion; with its defaults the material has no thermal strain; a law of the group thermalExpansion, default LawThermalExpansion()
@@ -13251,11 +13253,12 @@ class MaterialSolidUser:
         The solid law is active if stressUserFunction is not zero.
 
     """
-    def __init__(self, name = '', density = 0., stressUserFunction = 0, userParameters = [], damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
+    def __init__(self, name = '', density = 0., stressUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
         self.stressUserFunction = stressUserFunction
         self.userParameters = userParameters
+        self.numberOfHistoryVariables = numberOfHistoryVariables
         self.damping = LawDampingRayleigh() if damping is None else damping
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
@@ -13267,6 +13270,7 @@ class MaterialSolidUser:
         yield 'density', self.density
         yield 'stressUserFunction', self.stressUserFunction
         yield 'userParameters', self.userParameters
+        yield 'numberOfHistoryVariables', self.numberOfHistoryVariables
         yield 'damping', dict(self.damping)
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)

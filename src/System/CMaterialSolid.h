@@ -35,6 +35,7 @@ namespace MaterialSolid
 		Real time = 0.;
 		Index itemNumber = -1;
 		const Real* referencePositions = nullptr;
+		const Real* history = nullptr; //!< the history of the points of the element as stored now, h (#3690); nullptr: that of the start of the step
 	};
 
 	//! the values of the integration point that a recorded law reads by mbs.GetObjectOutputBody(itemNumber, type, X)
@@ -44,9 +45,10 @@ namespace MaterialSolid
 	//! the stress S (Voigt) of the stressUserFunction of the material at the point X for the strain E and its rate E_t
 	//! (Voigt, engineering shear); with D and D_t not nullptr its derivatives by E and by E_t: of a symbolic function by
 	//! the derivative of its recording, of a Python function by central differences; pointValues (userLawPointValuesSize)
-	//! are read by the recording; in evaluateUserFunctions.cpp (#3688)
+	//! are read by the recording; h0, h the history of the point at the start of the step and as stored now, h1 the
+	//! updated history (nullptr: not needed), each material.userHistorySize values (#3690); in evaluateUserFunctions.cpp (#3688)
 	void UserStress(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Real* pointValues,
-		const Vector6D& E, const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t);
+		const Real* h0, const Real* h, Real* h1, const Vector6D& E, const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t);
 
 	//! the index pairs of the Voigt components
 	static const Index voigtI[6] = { 0, 1, 2, 1, 0, 0 };

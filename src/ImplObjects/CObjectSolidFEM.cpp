@@ -31,10 +31,11 @@ const CMaterial& CObjectSolidFEM::GetMaterial() const
 
 //! what the stressUserFunction of a MaterialSolidUser gets: the system, the current time, the number of the object and
 //! the reference positions of the nodes of an element (#3688)
-MaterialSolid::UserLawContext CObjectSolidFEM::UserLawContext(const Real* referencePositions) const
+MaterialSolid::UserLawContext CObjectSolidFEM::UserLawContext(const Real* referencePositions, const Real* history) const
 {
 	MaterialSolid::UserLawContext context;
 	if (GetMaterial().solidLaw != MaterialSolidLaw::User) { return context; }
+	context.history = history;
 	context.system = &GetCSystemData()->GetMainSystemBacklink();
 	context.time = GetCSystemData()->GetConfigurationTime(ConfigurationType::Current);
 	context.itemNumber = GetObjectNumber();
@@ -189,7 +190,7 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 	const Real* history = ElementHistory(*this, element, ConfigurationType::StartOfStep);
 	const Real timeStep = StepSize(*this);
 	const Real* S0 = ElementInitialStress(*this, element, numberOfPoints);
-	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), ElementHistory(*this, element, ConfigurationType::Current));
 	if (computeJacobian && parameters.numericalJacobian)
 	{
 		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, false, jacobianX, jacobianV, history, nullptr, timeStep, S0, &userContext);
@@ -299,7 +300,7 @@ Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
 		GetElementCoordinates(e, X, u, &v, ConfigurationType::Current);
-		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), ElementHistory(*this, e, ConfigurationType::Current));
 		ElementForces(GetMaterial(), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
 			&nodalMass[e * nNodes * nNodes], parameters.linearKinematics, parameters.meanDilatation, u, v, ElementTemperatures(e, temperatureValues),
 			forces, false, unused, unused, ElementHistory(*this, e, ConfigurationType::StartOfStep), historyNew, timeStep, ElementInitialStress(*this, e, numberOfPoints),
@@ -588,7 +589,7 @@ bool CObjectSolidFEM::GetOutputVariableIntegrationPoints(OutputVariableType vari
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
 		GetElementCoordinates(e, X, u, nullptr, configuration);
-		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), ElementHistory(*this, e, configuration));
 		IntegrationPointValues(variableType, GetMaterial(), nNodes, numberOfPoints, parameters.linearKinematics, X, u,
 			ElementTemperatures(e, temperatureValues), ElementHistory(*this, e, configuration), ElementInitialStress(*this, e, numberOfPoints),
 			e * numberOfPoints, value, &userContext);
@@ -612,7 +613,7 @@ OutputVariableType CObjectSolidFEM::GetOutputVariableTypesSuperElement(Index mes
 	CHECKandTHROW(meshNodeNumber < GetNumberOfMeshNodes(), "CObjectSolidFEM::GetOutputVariableTypesSuperElement: meshNodeNumber out of range ", ExudynIndexError);
 	return (OutputVariableType)((Index64)GetCNode(meshNodeNumber)->GetOutputVariableTypes() + (Index64)OutputVariableType::StrainLocal +
 		(Index64)OutputVariableType::StressLocal + (Index64)OutputVariableType::Strain + (Index64)OutputVariableType::Stress +
-		(Index64)OutputVariableType::StrainPlasticLocal + (Index64)OutputVariableType::Temperature);
+		(Index64)OutputVariableType::StrainPlasticLocal + (Index64)OutputVariableType::Temperature + (Index64)OutputVariableType::HistoryLocal);
 }
 
 void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableType, Index meshNodeNumber, ConfigurationType configuration, Vector& value) const
@@ -621,6 +622,23 @@ void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableT
 	if (variableType == OutputVariableType::Temperature) //the prescribed temperature, or the reference temperature (#3586)
 	{
 		value.SetVector({ parameters.temperature.NumberOfItems() != 0 ? parameters.temperature[meshNodeNumber] : GetMaterial().referenceTemperature });
+		return;
+	}
+	if (variableType == OutputVariableType::HistoryLocal) //the field of the history of the points, averaged over the elements of the node (#3690)
+	{
+		PreCompute();
+		const Index nNodes = NodesPerElement();
+		const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
+		const Index start = nodeElementsStart[meshNodeNumber], end = nodeElementsStart[meshNodeNumber + 1];
+		value.SetNumberOfItems((parameters.dataNodeNumbers.NumberOfItems() && end > start) ? nHistory : 0);
+		value.SetAll(0.);
+		Real field[maxHistory];
+		for (Index k = start; k < end && value.NumberOfItems(); k++)
+		{
+			const Index element = nodeElements[k] / maxNodes;
+			PointFieldAt(ElementHistory(*this, element, configuration), nHistory, numberOfPoints, NodeLocalPosition(nNodes, nodeElements[k] % maxNodes), field);
+			for (Index i = 0; i < nHistory; i++) { value[i] += field[i] / (Real)(end - start); }
+		}
 		return;
 	}
 	if (variableType == OutputVariableType::StrainLocal || variableType == OutputVariableType::StressLocal ||
@@ -641,10 +659,10 @@ void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableT
 			GetElementCoordinates(element, X, u, nullptr, configuration);
 			Real temperatureValues[maxNodes];
 			const Real* history = ElementHistory(*this, element, configuration);
-			const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+			const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), history);
 			sum += StrainOrStressAt(variableType, material, nNodes, numberOfPoints, parameters.linearKinematics, X, u,
 				NodeLocalPosition(nNodes, localNode), ElementTemperatures(element, temperatureValues),
-				MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? history : nullptr,
+				(MaterialIsGroupActive(material, MaterialGroup::Plasticity) || material.solidLaw == MaterialSolidLaw::User) ? history : nullptr,
 				ElementInitialStress(*this, element, numberOfPoints), &userContext); //the fields of the points at the node (#3596, #3597, #3598)
 		}
 		if (end > start) { sum *= 1. / (Real)(end - start); }

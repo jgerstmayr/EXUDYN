@@ -34,10 +34,11 @@ const CMaterial& CObjectSolidTetrahedron::GetMaterial() const
 
 //! what the stressUserFunction of a MaterialSolidUser gets: the system, the current time, the number of the object and
 //! the reference positions of the nodes of an element (#3688)
-MaterialSolid::UserLawContext CObjectSolidTetrahedron::UserLawContext(const Real* referencePositions) const
+MaterialSolid::UserLawContext CObjectSolidTetrahedron::UserLawContext(const Real* referencePositions, const Real* history) const
 {
 	MaterialSolid::UserLawContext context;
 	if (GetMaterial().solidLaw != MaterialSolidLaw::User) { return context; }
+	context.history = history;
 	context.system = &GetCSystemData()->GetMainSystemBacklink();
 	context.time = GetCSystemData()->GetConfigurationTime(ConfigurationType::Current);
 	context.itemNumber = GetObjectNumber();
@@ -149,7 +150,7 @@ void CObjectSolidTetrahedron::ComputeElementForces(const ConstSizeVector<maxCoor
 	PreCompute();
 	ElementVector X;
 	GetNodalPositions(X, ConfigurationType::Reference);
-	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), DataNodeHistory(*this, ConfigurationType::Current));
 	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, computeJacobian, jacobianX, jacobianV,
 		DataNodeHistory(*this, ConfigurationType::StartOfStep), nullptr, StepSize(*this), InitialStress(*this), &userContext); //the history of the start of the step (#3545)
@@ -169,7 +170,7 @@ Real CObjectSolidTetrahedron::PostNewtonStepBody(Real& recommendedStepSize)
 	Real historyNew[maxPoints * maxHistory];
 	ElementVector X;
 	GetNodalPositions(X, ConfigurationType::Reference);
-	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), DataNodeHistory(*this, ConfigurationType::Current));
 	ElementForces(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 		nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, u, v, NodalTemperatures(), forces, false, unused, unused,
 		DataNodeHistory(*this, ConfigurationType::StartOfStep), historyNew, StepSize(*this), InitialStress(*this), &userContext);
@@ -235,7 +236,7 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		PreCompute();
 		ElementVector X;
 		GetNodalPositions(X, ConfigurationType::Reference);
-		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), DataNodeHistory(*this, ConfigurationType::Current));
 		ElementJacobianNumerical(GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints, gradients.GetDataPointer(), weights.GetDataPointer(),
 			nodalMass.GetDataPointer(), parameters.linearKinematics, parameters.meanDilatation, X, u, v, NodalTemperatures(), jacobianX, jacobianV,
 			DataNodeHistory(*this, ConfigurationType::StartOfStep), StepSize(*this), InitialStress(*this), &userContext);
@@ -395,7 +396,7 @@ bool CObjectSolidTetrahedron::GetOutputVariableIntegrationPoints(OutputVariableT
 	GetNodalDisplacements(u, configuration);
 	const bool vector3D = variableType == OutputVariableType::Position || variableType == OutputVariableType::Displacement;
 	value.SetNumberOfRowsAndColumns(numberOfPoints, vector3D ? 3 : 6);
-	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), DataNodeHistory(*this, configuration));
 	SolidTetrahedron::IntegrationPointValues(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints,
 		parameters.linearKinematics, X, u, NodalTemperatures(), DataNodeHistory(*this, configuration), InitialStress(*this), 0, value, &userContext);
 	return true;
@@ -421,11 +422,20 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		GetNodalDisplacements(u, configuration);
 		PreCompute(); //numberOfPoints
 		const Real* history = DataNodeHistory(*this, configuration);
-		const bool plastic = history && MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity);
-		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer());
+		const bool pointHistory = history && (MaterialIsGroupActive(GetMaterial(), MaterialGroup::Plasticity) || GetMaterial().solidLaw == MaterialSolidLaw::User);
+		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), history);
 		value.CopyFrom(SolidTetrahedron::StrainOrStressAt(variableType, GetMaterial(), parameters.nodeNumbers.NumberOfItems(), numberOfPoints,
-			parameters.linearKinematics, X, u, localPosition, NodalTemperatures(), plastic ? history : nullptr,
+			parameters.linearKinematics, X, u, localPosition, NodalTemperatures(), pointHistory ? history : nullptr,
 			InitialStress(*this), &userContext)); //the fields of the points at the local position (#3550, #3596, #3597, #3598)
+		break;
+	}
+	case OutputVariableType::HistoryLocal: //the field of the history of the points at the local position (#3690)
+	{
+		PreCompute(); //numberOfPoints
+		const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
+		const Real* history = DataNodeHistory(*this, configuration);
+		value.SetNumberOfItems(history ? nHistory : 0);
+		if (history && nHistory) { SolidTetrahedron::PointFieldAt(history, nHistory, numberOfPoints, localPosition, value.GetDataPointer()); }
 		break;
 	}
 	case OutputVariableType::Temperature: //the interpolated temperature, or the reference temperature (#3586)

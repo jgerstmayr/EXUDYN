@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.881.dev1
+- Exudyn version = 1.13.882.dev1
 - last change = 2026-11-24
-- Number of issues = 3705
-- Number of resolved issues = 3658 (881 in current version)
+- Number of issues = 3706
+- Number of resolved issues = 3659 (882 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9054,9 +9054,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MaterialSolidUser: a postNewtonUserFunction for switching states (#3691)
   - description: postNewtonUserFunction(mbs, t, itemNumber, X, E, E\_t, h0, h, parameters) per integration point returns the error, a recommended step size and the new history, as the postNewtonStepUserFunction of ObjectGenericDAE; the discontinuous iteration of the solver repeats the step. Test: a stick/slip hysteresis (Prandtl element).
   - date raised: 2026-11-24
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` MaterialSolidUser: history variables of the integration points (#3690)
-  - description: numberOfHistoryVariables of MaterialSolidUser; the data node of an element holds them per integration point; the stress function gets h0 (start of step) and h (current) and returns the new history h1, written after each Newton solve; output HistoryLocal at the nodes. Tests: J2 with linear hardening against LawPlasticityJ2, generalized Maxwell against LawViscoelasticMaxwell.
-  - date raised: 2026-11-24
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21
@@ -9210,3 +9207,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` A symbolic user function used by items of two living systems, solved with threads, corrupts the heap (#3705)
+  - description: One recording of CreateSymbolicUserFunction assigned to the loads (or the material) of a SystemContainer, then to those of a second SystemContainer while the first is still alive, both solved with simulationSettings.parallel.numberOfThreads = 2: the process ends with heap corruption (0xc0000374) or an access violation, also garbage text in an error (UnicodeDecodeError); the same recording solved 5 times in one system, or a new recording per system, is fine. Found with MaterialSolidUser (materialSolidUserTest.py keeps a system for its SolutionViewer and solves again in two threads: it passed by chance) and reproduced with LoadForceVector on 40 mass points. Present since the thread copies of the recordings (PrepareThreads, CurrentThreadCopy); the cause is not found yet.
+  - date raised: 2026-11-24

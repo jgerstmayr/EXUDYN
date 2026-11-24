@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 812 | 1.13.881 |
+| 1.13 | Newborn | 813 | 1.13.882 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.882** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MaterialSolidUser: history variables of the integration points (#3690)
+  - description: numberOfHistoryVariables of MaterialSolidUser; the data node of an element holds them per integration point; the stress function gets h0 (start of step) and h (current) and returns the new history h1, written after each Newton solve; output HistoryLocal at the nodes. Tests: J2 with linear hardening against LawPlasticityJ2, generalized Maxwell against LawViscoelasticMaxwell.
+  - **notes:** MaterialSolidUser.numberOfHistoryVariables: the stressUserFunction gets the history of its point at the start of the step and as stored now and returns the stress and the updated history, which the elements keep in their data nodes; plasticity and Maxwell laws as user laws reproduce LawPlasticityJ2 and LawViscoelasticMaxwell; the output variable HistoryLocal; mbs.systemData.GetTime is also read in the derivative of a recording
+  - date resolved: **2026-11-24 16:39**, date raised: 2026-11-24
 - **1.13.881** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Beams drawn with a deformation scale: the rotations of the cross sections scaled too (#3704)
   - description: With bodies.deformationScaleFactor the beams are drawn at the reference position plus the scaled displacement, but the cross sections of the 3D beams keep their current rotation, and the section of a 2D beam, drawn from the points at its height, shrinks as it turns. Everything is scaled (maintainer 2026-11-24, for quality, not performance): the rotation of a 3D section relative to the reference rotation by its rotation vector, R0 exp(s log(R0^T R)); a point off the axis of a 2D beam turned by the scaled angle of its offset, with its length scaled.
   - **notes:** Beams drawn with bodies.deformationScaleFactor: the cross sections of the 3D beams turn by the scaled rotation relative to the reference (they had been drawn unrotated with a factor other than 1), the height of the 2D beams by the scaled angle

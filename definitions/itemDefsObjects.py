@@ -7315,7 +7315,7 @@ definitions.append(ItemDefinition(
     //! the material of the object
     const CMaterial& GetMaterial() const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
-    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions) const;
+    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
     virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
     //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
@@ -7487,6 +7487,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVStrainLocal, r"""$\Em$Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain"""),
         ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 (#3596) -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain (#3575)"""),
         ItemOutputVariable(OVTemperature, r"""$T(\xi,\eta,\zeta) = \sum_i N_i T_i$the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material (#3586)"""),
+        ItemOutputVariable(OVHistoryLocal, r"""$\hv$the history variables of the material at the local position, from their values at the integration points as StrainPlasticLocal: the numberOfHistoryVariables of MaterialSolidUser, the 7 of LawPlasticityJ2, 6 per branch of LawViscoelasticMaxwell; empty without the data node; as contour, the component chooses one"""),
         ItemOutputVariable(OVStressLocal, r"""$\Sm$second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress"""),
         ItemOutputVariable(OVStrain, r"""$\mathbf{e}$Euler-Almansi strain in global coordinates at the local position, $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$, engineering shear strains as StrainLocal"""),
         ItemOutputVariable(OVStress, r"""$\tsigma$Cauchy stress in global coordinates at the local position, $J^{-1}\Fm\Sm\Fm\tp$, as StressLocal; component -1 the Mises stress"""),
@@ -7655,7 +7656,7 @@ definitions.append(ItemDefinition(
     //! the material of the object
     const CMaterial& GetMaterial() const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
-    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions) const;
+    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
     virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
     //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
@@ -7751,9 +7752,9 @@ definitions.append(ItemDefinition(
 
     As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
-    contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`
-    and `Stress` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and averaged over these
-    elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
+    contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`,
+    `Stress` and `HistoryLocal` of `ObjectSolidTetrahedron`, evaluated at the node in each element of the node and
+    averaged over these elements. As contour with component -1, a stress gives its Mises stress and a strain its equivalent strain
     $\sqrt{\frac{2}{3}\,\mathbf{e}':\mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$ (#3575). `Temperature` is the
     prescribed temperature of the mesh node, without `temperature` the reference temperature of the material (#3586).
     """,

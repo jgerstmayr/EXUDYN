@@ -7491,6 +7491,34 @@ right away.)*
   square section, drawn with the scale 3: the tip section is the reference section turned by 3 times the twist to
   $9.5 \cdot 10^{-10}$ (float graphics); the deflections of the other cases unchanged. Raytraced: a twisted and bent
   flat strip with the scales 1 and 3, looked at.
+<a id="rg22-1-7-3"></a>
+### RG22.1.7.3 — MaterialSolidUser: the history h0, h, the output HistoryLocal (2026-11-24, #3690)
+
+- `numberOfHistoryVariables` (0 to 48, the size of the history buffers of the elements) in the material,
+  `CMaterial::userHistorySize`, counted by MaterialNumberOfHistoryVariables, so that the data nodes, their check at
+  Assemble, PostNewtonStepBody and FEMinterface.CreateSolidFEM work as for J2 and Maxwell. The function gets `h0`, the
+  history of the point at the start of the step (StartOfStep of the data node), and `h`, as stored now (Current: the
+  h1 of the last converged Newton solve of the step - `UserLawContext::history`), and returns $[S_6, h_1]$; the
+  element keeps h1 in the PostNewton step, as for J2. The derivative of a recording is taken of all 6 + n_h
+  components, of which the stress rows are used.
+- Outputs: the stresses of a law with history are the field of the stresses of the points, each with its own history
+  (as for J2, #3598); `HistoryLocal` (new OutputVariableType, bit 42): the field of the history of the points at a local
+  position (ObjectSolidTetrahedron) or a mesh node (ObjectSolidFEM, averaged over its elements), of any material with
+  history (J2: the plastic strain and alpha; Maxwell: the viscous strains).
+- The message of a missing data node names the user law.
+- **materialSolidUserHistoryTest.py** (0.5 s), a cantilever of TET4 (8 x 2 x 2 cells) under a tip load: J2 with linear hardening as
+  radial return with `esym.IfThenElse` against MaterialSolidBasic with LawPlasticityJ2 $6 \cdot 10^{-16}$ (also in 2
+  threads), HistoryLocal at the clamped nodes against StrainPlasticLocal $9 \cdot 10^{-14}$; a Maxwell branch by
+  backward Euler with $\Delta t$ = t - GetTime(StartOfStep) against LawViscoelasticMaxwell $9 \cdot 10^{-14}$; a
+  missing data node and a result without the history refused. The first yield stress tried, 1.5e4, was not reached in
+  0.1 s of the dynamic run; 300 is.
+- **Fixed on the way** (of RG22.1.7.2): the derivative of a recording (EvaluateJacobianAdd) did not set the MainSystem
+  of the context, so `mbs.systemData.GetTime` gave its value at recording there: the tangent of the Maxwell law used
+  $\Delta t = 0$. Now the Maxwell comparison is exact (0.0, before $9 \cdot 10^{-14}$).
+- **Found**: the test crashed at the exit of the interpreter (heap corruption) when the recording of J2, used by a
+  system that is kept for the SolutionViewer, was solved in two threads in another system. Reproduced with a load
+  function and without the material law, present at 1.13.875: #3705, RG4.49. The test records its own function for
+  the threads.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

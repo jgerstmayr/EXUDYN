@@ -1198,28 +1198,36 @@ void CSensorUserFunction::EvaluateUserFunction(Vector& sensorValues, const MainS
 
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//! the stress of the stressUserFunction of MaterialSolidUser and its derivatives by E and E_t (#3688)
+//! the stress of the stressUserFunction of MaterialSolidUser and its derivatives by E and E_t (#3688), with the history of
+//! the point h0, h and the updated one h1 (#3690)
 void MaterialSolid::UserStress(const CMaterial& material, const UserLawContext& context, const Vector3D& X, const Real* pointValues,
-	const Vector6D& E, const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t)
+	const Real* h0, const Real* h, Real* h1, const Vector6D& E, const Vector6D& E_t, Vector6D& S, Matrix6D* D, Matrix6D* D_t)
 {
 	CHECKandTHROW(material.userLaw && material.hasStressUserFunction, "MaterialSolidUser: the material has no stressUserFunction", ExudynModelError);
 	static_assert(MaterialSolid::userLawPointValuesSize == Symbolic::SymbolicEvaluationContext::pointValuesSize, "the point values of the user law");
 	Symbolic::SymbolicEvaluationScope pointScope(nullptr, pointValues); //read by mbs.GetObjectOutputBody(itemNumber, type, X) (#3689)
 	const PythonUserFunctionBase<MaterialStressUserFunction>& function = material.userLaw->stressUserFunction;
 	const MainSystem& mainSystem = (const MainSystem&)*context.system;
-	static const StdVector noHistory; //the history of the points (#3690)
-	Vector result; //of the size 6, it keeps its memory
+	const Index nHistory = material.userHistorySize;
+	StdVector history0(nHistory, 0.), history(nHistory, 0.); //the history of the point (#3690)
+	for (Index k = 0; k < nHistory; k++)
+	{
+		if (h0) { history0[k] = h0[k]; }
+		history[k] = h ? h[k] : history0[k];
+	}
+	Vector result; //of the size 6 + nHistory, it keeps its memory
 	auto Evaluate = [&](const Vector6D& strain, const Vector6D& strainRate, Vector6D& stress)
 	{
 		UserFunctionExceptionHandling([&]
 		{
 			EvaluateUserFunctionIntoVector(function, result, mainSystem, context.time, context.itemNumber, X, strain, strainRate,
-				noHistory, noHistory, material.userParameters);
+				history0, history, material.userParameters);
 		}, "MaterialSolidUser::stressUserFunction");
-		if (result.NumberOfItems() != 6)
+		if (result.NumberOfItems() != 6 + nHistory)
 		{
 			PyError("MaterialSolidUser: the stressUserFunction returned a vector of size " + EXUstd::ToString(result.NumberOfItems())
-				+ ", but the 6 components of the stress (Voigt) are needed", PyErrorType::valueError);
+				+ ", but the 6 components of the stress (Voigt) and the " + EXUstd::ToString(nHistory)
+				+ " values of the updated history (numberOfHistoryVariables) are needed", PyErrorType::valueError);
 		}
 		for (Index I = 0; I < 6; I++) { stress[I] = result[I]; }
 	};
@@ -1232,6 +1240,7 @@ void MaterialSolid::UserStress(const CMaterial& material, const UserLawContext& 
 		return;
 	}
 	Evaluate(E, E_t, S);
+	if (h1) { for (Index k = 0; k < nHistory; k++) { h1[k] = result[6 + k]; } }
 	if (D == nullptr && D_t == nullptr) { return; }
 
 	Symbolic::PySymbolicUserFunction* symbolicFunction = function.GetSymbolicFunction();
@@ -1242,12 +1251,12 @@ void MaterialSolid::UserStress(const CMaterial& material, const UserLawContext& 
 		{
 			Matrix6D* derivative = (which == 0) ? D : D_t;
 			if (derivative == nullptr) { continue; }
-			jacobian.SetNumberOfRowsAndColumns(6, 6);
+			jacobian.SetNumberOfRowsAndColumns(6 + nHistory, 6); //the stress and the updated history, of which the stress is taken
 			jacobian.SetAll(0.);
 			UserFunctionExceptionHandling([&]
 			{
 				symbolicFunction->EvaluateJacobianAdd(jacobian, 3 + which, 1., mainSystem, context.time, context.itemNumber, X, E, E_t,
-					noHistory, noHistory, material.userParameters);
+					history0, history, material.userParameters);
 			}, "MaterialSolidUser::stressUserFunction (its derivative)");
 			for (Index I = 0; I < 6; I++) { for (Index J = 0; J < 6; J++) { (*derivative)(I, J) = jacobian(I, J); } }
 		}

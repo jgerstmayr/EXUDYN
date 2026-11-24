@@ -631,6 +631,7 @@ public:
 	{
 		ThreadCopy* copy = CurrentThreadCopy();
 		CHECKandTHROW(itemOutputs.empty(), "symbolic user function " + functionName + ": its Jacobian: the function reads outputs of items, which have no derivative", ExudynValueError);
+		SymbolicEvaluationScope evaluationScope(&mainSystem, nullptr); //mbs.systemData.GetTime in the derivative too (#3690)
 		Index argIndex = 0;
 		(..., processArgument(args, copy, argIndex));
 		const void* variable = copy ? copy->arguments[argument].node : (const void*)&argRealList[argument].GetVector()->GetExpressionNamedReal();

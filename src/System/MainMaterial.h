@@ -75,7 +75,7 @@ public:
 	std::vector<STDstring> SolidParameterNames() const
 	{
 		if (materialType == "SolidMooneyRivlin") { return { "c10", "c01", "bulkModulus" }; }
-		if (materialType == "SolidUser") { return { "stressUserFunction", "userParameters" }; }
+		if (materialType == "SolidUser") { return { "stressUserFunction", "userParameters", "numberOfHistoryVariables" }; }
 		return { "youngsModulus", "poissonsRatio" };
 	}
 
@@ -96,6 +96,7 @@ public:
 		{
 			d["stressUserFunction"] = cMaterial->userLaw ? (py::object)cMaterial->userLaw->stressUserFunction : py::cast((Index)0);
 			d["userParameters"] = py::cast(cMaterial->userParameters);
+			d["numberOfHistoryVariables"] = cMaterial->userHistorySize;
 		}
 		else
 		{
@@ -174,6 +175,13 @@ public:
 				else if (key == "c01") { cMaterial->c01 = ReadReal(item.second, key, false); }
 				else if (key == "bulkModulus") { cMaterial->bulkModulus = ReadReal(item.second, key); }
 				else if (key == "userParameters") { cMaterial->userParameters = ReadRealList(item.second, key, false); }
+				else if (key == "numberOfHistoryVariables")
+				{
+					Real n = ReadReal(item.second, key);
+					CHECKandTHROW(n == (Real)(Index)n && n <= 48., ("material '" + name + "' (" + materialType
+						+ "): numberOfHistoryVariables must be an integer from 0 to 48, but received " + EXUstd::ToString(n)).c_str(), ExudynValueError);
+					cMaterial->userHistorySize = (Index)n;
+				}
 				else if (key == "stressUserFunction")
 				{
 					if (!cMaterial->userLaw) { cMaterial->userLaw = std::make_shared<MaterialUserLaw>(); }

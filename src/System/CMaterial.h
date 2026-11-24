@@ -52,6 +52,7 @@ public:
 	std::vector<Real> userParameters;                  //!< the parameters of the user law (#3688)
 	std::shared_ptr<MaterialUserLaw> userLaw;          //!< the user function of the law User; shared, so that a copy of the material does not copy Python objects
 	bool hasStressUserFunction = false;                //!< true if userLaw holds a stressUserFunction
+	Index userHistorySize = 0;                         //!< the number of history variables per point of the user law (#3690)
 
 	MaterialDampingLaw dampingLaw = MaterialDampingLaw::Rayleigh; //!< the damping law
 	Real dampingAlpha = 0.;                            //!< Rayleigh damping, mass-proportional [SI:1/s]
@@ -116,10 +117,11 @@ inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group
 
 //! the number of history variables per integration point of the material: 7 for J2 plasticity (the plastic strain in
 //! Voigt form and the equivalent plastic strain, #3545), 6 per branch of the Maxwell law (the viscous strain of the
-//! branch in Voigt form, #3551), 0 without history
+//! branch in Voigt form, #3551), numberOfHistoryVariables of the user law (#3690), 0 without history
 inline Index MaterialNumberOfHistoryVariables(const CMaterial& material)
 {
 	Index n = MaterialIsGroupActive(material, MaterialGroup::Plasticity) ? 7 : 0;
+	if (material.solidLaw == MaterialSolidLaw::User) { n += material.userHistorySize; }
 	if (MaterialIsGroupActive(material, MaterialGroup::Viscoelasticity)) { n += 6 * (Index)material.maxwellShearModuli.size(); }
 	return n;
 }

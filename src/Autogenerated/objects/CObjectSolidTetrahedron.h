@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  12:21:52 (last modified)
+* @date         2026-11-24  15:43:12 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -113,7 +113,7 @@ public: // AUTO:
     //! the material of the object
     const CMaterial& GetMaterial() const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
-    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions) const;
+    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
     virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
     //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
@@ -270,6 +270,7 @@ public: // AUTO:
             (Index64)OutputVariableType::StrainLocal +
             (Index64)OutputVariableType::StrainPlasticLocal +
             (Index64)OutputVariableType::Temperature +
+            (Index64)OutputVariableType::HistoryLocal +
             (Index64)OutputVariableType::StressLocal +
             (Index64)OutputVariableType::Strain +
             (Index64)OutputVariableType::Stress +

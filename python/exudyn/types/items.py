@@ -804,7 +804,7 @@ items = {
     'types': ['Body', 'MultiNoded'],
     'requestedNodeTypes': [],
     'accessFunctionTypes': ['TranslationalVelocity_qt', 'DisplacementMassIntegral_q'],
-    'outputVariables': ['Position', 'Displacement', 'Velocity', 'Acceleration', 'StrainLocal', 'StrainPlasticLocal', 'Temperature', 'StressLocal', 'Strain', 'Stress', 'KineticEnergy', 'PotentialEnergy'],
+    'outputVariables': ['Position', 'Displacement', 'Velocity', 'Acceleration', 'StrainLocal', 'StrainPlasticLocal', 'Temperature', 'HistoryLocal', 'StressLocal', 'Strain', 'Stress', 'KineticEnergy', 'PotentialEnergy'],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "objects's unique name"},
       'nodeNumbers': {'type': 'ArrayNodeIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': '4 (TET4) or 10 (TET10) NodePoint node numbers, in the node order of Abaqus C3D4 and C3D10'},

@@ -219,6 +219,7 @@ markerSuperElementRigidBeamTest
 markerSuperElementRigidSolidTest
 massPointNodesTest
 materialItemsTest
+materialSolidUserHistoryTest
 materialSolidUserTest
 MathematicalPendulumTest
 matrixContainerTest

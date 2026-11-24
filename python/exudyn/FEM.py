@@ -3687,8 +3687,8 @@ class FEMinterface:
         """add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on
         NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword
         arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5 (#3531); for a
-        material with plasticity or viscoelasticity, one NodeGenericData per element for the history, as dataNodeNumbers
-        (#3550, #3551)
+        material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element
+        for the history, as dataNodeNumbers (#3550, #3551)
 
         Args:
             mbs: the system to which the nodes and the object are added
@@ -3724,6 +3724,8 @@ class FEMinterface:
             shearModuli = material.get('viscoelasticity', {}).get('shearModuli', [])
             if any(G != 0. for G in shearModuli):
                 nHistory += 6*len(shearModuli) #per Maxwell branch (#3551)
+            if material['materialType'] == 'SolidUser':
+                nHistory += material['numberOfHistoryVariables'] #of the user law (#3690)
             if nHistory != 0:
                 nPoints = parameters.get('numberOfIntegrationPoints', 0)
                 if nPoints == 0:

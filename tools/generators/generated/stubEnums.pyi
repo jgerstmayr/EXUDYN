@@ -79,6 +79,8 @@ class OutputVariableType(Enum):
     """measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain"""
     Temperature = int
     """measure the temperature, e.g., the prescribed temperature of a solid finite element at a local position or a mesh node"""
+    HistoryLocal = int
+    """measure the history variables of a material law, e.g., those of MaterialSolidUser at the integration points of a solid finite element, at a local position or a mesh node; the component chooses one of them"""
     CurvatureLocal = int
     """measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame"""
     ConstraintEquation = int

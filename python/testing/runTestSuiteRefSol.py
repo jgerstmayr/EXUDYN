@@ -284,6 +284,7 @@ def TestExamplesReferenceSolution():
         'contactCircleCable2DTest.py':1.999191631789848, #new 2026-11-25: the frictionless and the friction circle-cable contact with an offset agree at rest (#3695)
         'contactCurveTriangleTest.py':0.01985441, #new 2026-11-24: ObjectContactCurveTriangle, a rigid rod at rest on a quad and sliding on a tilted triangle with friction, a flexible beam at rest on the floor (#3699)
         'markerBeamCurveElementShapeTest.py':10.47771844, #new 2026-11-24: MarkerBeamCurve with elementShape, the curve of the cable, ObjectANCFBeam and ObjectBeamGeometricallyExact elements, ObjectJointCurve on it as ObjectJointSliding (#3700)
+        'materialSolidUserHistoryTest.py':-0.04893931, #new 2026-11-24: the history of MaterialSolidUser, J2 plasticity against LawPlasticityJ2 and HistoryLocal against StrainPlasticLocal, a Maxwell branch with the step size of mbs.systemData.GetTime against LawViscoelasticMaxwell (#3690)
         'materialSolidUserTest.py':-0.03581885, #new 2026-11-24: MaterialSolidUser, Neo-Hooke, Mooney-Rivlin, Hooke and Kelvin-Voigt as user laws against the built-in materials, symbolic and Python, its Jacobian (#3688)
         'geometricallyExactBeamDampingTest.py':6.03513, #new 2026-11-24: the damping of ObjectBeamGeometricallyExact, its Jacobian by the velocities, the damping ratio of a cantilever against c omega/2 and ObjectANCFBeam (#3675)
         'curveBuilderBeamsTest.py':10.000285, #new 2026-11-24: exudyn.curves.CurveBuilder (#3686) and beams.GenerateBeamElementsAlongCurve for all beam types (#3687)

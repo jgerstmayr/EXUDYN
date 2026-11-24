@@ -18,6 +18,7 @@ The parameters of the material type; in a dictionary, its `materialType` is 'Sol
 | **density** | UReal | 0. | (symbol: $\rho$) [SI:kg/m^3] mass density in the reference configuration |
 | **stressUserFunction** | user function, see below | 0 | the user function of the stress, a Python function or an exudyn.symbolic.UserFunction; 0: none |
 | **userParameters** | NumpyVector | [] | (symbol: $\pv_{par}$) the parameters of the law, the argument parameters of the stressUserFunction |
+| **numberOfHistoryVariables** | UInt | 0 | (symbol: $n_h$) the number of history variables per integration point, at most 48; the stressUserFunction returns their update after the stress, the elements keep them in their data nodes |
 | **damping** | a law of the group damping | LawDampingRayleigh() | the law of the damping group; with its defaults the material has no damping; the laws: [LawDampingRayleigh](#sec-item-lawdampingrayleigh) |
 | **thermalExpansion** | a law of the group thermalExpansion | LawThermalExpansion() | the law of the group thermalExpansion; with its defaults the material has no thermal strain; the laws: [LawThermalExpansion](#sec-item-lawthermalexpansion) |
 | **plasticity** | a law of the group plasticity | LawPlasticityJ2() | the law of the group plasticity; with its defaults the material is elastic (#3545); the laws: [LawPlasticityJ2](#sec-item-lawplasticityj2) |
@@ -41,10 +42,10 @@ The strains and the stress are Voigt vectors in the order xx, yy, zz, yz, xz, xy
 | `X` | Vector3D | $\mathbf{X}$ the position of the integration point in the reference configuration |
 | `E` | Vector6D | $\Em \in \Rcal^6$ the Green-Lagrange strain at the point, in a linear element the linearized strain; with thermal expansion that of the elastic part |
 | `E_t` | Vector6D | $\dot \Em \in \Rcal^6$ the rate of the strain |
-| `h0` | Vector | the history of the point at the start of the step; empty, as the material has no history variables |
-| `h` | Vector | the history of the point as stored now; empty, as the material has no history variables |
+| `h0` | Vector | $\hv_0 \in \Rcal^{n_h}$ the history of the point at the start of the step, $n_h$ = numberOfHistoryVariables; empty without history |
+| `h` | Vector | $\hv \in \Rcal^{n_h}$ the history of the point as stored now: the update of the last converged Newton solve of the step, $\hv_0$ before it |
 | `parameters` | Vector | $\pv_{par}$ the vector userParameters of the material |
-| **return value** | Vector | $\Sm \in \Rcal^6$, the second Piola-Kirchhoff stress, as list or numpy array |
+| **return value** | Vector | $[\Sm,\, \hv_1] \in \Rcal^{6 + n_h}$, the second Piola-Kirchhoff stress and the updated history of the point, as list or numpy array |
 
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
@@ -87,6 +88,16 @@ the nodal temperatures (the reference temperature without them), the Position, D
 point; the element gives them, also in the threads. The step of a rate law is
 `t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)`, read at every call as well
 ([](#sec-symbolicuserfunctions-reading-other-items)).
+
+With numberOfHistoryVariables $n_h > 0$ the law has a history per integration point - plastic and viscous strains,
+a damage, a switch. The function gets $\hv_0$, the history of the start of the step, and $\hv$, as stored now, and
+returns the stress and the update, $[\Sm,\, \hv_1]$. A law that is smooth in the strain computes $\hv_1$ from
+$\hv_0$ only, as a return mapping or a backward Euler step with the step size
+`t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)`, so that its derivative is consistent in the
+Newton iteration; only the derivative of $\Sm$ is used. After each converged step the element writes $\hv_1$ into
+its data node (dataNodeNumber of ObjectSolidTetrahedron, dataNodeNumbers of ObjectSolidFEM, $n_h$ values per point;
+FEMinterface.CreateSolidFEM creates them), which is $\hv_0$ of the next step. The output variable HistoryLocal gives
+the history at a local position or a mesh node, from the values at the points.
 
 The output variables StressLocal and Stress are the stress of the user function at $\dot \Em = \mathbf{0}$; a
 Python function gives them in the main thread only, so that an element with it is drawn in the main thread. The

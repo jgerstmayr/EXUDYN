@@ -1,0 +1,13 @@
+{
+  "number": 3705,
+  "title": "A symbolic user function used by items of two living systems, solved with threads, corrupts the heap",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "One recording of CreateSymbolicUserFunction assigned to the loads (or the material) of a SystemContainer, then to those of a second SystemContainer while the first is still alive, both solved with simulationSettings.parallel.numberOfThreads = 2: the process ends with heap corruption (0xc0000374) or an access violation, also garbage text in an error (UnicodeDecodeError); the same recording solved 5 times in one system, or a new recording per system, is fine. Found with MaterialSolidUser (materialSolidUserTest.py keeps a system for its SolutionViewer and solves again in two threads: it passed by chance) and reproduced with LoadForceVector on 40 mass points. Present since the thread copies of the recordings (PrepareThreads, CurrentThreadCopy); the cause is not found yet.",
+  "dateRaised": "2026-11-24",
+  "deadline": "2027-05-23",
+  "file": "src/Linalg/Symbolic.cpp"
+}

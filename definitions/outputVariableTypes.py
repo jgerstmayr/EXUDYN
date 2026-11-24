@@ -112,6 +112,8 @@ outputVariableTypes = [
                    'measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain'),
     OutputVariable('Temperature', 41,
                    'measure the temperature, e.g., the prescribed temperature of a solid finite element at a local position or a mesh node'),
+    OutputVariable('HistoryLocal', 42,
+                   'measure the history variables of a material law, e.g., those of MaterialSolidUser at the integration points of a solid finite element, at a local position or a mesh node; the component chooses one of them'),
     OutputVariable('CurvatureLocal', 30,
                    'measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame'),
     OutputVariable('ConstraintEquation', 31,

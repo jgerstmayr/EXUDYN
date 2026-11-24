@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    the position.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10), the history and the post-Newton function of the user law (RG22.1.7); exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point and keeps a history; ObjectContactCurveTriangle is a floor for the tubes; open: their removal in 1.15 (RG23.10.3), MarkerBeamCurve on the 2D geometrically exact beam and ObjectJointCurve2D (RG23.11), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10), the post-Newton function of the user law (RG22.1.7); exudyn.diagnostics, which they report to, exists.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -73,6 +73,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG4** Implementation problems and bugs
   - RG4.31 Find why contactPrimitivesTableTest differs on macOS ARM
   - RG4.45 The explicit integrators and the items with a PostNewton step
+  - RG4.49 A symbolic user function shared by two living systems and solved in threads corrupts the heap
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -103,7 +104,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
-  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (4 open sub-steps)
+  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (3 open sub-steps)
   - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (1 open sub-step)
@@ -121,7 +122,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG1 | CLOSED | 0 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | OPEN | 3 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
@@ -135,7 +136,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | OPEN | 2 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 10 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 9 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 7 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
@@ -1026,6 +1027,10 @@ CLOSED 2026-11-22 (#3644, #3645): the prescribed acceleration from a difference 
 #3661. Found in RG23.8 with the raytraced images of curveMarkersDemo.py: the functions that build the graphics without a running renderer copy the current state into the visualization state first (#3584), so SetSolutionState(..., Visualization) had no effect on them. Maintainer 2026-11-23: a step and the fix.
 
 CLOSED 2026-11-23: a flag of the state written from Python, the graphics functions without a renderer keep it; visualizationStateGraphicsTest.py. [log](exudynRevisionLog2026c.md#rg4-48)
+
+### **OPEN_RG4.49** A symbolic user function shared by two living systems and solved in threads corrupts the heap
+
+Found in RG22.1.7.3 (2026-11-24): one recording assigned to items of a SystemContainer and, while it is alive, of a second one, solved with numberOfThreads = 2, ends with heap corruption (0xc0000374) or an access violation; the same recording solved repeatedly in one system, or a recording per system, is fine. Present at 1.13.875 (#3688) already, reproduced with LoadForceVector (local script tmp/issue/symbolicThreadsTwoSystems.py, mode keep). Suspected: the thread copies of the recording (PrepareThreads, CurrentThreadCopy) and the thread pool of the second system. materialSolidUserTest.py has the pattern (its SolutionViewer system kept, then a run in two threads) and passed by chance. #3705.
 
 ## **OPEN_RG5** Performance
 
@@ -5973,9 +5978,11 @@ CLOSED 2026-11-24 (#3688 resolved): MaterialSolidUser with stressUserFunction an
 
 CLOSED 2026-11-24 (#3689 resolved): ExpressionContextReal, a leaf reading the thread_local context of the evaluation - the MainSystem for mbs.systemData.GetTime(configurationType), the 10 values of the integration point for mbs.GetObjectOutputBody(itemNumber, Temperature|Position|Displacement|Velocity, X) in a MaterialSolidUser recording; the recordings stay in the threads. Tests: the step size by a load in symbolicItemOutputTest.py, the thermal Neo-Hooke of the point temperature against the built-in thermal expansion in materialSolidUserTest.py (2.7e-15, 1 and 2 threads). [log](exudynRevisionLog2026c.md#rg22-1-7-2)
 
-##### **OPEN_RG22.1.7.3** MaterialSolidUser: the history h0, h, the output HistoryLocal
+##### **CLOSED_RG22.1.7.3** MaterialSolidUser: the history h0, h, the output HistoryLocal
 
 #3690. numberOfHistoryVariables, the data node per element; J2 with linear hardening against LawPlasticityJ2, Maxwell against LawViscoelasticMaxwell.
+
+CLOSED 2026-11-24 (#3690 resolved): numberOfHistoryVariables, h0 of the start of the step and h as stored now, [S, h1] returned, the data nodes as for J2; the stresses as fields of the points; OutputVariableType.HistoryLocal at local positions and mesh nodes. materialSolidUserHistoryTest.py: J2 against LawPlasticityJ2 6e-16, its history against StrainPlasticLocal 9e-14, a Maxwell branch with the step from GetTime against LawViscoelasticMaxwell exactly. Fixed: GetTime in the derivative of a recording. Found: #3705 (RG4.49). [log](exudynRevisionLog2026c.md#rg22-1-7-3)
 
 ##### **OPEN_RG22.1.7.4** MaterialSolidUser: the postNewtonUserFunction
 
