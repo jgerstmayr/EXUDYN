@@ -128,7 +128,10 @@ displacement, the rotation vector of the relative rotation and the difference of
 Jacobian. The C profile (Tet10, clamped, end moment, cut at L/2, FlexibleIE degree 3, 8 eigenmodes per body): the
 twist over the nonlinear `ObjectSolidFEM` 1.0000 (one reduced body) and 1.0045 (two tied) in the linear range, 1.0013 and
 1.0058 at 0.31 rad; RBE3 tied 1.045; after a moment step the tied bodies follow the one body to 6.7 percent of the
-largest twist, RBE3 36 percent.
+largest twist, RBE3 36 percent. On ObjectSolidFEM (RG24.3.1, #3734): the amplitudes relative to the best-fit rigid
+motion (rotationMode BestFit), the Jacobian $w_i \Phi^{(i)T}\Rot\tp$ without the derivative of $\Rot$; the reduced half
+tied to the solid half twists 1.0045 (linear range) and 1.0049 (0.31 rad) over the one-body solid - the third variant
+of FEMredesign.md section 7.4.
 
 The interface needs no patches: the fields are functions of the coordinates $(u, v)$ of the interface nodes, so the
 shape of the cross-section only enters through the nodes and their weights; a tied interface interpolates the

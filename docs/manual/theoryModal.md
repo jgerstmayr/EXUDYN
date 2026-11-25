@@ -382,6 +382,11 @@ range and at a twist of 0.3 rad against the geometrically nonlinear tetrahedra (
 a moment step follows the one body to 7 percent of the largest twist, against 36 percent with RBE3 and no fields
 (`TestModels/interfaceTieFFRFTest.py`).
 
+On `ObjectSolidFEM`, which has no frame, `MarkerSuperElementInterface` with `rotationMode` BestFit gives the amplitudes
+of the displacements relative to the best-fit rigid motion of the interface, so that the tie joins a reduced body to the
+geometrically nonlinear part of a body: the C profile with its clamped half reduced and its loaded half as
+`ObjectSolidFEM` twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad.
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 

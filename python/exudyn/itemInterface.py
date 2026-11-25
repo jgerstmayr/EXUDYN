@@ -11887,14 +11887,14 @@ class VMarkerSuperElementInterface:
         return str(dict(self))
 
 class MarkerSuperElementInterface:
-    """An interface of a mesh on ObjectFFRFreducedOrder: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation.
+    """An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation.
     
     The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
     
     Args:
         name: marker's unique name; type: str
 
-        bodyNumber: the ObjectFFRFreducedOrder to which the marker is attached; type: ObjectIndex
+        bodyNumber: the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached; type: ObjectIndex
 
         meshNodeNumbers: the :math:`n_m` mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface; type: array_like
 
@@ -11904,7 +11904,7 @@ class MarkerSuperElementInterface:
 
         localHT: the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid; type: array_like (4x4) or exudyn.HT
 
-        rotationMode: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder; type: MarkerRotationMode
+        rotationMode: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM; type: MarkerRotationMode
 
         visualization: visualization data, see VMarkerSuperElementInterface
 

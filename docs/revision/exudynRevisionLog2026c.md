@@ -7987,6 +7987,21 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg24-3-1"></a>
+### RG24.3.1 — the interface marker on ObjectSolidFEM: a reduced body tied to a nonlinear solid (2026-11-25, #3734)
+
+- `MarkerSuperElementInterface` on a body without a frame (ObjectSolidFEM): $a_j = \sum_i w_i \Phi_j^{(i)} \cdot
+  (\mathbf{R}^\mathrm{T}(\mathbf{x}_i - \bar{\mathbf{x}}) - (\mathbf{X}_i - \bar{\mathbf{X}}))$ with the best-fit rotation of its
+  MarkerSuperElementRigid (rotationMode BestFit, required by the check), the rate without $\dot{\mathbf{R}}$, the Jacobian
+  $w_i \Phi_j^{(i)T} \mathbf{R}^\mathrm{T}$ in the columns of the mesh nodes (the coordinate subset of the rigid marker),
+  without the derivative of $\mathbf{R}$ - the fields are orthogonal to the rotations, so it is missing to first order
+  only; the system Jacobian of the tie is numerical anyway.
+- `interfaceTieFFRFTest.py`: the clamped half reduced (FlexibleIE, degree 3), the loaded half as ObjectSolidFEM, tied:
+  twist over the one-body solid 1.00447 at 1e3 (the same as two tied reduced halves) and 1.00491 at 4e5 (0.31 rad;
+  two reduced halves 1.00578, the one reduced body 1.00130) - the solid half carries the geometric nonlinearity; the
+  test takes 32 s.
+- The manual section on the tie and revisions.md say it; FEMredesign.md section 7.4, the third variant of the test.
+
 <a id="rg24-3"></a>
 ### RG24.3 — the interface marker and the tie (2026-11-25, #3733)
 

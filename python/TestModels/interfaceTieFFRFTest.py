@@ -3,8 +3,9 @@
 #
 # Details:  Two ObjectFFRFreducedOrder tied at a cut by ObjectConnectorInterfaceTie on MarkerSuperElementInterface: a
 #           C profile of Tet10, clamped at x = 0 and twisted by an end moment, as one reduced body and cut at L/2 into
-#           two reduced bodies with the interface modes FlexibleIE (fields of degree 3) or RBE3, against the mesh as
-#           geometrically nonlinear ObjectSolidFEM. Static: a small moment (linear range) and a large one (a twist of
+#           two reduced bodies with the interface modes FlexibleIE (fields of degree 3) or RBE3, and as the clamped half
+#           reduced and tied to the loaded half as ObjectSolidFEM, against the mesh as geometrically nonlinear
+#           ObjectSolidFEM. Static: a small moment (linear range) and a large one (a twist of
 #           about 0.3 rad); dynamic: a moment step, the twist of the tied bodies against the one reduced body. The result
 #           is the sum of the twists over that of the solid and of the dynamic differences plus the number of failed checks.
 #
@@ -160,6 +161,34 @@ def Reduced(moment, cut, mode=HCBstaticModeSelection.FlexibleIE, dynamic=False):
         mbs.SolutionViewer()
     return mbs.GetSensorStoredData(sensor)[:, 1]
 
+#a reduced body tied to a nonlinear solid: the clamped half reduced, the loaded half as ObjectSolidFEM
+def ReducedAndSolid(moment):
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    femA = CProfile(L/2, cells//2)
+    Clamped(femA)
+    cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
+    femA.ComputeHurtyCraigBamptonModes([cutA], nEigenModes, computationMode=HCBstaticModeSelection.FlexibleIE, excludeRigidBodyMotion=False,
+                                       boundaryNodesWeights=[femA.GetNodeWeightsFromSurfaceAreas(cutA)], interfaceFields=fields)
+    bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
+    FixFrame(mbs, bodyA)
+    femB = CProfile(L/2, cells//2, x0=L/2)
+    [oSolid, nodes] = CreateSolidFEM(mbs, femB, material)
+    cutB = femB.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
+    markers = []
+    for (fem, body, nodes, rotationMode) in [(femA, bodyA['oFFRFreducedOrder'], cutA, exu.MarkerRotationMode.Alternative),
+                                             (femB, oSolid, cutB, exu.MarkerRotationMode.BestFit)]:
+        interface = fem.GetInterface(nodes, fem.GetNodeWeightsFromSurfaceAreas(nodes), fields)
+        markers.append(mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=body, meshNodeNumbers=interface['nodes'], rotationMode=rotationMode,
+                                                                 weightingFactors=interface['weights'], interfaceFields=interface['fields'])))
+    k = 1e3*material.youngsModulus*t
+    mbs.AddObject(ObjectConnectorInterfaceTie(markerNumbers=markers, stiffness=k, rotationalStiffness=k*t**2, fieldStiffness=k))
+    mEnd = EndMarker(mbs, oSolid, femB, L, exu.MarkerRotationMode.BestFit)
+    mbs.AddLoad(LoadTorqueVector(markerNumber=mEnd, loadVector=[moment, 0, 0]))
+    mbs.Assemble()
+    mbs.SolveStatic(Settings(steps=10 if moment > 1e4 else 1))
+    return TwistAngle(mbs, mEnd)
+
 H = HCBstaticModeSelection
 twists = {}
 for moment in [1e3, 4e5]:
@@ -169,11 +198,15 @@ for moment in [1e3, 4e5]:
                               ('two tied, RBE3', True, H.RBE3)]:
         twists[(moment, name)] = Reduced(moment, cut, mode)/reference
         exu.Print('  %-22s twist over the solid %.5f' % (name, twists[(moment, name)]))
+    twists[(moment, 'reduced tied to solid')] = ReducedAndSolid(moment)/reference
+    exu.Print('  %-22s twist over the solid %.5f' % ('reduced tied to solid', twists[(moment, 'reduced tied to solid')]))
 
 #static checks: the reduced body against the linear solid, the tie against the one reduced body
 Check(abs(twists[(1e3, 'one reduced body')] - 1) < 0.01, 'the one reduced body against the solid, linear range')
 Check(abs(twists[(1e3, 'two tied, FlexibleIE')]/twists[(1e3, 'one reduced body')] - 1) < 0.01, 'the tied bodies, FlexibleIE')
 Check(twists[(1e3, 'two tied, RBE3')] > twists[(1e3, 'two tied, FlexibleIE')], 'RBE3 softer than FlexibleIE')
+for moment in [1e3, 4e5]: #the reduced body tied to the nonlinear solid
+    Check(abs(twists[(moment, 'reduced tied to solid')] - 1) < 0.01, 'the reduced body tied to the solid, moment ' + str(moment))
 
 #dynamic: a moment step, the twist of the tied bodies against the one reduced body
 twistOne = Reduced(1e3, False, dynamic=True)

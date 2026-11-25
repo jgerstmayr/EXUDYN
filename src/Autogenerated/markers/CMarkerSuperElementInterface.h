@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-25  20:32:29 (last modified)
+* @date         2026-11-25  20:56:08 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -29,12 +29,12 @@ class CObjectSuperElement;
 class CMarkerSuperElementInterfaceParameters // AUTO:
 {
 public: // AUTO:
-    Index bodyNumber;                             //!< AUTO: the ObjectFFRFreducedOrder to which the marker is attached
+    Index bodyNumber;                             //!< AUTO: the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached
     ArrayIndex meshNodeNumbers;                   //!< AUTO: the \f$n_m\f$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface
     Vector weightingFactors;                      //!< AUTO: the weights of the mesh nodes, with the sum 1, e.g. interface['weights']
     Matrix interfaceFields;                       //!< AUTO: the \f$k\f$ fields of the interface as columns, \f$3 n_m\f$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes
     HomogeneousTransformation localHT;            //!< AUTO: the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid
-    MarkerRotationMode rotationMode;              //!< AUTO: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder
+    MarkerRotationMode rotationMode;              //!< AUTO: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM
     //! AUTO: default constructor with parameter initialization
     CMarkerSuperElementInterfaceParameters()
     {
@@ -50,7 +50,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerSuperElementInterface
-* @brief        An interface of a mesh on ObjectFFRFreducedOrder: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+* @brief        An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)

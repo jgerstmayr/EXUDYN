@@ -221,7 +221,8 @@ follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus im
 **Reduced bodies tied at an interface** (#3733): `MarkerSuperElementInterface` gives the pose of an interface of an
 `ObjectFFRFreducedOrder` and the amplitudes of its fields, and `ObjectConnectorInterfaceTie` ties two such interfaces by
 their poses and amplitudes, so that the parts of a body, each reduced with the modes of `FlexibleIE`, deform as one body;
-see {ref}`sec-theory-cms-interfacetie`.
+on `ObjectSolidFEM` the marker takes the best-fit rigid motion of the interface, so that the tie joins a reduced part to a
+geometrically nonlinear one (#3734); see {ref}`sec-theory-cms-interfacetie`.
 
 **Interface elements between RBE2 and RBE3** (#3732): `ComputeHurtyCraigBamptonModes` computes the static modes of
 `HCBstaticModeSelection.FlexibleIE` - RBE3 plus the weighted projections of the interface displacements on polynomial

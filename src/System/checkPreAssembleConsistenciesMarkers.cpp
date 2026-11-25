@@ -901,10 +901,16 @@ bool MainMarkerSuperElementInterface::CheckPreAssembleConsistency(const MainSyst
 	const CMarkerSuperElementInterfaceParameters& parameters = GetCMarkerSuperElementInterface()->GetParameters();
 	Index bodyNumber = parameters.bodyNumber;
 	const MainObject* mainObject = mainSystem.GetMainSystemData().GetMainObjects()[bodyNumber];
-	if (STDstring(mainObject->GetTypeName()) != "FFRFreducedOrder")
+	STDstring typeName = mainObject->GetTypeName();
+	if (typeName != "FFRFreducedOrder" && typeName != "SolidFEM")
 	{
-		errorString = "MarkerSuperElementInterface: bodyNumber must be an ObjectFFRFreducedOrder, but object " + EXUstd::ToString(bodyNumber)
-			+ " is an Object" + mainObject->GetTypeName();
+		errorString = "MarkerSuperElementInterface: bodyNumber must be an ObjectFFRFreducedOrder or an ObjectSolidFEM, but object " + EXUstd::ToString(bodyNumber)
+			+ " is an Object" + typeName;
+		return false;
+	}
+	if (typeName == "SolidFEM" && parameters.rotationMode != MarkerRotationMode::BestFit)
+	{
+		errorString = "MarkerSuperElementInterface: on ObjectSolidFEM, rotationMode must be BestFit, as the body has no frame";
 		return false;
 	}
 	Index n = parameters.meshNodeNumbers.NumberOfItems();

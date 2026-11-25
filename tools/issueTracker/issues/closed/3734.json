@@ -1,0 +1,16 @@
+{
+  "number": 3734,
+  "title": "MarkerSuperElementInterface on ObjectSolidFEM: a reduced body tied to a nonlinear solid",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "On ObjectSolidFEM, which has no frame, the field amplitudes of MarkerSuperElementInterface are the weighted projections of the displacements relative to the best-fit rigid motion of the interface (rotationMode BestFit, required), with the Jacobian of the mesh node coordinates; so ObjectConnectorInterfaceTie ties the reduced part of a body to its geometrically nonlinear part. Test: the C profile with the clamped half reduced and the loaded half as ObjectSolidFEM against the one-body solid, in the linear range and at a twist of 0.3 rad.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 20:59",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplMarkers/CMarkerSuperElementInterface.cpp",
+  "releaseNotes": "MarkerSuperElementInterface works on ObjectSolidFEM with the best-fit rigid motion of the interface, so that ObjectConnectorInterfaceTie ties a reduced body to a geometrically nonlinear solid. revision2026c step RG24.3.1",
+  "resolvedInVersion": "1.13.921"
+}

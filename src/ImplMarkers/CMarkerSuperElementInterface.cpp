@@ -45,17 +45,30 @@ void CMarkerSuperElementInterface::AssembleCoordinates(const CSystemData& cSyste
 	rigidMarker.AssembleCoordinates(cSystemData);
 }
 
-//! the interface of the pose, and A = sum_i w_i Phi^(i)T Psi^(i), the amplitudes of the modes
+//! true on ObjectFFRFreducedOrder: the amplitudes from the modal coordinates; else from the mesh nodes (ObjectSolidFEM)
+static bool IsReducedOrder(const CSystemData& cSystemData, Index bodyNumber)
+{
+	Index referenceFrameNode;
+	return ((const CObjectSuperElement*)cSystemData.GetCObjects()[bodyNumber])->HasReferenceFrame(referenceFrameNode);
+}
+
+//! the interface of the pose, and on ObjectFFRFreducedOrder A = sum_i w_i Phi^(i)T Psi^(i), the amplitudes of the
+//! modes; on a body whose mesh nodes are nodes, A has no columns
 void CMarkerSuperElementInterface::PostAssemble(const CSystemData& cSystemData)
 {
 	SetRigidMarker();
 	rigidMarker.AssembleCoordinates(cSystemData);
 	rigidMarker.PostAssemble(cSystemData);
 
-	const CObjectFFRFreducedOrder& cObject = (const CObjectFFRFreducedOrder&)(*cSystemData.GetCObjects()[parameters.bodyNumber]);
-	const Matrix& modeBasis = cObject.GetParameters().modeBasis;
 	const Matrix& fields = parameters.interfaceFields;
 	Index nFields = fields.NumberOfColumns();
+	if (!IsReducedOrder(cSystemData, parameters.bodyNumber))
+	{
+		fieldModes.SetNumberOfRowsAndColumns(nFields, 0);
+		return;
+	}
+	const CObjectFFRFreducedOrder& cObject = (const CObjectFFRFreducedOrder&)(*cSystemData.GetCObjects()[parameters.bodyNumber]);
+	const Matrix& modeBasis = cObject.GetParameters().modeBasis;
 	Index nModes = modeBasis.NumberOfColumns();
 	fieldModes.SetNumberOfRowsAndColumns(nFields, nModes);
 	fieldModes.SetAll(0.);
@@ -78,15 +91,59 @@ void CMarkerSuperElementInterface::PostAssemble(const CSystemData& cSystemData)
 	}
 }
 
-//! a = A q_m and its rate, with the modal coordinates of the second node of the body
+//! the rotation of the interface without the rotation of localHT: the best fit on a body without a frame
+static Matrix3D InterfaceRotation(const CMarkerSuperElementInterface& marker, const CSystemData& cSystemData, ConfigurationType configuration)
+{
+	Matrix3D rotation;
+	marker.GetRotationMatrix(cSystemData, rotation, configuration);
+	return rotation * marker.GetParameters().localHT.GetRotation().GetTransposed();
+}
+
+//! a = A q_m and its rate, with the modal coordinates of the second node of the body; on a body whose mesh nodes are
+//! nodes, a_j = sum_i w_i Phi_j^(i) . (R^T (x_i - x_mean) - (X_i - X_mean)), the displacements relative to the
+//! best-fit rigid motion R of the interface in its frame; the rate without the rate of R, which a rotation of the
+//! interface gives and the fields, orthogonal to the rotations, do not see to first order
 void CMarkerSuperElementInterface::GetAmplitudes(const CSystemData& cSystemData, ResizableVector& amplitudes, ResizableVector& amplitudes_t, ConfigurationType configuration) const
 {
 	const CObject& cObject = *cSystemData.GetCObjects()[parameters.bodyNumber];
-	const CNodeODE2* modalNode = (const CNodeODE2*)cObject.GetCNode(1);
 	Index nFields = fieldModes.NumberOfRows();
 	amplitudes.SetNumberOfItems(nFields);
 	amplitudes_t.SetNumberOfItems(nFields);
 	if (nFields == 0) { return; }
+	if (fieldModes.NumberOfColumns() == 0) //the mesh nodes are nodes
+	{
+		const CObjectSuperElement& cSuperElement = (const CObjectSuperElement&)cObject;
+		const ArrayIndex& meshNodes = parameters.meshNodeNumbers;
+		const Vector& w = parameters.weightingFactors;
+		Vector3D mean(0.), meanReference(0.), meanVelocity(0.);
+		for (Index i = 0; i < meshNodes.NumberOfItems(); i++)
+		{
+			mean += w[i] * cSuperElement.GetMeshNodePosition(meshNodes[i], configuration);
+			meanReference += w[i] * cSuperElement.GetMeshNodePosition(meshNodes[i], ConfigurationType::Reference);
+			if (configuration != ConfigurationType::Reference) { meanVelocity += w[i] * cSuperElement.GetMeshNodeVelocity(meshNodes[i], configuration); }
+		}
+		Matrix3D RT = InterfaceRotation(*this, cSystemData, configuration).GetTransposed();
+		amplitudes.SetAll(0.);
+		amplitudes_t.SetAll(0.);
+		for (Index i = 0; i < meshNodes.NumberOfItems(); i++)
+		{
+			Vector3D u = RT * (cSuperElement.GetMeshNodePosition(meshNodes[i], configuration) - mean)
+				- (cSuperElement.GetMeshNodePosition(meshNodes[i], ConfigurationType::Reference) - meanReference);
+			Vector3D u_t(0.);
+			if (configuration != ConfigurationType::Reference) { u_t = RT * (cSuperElement.GetMeshNodeVelocity(meshNodes[i], configuration) - meanVelocity); }
+			for (Index j = 0; j < nFields; j++)
+			{
+				for (Index c = 0; c < 3; c++)
+				{
+					Real wPhi = w[i] * parameters.interfaceFields(3 * i + c, j);
+					amplitudes[j] += wPhi * u[c];
+					amplitudes_t[j] += wPhi * u_t[c];
+				}
+			}
+		}
+		return;
+	}
+	const CNodeODE2* modalNode = (const CNodeODE2*)cObject.GetCNode(1);
 	LinkedDataVector q = modalNode->GetCoordinateVector(configuration);
 	LinkedDataVector q_t = modalNode->GetCoordinateVector_t(configuration == ConfigurationType::Reference ? ConfigurationType::Current : configuration);
 	for (Index j = 0; j < nFields; j++)
@@ -109,7 +166,27 @@ void CMarkerSuperElementInterface::ComputeMarkerData(const CSystemData& cSystemD
 		"MarkerSuperElementInterface: interfaceFields changed after Assemble(); call mbs.Assemble() before the next evaluation", ExudynModelError);
 	rigidMarker.ComputeMarkerData(cSystemData, computeJacobian, markerData);
 	GetAmplitudes(cSystemData, markerData.vectorValue, markerData.vectorValue_t, ConfigurationType::Current);
-	if (computeJacobian)
+	if (computeJacobian && fieldModes.NumberOfColumns() == 0) //the mesh nodes are nodes: w_i Phi_j^(i)T R^T, without the derivatives of R and of the mean, which the fields do not see to first order
+	{
+		const SuperElementMarkerInterface& markerInterface = rigidMarker.GetMarkerInterface();
+		CHECKandTHROW(markerInterface.HasCoordinateSubset(), "MarkerSuperElementInterface: the coordinates of the mesh nodes are not assembled", ExudynModelError);
+		Matrix3D RT = InterfaceRotation(*this, cSystemData, ConfigurationType::Current).GetTransposed();
+		markerData.jacobian.SetNumberOfRowsAndColumns(fieldModes.NumberOfRows(), markerData.positionJacobian.NumberOfColumns());
+		markerData.jacobian.SetAll(0.);
+		for (Index i = 0; i < parameters.meshNodeNumbers.NumberOfItems(); i++)
+		{
+			Index column = markerInterface.meshNodeColumns[i];
+			for (Index j = 0; j < fieldModes.NumberOfRows(); j++)
+			{
+				for (Index c = 0; c < 3; c++)
+				{
+					Real wPhi = parameters.weightingFactors[i] * parameters.interfaceFields(3 * i + c, j);
+					for (Index k = 0; k < 3; k++) { markerData.jacobian(j, column + k) += wPhi * RT(c, k); }
+				}
+			}
+		}
+	}
+	else if (computeJacobian)
 	{
 		const CObject& cObject = *cSystemData.GetCObjects()[parameters.bodyNumber];
 		Index nRigid = cObject.GetCNode(0)->GetNumberOfODE2Coordinates();

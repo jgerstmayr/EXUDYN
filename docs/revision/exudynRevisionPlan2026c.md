@@ -6821,6 +6821,10 @@ docs/dev/design/surfaceMarkers.md section 4.2. Before 1.14.
 
 Done 2026-11-25 (#3733): MarkerSuperElementInterface (on ObjectFFRFreducedOrder) and ObjectConnectorInterfaceTie (penalty), the names decided by the maintainer; the manual sections on the interface elements and the tie; the C profile as two tied FFRF bodies against the one reduced body and the nonlinear ObjectSolidFEM, static and dynamic. [log](exudynRevisionLog2026c.md#rg24-3)
 
+#### **CLOSED_RG24.3.1** MarkerSuperElementInterface on ObjectSolidFEM: a reduced body tied to a geometrically nonlinear solid
+
+Done 2026-11-25 (#3734): the amplitudes relative to the best-fit rigid motion of the interface; the C profile with the reduced half tied to the solid half against the one-body solid, 1.0045 (linear) and 1.0049 (0.31 rad). [log](exudynRevisionLog2026c.md#rg24-3-1)
+
 ### **OPEN_RG24.4** The surface geometry in C++ (EGeometry::Surface): rectangular patches of the analytic types and Bezier, derivatives to the second order, normals, boxes, the closest point; in cUtilities, tested
 
 docs/dev/design/surfaceMarkers.md sections 4.3, 5.

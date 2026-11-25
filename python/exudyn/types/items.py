@@ -2369,12 +2369,12 @@ items = {
     'outputVariables': [],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
-      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the ObjectFFRFreducedOrder to which the marker is attached'},
+      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached'},
       'meshNodeNumbers': {'type': 'ArrayIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the :math:`n_m` mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface"},
       'weightingFactors': {'type': 'Vector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the weights of the mesh nodes, with the sum 1, e.g. interface['weights']"},
       'interfaceFields': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the :math:`k` fields of the interface as columns, :math:`3 n_m` rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes"},
       'localHT': {'type': 'HomogeneousTransformation', 'size': '', 'range': '', 'default': 'None', 'mustBeGiven': False, 'description': 'the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid'},
-      'rotationMode': {'type': 'MarkerRotationMode', 'size': '', 'range': '', 'default': 'exudyn.MarkerRotationMode.Alternative', 'mustBeGiven': False, 'description': 'how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder'},
+      'rotationMode': {'type': 'MarkerRotationMode', 'size': '', 'range': '', 'default': 'exudyn.MarkerRotationMode.Alternative', 'mustBeGiven': False, 'description': 'how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},

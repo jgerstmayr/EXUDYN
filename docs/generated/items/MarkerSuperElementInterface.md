@@ -6,7 +6,7 @@
 (sec-item-markersuperelementinterface)=
 # MarkerSuperElementInterface
 
-An interface of a mesh on ObjectFFRFreducedOrder: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
 
 ## Interface
 
@@ -20,12 +20,12 @@ The parameters of the item; in a dictionary, its type is 'SuperElementInterface'
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
-| **bodyNumber** | ObjectIndex |  | invalid (-1) | (symbol: $n_b$) the ObjectFFRFreducedOrder to which the marker is attached |
+| **bodyNumber** | ObjectIndex |  | invalid (-1) | (symbol: $n_b$) the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached |
 | **meshNodeNumbers** | ArrayIndex |  | [] | (symbol: $[k_0,\,\ldots,\,k_{n_m-1}]\tp$) the $n_m$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface |
 | **weightingFactors** | Vector |  | [] | (symbol: $[w_{0},\,\ldots,\,w_{n_m-1}]\tp$) the weights of the mesh nodes, with the sum 1, e.g. interface['weights'] |
 | **interfaceFields** | NumpyMatrix |  | [] | (symbol: $[\tPhi_0,\,\ldots,\,\tPhi_{k-1}]$) the $k$ fields of the interface as columns, $3 n_m$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes |
 | **localHT** | HomogeneousTransformation |  | None (identity) | the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid |
-| **rotationMode** | MarkerRotationMode |  | MarkerRotationMode.Alternative | how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder |
+| **rotationMode** | MarkerRotationMode |  | MarkerRotationMode.Alternative | how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM |
 | **visualization** | VMarkerSuperElementInterface |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -57,10 +57,14 @@ $$
 with the field values $\tPhi_j^{(i)}$ of `interfaceFields`. With fields orthonormal to the rigid motions in the
 inner product weighted by $w_i$, as FEMinterface.GetInterface computes them, the amplitudes do not see a rigid
 motion of the interface. On ObjectFFRFreducedOrder, $\LU{b}{\uv^{(i)}} = \tPsi^{(i)} \qv_m$ with the modal
-coordinates $\qv_m$, so that $\av = \Am \qv_m$ with a constant matrix $\Am$, computed at Assemble. The amplitudes and
-their velocities are the coordinates of the marker (OutputVariableType Coordinates, Coordinates_t), their Jacobian
+coordinates $\qv_m$, so that $\av = \Am \qv_m$ with a constant matrix $\Am$, computed at Assemble; their Jacobian
 by the coordinates of the body has $\Am$ in the columns of the modal coordinates and zeros in those of the rigid
-body node.
+body node. On ObjectSolidFEM, which has no frame, the displacements are those relative to the best-fit rigid motion
+of the interface, $\uv^{(i)} = \Rot\tp (\xv^{(i)} - \bar\xv) - (\mathbf{X}^{(i)} - \bar{\mathbf{X}})$, with the rotation $\Rot$ of
+`rotationMode` BestFit (required there) and the weighted means $\bar\xv$, $\bar{\mathbf{X}}$ of the current and the reference
+positions; the Jacobian is $w_i \tPhi_j^{(i)T} \Rot\tp$ in the columns of the mesh nodes, without the derivative of
+$\Rot$, which the fields, orthogonal to the rotations, do not see to first order. The amplitudes and their velocities
+are the coordinates of the marker (OutputVariableType Coordinates, Coordinates_t).
 
 ### What it is for
 
