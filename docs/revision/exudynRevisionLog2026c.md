@@ -7987,6 +7987,26 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-6"></a>
+### RG25.6 — the material arguments of exudyn.FEM, with RG22.3.6 (2026-11-25, #3731)
+
+- `ngsolveInterface.py`: `_IsOneMaterial`, `_ElasticParameters` (density, Young's modulus, Poisson's ratio of a
+  `MaterialSolidBasic` item, its dict or the old dict of three values; another material type raises) and
+  `_KirchhoffMaterialOf` (a KirchhoffMaterial of an item, or of `{region: material}` with the NGsolve space).
+- `ImportMeshFromNGsolve(..., material=None)`, `ComputePostProcessingModes(material=...)` (item or KirchhoffMaterial),
+  `ComputePostProcessingModesNGsolve(fes, material=...)` (also `{region: material}`),
+  `CreateNonlinearFEMObjectGenericODE2NGsolve(mbs, mesh, density=None, youngsModulus=None, poissonsRatio=None, ...,
+  material=None)` (also a material number of `mbs`, M11). The new parameter comes last, so that the 1.13.6 signatures
+  stay valid (`test_femPublicInterface.py`); one way at a time (M10). `KirchhoffMaterial(materials=...)` takes items.
+  `ComputeMassAndStiffnessMatrices` (RG25.7) and `nonlinear.CreateSolidFEM` (RG25.4) already take items. The
+  deprecation of `KirchhoffMaterial` (D5) is for 1.14.x.
+- New test model `FEMmaterialArgumentsTest.py` (needs NGsolve): each new way against the old arguments to 1e-14
+  relative, a hyperelastic material and two ways at once raise.
+- `test_femPublicInterface.py`: a new parameter before `**kwargs` keeps a call valid; the check now compares the
+  parameters without `**kwargs` and only requires that it stays.
+- RG25 closes with this step. The cleanup review of the package: the commented-out code and the debug prints in
+  `ComputeHurtyCraigBamptonModes` remain; RG24.2 restructures that method and removes them there.
+
 <a id="rg25-8"></a>
 ### RG25.8 — the weights of Tet10 interfaces (2026-11-25, #3730)
 

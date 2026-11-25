@@ -59,7 +59,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    dilatation, J2 plasticity (also at unloading), generalized Maxwell viscoelasticity, the surface pressure and a
    plasticity example exist, and MarkerSuperElementRigid on large rotations is decided and studied; the outputs,
    the distributed loads and the user material law MaterialSolidUser too; open: the rest of the
-   materials (RG22.3: the sections, decided 2026-11-25 (RG22.3.5.1-.4), FEMinterface, the heat equation; the standard materials exist). Before 1.14 also the rest of RG25: exudyn.FEM is a package with the 1.13.x additions in their places and the user-function path of the reduced FFRF decoupled, the mass and stiffness matrices come from ObjectSolidFEM, the Tet10 interfaces have the weights of their 6-node faces; open the material arguments (RG25.6), which the interface elements of RG24 (RG24.2, RG24.3: FlexibleIE first) build on.
+   materials (RG22.3: the sections, decided 2026-11-25 (RG22.3.5.1-.4), FEMinterface, the heat equation; the standard materials exist). The FEM module is done for 1.14: a package, the matrices from ObjectSolidFEM, the Tet10 interface weights, the material items; the interface elements of RG24 (RG24.2, RG24.3: FlexibleIE first) build on it.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
    MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one.
@@ -99,7 +99,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
   - RG22.2 MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
-  - RG22.3 Materials as items: the sixth item category, with groups by physics (7 open sub-steps)
+  - RG22.3 Materials as items: the sixth item category, with groups by physics (6 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
@@ -111,8 +111,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG24.6 The element shape as surface: ObjectANCFThinPlate and the faces of ObjectSolidFEM; a ball on a plate against the plate as rigid
   - RG24.7 Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
   - RG24.8 The curve-surface and the surface-surface contact, single items
-- **RG25** The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes
-  - RG25.6 The material arguments in every FEM function; KirchhoffMaterial in ngsolveInterface.py under its name (D5), with RG22.3.6
 <!-- planManager: end open steps - generated by docs/revision/planManager.py update, do not edit -->
 
 # Revision plan groups
@@ -137,10 +135,10 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 9 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 8 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 3 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 7 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
-| RG25 | OPEN | 1 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
+| RG25 | CLOSED | 0 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
 
 ## **CLOSED_RG1** Release and publication
@@ -6269,11 +6267,13 @@ materials.md section 5.
 
 materials.md section 5; the code of ShellMesh for the plate coefficients moved there.
 
-#### **OPEN_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None; KirchhoffMaterial under its name in ngsolveInterface.py (D5)
+#### **CLOSED_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None; KirchhoffMaterial under its name in ngsolveInterface.py (D5)
 
 materials.md section 5; independent of the tetrahedra.
 
 2026-11-25: done with RG25.6 (FEMredesign.md section 9).
+
+Done 2026-11-25 with RG25.6 (#3731). [log](exudynRevisionLog2026c.md#rg25-6)
 
 #### **CLOSED_RG22.3.7** Standard materials: MaterialName, StandardMaterial with a selection of groups
 
@@ -6839,7 +6839,7 @@ docs/dev/design/surfaceMarkers.md section 4.3.
 
 docs/dev/design/surfaceMarkers.md section 4.4.
 
-## **OPEN_RG25** The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes
+## **CLOSED_RG25** The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes
 
 Maintainer 2026-11-25: the external drafts of the FEM and FFRF revision (tmp/FEM-FFRF-revision) checked and taken into docs/dev/design/FEMredesign.md and nonlinearFFRF.md, with the decisions D1-D4, D7-D10. Only the steps needed before 1.14 are here - the package and the places of what was added in 1.13.x, so that the 1.14 release does not show functions in FEM.py that move right after; the rest, and the nonlinear reduced FFRF of nonlinearFFRF.md, go to a later revision plan in 1.14.x (FEMredesign.md sections 15, 16).
 
@@ -6875,9 +6875,11 @@ docs/dev/design/FEMredesign.md section 4; with a test.
 
 CLOSED 2026-11-25: both checks run, tested in libraryErrorsTest. [log](exudynRevisionLog2026c.md#rg25-5)
 
-### **OPEN_RG25.6** The material arguments in every FEM function; KirchhoffMaterial in ngsolveInterface.py under its name (D5), with RG22.3.6
+### **CLOSED_RG25.6** The material arguments in every FEM function; KirchhoffMaterial in ngsolveInterface.py under its name (D5), with RG22.3.6
 
 docs/dev/design/FEMredesign.md section 9; D5 decided 2026-11-25: no rename, deprecated in 1.14.x with expiry 2031 once the material items cover the regions of the NGsolve import.
+
+Done 2026-11-25 (#3731): material items, their dicts and {region: material} in ImportMeshFromNGsolve, the postprocessing modes and CreateNonlinearFEMObjectGenericODE2NGsolve, as new last parameters; the deprecation of KirchhoffMaterial (D5) in 1.14.x. [log](exudynRevisionLog2026c.md#rg25-6)
 
 ### **CLOSED_RG25.7** FEMinterface.ComputeMassAndStiffnessMatrices(material) from ObjectSolidFEM, checked against NGsolve
 

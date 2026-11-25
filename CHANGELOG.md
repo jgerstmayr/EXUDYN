@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 848 | 1.13.917 |
+| 1.13 | Newborn | 849 | 1.13.918 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.918** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The functions of exudyn.FEM take material items: ImportMeshFromNGsolve, the postprocessing modes, CreateNonlinearFEMObjectGenericODE2NGsolve (#3731)
+  - description: ImportMeshFromNGsolve(material=...), ComputePostProcessingModes(material=...), ComputePostProcessingModesNGsolve(fes, material=...) and CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=...) take a MaterialSolidBasic item or its dict, for the regions of an NGsolve mesh {name: material}, and the last a material number of mbs; the old arguments (density, youngsModulus, poissonsRatio, materials, KirchhoffMaterial) stay, and exactly one way is given. KirchhoffMaterial accepts material items in materials. A material that is not linear elastic raises a ValueError.
+  - **notes:** ImportMeshFromNGsolve, ComputePostProcessingModes, ComputePostProcessingModesNGsolve and CreateNonlinearFEMObjectGenericODE2NGsolve take a MaterialSolidBasic item or its dict (material=...), for NGsolve regions {name: material}, the last also a material number; the old arguments stay. revision2026c step RG25.6
+  - date resolved: **2026-11-25 19:06**, date raised: 2026-11-25
 - **1.13.917** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The node weights of a Tet10 interface from its 6-node triangles, the same for every mesh source (#3730)
   - description: FEMinterface.GetNodeWeightsFromSurfaceAreas gave the mid nodes of a Tet10 interface weight 0 for the block mesh and the Abaqus import (the corner triangle of each face) and A/4 per face for the NGsolve import (the face split into 4 flat triangles). The weights come from the 6-node triangles of every source now: A/19 per corner and 16A/57 per mid node, the lumped (HRZ) mass of the face scaled to its area. A Tet10 cantilever under a moment distributed by the RBE3 weights rotates its tip face as the beam to 0.2 percent; the corner triangles alone gave 5 percent.
   - **notes:** FEMinterface.GetNodeWeightsFromSurfaceAreas gives the nodes of a Tet10 interface the weights of its 6-node triangles, A/19 per corner and 16A/57 per mid node, the same for the NGsolve import, the block mesh and the Abaqus import; before, the mid nodes of the block mesh and of the Abaqus import had weight 0. RBE3 modes and MarkerSuperElementRigid on Tet10 interfaces change. revision2026c step RG25.8

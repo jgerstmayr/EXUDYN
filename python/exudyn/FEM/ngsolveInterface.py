@@ -101,7 +101,7 @@ class KirchhoffMaterial:
             youngsModulus: Young's modulus for single domain and material; in case of multi-domain, it must be None
             poissonsRatio: Poisson's ratio for single domain and material; in case of multi-domain, it must be None
             density: density for for single domain and material; in case of multi-domain, it must be 0 or None
-            materials: dictionary of material dictionaries according to names in NGsolve mesh, containing youngsModulus, poissonsRatio and density per material, see ImportMeshFromNGsolve
+            materials: dictionary of the materials according to names in NGsolve mesh: MaterialSolidBasic items, their dicts, or dicts containing youngsModulus, poissonsRatio and density per material, see ImportMeshFromNGsolve
             fes: in case of materials dictionary, fes (as returned by ImportMeshFromNGsolve) has to be provided
             planeStress: set True for 2D materials (currently not used)
         """
@@ -135,6 +135,7 @@ class KirchhoffMaterial:
                     raise ValueError('KirchhoffMaterial: mesh contains material "'+mat+'" which could not be found in arg materials')
         
             for key, value in materials.items():
+                value = _ElasticParameters(value, 'KirchhoffMaterial')
                 densityDict[key] = value['density']
                 youngsModulusDict[key] = value['youngsModulus']
                 poissonsRatioDict[key] = value['poissonsRatio']
@@ -214,6 +215,40 @@ class KirchhoffMaterial:
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def _IsOneMaterial(material):
+    """the one material of an item, its dict, or a dict of density, youngsModulus and poissonsRatio: True; a dict
+    {region: material}: False"""
+    return not isinstance(material, dict) or 'materialType' in material or 'youngsModulus' in material
+
+def _ElasticParameters(material, functionName):
+    """the dict of density, youngsModulus and poissonsRatio of a linear elastic material: a MaterialSolidBasic item, its
+    dict, or a dict of these three values"""
+    try:
+        values = material if isinstance(material, dict) else dict(material)
+    except (TypeError, ValueError):
+        raise ValueError(functionName + ': the material must be a material item such as MaterialSolidBasic(...) or its dict, but is ' + str(material))
+    if values.get('materialType', 'SolidBasic') != 'SolidBasic':
+        raise ValueError(functionName + ': this function needs a linear elastic material, MaterialSolidBasic, but got Material'
+                         + values['materialType'])
+    missing = [key for key in ['density', 'youngsModulus', 'poissonsRatio'] if key not in values]
+    if missing:
+        raise ValueError(functionName + ': the material has no ' + ', '.join(missing))
+    return {key: values[key] for key in ['density', 'youngsModulus', 'poissonsRatio']}
+
+def _KirchhoffMaterialOf(material, functionName, fes=None):
+    """the KirchhoffMaterial of a KirchhoffMaterial, of one material (_ElasticParameters), or of {region: material} with
+    the NGsolve space fes"""
+    if isinstance(material, KirchhoffMaterial):
+        return material
+    if _IsOneMaterial(material):
+        values = _ElasticParameters(material, functionName)
+        return KirchhoffMaterial(values['youngsModulus'], values['poissonsRatio'], values['density'])
+    if fes is None:
+        raise ValueError(functionName + ': a material per region, {region: material}, needs the NGsolve space fes')
+    return KirchhoffMaterial(materials=material, fes=fes)
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _NGsolveMixin:
     """the import of meshes and matrices from NGsolve, and the computations with NGsolve; a part of FEMinterface, which holds the data"""
 
@@ -285,7 +320,7 @@ class _NGsolveMixin:
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def ImportMeshFromNGsolve(self, mesh, density=None, youngsModulus=None, poissonsRatio=None, 
                               materials = None, createBoundaryNodeSets = True, boundaryNamesList=None,
-                              verbose = False, meshOrder = 1, **kwargs):
+                              verbose = False, meshOrder = 1, material = None, **kwargs):
         """import mesh from NETGEN/NGsolve and setup mechanical problem
 
         Args:
@@ -294,6 +329,7 @@ class _NGsolveMixin:
             poissonsRatio: In case of single material: Poisson's ratio used for mechanical model
             density: In case of single material: density used for mechanical model
             materials: dictionary of material dictionaries according to names in NGsolve mesh, containing youngsModulus, poissonsRatio and density per material, see example
+            material: instead of density, youngsModulus and poissonsRatio or materials: one material, a MaterialSolidBasic item or its dict, or a dict {name: material} with the names of the materials of the NGsolve mesh; the same material items then go to the other functions of FEMinterface and to the items of the model
             createBoundaryNodeSets: if True, during import named boundaries conditions of the mesh are transformed into node sets for further use during mode creation, etc.
             boundaryNamesList: given as list of boundary names to be used for boundary node sets or None (creating node sets for all boundaries)
             meshOrder: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!); with 2, the surface also gets the 6-node triangles ('Trigs6'), which the FFRF objects draw curved
@@ -336,6 +372,14 @@ class _NGsolveMixin:
         else:
             fes = ngs.NodalFESpace(mesh, order=meshOrder)**3
         
+        if material is not None:
+            if materials is not None or density is not None or youngsModulus is not None or poissonsRatio is not None:
+                raise ValueError('ImportMeshFromNGsolve: give either material, or materials, or density, youngsModulus and poissonsRatio')
+            if _IsOneMaterial(material):
+                values = _ElasticParameters(material, 'ImportMeshFromNGsolve')
+                (density, youngsModulus, poissonsRatio) = (values['density'], values['youngsModulus'], values['poissonsRatio'])
+            else:
+                materials = material
         useMaterials = materials is not None
         if useMaterials:
             if density is not None or youngsModulus is not None or poissonsRatio is not None:
@@ -351,6 +395,7 @@ class _NGsolveMixin:
                     raise ValueError('ImportMeshFromNGsolve: mesh contains material "'+mat+'" which could not be found in arg materials')
         
             for key, value in materials.items():
+                value = _ElasticParameters(value, 'ImportMeshFromNGsolve')
                 densityDict[key] = value['density']
                 youngsModulusDict[key] = value['youngsModulus']
                 poissonsRatioDict[key] = value['poissonsRatio']
@@ -691,7 +736,7 @@ class _NGsolveMixin:
 
         Args:
             fes: finite element space as retured in ImportMeshFromNGsolve(...)
-            material: specify material properties for computation of stresses, using a material class, e.g. material = KirchhoffMaterial(Emodulus, nu, rho); not needed for strains (material = 0)
+            material: the material for the stresses: a MaterialSolidBasic item or its dict, a dict {name: material} with the names of the materials of the NGsolve mesh, or a KirchhoffMaterial; not needed for strains (material = 0)
             outputVariableType: specify either exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal as the desired output variables
 
         Returns:
@@ -724,6 +769,7 @@ class _NGsolveMixin:
             material=KirchhoffMaterial(1, 0, 1)
             if not computeStrains:
                 raise ValueError('ComputePostProcessingModes: if material=0, outputVariableType must be StrainLocal')
+        material = _KirchhoffMaterialOf(material, 'ComputePostProcessingModesNGsolve', fes)
 
         nNodes = int(fes.ndof/3)
         modeBasis = self.modeBasis['matrix']
@@ -766,17 +812,19 @@ class _NGsolveMixin:
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, 
-                                                   density, youngsModulus, poissonsRatio, 
-                                                   meshOrder=1, color=(0.9,0.4,0.4,1.)):
+                                                   density=None, youngsModulus=None, poissonsRatio=None,
+                                                   meshOrder=1, color=(0.9,0.4,0.4,1.), material=None):
         """create GenericODE2 object fully nonlinear FEM model using NGsolve; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic nonlinear FEM subsystem undergoing large deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 
         Args:
             mbs: multibody system to which the GenericODE2 is added
             mesh: a previously created `ngs.mesh` (NGsolve mesh, see examples)
+            density: density used for mechanical model
             youngsModulus: Young's modulus used for mechanical model
             poissonsRatio: Poisson's ratio used for mechanical model
-            density: density used for mechanical model
             meshOrder: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!)
+            color: the color of the drawn surface
+            material: instead of density, youngsModulus and poissonsRatio: a MaterialSolidBasic item, its dict, or its number in mbs
 
         Returns:
             return list [oGenericODE2, nodeList] containing object number of GenericODE2 as well as the list of mbs node numbers of all NodePoint nodes
@@ -796,6 +844,16 @@ class _NGsolveMixin:
             
         if meshOrder == 2:
             mesh.ngmesh.SecondOrder()
+
+        if material is not None:
+            if density is not None or youngsModulus is not None or poissonsRatio is not None:
+                raise ValueError('CreateNonlinearFEMObjectGenericODE2NGsolve: give either material, or density, youngsModulus and poissonsRatio')
+            if isinstance(material, (int, exu.MaterialIndex)):
+                material = mbs.GetMaterial(material)
+            values = _ElasticParameters(material, 'CreateNonlinearFEMObjectGenericODE2NGsolve')
+            (density, youngsModulus, poissonsRatio) = (values['density'], values['youngsModulus'], values['poissonsRatio'])
+        elif density is None or youngsModulus is None or poissonsRatio is None:
+            raise ValueError('CreateNonlinearFEMObjectGenericODE2NGsolve: give material, or density, youngsModulus and poissonsRatio')
 
         nu = poissonsRatio
         mu  = youngsModulus / 2 / (1+nu)

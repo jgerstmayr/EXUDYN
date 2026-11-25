@@ -21,7 +21,7 @@ from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, Compute
 import numpy as np
 from enum import Enum
 from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode
-from .ngsolveInterface import KirchhoffMaterial
+from .ngsolveInterface import KirchhoffMaterial, _KirchhoffMaterialOf
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -1379,7 +1379,7 @@ class _CMSMixin:
         """compute special stress or strain modes in order to enable visualization of stresses and strains in ObjectFFRFreducedOrder;
 
         Args:
-            material: specify material properties for computation of stresses, using a material class, e.g. material = KirchhoffMaterial(Emodulus, nu, rho); not needed for strains
+            material: the material for the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; not needed for strains
             outputVariableType: specify either exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal as the desired output variables
             numberOfThreads: if numberOfThreads=1, it uses single threaded computation; if numberOfThreads>1, it uses the multiprocessing pools functionality, which requires that all code in your main file must be encapsulated within an if clause "if __name__ == '__main__':", see examples; if numberOfThreads==-1, it uses all threads/CPUs available
 
@@ -1416,6 +1416,7 @@ class _CMSMixin:
             material=KirchhoffMaterial(1, 0, 1)
             if not computeStrains:
                 raise ValueError('ComputePostProcessingModes: if material=0, outputVariableType must be StrainLocal')
+        material = _KirchhoffMaterialOf(material, 'ComputePostProcessingModes')
 
         showProgress = False
         if nModes*nNodes > 10000:

@@ -126,6 +126,7 @@ explicitRollingDiscTest
 explicitSolversPostNewton2Test
 explicitSolversPostNewtonTest
 explicitStepSizeControlTest
+FEMmaterialArgumentsTest
 fileHeaderThreadsTest
 flexiblePendulumBeamComparison
 flyballGovernorLieGroupTest

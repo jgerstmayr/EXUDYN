@@ -58,7 +58,11 @@ def Signature(function):
 
 
 def CompatibleSignature(old, new):
-    """None if a call valid with the old parameters is valid with the new ones, else the reason"""
+    """None if a call valid with the old parameters is valid with the new ones, else the reason; **kwargs stays last"""
+    if any(n.startswith('**') for n, _ in old):
+        if not any(n.startswith('**') for n, _ in new):
+            return 'the parameter ' + [n for n, _ in old if n.startswith('**')][0] + ' was removed'
+        (old, new) = ([p for p in old if not p[0].startswith('**')], [p for p in new if not p[0].startswith('**')])
     if [n for n, _ in new[:len(old)]] != [n for n, _ in old]:
         return 'parameters ' + str([n for n, _ in old]) + ' became ' + str([n for n, _ in new])
     for (name, hadDefault), (_, hasDefault) in zip(old, new):

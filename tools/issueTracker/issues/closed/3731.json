@@ -1,0 +1,16 @@
+{
+  "number": 3731,
+  "title": "The functions of exudyn.FEM take material items: ImportMeshFromNGsolve, the postprocessing modes, CreateNonlinearFEMObjectGenericODE2NGsolve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "ImportMeshFromNGsolve(material=...), ComputePostProcessingModes(material=...), ComputePostProcessingModesNGsolve(fes, material=...) and CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=...) take a MaterialSolidBasic item or its dict, for the regions of an NGsolve mesh {name: material}, and the last a material number of mbs; the old arguments (density, youngsModulus, poissonsRatio, materials, KirchhoffMaterial) stay, and exactly one way is given. KirchhoffMaterial accepts material items in materials. A material that is not linear elastic raises a ValueError.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 19:06",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/ngsolveInterface.py",
+  "releaseNotes": "ImportMeshFromNGsolve, ComputePostProcessingModes, ComputePostProcessingModesNGsolve and CreateNonlinearFEMObjectGenericODE2NGsolve take a MaterialSolidBasic item or its dict (material=...), for NGsolve regions {name: material}, the last also a material number; the old arguments stay. revision2026c step RG25.6",
+  "resolvedInVersion": "1.13.918"
+}

@@ -218,6 +218,13 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**Material items in `exudyn.FEM`** (#3731): `ImportMeshFromNGsolve(mesh, material=...)`,
+`ComputePostProcessingModes(material=...)`, `ComputePostProcessingModesNGsolve(fes, material=...)` and
+`CreateNonlinearFEMObjectGenericODE2NGsolve(mbs, mesh, material=...)` take a `MaterialSolidBasic` item or its dict, for
+the regions of an NGsolve mesh `{name: material}`, the last also a material number of `mbs`; so one material item serves
+the modes, the reduced body and `ObjectSolidFEM`. The old arguments - density, Young's modulus and Poisson's ratio,
+`materials`, `KirchhoffMaterial` - stay; one way is given at a time.
+
 **The weights of Tet10 interfaces** (#3730): `FEMinterface.GetNodeWeightsFromSurfaceAreas` takes the 6-node triangles
 of a quadratic mesh, a corner $A/19$ and a mid node $16A/57$ of each triangle, for every source of the mesh. Before,
 the mid nodes of an interface of `CreateTetrahedralBlockMesh` or of the Abaqus import had weight 0, and those of the

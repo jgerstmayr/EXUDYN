@@ -498,6 +498,9 @@ material item, its dict, or `{elementSetName: material}` for several regions, an
 given (M10). The NGsolve coefficient functions are built inside `ngsolveInterface.py` from the material items. Plane
 stress (`planeStress=True`) concerns 2D only; no 2D postprocessing modes exist.
 
+Done (RG25.6, #3731): the material arguments as new last parameters (`material=None`), so that the signatures of
+1.13.6 stay valid; `KirchhoffMaterial` also takes items in `materials`.
+
 **`KirchhoffMaterial`** lives in `ngsolveInterface.py`, the NGsolve workflow it belongs to, under its name (D5): it is
 deprecated in 1.14.x with expiry 2031 once every function takes the material items; no rename.
 
