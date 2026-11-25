@@ -528,6 +528,17 @@ bool MainObjectConnectorRigidBodySpringDamperIsRegistered = ClassFactoryItemsSys
 		return object;
 	});
 
+bool MainObjectConnectorInterfaceTieIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ConnectorInterfaceTie", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectConnectorInterfaceTie();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectConnectorInterfaceTie(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectConnectorInterfaceTie* vObject = new VisualizationObjectConnectorInterfaceTie();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectConnectorLinearSpringDamperIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ConnectorLinearSpringDamper", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectConnectorLinearSpringDamper();
@@ -1150,6 +1161,16 @@ bool MainMarkerSuperElementRigidIsRegistered = ClassFactoryItem<MainMarker>::Get
 		MainMarker* item = new MainMarkerSuperElementRigid(); //new main item
 		item->SetCMarker(cItem);
 		VisualizationMarkerSuperElementRigid* vItem = new VisualizationMarkerSuperElementRigid();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
+bool MainMarkerSuperElementInterfaceIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("SuperElementInterface", []
+	{ //AUTO: 
+		CMarkerSuperElementInterface* cItem = new CMarkerSuperElementInterface();							//new point Marker
+		MainMarker* item = new MainMarkerSuperElementInterface(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerSuperElementInterface* vItem = new VisualizationMarkerSuperElementInterface();
 		item->SetVisualizationMarker(vItem);
 		return item;
 	});

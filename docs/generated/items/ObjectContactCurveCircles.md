@@ -12,7 +12,7 @@ A contact between a planar curve of straight or polynomial segments and a set of
 
 - Python names: `ObjectContactCurveCircles` or `CamFollowerContactPlanar`, and `VCamFollowerContactPlanar` for its visualization
 - Nodes it takes: [](#sec-item-nodegenericdata)
-- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
+- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markersuperelementinterface), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 

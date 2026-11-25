@@ -7987,6 +7987,44 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg24-3"></a>
+### RG24.3 — the interface marker and the tie (2026-11-25, #3733)
+
+- The names (maintainer 2026-11-25, surfaceMarkers.md section 6): Marker + carrier + what it provides;
+  `MarkerSuperElementInterface`, `ObjectConnectorInterfaceTie`; the surface markers later `MarkerRigidSurface`,
+  `MarkerSuperElementSurface`, `MarkerPlateSurface`, the patch type (rectangle, triangle) a parameter.
+- `MarkerSuperElementInterface` (C++, `CMarkerSuperElementInterface.cpp`): a mutable `CMarkerSuperElementRigid` member
+  with the parameters of the pose (bodyNumber, meshNodeNumbers, weightingFactors, localHT, rotationMode), set in
+  ParametersHaveChanged, AssembleCoordinates and PostAssemble; position, rotation, velocities, Jacobians and the fast
+  rigid kinematics forwarded. `interfaceFields` (3n x k, `GetInterface()['fields']`); at PostAssemble
+  $\Am = \sum_i w_i \Phi^{(i)T} \Psi^{(i)}$ (k x number of modes); `vectorValue` = $\Am\qv_m$, its rate, the Jacobian
+  with $\Am$ in the modal columns. Types: Body, Object, Position, Orientation, SuperElement, Coordinates - the
+  amplitudes are its OutputVariableType Coordinates, and ObjectConnectorCoordinateVector takes it. Only
+  ObjectFFRFreducedOrder for now (checked); ObjectSolidFEM needs the best-fit amplitudes of FEMredesign.md section 7.4.
+- `ObjectConnectorInterfaceTie` (C++, `CObjectConnectorInterfaceTie.cpp`): penalty forces on the relative displacement
+  and the rotation vector of the relative rotation in the frame of marker 0 and on the difference of the amplitudes, with
+  dampings; the generic ComputeODE2LHS through the marker Jacobians, the Jacobian numerical; a marker without amplitudes
+  counts as zero amplitudes; no allocation per call (the first version with vectors gave the memory-allocation warning of
+  the time integration). Output variables DisplacementLocal, Rotation, Coordinates (the differences), ForceLocal,
+  TorqueLocal.
+- The manual: `theoryModal.md` sections *Interface elements between RBE2 and RBE3* and *Tying reduced bodies at an
+  interface*.
+- New test model `interfaceTieFFRFTest.py` (26 s): the C profile of RG24.2 (Tet10, 2499 nodes), clamped by stiff
+  springs (the same in the solid and in the reduced bodies, whose frame is fixed), an end moment on a
+  MarkerSuperElementRigid of the end face, FlexibleIE with fields of degree 3, 8 eigenmodes per body, tie stiffness
+  $10^3 E t$. The twist over that of the geometrically nonlinear `ObjectSolidFEM`:
+
+  | moment | one reduced body | two tied, FlexibleIE | two tied, RBE3 |
+  |---|---|---|---|
+  | 1e3 (7.7e-4 rad) | 1.00000 | 1.00447 | 1.04543 |
+  | 4e5 (0.31 rad) | 1.00130 | 1.00578 | 1.04679 |
+
+  The one reduced body is exact statically (its static modes span the load of its interface); the geometric
+  nonlinearity of the solid at 0.31 rad is 0.13 percent. Dynamic (moment step, 0.02 s): the tied bodies follow the one
+  body to 6.7 percent of the largest twist with FlexibleIE (the differences in the higher modes), 36 percent with
+  RBE3.
+- Mini examples of both items.
+
 <a id="rg24-2"></a>
 ### RG24.2 — the interface elements FlexibleIE and PolynomialIE (2026-11-25, #3732)
 

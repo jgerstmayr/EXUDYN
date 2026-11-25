@@ -20,6 +20,7 @@ MarkerBodiesRelativeTranslationCoordinate
 MarkerBodiesRelativeRotationCoordinate
 MarkerSuperElementPosition
 MarkerSuperElementRigid
+MarkerSuperElementInterface
 MarkerKinematicTreeRigid
 MarkerObjectODE2Coordinates
 MarkerBodyCable2DShape

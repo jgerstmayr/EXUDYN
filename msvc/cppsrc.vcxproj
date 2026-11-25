@@ -163,6 +163,7 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerObjectODE2Coordinates.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementPosition.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementRigid.cpp" />
+    <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementInterface.cpp" />
     <ClCompile Include="..\src\ImplNodes\CNode1D.cpp" />
     <ClCompile Include="..\src\ImplNodes\CNodeGenericAE.cpp" />
     <ClCompile Include="..\src\ImplNodes\CNodeGenericData.cpp" />
@@ -200,6 +201,7 @@
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorLinearSpringDamper.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorReevingSystemSprings.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorUser.cpp" />
+    <ClCompile Include="..\src\ImplObjects\CObjectConnectorInterfaceTie.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectJointUser.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorRigidBodySpringDamper.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorRollingDiscPenalty.cpp" />

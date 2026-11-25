@@ -11,7 +11,7 @@ A constraint which constrains the coordinate vectors of two markers Marker[Node|
 ## Interface
 
 - Python names: `ObjectConnectorCoordinateVector` or `CoordinateVectorConstraint`, and `VCoordinateVectorConstraint` for its visualization
-- Markers it acts on: those providing `Coordinates`: [](#sec-item-markernodecoordinates), [](#sec-item-markerobjectode2coordinates)
+- Markers it acts on: those providing `Coordinates`: [](#sec-item-markernodecoordinates), [](#sec-item-markersuperelementinterface), [](#sec-item-markerobjectode2coordinates)
 
 ## Parameters
 

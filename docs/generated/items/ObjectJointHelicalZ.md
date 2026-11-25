@@ -13,7 +13,7 @@ A helical (screw) joint in 3D: the frame of marker 1 moves on a screw motion abo
 ## Interface
 
 - Python names: `ObjectJointHelicalZ` or `HelicalJointZ`, and `VHelicalJointZ` for its visualization
-- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
+- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markersuperelementinterface), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 

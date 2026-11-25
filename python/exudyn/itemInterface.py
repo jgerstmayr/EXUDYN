@@ -99,7 +99,8 @@ __all__ = [
     'VSpringDamper', 'VObjectConnectorCartesianSpringDamper',
     'ObjectConnectorCartesianSpringDamper', 'CartesianSpringDamper', 'VCartesianSpringDamper',
     'VObjectConnectorRigidBodySpringDamper', 'ObjectConnectorRigidBodySpringDamper',
-    'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorLinearSpringDamper',
+    'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorInterfaceTie',
+    'ObjectConnectorInterfaceTie', 'VObjectConnectorLinearSpringDamper',
     'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper', 'VLinearSpringDamper',
     'VObjectConnectorTorsionalSpringDamper', 'ObjectConnectorTorsionalSpringDamper',
     'TorsionalSpringDamper', 'VTorsionalSpringDamper', 'VObjectConnectorCoordinateSpringDamper',
@@ -153,20 +154,21 @@ __all__ = [
     'MarkerBodiesRelativeTranslationCoordinate', 'VMarkerBodiesRelativeRotationCoordinate',
     'MarkerBodiesRelativeRotationCoordinate', 'VMarkerSuperElementPosition',
     'MarkerSuperElementPosition', 'VMarkerSuperElementRigid', 'MarkerSuperElementRigid',
-    'VMarkerKinematicTreeRigid', 'MarkerKinematicTreeRigid', 'VMarkerObjectODE2Coordinates',
-    'MarkerObjectODE2Coordinates', 'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape',
-    'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates', 'VMarkerBodyBeamShape',
-    'MarkerBodyBeamShape', 'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser',
-    'VMarkerRigidCurve', 'MarkerRigidCurve', 'VMarkerBeamCurve', 'MarkerBeamCurve',
-    'VMarkerSuperElementCurve', 'MarkerSuperElementCurve', 'VLoadForceVector', 'LoadForceVector',
-    'Force', 'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque', 'VTorque',
-    'VLoadMassProportional', 'LoadMassProportional', 'Gravity', 'VGravity', 'VLoadCoordinate',
-    'LoadCoordinate', 'VLoadDistributed', 'LoadDistributed', 'VSensorNode', 'SensorNode',
-    'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement',
-    'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker',
-    'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction',
-    'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell',
-    'MaterialSolidBasic', 'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
+    'VMarkerSuperElementInterface', 'MarkerSuperElementInterface', 'VMarkerKinematicTreeRigid',
+    'MarkerKinematicTreeRigid', 'VMarkerObjectODE2Coordinates', 'MarkerObjectODE2Coordinates',
+    'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape', 'VMarkerBodyCable2DCoordinates',
+    'MarkerBodyCable2DCoordinates', 'VMarkerBodyBeamShape', 'MarkerBodyBeamShape',
+    'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve',
+    'MarkerRigidCurve', 'VMarkerBeamCurve', 'MarkerBeamCurve', 'VMarkerSuperElementCurve',
+    'MarkerSuperElementCurve', 'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce',
+    'VLoadTorqueVector', 'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional',
+    'LoadMassProportional', 'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate',
+    'VLoadDistributed', 'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject',
+    'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement', 'SensorSuperElement',
+    'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad',
+    'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh',
+    'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic',
+    'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
     ]
 
 
@@ -6245,6 +6247,90 @@ class ObjectConnectorRigidBodySpringDamper:
 RigidBodySpringDamper = ObjectConnectorRigidBodySpringDamper
 VRigidBodySpringDamper = VObjectConnectorRigidBodySpringDamper
 
+class VObjectConnectorInterfaceTie:
+    """Visualization data for ObjectConnectorInterfaceTie.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        drawSize: drawing size = diameter of the spheres; size == -1.f means that default connector size is used; type: float
+
+        color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, drawSize = -1., color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.drawSize = drawSize
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'drawSize', self.drawSize
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectConnectorInterfaceTie:
+    """A penalty tie of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side ties the fields of the other to zero.
+    
+    Args:
+        name: connector's unique name; type: str
+
+        markerNumbers: the two markers: MarkerSuperElementInterface, or a rigid marker on one side; type: ArrayMarkerIndex
+
+        stiffness: the penalty stiffness of the relative displacement; type: float
+
+        rotationalStiffness: the penalty stiffness of the relative rotation; type: float
+
+        fieldStiffness: the penalty stiffness of the difference of the field amplitudes; type: float
+
+        damping: the damping of the relative velocity; type: float
+
+        rotationalDamping: the damping of the relative angular velocity; type: float
+
+        fieldDamping: the damping of the rates of the field amplitudes; type: float
+
+        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector; type: bool
+
+        visualization: visualization data, see VObjectConnectorInterfaceTie
+
+    Notes:
+        Object has/provides the following types: ``Connector``
+
+        Requested Marker type: ``Position`` + ``Orientation``
+
+    """
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], stiffness = 0., rotationalStiffness = 0., fieldStiffness = 0., damping = 0., rotationalDamping = 0., fieldDamping = 0., activeConnector = True, visualization = None):
+        self.name = name
+        self.markerNumbers = copy.copy(markerNumbers)
+        self.stiffness = stiffness
+        self.rotationalStiffness = rotationalStiffness
+        self.fieldStiffness = fieldStiffness
+        self.damping = damping
+        self.rotationalDamping = rotationalDamping
+        self.fieldDamping = fieldDamping
+        self.activeConnector = activeConnector
+        self.visualization = _ItemVisualization(visualization, VObjectConnectorInterfaceTie)
+
+    def __iter__(self):
+        yield 'objectType', 'ConnectorInterfaceTie'
+        yield 'name', self.name
+        yield 'markerNumbers', self.markerNumbers
+        yield 'stiffness', self.stiffness
+        yield 'rotationalStiffness', self.rotationalStiffness
+        yield 'fieldStiffness', self.fieldStiffness
+        yield 'damping', self.damping
+        yield 'rotationalDamping', self.rotationalDamping
+        yield 'fieldDamping', self.fieldDamping
+        yield 'activeConnector', self.activeConnector
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VdrawSize', dict(self.visualization)["drawSize"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
 class VObjectConnectorLinearSpringDamper:
     """Visualization data for ObjectConnectorLinearSpringDamper.
     
@@ -11780,6 +11866,72 @@ class MarkerSuperElementRigid:
         yield 'VshowMarkerNodes', dict(self.visualization)["showMarkerNodes"]
         if self.useAlternativeApproach is not None:
             yield 'useAlternativeApproach', self.useAlternativeApproach
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VMarkerSuperElementInterface:
+    """Visualization data for MarkerSuperElementInterface.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+    """
+    def __init__(self, show = True):
+        self.show = show
+
+    def __iter__(self):
+        yield 'show', self.show
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MarkerSuperElementInterface:
+    """An interface of a mesh on ObjectFFRFreducedOrder: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation.
+    
+    The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+    
+    Args:
+        name: marker's unique name; type: str
+
+        bodyNumber: the ObjectFFRFreducedOrder to which the marker is attached; type: ObjectIndex
+
+        meshNodeNumbers: the :math:`n_m` mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface; type: array_like
+
+        weightingFactors: the weights of the mesh nodes, with the sum 1, e.g. interface['weights']; type: array_like
+
+        interfaceFields: the :math:`k` fields of the interface as columns, :math:`3 n_m` rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes; type: array_like
+
+        localHT: the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid; type: array_like (4x4) or exudyn.HT
+
+        rotationMode: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder; type: MarkerRotationMode
+
+        visualization: visualization data, see VMarkerSuperElementInterface
+
+    Notes:
+        Marker has/provides the following types: ``Object``, ``Body``, ``Position``, ``Orientation``, ``Coordinate``
+
+    """
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumbers = [], weightingFactors = [], interfaceFields = [], localHT = None, rotationMode = exudyn.MarkerRotationMode.Alternative, visualization = None):
+        self.name = name
+        self.bodyNumber = bodyNumber
+        self.meshNodeNumbers = copy.copy(meshNodeNumbers)
+        self.weightingFactors = np.array(weightingFactors)
+        self.interfaceFields = CheckForValidNumpyArray(interfaceFields)
+        self.localHT = localHT
+        self.rotationMode = rotationMode
+        self.visualization = _ItemVisualization(visualization, VMarkerSuperElementInterface)
+
+    def __iter__(self):
+        yield 'markerType', 'SuperElementInterface'
+        yield 'name', self.name
+        yield 'bodyNumber', self.bodyNumber
+        yield 'meshNodeNumbers', self.meshNodeNumbers
+        yield 'weightingFactors', self.weightingFactors
+        yield 'interfaceFields', self.interfaceFields
+        yield 'localHT', self.localHT
+        yield 'rotationMode', self.rotationMode
+        yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
         return str(dict(self))

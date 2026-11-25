@@ -184,6 +184,7 @@ initialAccelerationsTest
 initialConstraintsCheckTest
 inspectTest
 interfaceElementsTorsionTest
+interfaceTieFFRFTest
 itemParameterRenamesTest
 itemVisualizationArgumentTest
 jointArgsTest

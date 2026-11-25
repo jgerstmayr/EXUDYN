@@ -331,6 +331,57 @@ Eigenmodes for fixed-fixed case, resulting from Hurty-Craig-Bampton method; cont
 
 we are currently finishing a paper, after which this section will be completed!
 
+(sec-theory-cms-interfaceelements)=
+### Interface elements between RBE2 and RBE3
+
+RBE2 makes an interface rigid and stiffens the body near it; RBE3 averages the interface and leaves it free, so that two
+reduced bodies joined by their RBE3 interfaces deform independently at the cut - too soft, as the warping of an open
+cross-section shows. The interface elements add polynomial **fields** of the interface to the six rigid motions:
+
+- `HCBstaticModeSelection.FlexibleIE` (flexible interface element, RBE3-like): besides the weighted mean displacement and
+  rotation, the weighted projections $a_j = \sum_i w_i \tPhi_j^{(i)} \cdot \uv^{(i)}$ of the interface displacements on
+  the fields $\tPhi_j$ are constraints of the static modes - one static mode per field, the interface otherwise free;
+  the eigenmodes leave all amplitudes zero. Without fields it is RBE3.
+- `HCBstaticModeSelection.PolynomialIE` (polynomial interface element, RBE2-like): the interface nodes follow the rigid
+  motions plus the fields exactly, one static mode per field. Without fields it is RBE2.
+
+The fields come from `FEMinterface.GetInterface(nodeList, weights, fields)`: the principal axes of the weighted nodes
+give the in-plane axes and the normal of the interface and the coordinates $(u, v)$ of its nodes; `fields` is a list of
+`'stretch'` ($u$ along $u$, $v$ along $v$), `'shear'`, `'warping'` ($w = u v$ along the normal) and `'bending'`
+($w = u^2$, $w = v^2$), or a degree $d$ for all monomials $u^a v^b$, $1 \le a + b \le d$, of the three components. The
+fields are made orthonormal to the rigid motions and to each other in the inner product weighted by the node weights,
+so that a rigid motion has no field amplitudes. `ComputeHurtyCraigBamptonModes(..., computationMode=FlexibleIE,
+interfaceFields=...)` computes them for each interface and keeps them in `FEMinterface.interfaces`.
+
+`'warping'` is the warping of a doubly symmetric section; for an open section whose warping refers to its shear center,
+such as a C profile, a degree of 2 or 3 captures it. On a C profile of Tet10, clamped and twisted by an end moment and cut
+in the middle into two reduced bodies, the twist over that of the one body is 0.58 with RBE2 at the cut, 1.045 with
+RBE3, 1.019 and 1.004 with FlexibleIE of degree 2 and 3, and 0.73 with PolynomialIE of degree 2 - FlexibleIE converges
+to the one body with the degree, PolynomialIE stays on the stiff side.
+
+(sec-theory-cms-interfacetie)=
+### Tying reduced bodies at an interface
+
+Two `ObjectFFRFreducedOrder` of the parts of a body, each with the modes of FlexibleIE and the same fields at the cut,
+are joined by `ObjectConnectorInterfaceTie` on a `MarkerSuperElementInterface` at the cut of each: the marker gives the
+pose of a `MarkerSuperElementRigid` on the interface nodes plus the field amplitudes $\av = \Am \qv_m$, linear in the
+modal coordinates; the tie is a penalty on the relative displacement, the relative rotation and the difference of the
+amplitudes. Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
+
+```python
+interfaceA = femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA), 3)
+mA = mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=oA, meshNodeNumbers=interfaceA['nodes'],
+                   weightingFactors=interfaceA['weights'], interfaceFields=interfaceA['fields']))
+#mB in the same way on the other body
+mbs.AddObject(ObjectConnectorInterfaceTie(markerNumbers=[mA, mB], stiffness=k, rotationalStiffness=k*t**2,
+                                          fieldStiffness=k))
+```
+
+With FlexibleIE of degree 3, the tied C profile twists as the one reduced body to 0.5 percent, statically in the linear
+range and at a twist of 0.3 rad against the geometrically nonlinear tetrahedra (`ObjectSolidFEM`), and its twist after
+a moment step follows the one body to 7 percent of the largest twist, against 36 percent with RBE3 and no fields
+(`TestModels/interfaceTieFFRFTest.py`).
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 

@@ -218,6 +218,11 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**Reduced bodies tied at an interface** (#3733): `MarkerSuperElementInterface` gives the pose of an interface of an
+`ObjectFFRFreducedOrder` and the amplitudes of its fields, and `ObjectConnectorInterfaceTie` ties two such interfaces by
+their poses and amplitudes, so that the parts of a body, each reduced with the modes of `FlexibleIE`, deform as one body;
+see {ref}`sec-theory-cms-interfacetie`.
+
 **Interface elements between RBE2 and RBE3** (#3732): `ComputeHurtyCraigBamptonModes` computes the static modes of
 `HCBstaticModeSelection.FlexibleIE` - RBE3 plus the weighted projections of the interface displacements on polynomial
 fields - and of `PolynomialIE` - RBE2 plus these fields, which the interface nodes follow exactly -, with

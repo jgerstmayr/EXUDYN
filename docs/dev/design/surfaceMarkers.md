@@ -112,15 +112,23 @@ displacements, a constant projector $\mathbf{P}$ applied to the modes, precomput
 
 ### 4.2 (A) The interface marker and the tie
 
-`MarkerSuperElementInterface` (name to be chosen): on `ObjectFFRFreducedOrder` (later `ObjectSolidFEM`,
+`MarkerSuperElementInterface`: on `ObjectFFRFreducedOrder` (later `ObjectSolidFEM`,
 `ObjectGenericODE2`), the pose of `MarkerSuperElementRigid` plus the vector $\mathbf{a}$ of the field amplitudes in the
-co-rotated frame, with Jacobians. `ObjectConnectorInterfaceTie` (name to be chosen): equal poses (6 equations) and equal
+co-rotated frame, with Jacobians. `ObjectConnectorInterfaceTie`: equal poses (6 equations) and equal
 field amplitudes of the fields the two interfaces share (or a penalty on their difference); the two interfaces must
 have the same fields on the same parametrization, which the constructor in Python checks. A beam node on the pose with
 the fields free is RBE3-like, with the fields zero RBE2-like.
 
 The test of the use case: two beam-like FFRF bodies with an open cross-section (a C or an I profile) under torsion,
 tied, against the one-body FE solution - RBE2, RBE3, `FlexibleIE` and `PolynomialIE` with and without warping.
+
+Done (RG24.3, #3733) on ObjectFFRFreducedOrder: the marker composes a `MarkerSuperElementRigid` for its pose and
+gives $\av = \Am\qv_m$ as its coordinates; the tie is a penalty (a connector, not a constraint) on the relative
+displacement, the rotation vector of the relative rotation and the difference of the amplitudes, with a numerical
+Jacobian. The C profile (Tet10, clamped, end moment, cut at L/2, FlexibleIE degree 3, 8 eigenmodes per body): the
+twist over the nonlinear `ObjectSolidFEM` 1.0000 (one reduced body) and 1.0045 (two tied) in the linear range, 1.0013 and
+1.0058 at 0.31 rad; RBE3 tied 1.045; after a moment step the tied bodies follow the one body to 6.7 percent of the
+largest twist, RBE3 36 percent.
 
 The interface needs no patches: the fields are functions of the coordinates $(u, v)$ of the interface nodes, so the
 shape of the cross-section only enters through the nodes and their weights; a tied interface interpolates the
@@ -189,3 +197,12 @@ What handles many patches and many pairs - the broad phase, the parallel loop - 
 4. Rectangular patches first; the triangles later for the contacts where rectangles do not work.
 5. The interface steps (A) first, RG24.2 and RG24.3, before the 1.14 release; the surface steps (B) after them, in
    the order that fits.
+6. The names (maintainer 2026-11-25): Marker + carrier + what it provides, as for the curve markers.
+   - Interface markers (pose and field amplitudes, for ties): `MarkerSuperElementInterface` on the mesh-based bodies
+     (ObjectFFRFreducedOrder first, ObjectSolidFEM and ObjectGenericODE2 later); a `MarkerBeamInterface` only if a beam
+     with a deformable cross-section comes. A rigid body needs none: `ObjectConnectorInterfaceTie` takes a rigid marker
+     as the side with zero amplitudes.
+   - Surface markers (geometry for contact): `MarkerRigidSurface` (analytic and Bezier patches, RG24.5),
+     `MarkerSuperElementSurface` (the mesh faces, Gregory patches, RG24.6/RG24.7), `MarkerPlateSurface`
+     (ObjectANCFThinPlate, RG24.6). Rectangle or triangle is a patch type of a surface marker, not a marker of its own.
+   - The tie: `ObjectConnectorInterfaceTie`.

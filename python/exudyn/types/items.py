@@ -929,6 +929,28 @@ items = {
     },
     'deprecatedParameters': {'intrinsicFormulation': 'useIntrinsicFormulation'},
   },
+  'ObjectConnectorInterfaceTie': {
+    'kind': 'Object',
+    'types': ['Connector'],
+    'requestedMarkerTypes': ['Position', 'Orientation'],
+    'outputVariables': ['DisplacementLocal', 'Rotation', 'Coordinates', 'ForceLocal', 'TorqueLocal'],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "connector's unique name"},
+      'markerNumbers': {'type': 'ArrayMarkerIndex', 'size': '', 'range': '', 'default': '[ exudyn.InvalidIndex(), exudyn.InvalidIndex() ]', 'mustBeGiven': False, 'description': 'the two markers: MarkerSuperElementInterface, or a rigid marker on one side'},
+      'stiffness': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'the penalty stiffness of the relative displacement'},
+      'rotationalStiffness': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'the penalty stiffness of the relative rotation'},
+      'fieldStiffness': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'the penalty stiffness of the difference of the field amplitudes'},
+      'damping': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'the damping of the relative velocity'},
+      'rotationalDamping': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'the damping of the relative angular velocity'},
+      'fieldDamping': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'the damping of the rates of the field amplitudes'},
+      'activeConnector': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'drawSize': {'type': 'float', 'size': '', 'range': '', 'default': '-1.', 'mustBeGiven': False, 'description': 'drawing size = diameter of the spheres; size == -1.f means that default connector size is used'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA connector color; if R==-1, use default color'},
+    },
+  },
   'ObjectConnectorLinearSpringDamper': {
     'kind': 'Object',
     'types': ['Connector'],
@@ -2340,6 +2362,23 @@ items = {
       'showMarkerNodes': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if all nodes are shown (similar to marker, but with less intensity)'},
     },
     'deprecatedParameters': {'useAlternativeApproach': 'rotationMode'},
+  },
+  'MarkerSuperElementInterface': {
+    'kind': 'Marker',
+    'types': ['Body', 'Object', 'Position', 'Orientation', 'SuperElement', 'Coordinates'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the ObjectFFRFreducedOrder to which the marker is attached'},
+      'meshNodeNumbers': {'type': 'ArrayIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the :math:`n_m` mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface"},
+      'weightingFactors': {'type': 'Vector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the weights of the mesh nodes, with the sum 1, e.g. interface['weights']"},
+      'interfaceFields': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the :math:`k` fields of the interface as columns, :math:`3 n_m` rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes"},
+      'localHT': {'type': 'HomogeneousTransformation', 'size': '', 'range': '', 'default': 'None', 'mustBeGiven': False, 'description': 'the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid'},
+      'rotationMode': {'type': 'MarkerRotationMode', 'size': '', 'range': '', 'default': 'exudyn.MarkerRotationMode.Alternative', 'mustBeGiven': False, 'description': 'how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+    },
   },
   'MarkerKinematicTreeRigid': {
     'kind': 'Marker',

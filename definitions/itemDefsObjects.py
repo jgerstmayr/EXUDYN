@@ -8845,6 +8845,163 @@ mbs.AddObject(RigidBodySpringDamper(markerNumbers = [mGround, mBody],
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectConnectorInterfaceTie   +++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectConnectorInterfaceTie',
+    drawing=r'A sphere of diameter `drawSize` at each marker and a cylinder between them.',
+    drawingSettings=['general.cylinderTiling', 'general.sphereTiling'],
+    cParentClass=ParentClassCObjectConnector,
+    overallDescription=r'A penalty tie of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side ties the fields of the other to zero.',
+    classType=ClassTypeObject,
+    detailedDescription=r"""    #### The tie
+
+    With the positions $\pv_0$, $\pv_1$, the rotation matrices $\Rot_0$, $\Rot_1$ and the field amplitudes $\av_0$,
+    $\av_1$ of the two markers - a marker without fields, e.g. a MarkerBodyRigid, has $\av = \Null$ -, the connector
+    measures in the frame of marker 0
+
+    $$
+    \Delta\pv = \Rot_0\tp (\pv_1 - \pv_0) , \quad \Delta\ttheta = \log(\Rot_0\tp \Rot_1) , \quad \Delta\av = \av_1 - \av_0 ,
+    $$
+
+    with the rotation vector $\Delta\ttheta$ of the relative rotation, and their rates $\Delta\vv$, $\Delta\tomega$
+    (the relative velocity and angular velocity in the frame of marker 0) and $\Delta\dot\av$. The forces are
+
+    $$
+    \fv = \Rot_0 (k \Delta\pv + d \Delta\vv) , \quad \mv = \Rot_0 (k_r \Delta\ttheta + d_r \Delta\tomega) , \quad
+    \fv_a = k_a \Delta\av + d_a \Delta\dot\av ,
+    $$
+
+    applied through the Jacobians of the markers, on marker 1 and with the opposite sign on marker 0,
+
+    $$
+    \fv_{gen,1} = \Jm_{pos,1}\tp \fv + \Jm_{rot,1}\tp \mv + \Jm_{a,1}\tp \fv_a , \quad
+    \fv_{gen,0} = -\Jm_{pos,0}\tp \fv - \Jm_{rot,0}\tp \mv - \Jm_{a,0}\tp \fv_a ,
+    $$
+
+    added to the left-hand side. Both markers with fields must have the same number of fields on the same
+    parametrization of the interface - FEMinterface.GetInterface gives the same frame and fields for the two sides of a
+    cut with the same nodes. The stiffnesses are penalty factors: large against the stiffness of the interface, as for
+    the penalty joints; the Jacobian is computed numerically.
+
+    #### Use
+
+    Two ObjectFFRFreducedOrder of the parts of a body cut at an interface, each with the modes of
+    `HCBstaticModeSelection.FlexibleIE` (or PolynomialIE) and the same interfaceFields at the cut, get a
+    MarkerSuperElementInterface at the cut each; the tie of the two markers joins the parts by their poses and the
+    amplitudes of their fields. With RBE3 modes and no fields it is a penalty rigid joint of the averaged interfaces.
+""",
+    mainParentClass=MainParentClassMainObjectConnector,
+    miniExample=r"""    #two rigid bodies tied by their frames: a rigid marker has no fields
+    b0 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0, 0, 0], gravity=[0, -9.81, 0])
+    b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
+    oGround = mbs.CreateGround()
+    mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
+    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
+    m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
+    mbs.AddObject(ObjectConnectorInterfaceTie(markerNumbers=[m0, m1], stiffness=1e8, rotationalStiffness=1e6,
+                                              damping=1e3, rotationalDamping=1e1))
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 100
+    simulationSettings.timeIntegration.endTime = 0.1
+    mbs.SolveDynamic(simulationSettings)
+    #the tied body hangs at the first: its displacement is that of a rigid lever, small
+    exu.sys['testResult'] = mbs.GetObjectOutputBody(b1, exu.OutputVariableType.Position, [0, 0, 0])[0]
+    """,
+    objectType=ObjectTypeConnector,
+    outputVariables=[
+        ItemOutputVariable(OVDisplacementLocal, r"""$\Delta\pv$the relative displacement in the frame of marker 0"""),
+        ItemOutputVariable(OVRotation, r"""$\Delta\ttheta$the rotation vector of the relative rotation, in the frame of marker 0"""),
+        ItemOutputVariable(OVCoordinates, r"""$\Delta\av$the difference of the field amplitudes, marker 1 minus marker 0"""),
+        ItemOutputVariable(OVForceLocal, r"""$k \Delta\pv + d \Delta\vv$the tie force in the frame of marker 0"""),
+        ItemOutputVariable(OVTorqueLocal, r"""$k_r \Delta\ttheta + d_r \Delta\tomega$the tie torque in the frame of marker 0"""),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"connector's unique name"),
+        ItemParameter(type=TArrayIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r'the two markers: MarkerSuperElementInterface, or a rigid marker on one side'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='stiffness',
+            defaultValue=0.,
+            description=r'$k$the penalty stiffness of the relative displacement'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='rotationalStiffness',
+            defaultValue=0.,
+            description=r'$k_r$the penalty stiffness of the relative rotation'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='fieldStiffness',
+            defaultValue=0.,
+            description=r'$k_a$the penalty stiffness of the difference of the field amplitudes'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='damping',
+            defaultValue=0.,
+            description=r'$d$the damping of the relative velocity'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='rotationalDamping',
+            defaultValue=0.,
+            description=r'$d_r$the damping of the relative angular velocity'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='fieldDamping',
+            defaultValue=0.,
+            description=r'$d_a$the damping of the rates of the field amplitudes'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return true;'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', ['Position', 'Orientation']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return CObjectType::Connector;',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "ConnectorInterfaceTie";',
+            description=r"Get type name of object (without keyword 'Object')"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeTie',
+            args='const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t',
+            description=r'the relative displacement, rotation, velocity, angular velocity in the frame of marker 0 and the differences of the field amplitudes and of their rates'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=Tfloat, destination=DestVisu,
+            pythonName='drawSize',
+            defaultValue=-1.,
+            description=r'drawing size = diameter of the spheres; size == -1.f means that default connector size is used'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA connector color; if R==-1, use default color'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   ObjectConnectorLinearSpringDamper   +++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

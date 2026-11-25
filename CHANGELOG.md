@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 850 | 1.13.919 |
+| 1.13 | Newborn | 851 | 1.13.920 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.920** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementInterface and ObjectConnectorInterfaceTie: reduced bodies tied at an interface with its field amplitudes (#3733)
+  - description: MarkerSuperElementInterface on ObjectFFRFreducedOrder gives the pose of a MarkerSuperElementRigid on the interface nodes plus the amplitudes of the interface fields (FEMinterface.GetInterface), linear in the modal coordinates, as marker coordinates with their Jacobian. ObjectConnectorInterfaceTie is a penalty on the relative displacement, the relative rotation and the difference of the field amplitudes of two such markers (a rigid marker counts as zero amplitudes). The manual section on the interface elements (RBE2, RBE3, FlexibleIE, PolynomialIE) and the tie. Test: a C profile cut in two reduced bodies, tied, against the one reduced body and the nonlinear ObjectSolidFEM, static (linear and 0.3 rad) and after a moment step.
+  - **notes:** MarkerSuperElementInterface gives the pose and the field amplitudes of an interface of ObjectFFRFreducedOrder, ObjectConnectorInterfaceTie ties two interfaces by their poses and amplitudes, so that the parts of a body reduced with FlexibleIE modes deform as one body. revision2026c step RG24.3
+  - date resolved: **2026-11-25 20:36**, date raised: 2026-11-25
 - **1.13.919** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The interface elements FlexibleIE and PolynomialIE in ComputeHurtyCraigBamptonModes, with FEMinterface.GetInterface (#3732)
   - description: HCBstaticModeSelection.FlexibleIE (RBE3 plus the weighted projections of the interface displacements on polynomial fields, the interface otherwise free) and PolynomialIE (RBE2 plus the fields, the interface nodes follow them exactly) with interfaceFields (stretch, shear, warping, bending, or a degree); one static mode per field, the eigenmodes of FlexibleIE free of all interface amplitudes; without fields they are RBE3 and RBE2. FEMinterface.GetInterface(nodeList, weights, fields) gives the frame, the coordinates and the fields of an interface, orthonormal to the rigid motions in the weighted inner product, and the projector of the amplitudes; ComputeHurtyCraigBamptonModes stores them in FEMinterface.interfaces. Test: a C profile cut in two reduced bodies tied by their amplitudes, against the one body under torsion.
   - **notes:** ComputeHurtyCraigBamptonModes computes the interface elements HCBstaticModeSelection.FlexibleIE (RBE3 plus polynomial fields of the interface, as weighted projections) and PolynomialIE (RBE2 plus the fields) with interfaceFields; FEMinterface.GetInterface gives the frame, the fields and the projector of an interface. revision2026c step RG24.2

@@ -9,6 +9,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   MarkerKinematicTreeRigid: localHT(set)
   MarkerNodeRigid: localHT(set)
   MarkerNodeUser: nodeNumbers(class,dict,set)
+  MarkerSuperElementInterface: localHT(set)
   MarkerSuperElementRigid: localHT(set)
   ObjectALEANCFCable2D: nodeNumbers(class,dict,set)
   ObjectANCFBeam: nodeNumbers(class,dict,set) sectionData(class,dict,set)
@@ -54,6 +55,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   MarkerBodyRigid: localHT(class,dict)
   MarkerKinematicTreeRigid: localHT(class,dict)
   MarkerNodeRigid: localHT(class,dict)
+  MarkerSuperElementInterface: localHT(class,dict)
   MarkerSuperElementRigid: localHT(class,dict)
   ObjectGround: referenceHT(class,dict)
 
@@ -66,6 +68,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectConnectorDistance: markerNumbers(class,dict,set)
   ObjectConnectorGravity: markerNumbers(class,dict,set)
   ObjectConnectorHydraulicActuatorSimple: markerNumbers(class,dict,set)
+  ObjectConnectorInterfaceTie: markerNumbers(class,dict,set)
   ObjectConnectorLinearSpringDamper: markerNumbers(class,dict,set)
   ObjectConnectorReevingSystemSprings: markerNumbers(class,dict,set)
   ObjectConnectorRigidBodySpringDamper: markerNumbers(class,dict,set)
@@ -110,6 +113,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError list2=[0.0,1.0] !ExudynTypeError
   MarkerSuperElementCurve: meshNodeNumbers(class,dict,set) numberOfMeshNodes(class,dict,set)
+  MarkerSuperElementInterface: meshNodeNumbers(class,dict,set)
   MarkerSuperElementPosition: meshNodeNumbers(class,dict,set)
   MarkerSuperElementRigid: meshNodeNumbers(class,dict,set)
   ObjectJointCurve: constrainRotations(class,dict,set)
@@ -215,6 +219,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectConnectorDistance: Vcolor(class,dict,set)
   ObjectConnectorGravity: Vcolor(class,dict,set)
   ObjectConnectorHydraulicActuatorSimple: VcolorCylinder(class,dict,set) VcolorPiston(class,dict,set)
+  ObjectConnectorInterfaceTie: Vcolor(class,dict,set)
   ObjectConnectorLinearSpringDamper: Vcolor(class,dict,set)
   ObjectConnectorReevingSystemSprings: Vcolor(class,dict,set)
   ObjectConnectorRigidBodySpringDamper: Vcolor(class,dict,set)
@@ -387,6 +392,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError numpy2f=[1.0,2.0] numpy3f=[1.0,2.0,3.0] numpy4f=[1.0,2.0,3.0,4.0] numpy3f=[1.0,2.0,3.0] !ExudynTypeError !ExudynTypeError !ExudynTypeError numpy2f=[0.0,1.0] !ExudynTypeError
   MarkerSuperElementCurve: sampleParameters(class,dict,set) weightingFactors(class,dict,set)
+  MarkerSuperElementInterface: weightingFactors(class,dict,set)
   MarkerSuperElementPosition: weightingFactors(class,dict,set)
   MarkerSuperElementRigid: weightingFactors(class,dict,set)
   Node1D: initialCoordinates(class,dict,set) initialVelocities(class,dict,set) referenceCoordinates(class,dict,set)
@@ -659,6 +665,7 @@ outcome: !ExudynValueError JournalBearingModel !ExudynValueError !ExudynTypeErro
   ObjectJournalBearing: bearingModel(class,dict,set)
 
 outcome: !ExudynValueError MarkerRotationMode MarkerRotationMode !ExudynTypeError !ExudynTypeError MarkerRotationMode !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  MarkerSuperElementInterface: rotationMode(class,dict,set)
   MarkerSuperElementRigid: rotationMode(class,dict,set) useAlternativeApproach(set)
 
 outcome: !ExudynValueError MarkerRotationMode MarkerRotationMode !ExudynTypeError !ExudynTypeError MarkerRotationMode !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError MarkerRotationMode
@@ -678,6 +685,7 @@ outcome: !ExudynValueError float=0.0 float=2.0 float=2.5 !ExudynTypeError float=
   ObjectConnectorCoordinateSpringDamperExt: dynamicFrictionForce(set) fDynamicFriction(set) fStaticFrictionOffset(set) frictionProportionalZone(class,dict,set) limitStopsDamping(class,dict,set) limitStopsStiffness(class,dict,set) staticFrictionOffsetForce(set) stickingDamping(class,dict,set) stickingStiffness(class,dict,set)
   ObjectConnectorGravity: mass0(class,dict,set) mass1(class,dict,set) minDistanceRegularization(class,dict,set)
   ObjectConnectorHydraulicActuatorSimple: actuatorDamping(class,dict,set) cylinderBulkModulus(class,dict,set) hoseBulkModulus(class,dict,set) offsetLength(class,dict,set)
+  ObjectConnectorInterfaceTie: damping(class,dict,set) fieldDamping(class,dict,set) fieldStiffness(class,dict,set) rotationalDamping(class,dict,set) rotationalStiffness(class,dict,set) stiffness(class,dict,set)
   ObjectConnectorReevingSystemSprings: dampingPerLength(class,dict,set) dampingShear(class,dict,set) dampingTorsional(class,dict,set) stiffnessPerLength(class,dict,set)
   ObjectConnectorRollingDiscPenalty: contactDamping(class,dict,set) contactStiffness(class,dict,set)
   ObjectConnectorSpringDamper: damping(class,dict,set) referenceLength(class,dict,set) stiffness(class,dict,set)
@@ -918,6 +926,7 @@ outcome: MarkerIndex MarkerIndex
   MarkerObjectODE2Coordinates: (defaults)
   MarkerRigidCurve: (defaults)
   MarkerSuperElementCurve: (defaults)
+  MarkerSuperElementInterface: (defaults)
   MarkerSuperElementPosition: (defaults)
   MarkerSuperElementRigid: (defaults)
 
@@ -1007,6 +1016,7 @@ outcome: ObjectIndex ObjectIndex
   ObjectConnectorCoordinateSpringDamperExt: (defaults)
   ObjectConnectorCoordinateVector: (defaults)
   ObjectConnectorGravity: (defaults)
+  ObjectConnectorInterfaceTie: (defaults)
   ObjectConnectorLinearSpringDamper: (defaults)
   ObjectConnectorReevingSystemSprings: (defaults)
   ObjectConnectorRigidBodySpringDamper: (defaults)
@@ -1065,6 +1075,7 @@ outcome: ObjectIndex ObjectIndex ObjectIndex !ExudynTypeError !ExudynTypeError O
   MarkerKinematicTreeRigid: objectNumber(class,dict,set)
   MarkerObjectODE2Coordinates: objectNumber(class,dict,set)
   MarkerSuperElementCurve: bodyNumber(class,dict,set)
+  MarkerSuperElementInterface: bodyNumber(class,dict,set)
   MarkerSuperElementPosition: bodyNumber(class,dict,set)
   MarkerSuperElementRigid: bodyNumber(class,dict,set)
   SensorBody: bodyNumber(class,dict,set)
@@ -1108,6 +1119,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   MarkerNodeUser: Vshow(class,dict,set)
   MarkerRigidCurve: Vshow(class,dict,set)
   MarkerSuperElementCurve: Vshow(class,dict,set) closed(class,dict,set)
+  MarkerSuperElementInterface: Vshow(class,dict,set)
   MarkerSuperElementPosition: Vshow(class,dict,set) VshowMarkerNodes(class,dict,set)
   MarkerSuperElementRigid: Vshow(class,dict,set) VshowMarkerNodes(class,dict,set)
   NodePoint: Vshow(class,dict,set)
@@ -1137,6 +1149,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   ObjectConnectorDistance: Vshow(class,dict,set) activeConnector(class,dict,set)
   ObjectConnectorGravity: Vshow(class,dict,set) activeConnector(class,dict,set)
   ObjectConnectorHydraulicActuatorSimple: Vshow(class,dict,set) activeConnector(class,dict,set) useChamberVolumeChange(class,dict,set)
+  ObjectConnectorInterfaceTie: Vshow(class,dict,set) activeConnector(class,dict,set)
   ObjectConnectorLinearSpringDamper: VdrawAsCylinder(class,dict,set) Vshow(class,dict,set) activeConnector(class,dict,set)
   ObjectConnectorReevingSystemSprings: Vshow(class,dict,set) activeConnector(class,dict,set) hasCoordinateMarkers(class,dict,set)
   ObjectConnectorRigidBodySpringDamper: Vshow(class,dict,set) activeConnector(class,dict,set) intrinsicFormulation(set) useIntrinsicFormulation(set)
@@ -1316,6 +1329,7 @@ outcome: float=-1.0 float=0.0 float=2.0 float=2.5 !ExudynTypeError float=1.0 !Ex
   ObjectConnectorDistance: VdrawSize(class,dict,set)
   ObjectConnectorGravity: gravitationalConstant(class,dict,set)
   ObjectConnectorHydraulicActuatorSimple: VbaseMountLength(class,dict,set) VbaseMountRadius(class,dict,set) VcylinderRadius(class,dict,set) VpistonLength(class,dict,set) VpistonRadius(class,dict,set) VrodMountRadius(class,dict,set) VrodRadius(class,dict,set) systemPressure(class,dict,set) tankPressure(class,dict,set) valveOpening0(class,dict,set) valveOpening1(class,dict,set)
+  ObjectConnectorInterfaceTie: VdrawSize(class,dict,set)
   ObjectConnectorLinearSpringDamper: VdrawSize(class,dict,set) damping(class,dict,set) force(class,dict,set) offset(class,dict,set) stiffness(class,dict,set) velocityOffset(class,dict,set)
   ObjectConnectorReevingSystemSprings: VropeRadius(class,dict,set) referenceLength(class,dict,set) regularizationForce(class,dict,set)
   ObjectConnectorRigidBodySpringDamper: VdrawSize(class,dict,set)
@@ -1484,6 +1498,7 @@ outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !Runti
   MarkerBeamCurve: referenceSegments(class,dict)
   MarkerRigidCurve: segments(class,dict)
   MarkerSuperElementCurve: referenceSegments(class,dict)
+  MarkerSuperElementInterface: interfaceFields(class,dict)
   ObjectConnectorCoordinateVector: quadraticTermMarker0(class,dict) quadraticTermMarker1(class,dict) scalingMarker0(class,dict) scalingMarker1(class,dict)
   ObjectContactConvexConvex: points0(class,dict) points1(class,dict)
   ObjectContactPrimitiveConvex: points1(class,dict)
@@ -1496,6 +1511,7 @@ outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !Value
   MarkerBeamCurve: referenceSegments(set)
   MarkerRigidCurve: segments(set)
   MarkerSuperElementCurve: referenceSegments(set)
+  MarkerSuperElementInterface: interfaceFields(set)
   ObjectConnectorCoordinateVector: quadraticTermMarker0(set) quadraticTermMarker1(set) scalingMarker0(set) scalingMarker1(set)
   ObjectContactConvexConvex: points0(set) points1(set)
   ObjectContactPrimitiveConvex: points1(set)
@@ -1550,6 +1566,7 @@ outcome: str=default
   MarkerObjectODE2Coordinates: objectNumber(omit)
   MarkerRigidCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) markerNumber(omit) segments(omit)
   MarkerSuperElementCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) bodyNumber(omit) closed(omit) director(omit) meshNodeNumbers(omit) numberOfMeshNodes(omit) referenceSegments(omit) sampleParameters(omit) weightingFactors(omit)
+  MarkerSuperElementInterface: Vshow(omit) bodyNumber(omit) interfaceFields(omit) localHT(omit) meshNodeNumbers(omit) rotationMode(omit) weightingFactors(omit)
   MarkerSuperElementPosition: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) meshNodeNumbers(omit) weightingFactors(omit)
   MarkerSuperElementRigid: Vshow(omit) VshowMarkerNodes(omit) bodyNumber(omit) localHT(omit) meshNodeNumbers(omit) offset(omit) rotationMode(omit) rotationsExponentialMap(omit) useAlternativeApproach(omit) weightingFactors(omit)
   Node1D: initialCoordinates(omit) initialVelocities(omit) referenceCoordinates(omit)
@@ -1584,6 +1601,7 @@ outcome: str=default
   ObjectConnectorDistance: Vcolor(omit) VdrawSize(omit) Vshow(omit) activeConnector(omit) markerNumbers(omit)
   ObjectConnectorGravity: Vcolor(omit) Vshow(omit) activeConnector(omit) gravitationalConstant(omit) markerNumbers(omit) mass0(omit) mass1(omit) minDistanceRegularization(omit)
   ObjectConnectorHydraulicActuatorSimple: VbaseMountLength(omit) VbaseMountRadius(omit) VcolorCylinder(omit) VcolorPiston(omit) VcylinderRadius(omit) VpistonLength(omit) VpistonRadius(omit) VrodMountRadius(omit) VrodRadius(omit) Vshow(omit) activeConnector(omit) actuatorDamping(omit) cylinderBulkModulus(omit) hoseBulkModulus(omit) markerNumbers(omit) nodeNumbers(omit) offsetLength(omit) systemPressure(omit) tankPressure(omit) useChamberVolumeChange(omit) valveOpening0(omit) valveOpening1(omit)
+  ObjectConnectorInterfaceTie: Vcolor(omit) VdrawSize(omit) Vshow(omit) activeConnector(omit) damping(omit) fieldDamping(omit) fieldStiffness(omit) markerNumbers(omit) rotationalDamping(omit) rotationalStiffness(omit) stiffness(omit)
   ObjectConnectorLinearSpringDamper: Vcolor(omit) VdrawAsCylinder(omit) VdrawSize(omit) Vshow(omit) activeConnector(omit) axisMarker0(omit) damping(omit) force(omit) markerNumbers(omit) offset(omit) springForceUserFunction(omit) stiffness(omit) velocityOffset(omit)
   ObjectConnectorReevingSystemSprings: Vcolor(omit) VropeRadius(omit) Vshow(omit) activeConnector(omit) coordinateFactors(omit) dampingPerLength(omit) dampingShear(omit) dampingTorsional(omit) hasCoordinateMarkers(omit) markerNumbers(omit) referenceLength(omit) regularizationForce(omit) sheavesAxes(omit) sheavesRadii(omit) stiffnessPerLength(omit)
   ObjectConnectorRigidBodySpringDamper: Vcolor(omit) VdrawSize(omit) Vshow(omit) activeConnector(omit) damping(omit) markerNumbers(omit) nodeNumber(omit) offset(omit) postNewtonStepUserFunction(omit) rotationMarker0(omit) rotationMarker1(omit) springForceTorqueUserFunction(omit) stiffness(omit) useIntrinsicFormulation(omit) velocityOffset(omit)

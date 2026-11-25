@@ -159,6 +159,7 @@ emptyContainerValues = {
     'BeamSection':          ('exudyn.BeamSection()', 'BeamSection()'),
     'BeamSectionGeometry':  ('exudyn.BeamSectionGeometry()', 'BeamSectionGeometry()'),
     'SuperElementMarkerInterface': ('None', 'None'), #C++ only, not in the interface (#3450)
+    'CMarkerSuperElementRigid': ('None', 'None'), #C++ only, the pose of MarkerSuperElementInterface
 }
 
 #an expression that is neither an empty container nor a braced initializer, as (Python, document)
@@ -671,6 +672,7 @@ TBodyGraphicsDataList              = TypeSpec('BodyGraphicsDataList')
 TCNodeGroup                        = TypeSpec('CNodeGroup')
 TJointTypeList                     = TypeSpec('JointTypeList')
 TSuperElementMarkerInterface       = TypeSpec('SuperElementMarkerInterface') #the interface of the superelement markers, C++ only (#3450)
+TCMarkerSuperElementRigid          = TypeSpec('CMarkerSuperElementRigid') #the pose of MarkerSuperElementInterface, C++ only
 TCurve                             = TypeSpec('EGeometry::Curve') #the curve of the curve markers, C++ only
 TSTDstring                         = TypeSpec('STDstring')
 
