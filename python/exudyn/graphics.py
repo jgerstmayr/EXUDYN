@@ -1346,7 +1346,7 @@ def SolidOfRevolution(pAxis, vAxis, contour, color=[0.,0.,0.,1.], nTiles = 16, s
         vAxis: vector representing the solid of revolution's axis (3D list or np.array)
         contour: a list of 2D-points, specifying the contour (x=axis, y=radius), e.g.: [[0,0],[0,0.1],[1,0.1]]
         color: provided as list of 4 RGBA values
-        nTiles: used to determine resolution of solid; use larger values for finer resolution; the solid consists of 6-node triangles (triangles6), ceil(nTiles/2) curved elements around, drawn with at least nTiles segments
+        nTiles: used to determine resolution of solid; use larger values for finer resolution; the solid consists of 6-node triangles (triangles6), ceil(nTiles/2) curved elements around, at least 2, drawn with at least nTiles segments; nTiles < 2 is set to 2
         smoothContour: if True, the contour is made smooth by auto-computing normals to the contour
         addEdges: True or number of edges along revolution mantle; for optimal drawing, nTiles shall be multiple addEdges
         edgeColor: optional color for edges
@@ -1377,8 +1377,9 @@ def SolidOfRevolution(pAxis, vAxis, contour, color=[0.,0.,0.,1.], nTiles = 16, s
     """
     if len(contour) < 2: 
         raise ValueError("ERROR: SolidOfRevolution: contour must contain at least 2 points")
-    if nTiles < 3: 
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.SolidOfRevolution: nTiles < 3')
+    if nTiles < 2: 
+        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.SolidOfRevolution: nTiles < 2: setting nTiles=2')
+        nTiles = 2
 
     p0 = np.array(pAxis)
     #local coordinate system:
@@ -1421,7 +1422,7 @@ def SolidOfRevolution(pAxis, vAxis, contour, color=[0.,0.,0.,1.], nTiles = 16, s
     #quadratic elements, each covering two of them; along the segment one element, straight, its mid row at half length
     nf = graphicsDataNormalsFactor #factor for normals (inwards/outwards)
     v_ = v #the axis; v is the parameter along the contour below
-    ne = _NumberOfQuadraticElements(nTiles)
+    ne = max(2, _NumberOfQuadraticElements(nTiles)) #one element around would close onto itself
     mRing = 2*ne #points on a ring
 
     def Radial(k):

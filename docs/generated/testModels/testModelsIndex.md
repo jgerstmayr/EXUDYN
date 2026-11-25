@@ -201,6 +201,7 @@ kinematicTreeTest
 kinematicTreeUserFunctionTest
 laserScannerTest
 libraryDeprecationTest
+libraryErrorsTest
 lieGroupOutputWithinStepTest
 linearFEMgenericODE2
 linearSolverDropThresholdTest

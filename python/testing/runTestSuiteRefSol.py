@@ -411,6 +411,7 @@ def TestExamplesReferenceSolution():
         'explicitEliminatedCoordinatesTest.py':-0.50118554, #new 2026-11-22: the explicit solvers take the eliminated coordinates out of the mass matrix; an ANCF cantilever clamped by constraints against the implicit solution (#3639)
         'diagnosticsTest.py':151, #new 2026-11-22: exudyn.diagnostics, the events of a sliding joint at the end of its chain, of inconsistent initial conditions and of a deprecated name (#3638)
         'diagnosticsWarningsTest.py':12, #new 2026-11-25: the warnings of exudyn.diagnostics from Python and C++, printed, suppressed, stored (#3711)
+        'libraryErrorsTest.py':3, #new 2026-11-25: the errors of the Python library raise, the warnings counted once; SolidOfRevolution with nTiles < 2, the convexity of Generatrix2Polynomial (#3716)
         'rollerChainPolygonEffectTest.py':0.964597, #new 2026-11-22: the polygon effect of a roller chain, the speed of the strand against the exact kinematics (#3636); 10 links on the sprocket (#3637)
         'solidPlasticStrainNodesTest.py':0.01318538, #new 2026-11-18: the plastic strain at the nodes from the field of the integration points (#3596)
         'contactSphereTorusRollingTest.py':7.500477418240217, #new 2026-11-18: rolling resistance of ContactSphereTorus, the angular velocity after 0.5 s (#3547)

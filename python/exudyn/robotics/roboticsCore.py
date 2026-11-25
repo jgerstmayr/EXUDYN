@@ -1069,7 +1069,7 @@ class Robot:
         """
         n = len(HT)
         if n > len(self.links):
-            exudyn.Print("ERROR: number of homogeneous transformations (HT) greater than number of links")
+            raise ValueError('Robot.Jacobian: number of homogeneous transformations (HT) greater than number of links')
 
         #link index is usually the last link contained in HT (all subsequent columns in jacobian would be anyway zero):
         if linkIndex is None:

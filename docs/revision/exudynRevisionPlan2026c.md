@@ -63,7 +63,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    heat equation). Before 1.14 also the FEM module as a package (RG25), with the places of the 1.13.x additions.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do; open: the defects of the library found with the warnings (RG9.19.2).
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -88,7 +88,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
   - RG9.15 ObjectContactCurveCircles finalized: the polynomial segments, the fixes, representative tests
-  - RG9.19 Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs (1 open sub-step)
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -101,7 +100,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
   - RG22.2 MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
-  - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
+  - RG22.3 Materials as items: the sixth item category, with groups by physics (5 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
@@ -130,7 +129,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 4 | Structural core improvements |
+| RG9 | OPEN | 2 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -139,7 +138,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 7 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 3 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | OPEN | 7 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
@@ -3347,7 +3346,7 @@ CLOSED 2026-11-25 (#3710): about 200 test models keep their solution in memory f
 
 2026-11-25: 44 models changed, 26 of them with a SolutionViewer on the solution in memory; the models that test or read the file keep writing it. [log](exudynRevisionLog2026c.md#rg9-18-4)
 
-### **OPEN_RG9.19** Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs
+### **CLOSED_RG9.19** Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs
 
 #3711. Maintainer 2026-11-25: a warning raisable from Python as from C++, one mechanism with one suppression, unification rather than new functionality; each printed warning counted and stored (at most about 1000 records), the counts per class after a run and as text; the test logs print the counts per category and the totals, growing counts are analyzed. Exceptions are not touched. Design docs/dev/design/warnings.md: the inventory (70 PyWarning, about 110 printed warnings of the library, 2 warnings.warn), the category warnings of exudyn.diagnostics, PyWarning(event, message), exudyn.diagnostics.Warn, config.suppressWarnings for all printing, the logs with a baseline; questions Q1-Q4, sub-steps 1-4.
 
@@ -3357,9 +3356,11 @@ CLOSED 2026-11-25 (#3710): about 200 test models keep their solution in memory f
 
 #3711, 2026-11-25 (maintainer: Q1-Q4 as recommended): the design note sub-steps 1-4 in one step; the solver category prints each event once, so that the PARDISO fallback and the initial constraint violations stay visible without a second PyWarning. [log](exudynRevisionLog2026c.md#rg9-19-done)
 
-#### **OPEN_RG9.19.2** The Python library: wrong or doubled warnings, ERROR prints that do not raise
+#### **CLOSED_RG9.19.2** The Python library: wrong or doubled warnings, ERROR prints that do not raise
 
 #3716, found in RG9.19.1: the triangle inequality checked twice in RigidBodyInertia, SolidOfRevolution nTiles, the convexity check of Generatrix2Polynomial, ERROR prints that continue (basicUtilities, FEM, GUI, resultsMonitor), a few warnings without Warn.
+
+Done 2026-11-25 by the maintainer's answers: checked once, nTiles at least 2, the convexity check inverted, the ERROR prints that matter raise, the others warn; FEMinterface.CheckConsistency left open (a return value or an exception). [log](exudynRevisionLog2026c.md#rg9-19-2)
 
 ## **CLOSED_RG10** Tooling and process
 
@@ -6270,6 +6271,10 @@ Moved from RG22.3.2: the laws of the groups when the temperature becomes an unkn
 #3709, from the cleanup review when RG22.1 closed (2026-11-24): the identical functions of CObjectSolidFEM and CObjectSolidTetrahedron and their material checks into the kernel; one constant per history size, the size given to Python for CreateSolidFEM; the point count of the checks from NumberOfPoints; one face routine for SolidElementsSurface and VolumeToSurfaceElements.
 
 Done 2026-11-24 with the theory section of the solids (maintainer: the theory in the manual, the item pages element-specific and referring to it). [log](exudynRevisionLog2026c.md#rg22-3-9)
+
+#### **OPEN_RG22.3.10** materialSolidUserTest fails intermittently: the symbolic law with temperature on 2 threads
+
+#3717, found in the suite run of RG9.19.2.
 
 ### **CLOSED_RG22.4** LoadDistributed: a load of a field of the position, evaluated by the body at its points
 

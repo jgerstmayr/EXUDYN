@@ -7987,6 +7987,30 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg9-19-2"></a>
+### RG9.19.2 — the library: doubled and wrong warnings, ERROR prints that raise (2026-11-25, #3716)
+
+- Maintainer 2026-11-25: check once; nTiles at least 2, said in the warning; check the convexity condition; an error
+  that matters raises, the others warn; the unclear cases listed.
+- `RigidBodyInertia.__init__` had the triangle check written twice; one is left.
+- `graphics.SolidOfRevolution`: nTiles below 2 is set to 2 with the warning. Two tiles alone gave one curved element
+  around, which closes on itself and draws nothing (as 1 did), so the shape uses at least two curved elements around.
+- `robotics.mobile.Generatrix2Polynomial`: the polynomial is the radius of the roll along its axis; a convex roll has a
+  concave radius ($y'' < 0$, about -5.7 for the mecanum roll). The check `min(ddy) >= 0` warned only if the radius was
+  nowhere concave; now `max(ddy) >= 0`.
+- Raise a ValueError now: `SetSolutionState` with a row out of range; `AnimateSolution`/`SolutionViewer` with
+  `rowIncrement < 1` or an illegal `runMode`; `RigidBodyInertia.Rotated` with the centre of mass not at the origin
+  (returned 0); `ReadNodesFromAbaqusInp` (6 sites returning partial data); `ImportMeshFromNGsolve` with an element that
+  is not a tetrahedron (skipped, a hole); `AddElasticSupportAtNode`, `AddNodeMass` with several node types;
+  `Robot.Jacobian`, `special.JointJacobian` with more transformations than links; `rosInterface.PublishPoseUpdate`
+  with an invalid `getData` or node type. Warn now: an empty solution and a `rowIncrement` larger than the rows in the
+  viewers, four places of the dialogs of `misc/GUI.py`.
+- Kept: the messages of the command-line tools (`resultsMonitor`, `python -m exudyn`) and the GUI console. Open:
+  `FEMinterface.CheckConsistency` prints and returns nothing (an exception or a return value, for the maintainer).
+- Test model `libraryErrorsTest.py` (reference 3: no failed check, 3 warnings). In the full suite
+  `materialSolidUserTest` failed once (the symbolic Neo-Hooke law with temperature on 2 threads, 0.0053), five direct
+  runs passed: #3717, RG22.3.10.
+
 <a id="rg25-1"></a>
 ### RG25.1 — the FEM module as a package: the drafts checked, the group proposed (2026-11-25)
 

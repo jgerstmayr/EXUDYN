@@ -165,6 +165,16 @@ and deprecations, which are still counted. The category `solver` prints each of 
 only); the warnings of the library that were printed with `print` reach the log file now. See
 {ref}`sec-solver-diagnostics`.
 
+**Library errors raise** (#3716): the functions of the Python library that printed an ERROR and continued raise a
+`ValueError` where the result would be wrong - `SetSolutionState` with a row out of range, `SolutionViewer` and
+`AnimateSolution` with an illegal run mode or `rowIncrement < 1`, `RigidBodyInertia.Rotated` with a center of mass
+not at the origin, `FEMinterface.AddElasticSupportAtNode` and `AddNodeMass` with several node types,
+`ImportMeshFromNGsolve` with elements other than tetrahedra, `ReadNodesFromAbaqusInp` with a malformed file, the robot
+Jacobians with more transformations than links - and warn through `exudyn.diagnostics.Warn` otherwise (an empty
+solution, the dialogs). `graphics.SolidOfRevolution` sets `nTiles < 2` to 2 and draws at least two curved elements
+around; `RigidBodyInertia` warns once about the triangle inequality; `robotics.mobile.Generatrix2Polynomial` warns
+when the fitted roll is not convex, which it reported for the opposite case.
+
 **`ObjectContactCircleCurve` with an analytic Jacobian** (#3698): faster on curves of many coordinates, e.g. the car of
 `rollerCoasterFlexible.py` on wheels runs its 8 s in a minute instead of 40 minutes; with a
 `contactForceUserFunction` the Jacobian is numerical.

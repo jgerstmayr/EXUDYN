@@ -918,8 +918,6 @@ class RigidBodyInertia:
         Iz = inertiaValues[2,2]
         if (Ix + Iy < Iz) or (Ix + Iz < Iy) or (Iy + Iz < Ix):
             exu.diagnostics.Warn('rigidBody.inertiaTriangleInequality', 'RigidBodyInertia: inertiaTensor does not fulfill triangle inequality! This may lead to unphysical and numerically unstable results!')
-        if (Ix + Iy < Iz) or (Ix + Iz < Iy) or (Iy + Iz < Ix):
-            exu.diagnostics.Warn('rigidBody.inertiaTriangleInequality', 'RigidBodyInertia: inertiaTensor does not fulfill triangle inequality! This may lead to unphysical and numerically unstable results!')
 
         norm = cMath.norm(inertiaValues)
         if norm != 0: #in case of mass point, this shall be possible
@@ -1021,8 +1019,7 @@ class RigidBodyInertia:
             only allowed if COM=0 !
         """
         if cMath.norm(_Numbers(self.com)) != 0:
-            exu.Print("ERROR: RigidBodyInertia.Rotated only allowed in case of com=0")
-            return 0
+            raise ValueError('RigidBodyInertia.Rotated: only allowed in case of com=0; use the inertia at the center of mass')
         try:
             inertia = np.dot(np.array(rot),np.dot(self.inertiaTensor,rot.transpose()))
         except (ValueError, TypeError, AttributeError):

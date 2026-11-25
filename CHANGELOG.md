@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 832 | 1.13.901 |
+| 1.13 | Newborn | 833 | 1.13.902 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.902** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Python library: wrong or doubled warnings and ERROR prints that do not raise (#3716)
+  - description: Found while moving the library's warnings to exudyn.diagnostics.Warn: rigidBodyUtilities.RigidBodyInertia checks the triangle inequality twice, so the warning counts 2 per call; graphics.SolidOfRevolution warns about nTiles \< 3 but does not set nTiles = 3; robotics.mobile.Generatrix2Polynomial warns 'not strictly convex' when min(ddy) \>= 0, which looks inverted; several functions print 'ERROR' and continue instead of raising (basicUtilities, FEM, misc.GUI, misc.resultsMonitor); a few warning-like prints without a prefix remain (robotics.mobile, lieGroupIntegration, rosInterface). Fix: correct the three checks, raise or warn instead of the ERROR prints, Warn for the remaining warnings.
+  - **notes:** The library raises a ValueError where it printed ERROR and went on with a wrong result (SetSolutionState, the solution viewers' rowIncrement and runMode, RigidBodyInertia.Rotated, ReadNodesFromAbaqusInp, ImportMeshFromNGsolve with non-tetrahedral elements, AddElasticSupportAtNode, AddNodeMass, Robot.Jacobian, JointJacobian, PublishPoseUpdate) and warns where it is harmless; RigidBodyInertia warns once about the triangle inequality; SolidOfRevolution sets nTiles below 2 to 2; Generatrix2Polynomial warns when the roll is not strictly convex anywhere, not only when it is nowhere convex.
+  - date resolved: **2026-11-25 10:05**, date raised: 2026-11-25
 - **1.13.901** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Test models without a SolutionViewer still write coordinatesSolution.txt in the test suite (#3715)
   - description: About 45 older test models (e.g. ANCFBeamTest, heavyTop, driveTrainTest, rigidBody2Dtest, sphericalJointTest, stiffFlyballGovernor) never set solution.file.write, which defaults to True, and generalContactSpheresTest, reevingSystemSpringsTest and resultsMonitorTest set it True, although nothing reads the file; each suite run writes the file. Fix: file.write = False, and storeInternal with a SolutionViewer behind 'if not testIsActive' where the model has something to see.
   - **notes:** The test models no longer write solution files in the test suite: those with something to see keep the solution in memory for their SolutionViewer, the others switch the file off; the models that test or read the file keep it.

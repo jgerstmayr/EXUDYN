@@ -938,7 +938,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     if key != 'structureDescription':    #a description, not a settings value
                         self.AddNodeFromDictionaryWithTypeInfo(value, id, key, level=level+1)
         else:
-            exudyn.Print('ERROR: AddNodeFromDictionaryWithTypeInfo: item ' + str(value)
+            exudyn.diagnostics.Warn('GUI.settingsTree', 'AddNodeFromDictionaryWithTypeInfo: item ' + str(value)
                          + ' (parent=' + str(parentNode) + ', key=' + str(key)
                          + ') is no settings value and no sub-structure')
 
@@ -968,7 +968,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     if errorMsg == '':
                         d.update({self.tree.item(i,'text'): val})
                     else:
-                        exudyn.Print('ERROR: item ' + str(self.tree.item(i,'text'))
+                        exudyn.diagnostics.Warn('GUI.illegalValue', 'item ' + str(self.tree.item(i,'text'))
                                      + ' has illegal value "' + valStr + '": ' + errorMsg)
                 else:
                     d.update({self.tree.item(i,'text'): ''})
@@ -2446,7 +2446,7 @@ def ShowVisualizationSettingsDialog():
     """
     guiSC = GetRendererSystemContainer()
     if guiSC is None:
-        exudyn.Print('ERROR: ShowVisualizationSettingsDialog: problems with the'
+        exudyn.diagnostics.Warn('GUI.noSystemContainer', 'ShowVisualizationSettingsDialog: problems with the'
                      ' SystemContainer, probably not attached to the renderer yet')
         return
 
@@ -2464,7 +2464,7 @@ def ShowRightMouseSelectionDialog():
         d = exudyn.sys['currentRendererSelectionDict']
         EditDictionary(d, False, dialogName='properties of <' + d['name'] + '>')
     except Exception as error:               #a dict without 'name', or no dict at all; the reason is said (#2904)
-        exudyn.Print('ERROR: ShowRightMouseSelectionDialog: showing the dictionary failed: '
+        exudyn.diagnostics.Warn('GUI.selectionDialog', 'ShowRightMouseSelectionDialog: showing the dictionary failed: '
                      + type(error).__name__ + ': ' + str(error))
 
 

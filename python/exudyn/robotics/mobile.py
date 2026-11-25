@@ -456,13 +456,12 @@ def Generatrix2Polynomial(param, GeneratrixFunction, tol=1e-14, nFit=101, nTest 
         ibest = np.argmin(maxErr)
     param['aPoly'] = coefficients[ibest]
     param['aPoly0'] = coefficients[1] # use for starting point of Newton
-    # a strictly convex function is required, therefore the derivative is 
-    # changing monotonously and the second derivative is positive! 
+    # the roll must be strictly convex: its radius y(x) is then concave, the second derivative negative
     ddy = np.zeros(xTest.size)
     for i in range(xTest.size): 
         ddy[i] = FunDDiffPoly(xTest[i], param['aPoly']) #
-    if (min(ddy) >= 0): 
-        exu.diagnostics.Warn('robotics.polynomialFit', 'Generatrix2Polynomial: the function seems not to be strictly convex: dd(f)/ddt <= 0 occurs!')
+    if (max(ddy) >= 0): 
+        exu.diagnostics.Warn('robotics.polynomialFit', 'Generatrix2Polynomial: the roll seems not to be strictly convex: d^2y/dx^2 >= 0 occurs in the fitted generatrix!')
         
     param['dyBoundary'] = [-FunDiffPoly(-param['lRoll']/2, param['aPoly']), -FunDiffPoly(param['lRoll']/2, param['aPoly'])] 
     param['xBoundary'] = [-param['lRoll']/2, param['lRoll']/2]

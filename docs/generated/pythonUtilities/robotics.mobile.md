@@ -40,10 +40,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/RO
 - **notes**: create and fit a polynomial of an order high enough to approximate the given GeneratrixFunction with a given tolerance. The error is measured as the Chebyshev distance.
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErrorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/libraryErrorsTest.py) (TM)
+
+
 (sec-mobile-generatrixroll)=
 ## Function: GeneratrixRoll
 
-[`GeneratrixRoll(u, param)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L472)
+[`GeneratrixRoll(u, param)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L471)
 
 - **function description**: generatrix function for a roll of a Mecanum wheel
 - **input**:
@@ -56,7 +59,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/RO
 (sec-mobile-fundiffpoly)=
 ## Function: FunDiffPoly
 
-[`FunDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L494)
+[`FunDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L493)
 
 - **function description**: calculates the derivative of the polynomial $a0*x^n + ... $
 - **input**:
@@ -70,7 +73,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/RO
 (sec-mobile-funddiffpoly)=
 ## Function: FunDDiffPoly
 
-[`FunDDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L514)
+[`FunDDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L513)
 
 - **function description**: calculates the second derivative of a polynomial
 - **input**:
@@ -84,7 +87,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/RO
 (sec-mobile-mecanumxyphi2wheelvelocities)=
 ## Function: MecanumXYphi2WheelVelocities
 
-[`MecanumXYphi2WheelVelocities(xVel, yVel, angVel, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L540)
+[`MecanumXYphi2WheelVelocities(xVel, yVel, angVel, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L539)
 
 - **function description**: DEPRECATED: the wheel velocities of a mecanum platform for the velocities [xVel, yVel, angVel]; use MobileKinematics
 
@@ -95,7 +98,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-mobile-mecanumwheelvelocity2xyphi)=
 ## Function: MecanumWheelVelocity2XYphi
 
-[`MecanumWheelVelocity2XYphi(w, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L565)
+[`MecanumWheelVelocity2XYphi(w, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L564)
 
 - **function description**: DEPRECATED: the platform velocities [xVel, yVel, angVel] of a mecanum platform for the wheel velocities w; use MobileKinematics
 

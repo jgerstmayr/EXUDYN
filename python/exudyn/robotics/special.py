@@ -14,7 +14,6 @@
 
 from exudyn.misc.docmeta import docmeta
 import numpy as np
-import exudyn
 from exudyn.rigidBodyUtilities import HT2rotationMatrix, HT2translation, Skew
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -176,8 +175,7 @@ def JointJacobian(robot, HTJoint,HTLink):
     
     for frame in range(n):  # frames located in joints
         if n > len(robot.links):
-            exudyn.Print(
-                "ERROR: number of homogeneous transformations (HT) greater than number of links")
+            raise ValueError('JointJacobian: number of homogeneous transformations (HT) greater than number of links')
         # create robot nodes and bodies:
         for i in range(frame+1):
             if i == 0:

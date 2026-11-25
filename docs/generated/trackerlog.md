@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.901.dev1
+- Exudyn version = 1.13.902.dev1
 - last change = 2026-11-25
-- Number of issues = 3717
-- Number of resolved issues = 3678 (901 in current version)
+- Number of issues = 3718
+- Number of resolved issues = 3679 (902 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,9 +9039,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `FIX` `LOW EFF` `raised by: Claude-JG` Python library: wrong or doubled warnings and ERROR prints that do not raise (#3716)
-  - description: Found while moving the library's warnings to exudyn.diagnostics.Warn: rigidBodyUtilities.RigidBodyInertia checks the triangle inequality twice, so the warning counts 2 per call; graphics.SolidOfRevolution warns about nTiles \< 3 but does not set nTiles = 3; robotics.mobile.Generatrix2Polynomial warns 'not strictly convex' when min(ddy) \>= 0, which looks inverted; several functions print 'ERROR' and continue instead of raising (basicUtilities, FEM, misc.GUI, misc.resultsMonitor); a few warning-like prints without a prefix remain (robotics.mobile, lieGroupIntegration, rosInterface). Fix: correct the three checks, raise or warn instead of the ERROR prints, Warn for the remaining warnings.
-  - date raised: 2026-11-25
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21
@@ -9186,3 +9183,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` materialSolidUserTest fails intermittently in the suite: the symbolic Neo-Hooke law with temperature on 2 threads (#3717)
+  - description: In one full run of runTestSuite.py (2026-11-25) materialSolidUserTest failed: the check of the symbolic Neo-Hooke law with the temperature, evaluated on 2 threads, differed by 0.0053 from the built-in law. Five direct runs and the earlier suite logs pass. A race in the threaded evaluation of the symbolic user law (the recorded expression or its state shared between threads) is the likely cause; to be reproduced by repeated runs with several threads.
+  - date raised: 2026-11-25

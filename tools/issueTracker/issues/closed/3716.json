@@ -2,10 +2,14 @@
   "number": 3716,
   "title": "Python library: wrong or doubled warnings and ERROR prints that do not raise",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "LOW",
   "description": "Found while moving the library's warnings to exudyn.diagnostics.Warn: rigidBodyUtilities.RigidBodyInertia checks the triangle inequality twice, so the warning counts 2 per call; graphics.SolidOfRevolution warns about nTiles < 3 but does not set nTiles = 3; robotics.mobile.Generatrix2Polynomial warns 'not strictly convex' when min(ddy) >= 0, which looks inverted; several functions print 'ERROR' and continue instead of raising (basicUtilities, FEM, misc.GUI, misc.resultsMonitor); a few warning-like prints without a prefix remain (robotics.mobile, lieGroupIntegration, rosInterface). Fix: correct the three checks, raise or warn instead of the ERROR prints, Warn for the remaining warnings.",
   "dateRaised": "2026-11-25",
-  "deadline": "2027-05-24"
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 10:05",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The library raises a ValueError where it printed ERROR and went on with a wrong result (SetSolutionState, the solution viewers' rowIncrement and runMode, RigidBodyInertia.Rotated, ReadNodesFromAbaqusInp, ImportMeshFromNGsolve with non-tetrahedral elements, AddElasticSupportAtNode, AddNodeMass, Robot.Jacobian, JointJacobian, PublishPoseUpdate) and warns where it is harmless; RigidBodyInertia warns once about the triangle inequality; SolidOfRevolution sets nTiles below 2 to 2; Generatrix2Polynomial warns when the roll is not strictly convex anywhere, not only when it is nowhere convex.",
+  "resolvedInVersion": "1.13.902"
 }

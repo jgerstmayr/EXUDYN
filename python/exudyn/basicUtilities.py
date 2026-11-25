@@ -1012,7 +1012,8 @@ def SetSolutionState(mbs, solution, row, configuration=exudyn.ConfigurationType.
             SC=mbs.GetSystemContainer()
             SC.renderer.SendRedrawSignal()
     else:
-        exudyn.Print("ERROR in SetVisualizationState: invalid row (out of range)")
+        raise ValueError('SetSolutionState: invalid row ' + str(row) + ', out of range of the '
+                         + str(solution['nRows']) + ' rows of the solution')
 
 
 def AnimateSolution(mbs, solution, rowIncrement = 1, timeout=0.04, createImages = False, runLoop = False):
@@ -1032,10 +1033,12 @@ def AnimateSolution(mbs, solution, rowIncrement = 1, timeout=0.04, createImages 
     SC = mbs.GetSystemContainer()
     nRows = solution['nRows']
     if nRows == 0:
-        exudyn.Print('ERROR in AnimateSolution: solution file is empty')
+        exudyn.diagnostics.Warn('utilities.solutionFile', 'AnimateSolution: the solution is empty, nothing to show')
         return
-    if (rowIncrement < 1) or (rowIncrement > nRows):
-        exudyn.Print('ERROR in AnimateSolution: rowIncrement must be at least 1 and must not be larger than the number of rows in the solution file')
+    if rowIncrement < 1:
+        raise ValueError('AnimateSolution: rowIncrement must be at least 1, but received ' + str(rowIncrement))
+    if rowIncrement > nRows:
+        exudyn.diagnostics.Warn('utilities.solutionFile', 'AnimateSolution: rowIncrement is larger than the number of rows in the solution file; only the first row is shown')
     oldUpdateInterval = SC.visualizationSettings.general.graphicsUpdateInterval
     SC.visualizationSettings.general.graphicsUpdateInterval = 0.5*min(timeout, 2e-3) #avoid too small values to run multithreading properly
     mbs.SetRenderEngineStopFlag(False) #not to stop right at the beginning

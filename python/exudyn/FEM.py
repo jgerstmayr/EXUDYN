@@ -347,8 +347,7 @@ def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportEleme
             if line[0] != '*': #check if nodes section has finished
                 lineData = line.split(',') #split into values
                 if len(lineData) != 4:
-                    exu.Print("ERROR: Expected node number and 3 coordinates, line ", lineCnt)
-                    errorOccured = True
+                    raise ValueError("ReadNodesFromAbaqusInp: Expected node number and 3 coordinates, line " + str(lineCnt))
                 else:
                     v = []
                     for i in range(3):
@@ -362,8 +361,7 @@ def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportEleme
             if line[0] != '*': #check if nodes section has finished
                 lineData = line.split(',') #split into values
                 if len(lineData) != 9:
-                    exu.Print("ERROR: Expected element number and 8 indices for C3D8R, line=", lineCnt)
-                    errorOccured = True
+                    raise ValueError("ReadNodesFromAbaqusInp: Expected element number and 8 indices for C3D8R, line= " + str(lineCnt))
                 else:
                     v = []
                     for i in range(8):
@@ -379,8 +377,7 @@ def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportEleme
                 startReadNodes = True
                 startPart = False
             else:
-                exu.Print("ERROR: Expected *Node after *Part, line=", lineCnt)
-                errorOccured = True
+                raise ValueError("ReadNodesFromAbaqusInp: Expected *Node after *Part, line= " + str(lineCnt))
 
         if finishedReadNodes and exportElements and not startReadElements:
             if line[0:8] == '*Element':
@@ -396,17 +393,14 @@ def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportEleme
                 lineInfo = line.split(',')
                 #exu.Print(lineInfo)
                 if len(lineInfo) != 3:
-                    exu.Print("ERROR: invalid information for part/instance name, line=", lineCnt)
-                    errorOccured = True
+                    raise ValueError("ReadNodesFromAbaqusInp: invalid information for part/instance name, line= " + str(lineCnt))
                 else:
                     nameInfo = lineInfo[1].strip().split('=')
                     if nameInfo[0] != 'name':
-                        exu.Print("ERROR: expected 'name=' in line=", lineCnt)
-                        errorOccured = True
+                        raise ValueError("ReadNodesFromAbaqusInp: expected 'name=' in line= " + str(lineCnt))
                     else:
                         if nameInfo[1] != name:
-                            exu.Print("ERROR: expected name='" + name + "' in line=", lineCnt)
-                            errorOccured = True
+                            raise ValueError("ReadNodesFromAbaqusInp: expected name='" + name + "' in line= " + str(lineCnt))
                         else:
                             startPart = True
     
@@ -2655,7 +2649,7 @@ class FEMinterface:
                 tetList += [tetIndices]
                 materialElements[el.index-1] += [len(tetList)-1]
             else:
-                exu.Print("ERROR in ImportMeshFromNGsolve: invalid element in ngmesh, elementNr=", cnt, "tet elements required!")
+                raise ValueError('ImportMeshFromNGsolve: invalid element in ngmesh, elementNr=' + str(cnt) + '; tet elements required')
             cnt+=1
 
         #the surface elements of NETGEN point outward, as the surface of VolumeToSurfaceElements does (#2321)
@@ -3471,7 +3465,7 @@ class FEMinterface:
         springStiffness must have length according to the node size
         """
         if len(self.nodes) != 1:
-            exu.Print("ERROR: AddElasticSupportAtNode: there must be exactly one list of nodes!")
+            raise ValueError('FEMinterface.AddElasticSupportAtNode: there must be exactly one list of nodes')
         #nodeList = self.nodes(list(self.nodes)[0])
         nodeTypeName = list(self.nodes)[0]
         nodeSize = self.coordinatesPerNodeType[nodeTypeName]
@@ -3488,7 +3482,7 @@ class FEMinterface:
         """modify mass matrix by adding a mass to a certain node, modifying directly the mass matrix
         """
         if len(self.nodes) != 1:
-            exu.Print("ERROR: AddElasticSupportAtNode: there must be exactly one list of nodes!")
+            raise ValueError('FEMinterface.AddNodeMass: there must be exactly one list of nodes')
 
         #nodeList = self.nodes(list(self.nodes)[0])
         nodeTypeName = list(self.nodes)[0]

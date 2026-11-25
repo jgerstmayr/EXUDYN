@@ -1029,13 +1029,14 @@ def SolutionViewer(mainSystem, solution=None, rowIncrement = 1, timeout=0.04, ru
 
     nRows = solution['nRows']
     if nRows == 0:
-        exudyn.Print('ERROR in SolutionViewer: solution file is empty')
+        exudyn.diagnostics.Warn('interactive.solutionViewer', 'SolutionViewer: the solution is empty, nothing to show')
         return
     if (runMode != 0 and runMode != 1 and runMode != 2):
-        exudyn.Print('ERROR in SolutionViewer: illegal run mode:', runMode)
-        return
-    if (rowIncrement < 1) or (rowIncrement > nRows):
-        exudyn.Print('ERROR in SolutionViewer: rowIncrement must be at least 1 and must not be larger than the number of rows in the solution file')
+        raise ValueError('SolutionViewer: illegal run mode ' + str(runMode) + '; use 0, 1 or 2')
+    if rowIncrement < 1:
+        raise ValueError('SolutionViewer: rowIncrement must be at least 1, but received ' + str(rowIncrement))
+    if rowIncrement > nRows:
+        exudyn.diagnostics.Warn('interactive.solutionViewer', 'SolutionViewer: rowIncrement is larger than the number of rows in the solution; only the first row is shown')
     oldUpdateInterval = SC.visualizationSettings.general.graphicsUpdateInterval
     SC.visualizationSettings.general.graphicsUpdateInterval = 0.5*min(timeout, 2e-3) #avoid too small values to run multithreading properly
     mbs.SetRenderEngineStopFlag(False) #not to stop right at the beginning

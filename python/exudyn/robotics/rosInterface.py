@@ -220,9 +220,9 @@ class ROSInterface:
                     rotE = np.roll(nodeCoordinates[3:7],-1) # rotE = [x,y,z,w]
 
                 else: 
-                    print('node type not supported')
+                    raise ValueError('PublishPoseUpdate: node type not supported')
             else:
-                print('Error! Please choose how to get pose information!')
+                raise ValueError("PublishPoseUpdate: getData must be 'node' or 'sensor', but received " + str(getData))
             
             
             poseExu = np.append(pos,rotE)
