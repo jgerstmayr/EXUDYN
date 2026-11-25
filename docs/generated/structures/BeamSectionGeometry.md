@@ -4,7 +4,7 @@
 (sec-beamsectiongeometry)=
 ## BeamSectionGeometry
 
-Data structure for definition of 2D and 3D beam (cross) section geometrical properties. Used for visualization and contact.
+Data structure for definition of 2D and 3D beam (cross) section geometrical properties, for the visualization of the beams: a polygon, a circle or ellipse, or a circular tube.
 
 BeamSectionGeometry has the following items:
 
@@ -15,5 +15,6 @@ BeamSectionGeometry has the following items:
 |---|---|---|---|
 | `crossSectionRadiusY` | UReal | 0. | $c_Y\,$ [SI:m] $Y$ radius for circular cross section |
 | `crossSectionRadiusZ` | UReal | 0. | $c_Z\,$ [SI:m] $Z$ radius for circular cross section |
-| `crossSectionType` | CrossSectionType | CrossSectionType::Polygon | Type of cross section: Polygon, Circular, etc. |
+| `crossSectionType` | CrossSectionType | CrossSectionType::Polygon | Type of cross section: Polygon (polygonalPoints), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius) |
+| `innerRadius` | UReal | 0. | $r_i\,$ [SI:m] the inner radius of a Tube, smaller than crossSectionRadiusY |
 | `polygonalPoints` | Vector2DList |  | $\pv_{pg}\,$ [SI: (m,m) ] list of polygonal ($Y,Z$) points in local beam cross section coordinates, defined in positive rotation direction |

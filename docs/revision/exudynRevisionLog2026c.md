@@ -7987,6 +7987,22 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg22-3-5-1-tube"></a>
+### RG22.3.5.1 (part) — the tube geometry, Circular drawn (2026-11-25, #3735)
+
+- `CrossSectionType.Tube` (enumTypes.py) and `BeamSectionGeometry.innerRadius` (structureDefsOther.py, the generated
+  structure as it is); the description of BeamSectionGeometry says *visualization* - no contact reads it.
+- `UpdateGraphicsBeam3D` (VisualizationItemHelpers.h): the outline of the section is the polygon, or for Circular and
+  Tube a circle (ellipse of the two radii for Circular) of `general.circleTiling` segments (at least 3), for Tube with
+  the inner circle in the opposite direction and rings at the two ends. A Circular section was drawn as a line before
+  (only `polygonalPoints` counted), e.g. in contactBeamImpactTest.py, whose result does not depend on the drawing.
+- New test model `beamSectionTubeTest.py`: three ObjectBeamGeometricallyExact with Tube, Circular (ellipse) and Polygon,
+  bent statically; the triangles of `SC.renderer.GetGraphicsData()` per beam (432 = 2(2 x 8 x 12 + 2 x 12), 192, 64)
+  and the radii of the tube points (outer or inner). Raytraced images of the start and the bent state (x 3) looked at:
+  the tube with its inner surface and the ring at the end, the ellipse, the square.
+- Not done in this step: the classes bound like pybindDataStructures.py with their page of the Python-C++ interface
+  (the generated PyBeamSection and BeamSectionGeometry replaced) and PlateSection; they remain RG22.3.5.1.
+
 <a id="rg24-3-1"></a>
 ### RG24.3.1 — the interface marker on ObjectSolidFEM: a reduced body tied to a nonlinear solid (2026-11-25, #3734)
 

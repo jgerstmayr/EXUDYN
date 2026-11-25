@@ -300,6 +300,7 @@ The class **CrossSectionType** has the following **functions and structures**:
 
 - **`Polygon`**: cross section profile defined by polygon
 - **`Circular`**: cross section is circle or elliptic
+- **`Tube`**: cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius
 
 
 (sec-keycode)=

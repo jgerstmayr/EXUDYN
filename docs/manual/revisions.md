@@ -218,6 +218,11 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**Tubes and circles drawn for beams** (#3735): `BeamSectionGeometry` has `crossSectionType` `Tube` with `innerRadius`
+(the outer radius is `crossSectionRadiusY`), drawn as the outer and the inner surface with rings at both ends; a
+`Circular` section is drawn as a circle or an ellipse of its two radii instead of a line; both with
+`general.circleTiling` segments.
+
 **Reduced bodies tied at an interface** (#3733): `MarkerSuperElementInterface` gives the pose of an interface of an
 `ObjectFFRFreducedOrder` and the amplitudes of its fields, and `ObjectConnectorInterfaceTie` ties two such interfaces by
 their poses and amplitudes, so that the parts of a body, each reduced with the modes of `FlexibleIE`, deform as one body;

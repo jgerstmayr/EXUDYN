@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 852 | 1.13.921 |
+| 1.13 | Newborn | 853 | 1.13.922 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.922** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` BeamSectionGeometry: a Tube section, and Circular and Tube sections drawn (#3735)
+  - description: BeamSectionGeometry gets crossSectionType Tube with innerRadius (outer radius crossSectionRadiusY); the 3D beams draw a Tube as its outer and inner surface with rings at both ends, and a Circular section (circle or ellipse of the two radii) as its surface, both with general.circleTiling segments - before, only polygons were drawn and a circular section was drawn as a line. The description says visualization, as no contact reads the geometry.
+  - **notes:** BeamSectionGeometry has crossSectionType Tube with innerRadius; the 3D beams draw a Tube with its inner surface and end rings and a Circular section as circle or ellipse, with general.circleTiling segments; before, a circular section was drawn as a line. revision2026c step RG22.3.5.1 (part)
+  - date resolved: **2026-11-25 21:17**, date raised: 2026-11-25
 - **1.13.921** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementInterface on ObjectSolidFEM: a reduced body tied to a nonlinear solid (#3734)
   - description: On ObjectSolidFEM, which has no frame, the field amplitudes of MarkerSuperElementInterface are the weighted projections of the displacements relative to the best-fit rigid motion of the interface (rotationMode BestFit, required), with the Jacobian of the mesh node coordinates; so ObjectConnectorInterfaceTie ties the reduced part of a body to its geometrically nonlinear part. Test: the C profile with the clamped half reduced and the loaded half as ObjectSolidFEM against the one-body solid, in the linear range and at a twist of 0.3 rad.
   - **notes:** MarkerSuperElementInterface works on ObjectSolidFEM with the best-fit rigid motion of the interface, so that ObjectConnectorInterfaceTie ties a reduced body to a geometrically nonlinear solid. revision2026c step RG24.3.1

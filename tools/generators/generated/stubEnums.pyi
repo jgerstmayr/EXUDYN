@@ -406,6 +406,8 @@ class CrossSectionType(Enum):
     """cross section profile defined by polygon"""
     Circular = int
     """cross section is circle or elliptic"""
+    Tube = int
+    """cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius"""
 
 class KeyCode(Enum):
     """The enumeration type  KeyCode is used for special key codes in keyPressUserFunction."""

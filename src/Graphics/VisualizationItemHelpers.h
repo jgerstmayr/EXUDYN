@@ -342,7 +342,30 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 	Index tiling = visualizationSettings.bodies.beams.axialTiling;
 
 	//float drawHeight = 0.1f;
-	bool hasGeometry = vObject->GetSectionGeometry().polygonalPoints.NumberOfItems() != 0; //without geometry, drawn as line!
+	//the outline of the section: the polygon, or a circle or ellipse, or the outer and the inner circle of a tube
+	const BeamSectionGeometry& geometry = vObject->GetSectionGeometry();
+	Vector2DList outline, innerOutline;
+	if (geometry.crossSectionType == CrossSectionType::Polygon) { outline = geometry.polygonalPoints; }
+	else if (geometry.crossSectionRadiusY > 0.)
+	{
+		Index nSegments = EXUstd::Maximum(visualizationSettings.general.circleTiling, (Index)3);
+		bool tube = geometry.crossSectionType == CrossSectionType::Tube;
+		Real radiusZ = (tube || geometry.crossSectionRadiusZ == 0.) ? geometry.crossSectionRadiusY : geometry.crossSectionRadiusZ;
+		for (Index k = 0; k < nSegments; k++)
+		{
+			Real phi = 2. * EXUstd::pi * (Real)k / (Real)nSegments;
+			outline.Append(Vector2D({ geometry.crossSectionRadiusY * cos(phi), radiusZ * sin(phi) }));
+		}
+		if (tube && geometry.innerRadius > 0.)
+		{
+			for (Index k = nSegments - 1; k >= 0; k--) //the inner surface faces inward: the opposite direction
+			{
+				Real phi = 2. * EXUstd::pi * (Real)k / (Real)nSegments;
+				innerOutline.Append(Vector2D({ geometry.innerRadius * cos(phi), geometry.innerRadius * sin(phi) }));
+			}
+		}
+	}
+	bool hasGeometry = outline.NumberOfItems() != 0; //without geometry, drawn as line!
 
 	GLLine item;
 	item.itemID = itemID;
@@ -415,7 +438,6 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 		colorsQuad[2] = currentColor;
 		colorsQuad[3] = currentColor;
 
-		const Vector2DList& pg = vObject->GetSectionGeometry().polygonalPoints;
 		HomogeneousTransformation HT0;
 		//pout << "pg=" << pg << "\n";
 		for (Index i = 0; i <= tiling; i++)
@@ -441,17 +463,38 @@ void UpdateGraphicsBeam3D(const VisualizationSettings& visualizationSettings, Vi
 					colorsQuad[1][0] = (float)EXUstd::LinearInterpolate(value1, value2, (float)(-0.5*L), (float)(0.5*L), (float)x);
 					colorsQuad[2] = colorsQuad[1];
 				}
-				Vector3D p0loc({ 0.,pg.Last().X(), pg.Last().Y() });
-				for (Index j = 0; j < pg.NumberOfItems(); j++)
+				for (const Vector2DList* pg : { &outline, &innerOutline })
 				{
-					Vector3D p1loc({ 0.,pg[j].X(), pg[j].Y() });
-					nodes[0] = HT0.GetTranslation() + HT0.GetRotation() * p0loc;
-					nodes[1] = HT1.GetTranslation() + HT1.GetRotation() * p0loc;
-					nodes[3] = HT0.GetTranslation() + HT0.GetRotation() * p1loc;
-					nodes[2] = HT1.GetTranslation() + HT1.GetRotation() * p1loc;
+					if (pg->NumberOfItems() == 0) { continue; }
+					Vector3D p0loc({ 0.,pg->Last().X(), pg->Last().Y() });
+					for (Index j = 0; j < pg->NumberOfItems(); j++)
+					{
+						Vector3D p1loc({ 0.,(*pg)[j].X(), (*pg)[j].Y() });
+						nodes[0] = HT0.GetTranslation() + HT0.GetRotation() * p0loc;
+						nodes[1] = HT1.GetTranslation() + HT1.GetRotation() * p0loc;
+						nodes[3] = HT0.GetTranslation() + HT0.GetRotation() * p1loc;
+						nodes[2] = HT1.GetTranslation() + HT1.GetRotation() * p1loc;
 
-					vSystem->graphicsData.AddQuad(nodes, colorsQuad, itemID);
-					p0loc = p1loc;
+						vSystem->graphicsData.AddQuad(nodes, colorsQuad, itemID);
+						p0loc = p1loc;
+					}
+				}
+			}
+			if (innerOutline.NumberOfItems() != 0 && (i == 0 || i == tiling)) //the ends of a tube: rings between the circles
+			{
+				std::array<Float4, 4> colorsEnd = { currentColor, currentColor, currentColor, currentColor };
+				Index n = outline.NumberOfItems();
+				for (Index j = 0; j < n; j++)
+				{
+					Index j1 = (j + 1) % n;
+					//inner point k of outer point j: innerOutline runs backwards
+					std::array<Vector3D, 4> ring = {
+						HT1.GetTranslation() + HT1.GetRotation() * Vector3D({ 0., outline[j].X(), outline[j].Y() }),
+						HT1.GetTranslation() + HT1.GetRotation() * Vector3D({ 0., outline[j1].X(), outline[j1].Y() }),
+						HT1.GetTranslation() + HT1.GetRotation() * Vector3D({ 0., innerOutline[n - 1 - j1].X(), innerOutline[n - 1 - j1].Y() }),
+						HT1.GetTranslation() + HT1.GetRotation() * Vector3D({ 0., innerOutline[n - 1 - j].X(), innerOutline[n - 1 - j].Y() }) };
+					if (i == 0) { std::swap(ring[1], ring[3]); } //the start faces backwards
+					vSystem->graphicsData.AddQuad(ring, colorsEnd, itemID);
 				}
 			}
 			HT0 = HT1; //save for next segment

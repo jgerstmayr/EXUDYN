@@ -185,7 +185,9 @@ have scalar parameters instead (Section 1).
 - `BeamSectionGeometry`: the description says *visualization and contact*, but no contact reads it - the tube contacts
   (ObjectContactCurveCurve, ObjectContactCircleCurve, ...) have their own radii; the description is corrected to
   *visualization*. A **tube** (inner radius) cannot be drawn, and a polygon has no hole: `crossSectionType` `Tube` with
-  `innerRadius` (maintainer 2026-11-25, R3), drawn as two circles of `circleSegments` with their ends.
+  `innerRadius` (maintainer 2026-11-25, R3), drawn as two circles of `circleSegments` with their ends. Done (#3735), on
+  the structure as it is: the outer radius `crossSectionRadiusY`, `general.circleTiling` segments; `Circular`, which
+  was drawn as a line, is drawn as its circle or ellipse.
 - `PlateSection` does not exist (below).
 
 *The classes, bound like the other data structures.* `BeamSection`, `BeamSectionGeometry` and the new `PlateSection`

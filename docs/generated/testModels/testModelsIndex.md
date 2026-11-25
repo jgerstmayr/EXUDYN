@@ -39,6 +39,7 @@ ballBearingTest
 beamDeformationScaleTest
 beamMarkerAccessTest
 beamSectionOutputDrawingTest
+beamSectionTubeTest
 binarySolutionFileTest
 bricardMechanism
 capsulePrimitiveContactTest

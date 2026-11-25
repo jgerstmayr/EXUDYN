@@ -6253,6 +6253,8 @@ Maintainer 2026-11-25: R1 the section groups of the material dropped, R2 a secti
 
 materials.md section 5 (R3).
 
+2026-11-25 (#3735): the tube - CrossSectionType.Tube with innerRadius, Tube and Circular drawn - on the generated structure; open: the classes bound like pybindDataStructures.py with their interface page, PlateSection. [log](exudynRevisionLog2026c.md#rg22-3-5-1-tube)
+
 ##### **OPEN_RG22.3.5.2** sectionData in the item classes of the cables, the 2D beams and the plate: either the section or the scalar parameters
 
 materials.md section 5 (R2): a section with any section parameter raises.

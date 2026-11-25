@@ -212,6 +212,7 @@
   py::enum_<CrossSectionType>(m, "CrossSectionType")
 		.value("Polygon", CrossSectionType::Polygon, "cross section profile defined by polygon")
 		.value("Circular", CrossSectionType::Circular, "cross section is circle or elliptic")
+		.value("Tube", CrossSectionType::Tube, "cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius")
 		.def("__or__", [](const py::object& a, const py::object& b) { return py::int_(a) | py::int_(b); }, py::is_operator())
 		.def("__ror__", [](const py::object& a, const py::object& b) { return py::int_(a) | py::int_(b); }, py::is_operator())
 		.def("__and__", [](const py::object& a, const py::object& b) { return py::int_(a) & py::int_(b); }, py::is_operator())

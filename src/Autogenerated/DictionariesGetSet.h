@@ -104,7 +104,7 @@ inline void SetDictionary(PyBeamSection& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const BeamSectionGeometry& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "Data structure for definition of 2D and 3D beam (cross) section geometrical properties. Used for visualization and contact.";
+    structureDict["structureDescription"] = "Data structure for definition of 2D and 3D beam (cross) section geometrical properties, for the visualization of the beams: a polygon, a circle or ellipse, or a circular tube.";
     return structureDict;
 }
 

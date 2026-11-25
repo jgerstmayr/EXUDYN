@@ -638,6 +638,8 @@ class CrossSectionType(Enum):
     """cross section profile defined by polygon"""
     Circular = int
     """cross section is circle or elliptic"""
+    Tube = int
+    """cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius"""
 
 
 class KeyCode(Enum):
@@ -1290,13 +1292,15 @@ class BeamSection:
 
 
 class BeamSectionGeometry:
-    """Data structure for definition of 2D and 3D beam (cross) section geometrical properties. Used for visualization and contact."""
+    """Data structure for definition of 2D and 3D beam (cross) section geometrical properties, for the visualization of the beams: a polygon, a circle or ellipse, or a circular tube."""
     crossSectionRadiusY: float
     """[SI:m] :math:`Y` radius for circular cross section."""
     crossSectionRadiusZ: float
     """[SI:m] :math:`Z` radius for circular cross section."""
     crossSectionType: CrossSectionType
-    """Type of cross section: Polygon, Circular, etc."""
+    """Type of cross section: Polygon (polygonalPoints), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius)."""
+    innerRadius: float
+    """[SI:m] the inner radius of a Tube, smaller than crossSectionRadiusY."""
     polygonalPoints: Vector2DList
     """[SI: (m,m) ] list of polygonal (:math:`Y,Z`) points in local beam cross section coordinates, defined in positive rotation direction."""
     def GetDictionary(self) -> dict: ...

@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
 * @class        BeamSectionGeometry
-* @brief        Data structure for definition of 2D and 3D beam (cross) section geometrical properties. Used for visualization and contact.
+* @brief        Data structure for definition of 2D and 3D beam (cross) section geometrical properties, for the visualization of the beams: a polygon, a circle or ellipse, or a circular tube.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-09-15 (last modfied)
+* @date         AUTO: 2026-11-25 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -28,7 +28,8 @@ class BeamSectionGeometry // AUTO:
 public: // AUTO: 
   Real crossSectionRadiusY;                       //!< AUTO: must be >= 0; \f$c_Y\,\f$ [SI:m] \f$Y\f$ radius for circular cross section
   Real crossSectionRadiusZ;                       //!< AUTO: must be >= 0; \f$c_Z\,\f$ [SI:m] \f$Z\f$ radius for circular cross section
-  CrossSectionType crossSectionType;              //!< AUTO: Type of cross section: Polygon, Circular, etc.
+  CrossSectionType crossSectionType;              //!< AUTO: Type of cross section: Polygon (polygonalPoints), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius)
+  Real innerRadius;                               //!< AUTO: must be >= 0; \f$r_i\,\f$ [SI:m] the inner radius of a Tube, smaller than crossSectionRadiusY
   Vector2DList polygonalPoints;                   //!< AUTO: \f$\pv_{pg}\,\f$ [SI: (m,m) ] list of polygonal (\f$Y,Z\f$) points in local beam cross section coordinates, defined in positive rotation direction
 
 
@@ -39,6 +40,7 @@ public: // AUTO:
     crossSectionRadiusY = 0.;
     crossSectionRadiusZ = 0.;
     crossSectionType = CrossSectionType::Polygon;
+    innerRadius = 0.;
   };
 
   // AUTO: access functions
@@ -53,6 +55,7 @@ public: // AUTO:
     os << "BeamSectionGeometry" << ":\n";
     os << "  crossSectionRadiusY = " << crossSectionRadiusY << "\n";
     os << "  crossSectionRadiusZ = " << crossSectionRadiusZ << "\n";
+    os << "  innerRadius = " << innerRadius << "\n";
     os << "  polygonalPoints = " << polygonalPoints << "\n";
     os << "\n";
   }

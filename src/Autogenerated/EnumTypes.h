@@ -399,7 +399,8 @@ inline std::ostream& operator<<(std::ostream& os, DynamicSolverType value)
 enum class CrossSectionType {
     _None = 0,         //!< no type is used
     Polygon = 1 << 0,  //!< cross section profile defined by polygon
-    Circular = 1 << 1  //!< cross section is circle or elliptic
+    Circular = 1 << 1, //!< cross section is circle or elliptic
+    Tube = 1 << 2      //!< cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius
 };
 
 //! key codes as defined in GLFW, used for Python keyPressUserFunction

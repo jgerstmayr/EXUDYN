@@ -1,0 +1,16 @@
+{
+  "number": 3735,
+  "title": "BeamSectionGeometry: a Tube section, and Circular and Tube sections drawn",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "BeamSectionGeometry gets crossSectionType Tube with innerRadius (outer radius crossSectionRadiusY); the 3D beams draw a Tube as its outer and inner surface with rings at both ends, and a Circular section (circle or ellipse of the two radii) as its surface, both with general.circleTiling segments - before, only polygons were drawn and a circular section was drawn as a line. The description says visualization, as no contact reads the geometry.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 21:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/VisualizationItemHelpers.h",
+  "releaseNotes": "BeamSectionGeometry has crossSectionType Tube with innerRadius; the 3D beams draw a Tube with its inner surface and end rings and a Circular section as circle or ellipse, with general.circleTiling segments; before, a circular section was drawn as a line. revision2026c step RG22.3.5.1 (part)",
+  "resolvedInVersion": "1.13.922"
+}

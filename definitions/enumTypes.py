@@ -233,6 +233,7 @@ enumTypes = [
              [EnumValue('_None', None, 'no type is used', python=False),
               EnumValue('Polygon', 0, 'cross section profile defined by polygon'),
               EnumValue('Circular', 1, 'cross section is circle or elliptic'),
+              EnumValue('Tube', 2, 'cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius'),
               ],
              bits=True),
     EnumType('KeyCode', 'KeyCode',
