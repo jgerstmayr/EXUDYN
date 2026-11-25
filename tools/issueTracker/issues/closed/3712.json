@@ -1,0 +1,16 @@
+{
+  "number": 3712,
+  "title": "The header of the solution file counts the ODE1 velocities by export.velocities, the rows write them by export.ODE1Velocities",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "WriteSolutionFileHeader sets nVel1 = nODE1 when solution.file.export.velocities is set, but the rows contain the ODE1 velocities when export.ODE1Velocities is set; with only one of the two and ODE1 coordinates in the system, the column count of the header does not fit the rows and LoadSolutionFile reads them wrong. Fix: the header counts them by ODE1Velocities, as the rows are written.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 01:09",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverBase.cpp",
+  "releaseNotes": "The header of a text solution file counts the ODE1 velocities by solution.file.export.ODE1Velocities, as the rows are written; a file with only one of velocities and ODE1Velocities is read correctly.",
+  "resolvedInVersion": "1.13.895"
+}

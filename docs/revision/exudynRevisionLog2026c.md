@@ -7857,6 +7857,92 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   before 5.35 s, so that the stalled step can be examined in the run's own state (the item outputs, the closest point,
   a numerical Jacobian of that step) - whether a Jacobian term, the noise of the closest-point iteration or a contact
   event stops Newton.
+<a id="rg9-18-1"></a>
+### RG9.18.1, RG9.18.2 — The solution in memory: storeInternal, GetSolutionData, the SolutionViewer without a file (2026-11-25)
+
+- #3710 (open until RG9.18.3), #3712. Decisions of the maintainer 2026-11-25 in docs/dev/design/solutionStorage.md
+  section 4: `internalSizeLimit` 0 for no limit; the settings in `solution`; keep the beginning and stop at the limit,
+  with a printed warning; `mbs.GetSolutionData` in C++ for the memory, the file by `LoadSolutionFile`.
+- `SolutionStorage` (src/System/SolutionStorage.h), a member of `CSystemData`: all rows in one `std::vector<Real>`,
+  per row its start and its 7 sizes, so that rows of different sizes are kept as they are; `Append` refuses a row that
+  would pass the limit and sets `SizeLimitReached`; `RemoveRowsFrom(t)` for a run continued from a restart file.
+- `simulationSettings.solution.storeInternal` (False) and `internalSizeLimit` (50 MB, 0 no limit).
+  `CSolverBase::WriteCoordinatesToFile` builds the row once - the vectors of `file.export`, the same rule as the
+  header - and writes it to the file and/or appends it; the decision to write a row (end of step, within the step) is
+  `WritesCoordinates`: the file or the memory. A solver that writes the solution clears the memory when it starts unless
+  `file.append`; a static solver stores its load steps. The warning at the limit once per run.
+- `mbs.GetSolutionData(source='auto')` returns the dictionary of `LoadSolutionFile` plus `'source'`; rows of
+  different sizes as a list of rows with a list of sizes. 'auto': the memory unless it stopped at the limit, then the
+  file of the last simulation settings (by `basicUtilities._LoadSolutionFileOfSettings`, the name resolved with
+  `config.outputDirectory` as the SolutionViewer did), then the memory up to the limit with a warning.
+  `mbs.ResetSolutionData()`. `SetSolutionState` reads the sizes of the row; `SolutionViewer(mbs)` takes
+  `mbs.GetSolutionData()`.
+- #3712: the header of the solution file counted the ODE1 velocities by `export.velocities`, the rows wrote them by
+  `export.ODE1Velocities`; the header now counts them as the rows are written.
+- Test model solutionStorageTest.py (28 checks): the memory against the file of the same run ($5\cdot10^{-9}$, the
+  10 digits of the text file), append, a run without append, the export settings, rows of different sizes and
+  `SetSolutionState`, the limit with 'auto' to the file and without a file, the static solver, `ResetSolutionData`.
+  solver.md, *The solution in memory*; revisions.md.
+- Not done: the solvers of `exudyn.symbolics` write their own solution files and do not store rows in memory.
+
+<a id="rg9-19"></a>
+### RG9.19 — The warnings through exudyn.diagnostics: the proposal (2026-11-25)
+
+- #3711. The inventory of how Exudyn warns: 70 `PyWarning` sites in C++ (printed through `pout`, not counted, 13 of
+  them into the solver file), about 557 `PyDeprecated` (counted), 20 diagnostics events, about 96 `exudyn.Print` and
+  14 `print` warnings in the library, 2 `warnings.warn` in the symbolic solvers; `config.suppressWarnings` acts on
+  `PyWarning` and the deprecations only; the PARDISO fallback and the initial constraint violations are reported twice;
+  the test runners read only `initialConstraintsViolations`.
+- Proposal in docs/dev/design/warnings.md: a category `warnings` with an event name per class, `PyWarning(event,
+  message)`, `exudyn.diagnostics.Warn` for Python (recommended there rather than in `exudyn.special`),
+  `suppressWarnings` for all printing, the counts per model and the totals in the test logs with a baseline; questions
+  Q1-Q4 and four sub-steps for the maintainer.
+
+<a id="rg3-design-notes-2026-11-25"></a>
+### The design notes of closed steps into the internals (2026-11-25, #3713, #3714)
+
+- markerSuperElementRigid.md (RG22.2) as section 5 of internals/superElements.md, *The rotation of
+  MarkerSuperElementRigid*; section 4 there corrected: the tangent operator acts in both approaches, through
+  `rotationMode`. Left out: the ABAQUS comparison (one row of the decisions), the questions of its sections 6 and 7, the
+  result tables of sections 8 and 9 (the manual has the summary, the study script regenerates them).
+- contactCurveCircles.md (RG9.15, RG9.16) as internals/contactCurveCircles.md, beamCurves.md (RG23.13) as
+  internals/beamCurves.md, checked against the sources. Corrected on the way: the interval ends and the deepest point
+  are found by sampling, bisection, golden section and Newton, not by polynomial roots; the bounding radius is
+  $c/2 + \sum|w_k|$; `RollerChain` has optional dimensions with the ratios of 08B; the Function piece of the builder is
+  not $C^1$ at its start. Left out: the 3D successor (in curveMarkers.md), automatic transitions, the class methods of
+  CurveBuilder, a `director` of Function, the spring test against its constant, the builder for the coaster track, 3D
+  reeving; the literature survey reduced to one clause.
+- userItems2.md stays: its step RG12.77 (#3200) is open with its sub-steps waiting for the decision; the rules of a
+  recording and what is built went into internals/userItems.md section 8.
+- Still open in docs/dev/design (their steps open): advancedSolvers, coupledSystems, systemContainerParallel,
+  cudaRoadmap, uniformEvaluation, symbolicSystem, systemExport (RG14.7), curveMarkers (RG23), surfaceMarkers (RG24),
+  materials (RG22.3), userItems2 (RG12.77), solutionStorage (RG9.18), warnings (RG9.19), futureContactModule (no step).
+- Found: #3713, theoryModal.md recommended `Alternative` also for ObjectFFRF, whose superelement access refuses the
+  rotation Jacobian with a reference frame - now ObjectFFRFreducedOrder only; #3714, the description of the drawing of
+  ObjectContactCurveCircles named circleTiling/2 for curved segments (it is contact.tilingCurves), and the contact
+  section of the kinds said it switches by the force (it switches its regions by the geometry).
+- RG9.16 was CLOSED in its text but OPEN in its heading; set CLOSED.
+
+<a id="rg23-7-10-torque"></a>
+### RG23.7.10 — The torsion of the flexible coaster track (2026-11-25)
+
+- The maintainer asked whether the TorqueLocal contour of rollerCoasterFlexible.py (component 0 from -140 to 126 Nm,
+  blue next to red in the curves) shows a defect of the precurved beams or the curve markers.
+- A quarter circle of ObjectBeamGeometricallyExact in the horizontal plane, clamped at one end, under its weight - the
+  statically determinate torsion $T = qR^2(\theta - \sin\theta)$: the reference stress-free ($|F|, |M| = 0$), the
+  torsion within 17 Nm of 7400 with 16 elements and 1 Nm with 64 (second order).
+- The coaster track alone, static under its weight, with 150, 300 and 600 elements: the largest torsion 140, 145, 145
+  Nm, the distribution of 150 elements within 4.4 Nm of the one of 600. The contour is the torsion of a curved and
+  banked girder clamped every 6.2 m: it changes sign within a span and jumps at a clamp by its reaction. No defect.
+- The slow runs, with the numerical Jacobian of the contacts, by variants of the example (the first second): rails as
+  MarkerRigidCurve on the ground 3 s, 515 steps, 4346 Newton iterations, 276 Jacobians; the beam rails 1000 times
+  stiffer 28 s with the same steps and iterations but 1422 Jacobians; the flexible rails of the example 92 s, 1776
+  steps (step reductions), 19065 iterations, 3842 Jacobians; the flexible rails without the guide rollers 3.3 s, 501
+  steps, 163 Jacobians - as fast as the rigid rails. So the curve marker on the precurved beams does not slow the run;
+  the guide rollers (no friction, 3 mm clearance below and outside the rails) on the flexible rails do. (The rigid
+  rails follow the undeformed spline while the car starts on the sagged track, so their forces are not comparable.)
+  Next: the contacts of the guide rollers on the flexible rails - their switching and their Jacobian - and the
+  analytic Jacobian on this smaller problem.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

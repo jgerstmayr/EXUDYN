@@ -952,7 +952,21 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialDefaults', cName='PyG
                                 returnType='dict',
                                 )
 
-pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialHistorySize', cName='PyGetMaterialHistorySize',
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSolutionData', cName='PyGetSolutionData',
+                                description="get the solution of the last simulation as a dictionary as of exudyn.utilities.LoadSolutionFile, with 'data' (the rows [time, coordinates, ...]), 'columnsExported' (the sizes [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData]), 'nColumns', 'nRows' and 'source' ('internal' or the name of the file); source='internal' gives the rows kept in memory with simulationSettings.solution.storeInternal, source='file' the solution file of the last simulation settings, and source='auto' the rows in memory unless they stopped at solution.internalSizeLimit, then the file, then the rows up to the limit; if the rows in memory have different sizes, 'data' is a list of rows and 'columnsExported' a list of their sizes",
+                                argList=['source'],
+                                defaultArgs=['"auto"'],
+                                argTypes=['str'],
+                                example = "solution = mbs.GetSolutionData()\nprint(solution['nRows'], solution['source'])",
+                                returnType='dict',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='ResetSolutionData', cName='PyResetSolutionData',
+                                description="remove the rows of the solution kept in memory (simulationSettings.solution.storeInternal) and free their memory",
+                                returnType='None',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialHistorySize',cName='PyGetMaterialHistorySize',
                                 description="get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history",
                                 argList=['materialNumber'],
                                 argTypes=['MaterialIndex'],

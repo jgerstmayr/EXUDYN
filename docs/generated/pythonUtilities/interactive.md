@@ -49,10 +49,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 
 [`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L991)
 
-- **function description**: open interactive dialog and visulation (animate) solution loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics)
+- **function description**: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics)
 - **input**:
   - `mainSystem`: the system used for visualization of solution (solution is loaded into visualization state of that system)
-  - `solution`: solution dictionary previously loaded with exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it tries to load the file coordinatesSolutionFileName as stored in mbs.sys['simulationSettings'], which are the simulationSettings of the previous simulation
+  - `solution`: solution dictionary of mbs.GetSolutionData() or exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it takes mbs.GetSolutionData(): the solution of the previous simulation kept in memory (simulationSettings.solution.storeInternal), else its solution file
   - `rowIncrement`: can be set larger than 1 in order to skip solution frames: e.g. rowIncrement=10 visualizes every 10th row (frame)
   - `timeout`: in seconds is used between frames in order to limit the speed of animation; e.g. use timeout=0.04 to achieve approximately 25 frames per second
   - `runOnStart`: immediately go into 'Run' mode
@@ -67,10 +67,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 *example*:
 
 ```python
-  #HERE, mbs must contain same model as solution stored in solution/coordinatesSolution.txt
-  #adjust autoFitScence, otherwise it may lead to unwanted fit to scene
-  SC.visualizationSettings.general.autoFitScene = False
-  from exudyn.interactive import SolutionViewer #import function
+  #the solution of the previous simulation, kept in memory with simulationSettings.solution.storeInternal = True
+  #or written to its solution file
+  mbs.SolutionViewer()
+  #a solution file of the same model
   sol = LoadSolutionFile('solution/coordinatesSolution.txt') #the default solution file
   mbs.SolutionViewer(sol) #call via MainSystem
 ```
@@ -82,7 +82,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-showimage)=
 ## Function: ShowImage
 
-[`ShowImage(systemContainer, size = [800, 600], modelRotation = None, zoomAll = True, show = True, fileName = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1197)
+[`ShowImage(systemContainer, size = [800, 600], modelRotation = None, zoomAll = True, show = True, fileName = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1182)
 
 - **function description**: the current scene as an image, rendered by the raytracer without a window, and shown with matplotlib; made for notebooks, where no render window opens, and for documentation images
 - **input**:
@@ -106,7 +106,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-convertimages2video)=
 ## Function: ConvertImages2Video
 
-[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1250)
+[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1235)
 
 - **function description**: function to call ffmpeg in the background and convert images to video; requires the program ffmpeg and the package ffmpeg-python ("conda install ffmpeg", "pip install ffmpeg-python")
 - **input**:
@@ -138,7 +138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-exportedimageslocation)=
 ## Function: ExportedImagesLocation
 
-[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1338)
+[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1323)
 
 - **function description**: the directory and the file pattern of the images the renderer writes with the export settings, as ConvertImages2Video takes them
 - **input**:
@@ -160,7 +160,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-interactiveimages2video)=
 ## Function: InteractiveImages2Video
 
-[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1361)
+[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1346)
 
 - **function description**: interactive dialog to convert generated images to videos using ffmpeg library; see also ConvertImages2Video() for meaning of values; requires ffmpeg-python to be installed
 - **input**:

@@ -62,7 +62,7 @@ both; a Gregory patch network has only the surface.
 ## 3. What exists
 
 - `MarkerSuperElementRigid` (RBE3-like weighted mean and rotation, `rotationMode` `Alternative` or `BestFit`,
-  `markerSuperElementRigid.md`), `MarkerSuperElementPosition`. RBE2 and RBE3 as static modes of
+  internals/superElements.md), `MarkerSuperElementPosition`. RBE2 and RBE3 as static modes of
   `ComputeHurtyCraigBamptonModes` (`HCBstaticModeSelection.RBE2`, `.RBE3`, with `RBE3secondMomentOfAreaWeighting`): 6
   static modes per interface, of a rigid motion of the interface (RBE2) or of its averaged rigid motion (RBE3).
 - The surface functions of `FEM.py`: `GetSurfaceTriangles`, `GetSurfaceTriangles6` (TET10), `VolumeToSurfaceElements`,

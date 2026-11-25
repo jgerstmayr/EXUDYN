@@ -238,8 +238,11 @@ public:
 	//! write unique file header, depending on static/dynamic simulation
 	virtual void WriteSolutionFileHeader(CSystem& computationalSystem, const SimulationSettings& simulationSettings);
 
-	//! write unique coordinates solution file
-	virtual void WriteCoordinatesToFile(const CSystem& computationalSystem, const SimulationSettings& simulationSettings);
+	//! write the coordinates of the current state as a row of the solution file and/or of the solution kept in memory
+	virtual void WriteCoordinatesToFile(CSystem& computationalSystem, const SimulationSettings& simulationSettings);
+
+	//! true if the coordinates are written: to the solution file or into the memory (solution.storeInternal)
+	bool WritesCoordinates(const SimulationSettings& simulationSettings) const { return output.writeToSolutionFile || simulationSettings.solution.storeInternal; }
 
 	//! write unique sensor file header, depending on static/dynamic simulation
 	virtual void WriteSensorsFileHeader(CSystem& computationalSystem, const SimulationSettings& simulationSettings);

@@ -58,7 +58,7 @@ Maintainer 2026-11-22, on the second version:
 | `MarkerBodyBeamShape` | the 12 or 18 coordinates of one element of `ObjectANCFCable`/`ObjectANCFBeam`, the element length | the joint evaluates the shape functions itself; on `ObjectANCFBeam` the axis is linear in each element, so the tangent jumps between elements |
 | `MarkerBodyCable2DShape`, `MarkerBodyCable2DCoordinates` | equidistant points, or the 8 coordinates, of `ObjectANCFCable2D` | 2D, one object type; helpers stored in `angularVelocityLocal` and `jacobianDerivative` of `MarkerData` |
 | `ObjectJointSliding` | a point sliding along a chain of elements; the coordinate is algebraic, an increment per step | element switching in `PostNewtonStep` with `UpdateLTGLists`; equal element lengths assumed; the warning at the ends through a non-atomic global flag |
-| `ObjectContactCurveCircles` | 2D straight segments in the frame of a rigid marker against circles | see `contactCurveCircles.md` (RG9.15) |
+| `ObjectContactCurveCircles` | 2D straight segments in the frame of a rigid marker against circles | see `docs/dev/internals/contactCurveCircles.md` |
 | GeneralContact, ANCF cable 2D | bounding boxes from the cubic polynomials, contact segments from polynomial roots | 2D only |
 | Python | `CreateReevingCurve` (lines and arcs in 2D), `robotics.motion.ProfileCartesianSpline` (natural cubic splines) | no space curves with frames |
 

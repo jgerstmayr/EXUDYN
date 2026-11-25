@@ -1215,6 +1215,19 @@ class MainSystem:
         """
         ...
     @overload
+    def GetSolutionData(self, source: str="auto") -> dict: 
+        """Get the solution of the last simulation as a dictionary as of exudyn.utilities.LoadSolutionFile, with 'data' (the rows [time, coordinates, ...]), 'columnsExported' (the sizes [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData]), 'nColumns', 'nRows' and 'source' ('internal' or the name of the file); source='internal' gives the rows kept in memory with simulationSettings.solution.storeInternal, source='file' the solution file of the last simulation settings, and source='auto' the rows in memory unless they stopped at solution.internalSizeLimit, then the file, then the rows up to the limit; if the rows in memory have different sizes, 'data' is a list of rows and 'columnsExported' a list of their sizes.
+        
+        Examples:
+            solution = mbs.GetSolutionData()
+            print(solution['nRows'], solution['source'])
+        """
+        ...
+    @overload
+    def ResetSolutionData(self) -> None: 
+        """Remove the rows of the solution kept in memory (simulationSettings.solution.storeInternal) and free their memory."""
+        ...
+    @overload
     def GetMaterialHistorySize(self, materialNumber: MaterialIndex) -> int: 
         """Get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history.
         

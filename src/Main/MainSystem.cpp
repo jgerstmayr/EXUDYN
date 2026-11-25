@@ -2792,6 +2792,88 @@ Index MainSystem::PyGetMaterialHistorySize(const py::object& materialNumber) con
 	return MaterialNumberOfHistoryVariables(*mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, "MainSystem::GetMaterialHistorySize")]->GetCMaterial());
 }
 
+//! the solution of the last simulation as the dictionary of LoadSolutionFile, with 'source': 'internal' for the rows kept
+//! in memory, else the name of the file; 'auto' takes the rows in memory unless they stopped at the size limit, then the
+//! file of the last simulation settings, then the rows up to the limit
+py::dict MainSystem::PyGetSolutionData(const STDstring& source)
+{
+	const char* where = "MainSystem::GetSolutionData";
+	if (source != "auto" && source != "internal" && source != "file")
+	{
+		PyError(STDstring(where) + ": source must be 'auto', 'internal' or 'file', but is '" + source + "'", PyErrorType::valueError);
+	}
+	const SolutionStorage& storage = GetCSystem().GetSystemData().GetSolutionStorage();
+	bool hasRows = storage.NumberOfRows() != 0;
+	bool hasFile = false; //the last simulation wrote a solution file
+	py::object settings = py::none();
+	if (systemVariables.contains("simulationSettings"))
+	{
+		settings = systemVariables["simulationSettings"];
+		hasFile = py::cast<bool>(settings.attr("solution").attr("file").attr("write"));
+	}
+
+	bool internal = (source == "internal") || (source == "auto" && hasRows && (!storage.SizeLimitReached() || !hasFile));
+	if (!internal)
+	{
+		if (!hasFile)
+		{
+			PyError(STDstring(where) + ": no solution available: the last simulation " + (settings.is_none() ? "did not run" :
+				"wrote no solution file (solution.file.write = False)") + (source == "auto" ? " and no rows are stored in memory (solution.storeInternal = False)" : ""),
+				PyErrorType::valueError);
+		}
+		py::dict solution = py::module_::import("exudyn.basicUtilities").attr("_LoadSolutionFileOfSettings")(settings);
+		return solution;
+	}
+
+	if (!hasRows)
+	{
+		PyError(STDstring(where) + ": no rows of the solution are stored in memory; set solution.storeInternal = True before the simulation", PyErrorType::valueError);
+	}
+	if (source == "auto" && storage.SizeLimitReached())
+	{
+		PyWarning(STDstring(where) + ": the solution in memory stopped at solution.internalSizeLimit and no solution file was written; the rows up to the limit are returned");
+	}
+
+	Index nRows = storage.NumberOfRows();
+	py::dict solution;
+	auto Sizes = [&storage](Index row)
+	{
+		py::list sizes;
+		for (Index size : storage.GetRowSizes(row)) { sizes.append(size); }
+		return sizes;
+	};
+	if (storage.RowsHaveEqualSizes())
+	{
+		Index nColumns = storage.RowLength(0);
+		py::array_t<Real> data(std::vector<py::ssize_t>{ (py::ssize_t)nRows, (py::ssize_t)nColumns });
+		Real* p = data.mutable_data();
+		for (Index row = 0; row < nRows; row++) { std::copy(storage.RowData(row), storage.RowData(row) + nColumns, p + (size_t)row * nColumns); }
+		solution["data"] = data;
+		solution["columnsExported"] = Sizes(0);
+		solution["nColumns"] = nColumns - 1;
+	}
+	else //rows of different sizes: a list of rows and a list of their sizes
+	{
+		py::list data, columnsExported;
+		Index nColumns = 0;
+		for (Index row = 0; row < nRows; row++)
+		{
+			Index n = storage.RowLength(row);
+			py::array_t<Real> values(n);
+			std::copy(storage.RowData(row), storage.RowData(row) + n, values.mutable_data());
+			data.append(values);
+			columnsExported.append(Sizes(row));
+			nColumns = EXUstd::Maximum(nColumns, n - 1);
+		}
+		solution["data"] = data;
+		solution["columnsExported"] = columnsExported;
+		solution["nColumns"] = nColumns;
+	}
+	solution["nRows"] = nRows;
+	solution["source"] = "internal";
+	return solution;
+}
+
 py::object MainSystem::PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const
 {
 	return mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, "MainSystem::GetMaterialParameter")]->GetParameter(parameterName);

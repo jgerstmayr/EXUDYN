@@ -236,7 +236,33 @@ forces inside the item; one program over many states (Numba, GPU) for ensembles;
 along the tree, which would first be a change of the C++ explicit solvers (ObjectKinematicTree inverts its mass matrix
 densely with `computeMassMatrixInversePerBody`).
 
-## 8. Decisions
+## 8. Built-in items as recorded user items
+
+A user item that reproduces a built-in item is recorded by `Record()` for `SymbolicSystem` and the uniform evaluation;
+the recording sets the rules for how the built-in computation is rewritten:
+
+- **Fixed structure per kind.** Sizes, the number of markers, loops and the branches of a Python `if` are fixed when
+  the function is recorded. A value that changes them - a number of sheaves, the topology of a tree, the constrained
+  axes - is a Python constant, and each value is a variant of the kind with a recording of its own
+  (`_AddUserItem(kind, item, parameters, variant)`); numbers that do not change the structure are `parameters`.
+- **Branches as selects.** A branch on data is `IfThenElse`, `min`, `max`, `abs`; both branches are computed, so the
+  branch not taken must not give inf or nan: a denominator is guarded inside the branch,
+  `IfThenElse(c, x/IfThenElse(c, y, 1.), 0.)`, as in `_SphereSphereContactFunctions`.
+- **Iterations unrolled.** An iteration has a fixed number of steps, no exit on convergence; a closed form is preferred.
+- **No exceptions.** A check that raises during the computation moves to the arguments of the Create function, or is
+  left out.
+- **No mbs inside.** A recording that reads mbs is refused by `SymbolicSystem`; a user function of the built-in item
+  (an offset or force user function) is taken only if it can be recorded, and refused by `_Refuse` otherwise.
+- **Jacobians.** A user body or ObjectGenericDAE has the one-pass derivative of its recordings; a user connector a
+  numerical one in C++ and an exact one in `SymbolicSystem` (`_ConnectorJacobian`); a user joint
+  `JointJacobianUserFunction`. The analytic Jacobians of the built-in items are not reproduced, so a user item agrees
+  with its built-in item to the bit only with the same formulas in the same order, otherwise to a tolerance.
+
+**Built**: the items of the table of Section 7, each checked against its built-in item (symbolicUserItemsCreateExamplesTest.py,
+the test models of Section 2), and the kinematic tree with markers on its links - the MarkerBodyUser recorded and
+assembled by `SymbolicSystem` (userKinematicTree*Test.py).
+
+## 9. Decisions
 
 | decision | why |
 |---|---|

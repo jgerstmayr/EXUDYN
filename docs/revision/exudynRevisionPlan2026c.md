@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    materials (RG22.3: sections, FEMinterface, standard materials, the heat equation, the shared solid code).
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; open: their removal in 1.15 (RG23.10.3), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10); exudyn.diagnostics, which they report to, exists.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; open: their removal in 1.15 (RG23.10.3), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10) - the coaster is slowed by its guide rollers on the flexible rails, not by the curve markers; exudyn.diagnostics, which they report to, exists. The solution can be kept in memory and shown without a file (RG9.18; the test models follow in RG9.18.3); the warnings through exudyn.diagnostics (RG9.19) wait for the decisions.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -88,8 +88,9 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
-  - RG9.16 Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
-  - RG9.18 The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file
+  - RG9.15 ObjectContactCurveCircles finalized: the polynomial segments, the fixes, representative tests
+  - RG9.18 The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file (1 open sub-step)
+  - RG9.19 Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -101,6 +102,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
+  - RG22.2 MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
   - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (1 open sub-step)
@@ -122,7 +124,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 3 | Structural core improvements |
+| RG9 | OPEN | 5 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -131,7 +133,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 5 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 4 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
@@ -3212,7 +3214,7 @@ CLOSED 2026-11-11 (#3422): the analytic screw through 2.5 turns at index 3 and 2
 
 CLOSED 2026-11-11 (#3423): as CreateRevoluteJoint with pitch and constrainedAxes; the design notes of closed steps (contactPrimitives.md, flatArray.md, robotPlanning.md) moved to internals. [log](exudynRevisionLog2026c.md#rg9-14-4)
 
-### **CLOSED_RG9.15** ObjectContactCurveCircles finalized: the polynomial segments, the fixes, representative tests
+### **OPEN_RG9.15** ObjectContactCurveCircles finalized: the polynomial segments, the fixes, representative tests
 
 Maintainer 2026-11-21: finalize ObjectContactCurveCircles before 1.14, in particular the polynomial enhancements of the linear segments; an evaluation first, then representative tests and the analysis whether it does what is expected. Design: docs/dev/design/contactCurveCircles.md.
 
@@ -3252,7 +3254,13 @@ contactCurveCircles.md section 2.1, point 4; the remark that the item requires f
 
 CLOSED 2026-11-22 (#3635): the Jacobian by automatic differentiation of the forces of each circle by its 8 local inputs and the chain rule through the markers, the closest point of the point model finished by Newton steps, the regions of all circles with a bounding circle of the curve; the Jacobian of the chain 70 times faster, full Newton 16 times; test_systemJacobians.py; the tests at the default Newton tolerance; [REQUIRES FURTHER TESTING] removed. [log](exudynRevisionLog2026c.md#rg9-15-4)
 
-### **OPEN_RG9.16** Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
+#### **CLOSED_RG9.15.5** ObjectContactCurveCircles: the texts of its visualization tiling and of its switching corrected
+
+#3714, found when the design note contactCurveCircles.md moved into internals/contactCurveCircles.md.
+
+CLOSED 2026-11-25 (#3714). [log](exudynRevisionLog2026c.md#rg3-design-notes-2026-11-25)
+
+### **CLOSED_RG9.16** Roller chain drives: the sprocket profile, its drawing, the initialization of a chain
 
 #3631 (#2106 closed as superseded). Maintainer 2026-11-21: as the test case of ObjectContactCurveCircles, a machines function or class for the geometry of a roller chain sprocket (the circular seating and the outer profile) with a graphics function, as for the involute gears; the chain example adapted; a function or class to initialize chain drives, like the reeving system but with a slack section, as a chain cannot be pretensioned to its length; a recommendation first. Design: docs/dev/design/contactCurveCircles.md section 4.
 
@@ -3305,6 +3313,24 @@ CLOSED 2026-11-22. [log](exudynRevisionLog2026c.md#rg9-16-6)
 ### **OPEN_RG9.18** The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file
 
 #3710. Maintainer 2026-11-24: the coordinates kept in memory as the sensors with storeInternal, with the writePeriod, append and export of the solution file; a storage class with rows of their own sizes; a size limit in MB (50, -1 unlimited) with a warning; mbs.GetSolutionData from the memory or the file; SolutionViewer without a file, used by the test models. Design docs/dev/design/solutionStorage.md, with the open questions Q1-Q4 and the proposed sub-steps.
+
+Decided 2026-11-25 (design note section 4): internalSizeLimit 0 for no limit; the settings in solution; keep the beginning and stop at the limit, with a printed warning; mbs.GetSolutionData; the test models that write a file only for their SolutionViewer switch in one step, and the test models since October 2026 with a meaningful visual representation store their solution internally.
+
+#### **CLOSED_RG9.18.1** SolutionStorage, solution.storeInternal and internalSizeLimit, the writing of the solvers, the limit and its warning
+
+#3710; with #3712, the column count of the ODE1 velocities in the header of the solution file.
+
+CLOSED 2026-11-25 (#3712): SolutionStorage, the settings, the solvers write the rows to the file and/or the memory, the limit with its warning; solutionStorageTest.py. [log](exudynRevisionLog2026c.md#rg9-18-1)
+
+#### **CLOSED_RG9.18.2** mbs.GetSolutionData, mbs.ResetSolutionData, SolutionViewer without a file; the documentation
+
+CLOSED 2026-11-25: mbs.GetSolutionData, ResetSolutionData, SetSolutionState with rows of any size, SolutionViewer from GetSolutionData; solver.md, The solution in memory. [log](exudynRevisionLog2026c.md#rg9-18-1)
+
+#### **OPEN_RG9.18.3** The test models from solution files to storeInternal; the SolutionViewer in the test models since October 2026
+
+### **OPEN_RG9.19** Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs
+
+#3711. Maintainer 2026-11-25: a warning raisable from Python as from C++, one mechanism with one suppression, unification rather than new functionality; each printed warning counted and stored (at most about 1000 records), the counts per class after a run and as text; the test logs print the counts per category and the totals, growing counts are analyzed. Exceptions are not touched. Design docs/dev/design/warnings.md: the inventory (70 PyWarning, about 110 printed warnings of the library, 2 warnings.warn), the category warnings of exudyn.diagnostics, PyWarning(event, message), exudyn.diagnostics.Warn, config.suppressWarnings for all printing, the logs with a baseline; questions Q1-Q4, sub-steps 1-4.
 
 ## **CLOSED_RG10** Tooling and process
 
@@ -6064,7 +6090,7 @@ CLOSED 2026-11-19 (#3598): SolidTetrahedron::StrainOrStressAt - with plastic his
 
 CLOSED 2026-11-19 (#3599): pressureFaces, pressures, followerPressure of ObjectSolidFEM in the tasks of the elements, the face kernel AddFacePressure shared with ObjectSolidTetrahedron; FEMinterface.GetSolidElementFaces; solidFEMPressureTest.py, the thick-walled cylinder 0.2 percent from Lame. [log](exudynRevisionLog2026c.md#rg22-1-25)
 
-### **CLOSED_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
+### **OPEN_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
 
 #3451, found in #3450 (RG5.4.2.1): the Jacobian of the rotation leaves out TexpSO3 with useAlternativeApproach = False, while the angular velocity applies it. Maintainer 2026-11-12: analyzed when the nonlinear tetrahedra exist (RG22.1), by comparing the fully nonlinear model with the reduced-order one; moved from RG5.4.5.
 
@@ -6137,6 +6163,12 @@ CLOSED 2026-11-21 (#3621): position + R_I t, velocity and Jacobian with it; offs
 #3630 (maintainer 2026-11-21: the added parts are short; the detailed results, mostly on the recommended ways, with numbers on what was wrong and what would not work, short descriptions of the models and joints, referring to the test models and the study; 2-4 pages, showing how larger deformations influence results with RBE2/RBE3).
 
 CLOSED 2026-11-21 (#3630): the section with the models, the error table of the three modes for the six setups, stability, cost and what does not work, about 3 pages. [log](exudynRevisionLog2026c.md#rg22-2-10)
+
+#### **CLOSED_RG22.2.11** theoryModal.md: Alternative recommended for ObjectFFRFreducedOrder only, as ObjectFFRF gives the marker no rotation Jacobian
+
+#3713, found when the design note markerSuperElementRigid.md moved into internals/superElements.md.
+
+CLOSED 2026-11-25 (#3713). [log](exudynRevisionLog2026c.md#rg3-design-notes-2026-11-25)
 
 ### **OPEN_RG22.3** Materials as items: the sixth item category, with groups by physics
 

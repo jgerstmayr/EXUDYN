@@ -148,6 +148,14 @@ history values per integration point of a material, the size of the data nodes o
 gives the results of `ObjectJointSliding2D`, on the B-spline a curvature continuous path with the segment switching of
 the curve markers.
 
+**The solution in memory** (#3710): `simulationSettings.solution.storeInternal` keeps the rows of the solution file -
+at the times of `solution.file.writePeriod`, with the quantities of `solution.file.export` - in memory, with or without
+the file, up to `solution.internalSizeLimit` (50 MB). `mbs.GetSolutionData()` returns them, or the solution file of
+the last simulation, as `LoadSolutionFile` does, and `mbs.SolutionViewer()` shows them without a file;
+`mbs.ResetSolutionData()` frees them. See {ref}`sec-solver-storeinternal`. The header of a text solution file counts
+the ODE1 velocities by `solution.file.export.ODE1Velocities`, as the rows are written; before, it counted them by
+`export.velocities`, and a file with only one of the two could not be read (#3712).
+
 **`CoordinateConstraint` drawn smaller, without a circle at the ground** (#3707): the circles at the markers have the
 diameter of a twentieth of `connectors.defaultSize` (5 mm by default) instead of the whole size, and a marker on a
 ground node gets none, whose position has no meaning for a coordinate; a solid clamped by constraints to one ground

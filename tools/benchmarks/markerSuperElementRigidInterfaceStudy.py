@@ -1,11 +1,11 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # Details:  The study of MarkerSuperElementRigid on the interfaces of ObjectFFRFreducedOrder bodies (#3611, revision2026c
 #           step RG22.2.2): the standard (0), the alternative (1) and the best-fit rotation (2, from the modal matrices
-#           of #3612; '2n' from the mesh nodes, for the cost; rotationMode 0, 1, 2; the results of the design note named
-#           the alternative with the transposed tangent operator '1t', which is the alternative approach since #3613) at
+#           of #3612; '2n' from the mesh nodes, for the cost; rotationMode 0, 1, 2) at
 #           eight levels of deformation on six setups, against meshes of nonlinear tetrahedra (ObjectSolidFEM) cut like
 #           the reduced model, with the same joints: on best-fit markers (RBE3), or on a light rigid body that holds
-#           each node of the interface by a spherical joint (RBE2); the report is docs/dev/design/markerSuperElementRigid.md:
+#           each node of the interface by a spherical joint (RBE2); the results are in docs/manual/theoryModal.md, the
+#           implementation in docs/dev/internals/superElements.md:
 #           - beam:      a square beam of two boxes, flat rectangular interfaces, GenericJoint, RBE3 modes;
 #           - beamRBE2:  the same with RBE2 modes;
 #           - tube:      a circular tube of two segments, flat annular interfaces (not rectangular), RBE3;
@@ -17,7 +17,7 @@
 #           level is the linear static tip rotation they would give (0.01 to 1 rad); measured: the tip against the
 #           reference over two periods, the amplitude over 100 periods, the time and the Newton iterations.
 #           Run: python tools/benchmarks/markerSuperElementRigidInterfaceStudy.py run <setup> [<outputFolder> [<levels> [<cases>]]]
-#                (levels and cases comma separated, e.g. 0.1,0.3 and reference,1t; each run of a subset in its own file)
+#                (levels and cases comma separated, e.g. 0.1,0.3 and reference,1; each run of a subset in its own file)
 #                python tools/benchmarks/markerSuperElementRigidInterfaceStudy.py report [<outputFolder>]
 #           Environment: STUDY_THREADS (the reference), STUDY_REFERENCE (cut, continuous), STUDY_REFERENCE_MARKER (the
 #           mode of the RBE3 markers of the reference), STUDY_LOAD (couple, torque).

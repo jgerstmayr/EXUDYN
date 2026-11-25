@@ -9901,7 +9901,7 @@ class VObjectContactCurveCircles:
     """Visualization data for ObjectContactCurveCircles.
     
     Args:
-        show: set true, if item is shown in visualization and false if it is not shown; draws curve and circles with given radii; uses visualizationSettings circleTiling for circles and circleTiling/2 for tiling of non-straight segments; type: bool
+        show: set true, if item is shown in visualization and false if it is not shown; draws curve and circles with given radii; uses visualizationSettings circleTiling for circles and contact.tilingCurves for the curved segments; type: bool
 
         color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
 

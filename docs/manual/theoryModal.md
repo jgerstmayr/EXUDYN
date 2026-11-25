@@ -439,7 +439,7 @@ rotation of the interface follows from the displacements of its nodes:
 - `Standard` (deprecated): weights the displacements by the squared distances of the nodes, which gives half the
   bending rotation of a flat face.
 
-In short: **`Alternative` for bodies with a reference frame** (`ObjectFFRFreducedOrder`, `ObjectFFRF`), where an
+In short: **`Alternative` for bodies with a reference frame** (`ObjectFFRFreducedOrder`), where an
 interface turns little relative to the frame of its body, and **`BestFit` for superelements without a reference frame**
 (`ObjectSolidFEM`, `ObjectGenericODE2`), where the marker carries the whole rotation of the interface. The two
 comparisons below show why, and how large deformations change the results of RBE2 and RBE3 interfaces.

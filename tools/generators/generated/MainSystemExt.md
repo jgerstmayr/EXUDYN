@@ -4,10 +4,10 @@
 
 [`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L991)
 
-- **function description**: open interactive dialog and visulation (animate) solution loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics) - NOTE that this function is added to MainSystem via Python function SolutionViewer.
+- **function description**: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics) - NOTE that this function is added to MainSystem via Python function SolutionViewer.
 - **input**:
   - `mainSystem`: the system used for visualization of solution (solution is loaded into visualization state of that system)
-  - `solution`: solution dictionary previously loaded with exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it tries to load the file coordinatesSolutionFileName as stored in mbs.sys['simulationSettings'], which are the simulationSettings of the previous simulation
+  - `solution`: solution dictionary of mbs.GetSolutionData() or exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it takes mbs.GetSolutionData(): the solution of the previous simulation kept in memory (simulationSettings.solution.storeInternal), else its solution file
   - `rowIncrement`: can be set larger than 1 in order to skip solution frames: e.g. rowIncrement=10 visualizes every 10th row (frame)
   - `timeout`: in seconds is used between frames in order to limit the speed of animation; e.g. use timeout=0.04 to achieve approximately 25 frames per second
   - `runOnStart`: immediately go into 'Run' mode
@@ -22,10 +22,10 @@
 *example*:
 
 ```python
-  #HERE, mbs must contain same model as solution stored in solution/coordinatesSolution.txt
-  #adjust autoFitScence, otherwise it may lead to unwanted fit to scene
-  SC.visualizationSettings.general.autoFitScene = False
-  from exudyn.interactive import SolutionViewer #import function
+  #the solution of the previous simulation, kept in memory with simulationSettings.solution.storeInternal = True
+  #or written to its solution file
+  mbs.SolutionViewer()
+  #a solution file of the same model
   sol = LoadSolutionFile('solution/coordinatesSolution.txt') #the default solution file
   mbs.SolutionViewer(sol) #call via MainSystem
 ```

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.894.dev1
-- last change = 2026-11-24
-- Number of issues = 3711
-- Number of resolved issues = 3671 (894 in current version)
+- Exudyn version = 1.13.897.dev1
+- last change = 2026-11-25
+- Number of issues = 3715
+- Number of resolved issues = 3674 (897 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHANGE` `HIGH EFF` `raised by: Claude-JG` Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs (#3711)
+  - description: Exudyn warns in several ways: PyWarning in C++ (70 sites, printed, not counted), events of exudyn.diagnostics (counted), exudyn.Print and print with WARNING in the Python library (about 110, not counted, print not in the log file), warnings.warn in the symbolic solvers; config.suppressWarnings covers only some of them, and two events are reported twice. Proposal in docs/dev/design/warnings.md: a category warnings of exudyn.diagnostics with event names per class, PyWarning(event, message) feeding it, exudyn.diagnostics.Warn for Python, suppressWarnings for all printing, the counts per model and the totals in the test logs with a baseline.
+  - date raised: 2026-11-25
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` The solution stored in memory: solution.storeInternal, a size limit, mbs.GetSolutionData and SolutionViewer without a file (#3710)
   - description: The coordinates of a simulation are written only to the solution file, a problem for tests, parallel runs and the creation and deletion of files. As the sensors with storeInternal, the coordinates are kept in memory at the times of solution.file.writePeriod, with the quantities of solution.file.export and its append mode, in a small storage class of the system with rows of their own sizes (data coordinates may grow), a size limit in MB (50 by default, -1 unlimited) with a warning when it is reached. mbs.GetSolutionData returns the internal data or the solution file, the file preferred when the internal data reached the limit; SolutionViewer uses it and runs without a file, so that test models need not write solution files. Design: docs/dev/design/solutionStorage.md.
   - date raised: 2026-11-24

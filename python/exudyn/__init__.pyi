@@ -1387,12 +1387,16 @@ class SolutionSettings:
     """storing and writing of the sensors."""
     flushFilesImmediately: bool
     """flush file buffers after every period written (solution file and sensor files); if set False, the output is written through a buffer, which is highly efficient, but during simulation, files may be always in an incomplete state; if set True, this may add a large amount of CPU time as the process waits until files are really written to hard disc (especially for simulation of small scale systems, writing 10.000s of time steps; at least 5us per step/file, depending on hardware)."""
+    internalSizeLimit: float
+    """the memory in MB that storeInternal may use; at the limit the rows stored are kept, further rows are not stored, and a warning is printed once; 0: no limit."""
     precision: int
     """precision for floating point numbers written to the solution and sensor files; the precision of the output to the console is consolePrecision."""
     recordImagesInterval: float
     """record frames of the main view in the renderer (images) during solving: amount of time to wait until next image (frame) is recorded; set recordImages = -1. if no images shall be recorded; set, e.g., recordImages = 0.01 to record an image every 10 milliseconds (requires that the time steps / load steps are sufficiently small!); for file names, etc., see VisualizationSettings.exportImages; note that only the main view (0) can be saved in this way, while for multiple views, you have to aquire data via renderer.RedrawAndGetImage()."""
     solverInformationFileName: str
     """filename and (relative) path of text file showing detailed information during solving; detail level according to yourSolver.verboseModeFile; if file.append is true, the information is appended in every solution step; directory will be created if it does not exist; character encoding of string is up to your filesystem, but for compatibility, it is recommended to use letters, numbers and '_' only."""
+    storeInternal: bool
+    """flag (true/false); if true, the coordinates are kept in memory at the output times of file.writePeriod, with the quantities of file.export, independently of file.write; mbs.GetSolutionData() returns them and the SolutionViewer shows them without a file; with file.append the rows of the previous runs are kept, else a solver clears them when it starts; a static solver stores its load steps."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
@@ -4510,6 +4514,19 @@ class MainSystem:
         Examples:
             materialDict = mbs.GetMaterialDefaults('SolidBasic')
         """
+        ...
+    @overload
+    def GetSolutionData(self, source: str="auto") -> dict: 
+        """Get the solution of the last simulation as a dictionary as of exudyn.utilities.LoadSolutionFile, with 'data' (the rows [time, coordinates, ...]), 'columnsExported' (the sizes [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData]), 'nColumns', 'nRows' and 'source' ('internal' or the name of the file); source='internal' gives the rows kept in memory with simulationSettings.solution.storeInternal, source='file' the solution file of the last simulation settings, and source='auto' the rows in memory unless they stopped at solution.internalSizeLimit, then the file, then the rows up to the limit; if the rows in memory have different sizes, 'data' is a list of rows and 'columnsExported' a list of their sizes.
+        
+        Examples:
+            solution = mbs.GetSolutionData()
+            print(solution['nRows'], solution['source'])
+        """
+        ...
+    @overload
+    def ResetSolutionData(self) -> None: 
+        """Remove the rows of the solution kept in memory (simulationSettings.solution.storeInternal) and free their memory."""
         ...
     @overload
     def GetMaterialHistorySize(self, materialNumber: MaterialIndex) -> int: 

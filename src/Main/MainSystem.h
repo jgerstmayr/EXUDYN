@@ -394,6 +394,10 @@ public:
 	void PyModifyMaterial(const py::object& materialNumber, const py::object& materialDict);
 	py::dict PyGetMaterialDefaults(STDstring typeName) const;
 	Index PyGetMaterialHistorySize(const py::object& materialNumber) const;
+	//! the solution of the last simulation: the rows kept in memory (solution.storeInternal) or the solution file
+	py::dict PyGetSolutionData(const STDstring& source);
+	//! remove the rows of the solution kept in memory and free the memory
+	void PyResetSolutionData() { GetCSystem().GetSystemData().GetSolutionStorage().Reset(); }
 	py::object PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const;
 	void PySetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName, const py::object& value);
 	//! the material number of a Python index, checked

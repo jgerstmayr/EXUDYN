@@ -4,12 +4,12 @@
  "findings": [
   {
    "kind": "box too high",
-   "key": "\\PYG{c+c1}{\\PYGZsh{}Assemble and solve}",
+   "key": "\\PYG{n+nb}{print}\\PYG{p}{(}\\PYG{l+s+s1}{\\PYGZsq{}}\\PYG{l+s+s1}{static displacement (m) =}\\PYG{l+s+s1",
    "count": 1
   },
   {
    "kind": "box too high",
-   "key": "\\PYG{n+nb}{print}\\PYG{p}{(}\\PYG{l+s+s1}{\\PYGZsq{}}\\PYG{l+s+s1}{static displacement (m) =}\\PYG{l+s+s1",
+   "key": "\\PYG{n+nb}{print}\\PYG{p}{(}\\PYG{p}{[}\\PYG{n}{SC2}\\PYG{o}{.}\\PYG{n}{renderer}\\PYG{o}{.}\\PYG{n}{materi",
    "count": 1
   },
   {

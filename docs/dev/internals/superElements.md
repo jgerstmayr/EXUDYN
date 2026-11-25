@@ -1,7 +1,8 @@
 # The superelements inside
 
 How ObjectGenericODE2, ObjectFFRF and ObjectFFRFreducedOrder give their mass matrix and Jacobian to the system as
-sparse triplets, and how MarkerSuperElementPosition and MarkerSuperElementRigid reach their mesh nodes. For whoever
+sparse triplets, how MarkerSuperElementPosition and MarkerSuperElementRigid reach their mesh nodes, and how
+MarkerSuperElementRigid computes its rotation. For whoever
 changes these items; how CSystem assembles the local Jacobians is {doc}`systemJacobians`, what a body gives the solver
 in general is {doc}`userItems`.
 
@@ -106,12 +107,13 @@ configuration and the marker parameters is computed once and kept in `SuperEleme
 (`src/System/SuperElementMarkerInterface.h`), a member of each marker:
 
 - p_0 = sum_i w_i p_i^ref (`referencePosition`), in the body frame;
-- for MarkerSuperElementRigid the weighting W of the rotation: the scalar W = sum_i w_i |p_i|^2 (`rotationFactor`), or
-  with `useAlternativeApproach` the inverse of W = -sum_i w_i tilde(p_i)^2 (`rotationMatrixInverse`), p_i = p_i^ref - p_0;
-  the weighted rotation is W^{-1} sum_i w_i p_i x (u_i - sum_j w_j u_j);
+- for MarkerSuperElementRigid the weighting W of the rotation: for `rotationMode` Standard the scalar
+  W = sum_i w_i |p_i|^2 (`rotationFactor`), for Alternative and BestFit the inverse of W = -sum_i w_i tilde(p_i)^2
+  (`rotationMatrixInverse`), p_i = p_i^ref - p_0; the weighted rotation is W^{-1} sum_i w_i p_i x (u_i - sum_j w_j u_j);
 - for ObjectFFRFreducedOrder with `precomputeMarkerModes` (default True) the matrices, 3 x nModes,
   Pm = sum_i w_i Psi_i (`positionModes`) and Rm = W^{-1} (sum_i w_i tilde(p_i) Psi_i - tilde(sum_i w_i p_i) Pm)
-  (`rotationModes`): the weighted displacement is Pm zeta, the weighted rotation Rm zeta, their velocities with zeta_t.
+  (`rotationModes`): the weighted displacement is Pm zeta, the weighted rotation Rm zeta, their velocities with zeta_t;
+  for BestFit, instead of Rm, the matrices of the best fit (Section 5).
 
 The flow:
 
@@ -127,11 +129,16 @@ The flow:
   The interface is written only in `PostAssemble`, serially, and read in the parallel loops.
 - The Jacobians are 3 x nODE2 of the object, dense: the translational one [I, -A tilde(p_local) G_local, A (w_i
   node Jacobians)] on ObjectFFRF and ObjectGenericODE2, [I, -A tilde(p_local) G_local, A Pm] on ObjectFFRFreducedOrder;
-  the rotational one W^{-1} w_i tilde(p_i) per mesh node, or [0, A G_local, A Rm]. The tangent operator TexpSO3 of the
-  weighted rotation (`rotTangentCorrection`, with `rotationsExponentialMap > 0` and
-  `experimental.markerSuperElementRigidTexpSO3`) multiplies W^{-1} in the alternative approach only. The rotational
-  Jacobian of the base class requires a superelement without reference frame and 3 coordinates per mesh node, so
-  MarkerSuperElementRigid works on ObjectGenericODE2 and ObjectFFRFreducedOrder, not on ObjectFFRF.
+  the rotational one W^{-1} w_i tilde(p_i) per mesh node, or [0, A G_local, A Rm], times the tangent operator of
+  Section 5. The rotational Jacobian of the base class requires a superelement without reference frame and 3
+  coordinates per mesh node, so MarkerSuperElementRigid works on ObjectGenericODE2, ObjectSolidFEM and
+  ObjectFFRFreducedOrder, not on ObjectFFRF.
+- On a superelement whose mesh nodes are its nodes (ObjectGenericODE2, ObjectSolidFEM), the Jacobians of a marker have
+  only the columns of the frame and of its mesh nodes (`InitializeMarkerCoordinates`, `globalODE2Coordinates`,
+  `meshNodeColumns`, called by `AssembleCoordinates`), so a joint on a face of a large mesh is not differentiated by all
+  coordinates; a mesh node given twice, or further nodes with ODE2 coordinates, fall back to all coordinates of the
+  object (#3614).
+  Test model `markerSuperElementCoordinatesTest.py`.
 - The regularity check of W (`checkPreAssembleConsistenciesMarkers.cpp`) uses the same p_0, without the offset of
   `localHT`.
 
@@ -152,7 +159,70 @@ The positions agree to 2e-15; the computation at Assemble takes less than a mill
 `objectFFRFreducedOrderMarkerModesTest.py`: the rotor with RBE2 and RBE3 interfaces and 0 to 11 eigenmodes, both
 settings within 6e-13, also with weights changed after Assemble.
 
-## 5. Decisions
+## 5. The rotation of MarkerSuperElementRigid
+
+`rotationMode` (`MarkerRotationMode`; the integers 0 to 2 are accepted) selects how the rotation of the interface
+follows from its mesh nodes; why each mode fits which body, with the measurements, is in the manual,
+{ref}`sec-theory-cms-interfacerotation`. With the frame $\mathbf A$ of the superelement (the identity without one), the
+reference positions $\mathbf p_i = \mathbf p_i^{ref} - \mathbf p_0$, the positions $\mathbf x_i$ and velocities
+$\mathbf v_i$ of the mesh nodes in the frame, and their weighted means $\bar{\mathbf x}$, $\bar{\mathbf v}$:
+
+| mode | rotation | angular velocity in the frame | rotation Jacobian in the frame |
+|---|---|---|---|
+| Standard (0), deprecated | $\mathbf A\exp(\boldsymbol\theta)$, $\boldsymbol\theta = W^{-1}\sum_i w_i\,\mathbf p_i\times(\mathbf u_i - \bar{\mathbf u})$, $W$ the scalar | $\mathbf T_{\exp}(\boldsymbol\theta)^{\mathrm T}\dot{\boldsymbol\theta}$ | $\mathbf T_{\exp}(\boldsymbol\theta)^{\mathrm T} W^{-1} w_i\tilde{\mathbf p}_i$ |
+| Alternative (1), default | the same with the matrix $\mathbf W$ | the same | $\mathbf T_{\exp}(\boldsymbol\theta)^{\mathrm T}\mathbf W^{-1} w_i\tilde{\mathbf p}_i$ |
+| BestFit (2) | $\mathbf A\mathbf R$, $\mathbf H = \mathbf R\mathbf S$ the polar decomposition of $\mathbf H = \sum_i w_i(\mathbf x_i - \bar{\mathbf x})\mathbf p_i^{\mathrm T}$ | $\mathbf M^{-1}\sum_i w_i(\mathbf R\mathbf p_i)\times(\mathbf v_i - \bar{\mathbf v})$, $\mathbf M = \mathrm{tr}(\mathbf S)\mathbf I - \mathbf R\mathbf S\mathbf R^{\mathrm T}$ | $\mathbf M^{-1} w_i\,\widetilde{\mathbf R\mathbf p_i}$ |
+
+(the Jacobian per mesh node, times $\mathbf A$ and the node Jacobian; the frame columns as in Section 4.)
+
+- **The consistent tangent operator**: the angular velocity and the rotation Jacobian are the exact rate of the
+  rotation, so that the reaction moment of a joint does no work on the marker. For $\exp(\boldsymbol\theta)$ in the
+  frame the operator is the transposed $\mathbf T_{\exp}^{\mathrm T}$ (`EXUlie::TExpSO3`):
+  `CMarkerSuperElementRigid::GetWeightedAngularVelocity` applies it to the angular velocity, `ComputeJacobians` passes
+  it as `rotTangentCorrection` to `GetAccessFunctionSuperElement`, which multiplies it with $W^{-1}$ in both
+  approaches, in the base class and with the precomputed `rotationModes`. `GetAngularVelocityLocal` turns the angular
+  velocity by the transposed relative rotation, $\exp(\boldsymbol\theta)$ or $\mathbf R$. The best fit has no tangent
+  operator: its formula is the exact rate of $\mathbf R$ (from the skew part of
+  $\dot{\mathbf H}\mathbf R^{\mathrm T}$).
+- **The deprecated parameters**: `rotationsExponentialMap` (default 2; 3 is the same) selects the operator - 0 a
+  linearized rotation $\mathbf I + \tilde{\boldsymbol\theta}$ without operator, 1 the exponential map without
+  operator, 4 to 6 other variants, none consistent; `useAlternativeApproach` forwards to `rotationMode`. Both are
+  removed in 2031. `experimental.markerSuperElementRigidTexpSO3 = 0` leaves the operator out of the Jacobian only.
+- **The polar decomposition** (`CObjectSuperElement::BestFitRotationOfMatrix`): the eigenvectors $\mathbf v_k$ of
+  $\mathbf H^{\mathrm T}\mathbf H$ by cyclic Jacobi rotations (only square roots, portable), descending;
+  $\mathbf u_k = \mathbf H\mathbf v_k/|\cdot|$ for the first two, orthogonalized, $\mathbf u_2 = \mathbf u_0\times\mathbf
+  u_1$, $\mathbf v_2 = \mathbf v_0\times\mathbf v_1$, $\mathbf R = \sum_k\mathbf u_k\mathbf v_k^{\mathrm T}$ - a
+  rotation also for a plane node set (rank 2) and for $\det\mathbf H < 0$. Mesh nodes on one line raise a ModelError.
+  It returns $\mathbf R$ and $\mathbf M^{-1}$ with $\mathbf S$ the symmetric part of $\mathbf R^{\mathrm T}\mathbf H$.
+  In the reference configuration $\mathbf M = \mathbf W$, so the best fit is the finite-rotation form of the
+  alternative approach; `SuperElementMarkerInterface` keeps $\mathbf W^{-1}$ for it (`alternativeApproach` and
+  `bestFit` set), and the check before Assemble requires $\mathbf W$ regular for Alternative and BestFit.
+- **The precomputed matrices of ObjectFFRFreducedOrder** for BestFit (#3612): $\mathbf H$ is affine in the modal
+  coordinates $\mathbf q$, $\mathbf H = \mathbf H_0 + \sum_m q_m\mathbf H_m$, with
+  $\mathbf H_0 = \sum_i w_i\mathbf p_i^{ref}\mathbf p_i^{\mathrm T} - \mathbf p_0(\sum_i w_i\mathbf p_i)^{\mathrm T}$ and
+  $\mathbf H_m = \sum_i w_i\boldsymbol\Psi_{i,m}\mathbf p_i^{\mathrm T} - \mathbf P_{m}(\sum_i w_i\mathbf p_i)^{\mathrm T}$
+  ($\mathbf P_m$ the column $m$ of Pm), stored as `bestFitMatrix0` and `bestFitModes` (9 x nModes, entry $(j, k)$ of
+  $\mathbf H_m$ in row $3j + k$) instead of `rotationModes`. Per evaluation one $3 \times 3$ matrix and one
+  decomposition, independent of the number of mesh nodes; $\dot{\mathbf H} = \sum_m \dot q_m\mathbf H_m$, the angular
+  velocity $\mathbf M^{-1}\,\mathrm{vec}(\mathbf R\dot{\mathbf H}^{\mathrm T})$ and the Jacobian columns
+  $\mathbf A\mathbf M^{-1}\mathrm{vec}(\mathbf R\mathbf H_m^{\mathrm T})$, $\mathrm{vec}(\mathbf N)_a =
+  \epsilon_{abc}N_{bc}$ (`SkewVectorTwice`). Without `precomputeMarkerModes` the base class sums over the mesh nodes.
+- **The translation of `localHT`** is a point fixed to the interface: the position adds $\mathbf A_I\mathbf t$ with the
+  rotation $\mathbf A_I$ of the interface, the velocity $\boldsymbol\omega\times\mathbf A_I\mathbf t$, the position
+  Jacobian $-\widetilde{\mathbf A_I\mathbf t}\,\mathbf J_{rot}$; its rotation turns the marker frame only.
+- **Drawing**: `GetWeightedRotations` gives $\boldsymbol\theta$, for the best fit $\log\mathbf R$; the marker is drawn
+  with the rotation vector scaled by `deformationScaleFactor`, at the mesh nodes as the superelement draws them.
+
+**Tests and measurements**: `markerSuperElementRigidSolidTest.py` (the cantilever of ObjectSolidFEM under an end
+moment, all three modes against the elastica), `markerSuperElementRigidBeamTest.py` (boxes of ObjectFFRFreducedOrder in
+joints against tetrahedra cut like the reduced model, RBE2 and RBE3; the modal best fit against the one from the mesh
+nodes), `objectFFRFreducedOrderMarkerModesTest.py` (`precomputeMarkerModes` False / True for all three modes). The
+study `tools/benchmarks/markerSuperElementRigidInterfaceStudy.py` compares the
+three modes at eight levels of deformation on six setups (`run <setup>`, `report`; it needs NGsolve and scipy), with
+the results in the manual; `tools/benchmarks/markerSuperElementRigidStudy.py` measures the cantilever and checks the
+rate of the best fit against differences of $\mathbf R$.
+
+## 6. Decisions
 
 | decision | reason |
 |---|---|
@@ -162,3 +232,6 @@ settings within 6e-13, also with weights changed after Assemble.
 | the marker interface is computed at Assemble and stored in the marker, not cached lazily | read-only in the parallel loops, so thread safe; a changed parameter falls back to the sums over the nodes until the next Assemble |
 | the Jacobian of ObjectFFRF by the rotation parameters by differences of `ComputeFrameTerms` | the same function as the left-hand side, so both agree for every parametrization of the node; few columns |
 | the reaction forces on MarkerSuperElementPosition of ObjectFFRF are not optimized (#3452) | ObjectFFRF is kept mainly for comparison with ObjectFFRFreducedOrder |
+| the angular velocity and the rotation Jacobian of MarkerSuperElementRigid are the exact rate of its rotation, $\mathbf T_{\exp}^{\mathrm T}$ in the frame (#3451, #3613) | with another operator the reaction moment of a joint does work, and the alternative approach became unstable at large deformation |
+| `rotationMode` Alternative is the default for all bodies, BestFit the mode for superelements without a frame, Standard deprecated (#3613) | on reduced bodies the alternative approach is the closest to tetrahedra and stable; without a frame it loses the moment at large rotations, which the best fit keeps; the standard approach gives half the bending rotation of a flat face |
+| the best fit is the rotation of the polar decomposition, not an incremental rotation over the steps (as the distributing coupling of ABAQUS) | the same rotation for a rigid node set, without history and without dependence on the path or the step size |

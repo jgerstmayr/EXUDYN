@@ -40,7 +40,7 @@ In `simulationSettings.solution` (the coordinates are the solution, the file is 
 | setting | default | meaning |
 |---|---|---|
 | `storeInternal` | False | the coordinates of each output time are kept in memory, at the times of `file.writePeriod`, the quantities of `file.export`; `file.append` keeps the rows of the previous run, else they are cleared when a solver starts |
-| `internalSizeLimit` | 50. | in MB; -1 for no limit; at the limit no further rows are stored, `sizeLimitReached` is set and a warning given once |
+| `internalSizeLimit` | 50. | in MB; 0 for no limit (an unsigned real); at the limit no further rows are stored, `sizeLimitReached` is set and a warning given once |
 
 `storeInternal` and `file.write` are independent: both, either or none. The test models then use `storeInternal =
 not testIsActive` or `True` instead of writing files.
@@ -101,7 +101,19 @@ At the limit the rows stop, the rows already stored are kept (the beginning of t
 a warning is given once - `exudyn.diagnostics` (`solutionStorageLimit`) and a printed warning - naming the limit and
 the setting; `GetSolutionData` prefers the file then (3.3).
 
-## 4. Open questions for the maintainer
+## 4. Decisions (maintainer 2026-11-25)
+
+- `internalSizeLimit`: 0 for no limit, so that it is an unsigned real.
+- Q1: the settings in `solution` - yes.
+- Q2: at the limit, keep the beginning and stop - yes, with a printed warning.
+- Q3: `GetSolutionData` as a MainSystem function, C++ for the internal part, the file by `LoadSolutionFile` - yes.
+- Q4: the test models that write a solution file only for their SolutionViewer switch to `storeInternal` in one step -
+  yes; also the test models since October 2026 with a meaningful visual representation store their solution
+  internally. The SolutionViewer can be started after a run as long as the mbs is in the global scope (Spyder), so a
+  function that creates an mbs returns it; models whose visualization is to be checked (contact, ...) call the
+  SolutionViewer in the script (behind `if not testIsActive`).
+
+The questions as asked:
 
 - Q1: the settings in `solution` (proposed) or in `solution.file` beside `write`?
 - Q2: at the limit: keep the beginning and stop (proposed), keep every second row and halve the rate, or keep the

@@ -1895,10 +1895,10 @@ degree of freedom         = 3
 
 [`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L991)
 
-- **function description**: open interactive dialog and visulation (animate) solution loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics) - NOTE that this function is added to MainSystem via Python function SolutionViewer.
+- **function description**: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics) - NOTE that this function is added to MainSystem via Python function SolutionViewer.
 - **input**:
   - `mainSystem`: the system used for visualization of solution (solution is loaded into visualization state of that system)
-  - `solution`: solution dictionary previously loaded with exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it tries to load the file coordinatesSolutionFileName as stored in mbs.sys['simulationSettings'], which are the simulationSettings of the previous simulation
+  - `solution`: solution dictionary of mbs.GetSolutionData() or exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it takes mbs.GetSolutionData(): the solution of the previous simulation kept in memory (simulationSettings.solution.storeInternal), else its solution file
   - `rowIncrement`: can be set larger than 1 in order to skip solution frames: e.g. rowIncrement=10 visualizes every 10th row (frame)
   - `timeout`: in seconds is used between frames in order to limit the speed of animation; e.g. use timeout=0.04 to achieve approximately 25 frames per second
   - `runOnStart`: immediately go into 'Run' mode
@@ -1913,10 +1913,10 @@ degree of freedom         = 3
 *example*:
 
 ```python
-  #HERE, mbs must contain same model as solution stored in solution/coordinatesSolution.txt
-  #adjust autoFitScence, otherwise it may lead to unwanted fit to scene
-  SC.visualizationSettings.general.autoFitScene = False
-  from exudyn.interactive import SolutionViewer #import function
+  #the solution of the previous simulation, kept in memory with simulationSettings.solution.storeInternal = True
+  #or written to its solution file
+  mbs.SolutionViewer()
+  #a solution file of the same model
   sol = LoadSolutionFile('solution/coordinatesSolution.txt') #the default solution file
   mbs.SolutionViewer(sol) #call via MainSystem
 ```
@@ -2894,6 +2894,16 @@ The class **MainSystem** has the following **functions and structures** regardin
   materialDict = mbs.GetMaterialDefaults('SolidBasic')
   ```
 
+- **`GetSolutionData(source = "auto")`**: get the solution of the last simulation as a dictionary as of exudyn.utilities.LoadSolutionFile, with 'data' (the rows [time, coordinates, ...]), 'columnsExported' (the sizes [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData]), 'nColumns', 'nRows' and 'source' ('internal' or the name of the file); source='internal' gives the rows kept in memory with simulationSettings.solution.storeInternal, source='file' the solution file of the last simulation settings, and source='auto' the rows in memory unless they stopped at solution.internalSizeLimit, then the file, then the rows up to the limit; if the rows in memory have different sizes, 'data' is a list of rows and 'columnsExported' a list of their sizes
+
+  *Example*:
+
+  ```python
+  solution = mbs.GetSolutionData()
+  print(solution['nRows'], solution['source'])
+  ```
+
+- **`ResetSolutionData()`**: remove the rows of the solution kept in memory (simulationSettings.solution.storeInternal) and free their memory
 - **`GetMaterialHistorySize(materialNumber)`**: get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history
 
   *Example*:

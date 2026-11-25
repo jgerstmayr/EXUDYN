@@ -372,9 +372,9 @@ definitions.append(ItemKindDefinition(
     bodies, with the same dissipation, and does not jump at the change of sign. A contact law without such a pulling
     force is based on the coefficient of restitution: the impact models `ContactImpactModel.HuntCrossley` and
     `GonthierCarvalhoMartins` (parameter `impactModel`) have a damping that vanishes with the penetration, see
-    [ContactImpactModel](#sec-contactimpactmodel). Two contacts switch by the force instead: `ObjectContactCurveCircles`
-    is active only with a penetration and a pressing force, and GeneralContact switches its sphere-sphere and
-    sphere-triangle contacts by a pressing force unless `keepContactWhilePenetrating` is True (#904).
+    [ContactImpactModel](#sec-contactimpactmodel). `ObjectContactCurveCircles` switches its contact regions by the
+    geometry as well, after each Newton iteration; GeneralContact switches its sphere-sphere and sphere-triangle contacts
+    by a pressing force instead, unless `keepContactWhilePenetrating` is True (#904).
 
     ## The data node and the active set
 

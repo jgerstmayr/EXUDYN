@@ -1,0 +1,16 @@
+{
+  "number": 3713,
+  "title": "theoryModal.md recommends rotationMode Alternative of MarkerSuperElementRigid on ObjectFFRF, whose rotation Jacobian is not implemented",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The section on the interface rotation recommends Alternative for bodies with a reference frame (ObjectFFRFreducedOrder, ObjectFFRF). On ObjectFFRF the rotation Jacobian of MarkerSuperElementRigid is refused (CObjectSuperElement::GetAccessFunctionSuperElement refuses superelements with a frame), so a joint or torque on such a marker fails. The text names ObjectFFRFreducedOrder only, or says what works on ObjectFFRF.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 01:09",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/manual/theoryModal.md",
+  "releaseNotes": "theoryModal.md recommends rotationMode Alternative of MarkerSuperElementRigid for ObjectFFRFreducedOrder; ObjectFFRF gives the marker no rotation Jacobian.",
+  "resolvedInVersion": "1.13.896"
+}

@@ -331,6 +331,7 @@ solidTetrahedronTest
 solidThermalExpansionTest
 solidViscoelasticMaxwellTest
 solutionFileWithoutCoordinatesTest
+solutionStorageTest
 solverExplicitODE1ODE2test
 solverFailureMessageTest
 solverOutputWithinStepTest

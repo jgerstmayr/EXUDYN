@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 825 | 1.13.894 |
+| 1.13 | Newborn | 828 | 1.13.897 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.897** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCircles: the description of visualization show names circleTiling/2 for the tiling of curved segments, the code uses contact.tilingCurves; the kind text says it acts only with penetration and a pressing force (#3714)
+  - description: VObjectContactCurveCircles.show says circleTiling/2 is used for the tiling of non-straight segments; the drawing uses visualizationSettings.contact.tilingCurves (its drawingSettings say so correctly). definitions/itemKindDefinitions.py says the item is active only with a penetration and a pressing force; the code switches its contact regions by geometry, and within a kept region the force can pull with a negative penetration during the iteration.
+  - **notes:** ObjectContactCurveCircles: the description of its drawing names contact.tilingCurves for the curved segments, and the contact section says that it switches its regions by the geometry.
+  - date resolved: **2026-11-25 01:09**, date raised: 2026-11-25
+- **1.13.896** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` theoryModal.md recommends rotationMode Alternative of MarkerSuperElementRigid on ObjectFFRF, whose rotation Jacobian is not implemented (#3713)
+  - description: The section on the interface rotation recommends Alternative for bodies with a reference frame (ObjectFFRFreducedOrder, ObjectFFRF). On ObjectFFRF the rotation Jacobian of MarkerSuperElementRigid is refused (CObjectSuperElement::GetAccessFunctionSuperElement refuses superelements with a frame), so a joint or torque on such a marker fails. The text names ObjectFFRFreducedOrder only, or says what works on ObjectFFRF.
+  - **notes:** theoryModal.md recommends rotationMode Alternative of MarkerSuperElementRigid for ObjectFFRFreducedOrder; ObjectFFRF gives the marker no rotation Jacobian.
+  - date resolved: **2026-11-25 01:09**, date raised: 2026-11-25
+- **1.13.895** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The header of the solution file counts the ODE1 velocities by export.velocities, the rows write them by export.ODE1Velocities (#3712)
+  - description: WriteSolutionFileHeader sets nVel1 = nODE1 when solution.file.export.velocities is set, but the rows contain the ODE1 velocities when export.ODE1Velocities is set; with only one of the two and ODE1 coordinates in the system, the column count of the header does not fit the rows and LoadSolutionFile reads them wrong. Fix: the header counts them by ODE1Velocities, as the rows are written.
+  - **notes:** The header of a text solution file counts the ODE1 velocities by solution.file.export.ODE1Velocities, as the rows are written; a file with only one of velocities and ODE1Velocities is read correctly.
+  - date resolved: **2026-11-25 01:09**, date raised: 2026-11-25
 - **1.13.894** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solid elements: the code shared by ObjectSolidFEM and ObjectSolidTetrahedron, and the history sizes in one place (#3709)
   - description: Found in the cleanup review of the nonlinear tetrahedra. GetMaterial, UserLawContext, GetUserFunctions, AccessFunctionsCallUserFunctions and StepSize are the same in CObjectSolidFEM.cpp and CObjectSolidTetrahedron.cpp, and so is the check of the material number and its solid law in checkPreAssembleConsistenciesObjects.cpp; they become functions of the kernel. The history sizes (7 for J2, 6 per Maxwell branch, the bound 48 of the buffers) are literals in CMaterial.h, MainMaterial.h and the kernel, and FEM.CreateSolidFEM repeats the rule and the default number of points; one C++ constant per size, and the size of the history given to Python so that CreateSolidFEM does not repeat it. Also: the consistency checks repeat SolidTetrahedron::NumberOfPoints and check initialStress before numberOfIntegrationPoints is validated; SolidElementsSurface repeats the face logic of VolumeToSurfaceElements; a few overlong patched comments in the kernel.
   - **notes:** The solid elements share their material and user-law functions and their checks; the history sizes are constants in one place and mbs.GetMaterialHistorySize gives them to Python; a theory section of the manual describes the nonlinear solid elements, their item pages what is particular to each.

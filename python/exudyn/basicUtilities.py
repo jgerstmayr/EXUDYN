@@ -974,13 +974,28 @@ def RecoverSolutionFile(fileName, newFileName, verbose=0):
                 cnt += 1
 
 
+def _LoadSolutionFileOfSettings(simulationSettings):
+    """the solution file written with simulationSettings, as the dictionary of LoadSolutionFile with 'source', the name
+    of the file; the name is the one the solver wrote, so it is resolved with exudyn.config.outputDirectory; used by
+    mbs.GetSolutionData"""
+    fileName = simulationSettings.solution.file.name
+    if fileName.find('.') == -1:
+        fileName += '.sol' if simulationSettings.solution.file.binary else '.txt' #the endings the solver adds
+    fileName = OutputFilePath(fileName, 'GetSolutionData')
+    solution = LoadSolutionFile(fileName, verbose=False)
+    solution['source'] = fileName
+    return solution
+
+
 def SetSolutionState(mbs, solution, row, configuration=exudyn.ConfigurationType.Current, sendRedrawSignal=True):
-    """load selected row of solution dictionary (previously loaded with LoadSolutionFile) into specific state; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization; a row in the Visualization configuration is what SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData then draw, until the current state is written or a solver runs
+    """load selected row of solution dictionary (from mbs.GetSolutionData or LoadSolutionFile) into specific state; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization; a row in the Visualization configuration is what SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData then draw, until the current state is written or a solver runs; rows of different sizes have a list of sizes per row in 'columnsExported'
     """
     if row < solution['nRows']:
         rowData = solution['data'][row]
-        #cols = solution['columnsExported']
-        [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData] = solution['columnsExported']
+        columnsExported = solution['columnsExported']
+        if np.ndim(columnsExported) == 2: #rows of different sizes
+            columnsExported = columnsExported[row]
+        [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData] = columnsExported
 
         #note that these visualization updates are not threading safe!
         mbs.systemData.SetODE2Coordinates(rowData[1:1+nODE2], configuration)

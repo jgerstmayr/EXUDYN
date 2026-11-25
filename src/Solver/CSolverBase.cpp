@@ -188,6 +188,15 @@ void CSolverBase::InitializeSolverOutput(CSystem& computationalSystem, const Sim
 	}
 	else { output.writeToSolutionFile = false; }
 
+	//the solution kept in memory: cleared when a solver starts unless appended; a continued run drops the rows it
+	//writes again
+	if (solution.storeInternal)
+	{
+		SolutionStorage& storage = computationalSystem.GetSystemData().GetSolutionStorage();
+		if (restart.active) { storage.RemoveRowsFrom(restart.lastSolutionWritten - 1e-10); }
+		else if (!solution.file.append) { storage.Reset(); }
+	}
+
 	if (IsStaticSolver() && (solution.restart.write || solution.restart.continueIfAvailable))
 	{
 		PyWarning("solution.restart: the static solver writes and reads no restart file; only the dynamic solvers do (#2850)");
@@ -1313,7 +1322,7 @@ void CSolverBase::FinishStep(CSystem& computationalSystem, const SimulationSetti
 	//the multiples of the write periods within the step, then the end of the step (#3286)
 	WriteOutputWithinStep(computationalSystem, simulationSettings, writeSolution);
 
-	if (output.writeToSolutionFile && writeSolution)
+	if (WritesCoordinates(simulationSettings) && writeSolution)
 	{
 
 		//modify lastSolutionWritten to include last step in output file
@@ -2230,7 +2239,8 @@ void CSolverBase::WriteSolutionFileHeader(CSystem& computationalSystem, const Si
 	computationalSystem.GetSystemData().GetNumberOfComputationCoordinates(nODE2, nODE1, nAE, nData);
 	//Index nSys = nODE2 + nODE1 + nAE;
 
-	if (solution.file.exportSettings.velocities && !isStatic) { nVel2 = nODE2; nVel1 = nODE1; }
+	if (solution.file.exportSettings.velocities && !isStatic) { nVel2 = nODE2; }
+	if (solution.file.exportSettings.ODE1Velocities && !isStatic) { nVel1 = nODE1; } //as the rows are written
 	if (solution.file.exportSettings.accelerations && !isStatic) { nAcc2 = nODE2; }
 	if (solution.file.exportSettings.algebraicCoordinates) { nAEexported = nAE; }
 	if (solution.file.exportSettings.dataCoordinates) { nDataExported = nData; }
@@ -2353,114 +2363,68 @@ void CSolverBase::WriteSolutionFileHeader(CSystem& computationalSystem, const Si
 }
 
 
-void CSolverBase::WriteCoordinatesToFile(const CSystem& computationalSystem, const SimulationSettings& simulationSettings)
+void CSolverBase::WriteCoordinatesToFile(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
-	Real t = computationalSystem.GetSystemData().GetCData().currentState.time;
+	const CSystemState& state = computationalSystem.GetSystemData().GetCData().currentState;
+	Real t = state.time;
 	Real startTime = computationalSystem.GetSystemData().GetCData().initialState.time;
-
-	const Vector& solutionU = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords;
-	const Vector& solutionV = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords_t;
-	const Vector& solutionA = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords_tt;
-	const Vector& solutionODE1 = computationalSystem.GetSystemData().GetCData().currentState.ODE1Coords;
-	const Vector& solutionODE1_t = computationalSystem.GetSystemData().GetCData().currentState.ODE1Coords_t;
-	const Vector& solutionLambda = computationalSystem.GetSystemData().GetCData().currentState.AECoords;
-	const Vector& solutionData = computationalSystem.GetSystemData().GetCData().currentState.dataCoords;
-
-	bool isStatic = IsStaticSolver();
 
 	//OLD timeIntegrationSolver: if (t == startTime || (t - lastSolutionWritten) >= (0 * solutionSettings.GetSolutionWritePeriod() - 1e-10)) //1e-10 because of roundoff errors
 	if (t == startTime || (t - output.lastSolutionWritten) >= -1e-10) //1e-10 because of roundoff errors
 	{
-
-		std::ofstream& solFile = file.solutionFile;
 		const SolutionSettings& solution = simulationSettings.solution;
+		const SolutionFileExportSettings& exportSettings = solution.file.exportSettings;
 
 		output.lastSolutionWritten += solution.file.writePeriod;
 		output.lastSolutionWritten = EXUstd::Maximum(output.lastSolutionWritten, t); //never accept smaller values ==> for adaptive solver
 
-		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		//precompute size for binary output (allows to swap through data faster line-by-line?)
-		Index nValues = solutionU.NumberOfItems() + solutionODE1.NumberOfItems();
-		Index nVectors = 2; //number of vectors, giving amount of ints added for vectors
-		if (solution.file.exportSettings.velocities && !isStatic) { nValues += solutionV.NumberOfItems(); nVectors++; }
-		if (solution.file.exportSettings.accelerations && !isStatic) {nValues += solutionA.NumberOfItems(); nVectors++; }
-		if (solution.file.exportSettings.ODE1Velocities && !isStatic){nValues += solutionODE1_t.NumberOfItems(); nVectors++;}
-		if (solution.file.exportSettings.algebraicCoordinates){nValues += solutionLambda.NumberOfItems(); nVectors++; }
-		if (solution.file.exportSettings.dataCoordinates){nValues += solutionData.NumberOfItems(); nVectors++; }
+		//the exported vectors in the order of the row, nullptr if not exported; the same rule as the header
+		bool isStatic = IsStaticSolver();
+		const SolutionStorage::RowVectors vectors = {
+			&state.ODE2Coords,
+			exportSettings.velocities && !isStatic ? &state.ODE2Coords_t : nullptr,
+			exportSettings.accelerations && !isStatic ? &state.ODE2Coords_tt : nullptr,
+			&state.ODE1Coords,
+			exportSettings.ODE1Velocities && !isStatic ? &state.ODE1Coords_t : nullptr,
+			exportSettings.algebraicCoordinates ? &state.AECoords : nullptr,
+			exportSettings.dataCoordinates ? &state.dataCoords : nullptr };
 
-		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		//write data (combined ASCII / binary mode):
-		bool isBinary = solution.file.binary;
-		const ExuFile::BinaryFileSettings& bfs = file.binaryFileSettings;
-
-		if (isBinary) //add size, only in binary mode
+		if (output.writeToSolutionFile)
 		{
-			//including 1 real for time+1 Index for nVectors, but excluding bytes for this Index
-			//Index lineSizeBytes = nVectors * bfs.indexSize + nValues * bfs.realSize + bfs.indexSize + bfs.realSize;
-			//ExuFile::BinaryWrite(lineSizeBytes, solFile, bfs); //size of line, for fast skipping of solution line 
-			//ExuFile::BinaryWrite(nVectors, solFile, bfs); //number of vectors could vary if needed
-			ExuFile::BinaryWrite(nValues+1, solFile, bfs); //total number of values including time; indicating last line with -1
+			std::ofstream& solFile = file.solutionFile;
+			Index nValues = 0;
+			for (const Vector* v : vectors) { if (v) { nValues += v->NumberOfItems(); } }
+
+			//write data (combined ASCII / binary mode):
+			bool isBinary = solution.file.binary;
+			const ExuFile::BinaryFileSettings& bfs = file.binaryFileSettings;
+			if (isBinary) //add size, only in binary mode
+			{
+				ExuFile::BinaryWrite(nValues + 1, solFile, bfs); //total number of values including time; indicating last line with -1
+			}
+			ExuFile::Write(t, solFile, bfs, isBinary);
+			for (const Vector* v : vectors) { if (v) { ExuFile::Write(*v, solFile, bfs, isBinary, false); } }
+			if (!isBinary)
+			{
+				solFile << "\n";
+			}
+			if (solution.flushFilesImmediately || nValues >= solution.file.flushAboveCoordinates)
+			{
+				solFile.flush();
+			}
 		}
 
-
-		ExuFile::Write(t, solFile, bfs, isBinary);
-		//solFile << t;
-
-		ExuFile::Write(solutionU, solFile, bfs, isBinary, false);
-
-		if (solution.file.exportSettings.velocities && !isStatic)
+		if (solution.storeInternal)
 		{
-			ExuFile::Write(solutionV, solFile, bfs, isBinary, false);
-			//for (Index k = 0; k < solutionV.NumberOfItems(); k++) {
-			//	solFile << "," << solutionV[k];
-			//}
-		}
-		if (solution.file.exportSettings.accelerations && !isStatic)
-		{
-			ExuFile::Write(solutionA, solFile, bfs, isBinary, false);
-			//for (Index k = 0; k < solutionA.NumberOfItems(); k++) {
-			//	solFile << "," << solutionA[k];
-			//}
-		}
-		//++++++++++++++++++++++++++++++++++++
-		//newly added ODE1 coordinates:
-		nValues += solutionODE1.NumberOfItems();
-		ExuFile::Write(solutionODE1, solFile, bfs, isBinary, false);
-		//for (Index k = 0; k < solutionODE1.NumberOfItems(); k++) {
-		//	solFile << "," << solutionODE1[k];
-		//}
-		if (solution.file.exportSettings.ODE1Velocities && !isStatic)
-		{
-			ExuFile::Write(solutionODE1_t, solFile, bfs, isBinary, false);
-			//for (Index k = 0; k < solutionODE1_t.NumberOfItems(); k++) {
-			//	solFile << "," << solutionODE1_t[k];
-			//}
-		}
-		//++++++++++++++++++++++++++++++++++++
-		//algebraic and data coordinates:
-		if (solution.file.exportSettings.algebraicCoordinates)
-		{
-			ExuFile::Write(solutionLambda, solFile, bfs, isBinary, false);
-			//for (Index k = 0; k < solutionLambda.NumberOfItems(); k++) {
-			//	solFile << "," << solutionLambda[k];
-			//}
-		}
-		if (solution.file.exportSettings.dataCoordinates)
-		{
-			ExuFile::Write(solutionData, solFile, bfs, isBinary, false);
-			//for (Index k = 0; k < solutionData.NumberOfItems(); k++) {
-			//	solFile << "," << solutionData[k];
-			//}
-		}
-		if (!isBinary)
-		{
-			solFile << "\n";
-		}
-
-		//+++++++++++++++++++++++++++++
-		if (solution.flushFilesImmediately || nValues >= solution.file.flushAboveCoordinates)
-		{
-			solFile.flush();
+			SolutionStorage& storage = computationalSystem.GetSystemData().GetSolutionStorage();
+			bool limitReachedBefore = storage.SizeLimitReached();
+			if (!storage.Append(t, vectors, solution.internalSizeLimit) && !limitReachedBefore)
+			{
+				PyWarning("solution.storeInternal: the stored solution reached solution.internalSizeLimit = " +
+					EXUstd::ToString(solution.internalSizeLimit) + " MB at t = " + EXUstd::ToString(t) + " with " +
+					EXUstd::ToString(storage.NumberOfRows()) + " rows; the rows stored are kept, further ones are not stored; "
+					"raise the limit (0: no limit), increase solution.file.writePeriod or write the solution file (solution.file.write)");
+			}
 		}
 	}
 }
@@ -2599,7 +2563,7 @@ void CSolverBase::WriteOutputWithinStep(CSystem& computationalSystem, const Simu
 	if (IsStaticSolver() || !writeSolution || t - t0 <= tolerance) { return; }
 
 	const SolutionSettings& solution = simulationSettings.solution;
-	bool writeFile = output.writeToSolutionFile && solution.file.writePeriod > 0.;
+	bool writeFile = WritesCoordinates(simulationSettings) && solution.file.writePeriod > 0.;
 	bool writeSensors = solution.sensors.active && solution.sensors.writePeriod > 0. &&
 		computationalSystem.GetSystemData().GetCSensors().NumberOfItems() != 0;
 	if (!(writeFile && output.lastSolutionWritten < t - tolerance) &&

@@ -407,7 +407,7 @@ the end of the step, with $\tau = (t - t_0)/h$:
   `python/TestModels/outputInterpolationOrderTest.py`;
 - else the accelerations, the ODE1 coordinates and their derivatives; and in all solvers the algebraic coordinates linearly;
 - the rotation of Lie group nodes (rotation vectors updated by composition, whose angular velocities are not the derivatives of their
-  coordinates) as $\Rot_0 \exp(\tilde{\	psi})$, with $\	psi$ the cubic Hermite polynomial of the rotation relative to the start of the step,
+  coordinates) as $\Rot_0 \exp(\tilde{\tpsi})$, with $\tpsi$ the cubic Hermite polynomial of the rotation relative to the start of the step,
   by the angular velocities at both ends; their displacements as all other ODE2 coordinates (#3389);
 - the data coordinates (contact states, friction, plasticity) as at the end of the step.
 
@@ -420,6 +420,37 @@ than the step gives a row per period rather than per step, and with automatic st
 Runge-Kutta solvers) the rows are at the multiples of the period, not at the varying steps. A period of 0 writes every
 step. The static solver writes at its load steps, without interpolation. The solvers of `exudyn.symbolics` follow the
 same rule (#3241), see {ref}`sec-symbolicsolvers`.
+
+(sec-solver-storeinternal)=
+#### The solution in memory
+
+With `solution.storeInternal = True` the rows of the solution file - the time and the coordinates of `solution.file.export`
+at the times of `solution.file.writePeriod` - are kept in memory as well, or instead of the file with
+`solution.file.write = False`. `mbs.GetSolutionData()` returns them in the form of `LoadSolutionFile`, and `mbs.SolutionViewer()`
+shows them without a file:
+
+```python
+simulationSettings.solution.storeInternal = True
+simulationSettings.solution.file.write = False   #no file
+mbs.SolveDynamic(simulationSettings)
+solution = mbs.GetSolutionData()   #'data', 'columnsExported', 'nColumns', 'nRows', 'source'
+mbs.SolutionViewer()               #from memory
+```
+
+- A solver that writes the solution, to the file or into the memory, clears the rows in memory when it starts, unless
+  `solution.file.append` is set; a run that continues from a restart file drops the rows from the restart on. The static
+  solver stores its load steps. `mbs.ResetSolutionData()` frees the memory, `mbs.Reset()` too.
+- `solution.internalSizeLimit` (50 MB; 0: no limit) bounds the memory: at the limit the rows stored are kept, further
+  ones are not stored, and a warning is printed once. A model of 1000 coordinates with velocities and accelerations
+  keeps about 2000 rows in 50 MB.
+- `GetSolutionData(source)`: `'internal'` the rows in memory, `'file'` the solution file of the last simulation, and
+  `'auto'` (the default) the rows in memory unless they stopped at the limit, then the file, then the rows up to the
+  limit, with a warning.
+- Rows of different sizes, from appended runs with other export settings, come as a list of rows in `'data'` with a
+  list of their sizes in `'columnsExported'`; `SetSolutionState` and the SolutionViewer read both forms.
+
+The sensors keep their values in memory in the same way with their own `storeInternal`, read by
+`mbs.GetSensorStoredData`.
 
 (sec-solver-diagnostics)=
 ### Diagnostics: what happened in a run

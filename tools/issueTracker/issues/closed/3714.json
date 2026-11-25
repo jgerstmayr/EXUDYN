@@ -1,0 +1,16 @@
+{
+  "number": 3714,
+  "title": "ObjectContactCurveCircles: the description of visualization show names circleTiling/2 for the tiling of curved segments, the code uses contact.tilingCurves; the kind text says it acts only with penetration and a pressing force",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "VObjectContactCurveCircles.show says circleTiling/2 is used for the tiling of non-straight segments; the drawing uses visualizationSettings.contact.tilingCurves (its drawingSettings say so correctly). definitions/itemKindDefinitions.py says the item is active only with a penetration and a pressing force; the code switches its contact regions by geometry, and within a kept region the force can pull with a negative penetration during the iteration.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 01:09",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsObjects.py",
+  "releaseNotes": "ObjectContactCurveCircles: the description of its drawing names contact.tilingCurves for the curved segments, and the contact section says that it switches its regions by the geometry.",
+  "resolvedInVersion": "1.13.897"
+}

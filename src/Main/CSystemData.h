@@ -32,6 +32,7 @@
 #include "System/CLoad.h"				//needs markers
 #include "System/CSensor.h"				//needs sensors
 #include "System/CObjectConnector.h"	//includes OutputVariable.h and CObject.h
+#include "System/SolutionStorage.h"
 
 //! a task of the parallel loops of the system (#3530): an object and one of its tasks; task -1: the whole object
 struct ObjectTask
@@ -51,6 +52,7 @@ protected: //
 	ResizableArray<CMarker*> cMarkers;					//!< container for computational markers
 	ResizableArray<CLoad*> cLoads;						//!< container for computational loads
 	ResizableArray<CSensor*> cSensors;					 //!< container for computational sensors
+	SolutionStorage solutionStorage;					//!< the coordinates of the output times with solution.storeInternal
 
 	ObjectContainer<ArrayIndex> localToGlobalODE2;		//!< CObject local to global ODE2 (Second order ODEs) coordinate indices transformation
 	ObjectContainer<ArrayIndex> localToGlobalODE1;		//!< CObject local to global ODE1 (first order ODEs) coordinate indices transformation
@@ -143,6 +145,7 @@ public: //
 		cNodes.Flush();
 		cObjects.Flush();
 		cSensors.Flush();
+		solutionStorage.Reset();
 
 		numberOfCoordinatesODE2 = 0;
 		numberOfCoordinatesODE1 = 0;
@@ -189,6 +192,9 @@ public: //
 	CData& GetCData() { return cData; }
 	//! Read (Reference) access to:computational data for all configurations (current, initial, etc.); this data is available in CNode
 	const CData& GetCData() const { return cData; }
+	//! the coordinates of the output times stored with solution.storeInternal
+	SolutionStorage& GetSolutionStorage() { return solutionStorage; }
+	const SolutionStorage& GetSolutionStorage() const { return solutionStorage; }
 	//! the time of a configuration, which e.g. the user functions of an access function get (#2995)
 	Real GetConfigurationTime(ConfigurationType configuration) const { return cData.Get(configuration).GetTime(); }
 
