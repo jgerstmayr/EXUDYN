@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 847 | 1.13.916 |
+| 1.13 | Newborn | 848 | 1.13.917 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.917** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The node weights of a Tet10 interface from its 6-node triangles, the same for every mesh source (#3730)
+  - description: FEMinterface.GetNodeWeightsFromSurfaceAreas gave the mid nodes of a Tet10 interface weight 0 for the block mesh and the Abaqus import (the corner triangle of each face) and A/4 per face for the NGsolve import (the face split into 4 flat triangles). The weights come from the 6-node triangles of every source now: A/19 per corner and 16A/57 per mid node, the lumped (HRZ) mass of the face scaled to its area. A Tet10 cantilever under a moment distributed by the RBE3 weights rotates its tip face as the beam to 0.2 percent; the corner triangles alone gave 5 percent.
+  - **notes:** FEMinterface.GetNodeWeightsFromSurfaceAreas gives the nodes of a Tet10 interface the weights of its 6-node triangles, A/19 per corner and 16A/57 per mid node, the same for the NGsolve import, the block mesh and the Abaqus import; before, the mid nodes of the block mesh and of the Abaqus import had weight 0. RBE3 modes and MarkerSuperElementRigid on Tet10 interfaces change. revision2026c step RG25.8
+  - date resolved: **2026-11-25 18:59**, date raised: 2026-11-25
 - **1.13.916** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMinterface.ComputeMassAndStiffnessMatrices(material): the mass and stiffness matrices from ObjectSolidFEM, without NGsolve (#3729)
   - description: The mass and stiffness matrices of a tetrahedral mesh come from the elements of ObjectSolidFEM (linear kinematics, at the reference configuration) in a temporary system and are stored in the FEMinterface, so that the eigenmodes, the Hurty-Craig-Bampton modes and the other computations on these matrices work without NGsolve. The material is a material item or its dict, or a dict of element sets and materials for several regions. A test model compares the matrices, the eigenfrequencies and the HCB modes with NGsolve on Tet4 and Tet10 meshes of two materials.
   - **notes:** FEMinterface.ComputeMassAndStiffnessMatrices(material) computes the mass and stiffness matrices of a tetrahedral mesh with the elements of ObjectSolidFEM, for a material item or one per element set, so that the eigenmodes and the Hurty-Craig-Bampton modes follow without NGsolve. revision2026c step RG25.7

@@ -675,7 +675,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 
 [`GetNodeWeightsFromSurfaceAreas(self, nodeList, normalizeWeights = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L205)
 
-- **class function description**: return list of node weights based on surface triangle areas; surface triangles are identified as such for which all nodes of a triangle are on the surface
+- **class function description**: return list of node weights based on surface triangle areas; surface triangles are identified as such for which all nodes of a triangle are on the surface; a 3-node triangle gives a third of its area A to each corner, a 6-node triangle of a quadratic mesh ('Trigs6', for every mesh source) A/19 to each corner and 16A/57 to each mid node, the lumped (HRZ) mass of the face scaled to its area, so that every node of a quadratic interface carries weight
 - **input**:
   - `nodeList`: list of local (Position) node numbers
   - `normalizeWeights`: if True, weights are normalized to sum(weights)==1; otherwise, returned list contains areas according to nodes per
@@ -686,7 +686,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getsurfacetriangles)=
 ### Class function: GetSurfaceTriangles
 
-[`GetSurfaceTriangles(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L268)
+[`GetSurfaceTriangles(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L273)
 
 - **class function description**: return surface trigs as node number list (for drawing in EXUDYN and for node weights)
 
@@ -694,7 +694,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getsurfacetriangles6)=
 ### Class function: GetSurfaceTriangles6
 
-[`GetSurfaceTriangles6(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L277)
+[`GetSurfaceTriangles6(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L282)
 
 - **class function description**: return the 6-node surface triangles of a quadratic mesh as node number list, six per triangle - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 - for drawing curved in EXUDYN (triangleMesh of the FFRF objects); an empty list if a surface has no 6-node triangles (#2709)
 
@@ -702,7 +702,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-volumetosurfaceelements)=
 ### Class function: VolumeToSurfaceElements
 
-[`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L290)
+[`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L295)
 
 - **class function description**: generate surface elements from volume elements stores the surface in self.surface only works for one element list and only for element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10'; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles of tetrahedra point outward, whichever their orientation (#3528)
 
@@ -710,7 +710,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-createtetrahedralblockmesh)=
 ### Class function: CreateTetrahedralBlockMesh
 
-[`CreateTetrahedralBlockMesh(self, size = (1,1,1), divisions = (2,2,2), meshOrder = 1, position = (0,0,0))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L441)
+[`CreateTetrahedralBlockMesh(self, size = (1,1,1), divisions = (2,2,2), meshOrder = 1, position = (0,0,0))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L446)
 
 - **class function description**: create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10 (meshOrder=2) in the node order of Abaqus C3D4 or C3D10, with its surface; for tests and examples of ObjectSolidFEM
 - **input**:
@@ -732,7 +732,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getsolidelements)=
 ### Class function: GetSolidElements
 
-[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L490)
+[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L495)
 
 - **class function description**: the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
 - **input**:
@@ -743,7 +743,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getsolidelementfaces)=
 ### Class function: GetSolidElementFaces
 
-[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L516)
+[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L521)
 
 - **class function description**: the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 - **input**:

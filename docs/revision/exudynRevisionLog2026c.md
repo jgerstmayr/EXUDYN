@@ -7987,6 +7987,25 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-8"></a>
+### RG25.8 — the weights of Tet10 interfaces (2026-11-25, #3730)
+
+- `FEMinterface.GetNodeWeightsFromSurfaceAreas` takes `Trigs6` where the surface has them - every Tet10 source:
+  `ImportMeshFromNGsolve(meshOrder=2)`, `CreateTetrahedralBlockMesh(meshOrder=2)` and the Abaqus import through
+  `VolumeToSurfaceElements` - with A/19 per corner and 16A/57 per mid node (HRZ of the consistent face mass, scaled to
+  the area); a face counts if all 6 nodes are in the node list. Tet4 keeps A/3. The weighted centroid of each triangle is
+  its centroid, so the centroids of the interfaces do not change.
+- The theory section on node weighting (`theoryModal.md`) has the formula.
+- New test model `solidFEMInterfaceWeightsTest.py` (needs NGsolve): the weights of a cell face exactly; the face of a box
+  as block mesh (45 nodes) and from NGsolve (41 nodes): all positive, the area and the centroid to 1e-15; a Tet10
+  cantilever 1 x 0.1 x 0.1, Poisson's ratio 0 (pure bending exact in the mesh), a unit moment distributed by the RBE3
+  weights, the RBE3 rotation of the end face over the beam: 1.0021 with the new weights, 1.0527 with the corner triangles
+  alone (the block mesh before); on 20 x 4 x 4 cells 1.0005 against 1.0197.
+- Changed references: `markerSuperElementRigidBeamTest.py` (RBE3 on Tet10: the error of Alternative against the
+  tetrahedra 0.116 -> 0.084 on the straight beam, 0.103 -> 0.084 on the L; BestFit 0.455 -> 0.396), 
+  `markerSuperElementRigidSolidTest.py`, `markerSuperElementCoordinatesTest.py`, `solidMeanDilatationTest.py` (their
+  markers on Tet10 faces), each by less than 3e-3 relative.
+
 <a id="rg25-7"></a>
 ### RG25.7 — the mass and stiffness matrices from ObjectSolidFEM (2026-11-25, #3729)
 

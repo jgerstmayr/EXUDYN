@@ -1,0 +1,16 @@
+{
+  "number": 3730,
+  "title": "The node weights of a Tet10 interface from its 6-node triangles, the same for every mesh source",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "FEMinterface.GetNodeWeightsFromSurfaceAreas gave the mid nodes of a Tet10 interface weight 0 for the block mesh and the Abaqus import (the corner triangle of each face) and A/4 per face for the NGsolve import (the face split into 4 flat triangles). The weights come from the 6-node triangles of every source now: A/19 per corner and 16A/57 per mid node, the lumped (HRZ) mass of the face scaled to its area. A Tet10 cantilever under a moment distributed by the RBE3 weights rotates its tip face as the beam to 0.2 percent; the corner triangles alone gave 5 percent.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 18:59",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/mesh.py",
+  "releaseNotes": "FEMinterface.GetNodeWeightsFromSurfaceAreas gives the nodes of a Tet10 interface the weights of its 6-node triangles, A/19 per corner and 16A/57 per mid node, the same for the NGsolve import, the block mesh and the Abaqus import; before, the mid nodes of the block mesh and of the Abaqus import had weight 0. RBE3 modes and MarkerSuperElementRigid on Tet10 interfaces change. revision2026c step RG25.8",
+  "resolvedInVersion": "1.13.917"
+}

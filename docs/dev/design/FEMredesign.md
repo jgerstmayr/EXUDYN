@@ -248,6 +248,8 @@ face mass (its diagonal scaled to the area) - corners $A/19$, mid nodes $16A/57$
 present $A/3$; the same
 weights for every source. Test: an interface of a TET10 block under a pure moment, RBE3 reproducing the rigid rotation;
 the weights of the NGsolve and the block mesh equal. Before 1.14 (Section 15), since the interfaces of RG24 build on it.
+Done (RG25.8, #3730): the HRZ weights from `Trigs6`; the moment test with Poisson's ratio 0 (pure bending exact in
+Tet10) gives the end rotation of the beam to 0.2 percent, the corner triangles alone 5 percent.
 
 ### 4.3 Performance hot spots in Python (1.14.x)
 

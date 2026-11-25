@@ -271,7 +271,7 @@ $$
 and the transformation matrix for the translation and rotation simply reads
 
 $$
-  \Tm = [\Tm_t \;\; \Tm_r] \in \Rcal^{3n_b \times 6} \, ,
+  \Tm = [\Tm_t \quad \Tm_r] \in \Rcal^{3n_b \times 6} \, ,
 $$
 which provides the total mapping of boundary rigid body motion
 
@@ -288,7 +288,7 @@ $$
   \vr{\qv_{B_0}}{\qv_{B_1}}{\pv_r} \, .
 $$ (theory-eigenmodes-hcbrbe2)
 
-with the new boundary node vector $\qv_b = [\qv_{B_0}\tp \;\; \qv_{B_1}\tp]\tp$.
+with the new boundary node vector $\qv_b = [\qv_{B_0}\tp \quad \qv_{B_1}\tp]\tp$.
 
  **Notes**:
 
@@ -421,6 +421,15 @@ $$
 $$
 using the total area $A_B$ of the boundary.
 This weighting leads to nearly constant strain distribution along the cross section of a fixed bar with equally distributed axial forces.
+On a quadratic (Tet10) mesh, the faces are 6-node triangles, for every source of the mesh. The consistent integral of
+their shape functions vanishes at the corners and cannot be used for averaging; instead, each triangle $j$ gives its
+lumped (HRZ) mass scaled to its area,
+
+$$
+  \frac{A_j}{19} \quad \mathrm{to\ each\ corner}, \qquad \frac{16 A_j}{57} \quad \mathrm{to\ each\ mid\ node} ,
+$$
+so that every node of the interface carries weight; the sum of each triangle is $A_j$ and its weighted centroid is the
+centroid of the triangle.
 
 (sec-theory-cms-interfacerotation)=
 ## The rotation of an interface in joints

@@ -218,6 +218,13 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**The weights of Tet10 interfaces** (#3730): `FEMinterface.GetNodeWeightsFromSurfaceAreas` takes the 6-node triangles
+of a quadratic mesh, a corner $A/19$ and a mid node $16A/57$ of each triangle, for every source of the mesh. Before,
+the mid nodes of an interface of `CreateTetrahedralBlockMesh` or of the Abaqus import had weight 0, and those of the
+NGsolve import $A/4$ of each face from its split into 4 flat triangles. Models with RBE3 modes or with
+`MarkerSuperElementRigid` on a Tet10 interface change: a cantilever under an end moment by these weights rotates its
+end face as the beam to 0.2 percent instead of 5 percent.
+
 **`ComputeHurtyCraigBamptonModes` checks its weights** (#3722): `boundaryNodesWeights` that do not fit
 `boundaryNodesList` raise a ValueError; the check never ran, and wrong weights failed later with an IndexError or gave
 wrong modes.

@@ -218,6 +218,7 @@ def TestExamplesReferenceSolution():
         'symbolicSystemExportTest.py':0, #new 2026-11-15: SymbolicSystem.Export as numpy and C++, CompileExport, CompiledSystem in SolveExplicit against the SymbolicSystem, a parameter, the driver (#3520)
         'inactiveBodiesTest.py':8.61996198, #new 2026-11-16: activeBody of ObjectRigidBody and ObjectMassPoint, inactive bodies skipped in the mass matrix, implicit and explicit, the system energy, activated by SetObjectParameter (#3527)
         'materialItemsTest.py':13, #new 2026-11-16: materials as items, AddMaterial, GetMaterial, ModifyMaterial, SetMaterialParameter, DeleteMaterial, pickle, the classes of itemInterface, 13 refused calls (#3522)
+        'solidFEMInterfaceWeightsTest.py':1.00208162836355, #new 2026-11-25: the weights of Tet10 interfaces from the 6-node triangles, block mesh and NGsolve, a cantilever under an RBE3 moment (#3730)
         'solidFEMMassStiffnessTest.py':0.6395952648805404, #new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
@@ -379,7 +380,7 @@ def TestExamplesReferenceSolution():
         'postNewtonStepContactTest.py':0.057286638346409235,
         'preStageUserFunctionTest.py':2.2498392564608247, #new 2026-11-16 (#3535)
         'contourColorInterpolationTest.py':9.600000143051147, #new 2026-11-16 (#3539)
-        'solidMeanDilatationTest.py':31.708827119074932, #new 2026-11-17 (#3544)
+        'solidMeanDilatationTest.py':31.70865311907493, #2026-11-25: the weights of Tet10 interfaces from the 6-node triangles (#3730), before 31.708827119074932; new 2026-11-17 (#3544)
         'solidPlasticityJ2Test.py':1.81818182, #new 2026-11-17: J2 plasticity of ObjectSolidTetrahedron, the stress after unloading (#3545)
         'solidFEMPlasticityTest.py':1.81818182, #new 2026-11-17: J2 plasticity of ObjectSolidFEM, the stress after unloading (#3550)
         'solidViscoelasticMaxwellTest.py':14.30219988, #new 2026-11-17: generalized Maxwell law, the relaxed stress (#3551)
@@ -400,9 +401,9 @@ def TestExamplesReferenceSolution():
         'solidFEMPressureTest.py':0.0038124301514771354, #new 2026-11-19: the surface pressure of ObjectSolidFEM, the cylinder against Lame (#3599)
         'loadDistributedTest.py':2.600094535332618e-05, #new 2026-11-19: LoadDistributed, the rotating disc against the analytic solution (#3600)
         'slidingJoint2DReactionTest.py':0.49999999999999717, #new 2026-11-19: the reaction forces of JointSliding2D without the sliding coordinate, the global Force (#3603)
-        'markerSuperElementRigidBeamTest.py':27.131858212155336, #new 2026-11-20: MarkerSuperElementRigid, the three rotation modes on beams of ObjectFFRFreducedOrder against tetrahedra (#3606); +1: the modal best fit against the mesh nodes (#3612); 2026-11-20: rotationMode, three setups, references cut like the reduced model (#3613); 2026-11-21: the couple by localHT, turning with the interface (#3621)
-        'markerSuperElementRigidSolidTest.py':2.196495842736616, #new 2026-11-20: MarkerSuperElementRigid on ObjectSolidFEM, the end moment against the elastica: BestFit for superelements without a frame (#3613)
-        'markerSuperElementCoordinatesTest.py':0.9982883335246264, #new 2026-11-21: MarkerSuperElementRigid/Position on ObjectSolidFEM depend on the coordinates of their mesh nodes only (#3614)
+        'markerSuperElementRigidBeamTest.py':27.12933898294742, #2026-11-25: the weights of Tet10 interfaces from the 6-node triangles (#3730), before 27.131858212155336; new 2026-11-20: MarkerSuperElementRigid, the three rotation modes on beams of ObjectFFRFreducedOrder against tetrahedra (#3606); +1: the modal best fit against the mesh nodes (#3612); 2026-11-20: rotationMode, three setups, references cut like the reduced model (#3613); 2026-11-21: the couple by localHT, turning with the interface (#3621)
+        'markerSuperElementRigidSolidTest.py':2.194253139584118, #2026-11-25: the weights of Tet10 interfaces from the 6-node triangles (#3730), before 2.196495842736616; new 2026-11-20: MarkerSuperElementRigid on ObjectSolidFEM, the end moment against the elastica: BestFit for superelements without a frame (#3613)
+        'markerSuperElementCoordinatesTest.py':0.9985038223019276, #2026-11-25: the weights of Tet10 interfaces from the 6-node triangles (#3730), before 0.9982883335246264; new 2026-11-21: MarkerSuperElementRigid/Position on ObjectSolidFEM depend on the coordinates of their mesh nodes only (#3614)
         'ctrlCStopTest.py':2.500000000000001, #new 2026-11-21: CTRL-C stops a simulation cleanly (#3628)
         'contactCurveCirclesMarkersTest.py':0.2997, #2026-11-22: the point model (#3634), before 0.2998500000000006; new 2026-11-22: ObjectContactCurveCircles with circle markers at offsets and on bodies of different kinds (#3625)
         'contactCurveCirclesModelsTest.py':0.7817927834294425, #2026-11-22: the analytic Jacobian, the default Newton tolerance (#3635), before 0.781792783412401; new 2026-11-22: the integral and the point model of ObjectContactCurveCircles against analytic results (#3634)
@@ -544,6 +545,7 @@ def OptionalPackageTests():
         'NGsolveCMStest.py': 'ngsolve',
         'NGsolveTetrahedraImportTest.py': 'ngsolve',
         'solidFEMMassStiffnessTest.py': 'ngsolve',
+        'solidFEMInterfaceWeightsTest.py': 'ngsolve',
         'allExudynModulesTest.py': 'stable_baselines3',  #the RL part; skipped without it
         }
 

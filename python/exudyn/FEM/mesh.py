@@ -203,7 +203,10 @@ class _MeshMixin:
 
 
     def GetNodeWeightsFromSurfaceAreas(self, nodeList, normalizeWeights=True):
-        """return list of node weights based on surface triangle areas; surface triangles are identified as such for which all nodes of a triangle are on the surface
+        """return list of node weights based on surface triangle areas; surface triangles are identified as such for which all nodes of a triangle are on the surface;
+        a 3-node triangle gives a third of its area A to each corner, a 6-node triangle of a quadratic mesh ('Trigs6', for
+        every mesh source) A/19 to each corner and 16A/57 to each mid node, the lumped (HRZ) mass of the face scaled to its
+        area, so that every node of a quadratic interface carries weight
 
         Args:
             nodeList: list of local (Position) node numbers
@@ -226,6 +229,11 @@ class _MeshMixin:
             raise ValueError('GetNodeWeightsFromSurfaces: only works for one node set!')
             
         trigList = self.surface[0]['Trigs']
+        nodesPerTrig = 3
+        if 'Trigs6' in self.surface[0] and len(self.surface[0]['Trigs6']) != 0:
+            trigList = self.surface[0]['Trigs6'] #corners, then the mid nodes
+            nodesPerTrig = 6
+        nodeFractions = [1/3]*3 if nodesPerTrig == 3 else [1/19]*3 + [16/57]*3
         nNodes = self.NumberOfNodes()
         
         #build a node list, which contains !=-1 for every node in nodelist
@@ -239,15 +247,12 @@ class _MeshMixin:
         localSurfaceTrigs = []
         weights = np.zeros(len(nodeList))
         for trig in trigList: #if all nodes are on surface, also trig is on surface ... (except rare events, which are not considered)
-            if (globalToLocal[trig[0]] != -1 and #zero means that node is not on local surface
-                globalToLocal[trig[1]] != -1 and
-                globalToLocal[trig[2]] != -1 ):
+            if all(globalToLocal[k] != -1 for k in trig): #-1: the node is not in nodeList
                 localSurfaceTrigs += [trig]
                 A = ComputeTriangleArea(femNodes[trig[0]], femNodes[trig[1]], femNodes[trig[2]]) #always positive
                 localSurfaceAreas += [A]
-                #now add areas weighted to nodes:
-                for k in trig:
-                    weights[globalToLocal[k]] += A/3 #add area to every node
+                for (k, fraction) in zip(trig, nodeFractions):
+                    weights[globalToLocal[k]] += A*fraction
                     
         
         totalArea = sum(localSurfaceAreas)
