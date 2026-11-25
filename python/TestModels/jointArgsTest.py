@@ -126,6 +126,8 @@ simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.solution.file.writePeriod = 0.01 #store every 10 ms
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 # simulationSettings.timeIntegration.realtime.active = True
 simulationSettings.timeIntegration.newton.useModifiedNewton = True
 
@@ -144,8 +146,8 @@ if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop()
 
-# if not testIsActive:
-#     mbs.SolutionViewer()
+if not testIsActive:
+    mbs.SolutionViewer()
 
 #+++++++++++++++++++++++++++++++++++++++++++++
 uTotal = 0.1*sum(mbs.GetNodeOutput(n1, exu.OutputVariableType.CoordinatesTotal) )

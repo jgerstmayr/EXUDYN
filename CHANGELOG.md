@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 828 | 1.13.897 |
+| 1.13 | Newborn | 829 | 1.13.898 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.898** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The solution stored in memory: solution.storeInternal, a size limit, mbs.GetSolutionData and SolutionViewer without a file (#3710)
+  - description: The coordinates of a simulation are written only to the solution file, a problem for tests, parallel runs and the creation and deletion of files. As the sensors with storeInternal, the coordinates are kept in memory at the times of solution.file.writePeriod, with the quantities of solution.file.export and its append mode, in a small storage class of the system with rows of their own sizes (data coordinates may grow), a size limit in MB (50 by default, -1 unlimited) with a warning when it is reached. mbs.GetSolutionData returns the internal data or the solution file, the file preferred when the internal data reached the limit; SolutionViewer uses it and runs without a file, so that test models need not write solution files. Design: docs/dev/design/solutionStorage.md.
+  - **notes:** simulationSettings.solution.storeInternal keeps the rows of the solution - at solution.file.writePeriod, with the quantities of solution.file.export - in memory, up to solution.internalSizeLimit (50 MB, 0: no limit), with a warning at the limit; mbs.GetSolutionData() returns them or the solution file, mbs.ResetSolutionData() frees them, and mbs.SolutionViewer() shows them without a file; the test models keep their solution in memory for their SolutionViewer instead of writing files.
+  - date resolved: **2026-11-25 01:46**, date raised: 2026-11-24
 - **1.13.897** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveCircles: the description of visualization show names circleTiling/2 for the tiling of curved segments, the code uses contact.tilingCurves; the kind text says it acts only with penetration and a pressing force (#3714)
   - description: VObjectContactCurveCircles.show says circleTiling/2 is used for the tiling of non-straight segments; the drawing uses visualizationSettings.contact.tilingCurves (its drawingSettings say so correctly). definitions/itemKindDefinitions.py says the item is active only with a penetration and a pressing force; the code switches its contact regions by geometry, and within a kept region the force can pull with a negative penetration during the iteration.
   - **notes:** ObjectContactCurveCircles: the description of its drawing names contact.tilingCurves for the curved segments, and the contact section says that it switches its regions by the geometry.

@@ -77,7 +77,8 @@ sims.timeIntegration.endTime = tEnd
 sims.timeIntegration.numberOfSteps = int(tEnd/h) #original: 1e-3, fails now in Newton
 sims.timeIntegration.verboseMode = 0
 sims.timeIntegration.stepInformation = 3 #do not show step reduction
-sims.solution.file.name = 'solution/coordinatesSolution.txt'
+sims.solution.file.write = False
+sims.solution.storeInternal = not testIsActive #for the SolutionViewer
 # sims.timeIntegration.newton.absoluteTolerance = 1e-8
 # sims.timeIntegration.newton.relativeTolerance = 1e-6
 
@@ -109,7 +110,6 @@ if not testIsActive and False:
     SC.visualizationSettings.general.autoFitScene = False
     SC.visualizationSettings.general.graphicsUpdateInterval=0.02
     
-    sol = LoadSolutionFile('solution/coordinatesSolution.txt', safeMode=True)#, maxRows=100)
     exu.Print('start SolutionViewer')
-    mbs.SolutionViewer(sol)
+    mbs.SolutionViewer()
 

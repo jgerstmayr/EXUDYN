@@ -111,7 +111,7 @@ u = np.sum(results[0][0:3]) + passed
 
 if not testIsActive: #the Python user items, drawn: the bodies by CreateRigidBody, the connectors by their user functions
     (mbs, bodies) = Build(True, False)
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     mbs.GetSystemContainer().visualizationSettings.general.renderWindowString = 'the Python user items, intrinsic formulation'
     mbs.SolutionViewer()

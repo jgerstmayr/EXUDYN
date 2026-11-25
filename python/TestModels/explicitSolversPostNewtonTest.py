@@ -44,7 +44,8 @@ def Solve(mbs, endTime, numberOfSteps, solverType, useRecommendedStepSize=True, 
     simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize = useRecommendedStepSize
     simulationSettings.timeIntegration.numberOfSteps = numberOfSteps
     simulationSettings.timeIntegration.endTime = endTime
-    simulationSettings.solution.file.write = not testIsActive and show != '' #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and show != '' #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = endTime/numberOfSteps
     mbs.SolveDynamic(simulationSettings, solverType=getattr(exu.DynamicSolverType, solverType))
     if not testIsActive and show != '':

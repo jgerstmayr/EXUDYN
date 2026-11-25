@@ -52,7 +52,8 @@ def Solve(mbs, solverType, endTime, numberOfSteps, show=False, **implicitSetting
     s.timeIntegration.automaticStepSize = True #DOPRI5 only
     for (key, value) in implicitSettings.items():
         setattr(s.timeIntegration.generalizedAlpha, key, value)
-    s.solution.file.write = show
+    s.solution.file.write = False
+    s.solution.storeInternal = show #for the SolutionViewer
     s.solution.file.writePeriod = 0.001
     mbs.SolveDynamic(s, solverType=solverType)
 

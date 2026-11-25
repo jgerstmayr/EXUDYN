@@ -177,7 +177,8 @@ if not testIsActive:
 stepSize = 1e-4
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.004
 simulationSettings.solution.sensors.writePeriod = stepSize  #output interval
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)

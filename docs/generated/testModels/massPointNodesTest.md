@@ -71,7 +71,8 @@ def Pendulum(nodeKind, is2D, explicit):
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = 0.5
     settings.timeIntegration.numberOfSteps = 2000 if explicit else 200
-    settings.solutionSettings.writeSolutionToFile = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveDynamic(settings, solverType=exu.DynamicSolverType.RK44 if explicit else exu.DynamicSolverType.GeneralizedAlpha)
     return SC, mbs, mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 
@@ -110,7 +111,7 @@ def Cantilever(tipMass):
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.staticSolver.verboseMode = 0
-    settings.solutionSettings.writeSolutionToFile = False
+    settings.solution.file.write = False
     mbs.SolveStatic(settings)
     return -mbs.GetNodeOutput(tipNode, exu.OutputVariableType.Displacement)[1]
 

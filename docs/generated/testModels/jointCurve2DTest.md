@@ -43,15 +43,15 @@ viewers = [] #the systems shown after the run, without testIsActive
 checks = []
 g = 9.81
 
-def Settings(tEnd, steps, solutionFile=''):
+def Settings(tEnd, steps, show=False):
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = tEnd
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False #ObjectJointSliding2D has no velocity level
-    settings.solution.file.write = solutionFile != '' and not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = show and not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = 0.01
-    settings.solution.file.name = solutionFile
     return settings
 
 #(a) a mass point on a pinned cable under gravity, moving along it
@@ -77,7 +77,7 @@ def CableSlider(joint, tEnd=0.5, steps=1000):
         mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'], elementShape=(joint == 'elements')))
         oJoint = mbs.AddObject(ObjectJointCurve2D(markerNumbers=[mMass, mCurve], nodeNumber=nData))
     mbs.Assemble()
-    mbs.SolveDynamic(Settings(tEnd, steps, 'solution/jointCurve2DTestCable.txt' if joint == 'elements' else ''))
+    mbs.SolveDynamic(Settings(tEnd, steps, show=(joint == 'elements')))
     return (SC, mbs, mbs.GetObjectOutput(oJoint, exu.OutputVariableType.SlidingCoordinate),
             np.array(mbs.GetObjectOutputBody(mass, exu.OutputVariableType.Position)))
 
@@ -91,7 +91,7 @@ viewers.append((SCa, mbsA))
 
 #(b) a 2D rigid body in a valley of 2D geometrically exact beams, its rotation locked to the tangent
 R, nElements = 1., 8
-def Valley(tEnd, steps, solutionFile=''):
+def Valley(tEnd, steps, show=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard([0, 0.5*R, -0.1], size=3)])
@@ -117,7 +117,7 @@ def Valley(tEnd, steps, solutionFile=''):
     joint = mbs.AddObject(ObjectJointCurve2D(markerNumbers=[mBody, mCurve], nodeNumber=nData, constrainRotation=True))
     sensor = mbs.AddSensor(SensorObject(objectNumber=joint, outputVariableType=exu.OutputVariableType.SlidingCoordinate, storeInternal=True))
     mbs.Assemble()
-    settings = Settings(tEnd, steps, solutionFile)
+    settings = Settings(tEnd, steps, show)
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     mbs.SolveDynamic(settings)
     return SC, mbs, settings, joint, body, mCurve, sensor
@@ -158,7 +158,7 @@ def JacobianError(mbs, settings, joint):
 
 _, mbsB, settingsB, jointB, bodyB, _, _ = Valley(0.1, 100)
 jacobianError, multipliers = JacobianError(mbsB, settingsB, jointB)
-SCb, mbsB, settingsB, jointB, bodyB, mCurveB, sensorB = Valley(1.5, 1500, 'solution/jointCurve2DTestValley.txt')
+SCb, mbsB, settingsB, jointB, bodyB, mCurveB, sensorB = Valley(1.5, 1500, show=True)
 sValley = mbsB.GetObjectOutput(jointB, exu.OutputVariableType.SlidingCoordinate)
 sMax = np.max(mbsB.GetSensorStoredData(sensorB)[:, 1]) #through the bottom of the valley at s = pi R/2
 drift = np.max(np.abs(mbsB.GetObjectOutput(jointB, exu.OutputVariableType.ConstraintEquation)))

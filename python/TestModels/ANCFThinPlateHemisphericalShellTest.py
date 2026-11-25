@@ -58,7 +58,7 @@ symmetryYZPlane = [0, 4, 5, 6]          #meridian at azimuth 90 degrees (right e
 def RunModel(numberOfElements, showGraphics=False):
     """Nonlinear case: the quarter of the shell under P/2 at A and B.
     @param numberOfElements: number of elements along each side of the quarter
-    @param showGraphics: True: renderer during the solution, and the solution file for the SolutionViewer
+    @param showGraphics: True: renderer during the solution, and the solution in memory for the SolutionViewer
     @return: (V_A, -U_B, mbs), the radial displacements at A (outwards) and B (inwards) and the solved system"""
     systemContainer = exu.SystemContainer()
     mbs = systemContainer.AddSystem()
@@ -94,7 +94,8 @@ def RunModel(numberOfElements, showGraphics=False):
     simulationSettings.staticSolver.newton.relativeTolerance = 1e-9    #converged (Newton stagnates near 2e-10 on this curved mesh)
     simulationSettings.staticSolver.newton.absoluteTolerance = 1e-10
     simulationSettings.staticSolver.verboseMode = 1 if showGraphics else 0
-    simulationSettings.solution.file.write = showGraphics          #only the SolutionViewer reads it
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = showGraphics #for the SolutionViewer
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 
     if showGraphics:

@@ -76,7 +76,8 @@ def Run(mu, stepSize=1e-5, tEnd=0.02):
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
     simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
-    simulationSettings.solution.file.write = not testIsActive and mu != 0 #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and mu != 0 #for the SolutionViewer
     simulationSettings.solution.file.writePeriod = stepSize*10
     simulationSettings.solution.sensors.writePeriod = stepSize*10
     mbs.SolveDynamic(simulationSettings)

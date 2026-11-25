@@ -25,7 +25,7 @@ import exudyn.graphics as graphics
 from exudyn.beams import GenerateBeamElementsAlongLine
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer
 
 errors = 0 #the number of failed checks
 
@@ -120,7 +120,8 @@ u = 0
 for (element, locks) in [('cable', [0,1,1]), ('cable', [0,0,0]), ('beam', [1,1,1]), ('beam', [0,1,1])]:
     (model, simulationSettings) = Model(element, locks)
     show = (element == 'beam' and locks[0] == 1 and not testIsActive)
-    simulationSettings.solution.file.write = show
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = show #for the SolutionViewer
     mbs = model['mbs']
     objectType = mbs.GetObject(model['elements'][0])['objectType'] #the name AddObject takes back (#3502)
     Check(objectType == {'cable': 'ANCFCable', 'beam': 'ANCFBeam'}[element], 'objectType ' + objectType)

@@ -104,7 +104,8 @@ for user in [False, True]:
     settings.timeIntegration.newton.relativeTolerance = 1e-12
     settings.timeIntegration.newton.absoluteTolerance = 1e-14
     show = not testIsActive and user
-    settings.solution.file.write = show
+    settings.solution.file.write = False
+    settings.solution.storeInternal = show #for the SolutionViewer
     mbs.SolveDynamic(settings)
     if show:
         mbs.SolutionViewer()

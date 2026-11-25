@@ -59,7 +59,8 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 500
 simulationSettings.timeIntegration.endTime = 1
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
     mbs.SolutionViewer()

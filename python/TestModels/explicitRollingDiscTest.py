@@ -66,7 +66,8 @@ def ContactPosition(drop, solverType, stepFactor, show=False):
     simulationSettings.timeIntegration.newton.useModifiedNewton = False
     simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.5
     simulationSettings.timeIntegration.automaticStepSize = True #used by DOPRI5 only
-    simulationSettings.solution.file.write = show
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = show #for the SolutionViewer
     simulationSettings.solution.file.writePeriod = 0.002
     mbs.SolveDynamic(simulationSettings, solverType=solverType)
     if show:

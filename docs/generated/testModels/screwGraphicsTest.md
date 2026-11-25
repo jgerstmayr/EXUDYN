@@ -33,7 +33,7 @@ import exudyn.graphics as graphics
 import exudyn.machines as machines
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 u = 0. #the test result: sums of checked quantities
 errors = 0 #the number of failed checks
@@ -145,7 +145,8 @@ simulationSettings.timeIntegration.numberOfSteps = 2000
 simulationSettings.timeIntegration.endTime = endTime
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-12
-simulationSettings.solution.file.write = not testIsActive
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 if not testIsActive:
     SC.visualizationSettings.view0.scene.drawWorldBasis = True

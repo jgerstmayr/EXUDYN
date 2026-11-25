@@ -78,8 +78,8 @@ def Cantilever(kind, force, torque, withGeometry=True):
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.staticSolver.verboseMode = 0
-    settings.solution.file.write = not testIsActive and withGeometry
-    settings.solution.file.name = 'solution/beamSectionOutputDrawingTest' + kind + '.txt'
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive and withGeometry #for the SolutionViewer
     mbs.SolveStatic(settings)
     return SC, mbs, nodes, elements
 

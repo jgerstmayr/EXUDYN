@@ -97,6 +97,7 @@ def Model(user, floating, record=True):
 
 def Settings():
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.timeIntegration.numberOfSteps = 200
     settings.timeIntegration.endTime = 0.2
     settings.timeIntegration.verboseMode = 0
@@ -112,7 +113,7 @@ for floating in [False, True]:
         (SC, mbs, markers) = Model(user, floating)
         settings = Settings()
         show = not testIsActive and user and floating
-        settings.solution.file.write = show
+        settings.solution.storeInternal = show #for the SolutionViewer
         mbs.SolveDynamic(settings)
         if show:
             mbs.SolutionViewer()

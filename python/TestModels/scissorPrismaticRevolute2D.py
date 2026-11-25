@@ -52,7 +52,8 @@ simulationSettings.timeIntegration.numberOfSteps = int(1*f)
 simulationSettings.timeIntegration.endTime = 0.02*f #make small steps to see something during simulation
 simulationSettings.solution.file.writePeriod = simulationSettings.timeIntegration.endTime/5000
 
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.show.computationTime = True
 simulationSettings.timeIntegration.verboseMode = 1
 #simulationSettings.timeIntegration.verboseModeFile = 0
@@ -68,7 +69,6 @@ simulationSettings.timeIntegration.adaptiveStep = False
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 
 simulationSettings.timeIntegration.generalizedAlpha.computeInitialAccelerations = True
-simulationSettings.solution.file.name= "solution/coordinatesSolution.txt"
 
 
 simulationSettings.show.computationTime = False
@@ -205,6 +205,7 @@ for case in range(2):
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer() #the last case
 
 #factor 1e-2: 32bit version shows larger differences ...
 exu.sys['testResult'] = 1e-2*(resUy + resIt)

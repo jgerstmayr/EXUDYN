@@ -81,7 +81,7 @@ if not testIsActive:
     mbs.SetPreStepUserFunction(0)
     simulationSettings.timeIntegration.numberOfSteps = 1000
     simulationSettings.timeIntegration.endTime = 2
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     v.raytracer.numberOfThreads = 0
     mbs.SolveDynamic(simulationSettings)
     mbs.SolutionViewer()

@@ -101,7 +101,8 @@ def Run(nodeType, h, tEnd, pythonLieGroup=False, keep=False):
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.timeIntegration.explicit.useLieGroupIntegration = True
-    simulationSettings.solution.file.write = keep and not testIsActive
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = keep and not testIsActive #for the SolutionViewer
     simulationSettings.solution.file.writePeriod = 0.005
     if pythonLieGroup: #the Lie group RK4 of exudyn.lieGroupIntegration, as Newton function of the implicit solver
         simulationSettings.timeIntegration.generalizedAlpha.computeInitialAccelerations = False

@@ -133,7 +133,8 @@ def Drop(kind, law, z0=z0, vx=0, mu=0, frictionProportionalZone=1e-3, sensorType
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.solution.sensors.writePeriod = tEnd/nSteps
-    simulationSettings.solution.file.write = not testIsActive and show #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and show #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and show:
         SC.visualizationSettings.openGL.light0.shadow = 0.3

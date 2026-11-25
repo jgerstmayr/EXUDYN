@@ -85,7 +85,8 @@ def Model(useTree, nodeType, solver, steps=1600, tEnd=0.4):
     s.timeIntegration.newton.relativeTolerance = 1e-12
     s.timeIntegration.newton.absoluteTolerance = 1e-14
     s.timeIntegration.newton.useModifiedNewton = False
-    s.solution.file.write = not testIsActive and solver == exu.DynamicSolverType.RK44 #for the SolutionViewer
+    s.solution.file.write = False
+    s.solution.storeInternal = not testIsActive and solver == exu.DynamicSolverType.RK44 #for the SolutionViewer
     mbs.SolveDynamic(s, solverType=solver, showHints=False)
     if not testIsActive and solver == exu.DynamicSolverType.RK44:
         mbs.SolutionViewer()

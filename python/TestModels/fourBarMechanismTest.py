@@ -81,7 +81,8 @@ simulationSettings = exu.SimulationSettings() #takes currently set values or def
 f = 2000
 simulationSettings.timeIntegration.numberOfSteps = 1*f
 simulationSettings.timeIntegration.endTime = 0.001*f
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = simulationSettings.timeIntegration.endTime/500
 simulationSettings.show.computationTime = False
 simulationSettings.show.statistics = False
@@ -123,3 +124,5 @@ exu.Print('solution of fourbar mechanism =',u)
 
 exu.sys['testResult'] = u
 
+if not testIsActive:
+    mbs.SolutionViewer()

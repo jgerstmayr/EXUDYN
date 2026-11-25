@@ -57,7 +57,8 @@ def Beam(nElements, force=0, moment=0, dynamic=False, show=False):
         mbs.AddLoad(LoadTorqueVector(markerNumber=mTip, loadVector=[0, 0, moment]))
         mbs.Assemble()
         simulationSettings.staticSolver.numberOfLoadSteps = 10 if moment != 0 else 1
-        simulationSettings.solution.file.write = not testIsActive and show #for the SolutionViewer
+        simulationSettings.solution.file.write = False
+        simulationSettings.solution.storeInternal = not testIsActive and show #for the SolutionViewer
         mbs.SolveStatic(simulationSettings)
         if not testIsActive and show:
             SC.visualizationSettings.general.renderWindowString = 'case 2: tip moment, half circle, 4 quadratic elements, static'

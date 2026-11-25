@@ -54,7 +54,8 @@ tip = [mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(
 mbs.Assemble()
 
 settings = exu.SimulationSettings()
-settings.solution.file.write = not testIsActive
+settings.solution.file.write = False
+settings.solution.storeInternal = not testIsActive #for the SolutionViewer
 settings.staticSolver.verboseMode = 0
 settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 for deflection in [0.04, 0.08, 0.12]: #the elastic limit at about 0.067

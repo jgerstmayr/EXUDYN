@@ -20,6 +20,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface, rigidBodyUtilities and systemUtilities
 import numpy as np
 
+testIsActive = exu.sys.get('testIsActive', False)
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
@@ -71,6 +72,7 @@ simulationSettings.timeIntegration.numberOfSteps = 500
 simulationSettings.timeIntegration.endTime = 1
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.sensors.writePeriod = 0.01
 mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.TrapezoidalIndex2, index2CheckConstraints=False)
 
@@ -101,3 +103,6 @@ u = sum(checks) - len(checks) + values[3] + positionDrift
 exu.Print('solution of systemUtilitiesTest=', u)
 
 exu.sys['testResult'] = u
+
+if not testIsActive:
+    mbs.SolutionViewer()

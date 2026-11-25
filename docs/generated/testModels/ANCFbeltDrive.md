@@ -279,8 +279,8 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
 
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-simulationSettings.solution.file.name = 'solution/coordinatesSolution.txt'
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.005
 simulationSettings.solution.sensors.writePeriod = 0.001
 #simulationSettings.show.computationTime = True
@@ -340,7 +340,7 @@ if not testIsActive:
     SC.visualizationSettings.general.graphicsUpdateInterval=0.02
     
     exu.Print('start SolutionViewer')
-    mbs.SolutionViewer() #the solution file the solver wrote, also in EXUDYN_OUTPUTDIRECTORY (#3580)
+    mbs.SolutionViewer()
 
 
 if not testIsActive: 

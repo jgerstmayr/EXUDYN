@@ -168,7 +168,7 @@ for (parameters, size) in [({}, 4), ({'rollingFriction': 0.1}, 4), ({'drillingFr
 if not testIsActive: #run alone: the sphere rolling to rest
     SC, mbs, body, contact = Sphere(velocity=[v0, 0, 0], angularVelocity=[0, v0/r, 0], rollingFriction=muR)
     settings = Settings(3.)
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 0.01
     SC.visualizationSettings.nodes.showBasis = True
     SC.visualizationSettings.nodes.basisSize = 1.25*r

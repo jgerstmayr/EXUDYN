@@ -102,7 +102,7 @@ if not testIsActive:
     simulationSettings = Settings(exu.LinearSolverType.EigenSparse)
     simulationSettings.timeIntegration.numberOfSteps = 200
     simulationSettings.timeIntegration.endTime = 0.02
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     mbs.SolutionViewer()
 

@@ -109,7 +109,8 @@ for i, p in enumerate(listP):
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
 simulationSettings.solution.file.writePeriod = 0.02
-simulationSettings.solution.file.write = not testIsActive
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = endTime
 simulationSettings.timeIntegration.verboseMode = 1

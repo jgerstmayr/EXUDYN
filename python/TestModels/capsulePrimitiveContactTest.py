@@ -116,7 +116,8 @@ checks += [abs(mbs.GetObjectOutput(oDistance, exu.OutputVariableType.Distance) -
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 1
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 
 heights = []

@@ -98,7 +98,8 @@ simulationSettings.timeIntegration.generalizedAlpha.useNewmark = True
 simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints = True
 simulationSettings.solution.file.information = "Rigid pendulum with switching constraints"
 simulationSettings.show.statistics = False
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 #(not testIsActive) = True
 if not testIsActive: 

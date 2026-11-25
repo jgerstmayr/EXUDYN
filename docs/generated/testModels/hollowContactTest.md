@@ -98,7 +98,8 @@ checks += [refused]
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 2000
 simulationSettings.timeIntegration.endTime = 1
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 
 heights = [mbs.GetNodeOutput(n, exu.OutputVariableType.Position)[2] for n in [nShaft, nLong, nCone]]

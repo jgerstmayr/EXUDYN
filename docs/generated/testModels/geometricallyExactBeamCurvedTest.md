@@ -66,7 +66,8 @@ def Bend(force):
     simulationSettings.staticSolver.numberOfLoadSteps = 20
     simulationSettings.staticSolver.newton.relativeTolerance = 1e-10
     simulationSettings.staticSolver.newton.absoluteTolerance = 1e-6 #P = 0 has no load to measure the residual against: its round-off differs between platforms
-    simulationSettings.solution.file.write = not testIsActive and force == 600 #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and force == 600 #for the SolutionViewer
     mbs.SolveStatic(simulationSettings)
     if not testIsActive and force == 600:
         mbs.SolutionViewer()

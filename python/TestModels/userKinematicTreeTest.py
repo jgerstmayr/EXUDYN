@@ -67,6 +67,7 @@ def Model(user, record=False, loads=False):
 def MassMatrixAndForces(mbs, q, q_t):
     """the mass matrix and the right-hand side of the system at the coordinates q, q_t"""
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
     mbs.systemData.SetODE2Coordinates(q)
@@ -108,7 +109,8 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
         settings.timeIntegration.newton.relativeTolerance = 1e-12
         settings.timeIntegration.newton.absoluteTolerance = 1e-14
         show = not testIsActive and user and record and solverType == exu.DynamicSolverType.RK44
-        settings.solution.file.write = show
+        settings.solution.file.write = False
+        settings.solution.storeInternal = show #for the SolutionViewer
         mbs.SolveDynamic(settings, solverType=solverType)
         if show:
             mbs.SolutionViewer()

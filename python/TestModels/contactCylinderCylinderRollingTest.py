@@ -218,7 +218,7 @@ Check(mbs.GetNode(mbs.GetObject(contact)['nodeNumber'])['numberOfDataCoordinates
 if not testIsActive: #run alone: the cylinder spinning to rest
     SC, mbs, body, contact = Cylinder(spinning=True, angularVelocity=omega0, rollingFriction=muR)
     settings = Settings(3.)
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 0.01
     mbs.SolveDynamic(settings)
     SC.visualizationSettings.view0.scene.drawWorldBasis = True

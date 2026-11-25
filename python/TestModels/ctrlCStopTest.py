@@ -58,7 +58,8 @@ def Solve(static=False, presses=1, throwError=False):
     simulationSettings.staticSolver.numberOfLoadSteps = 100
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.staticSolver.verboseMode = 0
-    simulationSettings.solution.file.write = not testIsActive
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
     exu.special.solver.throwErrorWithCtrlC = throwError
     exception = None

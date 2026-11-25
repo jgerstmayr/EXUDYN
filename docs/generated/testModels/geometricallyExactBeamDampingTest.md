@@ -64,6 +64,7 @@ def JacobianVelocities(nodeType, numerical):
     s.timeIntegration.newton.numericalDifferentiation.doSystemWideDifferentiation = numerical
     s.timeIntegration.newton.numericalDifferentiation.relativeEpsilon = 1e-6
     s.linearSolver.solverType = exu.LinearSolverType.EXUdense
+    s.solution.file.write = False
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, s)
     n = mbs.systemData.ODE2Size()
@@ -114,8 +115,8 @@ def Cantilever(kind, cDamping):
     settings.timeIntegration.endTime = 1.
     settings.timeIntegration.numberOfSteps = 2000
     settings.timeIntegration.generalizedAlpha.spectralRadius = 1.
-    settings.solution.file.write = not testIsActive
-    settings.solution.file.name = 'solution/geometricallyExactBeamDampingTest' + kind + str(cDamping) + '.txt'
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveDynamic(settings)
     z = mbs.GetSensorStoredData(sTip)[:, 3]
     peaks = [-z[i] for i in range(1, len(z) - 1) if z[i] < z[i - 1] and z[i] <= z[i + 1]] #the largest deflections downwards

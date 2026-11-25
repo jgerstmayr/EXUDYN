@@ -22,7 +22,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer
 
 errors = 0 #the number of failed checks
 
@@ -91,7 +91,8 @@ def Pendulum(userMarker):
                                                         mbs.AddMarker(MarkerNodePosition(nodeNumber=nMoving))], distance=L))
     mbs.Assemble()
     simulationSettings = Settings(400, 1.)
-    simulationSettings.solution.file.write = userMarker and not testIsActive
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = userMarker and not testIsActive #for the SolutionViewer
     simulationSettings.timeIntegration.newton.useModifiedNewton = True #the Jacobian of the user marker has no derivative
     mbs.SolveDynamic(simulationSettings)
     return (SC, mbs, np.array(mbs.GetNodeOutput(nMoving, exu.OutputVariableType.Position)))

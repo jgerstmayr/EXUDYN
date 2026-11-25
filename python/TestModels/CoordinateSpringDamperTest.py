@@ -72,7 +72,8 @@ simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.show.statistics = False
 
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1 #SHOULD work with 0.9 as well
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 if not testIsActive: 
     SC.renderer.Start()

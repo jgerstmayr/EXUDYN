@@ -63,7 +63,8 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 4000
 simulationSettings.timeIntegration.endTime = 1
 simulationSettings.solution.sensors.writePeriod = simulationSettings.timeIntegration.endTime/simulationSettings.timeIntegration.numberOfSteps
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 
 deltaElastic = -mbs.GetObjectOutput(cElastic, exu.OutputVariableType.Distance)

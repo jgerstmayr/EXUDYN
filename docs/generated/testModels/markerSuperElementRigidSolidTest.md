@@ -50,7 +50,7 @@ if testIsActive:
     (divisions, rotations, loadSteps) = ([10, 1, 1], [1.], 5)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def Cantilever(phi, mode, writeSolution=False):
+def Cantilever(phi, mode, storeSolution=False):
     """the cantilever with the end moment of the elastica phi on a marker of rotationMode mode; returns the rotation of
     the end face and the Newton iterations"""
     SC = exu.SystemContainer()
@@ -72,7 +72,8 @@ def Cantilever(phi, mode, writeSolution=False):
     sFace = mbs.AddSensor(SensorMarker(markerNumber=mFace, outputVariableType=exu.OutputVariableType.RotationMatrix, storeInternal=True))
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = writeSolution
+    settings.solution.file.write = False
+    settings.solution.storeInternal = storeSolution #for the SolutionViewer
     settings.staticSolver.numberOfLoadSteps = loadSteps
     settings.staticSolver.verboseMode = 0
     settings.staticSolver.newton.relativeTolerance = 1e-10
@@ -93,7 +94,7 @@ for phi in rotations:
         testResult += phiFace
 
 if not testIsActive: #the bent cantilever with the best fit in the renderer
-    (phiFace, newtonSteps, mbs) = Cantilever(rotations[-1], RM.BestFit, writeSolution=True)
+    (phiFace, newtonSteps, mbs) = Cantilever(rotations[-1], RM.BestFit, storeSolution=True)
     mbs.SolutionViewer()
 
 exu.Print('solution of markerSuperElementRigidSolidTest=', testResult)

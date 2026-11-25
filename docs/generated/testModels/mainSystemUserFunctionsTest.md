@@ -179,6 +179,8 @@ for case in caseList:
     simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.solution.file.information = 'CASE: '+case
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.show.statistics = True
     simulationSettings.timeIntegration.verboseMode = 1
     

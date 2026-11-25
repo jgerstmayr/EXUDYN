@@ -102,7 +102,8 @@ def Model(isUser):
     mbs.Assemble()
 
     simulationSettings = exu.SimulationSettings()
-    simulationSettings.solution.file.write = not testIsActive and isUser
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and isUser #for the SolutionViewer
     simulationSettings.solution.file.writePeriod = 0.005
     simulationSettings.solution.sensors.writePeriod = stepSize
     simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
@@ -112,7 +113,7 @@ def Model(isUser):
     simulationSettings.timeIntegration.verboseMode = 0
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and isUser:
-        mbs.SolutionViewer() #it reads the solution file of this run
+        mbs.SolutionViewer() #the solution of this run
     velocity = mbs.GetSensorStoredData(sVelocity)[:, 2]
     return mbs.GetNodeOutput(mbs.GetObject(body)['nodeNumber'], exu.OutputVariableType.Position)[1], velocity
 

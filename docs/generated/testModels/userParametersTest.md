@@ -33,7 +33,7 @@ import exudyn.cMath as cMath
 import exudyn.graphics as graphics
 import numpy as np
 esym = exu.symbolic
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 pointGraphics = graphics.Sphere(radius=0.1, color=graphics.color.red, nTiles=16) #the mass point, moved by the positionUserFunction
 
 #the layout of the parameters of this kind of user body
@@ -90,13 +90,13 @@ def Solve(kind, changedStiffness=None, constantMassMatrix=False, show=False):
         mbs.SetObjectParameter(bodies[1], 'parameters', layout.ToVector({'mass': values[1]['mass'], 'stiffness': changedStiffness}))
     mbs.Assemble()
     if show and not testIsActive:
-        simulationSettings.solution.file.write = True
+        simulationSettings.solution.storeInternal = True #for the SolutionViewer
         SC.renderer.Start()
     mbs.SolveDynamic(simulationSettings)
     if show and not testIsActive:
         SC.renderer.Stop()
-        mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-        simulationSettings.solution.file.write = False
+        mbs.SolutionViewer()
+        simulationSettings.solution.storeInternal = False
     return [mbs.GetObjectOutputBody(body, exu.OutputVariableType.Displacement, localPosition=[0, 0, 0])[0] for body in bodies]
 
 python = Solve('python')

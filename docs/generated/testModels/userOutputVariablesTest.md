@@ -32,7 +32,7 @@ import exudyn.cMath as cMath
 import exudyn.graphics as graphics
 import numpy as np
 esym = exu.symbolic
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 pointGraphics = graphics.Sphere(radius=0.1, color=graphics.color.red, nTiles=16) #the mass point, moved by the positionUserFunction
 OVT = exu.OutputVariableType
 
@@ -97,13 +97,13 @@ def Solve(kind, show=False):
     sensor = mbs.AddSensor(SensorBody(bodyNumber=body, outputVariableType=OVT.PotentialEnergy, storeInternal=True))
     mbs.Assemble()
     if show and not testIsActive:
-        simulationSettings.solution.file.write = True
+        simulationSettings.solution.storeInternal = True #for the SolutionViewer
         SC.renderer.Start()
     mbs.SolveDynamic(simulationSettings)
     if show and not testIsActive:
         SC.renderer.Stop()
-        mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-        simulationSettings.solution.file.write = False
+        mbs.SolutionViewer()
+        simulationSettings.solution.storeInternal = False
     #a single value comes as float, the symbolic function gives three values for every type
     outputs = [np.atleast_1d(mbs.GetObjectOutputBody(body, variable, localPosition=[0, 0, 0]))
                for variable in [OVT.StrainLocal, OVT.PotentialEnergy, OVT.AccelerationLocal]]

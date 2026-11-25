@@ -141,7 +141,7 @@ simulationSettings.solution.file.write=False
 fact = 200
 simulationSettings.timeIntegration.numberOfSteps = 1*fact
 simulationSettings.timeIntegration.endTime = 0.001*fact*0.5
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = simulationSettings.timeIntegration.endTime/fact
 simulationSettings.timeIntegration.verboseMode = 1
 

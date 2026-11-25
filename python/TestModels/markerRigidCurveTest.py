@@ -97,7 +97,8 @@ s = exu.SimulationSettings()
 s.timeIntegration.endTime = 0.5
 s.timeIntegration.numberOfSteps = 100
 s.timeIntegration.verboseMode = 0
-s.solution.file.write = not testIsActive
+s.solution.file.write = False
+s.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(s)
 values += Compare('(1) rigid body', mbs, mCurve, mBody, sList)
 CheckJacobian('(1) rigid body', mbs, mCurve, 0.6)

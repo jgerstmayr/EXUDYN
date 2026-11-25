@@ -359,8 +359,7 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.solution.file.write = False
 if not testIsActive:
     simulationSettings.solution.file.writePeriod = 0.001
-    simulationSettings.solution.file.write = True
-    simulationSettings.solution.file.name = 'solution/coordinatesSolution.txt'
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
 else:
     simulationSettings.solution.file.export.accelerations = False
     simulationSettings.solution.file.export.velocities = False
@@ -424,7 +423,7 @@ if not testIsActive:
         SC.visualizationSettings.general.graphicsUpdateInterval=0.02
         
         exu.Print('start SolutionViewer')
-        mbs.SolutionViewer() #the solution file the solver wrote, also in EXUDYN_OUTPUTDIRECTORY (#3580)
+        mbs.SolutionViewer()
 
     SC.renderer.Stop() #safely close rendering window!
 

@@ -72,7 +72,8 @@ simulationSettings.timeIntegration.endTime = endTime
 simulationSettings.timeIntegration.numberOfSteps = int(round(endTime / stepSize))
 simulationSettings.timeIntegration.newton.useModifiedNewton = False
 simulationSettings.timeIntegration.verboseMode = 0 if testIsActive else 1
-simulationSettings.solution.file.write = not testIsActive  #only the SolutionViewer reads it
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 
 if not testIsActive:

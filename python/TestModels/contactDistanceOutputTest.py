@@ -78,7 +78,8 @@ tEnd = 0.25
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 250
 simulationSettings.timeIntegration.endTime = tEnd
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 z = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[2]
 errorFall = abs(z - (z0 - 0.5*9.81*tEnd**2))

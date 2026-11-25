@@ -127,7 +127,7 @@ def Setup(name):
     return s
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def Settings(setup, tEnd, writeSolution=False):
+def Settings(setup, tEnd, storeSolution=False):
     stepSize = setup['period']/stepsPerPeriod
     settings = exu.SimulationSettings()
     settings.timeIntegration.endTime = tEnd
@@ -136,7 +136,8 @@ def Settings(setup, tEnd, writeSolution=False):
     settings.timeIntegration.generalizedAlpha.computeInitialAccelerations = False #the load starts from zero
     settings.timeIntegration.newton.relativeTolerance = 1e-8
     settings.timeIntegration.verboseMode = 0
-    settings.solution.file.write = writeSolution #for the SolutionViewer
+    settings.solution.file.write = False
+    settings.solution.storeInternal = storeSolution #for the SolutionViewer
     settings.solution.file.writePeriod = setup['period']/20
     settings.solution.sensors.writePeriod = stepSize
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
@@ -210,7 +211,7 @@ def Reference(setup):
         markers.append(boxMarkers)
     sensors = Build(mbs, setup, markers, tipMarkers + [None]*(3 - len(tipMarkers)))
     timer = time.time()
-    (failed, newtonPerStep) = Solve(mbs, Settings(setup, periodsReference*setup['period'], writeSolution=False))
+    (failed, newtonPerStep) = Solve(mbs, Settings(setup, periodsReference*setup['period'], storeSolution=False))
     return mbs, [mbs.GetSensorStoredData(s) for s in sensors], failed, time.time() - timer
 
 def MassStiffness(fem):
@@ -237,7 +238,7 @@ def ReducedBodies(setup):
         bodies.append([ObjectFFRFreducedOrderInterface(fem), faceNodes])
     return bodies
 
-def Reduced(setup, bodies, mode, tEnd, precomputeMarkerModes=True, writeSolution=False):
+def Reduced(setup, bodies, mode, tEnd, precomputeMarkerModes=True, storeSolution=False):
     """the boxes as ObjectFFRFreducedOrder, connected by GenericJoint on MarkerSuperElementRigid with rotationMode = mode"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -258,7 +259,7 @@ def Reduced(setup, bodies, mode, tEnd, precomputeMarkerModes=True, writeSolution
         markers.append(boxMarkers)
     sensors = Build(mbs, setup, markers, tipMarkers + [None]*(3 - len(tipMarkers)))
     timer = time.time()
-    (failed, newtonPerStep) = Solve(mbs, Settings(setup, tEnd, writeSolution))
+    (failed, newtonPerStep) = Solve(mbs, Settings(setup, tEnd, storeSolution))
     return mbs, [mbs.GetSensorStoredData(s) for s in sensors], failed, newtonPerStep, time.time() - timer
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -324,7 +325,7 @@ if not testIsActive:
     #the default in the renderer: the first setup, a few oscillations
     setup = Setup(setups[0])
     (mbsShow, data, failed, newtonPerStep, cpu) = Reduced(setup, ReducedBodies(setup), RM.Alternative, 4*setup['period'],
-                                                          writeSolution=True)
+                                                          storeSolution=True)
     mbsShow.SolutionViewer()
 
 exu.Print('solution of markerSuperElementRigidBeamTest=', testResult)

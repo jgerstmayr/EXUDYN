@@ -82,7 +82,8 @@ settings.timeIntegration.endTime = 0.4
 settings.timeIntegration.numberOfSteps = 800
 settings.timeIntegration.generalizedAlpha.spectralRadius = 0.9
 settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False
-settings.solution.file.write = not testIsActive
+settings.solution.file.write = False
+settings.solution.storeInternal = not testIsActive #for the SolutionViewer
 settings.solution.file.writePeriod = 0.002
 mbs.SolveDynamic(settings)
 

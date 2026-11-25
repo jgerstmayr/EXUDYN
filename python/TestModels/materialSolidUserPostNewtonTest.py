@@ -109,7 +109,8 @@ def Cantilever(material, numberOfThreads=1):
                                     loadVectorUserFunction=LoadCyclic))
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.timeIntegration.endTime = steps*h
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.verboseMode = 0

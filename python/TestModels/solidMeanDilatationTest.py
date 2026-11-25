@@ -74,6 +74,7 @@ def Model(order, material, **parameters):
 def Jacobians(order, material, numericalJacobian):
     SC, mbs, elements = Model(order, material, meanDilatation=True, numericalJacobian=numericalJacobian)
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
@@ -107,7 +108,9 @@ for order in [1, 2]:
         return sum(mbs.GetObjectOutputBody(e, exu.OutputVariableType.PotentialEnergy, [0, 0, 0]) for e in elements)
     q0 = np.array(mbs.systemData.GetODE2Coordinates())
     solver = exu.MainSolverStatic()
-    solver.InitializeSolver(mbs, exu.SimulationSettings())
+    settings = exu.SimulationSettings()
+    settings.solution.file.write = False
+    solver.InitializeSolver(mbs, settings)
     solver.ComputeODE2RHS(mbs)
     rhs = -np.array(solver.GetSystemResidual())[:len(q0)] #the right-hand side is minus the elastic forces
     energy0 = Energy()
@@ -148,7 +151,8 @@ def TipDeflection(meanDilatation, show=False):
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-    settings.solution.file.write = show
+    settings.solution.file.write = False
+    settings.solution.storeInternal = show #for the SolutionViewer
     settings.staticSolver.verboseMode = 0
     mbs.SolveStatic(settings)
     if show: #run alone: the deflection magnified, the stress xx as contour colors

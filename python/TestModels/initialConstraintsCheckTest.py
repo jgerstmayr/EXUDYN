@@ -46,7 +46,8 @@ def Pendulum(initialVelocity, distance=L, check=True, project=False, show=False)
     simulationSettings.timeIntegration.numberOfSteps = 200
     simulationSettings.timeIntegration.endTime = 0.2
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = not testIsActive and show #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and show #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.001
     simulationSettings.timeIntegration.generalizedAlpha.checkInitialConstraints = check
     simulationSettings.timeIntegration.generalizedAlpha.projectInitialVelocities = project

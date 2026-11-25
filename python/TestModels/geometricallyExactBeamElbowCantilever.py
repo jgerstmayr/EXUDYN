@@ -79,7 +79,8 @@ simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1   #no numerical damping
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-8
 simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-8
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.sensors.writePeriod = stepSize
 
 mbs.SolveDynamic(simulationSettings)

@@ -118,6 +118,7 @@ simulationSettings.timeIntegration.endTime = 0.5
 simulationSettings.timeIntegration.numberOfSteps = 500
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 y = mbs.GetObjectOutputBody(oMass, exu.OutputVariableType.Position)[1]
 Check(abs(y + 0.5) < 1e-10, 'without gravity the mass stays at the unloaded length: ' + str(y))

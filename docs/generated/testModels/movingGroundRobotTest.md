@@ -156,7 +156,8 @@ simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.solution.file.writePeriod = h
 simulationSettings.solution.sensors.writePeriod = h
-simulationSettings.solution.file.write = (not testIsActive)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 # simulationSettings.timeIntegration.realtime.active = True
 # simulationSettings.timeIntegration.realtime.factor = 0.25
 

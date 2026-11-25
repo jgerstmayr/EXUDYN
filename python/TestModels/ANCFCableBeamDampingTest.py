@@ -166,7 +166,8 @@ for loadCase, loadVector in enumerate(loadVectorList):
     
     simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
     simulationSettings.timeIntegration.endTime = tEnd
-    simulationSettings.solution.file.write = useSolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = useSolutionViewer #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = stepSize
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -40,7 +40,7 @@ from exudyn.advancedUtilities import CreateSymbolicUserFunction, ParameterLayout
 import exudyn.graphics as graphics
 import numpy as np
 esym = exu.symbolic
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 SC = exu.SystemContainer()
 
@@ -189,13 +189,13 @@ def Solve(kind, show=False):
     mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)), loadVector=torque))
     mbs.Assemble()
     if show and not testIsActive:
-        simulationSettings.solution.file.write = True
+        simulationSettings.solution.storeInternal = True #for the SolutionViewer
         SC.renderer.Start()
     mbs.SolveDynamic(simulationSettings)
     if show and not testIsActive:
         SC.renderer.Stop()
-        mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-        simulationSettings.solution.file.write = False
+        mbs.SolutionViewer()
+        simulationSettings.solution.storeInternal = False
     values = [np.array(mbs.GetObjectOutputBody(body, output, localPosition=pSpring)) for output in outputs]
     energy = mbs.GetObjectOutputBody(body, exu.OutputVariableType.KineticEnergy, localPosition=[0, 0, 0])
     return values, energy

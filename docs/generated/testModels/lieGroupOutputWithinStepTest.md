@@ -45,6 +45,8 @@ def Run(numberOfSteps, angularVelocity, gravity, show=False):
     simulationSettings.timeIntegration.endTime = 1.
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.solution.sensors.writePeriod = period
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = show #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.RK44)
     if show:
         mbs.SolutionViewer()

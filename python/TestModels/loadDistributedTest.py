@@ -205,7 +205,7 @@ result = np.mean(uOuter)
 if not testIsActive: #the disc, deformed, with the hoop stress at the nodes
     mbs.Reset()
     mbs.Assemble()
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 0
     mbs.SolveStatic(settings)
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal

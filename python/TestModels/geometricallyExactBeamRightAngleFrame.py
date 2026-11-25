@@ -75,7 +75,8 @@ simulationSettings.staticSolver.useLoadFactor = False   #the load follows the us
 simulationSettings.staticSolver.numberOfLoadSteps = 240
 simulationSettings.staticSolver.newton.relativeTolerance = 1e-8
 simulationSettings.staticSolver.newton.absoluteTolerance = 1e-7 #forces of 1 N; the default 1e-10 is below the round-off
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.sensors.writePeriod = 1e-4
 
 mbs.SolveStatic(simulationSettings)

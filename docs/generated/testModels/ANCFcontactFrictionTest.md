@@ -154,7 +154,8 @@ simulationSettings = exu.SimulationSettings() #takes currently set values or def
 fact = 300
 simulationSettings.timeIntegration.numberOfSteps = fact
 simulationSettings.timeIntegration.endTime = 0.0005*fact
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = simulationSettings.timeIntegration.endTime/fact
 #simulationSettings.solution.precision = 4
 #simulationSettings.show.computationTime = True
@@ -229,4 +230,5 @@ exu.Print("test result=",exu.sys['testResult'])
 if not testIsActive: 
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 ```

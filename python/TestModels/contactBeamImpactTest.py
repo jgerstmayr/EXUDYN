@@ -28,7 +28,6 @@ import numpy as np
 testIsActive = exu.sys.get('testIsActive', False)
 
 checks = []
-solutionFiles = [] #each simulation its own solution file, for the SolutionViewer of its system
 
 def Settings(endTime, steps):
     settings = exu.SimulationSettings()
@@ -36,10 +35,9 @@ def Settings(endTime, steps):
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 1. #the trapezoidal rule: no numerical damping
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = endTime/200
-    solutionFiles.append('solution/contactBeamImpactTest' + str(len(solutionFiles)) + '.txt')
-    settings.solution.file.name = solutionFiles[-1]
     return settings
 
 rhoA, L, nElements, radius = 2., 1., 4, 0.02

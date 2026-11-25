@@ -98,7 +98,8 @@ mbs.AddLoad(Torque(markerNumber = mR0Left, loadVector = [0, 0, 10])) #apply torq
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 1
@@ -136,7 +137,7 @@ exu.Print('error errorSliderCrankIndex2=',errorSliderCrankIndex2)
 if not testIsActive: 
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
-    mbs.SolutionViewer() #the index 2 solution, the last one written
+    mbs.SolutionViewer() #the index 2 solution, the last one stored
 
 
 testResult = abs(errorSliderCrankIndex3)+abs(errorSliderCrankIndex2)

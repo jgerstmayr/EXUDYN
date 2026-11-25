@@ -23,6 +23,7 @@ from exudyn.symbolics.systemModel import SymbolicSystem, SymbolicSystemBase
 from exudyn.symbolics.solvers import SolveExplicit, SolveGeneralizedAlpha
 import numpy as np
 
+testIsActive = exu.sys.get('testIsActive', False)
 testError = 0
 def Check(condition, message):
     global testError
@@ -30,12 +31,13 @@ def Check(condition, message):
         exu.Print('symbolicEulerParametersTest: ' + message)
         testError += 1
 
-def Settings(steps, endTime=0.5):
+def Settings(steps, endTime=0.5, show=False):
     settings = exu.SimulationSettings()
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.verboseMode = 0
     settings.solution.file.write = False
+    settings.solution.storeInternal = show and not testIsActive #for the SolutionViewer
     settings.timeIntegration.newton.relativeTolerance = 1e-12
     settings.timeIntegration.newton.absoluteTolerance = 1e-14
     return settings
@@ -64,7 +66,7 @@ def Model(user, joint, jointPosition=[0, 0, 0]):
 
 #the heavy top: the user items against the built-in ones, in Exudyn
 (SC0, mbsBuiltIn) = Model(user=False, joint=True)
-mbsBuiltIn.SolveDynamic(Settings(500))
+mbsBuiltIn.SolveDynamic(Settings(500, show=True))
 (SC1, mbs) = Model(user=True, joint=True)
 mbs.SolveDynamic(Settings(500))
 qBuiltIn = np.array(mbsBuiltIn.systemData.GetODE2Coordinates())
@@ -118,3 +120,6 @@ u = round(u, 8) + testError #rounded: the last bits of numpy differ between plat
 exu.Print('solution of symbolicEulerParametersTest=', u)
 
 exu.sys['testResult'] = u
+
+if not testIsActive: #the heavy top
+    mbsBuiltIn.SolutionViewer()

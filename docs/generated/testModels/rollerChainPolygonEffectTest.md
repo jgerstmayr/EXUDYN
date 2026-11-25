@@ -136,7 +136,8 @@ simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #the analytic Jacobian of the contacts is cheap
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 simulationSettings.solution.sensors.writePeriod = stepSize
-simulationSettings.solution.file.write = not testIsActive
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.002
 mbs.SolveDynamic(simulationSettings)
 

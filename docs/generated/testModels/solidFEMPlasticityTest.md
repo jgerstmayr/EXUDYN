@@ -127,7 +127,8 @@ def Pulled(rejectSteps, endStrain=0.03):
     mbs.SetPostNewtonUserFunction(PostNewton)
     mbs.Assemble()
     settings = StaticSettings()
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.timeIntegration.endTime = 1
     settings.timeIntegration.numberOfSteps = 10
     settings.timeIntegration.verboseMode = 0

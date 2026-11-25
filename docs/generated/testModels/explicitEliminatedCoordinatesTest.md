@@ -68,7 +68,8 @@ def TipDisplacement(solverType, numberOfSteps, sparse):
     if sparse:
         simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     show = (not testIsActive and solverType == exu.DynamicSolverType.RK44 and not sparse)
-    simulationSettings.solution.file.write = show
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = show #for the SolutionViewer
     simulationSettings.solution.file.writePeriod = 0.002
     mbs.SolveDynamic(simulationSettings, solverType=solverType)
     if show:

@@ -137,8 +137,7 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.solution.file.write = False
 if not testIsActive:
     simulationSettings.solution.file.writePeriod = 0.005
-    simulationSettings.solution.file.write = True
-    simulationSettings.solution.file.name = 'solution/coordinatesSolution.txt'
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
 else:
     simulationSettings.solution.file.export.accelerations = False
     simulationSettings.solution.file.export.velocities = False

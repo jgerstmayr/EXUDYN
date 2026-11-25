@@ -77,7 +77,7 @@ if errors:
 if not testIsActive:
     (SC, mbs) = Model()
     simulationSettings = Settings(1e-12, numberOfSteps=1000)
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     mbs.SolutionViewer()
 

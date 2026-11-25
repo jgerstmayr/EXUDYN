@@ -145,7 +145,7 @@ if not testIsActive: #run alone: the node released from the constraint, oscillat
     s = Settings()
     s.timeIntegration.endTime = 2
     s.timeIntegration.numberOfSteps = 400
-    s.solution.file.write = True
+    s.solution.storeInternal = True #for the SolutionViewer
     s.solution.file.writePeriod = 0.01
     mbs.SolveDynamic(s)
     mbs.SolutionViewer()

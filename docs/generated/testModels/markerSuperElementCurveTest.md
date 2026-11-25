@@ -82,6 +82,7 @@ mCurve = mbs.AddMarker(MarkerSuperElementCurve(bodyNumber=oSolid, director=[0, 1
 mbs.Assemble()
 settings = exu.SimulationSettings()
 settings.staticSolver.verboseMode = 0
+settings.solution.file.write = False
 mbs.SolveStatic(settings)
 deflectionError, sampleError = 0., 0.
 offset = 0
@@ -154,8 +155,8 @@ mass = mbs.CreateMassPoint(referencePosition=start['position'][0], initialVeloci
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[-1, 0.2]))
 joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCurveR], nodeNumber=nData))
 mbs.Assemble()
-def Dynamic(endTime, fileName):
-    """the settings of a dynamic part, each its own: the SolutionViewer of a system takes the file of its settings"""
+def Dynamic(endTime, show):
+    """the settings of a dynamic part; show: the solution kept in memory for the SolutionViewer"""
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = endTime
@@ -163,12 +164,12 @@ def Dynamic(endTime, fileName):
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     settings.timeIntegration.newton.relativeTolerance = 1e-10 #the drift is that of the Newton iteration
     settings.timeIntegration.newton.absoluteTolerance = 1e-12
-    settings.solution.file.write = not testIsActive and fileName != ''
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive and show #for the SolutionViewer
     settings.solution.file.writePeriod = 0.005
-    settings.solution.file.name = fileName
     return settings
 
-mbs.SolveDynamic(Dynamic(0.5, 'solution/markerSuperElementCurveTestC.txt'))
+mbs.SolveDynamic(Dynamic(0.5, True))
 sC = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)
 driftC = np.max(np.abs(mbs.GetObjectOutput(joint, exu.OutputVariableType.ConstraintEquation)))
 exu.Print('(c) the mass point at s =', sC, ', drift', driftC)
@@ -185,7 +186,7 @@ mbs.SetNodeParameter(nodeRigid, 'initialVelocities', [0.2, -0.1, 0.3, 0., 0.2, -
 nModes = len(mbs.GetNodeParameter(nodeModal, 'initialCoordinates'))
 mbs.SetNodeParameter(nodeModal, 'initialCoordinates_t', [0.05*cMath.cos(k) for k in range(nModes)])
 mbs.Assemble()
-mbs.SolveDynamic(Dynamic(0.2, ''))
+mbs.SolveDynamic(Dynamic(0.2, False))
 def JacobianError(mbs, mCurve):
     """the Jacobians of the curve times the velocities of the system against its velocity and angular velocity, the
     derivative of the position Jacobian by s and the curvature Jacobian against differences; the Jacobians are in the
@@ -281,7 +282,7 @@ joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPo
 sDrift = mbs.AddSensor(SensorObject(objectNumber=joint, storeInternal=True, outputVariableType=exu.OutputVariableType.ConstraintEquation))
 sSegment = mbs.AddSensor(SensorNode(nodeNumber=nData, storeInternal=True, outputVariableType=exu.OutputVariableType.Coordinates))
 mbs.Assemble()
-dynamic = Dynamic(0.5, 'solution/markerSuperElementCurveTestG.txt')
+dynamic = Dynamic(0.5, True)
 dynamic.solution.sensors.writePeriod = dynamic.timeIntegration.endTime/dynamic.timeIntegration.numberOfSteps #every step
 mbs.SolveDynamic(dynamic)
 sG = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)

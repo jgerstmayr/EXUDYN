@@ -47,6 +47,8 @@ b0=mbs.CreateMassPoint(referencePosition = [0,0,0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -77,6 +79,8 @@ b0 = mbs.CreateRigidBody(inertia = InertiaCuboid(density=5000,
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -111,6 +115,8 @@ oSD = mbs.CreateSpringDamper(itemNumbers=[oGround, b0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -146,6 +152,8 @@ oSD = mbs.CreateCartesianSpringDamper(itemNumbers=[oGround, b0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -179,6 +187,8 @@ mbs.CreateRevoluteJoint(itemNumbers=[oGround, b0], position=[2.5,0,0], axis=[0,0
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -212,6 +222,8 @@ mbs.CreatePrismaticJoint(itemNumbers=[oGround, b0], position=[3.5,0,0], axis=[0,
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -245,6 +257,8 @@ mbs.CreateSphericalJoint(itemNumbers=[oGround, b0], position=[5.5,0,0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -293,6 +307,8 @@ t0 = mbs.CreateTorque(itemNumber=b0, loadVector=[0.,0.,10.], bodyFixed=True,
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -419,6 +435,8 @@ mbs.CreateDistanceConstraint(itemNumbers=[b0, n1],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2

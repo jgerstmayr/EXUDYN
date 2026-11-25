@@ -170,7 +170,7 @@ if not testIsActive: #the cylinder under the pressure, deformed, with the radial
     mbs.Reset()
     mbs.Assemble()
     settings = StaticSettings()
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 0
     mbs.SolveStatic(settings)
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal

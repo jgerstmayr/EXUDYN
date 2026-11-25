@@ -36,7 +36,7 @@ if testIsActive:
     divisions = [2, 2, 2]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def Solve(onView, writeSolution=False):
+def Solve(onView, storeSolution=False):
     """the static solution of the cantilever with the markers on the solids, or on views of their faces (onView);
     returns the end position, the columns of the rotation Jacobian of a cut marker, the time of a Newton Jacobian and mbs"""
     SC = exu.SystemContainer()
@@ -71,7 +71,8 @@ def Solve(onView, writeSolution=False):
     mbs.Assemble()
 
     settings = exu.SimulationSettings()
-    settings.solution.file.write = writeSolution
+    settings.solution.file.write = False
+    settings.solution.storeInternal = storeSolution #for the SolutionViewer
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.staticSolver.numberOfLoadSteps = 2
     settings.staticSolver.verboseMode = 0
@@ -100,7 +101,7 @@ if not testIsActive:
 testResult = pSolid[1] + pSolid[2] + (columnsSolid == 3*faceNodes) + 1e3*np.max(np.abs(pSolid-pView))
 
 if not testIsActive: #the bent cantilever in the renderer
-    (p, columns, t, mbs) = Solve(onView=False, writeSolution=True)
+    (p, columns, t, mbs) = Solve(onView=False, storeSolution=True)
     mbs.SolutionViewer()
 
 exu.Print('solution of markerSuperElementCoordinatesTest=', testResult)

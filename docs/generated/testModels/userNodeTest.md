@@ -46,7 +46,8 @@ def Solve(mbs, endTime=0.5, steps=200, show=''):
     simulationSettings.timeIntegration.numberOfSteps = steps
     simulationSettings.timeIntegration.endTime = endTime
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = not testIsActive and show != '' #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and show != '' #for the SolutionViewer
     simulationSettings.solution.sensors.active = False
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and show != '':

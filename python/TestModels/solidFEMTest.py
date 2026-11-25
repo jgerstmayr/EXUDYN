@@ -64,6 +64,7 @@ def Matrices(mbs):
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
+    settings.solution.file.write = False
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
     n = mbs.systemData.ODE2Size()
@@ -156,6 +157,7 @@ exu.Print('mass of the block', mass, '; density times volume', density*4)
 Check(abs(mass - density*4) < 1e-9*density*4, 'the mass of the block')
 settings = exu.SimulationSettings()
 settings.staticSolver.verboseMode = 0
+settings.solution.file.write = False
 settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 mbs.SolveStatic(settings)
 reaction = sum(mbs.GetObjectOutput(c, exu.OutputVariableType.Force) for c in constraints[2::3])
@@ -198,7 +200,7 @@ if not testIsActive: #the block swinging under gravity, the stress as contour
             mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[k], coordinate=c))]))
     mbs.Assemble()
     settings = DynamicSettings(steps=200, endTime=0.02, threads=4)
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 1e-4
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
     SC.visualizationSettings.contour.outputVariableComponent = 0

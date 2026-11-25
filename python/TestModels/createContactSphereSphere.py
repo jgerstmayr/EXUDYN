@@ -54,7 +54,8 @@ stepSize = 1e-5
 tEnd = 1
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.solution.file.write = (not testIsActive)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.02
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
 simulationSettings.timeIntegration.endTime = tEnd

@@ -105,7 +105,7 @@ def TipDisplacements(mbs, tipNodes):
 def RunModel(numberOfElements, showGraphics=False):
     """The four models in one system, they are independent of each other, under the tip force.
     @param numberOfElements: number of elements of each strip and cable
-    @param showGraphics: True: renderer during the solution, and the solution file for the SolutionViewer
+    @param showGraphics: True: renderer during the solution, and the solution in memory for the SolutionViewer
     @return: (tipDisplacements, mbs): dictionary of (-U, W) per model and the solved system"""
     systemContainer = exu.SystemContainer()
     mbs = systemContainer.AddSystem()
@@ -121,7 +121,8 @@ def RunModel(numberOfElements, showGraphics=False):
     simulationSettings.staticSolver.newton.relativeTolerance = 1e-12   #converged to round-off: the result does not depend on the load steps
     simulationSettings.staticSolver.newton.absoluteTolerance = 1e-12
     simulationSettings.staticSolver.verboseMode = 1 if showGraphics else 0
-    simulationSettings.solution.file.write = showGraphics          #only the SolutionViewer reads it
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = showGraphics #for the SolutionViewer
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 
     if showGraphics:

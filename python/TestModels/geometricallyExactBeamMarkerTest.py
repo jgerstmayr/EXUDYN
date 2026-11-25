@@ -64,7 +64,8 @@ def Pendulum(throughElements):
     s = exu.SimulationSettings()
     s.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
     s.timeIntegration.numberOfSteps = 200; s.timeIntegration.endTime = 0.5
-    s.solution.file.write = not testIsActive and throughElements #for the SolutionViewer
+    s.solution.file.write = False
+    s.solution.storeInternal = not testIsActive and throughElements #for the SolutionViewer
     s.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     mbs.SolveDynamic(s)
     if not testIsActive and throughElements:
@@ -97,6 +98,7 @@ def Cantilever(case, throughElements):
     s.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
     s.staticSolver.numberOfLoadSteps = 10
     s.staticSolver.newton.relativeTolerance = 1e-10
+    s.solution.file.write = False
     mbs.SolveStatic(s)
     return mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Position)
 

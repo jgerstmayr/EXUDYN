@@ -234,14 +234,11 @@ tEnd = 0.1
 h = 1e-3
 
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-simulationSettings.solution.file.name = 'solution/coordinatesSolution.txt'
-
 if not testIsActive:
     tEnd = 0.75
-    simulationSettings.solution.file.write = True
     simulationSettings.solution.file.writePeriod = 0.005
-else:
-    simulationSettings.solution.file.write = False
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 simulationSettings.solution.sensors.writePeriod = 0.001
 #simulationSettings.show.computationTime = True
@@ -282,9 +279,8 @@ if not testIsActive and False:
     SC.visualizationSettings.general.autoFitScene = False
     SC.visualizationSettings.general.graphicsUpdateInterval=0.02
     
-    sol = LoadSolutionFile('solution/coordinatesSolution.txt', safeMode=True)#, maxRows=100)
     exu.Print('start SolutionViewer')
-    mbs.SolutionViewer(sol)
+    mbs.SolutionViewer()
 
 
 if not testIsActive: 

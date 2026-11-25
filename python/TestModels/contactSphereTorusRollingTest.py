@@ -150,7 +150,7 @@ def Disc(torque, endTime, **contactParameters):
     mbs.Assemble()
     settings = Settings(endTime)
     if not testIsActive and endTime > 1: #for the SolutionViewer
-        settings.solution.file.write = True
+        settings.solution.storeInternal = True #for the SolutionViewer
         settings.solution.file.writePeriod = 0.01
     mbs.SolveDynamic(settings)
     #the displacement of the center of the first sphere along the groove, the angular velocity of the disc

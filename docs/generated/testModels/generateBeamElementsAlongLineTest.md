@@ -76,8 +76,8 @@ for (kind, template, nodeType, nCoordinates, nodesPerElement) in cases:
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.staticSolver.verboseMode = 0
-    settings.solution.file.write = not testIsActive
-    settings.solution.file.name = 'solution/generateBeamElementsAlongLineTest' + kind + '.txt'
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveStatic(settings)
 
     deflection = mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Displacement) @ A[:, 1]

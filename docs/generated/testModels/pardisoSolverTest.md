@@ -37,7 +37,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 errors = 0 #the number of failed checks
 
@@ -81,7 +81,8 @@ def Solve(kind, solverType, numberOfThreads=1, show=False, Settings=None, preSte
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.linearSolver.solverType = solverType
     simulationSettings.parallel.numberOfThreads = numberOfThreads
-    simulationSettings.solution.file.write = show
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = show #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.5
     if Settings is not None:
         Settings(simulationSettings)

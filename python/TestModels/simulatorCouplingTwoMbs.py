@@ -462,7 +462,8 @@ if doSimulatorCoupling:
     simulationSettings1 = copy.copy(simulationSettings)
     simulationSettings1.timeIntegration.numberOfSteps = 1
     simulationSettings1.timeIntegration.endTime = stepSize
-    simulationSettings1.solution.file.write = True
+    simulationSettings1.solution.file.write = False
+    simulationSettings1.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings1.solution.file.writePeriod = 1
     simulationSettings1.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     simulationSettings1.solution.precision = 5 #make files smaller
@@ -551,7 +552,8 @@ explicitSolver.output.verboseMode = 0
 simulationSettings1.solution.file.writePeriod = 0.02
 simulationSettings1.solution.flushFilesImmediately = True
 simulationSettings1.solution.file.writeInitialValues = False
-simulationSettings1.solution.file.write = True
+simulationSettings1.solution.file.write = False
+simulationSettings1.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings1.timeIntegration.verboseMode = 0
 simulationSettings1.timeIntegration.automaticStepSize = False
 
@@ -659,7 +661,8 @@ else:
 
 
     #finalize solver and adjust solver parameters for solution viewer
-    simulationSettings1.solution.file.write = True
+    simulationSettings1.solution.file.write = False
+    simulationSettings1.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings1.solution.file.writeFooter = False
     explicitSolver.FinalizeSolver(mbs1, simulationSettings)
     
@@ -671,7 +674,7 @@ if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
 
-if True:
+if not testIsActive:
     #in order to see updates of displayed time, we need to make mbs1 to the master: a new
     #SystemContainer attaches itself to the renderer
     SC2 = exu.SystemContainer()

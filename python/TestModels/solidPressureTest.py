@@ -222,7 +222,7 @@ if not testIsActive: #run alone: the free cube of Neo-Hooke under the follower p
                                  allFaces=True, followerPressure=True, pressure=300.)
     settings = StaticSettings()
     settings.staticSolver.numberOfLoadSteps = 10
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 0
     mbs.SolveStatic(settings)
     mbs.SolutionViewer()

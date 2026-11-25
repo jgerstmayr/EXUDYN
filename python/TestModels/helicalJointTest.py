@@ -23,7 +23,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 SC = exu.SystemContainer()
 
@@ -57,13 +57,13 @@ def Solve(mbs, index2=False, show=False):
     simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints = index2 #velocity level, with Newmark
     simulationSettings.timeIntegration.generalizedAlpha.useNewmark = index2
     if show and not testIsActive:
-        simulationSettings.solution.file.write = True
+        simulationSettings.solution.storeInternal = True #for the SolutionViewer
         SC.renderer.Start()
     mbs.SolveDynamic(simulationSettings)
     if show and not testIsActive:
         SC.renderer.Stop()
-        mbs.SolutionViewer() #it reads the solution file of this run
-        simulationSettings.solution.file.write = False
+        mbs.SolutionViewer() #the solution of this run, kept in memory
+        simulationSettings.solution.storeInternal = False
     simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints = False
     simulationSettings.timeIntegration.generalizedAlpha.useNewmark = False
 
@@ -182,6 +182,7 @@ staticSettings = exu.SimulationSettings()
 staticSettings.staticSolver.numberOfLoadSteps = 10
 staticSettings.staticSolver.newton.relativeTolerance = 1e-12
 staticSettings.staticSolver.newton.absoluteTolerance = 1e-12
+staticSettings.solution.file.write = False
 mbs.SolveStatic(staticSettings)
 angleStatic = mbs.GetObjectOutput(oHelical, exu.OutputVariableType.Rotation)[2]
 differenceStatic = abs(angleStatic - torque/(k*pitch**2))

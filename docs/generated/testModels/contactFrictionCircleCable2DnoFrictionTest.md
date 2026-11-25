@@ -74,7 +74,8 @@ def Run(frictionCoefficient):
     simulationSettings.timeIntegration.numberOfSteps = 1000 #100 steps did not resolve the contact: Newton failed and the result depended on the rounding (#2912)
     simulationSettings.timeIntegration.endTime = 0.1
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = not testIsActive and frictionCoefficient != 0 #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and frictionCoefficient != 0 #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and frictionCoefficient != 0:
         SC.visualizationSettings.openGL.light0.shadow = 0.3

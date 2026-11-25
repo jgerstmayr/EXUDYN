@@ -44,7 +44,8 @@ def Solve(name, solverType, stepSize, endTime, automaticStepSize=False, toleranc
     simulationSettings.timeIntegration.automaticStepSize = automaticStepSize
     simulationSettings.timeIntegration.absoluteTolerance = tolerance
     simulationSettings.timeIntegration.relativeTolerance = tolerance
-    simulationSettings.solution.file.write = not testIsActive and show != '' #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and show != '' #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings, solverType=solverType)
     if not testIsActive and show != '':
         visualizationSettings = mbs.GetSystemContainer().visualizationSettings

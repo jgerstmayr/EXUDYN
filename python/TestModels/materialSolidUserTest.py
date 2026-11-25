@@ -126,7 +126,8 @@ def Cantilever(material, linearKinematics=False, temperature=False, numberOfThre
         mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[i])), loadVector=[0, 0, force/len(tip)]))
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.timeIntegration.endTime = steps*h
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.verboseMode = 0
@@ -221,6 +222,7 @@ def Jacobians(numericalJacobian, stressUserFunction):
     mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=nodes, materialNumber=nMaterial, numericalJacobian=numericalJacobian))
     mbs.Assemble()
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)

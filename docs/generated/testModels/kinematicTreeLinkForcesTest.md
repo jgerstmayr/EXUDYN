@@ -82,6 +82,7 @@ def Model(variant):
 def Forces(mbs, q, q_t):
     """the right-hand side of the system at the coordinates q, q_t"""
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
     mbs.systemData.SetODE2Coordinates(q)
@@ -113,7 +114,8 @@ for variant in ['linkForces', 'loads']:
     settings.timeIntegration.endTime = 0.3
     settings.timeIntegration.verboseMode = 0
     show = not testIsActive and variant == 'linkForces'
-    settings.solution.file.write = show
+    settings.solution.file.write = False
+    settings.solution.storeInternal = show #for the SolutionViewer
     mbs.SolveDynamic(settings, solverType=exu.DynamicSolverType.RK44)
     if show:
         mbs.SolutionViewer()

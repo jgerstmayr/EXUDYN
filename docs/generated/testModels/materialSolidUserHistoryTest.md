@@ -105,7 +105,8 @@ def Cantilever(material, numberOfThreads=1):
         mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[i])), loadVector=[0, 0, force/len(tip)]))
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.timeIntegration.endTime = steps*h
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.verboseMode = 0

@@ -187,6 +187,8 @@ if not testIsActive: #run alone: the body on the revolute joint, swinging under 
     s.timeIntegration.endTime = 4
     s.timeIntegration.numberOfSteps = 400
     s.solution.file.writePeriod = 0.01
+    s.solution.file.write = False
+    s.solution.storeInternal = True #for the SolutionViewer
     mbs.SolveDynamic(s)
     SC.visualizationSettings.connectors.showJointAxes = True
     mbs.SolutionViewer()

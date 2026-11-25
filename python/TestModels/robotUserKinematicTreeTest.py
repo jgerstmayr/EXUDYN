@@ -38,6 +38,7 @@ def Check(condition, message):
 
 def Settings(endTime, numberOfSteps):
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.timeIntegration.numberOfSteps = numberOfSteps
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.verboseMode = 0
@@ -102,7 +103,7 @@ for user in [False, True]:
     (SC, mbs, tree, sensor) = Quadruped(user)
     settings = Settings(0.2, 200)
     show = not testIsActive and user
-    settings.solution.file.write = show
+    settings.solution.storeInternal = show #for the SolutionViewer
     mbs.SolveDynamic(settings)
     if show:
         mbs.SolutionViewer()

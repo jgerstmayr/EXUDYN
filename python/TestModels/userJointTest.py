@@ -23,7 +23,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.cMath as cMath
 import numpy as np
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 SC = exu.SystemContainer()
 
@@ -93,13 +93,13 @@ def SolveScrew(index2, show=False):
     simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints = index2 #velocity level, with Newmark
     simulationSettings.timeIntegration.generalizedAlpha.useNewmark = index2
     if show and not testIsActive:
-        simulationSettings.solution.file.write = True
+        simulationSettings.solution.storeInternal = True #for the SolutionViewer
         SC.renderer.Start()
     mbs.SolveDynamic(simulationSettings)
     if show and not testIsActive:
         SC.renderer.Stop()
-        mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-        simulationSettings.solution.file.write = False
+        mbs.SolutionViewer()
+        simulationSettings.solution.storeInternal = False
     simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints = False
     simulationSettings.timeIntegration.generalizedAlpha.useNewmark = False
     A = np.array(mbs.GetNodeOutput(node, exu.OutputVariableType.RotationMatrix)).reshape(3, 3)

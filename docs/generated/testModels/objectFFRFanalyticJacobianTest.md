@@ -109,7 +109,7 @@ if not testIsActive:
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.DisplacementLocal
     SC.visualizationSettings.contour.outputVariableComponent = 1
     simulationSettings = Settings(200)
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     mbs.SolutionViewer()
 

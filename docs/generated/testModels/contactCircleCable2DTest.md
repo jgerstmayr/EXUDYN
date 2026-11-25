@@ -58,9 +58,9 @@ def Run(friction, offset):
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = 2.
     settings.timeIntegration.numberOfSteps = 2000
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = 0.01
-    settings.solution.file.name = 'solution/contactCircleCable2DTest.txt'
     mbs.SolveDynamic(settings)
     tip = mbs.GetNodeOutput(beamInfo['nodes'][3], exu.OutputVariableType.Position) #at x=0.75, near the top of the circle
     return (tip[1], SC, mbs)
@@ -79,6 +79,6 @@ exu.sys['testResult'] = u
 
 if not testIsActive:
     SC.renderer.Start()
-    mbs.SolutionViewer('solution/contactCircleCable2DTest.txt')
+    mbs.SolutionViewer()
     SC.renderer.Stop()
 ```

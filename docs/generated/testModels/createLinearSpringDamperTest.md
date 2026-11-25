@@ -57,7 +57,8 @@ def Model(variant, dynamic=False):
         mbs.CreateLinearSpringDamper(itemNumbers=[m0, m1], position=[], axis=axis, stiffness=stiffness, damping=20)
     mbs.Assemble()
     simulationSettings = exu.SimulationSettings()
-    simulationSettings.solution.file.write = not testIsActive and dynamic #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive and dynamic #for the SolutionViewer
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.staticSolver.verboseMode = 0
     if dynamic:

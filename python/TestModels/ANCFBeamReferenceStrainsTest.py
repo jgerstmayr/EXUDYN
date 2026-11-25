@@ -60,6 +60,8 @@ def SolveStatic(mbs, loadSteps=1):
     settings.staticSolver.verboseMode = 0
     settings.staticSolver.newton.relativeTolerance = 1e-10
     settings.staticSolver.numberOfLoadSteps = loadSteps
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveStatic(settings)
 
 def Straight(nodesPerElement, nElements, L=1.):

@@ -95,7 +95,8 @@ def Model(case):
     simulationSettings.timeIntegration.numberOfSteps = 1000
     simulationSettings.timeIntegration.endTime = 1
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = not testIsActive
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive and case == 'bar':
         SC.visualizationSettings.openGL.light0.shadow = 0.3

@@ -64,7 +64,7 @@ def Solve(mbs, solver, SC=None):
     elif solver == 'show': #run alone: a short swing from a deflected position
         s.timeIntegration.endTime = 2
         s.timeIntegration.numberOfSteps = 400
-        s.solution.file.write = True
+        s.solution.storeInternal = True #for the SolutionViewer
         s.solution.file.writePeriod = 0.01
         mbs.SolveDynamic(s)
         SC.visualizationSettings.connectors.showJointAxes = True

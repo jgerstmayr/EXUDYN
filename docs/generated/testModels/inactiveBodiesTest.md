@@ -78,7 +78,8 @@ def Simulate(mbs, solver, perBody=False, show=False):
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.newton.relativeTolerance = 1e-10
     settings.timeIntegration.explicit.computeMassMatrixInversePerBody = perBody
-    settings.solution.file.write = show
+    settings.solution.file.write = False
+    settings.solution.storeInternal = show #for the SolutionViewer
     settings.solution.sensors.writePeriod = 0.01
     mbs.SolveDynamic(settings, solverType=solver)
     return np.array(mbs.systemData.GetODE2Coordinates())

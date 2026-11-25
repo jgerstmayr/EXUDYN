@@ -50,7 +50,8 @@ def Run(mu, stepSize=1e-5, tEnd=0.05):
     mbs.Assemble()
     s=exu.SimulationSettings(); s.timeIntegration.numberOfSteps=int(tEnd/stepSize); s.timeIntegration.endTime=tEnd
     s.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
-    s.solution.file.write=not testIsActive and mu!=0; s.solution.sensors.writePeriod=stepSize*10 #for the SolutionViewer
+    s.solution.file.write=False; s.solution.sensors.writePeriod=stepSize*10
+    s.solution.storeInternal=not testIsActive and mu!=0 #for the SolutionViewer
     s.solution.file.writePeriod=stepSize*10
     s.timeIntegration.generalizedAlpha.spectralRadius=1
     mbs.SolveDynamic(s)

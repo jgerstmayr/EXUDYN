@@ -49,7 +49,8 @@ def Settings(tolerance=1e-6):
     simulationSettings.timeIntegration.numberOfSteps = 1000
     simulationSettings.timeIntegration.endTime = 2
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.002
     simulationSettings.timeIntegration.generalizedAlpha.constraintDriftTolerance = tolerance
     return simulationSettings

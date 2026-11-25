@@ -200,7 +200,7 @@ for (arguments, what) in [({'results': ['forces']}, 'an unknown result'), ({'lan
         pass
 
 if not testIsActive: #the motion, through mbs
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 0.002
     SolveExplicit(system, settings, exu.DynamicSolverType.RK44)
     mbs.SolutionViewer()

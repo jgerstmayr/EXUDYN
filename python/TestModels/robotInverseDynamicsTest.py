@@ -46,7 +46,9 @@ def TreeForces(robot, q, q_t, q_tt):
     tree = robot.CreateKinematicTree(mbs)
     mbs.Assemble()
     solver = exu.MainSolverImplicitSecondOrder()
-    solver.InitializeSolver(mbs, exu.SimulationSettings())
+    settings = exu.SimulationSettings()
+    settings.solution.file.write = False
+    solver.InitializeSolver(mbs, settings)
     mbs.systemData.SetODE2Coordinates(q - robot.referenceConfiguration, configuration=exu.ConfigurationType.Current)
     mbs.systemData.SetODE2Coordinates_t(q_t, configuration=exu.ConfigurationType.Current)
     solver.ComputeMassMatrix(mbs)
@@ -91,7 +93,8 @@ for model in ['tree', 'redundant']:
         simulationSettings.timeIntegration.endTime = 0.6
         simulationSettings.timeIntegration.verboseMode = 0
         show = not testIsActive and model == 'tree' and compensation == 'dynamic'
-        simulationSettings.solution.file.write = show #for the SolutionViewer
+        simulationSettings.solution.file.write = False
+        simulationSettings.solution.storeInternal = show #for the SolutionViewer
         simulationSettings.solution.sensors.writePeriod = 0.002
         mbs.SolveDynamic(simulationSettings)
         if show:

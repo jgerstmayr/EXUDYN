@@ -178,7 +178,8 @@ if not testIsActive:
 
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)
 simulationSettings.timeIntegration.endTime = tEnd
-simulationSettings.solution.file.write = (not testIsActive)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.04
 simulationSettings.timeIntegration.verboseMode = 1
 # simulationSettings.timeIntegration.stepInformation = 255#8192-1

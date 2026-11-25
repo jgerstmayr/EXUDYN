@@ -80,9 +80,9 @@ def Run(segments, name):
     settings.timeIntegration.endTime = tEnd
     settings.timeIntegration.numberOfSteps = nSteps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = 0.02
-    settings.solution.file.name = 'solution/jointCurveTracksTest' + name + '.txt' #its own file, for the SolutionViewer of its system
     settings.solution.sensors.writePeriod = tEnd/nSteps #every step
     mbs.SolveDynamic(settings)
     omega = mbs.GetSensorStoredData(sOmega)[:, 3]

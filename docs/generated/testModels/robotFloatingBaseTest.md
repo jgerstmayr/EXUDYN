@@ -49,7 +49,8 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 200
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 0
-simulationSettings.solution.file.write = not testIsActive
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings, showHints=False)
 
 z = mbs.GetSensorStoredData(sensor)[-1, 3]

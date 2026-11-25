@@ -155,6 +155,7 @@ simulationSettings.timeIntegration.reuseConstantMassMatrix = True
 simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody = False
 mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.RK44)
 (mbsBuiltIn, sensorBuiltIn, nodesBuiltIn) = Net(builtIn=True)
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbsBuiltIn.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.RK44)
 positions = [np.array([m.GetNodeOutput(n[key], exu.OutputVariableType.Position) for key in n]) for (m, n) in [(mbs, nodes), (mbsBuiltIn, nodesBuiltIn)]]
 differenceBuiltIn = np.max(np.abs(positions[0] - positions[1]))
@@ -214,4 +215,7 @@ u = (int(difference > 1e-11) + int(differenceSensor > 1e-11) + int(differenceBui
 exu.Print('solution of symbolicExplicitSolverTest=', u)
 
 exu.sys['testResult'] = u
+
+if not testIsActive: #the net of the built-in items
+    mbsBuiltIn.SolutionViewer()
 ```

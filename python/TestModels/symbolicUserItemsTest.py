@@ -63,7 +63,8 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 400
 simulationSettings.timeIntegration.endTime = 0.4
 simulationSettings.timeIntegration.verboseMode = 0
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 def Positions(mbs, bodies):
     return np.array([mbs.GetObjectOutputBody(body, exu.OutputVariableType.Position, localPosition=[0, 0, 0]) for body in bodies])

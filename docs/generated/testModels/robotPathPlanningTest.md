@@ -222,6 +222,8 @@ if not testIsActive:
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.timeIntegration.verboseMode = 1
     simulationSettings.solution.file.writePeriod = 0.02
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
 
     SC.visualizationSettings.general.renderWindowString = 'UR5 around a wall; from the left: ' + ', '.join(name for (name, p, color) in scenes)
     SC.visualizationSettings.bodies.kinematicTree.showJointFrames = False

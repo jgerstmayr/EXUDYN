@@ -40,7 +40,6 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 checks = []
 g = 9.81
-solutionFiles = [] #each simulation its own solution file, for the SolutionViewer of its system
 viewers = []
 
 def Settings(endTime, steps):
@@ -48,10 +47,9 @@ def Settings(endTime, steps):
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.numberOfSteps = steps
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = endTime/200
-    solutionFiles.append('solution/contactCircleCurveTest' + str(len(solutionFiles)) + '.txt')
-    settings.solution.file.name = solutionFiles[-1]
     return settings
 
 def Line(start, end):
@@ -143,6 +141,7 @@ mbs.Assemble()
 staticSettings = exu.SimulationSettings()
 staticSettings.staticSolver.verboseMode = 0
 staticSettings.solution.file.write = False
+staticSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveStatic(staticSettings)
 F = mW*g
 deflection = -mbs.GetNodeOutput(nodes[4], exu.OutputVariableType.Displacement)[2]

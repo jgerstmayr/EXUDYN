@@ -43,6 +43,7 @@ def Model(initialSag=0.):
 for roundOffFactor in [0., 10.]:
     SC, mbs, node = Model()
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.staticSolver.verboseMode = 0
     settings.staticSolver.newton.roundOffFactor = roundOffFactor
     exu.diagnostics.solver.Reset()
@@ -66,7 +67,8 @@ settings = exu.SimulationSettings()
 settings.timeIntegration.endTime = 0.1
 settings.timeIntegration.numberOfSteps = 100
 settings.timeIntegration.verboseMode = 0
-settings.solution.file.write = not testIsActive
+settings.solution.file.write = False
+settings.solution.storeInternal = not testIsActive #for the SolutionViewer
 exu.diagnostics.solver.Reset()
 mbs.SolveDynamic(settings)
 

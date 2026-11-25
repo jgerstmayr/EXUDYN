@@ -62,6 +62,7 @@ def SolveStatic(mbs):
     settings.staticSolver.verboseMode = 0
     settings.staticSolver.newton.relativeTolerance = 1e-10
     settings.staticSolver.numberOfLoadSteps = 1
+    settings.solution.file.write = False
     mbs.SolveStatic(settings)
 
 def TipDeflection(nElements, nodesPerElement, EI, GA, F, L=1.):
@@ -119,8 +120,8 @@ for nodesPerElement in [2, 3]:
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = 0.1
     settings.timeIntegration.numberOfSteps = 100
-    settings.solution.file.write = not testIsActive
-    settings.solution.file.name = 'solution/ANCFBeam3NodeTest' + str(nodesPerElement) + '.txt' #its own file, for its viewer
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveDynamic(settings)
     falls = [mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement)[2] for n in nodes]
     exu.Print('(d)', nodesPerElement, 'nodes: the nodes fell by', falls, ', exact', -0.5*10*0.1**2)

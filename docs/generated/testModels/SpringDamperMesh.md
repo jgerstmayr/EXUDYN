@@ -98,7 +98,8 @@ simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints = False
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.useModifiedNewton = True
 simulationSettings.show.statistics = True
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 SC.visualizationSettings.nodes.defaultSize = 0.05
 
@@ -109,7 +110,7 @@ mbs.SolveDynamic(simulationSettings)
 
 if not testIsActive:
     SC.renderer.DoIdleTasks()
-    mbs.SolutionViewer() #the dynamic solution; the static solution below writes the file again
+    mbs.SolutionViewer() #the dynamic solution; the static solution below replaces it
 
 u = mbs.GetNodeOutput(nBodies-2, exu.OutputVariableType.Position) #tip node
 exu.Print('dynamic tip displacement (y)=', u[1])

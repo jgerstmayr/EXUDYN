@@ -17,7 +17,7 @@ You can view and download this file on Github: [ANCFThinPlateSlitAnnularPlateTes
 #           twists strongly; geometrically nonlinear static solution with the reduced integration.
 #           Reference (Sze et al. 2004, Table 4, 10 x 80 S4R, P = 0.8): W_A = 13.891 at the inner and
 #           W_B = 17.528 at the outer radius of the loaded side.
-#           As test (testIsActive): 2 x 8 elements; as example: 6 x 30 elements (mesh of Sze et al.) with graphics.
+#           As test (testIsActive): 2 x 8 elements; as example: 6 x 30 elements (mesh of Sze et al.) with graphics and the SolutionViewer of the load steps.
 #           The result is the sum of the deflections (W_A + W_B)/(outer radius).
 #
 # Author:   Michael Pieber
@@ -80,6 +80,7 @@ simulationSettings.staticSolver.newton.relativeTolerance = 1e-10   #converged to
 simulationSettings.staticSolver.newton.absoluteTolerance = 1e-10
 simulationSettings.staticSolver.verboseMode = 0 if testIsActive else 1
 simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 
 if not testIsActive:
@@ -105,4 +106,7 @@ exu.Print(f'{numberOfElementsRadial} x {numberOfElementsAzimuthal} elements: W_A
 testResult = (deflectionA + deflectionB) / outerRadius
 exu.Print('solution of ANCFThinPlateSlitAnnularPlateTest=', testResult)
 exu.sys['testResult'] = testResult
+
+if not testIsActive:
+    mbs.SolutionViewer()
 ```

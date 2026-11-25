@@ -93,6 +93,7 @@ for order in [1, 2]:
         mbs.Assemble()
         settings = exu.SimulationSettings()
         settings.staticSolver.verboseMode = 0
+        settings.solution.file.write = False
         settings.staticSolver.newton.relativeTolerance = 1e-12
         settings.staticSolver.newton.absoluteTolerance = 1e-14
         mbs.SolveStatic(settings)
@@ -125,6 +126,7 @@ def Jacobians(order, material, linearKinematics, numericalJacobian):
          linearKinematics=linearKinematics, numericalJacobian=numericalJacobian)
     mbs.Assemble()
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
@@ -194,7 +196,8 @@ def Settings(steps, endTime):
     settings.timeIntegration.generalizedAlpha.spectralRadius = 1
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.newton.relativeTolerance = 1e-10
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = 0.01
     return settings
 

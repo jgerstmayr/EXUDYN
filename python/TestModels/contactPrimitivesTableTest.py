@@ -150,7 +150,8 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd*1000)
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.solution.sensors.writePeriod = 0.01
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.01
 simulationSettings.timeIntegration.generalizedAlpha.checkInitialConstraints = False #the offset of the joint has no velocity level
 try:

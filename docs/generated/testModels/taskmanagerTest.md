@@ -153,6 +153,8 @@ for nMasses in [0, 1, 2, 4]:
                         # simulationSettings.show.computationTime = True
                         simulationSettings.timeIntegration.verboseMode = 0
                         simulationSettings.staticSolver.verboseMode = 0
+                        simulationSettings.solution.file.write = False
+                        simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
                         
                         simulationSettings.parallel.numberOfThreads = nThreads
                         

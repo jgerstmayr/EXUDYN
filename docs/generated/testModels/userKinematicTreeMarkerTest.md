@@ -145,7 +145,8 @@ for (floating, joint, solverType) in [(False, False, exu.DynamicSolverType.RK44)
         settings.timeIntegration.newton.relativeTolerance = 1e-12
         settings.timeIntegration.newton.absoluteTolerance = 1e-14
         show = not testIsActive and user and record and floating and joint
-        settings.solution.file.write = show
+        settings.solution.file.write = False
+        settings.solution.storeInternal = show #for the SolutionViewer
         mbs.SolveDynamic(settings, solverType=solverType)
         if show:
             mbs.SolutionViewer()
@@ -172,6 +173,7 @@ for (user, record) in [(False, False), (True, True)]:
     settings.timeIntegration.numberOfSteps = 100
     settings.timeIntegration.endTime = 0.1
     settings.timeIntegration.verboseMode = 0
+    settings.solution.file.write = False
     mbs.SolveDynamic(settings)
     results.append(np.array(mbs.systemData.GetODE2Coordinates()))
 difference = np.max(np.abs(results[1] - results[0]))

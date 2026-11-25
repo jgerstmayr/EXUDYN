@@ -37,7 +37,8 @@ quad = [[-1., -1., 0.], [2., -1., 0.], [2., 1., 0.], [-1., 1., 0.]] #the floor, 
 law = dict(contactStiffness=1e5, contactDamping=2e2)
 def Settings(tEnd, h):
     settings = exu.SimulationSettings()
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.timeIntegration.endTime = tEnd
     settings.timeIntegration.numberOfSteps = int(tEnd/h)
     settings.timeIntegration.verboseMode = 0

@@ -22,7 +22,7 @@ from exudyn.cMath import sqrt
 import exudyn.graphics as graphics
 import numpy as np
 from itertools import permutations
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 SC = exu.SystemContainer()
 
@@ -112,13 +112,13 @@ simulationSettings.staticSolver.newton.relativeTolerance = 1e-12
 simulationSettings.staticSolver.verboseMode = 0
 simulationSettings.solution.file.write = False
 if not testIsActive:
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     SC.renderer.Start()
 mbs.SolveStatic(simulationSettings)
 if not testIsActive:
     SC.renderer.Stop()
-    mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-    simulationSettings.solution.file.write = False
+    mbs.SolutionViewer()
+    simulationSettings.solution.storeInternal = False
 
 #the exact solution: a*E*(a^2-1)/2 = force for the stretch a, and the lateral stretch b from S22 = 0
 a = 1

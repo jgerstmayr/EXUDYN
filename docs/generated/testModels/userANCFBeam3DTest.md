@@ -32,7 +32,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.cMath as cMath
 import exudyn.graphics as graphics
 import numpy as np
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 length = 1.         #beam length
 a = 0.1             #side of the square cross section
@@ -159,13 +159,13 @@ def Cantilever(nElements, tipForce=[0, 0, 0], tipTorque=[0, 0, 0], show=False):
     simulationSettings.staticSolver.newton.relativeTolerance = 1e-10
     simulationSettings.solution.file.write = False
     if show and not testIsActive:
-        simulationSettings.solution.file.write = True
+        simulationSettings.solution.storeInternal = True #for the SolutionViewer
         SC.renderer.Start()
     mbs.SolveStatic(simulationSettings)
     if show and not testIsActive:
         SC.renderer.Stop()
-        mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-        simulationSettings.solution.file.write = False
+        mbs.SolutionViewer()
+        simulationSettings.solution.storeInternal = False
     return (np.array(mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Position)),
             np.array(mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.RotationMatrix)).reshape((3, 3)))
 

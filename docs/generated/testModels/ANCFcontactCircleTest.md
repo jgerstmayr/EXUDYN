@@ -149,7 +149,8 @@ mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
 
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 #simulationSettings.solution.precision = 4
 simulationSettings.show.computationTime = False
 
@@ -198,6 +199,7 @@ exu.Print('tip displacement: x='+str(sol[n-4])+', y='+str(sol[n-3]))
 if not testIsActive: 
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 exu.sys['testResult'] = sol[n-3]
 ```

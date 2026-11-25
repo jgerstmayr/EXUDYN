@@ -77,7 +77,8 @@ simulationSettings.timeIntegration.numberOfSteps = 400
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 1 #prints the summary of the events at the end
 simulationSettings.timeIntegration.generalizedAlpha.projectInitialVelocities = False
-simulationSettings.solution.file.write = not testIsActive
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.005
 
 diag.solver.reportLevel = 1 #also the records

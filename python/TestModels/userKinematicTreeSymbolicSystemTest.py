@@ -77,6 +77,7 @@ def Model(floating):
 def ExudynEquations(mbs, q, q_t, z):
     """the mass matrix, the right-hand side - forces minus the reaction forces - and the constraint equations of Exudyn"""
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
     mbs.systemData.SetODE2Coordinates(q)
@@ -148,7 +149,8 @@ for floating in [False, True]:
     settings.timeIntegration.newton.relativeTolerance = 1e-12
     settings.timeIntegration.newton.absoluteTolerance = 1e-14
     show = not testIsActive and floating
-    settings.solution.file.write = show
+    settings.solution.file.write = False
+    settings.solution.storeInternal = show #for the SolutionViewer
     mbs.SolveDynamic(settings)
     qExudyn = np.array(mbs.systemData.GetODE2Coordinates())
     if show:

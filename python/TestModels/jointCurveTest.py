@@ -38,16 +38,14 @@ testIsActive = exu.sys.get('testIsActive', False)
 checks = []
 g = 9.81
 
-solutionFiles = [] #each simulation its own solution file, for the SolutionViewer of its system
 def Settings(endTime, steps):
     settings = exu.SimulationSettings()
-    solutionFiles.append('solution/jointCurveTest' + str(len(solutionFiles)) + '.txt')
-    settings.solution.file.name = solutionFiles[-1]
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = endTime/200
     return settings
 
@@ -259,13 +257,13 @@ checks += [abs(sG - sExactG) < 1e-5*sExactG, np.max(np.abs(AG - RotationMatrixX(
 SCg, mbsG = SC, mbs
 
 #(e) refused: an explicit solver, which cannot eliminate the constraint, and a marker m1 that is no curve marker
-settingsA = mbsA.sys['simulationSettings']
+settingsRefused = Settings(0.01, 10)
+settingsRefused.solution.storeInternal = False #the SolutionViewer of (a) shows the simulation of (a), not the refused one
 try:
-    mbsA.SolveDynamic(Settings(0.01, 10), solverType=exu.DynamicSolverType.RK44)
+    mbsA.SolveDynamic(settingsRefused, solverType=exu.DynamicSolverType.RK44)
     checks += [False]
 except exu.ExudynError:
     checks += [True]
-mbsA.sys['simulationSettings'] = settingsA #the SolutionViewer of (a) shows the simulation of (a), not the refused one
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 ground = mbs.CreateGround()

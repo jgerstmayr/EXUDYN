@@ -66,7 +66,8 @@ mbs.AddLoad({'loadType': 'ForceVector',  'markerNumber': bodyMarker,  'loadVecto
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 tEnd = 1
 steps = 1000
 simulationSettings.timeIntegration.numberOfSteps = steps

@@ -156,7 +156,8 @@ mbs.Assemble()
 stepSize=0.001
 tEnd = 1
 simulationSettings = exu.SimulationSettings()
-simulationSettings.solution.file.write = (not testIsActive)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.01
 simulationSettings.solution.sensors.writePeriod = stepSize  #output interval
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)

@@ -7943,6 +7943,31 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   rails follow the undeformed spline while the car starts on the sagged track, so their forces are not comparable.)
   Next: the contacts of the guide rollers on the flexible rails - their switching and their Jacobian - and the
   analytic Jacobian on this smaller problem.
+<a id="rg9-18-3"></a>
+### RG9.18.3 — The test models from solution files to the solution in memory (2026-11-25)
+
+- #3710 resolved with it. About 200 test models changed, each run as the suite runs it from its committed and from its
+  changed source, with identical results; none of them writes a solution file in the suite any more (checked by a run
+  of each into an empty output directory); the viewers of 20 models checked with testIsActive False through
+  `GetSolutionData` (multi-system models per system).
+- The rule: a file written only for the SolutionViewer became `file.write = False` and `storeInternal = <the condition
+  of the viewer>`; models that wrote by default got both lines; models whose viewer ran in an `if not testIsActive`
+  block switch `storeInternal` there instead of `file.write`; helpers for file names per system (the memory is per
+  system) and the comments on the file removed; static solves, `InitializeSolver` calls and symbolic solves that wrote
+  a file nobody read got `file.write = False`.
+- Viewers that showed the wrong run or nothing before: contactCircleCurveTest (the static system), contactCircleCable2DTest
+  (the file of the last run, not the frictionless system), ANCFBeamReferenceStrainsTest (the file overwritten by the
+  later runs), itemVisualizationArgumentTest (the settings passed as the solution), rendererControlsTest, NGsolveCMStest.
+- New viewers (models since October 2026 with something to see): ANCFThinPlateSlitAnnularPlateTest, symbolicEulerParametersTest,
+  symbolicExplicitSolverTest, systemUtilitiesTest; and fourBarMechanismTest, createSphereTriangleContact,
+  ANCFcontactCircleTest, ANCFcontactFrictionTest, scissorPrismaticRevolute2D, whose comments named a viewer that was
+  never called. The other new models without a viewer are numerics, symbolic systems without graphics, settings or
+  refusal checks, or have no graphics.
+- Left with a file: the tests of the file itself (binarySolutionFileTest, solutionFileWithoutCoordinatesTest,
+  symbolicSolverOutputTest, restartFileTest, solverOutputWithinStepTest), visualizationStateGraphicsTest (reads it),
+  ACFtest, revoluteJointPrismaticJointTest (only when run alone).
+- Not done: about 45 older models without a viewer still write coordinatesSolution.txt in the suite because they never
+  set `file.write` (#3715, RG9.18.4).
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

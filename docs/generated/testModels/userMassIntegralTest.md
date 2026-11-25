@@ -32,7 +32,7 @@ from exudyn.cMath import sqrt
 import exudyn.graphics as graphics
 import numpy as np
 esym = exu.symbolic
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 gravity = [0, -9.81, 0]
 simulationSettings = exu.SimulationSettings()
@@ -130,13 +130,13 @@ for isUser in [False, True]:
 
 mbs.Assemble()
 if not testIsActive:
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     SC.renderer.Start()
 mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
     SC.renderer.Stop()
-    mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-    simulationSettings.solution.file.write = False
+    mbs.SolutionViewer()
+    simulationSettings.solution.storeInternal = False
 
 differenceCable = 0
 u = 0

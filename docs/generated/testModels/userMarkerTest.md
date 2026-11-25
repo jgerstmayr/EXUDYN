@@ -32,7 +32,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.symbolics.kinematics as su
 import exudyn.graphics as graphics
 import numpy as np
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 SC = exu.SystemContainer()
 
@@ -119,13 +119,13 @@ def SolvePendulum(kind, show=False):
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=[0, -9.81, 0]))
     mbs.Assemble()
     if show and not testIsActive:
-        simulationSettings.solution.file.write = True
+        simulationSettings.solution.storeInternal = True #for the SolutionViewer
         SC.renderer.Start()
     mbs.SolveDynamic(simulationSettings)
     if show and not testIsActive:
         SC.renderer.Stop()
-        mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-        simulationSettings.solution.file.write = False
+        mbs.SolutionViewer()
+        simulationSettings.solution.storeInternal = False
     return np.hstack((mbs.GetNodeOutput(node, exu.OutputVariableType.Position), mbs.GetNodeOutput(node, exu.OutputVariableType.AngularVelocity)))
 
 pendulums = [SolvePendulum(kind, show=(kind == 'jacobian')) for kind in ['builtIn', 'jacobian']]

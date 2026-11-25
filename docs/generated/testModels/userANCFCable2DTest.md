@@ -31,7 +31,7 @@ from exudyn.cMath import sqrt
 from exudyn.advancedUtilities import ParameterLayout
 import exudyn.graphics as graphics
 import numpy as np
-testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer, the solution file and the SolutionViewer
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and the SolutionViewer
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -130,13 +130,13 @@ simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10
 simulationSettings.solution.file.write = False
 if not testIsActive:
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     SC.renderer.Start()
 mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
     SC.renderer.Stop()
-    mbs.SolutionViewer() #it reads the solution file of this run (#3098)
-    simulationSettings.solution.file.write = False
+    mbs.SolutionViewer()
+    simulationSettings.solution.storeInternal = False
 
 #positions and velocities along both cantilevers
 difference = 0

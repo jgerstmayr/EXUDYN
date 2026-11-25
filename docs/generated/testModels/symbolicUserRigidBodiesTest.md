@@ -86,7 +86,8 @@ simulationSettings.timeIntegration.numberOfSteps = 250
 simulationSettings.timeIntegration.endTime = 0.25
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 def State(mbs, bodies):
     #the positions of a point off the node and the angular velocities

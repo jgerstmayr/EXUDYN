@@ -80,7 +80,8 @@ simulationSettings.timeIntegration.endTime = 0.2
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10
 simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-12
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer, which shows the last system
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer, which shows the last system
 
 results = []
 for (userItems, record) in [(False, False), (True, False), (True, True)]:

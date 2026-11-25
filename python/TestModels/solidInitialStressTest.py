@@ -151,7 +151,8 @@ def Hoop(p, point):
 mbsRing.SetObjectParameter(oRing, 'initialStress', InitialStressFromFunction(mbsRing, oRing, Hoop))
 mbsRing.Assemble()
 settings = StaticSettings()
-settings.solution.file.write = not testIsActive
+settings.solution.file.write = False
+settings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbsRing.SolveStatic(settings)
 #the radius of the deformed middle line, a circle fitted through its nodes
 middle = [i for i in range(len(X)) if abs(cMath.norm(X[i, 0:2]) - radius) < 1e-12]

@@ -285,6 +285,8 @@ if case == '3Dmechanism' or performTest:
     # simulationSettings.timeIntegration.numberOfSteps = 1#int(tEnd/h)
     # simulationSettings.timeIntegration.endTime = h*1#tEnd
     simulationSettings.solution.file.writePeriod = 0.01
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.001
     simulationSettings.timeIntegration.verboseMode = 1
     #simulationSettings.solution.file.writePeriod = tEnd/steps
@@ -434,6 +436,8 @@ if case == 'invertedPendulum' or performTest:
     # simulationSettings.timeIntegration.numberOfSteps = 1#int(tEnd/h)
     # simulationSettings.timeIntegration.endTime = h*1#tEnd
     simulationSettings.solution.file.writePeriod = 0.01
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.001*10
     simulationSettings.timeIntegration.verboseMode = 1
     #simulationSettings.solution.file.writePeriod = tEnd/steps
@@ -592,6 +596,8 @@ if case == 'treeStructure' or performTest:
     # simulationSettings.timeIntegration.numberOfSteps = 1#int(tEnd/h)
     # simulationSettings.timeIntegration.endTime = h*1#tEnd
     simulationSettings.solution.file.writePeriod = 0.01
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.001*10
     simulationSettings.timeIntegration.verboseMode = 1
     #simulationSettings.solution.file.writePeriod = tEnd/steps

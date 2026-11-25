@@ -34,10 +34,6 @@ from exudyn import cMath
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
-solutionFiles = [] #each simulation its own solution file, for the SolutionViewer of its system
-def SolutionFile():
-    solutionFiles.append('solution/markerBeamCurveTest' + str(len(solutionFiles)) + '.txt')
-    return solutionFiles[-1]
 
 checks = []
 g = 9.81
@@ -123,9 +119,9 @@ def Cantilever(useSlidingJoint):
     settings.timeIntegration.numberOfSteps = 600
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = 0.005
-    settings.solution.file.name = SolutionFile()
     mbs.SolveDynamic(settings)
     return (SC, mbs, mbs.GetObjectOutputBody(mass, exu.OutputVariableType.Position),
             mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate),
@@ -159,9 +155,9 @@ settings.timeIntegration.verboseMode = 0
 settings.timeIntegration.endTime = 2.
 settings.timeIntegration.numberOfSteps = 2000
 settings.timeIntegration.generalizedAlpha.spectralRadius = 0.95
-settings.solution.file.write = not testIsActive
+settings.solution.file.write = False
+settings.solution.storeInternal = not testIsActive #for the SolutionViewer
 settings.solution.file.writePeriod = 0.01
-settings.solution.file.name = SolutionFile()
 mbs.SolveDynamic(settings)
 s = mbs.GetObjectOutput(joint, exu.OutputVariableType.SlidingCoordinate)
 v = mbs.GetObjectOutputBody(mass, exu.OutputVariableType.Velocity)
@@ -253,9 +249,9 @@ def CantileverBody(steps, tEnd):
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = 0.005
-    settings.solution.file.name = SolutionFile()
     mbs.SolveDynamic(settings)
     return SC, mbs, settings, joint, body
 

@@ -98,8 +98,8 @@ for (kind, template, nCoordinates) in templates:
     stressFree = max(cMath.norm(mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement)) for n in nodes)
     mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[-1])), loadVector=[F, 0, 0]))
     mbs.Assemble()
-    settings.solution.file.write = not testIsActive
-    settings.solution.file.name = 'solution/curveBuilderBeamsTest' + kind + '.txt'
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveStatic(settings)
     deflection = mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Displacement)[0]
     tolerance = 1e-2 if kind in ['ANCFBeam2', 'GE'] else 2e-3

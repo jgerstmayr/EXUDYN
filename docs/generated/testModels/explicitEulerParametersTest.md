@@ -46,7 +46,7 @@ def Check(condition, message):
         testError += 1
 
 tEnd = 0.5
-def Settings(steps, write=False):
+def Settings(steps, show=False):
     s = exu.SimulationSettings()
     s.timeIntegration.numberOfSteps = steps
     s.timeIntegration.endTime = tEnd
@@ -54,7 +54,8 @@ def Settings(steps, write=False):
     s.timeIntegration.newton.relativeTolerance = 1e-12
     s.timeIntegration.newton.absoluteTolerance = 1e-14
     s.timeIntegration.newton.useModifiedNewton = False
-    s.solution.file.write = write
+    s.solution.file.write = False
+    s.solution.storeInternal = show and not testIsActive #for the SolutionViewer
     return s
 
 def BodyModel(nodeType=exu.NodeType.RotationEulerParameters, user=False):
@@ -78,10 +79,10 @@ def BodyModel(nodeType=exu.NodeType.RotationEulerParameters, user=False):
     mbs.Assemble()
     return (SC, mbs)
 
-def Solve(solverType, steps, nodeType=exu.NodeType.RotationEulerParameters, write=False):
+def Solve(solverType, steps, nodeType=exu.NodeType.RotationEulerParameters, show=False):
     (SC, mbs) = BodyModel(nodeType)
-    mbs.SolveDynamic(Settings(steps, write), solverType=solverType)
-    if write and not testIsActive:
+    mbs.SolveDynamic(Settings(steps, show), solverType=solverType)
+    if show and not testIsActive:
         mbs.SolutionViewer()
     q = np.array(mbs.systemData.GetODE2Coordinates())
     qRef = np.array(mbs.systemData.GetODE2Coordinates(configuration=exu.ConfigurationType.Reference))
@@ -100,7 +101,7 @@ for (solverType, steps, tolerance) in [(exu.DynamicSolverType.RK44, 400, 1e-7), 
                                        (exu.DynamicSolverType.DOPRI5, 20, 1e-7),
                                        (exu.DynamicSolverType.ExplicitMidpoint, 2000, 1e-5),
                                        (exu.DynamicSolverType.ExplicitEuler, 2000, 1e-2)]:
-    (q, qRef, A, p) = Solve(solverType, steps, write=(solverType == exu.DynamicSolverType.RK44))
+    (q, qRef, A, p) = Solve(solverType, steps, show=(solverType == exu.DynamicSolverType.RK44))
     error = max(np.max(np.abs(A - AGA)), np.max(np.abs(p - pGA)))
     norm = abs(cMath.norm(qRef[3:7] + q[3:7]) - 1.)
     exu.Print(str(solverType).split('.')[-1], 'with', steps, 'steps: against generalized-alpha', error, ', |theta| - 1:', norm)

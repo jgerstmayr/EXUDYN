@@ -159,9 +159,9 @@ def SlidingBody(joint, tEnd=0.5, steps=1000):
     settings.timeIntegration.newton.useModifiedNewton = True
     settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False #ObjectJointSliding has no velocity level
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-    settings.solution.file.write = not testIsActive and joint == 'elements'
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive and joint == 'elements' #for the SolutionViewer
     settings.solution.file.writePeriod = 0.01
-    settings.solution.file.name = 'solution/markerBeamCurveElementShapeTest.txt'
     mbs.Assemble()
     mbs.SolveDynamic(settings)
     return (SC, mbs, mbs.GetObjectOutput(oJoint, exu.OutputVariableType.SlidingCoordinate),

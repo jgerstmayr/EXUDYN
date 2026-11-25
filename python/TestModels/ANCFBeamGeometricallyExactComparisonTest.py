@@ -75,7 +75,8 @@ def Cantilever(useANCF, torque, torqueOnElement):
 
 def Settings(show=False):
     simulationSettings = exu.SimulationSettings()
-    simulationSettings.solution.file.write = show #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = show #for the SolutionViewer
     simulationSettings.staticSolver.verboseMode = 0
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse

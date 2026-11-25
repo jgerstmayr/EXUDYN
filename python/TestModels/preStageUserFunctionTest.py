@@ -116,7 +116,8 @@ def Robot(solver, h, mode, showGraphics=False):
     settings.timeIntegration.automaticStepSize = False
     settings.timeIntegration.newton.relativeTolerance = 1e-12
     settings.timeIntegration.newton.absoluteTolerance = 1e-14
-    settings.solution.file.write = showGraphics
+    settings.solution.file.write = False
+    settings.solution.storeInternal = showGraphics #for the SolutionViewer
     mbs.SolveDynamic(settings, solverType=solver)
     if showGraphics:
         mbs.SolutionViewer()

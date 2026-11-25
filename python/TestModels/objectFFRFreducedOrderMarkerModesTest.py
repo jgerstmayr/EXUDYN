@@ -116,7 +116,7 @@ if not testIsActive:
     (SC, mbs, sRight, markersRight) = Model(True, True)
     SC.visualizationSettings.bodies.deformationScaleFactor = 10
     simulationSettings = Settings(400)
-    simulationSettings.solution.file.write = True
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     mbs.SolutionViewer()
 

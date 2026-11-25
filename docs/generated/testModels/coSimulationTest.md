@@ -116,7 +116,8 @@ def Monolithic(stepSize):
     simulationSettings.timeIntegration.numberOfSteps = int(round(tEnd/stepSize))
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveDynamic(simulationSettings)
     if not testIsActive:
         SC.visualizationSettings.general.renderWindowString = 'the reference: one system, step size ' + str(stepSize)

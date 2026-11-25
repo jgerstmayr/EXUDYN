@@ -30,7 +30,7 @@ def Check(condition, message):
         exu.Print('slidingJoint2DReactionTest: FAILED: ' + message)
         failed += 1
 
-def Slide(classical, stepSize, angle=0., slopeLength=1., g=0., v0=1., tEnd=1., writeSolution=False):
+def Slide(classical, stepSize, angle=0., slopeLength=1., g=0., v0=1., tEnd=1., storeSolution=False):
     """a mass point of mass 2 on a clamped cable of 4 elements along the direction of angle, starting at s = 0.5"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -57,7 +57,8 @@ def Slide(classical, stepSize, angle=0., slopeLength=1., g=0., v0=1., tEnd=1., w
                                                useClassicalFormulation=classical))
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = writeSolution
+    settings.solution.file.write = False
+    settings.solution.storeInternal = storeSolution #for the SolutionViewer
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.numberOfSteps = int(round(tEnd/stepSize))
     settings.timeIntegration.endTime = tEnd
@@ -90,7 +91,7 @@ for classical in [True, False]:
 result = cMath.norm(v)
 
 if not testIsActive: #the point sliding up and back on the inclined cable
-    (SC, mbs, v, F) = Slide(False, 1e-3, angle=angle, slopeLength=2., g=g, v0=v0, tEnd=tEnd, writeSolution=True)
+    (SC, mbs, v, F) = Slide(False, 1e-3, angle=angle, slopeLength=2., g=g, v0=v0, tEnd=tEnd, storeSolution=True)
     mbs.SolutionViewer()
 
 exu.Print('slidingJoint2DReactionTest: failed checks =', failed)

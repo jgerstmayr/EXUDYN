@@ -99,7 +99,8 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 8000
 simulationSettings.timeIntegration.endTime = 2
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10 #the film forces are small against the contact of the dry journal
-simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)
 
 def Eccentricity(b):

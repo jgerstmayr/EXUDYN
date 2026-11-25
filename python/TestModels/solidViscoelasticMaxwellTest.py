@@ -70,7 +70,8 @@ def Relaxation(linearKinematics):
                 loaded.append(c)
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = not testIsActive and not linearKinematics
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive and not linearKinematics #for the SolutionViewer
     settings.timeIntegration.endTime = steps*h
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.verboseMode = 0
@@ -126,6 +127,7 @@ def Jacobian(numericalJacobian):
     Cube(mbs, material, history, numericalJacobian=numericalJacobian)
     mbs.Assemble()
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)

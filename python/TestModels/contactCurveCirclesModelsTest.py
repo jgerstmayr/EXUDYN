@@ -73,7 +73,8 @@ def Model(segments, contactModel=1, k=1e6, damping=None, polynomials=None, posit
     simulationSettings.timeIntegration.verboseMode = 0
     if trapezoidal:
         simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
-    simulationSettings.solution.file.write = show
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = show #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = endTime/numberOfSteps
     mbs.SolveDynamic(simulationSettings)
     if show:

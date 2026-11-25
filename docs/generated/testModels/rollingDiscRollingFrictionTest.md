@@ -130,7 +130,8 @@ for rollingFriction in [0., 0.05]:
     simulationSettings.timeIntegration.numberOfSteps = 1000
     simulationSettings.timeIntegration.endTime = 1000*h
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = rollingFriction != 0 and not testIsActive
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = rollingFriction != 0 and not testIsActive #for the SolutionViewer
     simulationSettings.solution.file.writePeriod = 0.01
     mbs.SolveDynamic(simulationSettings)
     speeds += [cMath.norm(mbs.GetNodeOutput(nCoin, exu.OutputVariableType.Velocity))]

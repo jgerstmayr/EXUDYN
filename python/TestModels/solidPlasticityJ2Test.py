@@ -92,7 +92,8 @@ def Uniaxial(linearKinematics, strains, show=False):
             loaded.append(mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=0))])))
     mbs.Assemble()
     settings = exu.SimulationSettings()
-    settings.solution.file.write = show #run alone: the load path in the SolutionViewer
+    settings.solution.file.write = False
+    settings.solution.storeInternal = show #run alone: the load path in the SolutionViewer
     settings.staticSolver.verboseMode = 0
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     stresses = []
@@ -151,6 +152,7 @@ def Jacobian(numericalJacobian):
          numericalJacobian=numericalJacobian)
     mbs.Assemble()
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
@@ -195,6 +197,7 @@ settings = exu.SimulationSettings()
 settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
 settings.staticSolver.adaptiveStep = False
 settings.staticSolver.verboseMode = 0
+settings.solution.file.write = False
 mbs.SolveStatic(settings)
 mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(exu.ConfigurationType.Current), exu.ConfigurationType.Initial)
 for c in loaded:

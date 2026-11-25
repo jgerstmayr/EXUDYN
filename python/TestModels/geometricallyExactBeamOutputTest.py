@@ -52,7 +52,8 @@ def Cantilever(force, torque, nElements=8):
     simulationSettings.staticSolver.numberOfLoadSteps = 10
     simulationSettings.staticSolver.newton.relativeTolerance = 1e-10
     simulationSettings.staticSolver.newton.absoluteTolerance = 1e-12
-    simulationSettings.solution.file.write = not testIsActive #for the SolutionViewer, which shows the last cantilever
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveStatic(simulationSettings)
     return (mbs, elements, nodes)
 

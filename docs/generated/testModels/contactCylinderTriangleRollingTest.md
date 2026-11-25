@@ -164,7 +164,7 @@ for (parameters, size) in [({}, 12), ({'rollingFriction': 0.1}, 12), ({'contactP
 if not testIsActive: #run alone: the cylinder rolling to rest
     SC, mbs, body, contact = Cylinder(velocity=[v0, 0, 0], angularVelocity=[0, v0/r, 0], rollingFriction=muR)
     settings = Settings(3.)
-    settings.solution.file.write = True
+    settings.solution.storeInternal = True #for the SolutionViewer
     settings.solution.file.writePeriod = 0.01
     mbs.SolveDynamic(settings)
     SC.visualizationSettings.view0.scene.drawWorldBasis = True

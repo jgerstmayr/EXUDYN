@@ -28,10 +28,6 @@ from exudyn import cMath
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
-solutionFiles = [] #each simulation its own solution file, for the SolutionViewer of its system
-def SolutionFile():
-    solutionFiles.append('solution/markerBeamCurveBeamsTest' + str(len(solutionFiles)) + '.txt')
-    return solutionFiles[-1]
 
 checks = []
 g = 9.81
@@ -193,9 +189,9 @@ def CantileverBody(kind, nodesPerElement, steps, tEnd):
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False
-    settings.solution.file.write = not testIsActive
+    settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = 0.005
-    settings.solution.file.name = SolutionFile()
     mbs.SolveDynamic(settings)
     return SC, mbs, settings, joint, body, elements
 
