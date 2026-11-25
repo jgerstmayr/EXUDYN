@@ -969,14 +969,14 @@ if config['compileParallel']:
 #pyproject.toml. What stays here is what the build computes:
 #  version         - read from version.txt at the repository root, which issueTracker.py writes
 #  classifiers     - the Development Status entry follows the '.dev1' suffix of that version
-#  packages        - the exudyn and exudyn.robotics packages under python/
+#  packages        - the exudyn package and its subpackages under python/
 #  package_data    - the type stubs that ship beside the package
 #  ext_modules / cmdclass - the compilation itself
 setup(
     version=__version__,
 #
     package_dir={'':'python'},      #only add packages from that dir; must include a __init__.py file
-    packages=find_namespace_packages(where='python', include=('exudyn', 'exudyn.misc', 'exudyn.robotics', 'exudyn.symbolics', 'exudyn.types')),
+    packages=find_namespace_packages(where='python', include=('exudyn', 'exudyn.FEM', 'exudyn.misc', 'exudyn.robotics', 'exudyn.symbolics', 'exudyn.types')),
     package_data=addPackageData,
 #
     ext_modules=ext_modules,

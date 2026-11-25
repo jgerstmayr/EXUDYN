@@ -2,7 +2,9 @@
 # This is an EXUDYN example
 #
 # Details:  Test for import of all exudyn modules, like utilities, etc.; 
-#           done to ensure that they do not contain any major error due to docstring conversion
+#           done to ensure that they do not contain any major error due to docstring conversion;
+#           each module is imported by its name in the package (exudyn.FEM.mesh), as the modules of a
+#           package import each other relatively
 #
 # Author:   Johannes Gerstmayr
 # Date:     2025-06-14
@@ -16,8 +18,7 @@ import exudyn as exu
 testIsActive = exu.sys.get('testIsActive', False)
 
 from pathlib import Path
-import importlib.util
-import sys
+import importlib
 import os
 
 # Set the directory path ('.' for current directory)
@@ -57,13 +58,8 @@ for moduleCheck in allModules: #moduleCheck converts to string as path+fileName
         continue
     exu.Print('check module:',moduleCheck.name)
     try:
-        spec = importlib.util.spec_from_file_location(moduleCheck.stem, moduleCheck)
-
-        testModule = importlib.util.module_from_spec(spec)
-        
-        sys.modules[moduleCheck.stem] = testModule #moduleCheck.name is the filename with ending, moduleCheck.stem is without ending
-        
-        spec.loader.exec_module(testModule) #now execute module
+        moduleName = '.'.join(('exudyn',) + moduleCheck.relative_to(directory).with_suffix('').parts)
+        importlib.import_module(moduleName)
     
     except FileNotFoundError:
         testSolution = 0

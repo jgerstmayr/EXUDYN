@@ -10,8 +10,8 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 |---|---|---|---|---|
 | `robotics.roboticsCore.CreateRedundantCoordinateMBS.createJointTorqueLoads` | 1.13.0 | 2027 | Robot.SetControl | python/exudyn/robotics/roboticsCore.py |
 | `robotics.roboticsCore.CreateRedundantCoordinateMBS.jointLoadUserFunctionList` | 1.13.0 | 2027 | Robot.SetControl | python/exudyn/robotics/roboticsCore.py |
-| `FEM.AddObjectFFRFreducedOrderWithUserFunctions.eulerParametersRef` | 1.11.0 | 2029 | rotationMatrixRef | python/exudyn/FEM.py |
-| `FEM.ReadNodesFromAbaqusInp` | 1.11.0 | 2029 | FEMinterface.ImportFromAbaqusInputFile | python/exudyn/FEM.py |
+| `FEM.CMS.AddObjectFFRFreducedOrderWithUserFunctions.eulerParametersRef` | 1.11.0 | 2029 | rotationMatrixRef | python/exudyn/FEM/CMS.py |
+| `FEM.importers.ReadNodesFromAbaqusInp` | 1.11.0 | 2029 | FEMinterface.ImportFromAbaqusInputFile | python/exudyn/FEM/importers.py |
 | `basicUtilities.AddSensorRecorder` | 1.11.0 | 2029 | a sensor with storeInternal=True | python/exudyn/basicUtilities.py |
 | `beams.GenerateStraightBeam` | 1.11.0 | 2029 | beams.GenerateBeamElementsAlongLine | python/exudyn/beams.py |
 | `beams.GenerateStraightLineANCFCable` | 1.11.0 | 2029 | beams.GenerateBeamElementsAlongLine | python/exudyn/beams.py |

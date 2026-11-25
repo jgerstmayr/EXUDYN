@@ -7987,6 +7987,33 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-3"></a>
+### RG25.3 — exudyn.FEM as a package, the pure move (2026-11-25, #3725)
+
+- `git mv FEM.py FEM/FEMcore.py`, then split by AST spans (every top-level definition and every method of
+  `FEMinterface` with the comment lines before it), so the code is the same text: `misc` (102 lines), `mesh` (536),
+  `importers` (694), `ngsolveInterface` (888), `CMS` (1804), `FFRF` (244), `nonlinear` (135), `FEMcore` (467). The
+  mixins `_MeshMixin`, `_ImportMixin`, `_NGsolveMixin`, `_CMSMixin` hold the methods; `FEMinterface` derives from them.
+  The imports of each file are those its code uses; the internal names come from their files by relative imports.
+  The only changed line: `CreateNonlinearFEMObjectGenericODE2NGsolve` creates its `FEMinterface` by `type(self)()`,
+  because a topic file must not import `FEMcore` (the cycle FEMcore - ngsolveInterface).
+- `__init__.py`: the SciPy guard, the star imports of the topic files and a literal `__all__` - stubtest cannot
+  evaluate a concatenation of the `__all__` of the submodules and reported all 29 names as missing in the stub; the
+  interface test checks that the literal equals them in the order of the imports. ruff F405 is switched off for this
+  one file in `pyproject.toml`.
+- The documentation generator takes `'FEM/'` in `filesParsed` as a package: one page, the header of `__init__.py`, the
+  modules in the order of the star imports, the methods of the mixins after those of `FEMinterface`, which is named
+  without its bases, so all 100 labels `sec-fem-...` are the same (checked as sets); the source links point to the
+  files. Only the order of the page changed.
+- `allExudynModulesTest.py` loaded every file by its path, without its package, which a relative import does not
+  survive; it imports each module by its name now (`exudyn.FEM.mesh`).
+- `setup.py` ships `exudyn.FEM`; `checkAll` writes the `__all__` of the topic files and leaves `FEM/__init__.py` alone;
+  the ruff and pydoclint baselines name the new files with the same findings.
+- The run list of RG25.2 before and after: 70 of 72 runs identical bit for bit; `solidFEMPlasticClip.py` (8 threads)
+  and `NGsolvePistonEngine.py` (MKL threads) differ in the 12th digit - from run to run also with the same install,
+  so not the move; the runs that fail alone - `NGsolveOCCboundaries.py`, `NGsolveOCCboundaries2.py`, `ObjectFFRFconvergenceTestHinge.py` and `ACFtest.py`, the last two without the data files of other runs - and `shapeOptimization.py` (beyond the time
+  limit) behave the same before and after.
+
 <a id="rg24-decisions"></a>
 ### RG24.1 — the decisions on the surface markers (2026-11-25, #3723)
 
@@ -8009,7 +8036,7 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   name and whether it has a default): names present in `__all__`, parameters in the same order, a default kept, new
   parameters last with a default; the deliberately removed names in one set, which grows with RG25.4. At the time of
   the step: 29 passed, with the names of RG25.9 removed.
-- The run list for the bitwise comparison of RG25.3, RG25.10 and RG25.4: the 46 test models and 29 examples of
+- The run list for the bitwise comparison of RG25.3, RG25.10 and RG25.4: the 46 test models and 26 examples of
   `python/TestModels`, `python/Examples`, `python/MiniExamples` that use `exudyn.FEM` or `FEMinterface` (without the
   publications and `modelLibrary.py`), each in its own process - a test model by `repr(exu.sys['testResult'])`, an
   example by the SHA-1 of its final ODE2 coordinates and velocities.

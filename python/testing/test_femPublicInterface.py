@@ -78,6 +78,19 @@ def test_allNamesExist():
     assert [name for name in FEM.__all__ if not hasattr(FEM, name)] == []
 
 
+def test_allOfThePackage():
+    """the literal __all__ of the package is that of its topic files, in the order of their star imports"""
+    import ast
+    import importlib
+    source = open(FEM.__file__, encoding='utf-8').read()
+    modules = [node.module for node in ast.parse(source).body if isinstance(node, ast.ImportFrom) and node.level == 1
+               and [a.name for a in node.names] == ['*']]
+    names = []
+    for module in modules:
+        names += importlib.import_module('exudyn.FEM.' + module).__all__
+    assert FEM.__all__ == names
+
+
 @pytest.mark.parametrize('name', [name for name in reference if name not in removedNames])
 def test_signaturesOf1136(name):
     old = reference[name]

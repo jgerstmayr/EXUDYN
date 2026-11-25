@@ -261,6 +261,9 @@ select = ["E4", "E7", "E9", "F"]
 #revision2026 step R5.17.1 are written that way on purpose), so these are switched off rather than
 #carried in the baseline: a gate that fights the house style is a gate that gets turned off.
 ignore = ["E701", "E702", "E703"]
+#the package exudyn.FEM collects its topic files by star imports and lists their names in a literal __all__
+[tool.ruff.lint.per-file-ignores]
+"python/exudyn/FEM/__init__.py" = ["F405"]
 
 #cibuildwheel settings that do not depend on the CI matrix (revision2026 step R2.7). cibuildwheel
 #reads this table from the package directory it is pointed at, which since the flatten (revision2026 step R3.1)

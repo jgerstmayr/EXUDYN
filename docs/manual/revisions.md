@@ -199,6 +199,11 @@ converts triplets), `ConvertDenseToCompressedRowMatrix` (`scipy.sparse.csr_matri
 `CheckForSciPyAndWarn`, `CheckForSciPyAndError`, `CheckForSciPyMatrix`. The argument `forceVersion` of
 `FEMinterface.LoadFromFile` is ignored.
 
+**`exudyn.FEM` is a package** (#3725): the topic files `FEMcore` (the class `FEMinterface`), `mesh`, `misc`,
+`importers`, `ngsolveInterface`, `CMS`, `FFRF` and `nonlinear`; `FEMinterface` keeps all its methods, and
+`from exudyn.FEM import ...` works as before. A script that imported a file of the package by its path, rather than
+`exudyn.FEM` by its name, imports `exudyn.FEM` now.
+
 **`ComputeHurtyCraigBamptonModes` checks its weights** (#3722): `boundaryNodesWeights` that do not fit
 `boundaryNodesList` raise a ValueError; the check never ran, and wrong weights failed later with an IndexError or gave
 wrong modes.

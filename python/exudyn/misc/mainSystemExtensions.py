@@ -82,7 +82,7 @@ __all__ = [
 #nine terms, paid once per joint at model-build time.
 #
 #Kept private and local: these twenty-odd call sites are the ones measured to matter. The same
-#pattern appears elsewhere in the package (FEM.py, kinematicTree.py); those are not touched here
+#pattern appears elsewhere in the package (exudyn.FEM, kinematicTree.py); those are not touched here
 #because nothing measured makes them matter, and a public utility would be new API.
 @docmeta(public=False)
 def _MatVec3(A, v):

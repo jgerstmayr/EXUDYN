@@ -36,10 +36,7 @@ def main():
     for fileName in filesParsed:
         sMarkdown = ''
         [functionList,classList,header] = ParsePythonFile(fileDir+fileName)
-        moduleName = fileName[:-3]
-        moduleNameDocu = moduleName.replace('robotics/roboticsCore','robotics').replace('/','.')
-    
-        moduleNamePython = moduleName.split('/')[-1]
+        moduleName, moduleNameDocu, moduleNamePython = ModuleNames(fileName)
         baseModule = ''
         if '/' in moduleName:
             baseModule = moduleName.split('/')[0]

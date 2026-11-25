@@ -102,7 +102,7 @@ filesParsed=[
              'beams.py',
              'curves.py',
              'demos.py',
-             'FEM.py',
+             'FEM/', #a package: one page of all its files, the methods of the mixins under their class
              'graphics.py',
              'graphicsDataUtilities.py',
              'misc/GUI.py', 
@@ -434,13 +434,23 @@ def _IsInternal(name):
     """a name starting with an underscore, not a special method such as __init__: internal, not documented (#3224)"""
     return name.startswith('_') and not (name.startswith('__') and name.endswith('__'))
 
-def _ParseDocstrings(fileName):
-    """[functionList, classList] from the docstrings of a file, without the internal functions, classes and methods"""
+def _ClassFunctions(node, fileLines, fileName):
+    """the documented functions of a class"""
+    return [f for f in (_DocstringItem(n, 'classFunction', fileLines, fileName)
+                        for n in node.body if isinstance(n, ast.FunctionDef) and not _IsInternal(n.name))
+            if f is not None]
+
+def _ParseDocstrings(fileName, mixins=None):
+    """[functionList, classList] from the docstrings of a file, without the internal functions, classes and methods;
+    the functions of the internal mixin classes (_...Mixin) of a package go into the dict mixins, if given"""
     source = io.open(fileName, 'r', encoding='utf8').read()
     fileLines = source.split('\n')
     functionList = []
     classList = []
     for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef) and mixins is not None and _IsInternal(node.name) and node.name.endswith('Mixin'):
+            mixins[node.name] = _ClassFunctions(node, fileLines, fileName)
+            continue
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and _IsInternal(node.name):
             continue
         if isinstance(node, ast.FunctionDef):
@@ -450,14 +460,44 @@ def _ParseDocstrings(fileName):
         elif isinstance(node, ast.ClassDef):
             item = _DocstringItem(node, 'class', fileLines, fileName)
             if item is not None:
-                item['functionList'] = [f for f in (_DocstringItem(n, 'classFunction', fileLines, fileName)
-                                                    for n in node.body if isinstance(n, ast.FunctionDef) and not _IsInternal(n.name))
-                                        if f is not None]
+                item['functionList'] = _ClassFunctions(node, fileLines, fileName)
                 classList.append(item)
     return [functionList, classList]
 
+def _PackageModules(packageDirectory):
+    """the modules of a package in the order of the star imports of its __init__.py"""
+    source = io.open(os.path.join(packageDirectory, '__init__.py'), 'r', encoding='utf8').read()
+    return [node.module for node in ast.parse(source).body if isinstance(node, ast.ImportFrom) and node.level == 1
+            and node.module is not None and [a.name for a in node.names] == ['*']]
+
+def _ParsePackage(packageDirectory):
+    """[functionList, classList, headerDict] of a package: the header of its __init__.py, the functions and classes of
+    its modules; a class composed of mixins (class X(_AMixin, _BMixin)) gets the functions of the mixins after its own
+    and is named without them, so that the labels stay those of a single module"""
+    packageName = os.path.basename(os.path.normpath(packageDirectory))
+    functionList, classList, mixins = [], [], {}
+    for module in _PackageModules(packageDirectory):
+        [functions, classes] = _ParseDocstrings(os.path.join(packageDirectory, module + '.py'), mixins)
+        for item in functions + classes + [f for c in classes for f in c['functionList']]:
+            item['sourceFile'] = packageName + '/' + module + '.py'
+        functionList += functions
+        classList += classes
+    for item in classList:
+        if '(' not in item['className']:
+            continue
+        name, bases = item['className'][:-1].split('(', 1)
+        bases = [b.strip() for b in bases.split(',')]
+        if all(b in mixins for b in bases):
+            item['className'] = name
+            for b in bases:
+                item['functionList'] += mixins[b]
+    return [functionList, classList, _ParseModuleHeader(os.path.join(packageDirectory, '__init__.py'))]
+
 def ParsePythonFile(fileName):
-    """[functionList, classList, headerDict] of a utility module, from its docstrings and its comment header"""
+    """[functionList, classList, headerDict] of a utility module, from its docstrings and its comment header;
+    a name ending with '/' is a package (_ParsePackage)"""
+    if fileName.endswith('/'):
+        return _ParsePackage(fileName)
     [functionList, classList] = _ParseDocstrings(fileName)
     return [functionList, classList, _ParseModuleHeader(fileName)]
 
@@ -535,7 +575,7 @@ def FunctionDescription2Markdown(functionDict, moduleNamePython, pythonFileName,
     lineNumber = ''
     if functionDict['lineNumber'] != 0:
         lineNumber = '#L' + str(functionDict['lineNumber'] + 1)
-    url = paths.githubSourceURL + 'exudyn/' + pythonFileName + lineNumber
+    url = paths.githubSourceURL + 'exudyn/' + functionDict.get('sourceFile', pythonFileName) + lineNumber
 
     arguments = []
     for (index, argument) in enumerate(functionDict['argumentsList']):
@@ -562,8 +602,8 @@ def FunctionDescription2Markdown(functionDict, moduleNamePython, pythonFileName,
 
 
 def ModuleNames(fileName):
-    """(moduleName, moduleNameDocu, moduleNamePython) of a file in filesParsed"""
-    moduleName = fileName[:-3]
+    """(moduleName, moduleNameDocu, moduleNamePython) of a file in filesParsed; 'FEM/' is the package FEM"""
+    moduleName = fileName[:-1] if fileName.endswith('/') else fileName[:-3]
     moduleNameDocu = moduleName.replace('robotics/roboticsCore','robotics').replace('/','.')
     
     moduleNamePython = moduleName.split('/')[-1]

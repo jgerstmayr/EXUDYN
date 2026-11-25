@@ -8,7 +8,7 @@
 #           is imported.
 #
 #           Not checked: __init__.py (the package), utilities.py (composes the lists of the modules
-#           it imports) and robotics/__init__.py. itemInterface.py is generated with its __all__ by
+#           it imports), robotics/__init__.py and FEM/__init__.py. itemInterface.py is generated with its __all__ by
 #           itemInterfaceEmitter.py and is checked, never written.
 #
 # Usage:    python tools/checkAll.py            report
@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(repositoryRoot, 'tools', 'generators'))
 import publicApi                                                                 # noqa: E402
 
 packageDirectory = os.path.join(repositoryRoot, 'python', 'exudyn')
-notChecked = ['__init__.py', 'utilities.py', 'robotics/__init__.py']
+notChecked = ['__init__.py', 'utilities.py', 'robotics/__init__.py', 'FEM/__init__.py']
 generated = ['itemInterface.py', 'types/items.py']
 
 

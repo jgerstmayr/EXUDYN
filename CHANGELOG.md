@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 842 | 1.13.911 |
+| 1.13 | Newborn | 843 | 1.13.912 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.912** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM becomes a package of topic files, without functional change (#3725)
+  - description: FEM.py is split into the package exudyn.FEM: FEMcore (the class FEMinterface with its data, storage and matrices), mesh, misc, importers, ngsolveInterface, CMS, FFRF and nonlinear; FEMinterface is composed of private mixin classes of the topic files, so every method stays where users call it, and from exudyn.FEM import \* gives the same names. The documentation page of the module collects the package with the same anchors; setup.py ships the package.
+  - **notes:** exudyn.FEM is a package: FEMcore (the class FEMinterface with its data, storage and matrices), mesh, misc, importers, ngsolveInterface, CMS, FFRF and nonlinear; FEMinterface is composed of private mixin classes of the topic files, so all methods and the names of from exudyn.FEM import \* are as before. The documentation page collects the package with the same anchors; the test models and examples that use the module give the same results. revision2026c step RG25.3
+  - date resolved: **2026-11-25 16:55**, date raised: 2026-11-25
 - **1.13.911** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A test of the public interface of exudyn.FEM against the release 1.13.6 (#3724)
   - description: Every name of \_\_all\_\_ of exudyn.FEM in 1.13.6 and every public method of its classes stays, with the parameters in the same order, defaults kept and new parameters last with a default - except the names removed on purpose, which revisions.md lists. The reference is the interface of FEM.py at the tag v1.13.6, stored as python/testing/femInterface1136.json. The run list of the test models and examples that use exudyn.FEM, for the bitwise comparison of the restructuring steps.
   - **notes:** python/testing/test\_femPublicInterface.py checks every name and public method of exudyn.FEM of the release 1.13.6 against today, with the parameters in their order and their defaults, except the names removed on purpose; the reference femInterface1136.json is the interface of FEM.py at the tag v1.13.6. revision2026c step RG25.2
