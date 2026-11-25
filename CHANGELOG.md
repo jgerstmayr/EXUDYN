@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 845 | 1.13.914 |
+| 1.13 | Newborn | 846 | 1.13.915 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.915** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` sliderCrankCMSacme.py stops at a missing import os (#3728)
+  - description: The publication example builds the path of its test data with os.path but does not import os, so it raises a NameError before the model is built; it is not in the example runs, so this went unnoticed.
+  - **notes:** sliderCrankCMSacme.py imports os at the top and runs again
+  - date resolved: **2026-11-25 18:33**, date raised: 2026-11-25
 - **1.13.914** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The 1.13.x additions of exudyn.FEM in their places: nonlinear.CreateSolidFEM(mbs, fem, material); the internal names removed (#3727)
   - description: The method FEMinterface.CreateSolidFEM (added after 1.13.6) becomes the function exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material, ...), which also takes a material item or its dict; CreateSolidTetrahedraFromFEM and InitialStressFromFunction are in exudyn.FEM.nonlinear, which is not star-imported. The internal names of 1.13.6 (VectorDiadicUnitMatrix3D, CyclicCompareReversed, FileNameToMode, ConvertHexToTrigs, ConvertTetToTrigs, the NGsolve resorting functions, MaterialBaseClass, FiniteElement, Tet4, PostProcessingModesToStorage/FromStorage) become private and FEMinterface.CheckConsistency, used nowhere, is removed; revisions.md names the replacements. Mutable default arguments become tuples.
   - **notes:** exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material, ...) adds a mesh as ObjectSolidFEM and takes the material as a number, an item or a dict; with CreateSolidTetrahedraFromFEM and InitialStressFromFunction it is in exudyn.FEM.nonlinear, outside the star import. The internal names of 1.13.6 are private and FEMinterface.CheckConsistency is removed - revisions.md names the replacements -; the list defaults of exudyn.FEM are tuples. revision2026c step RG25.4

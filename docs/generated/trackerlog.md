@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.914.dev1
+- Exudyn version = 1.13.915.dev1
 - last change = 2026-11-25
 - Number of issues = 3729
-- Number of resolved issues = 3691 (914 in current version)
+- Number of resolved issues = 3692 (915 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9180,6 +9180,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` sliderCrankCMSacme.py stops at a missing import os (#3728)
-  - description: The publication example builds the path of its test data with os.path but does not import os, so it raises a NameError before the model is built; it is not in the example runs, so this went unnoticed.
-  - date raised: 2026-11-25

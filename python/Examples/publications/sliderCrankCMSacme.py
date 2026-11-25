@@ -23,6 +23,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
 import numpy as np
+import os
 
 CMS=True
 nModes = 8 #calculate for 2,4,8,16 modes and non-reduced solution to show convergence
@@ -465,7 +466,6 @@ plt.close("all")
 
 plotCases = ['CMS8','CMS16','CMS256','FullFFRF']
 #each case is one run of this script, with its own settings above; plot the ones computed so far
-import os
 plotCases = [case for case in plotCases if os.path.exists(OutputFilePath(fileDir+'sliderCrankMidDisplLocal'+case+'.txt'))]
 nColor = 5#len(plotCases)
 #plotCases = ['CMS'+str(nModes)]
