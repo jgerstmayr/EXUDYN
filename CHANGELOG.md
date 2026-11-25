@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 855 | 1.13.924 |
+| 1.13 | Newborn | 856 | 1.13.925 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.925** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection, ShellMesh takes plateSection (#3739)
+  - description: GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection (a BeamSection) and beamType: the section gives the section parameters of a copy of beamTemplate, whose other parameters stay, or without a template those of a beam of beamType (default ObjectANCFBeam). ShellMesh takes plateSection (a PlateSection of one thickness) instead of youngsModulus, poissonsRatio, density, thickness and the damping factors, exactly one of the two ways; with thicknessAtNodes or thicknessFunction the coefficients follow from the material matrix of a homogeneous section.
+  - **notes:** GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection and beamType: the section gives the section parameters of a copy of the template, or of a beam of beamType without one; ShellMesh takes plateSection instead of the material parameters and the thickness, exactly one of the two ways. revision2026c step RG22.3.5.3
+  - date resolved: **2026-11-25 23:52**, date raised: 2026-11-25
 - **1.13.924** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` sectionData in the item classes of ObjectANCFCable, ObjectANCFCable2D, ObjectALEANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate: the section fills the scalar section parameters (#3737)
   - description: The item classes of the cables, the 2D beams and the thin plate take sectionData, a BeamSection or a PlateSection, which fills their section parameters (mass per length, axial, bending and shear stiffness, the dampings, the inertia; for the plate thickness, density, coefficients and damping factors) by a map declared per parameter (fromSection in the definitions) and shown on the item page. Exactly one way: either the section, or the scalar parameters, those not given with their defaults; a section together with a scalar parameter raises a ValueError, as do two entries that must be equal and differ (the two bending stiffnesses of the 3D cable) and a coupling between the entries used. sectionData is a parameter of the item class only; the dictionary of the item keeps the scalars.
   - **notes:** The item classes of ObjectANCFCable, ObjectANCFCable2D, ObjectALEANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate take sectionData, a BeamSection or a PlateSection, which fills their section parameters; either the section or the parameters, a section with a parameter, unequal entries and couplings raise a ValueError; the item page shows the map. In these classes the section parameters default to None, meaning their former defaults. revision2026c step RG22.3.5.2

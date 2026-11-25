@@ -112,13 +112,39 @@ def _BeamNode(className, nodeType, position, A, slope):
     return GetRigidBodyNode(nodeType, position=p, rotationMatrix=A)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+_beamTypes = ['ObjectANCFCable2D', 'ObjectALEANCFCable2D', 'ObjectANCFCable', 'ObjectBeamGeometricallyExact2D',
+              'ObjectANCFBeam', 'ObjectBeamGeometricallyExact']
+
+def _TemplateWithSection(beamTemplate, beamSection, beamType, functionName):
+    """the beam template of a generator: as given without a section; with a section, a copy of the template with its
+    section parameters from the section, or without a template a beam of beamType on the section"""
+    if beamSection is None:
+        return beamTemplate
+    if beamTemplate is None:
+        if beamType not in _beamTypes:
+            raise ValueError(functionName + ': beamType must be one of ' + ', '.join(_beamTypes) + ', but received ' + str(beamType))
+        return getattr(eii, beamType)(sectionData=beamSection)
+    className = type(beamTemplate).__name__
+    if className not in _beamTypes:
+        raise ValueError(functionName + ': beamTemplate must be a beam object, e.g. ObjectANCFBeam(...)')
+    template = copy.deepcopy(beamTemplate)
+    if hasattr(type(template), '_sectionParameters'): #the beams with scalar section parameters
+        filled = type(template)(sectionData=beamSection)
+        for name in type(template)._sectionParameters:
+            setattr(template, name, getattr(filled, name))
+    else: #ObjectANCFBeam, ObjectBeamGeometricallyExact store the section
+        template.sectionData = beamSection
+    return template
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfElements,
                            beamTemplate=None,
                            gravity=[0,0,0],
                            groundConstraintsStart=None, groundConstraintsEnd=None,
                            nodeNumberStart=None, nodeNumberEnd=None,
                            EI=None, EA=None, GA=None,
-                           axisY=None, nodeType=exudyn.NodeType.RotationEulerParameters):
+                           axisY=None, nodeType=exudyn.NodeType.RotationEulerParameters,
+                           beamSection=None, beamType='ObjectANCFBeam'):
     """create beam elements of any beam type along a straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal ground constraints
 
     Args:
@@ -137,6 +163,9 @@ def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfEleme
         GA: not used
         axisY: for ObjectANCFBeam and ObjectBeamGeometricallyExact, the direction of the local y-axis of the cross section, made perpendicular to the line; None: the second column of ComputeOrthonormalBasis of the line direction
         nodeType: for ObjectBeamGeometricallyExact, the exudyn.NodeType of its rigid body nodes
+        beamSection: an exudyn.BeamSection, which gives the section parameters of all elements: those of a copy of
+                     beamTemplate, whose other parameters stay, or without beamTemplate those of a beam of beamType
+        beamType: the beam object made on beamSection when beamTemplate is None, e.g. 'ObjectANCFCable2D'
 
     Returns:
         returns a dict containing created items {'nodes', 'elements', 'nodePositions', 'constraintObjects', 'loads'}
@@ -160,8 +189,9 @@ def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfEleme
         #beamData['nodes'], beamData['elements'], ...; assemble and solve
     """
     from exudyn.rigidBodyUtilities import ComputeOrthonormalBasis
+    beamTemplate = _TemplateWithSection(beamTemplate, beamSection, beamType, 'GenerateBeamElementsAlongLine')
     if beamTemplate is None or '__class__' not in beamTemplate.__dir__():
-        raise ValueError('GenerateBeamElementsAlongLine: beamTemplate must be a beam object, e.g. ObjectANCFBeam(...)')
+        raise ValueError('GenerateBeamElementsAlongLine: beamTemplate must be a beam object, e.g. ObjectANCFBeam(...), or beamSection must be given')
     className = str(beamTemplate.__class__.__name__)
     if len(positionStart) not in [2, 3] or len(positionEnd) not in [2, 3]:
         raise ValueError('GenerateBeamElementsAlongLine: positionStart and positionEnd must be 3D vectors')
@@ -246,10 +276,10 @@ def GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfEleme
             }
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def GenerateBeamElementsAlongCurve(mbs, curve, beamTemplate, numberOfElements=None, globalElementMaxLength=None,
+def GenerateBeamElementsAlongCurve(mbs, curve, beamTemplate=None, numberOfElements=None, globalElementMaxLength=None,
                                    nodesAtJoints=True, closed=None, nodeType=exudyn.NodeType.RotationEulerParameters,
                                    gravity=[0,0,0], groundConstraintsStart=None, groundConstraintsEnd=None,
-                                   addCurveMarker=False):
+                                   addCurveMarker=False, beamSection=None, beamType='ObjectANCFBeam'):
     """create beam elements of any beam type along a curve of exudyn.curves; the nodes lie on the curve with its frame
     [t, n, b] as the frame of the cross section (n the local y-axis); the curved reference configuration is stress-free:
     the ANCF elements get strainIsRelativeToReference = 1, ObjectBeamGeometricallyExact2D includeReferenceRotations =
@@ -270,6 +300,9 @@ def GenerateBeamElementsAlongCurve(mbs, curve, beamTemplate, numberOfElements=No
         groundConstraintsStart: a list of True/False values for the coordinates of the first node, constrained to ground; None for none
         groundConstraintsEnd: a list of True/False values for the coordinates of the last node, constrained to ground; None for none
         addCurveMarker: True: a MarkerBeamCurve on the elements, with the curve as reference curve, under 'curveMarker'
+        beamSection: an exudyn.BeamSection, which gives the section parameters of all elements: those of a copy of
+                     beamTemplate, whose other parameters stay, or without beamTemplate those of a beam of beamType
+        beamType: the beam object made on beamSection when beamTemplate is None, e.g. 'ObjectBeamGeometricallyExact'
 
     Returns:
         returns a dict containing created items {'nodes', 'elements', 'nodePositions', 'constraintObjects', 'loads', 'curveParameters', 'curveMarker'}; curveParameters are the curve parameters of the nodes, curveMarker the marker or None
@@ -301,8 +334,9 @@ def GenerateBeamElementsAlongCurve(mbs, curve, beamTemplate, numberOfElements=No
         segments = CurveMatrix([curve])
         joints = list(np.concatenate([[0.], np.cumsum(segments[:, 1])]))
         if closed is None: closed = False
+    beamTemplate = _TemplateWithSection(beamTemplate, beamSection, beamType, 'GenerateBeamElementsAlongCurve')
     if beamTemplate is None or '__class__' not in beamTemplate.__dir__():
-        raise ValueError('GenerateBeamElementsAlongCurve: beamTemplate must be a beam object, e.g. ObjectANCFBeam(...)')
+        raise ValueError('GenerateBeamElementsAlongCurve: beamTemplate must be a beam object, e.g. ObjectANCFBeam(...), or beamSection must be given')
     className = str(beamTemplate.__class__.__name__)
     if className not in ['ObjectANCFCable2D', 'ObjectANCFCable', 'ObjectBeamGeometricallyExact2D', 'ObjectANCFBeam', 'ObjectBeamGeometricallyExact']:
         raise ValueError('GenerateBeamElementsAlongCurve: invalid beamTemplate "'+className+'"')

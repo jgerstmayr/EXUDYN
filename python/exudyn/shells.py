@@ -40,11 +40,12 @@ class ShellMesh:
                  poissonsRatio=None,
                  density=None,
                  thickness=None,
-                 massProportionalDamping=0.,
+                 massProportionalDamping=None,
                  thicknessAtNodes=None,
                  thicknessFunction=None,
-                 stiffnessProportionalDamping=0.,
-                 surfaceMap=None):
+                 stiffnessProportionalDamping=None,
+                 surfaceMap=None,
+                 plateSection=None):
         """initialize rectangular shell mesh with geometry, discretization and physics parameters
 
         Args:
@@ -56,19 +57,44 @@ class ShellMesh:
             poissonsRatio: Poisson's ratio for inplane shear deformation
             density: average density of plate/shell
             thickness: thickness of plate/shell
-            massProportionalDamping: damping parameter which introduces damping proportional to distributed mass
+            massProportionalDamping: damping parameter which introduces damping proportional to distributed mass; None: 0
             thicknessAtNodes: optional thickness at each node, in the order of the nodes; interpolated bilinearly in each element
             thicknessFunction: optional function f(x, y) of the thickness at the global x and y of a point, which must accept
                                exu.symbolic.Real; its value and its gradients along the slopes of each node give 12
                                thickness values per element
-            stiffnessProportionalDamping: Kelvin-Voigt damping coefficient [s] of the membrane and the bending stiffness
+            stiffnessProportionalDamping: Kelvin-Voigt damping coefficient [s] of the membrane and the bending stiffness; None: 0
             surfaceMap: optional function f(x, y) -> [X, Y, Z] that maps the positions (x, y) of the nodes in the rectangle
                         of the vertices onto a surface, e.g. SurfaceMap.Cylinder(...); the slopes of the nodes follow
                         from its derivatives
+            plateSection: an exudyn.PlateSection with one thickness, instead of youngsModulus, poissonsRatio, density,
+                          thickness and the two damping factors (all None then): the elements take its thickness, density,
+                          coefficients and damping factors; with thicknessAtNodes or thicknessFunction, the coefficients
+                          follow from its material matrix strainCoefficients[0]/thickness, which requires
+                          curvatureCoefficients[0] = strainCoefficients[0] thickness^2/12
 
         Note:
             x-axis is aligned with bottom (y=min) and top (y=max); y-axis is aligned with left (x=min) and right (x=max)
         """
+
+        # the section, or the material and the thickness (#3739)
+        if plateSection is not None:
+            given = [name for (name, value) in [('youngsModulus', youngsModulus), ('poissonsRatio', poissonsRatio),
+                                                ('density', density), ('thickness', thickness),
+                                                ('massProportionalDamping', massProportionalDamping),
+                                                ('stiffnessProportionalDamping', stiffnessProportionalDamping)] if value is not None]
+            if len(given):
+                raise ValueError('ShellMesh: plateSection and ' + ', '.join(given) + ' given; give either the section or the parameters')
+            if len(plateSection.thickness) != 1:
+                raise ValueError('ShellMesh: the plateSection must have one thickness; a varying thickness is given by thicknessAtNodes or thicknessFunction')
+            if len(plateSection.strainCoefficients) != 1 or len(plateSection.curvatureCoefficients) != 1:
+                raise ValueError('ShellMesh: the plateSection must have one matrix of strainCoefficients and of curvatureCoefficients')
+            thickness = float(plateSection.thickness[0])
+            density = plateSection.density
+            massProportionalDamping = plateSection.massProportionalDamping
+            stiffnessProportionalDamping = plateSection.stiffnessProportionalDamping
+        self.plateSection = plateSection
+        massProportionalDamping = 0. if massProportionalDamping is None else massProportionalDamping
+        stiffnessProportionalDamping = 0. if stiffnessProportionalDamping is None else stiffnessProportionalDamping
 
         # store mesh geometry corners (four 3D points, counter-clockwise)
         self.vertices = vertices
@@ -497,6 +523,21 @@ class ShellMesh:
                 self.Dstrain = exu.Matrix3DList()
                 self.Dcurvature = exu.Matrix3DList()
 
+                if self.plateSection is not None: #the coefficients of the section, or its material matrix for each thickness
+                    h0 = self.thickness
+                    Db = np.array(self.plateSection.strainCoefficients[0])/h0
+                    if len(constitutiveThicknesses) == 1:
+                        self.Dstrain.Append(np.array(self.plateSection.strainCoefficients[0]))
+                        self.Dcurvature.Append(np.array(self.plateSection.curvatureCoefficients[0]))
+                    elif not np.allclose(self.plateSection.curvatureCoefficients[0], Db*h0**3/12., rtol=1e-10, atol=0.):
+                        raise ValueError('ShellMesh: a varying thickness needs a plateSection of a homogeneous plate, with '
+                                         'curvatureCoefficients[0] = strainCoefficients[0] thickness^2/12')
+                    else:
+                        for t in constitutiveThicknesses:
+                            self.Dstrain.Append(Db*t)
+                            self.Dcurvature.Append(Db*t**3/12.)
+                    constitutiveThicknesses = [] #done
+
                 for t in constitutiveThicknesses:
                     # membrane stiffness: D_eps = E*h / (1-nu^2) * [[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]]
                     localDstrain = (Em * t / (1.0 - nu * nu)) * np.array([
@@ -532,6 +573,7 @@ class ShellMesh:
                     density=self.density,
                     massProportionalDamping=self.massProportionalDamping,
                     stiffnessProportionalDamping=self.stiffnessProportionalDamping,
+                    bendingStiffnessProportionalDamping=None if self.plateSection is None else self.plateSection.bendingStiffnessProportionalDamping,
                     useReducedOrderIntegration=useReducedOrderIntegration,
                 )
                 o = mbs.AddObject(oANCF)

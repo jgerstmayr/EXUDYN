@@ -304,6 +304,10 @@ def ItemClasses(definition):
 
     if sectionMembers: #sectionData of the item class: it fills the section parameters, or they are given (#3737)
         sPythonClass += ', sectionData = None'
+        #the names, for the beam generators that fill a template from a section
+        sPythonClass = sPythonClass.replace(sIndent + 'def __init__(self', sIndent + '_sectionParameters = ('
+                                            + ', '.join(repr(name) for name in sectionNames) + ',)\n\n'
+                                            + sIndent + 'def __init__(self', 1)
         entries = []
         for m in sectionMembers:
             paths = m['fromSection'] if isinstance(m['fromSection'], list) else [m['fromSection']]

@@ -218,6 +218,7 @@ def TestExamplesReferenceSolution():
         'symbolicSystemExportTest.py':0, #new 2026-11-15: SymbolicSystem.Export as numpy and C++, CompileExport, CompiledSystem in SolveExplicit against the SymbolicSystem, a parameter, the driver (#3520)
         'inactiveBodiesTest.py':8.61996198, #new 2026-11-16: activeBody of ObjectRigidBody and ObjectMassPoint, inactive bodies skipped in the mass matrix, implicit and explicit, the system energy, activated by SetObjectParameter (#3527)
         'materialItemsTest.py':13, #new 2026-11-16: materials as items, AddMaterial, GetMaterial, ModifyMaterial, SetMaterialParameter, DeleteMaterial, pickle, the classes of itemInterface, 13 refused calls (#3522)
+        'beamSectionGeneratorsTest.py':-1.4195194819222083, #new 2026-11-25: beamSection of the beam generators, plateSection of ShellMesh, three cantilevers (#3739)
         'beamSectionDataTest.py':-1.4880832001536726, #new 2026-11-25: sectionData of the cables, the 2D beams and the thin plate, the refused combinations, a cable cantilever on a section (#3737)
         'beamSectionClassesTest.py':-0.16604062028033326, #new 2026-11-25: BeamSection, BeamSectionGeometry and PlateSection with keyword arguments, dict, pickle, copy, repr; a cantilever on the section (#3736)
         'beamSectionTubeTest.py':432, #new 2026-11-25: Tube and Circular sections of BeamSectionGeometry drawn, the triangles and radii of the graphics data (#3735)

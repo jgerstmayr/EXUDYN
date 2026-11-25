@@ -1,0 +1,16 @@
+{
+  "number": 3739,
+  "title": "GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection, ShellMesh takes plateSection",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection (a BeamSection) and beamType: the section gives the section parameters of a copy of beamTemplate, whose other parameters stay, or without a template those of a beam of beamType (default ObjectANCFBeam). ShellMesh takes plateSection (a PlateSection of one thickness) instead of youngsModulus, poissonsRatio, density, thickness and the damping factors, exactly one of the two ways; with thicknessAtNodes or thicknessFunction the coefficients follow from the material matrix of a homogeneous section.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 23:52",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/beams.py",
+  "releaseNotes": "GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection and beamType: the section gives the section parameters of a copy of the template, or of a beam of beamType without one; ShellMesh takes plateSection instead of the material parameters and the thickness, exactly one of the two ways. revision2026c step RG22.3.5.3",
+  "resolvedInVersion": "1.13.925"
+}

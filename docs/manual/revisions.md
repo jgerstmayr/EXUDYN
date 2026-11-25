@@ -218,6 +218,12 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**Beam generators and ShellMesh take a section** (#3739): `GenerateBeamElementsAlongLine` and
+`GenerateBeamElementsAlongCurve` take `beamSection`, which gives the section parameters of a copy of `beamTemplate`, or
+without a template those of a beam of `beamType` (default `ObjectANCFBeam`); `GenerateBeamElementsAlongCurve` needs no
+template then. `ShellMesh` takes `plateSection` instead of `youngsModulus`, `poissonsRatio`, `density`, `thickness` and
+the damping factors; its two damping factors default to None, meaning 0.
+
 **Cables, 2D beams and the thin plate take a section** (#3737): the item classes of `ObjectANCFCable`,
 `ObjectANCFCable2D`, `ObjectALEANCFCable2D` and `ObjectBeamGeometricallyExact2D` take `sectionData`, a `BeamSection`,
 and `ObjectANCFThinPlate` a `PlateSection`, which fills their section parameters - e.g. the bending stiffness of a 2D

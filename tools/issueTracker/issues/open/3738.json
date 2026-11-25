@@ -1,0 +1,12 @@
+{
+  "number": 3738,
+  "title": "checkUserScripts --fix no longer replaces CSRtoScipySparseCSR of a FEM matrix, since the function was removed from exudyn.FEM",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "test_checkUserScripts.py::testFixReplacesTheAddJointsAndTheOldSparseConversion fails: the fixer of CSRtoScipySparseCSR(fem.GetMassMatrix(sparse=True)) runs only for names in the table of deprecated library functions, which the removal of CSRtoScipySparseCSR from exudyn.FEM (#3721) took the function out of. The checker needs the removed functions it still fixes, or the test the current rule.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "file": "tools/checkUserScripts.py"
+}

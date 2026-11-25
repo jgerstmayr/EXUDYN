@@ -325,4 +325,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarker
 - **class function description**: the position, the frame and the second derivative by the arc length at the current end of the curve
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionGeneratorsTest.py) (TM), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py) (TM)

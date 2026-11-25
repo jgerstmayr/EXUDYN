@@ -8045,6 +8045,24 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   those of the scalars, the refused combinations, a cable cantilever by GenerateBeamElementsAlongLine with the
   template `Cable2D(sectionData=section)` against $FL^3/(3EI)$ (1e-5).
 
+<a id="rg22-3-5-3"></a>
+### RG22.3.5.3 — the beam generators with beamSection, ShellMesh with a PlateSection (2026-11-25, #3739)
+
+- `beams._TemplateWithSection`: without a section the template as before (changed in place by the generator, as
+  before); with a section a deep copy of the template, its `_sectionParameters` (a class attribute the item interface
+  emitter now writes for the items with `fromSection`) from the item class made on the section, or `sectionData` for
+  ObjectANCFBeam and ObjectBeamGeometricallyExact; without a template a beam of `beamType`. In
+  GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve (beamTemplate now optional there); the deprecated
+  GenerateStraightBeam and the cable functions not.
+- `ShellMesh(plateSection=...)`: the section or the six parameters (a ValueError naming those given); one thickness;
+  with thicknessAtNodes or thicknessFunction the coefficients $\mathbf{D}_b t$, $\mathbf{D}_b t^3/12$ from
+  $\mathbf{D}_b$ = strainCoefficients[0]/thickness, refused if the curvature coefficients are not those of a
+  homogeneous plate; bendingStiffnessProportionalDamping of the section passed to the elements.
+- New test model `beamSectionGeneratorsTest.py`: ObjectANCFBeam from the section alone, a Cable2D template with
+  useReducedOrderIntegration=2 kept (the template unchanged), ObjectBeamGeometricallyExact along a curve from
+  beamType; the plate dictionaries of ShellMesh with the section equal to those with the material, also with a
+  thickness at the nodes; three cantilevers against $FL^3/(3EI)$ (4 linear ObjectANCFBeam 1.5 percent stiffer).
+
 <a id="rg24-3-1"></a>
 ### RG24.3.1 — the interface marker on ObjectSolidFEM: a reduced body tied to a nonlinear solid (2026-11-25, #3734)
 
