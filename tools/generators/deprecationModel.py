@@ -36,7 +36,7 @@ for path in [generatorDirectory, os.path.join(repositoryRoot, 'definitions')]:
 #the name under which the functions of a pybind definition file are reported
 pybindPrefixes = {'pybindModule': 'exudyn', 'pybindSystemContainer': 'SystemContainer', 'pybindRenderer': 'renderer',
                   'pybindMainSystem': 'MainSystem', 'pybindSystemData': 'systemData',
-                  'pybindDataStructures': '', 'pybindGeneralContact': 'GeneralContact', 'pybindSymbolic': 'symbolic'}
+                  'pybindDataStructures': '', 'pybindStructuralElements': '', 'pybindGeneralContact': 'GeneralContact', 'pybindSymbolic': 'symbolic'}
 
 
 def Entry(source, name, where, deprecated=None, since='', expires='', use=''):

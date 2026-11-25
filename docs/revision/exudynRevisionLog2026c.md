@@ -8003,6 +8003,30 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
 - Not done in this step: the classes bound like pybindDataStructures.py with their page of the Python-C++ interface
   (the generated PyBeamSection and BeamSectionGeometry replaced) and PlateSection; they remain RG22.3.5.1.
 
+<a id="rg22-3-5-1-classes"></a>
+### RG22.3.5.1 — the section classes bound by hand, PlateSection (2026-11-25, #3736)
+
+- `src/Main/StructuralElementsDataStructures.h` holds the C++ data of `BeamSection`, `BeamSectionGeometry` (moved from
+  the generated header) and the new `PlateSection` (thickness 1, 4 or 12 values, density, strain and curvature
+  coefficients as Matrix3DList, the three damping factors with the defaults of ObjectANCFThinPlate);
+  `src/Pymodules/PyStructuralElements.h` their Python side: `PyBeamSection`, `PyPlateSection`, the functions of
+  BeamSectionGeometry, the dict conversion with the check of the keys, the repr.
+- `definitions/pybindStructuralElements.py` binds them (replayed after pybindDataStructures by pybindEmitter): the
+  keyword constructors (all None by default; a plain `()` stays), the members, GetDictionary/SetDictionary, pickle,
+  `__copy__`/`__deepcopy__`, `__repr__`, the `__init__` stubs; the page `cInterface/StructuralElements.md` with the
+  anchors `sec-beamsection`, `sec-beamsectiongeometry`, `sec-platesection`, linked from the item parameters.
+- Removed: `definitions/structureDefsOther.py` (its two structures were the only ones), the generated
+  `PyStructuralElementsDataStructures.h`, `BeamSectionGeometry.h` and their two structures pages; the generator lists
+  (definitionLoader, definitionValidator, generate.py, structureDocsEmitter), `TBeamSectionGeometry` in
+  definitionTypes.py for the visualization parameter of the two beams.
+- Found: the generated `GetDictionary` of both returned an empty dict (the members were `SFNoDictType`), so pickling
+  a section or a geometry lost every value.
+- stubtest reports a pybind class as "metaclass differs", as for all bound classes: PlateSection added to the backlog.
+- New test model `beamSectionClassesTest.py`: the three classes with keyword arguments through dict, pickle, deepcopy,
+  repr and SetDictionary (an unknown key raises), a cantilever of 8 ObjectBeamGeometricallyExact on a section made of
+  keyword arguments against $FL^3/(3EI)$ (0.4 percent stiffer), the section read back from the object.
+- Open in RG22.3.5: `sectionData` with a PlateSection in ObjectANCFThinPlate and the 2D beams (RG22.3.5.2).
+
 <a id="rg24-3-1"></a>
 ### RG24.3.1 — the interface marker on ObjectSolidFEM: a reduced body tied to a nonlinear solid (2026-11-25, #3734)
 

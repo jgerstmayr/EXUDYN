@@ -48,7 +48,7 @@ import typeModel as tm          # noqa: E402 - the C++ spelling of a definition 
 itemModules = ['itemDefsNodes', 'itemDefsObjects', 'itemDefsMarkers', 'itemDefsLoads',
                'itemDefsSensors']
 structureModules = ['structureDefsSimulationSettings', 'structureDefsVisualizationSettings',
-                    'structureDefsSolverData', 'structureDefsSolvers', 'structureDefsOther']
+                    'structureDefsSolverData', 'structureDefsSolvers']
 
 #the hand-written parent classes of the generated item classes
 parentHeaders = ['src/System/CNode.h', 'src/System/CObject.h', 'src/System/CObjectBody.h',

@@ -45,7 +45,7 @@ import definitionTypes          # noqa: E402
 #(appendToFile) depend on it. It is the order the old definition files had.
 itemModules = ['itemDefsNodes', 'itemDefsObjects', 'itemDefsMarkers', 'itemDefsLoads',
                'itemDefsSensors']
-structureModules = ['structureDefsOther', 'structureDefsSimulationSettings',
+structureModules = ['structureDefsSimulationSettings',
                     'structureDefsVisualizationSettings', 'structureDefsSolverData',
                     'structureDefsSolvers']
 

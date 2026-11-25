@@ -38,6 +38,7 @@ automaticStepLieGroupTest
 ballBearingTest
 beamDeformationScaleTest
 beamMarkerAccessTest
+beamSectionClassesTest
 beamSectionOutputDrawingTest
 beamSectionTubeTest
 binarySolutionFileTest

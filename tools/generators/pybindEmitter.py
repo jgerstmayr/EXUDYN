@@ -180,6 +180,7 @@ markdownPageTitles = {
     'Symbolic': 'Symbolic',
     'GeneralContact': 'GeneralContact',
     'DataStructures': 'Data structures',
+    'StructuralElements': 'Structural element data',
     'TypeDefinitions': 'Type definitions',
     'EnvironmentVariables': 'Environment variables',
     }
@@ -284,7 +285,7 @@ def main():
     writerSym.sPyi = writerSym.sPyi.replace('symbolic.','')
     writer.sMarkdown += writerSym.sMarkdown
 
-    for name in ['pybindGeneralContact', 'pybindDataStructures']:
+    for name in ['pybindGeneralContact', 'pybindDataStructures', 'pybindStructuralElements']:
         replay(Declarations(name).pb.calls, writer)
     sStubEnums += writer.sPyi #the type definitions are needed earlier and go into enums file
     savedPyi = replay.stubSections

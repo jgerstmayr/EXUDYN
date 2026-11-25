@@ -23,7 +23,7 @@ The parameters of the item; in a dictionary, its type is 'ANCFBeam':
 | **name** | String |  | '' | objects's unique name |
 | **nodeNumbers** | ArrayNodeIndex |  | [] | two node numbers (linear element) or three node numbers, left, middle and right (quadratic element) |
 | **length** | PReal |  | 0. | (symbol: $L$) [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives $\rho A L$; must be positive; **must be given**: the default is only a placeholder |
-| **sectionData** | BeamSection |  | BeamSection() | data as given by exudyn.BeamSection(), defining inertial, stiffness and damping parameters of beam section. |
+| **sectionData** | BeamSection |  | BeamSection() | the mass, inertia, stiffness and damping of the beam section, a [BeamSection](#sec-beamsection) |
 | **crossSectionPenaltyFactor** | Vector3D | 3 | [1.,1.,1.] | (symbol: $k_{cs} = [f_{yy},\,f_{zz},\,f_{yz}]\tp$) [SI:1] additional penalty factors for cross section deformation, which are in total $k_{cs} = [f_{yy}\cdot EA,\, f_{zz}\cdot EA,\, f_{yz}\cdot (GA_y+GA_z)]\tp$ |
 | **crossSectionDamping** | Vector3D | 3 | [0.,0.,0.] | (symbol: $d_{cs} = [d_{fyy},\,d_{fzz},\,d_{fyz}]\tp$) [SI:1] viscous damping according to penalty factors for cross section deformation; the damping is relative to the stiffness and should be thus usually much smaller than 1; the viscous damping factors read $d_{cs} = [d_{fyy}\cdot EA,\, d_{fzz}\cdot EA,\, d_{fyz}\cdot (GA_y+GA_z)]\tp$ |
 | **referenceAxialShearStrain** | Vector3D | 3 | [0.,0.,0.] | (symbol: $\tgamma_0 = [\varepsilon_0,\, \gamma_{y0},\, \gamma_{z0}]\tp$) [SI:1] reference axial and shear strains, constant in the element: the strains without stress, which the beam keeps without loads; e.g. a thermal or piezoelectric elongation |
@@ -41,7 +41,7 @@ The parameters of `VObjectANCFBeam`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown; geometry is defined by sectionGeometry |
-| **sectionGeometry** | BeamSectionGeometry |  | BeamSectionGeometry() | defines cross section shape used for visualization and contact |
+| **sectionGeometry** | BeamSectionGeometry |  | BeamSectionGeometry() | the shape of the cross section for drawing, a [BeamSectionGeometry](#sec-beamsectiongeometry) |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the object; if R==-1, use default color |
 
 ## Drawing

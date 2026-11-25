@@ -218,6 +218,13 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**The section classes** (#3736): `BeamSection`, `BeamSectionGeometry` and the new `PlateSection` (the section data of
+`ObjectANCFThinPlate`) take their members as keyword arguments, `exu.BeamSection(stiffnessMatrix=C, massPerLength=m)`;
+`GetDictionary` returns the members - it returned an empty dict, and pickling lost the data -, `SetDictionary` raises
+for an unknown key, and the repr is the constructor call. They are documented on the page
+{ref}`sec-cinterface-structuralelements` of the Python-C++ interface instead of the structures pages; the members, their
+names and defaults are unchanged.
+
 **Tubes and circles drawn for beams** (#3735): `BeamSectionGeometry` has `crossSectionType` `Tube` with `innerRadius`
 (the outer radius is `crossSectionRadiusY`), drawn as the outer and the inner surface with rings at both ends; a
 `Circular` section is drawn as a circle or an ellipse of its two radii instead of a line; both with

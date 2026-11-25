@@ -1,0 +1,16 @@
+{
+  "number": 3736,
+  "title": "BeamSection, BeamSectionGeometry and PlateSection as hand-written classes with keyword constructors, dict conversion and pickling, documented on the page Structural element data",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "BeamSection and BeamSectionGeometry are hand-written C++ classes bound through definitions/pybindStructuralElements.py instead of generated structures, and the new PlateSection holds the section data of ObjectANCFThinPlate (thickness, density, strain and curvature coefficients, the damping factors). Each class takes its members as keyword arguments (exu.BeamSection(stiffnessMatrix=C, massPerLength=m)), converts to and from a dict with GetDictionary and SetDictionary (an unknown key raises a ValueError), can be pickled and copied, and its repr is the constructor call. Before, GetDictionary returned an empty dict and pickling lost the data. The classes are documented on the page Structural element data of the Python-C++ interface; the item pages of ObjectANCFBeam and ObjectBeamGeometricallyExact link to them.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 22:21",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Pymodules/PyStructuralElements.h",
+  "releaseNotes": "BeamSection, BeamSectionGeometry and the new PlateSection take their members as keyword arguments, convert to and from a dict (GetDictionary returned an empty dict, pickling lost the data), pickle, copy and have the constructor call as repr; documented on the page Structural element data of the Python-C++ interface. revision2026c step RG22.3.5.1",
+  "resolvedInVersion": "1.13.923"
+}

@@ -193,8 +193,6 @@ def main():
                         'VisualizationSettings': '',
                         'CSolverStructures': '',
                         'MainSolver': '',
-                        'PyStructuralElementsDataStructures': '',
-                        'BeamSectionGeometry': '',
                         }
 
     globalParameterChangesList = []

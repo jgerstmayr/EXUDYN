@@ -4,55 +4,6 @@
 // AUTO:  ++++++++++++++++++++++
 
     //++++++++++++++++++++++++++++++++
-    py::class_<PyBeamSection>(m, "BeamSection", "BeamSection class") // AUTO: 
-        .def(py::init<>())
-        .def_property("dampingMatrix", &PyBeamSection::PyGetDampingMatrix, &PyBeamSection::PySetDampingMatrix)
-        .def_property("inertia", &PyBeamSection::PyGetInertia, &PyBeamSection::PySetInertia)
-        .def_property("massPerLength", &PyBeamSection::PyGetMassPerLength, &PyBeamSection::PySetMassPerLength)
-        .def_property("stiffnessMatrix", &PyBeamSection::PyGetStiffnessMatrix, &PyBeamSection::PySetStiffnessMatrix)
-        // AUTO: access functions for PyBeamSection
-        .def("__repr__", [](const PyBeamSection &item) { return "<PyBeamSection:\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator
-        .def("GetDictionary", [](const PyBeamSection &item) { return EPyUtils::GetDictionary(item); }) //!< AUTO: add read for dictionary access
-        .def("SetDictionary", [](PyBeamSection &item, const py::dict& d) { return EPyUtils::SetDictionary(item, d); }) //!< AUTO: add write from dictionary access
-        .def(py::pickle(
-            [](const PyBeamSection& self) {
-                return py::make_tuple(EPyUtils::GetDictionary(self));
-            },
-            [](const py::tuple& t) {
-                CHECKandTHROW(t.size() == 1, "PyBeamSection: loading data with pickle received invalid data structure!", ExudynValueError);
-                PyBeamSection self;
-                EPyUtils::SetDictionary(self,py::cast<py::dict>(t[0]));
-                return self;
-            }))
-        ; // AUTO: end of class definition!!!
-
-    //++++++++++++++++++++++++++++++++
-    //++++++++++++++++++++++++++++++++
-    py::class_<BeamSectionGeometry>(m, "BeamSectionGeometry", "BeamSectionGeometry class") // AUTO: 
-        .def(py::init<>())
-        .def_property("crossSectionRadiusY", EPyUtils::MemberGetter(&BeamSectionGeometry::crossSectionRadiusY), EPyUtils::MemberSetter(&BeamSectionGeometry::crossSectionRadiusY, EPyUtils::RangeCheck::nonNegative, "BeamSectionGeometry.crossSectionRadiusY"), "$c_Y,$ [SI:m] $Y$ radius for circular cross section")
-        .def_property("crossSectionRadiusZ", EPyUtils::MemberGetter(&BeamSectionGeometry::crossSectionRadiusZ), EPyUtils::MemberSetter(&BeamSectionGeometry::crossSectionRadiusZ, EPyUtils::RangeCheck::nonNegative, "BeamSectionGeometry.crossSectionRadiusZ"), "$c_Z,$ [SI:m] $Z$ radius for circular cross section")
-        .def_property("crossSectionType", EPyUtils::MemberGetter(&BeamSectionGeometry::crossSectionType), EPyUtils::MemberSetter(&BeamSectionGeometry::crossSectionType, "BeamSectionGeometry.crossSectionType"), "Type of cross section: Polygon (polygonalPoints), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius)")
-        .def_property("innerRadius", EPyUtils::MemberGetter(&BeamSectionGeometry::innerRadius), EPyUtils::MemberSetter(&BeamSectionGeometry::innerRadius, EPyUtils::RangeCheck::nonNegative, "BeamSectionGeometry.innerRadius"), "$r_i,$ [SI:m] the inner radius of a Tube, smaller than crossSectionRadiusY")
-        .def_property("polygonalPoints", &BeamSectionGeometry::PyGetPolygonalPoints, &BeamSectionGeometry::PySetPolygonalPoints)
-        // AUTO: access functions for BeamSectionGeometry
-        .def("__repr__", [](const BeamSectionGeometry &item) { return "<BeamSectionGeometry:\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator
-        .def("GetDictionary", [](const BeamSectionGeometry &item) { return EPyUtils::GetDictionary(item); }) //!< AUTO: add read for dictionary access
-        .def("SetDictionary", [](BeamSectionGeometry &item, const py::dict& d) { return EPyUtils::SetDictionary(item, d); }) //!< AUTO: add write from dictionary access
-        .def(py::pickle(
-            [](const BeamSectionGeometry& self) {
-                return py::make_tuple(EPyUtils::GetDictionary(self));
-            },
-            [](const py::tuple& t) {
-                CHECKandTHROW(t.size() == 1, "BeamSectionGeometry: loading data with pickle received invalid data structure!", ExudynValueError);
-                BeamSectionGeometry self;
-                EPyUtils::SetDictionary(self,py::cast<py::dict>(t[0]));
-                return self;
-            }))
-        ; // AUTO: end of class definition!!!
-
-    //++++++++++++++++++++++++++++++++
-    //++++++++++++++++++++++++++++++++
     py::class_<SolutionFileExportSettings>(m, "SolutionFileExportSettings", "SolutionFileExportSettings class") // AUTO: 
         .def(py::init<>())
         .def_property("accelerations", EPyUtils::MemberGetter(&SolutionFileExportSettings::accelerations), EPyUtils::MemberSetter(&SolutionFileExportSettings::accelerations, "SolutionFileExportSettings.accelerations"), "add ABRV:ODE2 accelerations to the solution file")

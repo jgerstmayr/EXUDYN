@@ -49,6 +49,7 @@ using namespace pybind11::literals; //brings in the '_a' literals; e.g. for shor
 #include "Pymodules/PyHomogeneousTransformation.h" //exudyn.HT (#2780)
 #include "Pymodules/PyConnectorMarker.h" //exudyn.ConnectorMarker (#2975)
 #include "Pymodules/PyGeneralContact.h"
+#include "Pymodules/PyStructuralElements.h" //BeamSection, BeamSectionGeometry, PlateSection
 //
 #include "Main/SystemContainer.h"
 #include "Main/MainSystemContainer.h"

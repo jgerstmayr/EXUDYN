@@ -83,42 +83,6 @@ inline py::dict ForwardSettingsDictionary(const py::dict& current, const py::dic
 }
 
 //! AUTO: read access to structure; converting into dictionary
-inline py::dict GetDictionaryWithTypeInfo(const PyBeamSection& data) {
-    auto structureDict = py::dict();
-    auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "Data structure for definition of 2D and 3D beam (cross) section mechanical properties. The beam has local coordinates, in which X represents the beam centerline (beam axis) coordinate, being the neutral fiber w.r.t. bending; Y and Z are the local cross section coordinates. Note that most elements do not accept all parameters, which results in an error if those parameters (e.g., stiffness parameters) are non-zero.";
-    return structureDict;
-}
-
-//! AUTO: read access to structure; converting into dictionary without type info
-inline py::dict GetDictionary(const PyBeamSection& data) {
-    auto structureDict = py::dict();
-    return structureDict;
-}
-
-//! AUTO: write access to data structure; converting dictionary d into structure
-inline void SetDictionary(PyBeamSection& data, const py::dict& d) {
-}
-
-//! AUTO: read access to structure; converting into dictionary
-inline py::dict GetDictionaryWithTypeInfo(const BeamSectionGeometry& data) {
-    auto structureDict = py::dict();
-    auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "Data structure for definition of 2D and 3D beam (cross) section geometrical properties, for the visualization of the beams: a polygon, a circle or ellipse, or a circular tube.";
-    return structureDict;
-}
-
-//! AUTO: read access to structure; converting into dictionary without type info
-inline py::dict GetDictionary(const BeamSectionGeometry& data) {
-    auto structureDict = py::dict();
-    return structureDict;
-}
-
-//! AUTO: write access to data structure; converting dictionary d into structure
-inline void SetDictionary(BeamSectionGeometry& data, const py::dict& d) {
-}
-
-//! AUTO: read access to structure; converting into dictionary
 inline py::dict GetDictionaryWithTypeInfo(const SolutionFileExportSettings& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict

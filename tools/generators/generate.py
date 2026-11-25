@@ -63,7 +63,7 @@ stages = [
           ['docs/generated/items', G + 'confHelperItems.py']),
     Stage('tools/generators/structureHeaderEmitter.py', ['definitions'],
           [A + 'SimulationSettings.h', A + 'VisualizationSettings.h', A + 'CSolverStructures.h',
-           A + 'MainSolver.h', A + 'PyStructuralElementsDataStructures.h', A + 'BeamSectionGeometry.h',
+           A + 'MainSolver.h',
            A + 'DictionariesGetSet.h', A + 'Pybind_modules.h'], writesOnlyWhenChanged=True),
     Stage('tools/generators/structureStubEmitter.py', ['definitions'], [G + 'stubSystemStructures.pyi']),
     Stage('tools/generators/structureDocsEmitter.py', ['definitions'],

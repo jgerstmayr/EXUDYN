@@ -1278,33 +1278,81 @@ class Matrix6DList:
 
 
 class BeamSection:
-    """Data structure for definition of 2D and 3D beam (cross) section mechanical properties. The beam has local coordinates, in which :math:`X` represents the beam centerline (beam axis) coordinate, being the neutral fiber w.r.t. bending; :math:`Y` and :math:`Z` are the local cross section coordinates. Note that most elements do not accept all parameters, which results in an error if those parameters (e.g., stiffness parameters) are non-zero."""
-    dampingMatrix: ArrayLike
-    r"""[SI:Nsm:math:`^2`, Nsm and Ns (mixed)] sectional linear damping matrix related to :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Dm} \vp{{}^{c}{\tepsDot}}{{}^{c}{\tkappaDot}}`; note that this damping models is highly simplified and usually, it cannot be derived from material parameters; however, it can be used to adjust model damping to observed damping behavior. Set with list of lists or numpy array."""
-    inertia: ArrayLike
-    r"""[SI:kg:math:`\,`m:math:`^2`] sectional inertia for shear-deformable beams. Set with list of lists or numpy array."""
-    massPerLength: float
-    """[SI:kg/m] mass per unit length of the beam."""
-    stiffnessMatrix: ArrayLike
-    r"""[SI:Nm:math:`^2`, Nm and N (mixed)] sectional stiffness matrix related to :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Cm} \vp{{}^{c}{\teps}}{{}^{c}{\tkappa}}` with sectional normal force :math:`{}^{c}{\nv}`, torque :math:`{}^{c}{\mv}`, strain :math:`{}^{c}{\teps}` and curvature :math:`{}^{c}{\tkappa}`, all quantities expressed in the cross section frame :math:`c`. Set with list of lists or numpy array."""
-    def GetDictionary(self) -> dict: ...
-    def SetDictionary(self, d: dict) -> None: ...
+    """The mechanical data of a 2D or 3D beam section, in the local coordinates of the
+    section: :math:`X` along the beam axis, the neutral fiber of bending, and :math:`Y`, :math:`Z` in the cross section.
+
+    ObjectANCFBeam and
+    ObjectBeamGeometricallyExact take it as sectionData; an entry a beam cannot represent, e.g
+    an off-diagonal entry for
+    ObjectANCFBeam, raises an error when the beam is created.
+    """
+    def __init__(self, stiffnessMatrix: ArrayLike | None = None, dampingMatrix: ArrayLike | None = None, massPerLength: float | None = None, inertia: ArrayLike | None = None) -> None: ...
+    stiffnessMatrix:ArrayLike
+    r""":math:`{}^{c}{\Cm} \in \Rcal^{6 \times 6}\,` [SI:Nm:math:`^2`, Nm and N (mixed)] the sectional stiffness matrix, :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Cm} \vp{{}^{c}{\teps}}{{}^{c}{\tkappa}}` with the sectional normal force :math:`{}^{c}{\nv}`, the torque :math:`{}^{c}{\mv}`, the strain :math:`{}^{c}{\teps}` and the curvature :math:`{}^{c}{\tkappa}`, all in the section frame :math:`c`; a list of lists or a numpy array."""
+    dampingMatrix:ArrayLike
+    r""":math:`{}^{c}{\Dm} \in \Rcal^{6 \times 6}\,` [SI:Nsm:math:`^2`, Nsm and Ns (mixed)] the sectional damping matrix, :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Dm} \vp{{}^{c}{\tepsDot}}{{}^{c}{\tkappaDot}}`; a simple model, usually not derived from the material, which adjusts the damping of a model to the observed damping; a list of lists or a numpy array."""
+    massPerLength:float
+    r""":math:`\rho A\,` [SI:kg/m] the mass per unit length of the beam."""
+    inertia:ArrayLike
+    r""":math:`{}^{c}{\Jm} \in \Rcal^{3 \times 3}\,` [SI:kg:math:`\,`m] the sectional inertia per unit length, of shear-deformable beams; a list of lists or a numpy array."""
+    @overload
+    def GetDictionary(self) -> dict: 
+        """The members in a dict, with numpy arrays for the vectors and matrices."""
+        ...
+    @overload
+    def SetDictionary(self, d: dict) -> None: 
+        """Set the members given in the dict d; the others stay; an unknown key raises a ValueError."""
+        ...
 
 
 class BeamSectionGeometry:
-    """Data structure for definition of 2D and 3D beam (cross) section geometrical properties, for the visualization of the beams: a polygon, a circle or ellipse, or a circular tube."""
-    crossSectionRadiusY: float
-    """[SI:m] :math:`Y` radius for circular cross section."""
-    crossSectionRadiusZ: float
-    """[SI:m] :math:`Z` radius for circular cross section."""
-    crossSectionType: CrossSectionType
-    """Type of cross section: Polygon (polygonalPoints), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius)."""
-    innerRadius: float
-    """[SI:m] the inner radius of a Tube, smaller than crossSectionRadiusY."""
-    polygonalPoints: Vector2DList
-    """[SI: (m,m) ] list of polygonal (:math:`Y,Z`) points in local beam cross section coordinates, defined in positive rotation direction."""
-    def GetDictionary(self) -> dict: ...
-    def SetDictionary(self, d: dict) -> None: ...
+    """The geometry of a 2D or 3D beam section for the visualization of the; beams: a polygon, a circle or ellipse, or a circular tube, drawn along the beam axis; ObjectANCFBeam and; ObjectBeamGeometricallyExact take it as sectionGeometry of their visualization."""
+    def __init__(self, crossSectionType: CrossSectionType | None = None, crossSectionRadiusY: float | None = None, crossSectionRadiusZ: float | None = None, innerRadius: float | None = None, polygonalPoints: Vector2DList | List[ArrayLike] | None = None) -> None: ...
+    crossSectionType:CrossSectionType
+    """the type of the section: Polygon (by polygonalPoints, the default), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius)."""
+    crossSectionRadiusY:float
+    r""":math:`c_Y\,` [SI:m] the :math:`Y` radius of a circular section, the outer radius of a tube."""
+    crossSectionRadiusZ:float
+    r""":math:`c_Z\,` [SI:m] the :math:`Z` radius of a circular section; 0 for a circle of radius :math:`c_Y`."""
+    innerRadius:float
+    r""":math:`r_i\,` [SI:m] the inner radius of a tube, smaller than crossSectionRadiusY."""
+    polygonalPoints:Vector2DList
+    r""":math:`\mathbf{p}_{pg}\,` [SI:(m,m)] the (:math:`Y`, :math:`Z`) points of a polygonal section in the section coordinates, in the positive direction of rotation; a Vector2DList or a list of 2D points."""
+    @overload
+    def GetDictionary(self) -> dict: 
+        """The members in a dict, with numpy arrays for the vectors and matrices."""
+        ...
+    @overload
+    def SetDictionary(self, d: dict) -> None: 
+        """Set the members given in the dict d; the others stay; an unknown key raises a ValueError."""
+        ...
+
+
+class PlateSection:
+    """The data of a plate section, as ObjectANCFThinPlate takes it: the thickness, the; density, the stiffness coefficients of the membrane strains and of the curvatures, integrated over the thickness, and; the damping factors."""
+    def __init__(self, thickness: ArrayLike | float | None = None, density: float | None = None, strainCoefficients: Matrix3DList | List[ArrayLike] | None = None, curvatureCoefficients: Matrix3DList | List[ArrayLike] | None = None, massProportionalDamping: float | None = None, stiffnessProportionalDamping: float | None = None, bendingStiffnessProportionalDamping: float | None = None) -> None: ...
+    thickness:ArrayLike
+    """:math:`h` [SI:m] the thickness: one value for a constant thickness, or 4 values at the nodes, or 12 values with the gradients along the slopes of the nodes, as the thickness of ObjectANCFThinPlate."""
+    density:float
+    r""":math:`\rho` [SI:kg/m:math:`^3`] the density, possibly averaged over the thickness."""
+    strainCoefficients:List[ArrayLike]
+    r""":math:`\Dm_\varepsilon` [SI:N/m] the stiffness coefficients of the in-plane normal and shear strains, integrated over the thickness, a list of 3 x 3 matrices, as strainCoefficients of ObjectANCFThinPlate."""
+    curvatureCoefficients:List[ArrayLike]
+    r""":math:`\Dm_\kappa` [SI:Nm] the stiffness coefficients of the curvatures, integrated over the thickness, a list of 3 x 3 matrices, as curvatureCoefficients of ObjectANCFThinPlate."""
+    massProportionalDamping:float
+    r""":math:`\alpha` [SI:1/s] the mass-proportional damping."""
+    stiffnessProportionalDamping:float
+    r""":math:`\beta_\varepsilon` [SI:s] the stiffness-proportional damping of the membrane."""
+    bendingStiffnessProportionalDamping:float
+    r""":math:`\beta_\kappa` [SI:s] the stiffness-proportional damping of the bending; negative (the default): that of the membrane, 0 switches it off."""
+    @overload
+    def GetDictionary(self) -> dict: 
+        """The members in a dict, with numpy arrays for the vectors and matrices."""
+        ...
+    @overload
+    def SetDictionary(self, d: dict) -> None: 
+        """Set the members given in the dict d; the others stay; an unknown key raises a ValueError."""
+        ...
 
 
 class SolutionFileExportSettings:

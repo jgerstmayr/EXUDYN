@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-09-30  01:36:17 (last modified)
+* @date         2026-11-25  22:05:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -25,7 +25,7 @@
 class VisualizationObjectBeamGeometricallyExact: public VisualizationObject // AUTO:
 {
 protected: // AUTO:
-    BeamSectionGeometry sectionGeometry;          //!< AUTO: defines cross section shape used for visualization and contact
+    BeamSectionGeometry sectionGeometry;          //!< AUTO: the shape of the cross section for drawing, a [BeamSectionGeometry](#sec-beamsectiongeometry)
     Float4 color;                                 //!< AUTO: RGBA color of the object; if R==-1, use default color
 
 public: // AUTO:
@@ -38,11 +38,11 @@ public: // AUTO:
     };
 
     // AUTO: access functions
-    //! AUTO:  Write (Reference) access to:defines cross section shape used for visualization and contact
+    //! AUTO:  Write (Reference) access to:the shape of the cross section for drawing, a [BeamSectionGeometry](#sec-beamsectiongeometry)
     void SetSectionGeometry(const BeamSectionGeometry& value) { sectionGeometry = value; }
-    //! AUTO:  Read (Reference) access to:defines cross section shape used for visualization and contact
+    //! AUTO:  Read (Reference) access to:the shape of the cross section for drawing, a [BeamSectionGeometry](#sec-beamsectiongeometry)
     const BeamSectionGeometry& GetSectionGeometry() const { return sectionGeometry; }
-    //! AUTO:  Read (Reference) access to:defines cross section shape used for visualization and contact
+    //! AUTO:  Read (Reference) access to:the shape of the cross section for drawing, a [BeamSectionGeometry](#sec-beamsectiongeometry)
     BeamSectionGeometry& GetSectionGeometry() { return sectionGeometry; }
 
     //! AUTO:  Update visualizationSystem -> graphicsData for item; index shows item Number in CData

@@ -1004,3 +1004,73 @@
             return EXUstd::ToString(item.GetPythonObject()); }, "return the string representation of the Matrix6DList data, e.g.: print(data)")
         ; // end of PyMatrix6DList pybind definitions
 
+
+    py::class_<PyBeamSection>(m, "BeamSection")
+        .def(py::init<>())
+        .def(py::init<const py::object&, const py::object&, const py::object&, const py::object&>(), py::arg("stiffnessMatrix") = py::none(), py::arg("dampingMatrix") = py::none(), py::arg("massPerLength") = py::none(), py::arg("inertia") = py::none())
+        .def_property("stiffnessMatrix", &PyBeamSection::PyGetStiffnessMatrix, &PyBeamSection::PySetStiffnessMatrix)
+        .def_property("dampingMatrix", &PyBeamSection::PyGetDampingMatrix, &PyBeamSection::PySetDampingMatrix)
+        .def_property("massPerLength", &PyBeamSection::PyGetMassPerLength, &PyBeamSection::PySetMassPerLength)
+        .def_property("inertia", &PyBeamSection::PyGetInertia, &PyBeamSection::PySetInertia)
+        .def("GetDictionary", [](const PyBeamSection& self) { return self.GetDictionary(); }, "the members in a dict, with numpy arrays for the vectors and matrices")
+        .def("SetDictionary", [](PyBeamSection& self, const py::dict& d) { self.SetDictionary(d); }, "set the members given in the dict d; the others stay; an unknown key raises a ValueError", py::arg("d"))
+        .def(py::pickle(
+            [](const PyBeamSection& self) { return py::make_tuple(([](const PyBeamSection& self) { return self.GetDictionary(); })(self)); },
+            [](const py::tuple& t) {
+                CHECKandTHROW(t.size() == 1, "BeamSection: loading data with pickle received invalid data structure!", ExudynValueError);
+                PyBeamSection self;
+                ([](PyBeamSection& self, const py::dict& d) { self.SetDictionary(d); })(self, py::cast<py::dict>(t[0]));
+                return self; }))
+        .def("__copy__", [](const PyBeamSection& self) { return PyBeamSection(self); })
+        .def("__deepcopy__", [](const PyBeamSection& self, py::dict) { return PyBeamSection(self); }, py::arg("memo"))
+        .def("__repr__", [](const PyBeamSection& self) { return PyStructuralElements::Representation(([](const PyBeamSection& self) { return self.GetDictionary(); })(self), "BeamSection"); })
+        ; // end of BeamSection pybind definitions
+
+
+    py::class_<BeamSectionGeometry>(m, "BeamSectionGeometry")
+        .def(py::init<>())
+        .def(py::init(&PyStructuralElements::CreateBeamSectionGeometry), py::arg("crossSectionType") = py::none(), py::arg("crossSectionRadiusY") = py::none(), py::arg("crossSectionRadiusZ") = py::none(), py::arg("innerRadius") = py::none(), py::arg("polygonalPoints") = py::none())
+        .def_property("crossSectionType", [](const BeamSectionGeometry& self) { return self.crossSectionType; }, &PyStructuralElements::SetCrossSectionType)
+        .def_property("crossSectionRadiusY", [](const BeamSectionGeometry& self) { return self.crossSectionRadiusY; }, [](BeamSectionGeometry& self, const py::object& value) { PyStructuralElements::SetReal(self.crossSectionRadiusY, value, "BeamSectionGeometry.crossSectionRadiusY"); })
+        .def_property("crossSectionRadiusZ", [](const BeamSectionGeometry& self) { return self.crossSectionRadiusZ; }, [](BeamSectionGeometry& self, const py::object& value) { PyStructuralElements::SetReal(self.crossSectionRadiusZ, value, "BeamSectionGeometry.crossSectionRadiusZ"); })
+        .def_property("innerRadius", [](const BeamSectionGeometry& self) { return self.innerRadius; }, [](BeamSectionGeometry& self, const py::object& value) { PyStructuralElements::SetReal(self.innerRadius, value, "BeamSectionGeometry.innerRadius"); })
+        .def_property("polygonalPoints", &PyStructuralElements::GetPolygonalPoints, &PyStructuralElements::SetPolygonalPoints)
+        .def("GetDictionary", [](const BeamSectionGeometry& self) { return PyStructuralElements::GetDictionary(self); }, "the members in a dict, with numpy arrays for the vectors and matrices")
+        .def("SetDictionary", [](BeamSectionGeometry& self, const py::dict& d) { PyStructuralElements::SetDictionary(self, d); }, "set the members given in the dict d; the others stay; an unknown key raises a ValueError", py::arg("d"))
+        .def(py::pickle(
+            [](const BeamSectionGeometry& self) { return py::make_tuple(([](const BeamSectionGeometry& self) { return PyStructuralElements::GetDictionary(self); })(self)); },
+            [](const py::tuple& t) {
+                CHECKandTHROW(t.size() == 1, "BeamSectionGeometry: loading data with pickle received invalid data structure!", ExudynValueError);
+                BeamSectionGeometry self;
+                ([](BeamSectionGeometry& self, const py::dict& d) { PyStructuralElements::SetDictionary(self, d); })(self, py::cast<py::dict>(t[0]));
+                return self; }))
+        .def("__copy__", [](const BeamSectionGeometry& self) { return BeamSectionGeometry(self); })
+        .def("__deepcopy__", [](const BeamSectionGeometry& self, py::dict) { return BeamSectionGeometry(self); }, py::arg("memo"))
+        .def("__repr__", [](const BeamSectionGeometry& self) { return PyStructuralElements::Representation(([](const BeamSectionGeometry& self) { return PyStructuralElements::GetDictionary(self); })(self), "BeamSectionGeometry"); })
+        ; // end of BeamSectionGeometry pybind definitions
+
+
+    py::class_<PyPlateSection>(m, "PlateSection")
+        .def(py::init<>())
+        .def(py::init<const py::object&, const py::object&, const py::object&, const py::object&, const py::object&, const py::object&, const py::object&>(), py::arg("thickness") = py::none(), py::arg("density") = py::none(), py::arg("strainCoefficients") = py::none(), py::arg("curvatureCoefficients") = py::none(), py::arg("massProportionalDamping") = py::none(), py::arg("stiffnessProportionalDamping") = py::none(), py::arg("bendingStiffnessProportionalDamping") = py::none())
+        .def_property("thickness", &PyPlateSection::PyGetThickness, &PyPlateSection::PySetThickness)
+        .def_property("density", [](const PyPlateSection& self) { return self.density; }, [](PyPlateSection& self, const py::object& value) { EPyUtils::FromPython(value, self.density, EPyUtils::RangeCheck::nonNegative, "PlateSection.density"); })
+        .def_property("strainCoefficients", &PyPlateSection::PyGetStrainCoefficients, &PyPlateSection::PySetStrainCoefficients)
+        .def_property("curvatureCoefficients", &PyPlateSection::PyGetCurvatureCoefficients, &PyPlateSection::PySetCurvatureCoefficients)
+        .def_property("massProportionalDamping", [](const PyPlateSection& self) { return self.massProportionalDamping; }, [](PyPlateSection& self, const py::object& value) { EPyUtils::FromPython(value, self.massProportionalDamping, "PlateSection.massProportionalDamping"); })
+        .def_property("stiffnessProportionalDamping", [](const PyPlateSection& self) { return self.stiffnessProportionalDamping; }, [](PyPlateSection& self, const py::object& value) { EPyUtils::FromPython(value, self.stiffnessProportionalDamping, "PlateSection.stiffnessProportionalDamping"); })
+        .def_property("bendingStiffnessProportionalDamping", [](const PyPlateSection& self) { return self.bendingStiffnessProportionalDamping; }, [](PyPlateSection& self, const py::object& value) { EPyUtils::FromPython(value, self.bendingStiffnessProportionalDamping, "PlateSection.bendingStiffnessProportionalDamping"); })
+        .def("GetDictionary", [](const PyPlateSection& self) { return self.GetDictionary(); }, "the members in a dict, with numpy arrays for the vectors and matrices")
+        .def("SetDictionary", [](PyPlateSection& self, const py::dict& d) { self.SetDictionary(d); }, "set the members given in the dict d; the others stay; an unknown key raises a ValueError", py::arg("d"))
+        .def(py::pickle(
+            [](const PyPlateSection& self) { return py::make_tuple(([](const PyPlateSection& self) { return self.GetDictionary(); })(self)); },
+            [](const py::tuple& t) {
+                CHECKandTHROW(t.size() == 1, "PlateSection: loading data with pickle received invalid data structure!", ExudynValueError);
+                PyPlateSection self;
+                ([](PyPlateSection& self, const py::dict& d) { self.SetDictionary(d); })(self, py::cast<py::dict>(t[0]));
+                return self; }))
+        .def("__copy__", [](const PyPlateSection& self) { return PyPlateSection(self); })
+        .def("__deepcopy__", [](const PyPlateSection& self, py::dict) { return PyPlateSection(self); }, py::arg("memo"))
+        .def("__repr__", [](const PyPlateSection& self) { return PyStructuralElements::Representation(([](const PyPlateSection& self) { return self.GetDictionary(); })(self), "PlateSection"); })
+        ; // end of PlateSection pybind definitions
+

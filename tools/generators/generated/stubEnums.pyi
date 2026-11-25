@@ -1033,3 +1033,81 @@ class Matrix6DList:
     def GetPythonObject(self) -> List[NDArray[Shape2D[6,6], float]]: 
         """Convert Matrix6DList into (copied) list of 6x6 numpy arrays."""
         ...
+
+#stub information for class BeamSection functions
+class BeamSection:
+    """The mechanical data of a 2D or 3D beam section, in the local coordinates of the
+    section: :math:`X` along the beam axis, the neutral fiber of bending, and :math:`Y`, :math:`Z` in the cross section.
+
+    ObjectANCFBeam and
+    ObjectBeamGeometricallyExact take it as sectionData; an entry a beam cannot represent, e.g
+    an off-diagonal entry for
+    ObjectANCFBeam, raises an error when the beam is created.
+    """
+    def __init__(self, stiffnessMatrix: ArrayLike | None = None, dampingMatrix: ArrayLike | None = None, massPerLength: float | None = None, inertia: ArrayLike | None = None) -> None: ...
+    stiffnessMatrix:ArrayLike
+    r""":math:`{}^{c}{\Cm} \in \Rcal^{6 \times 6}\,` [SI:Nm:math:`^2`, Nm and N (mixed)] the sectional stiffness matrix, :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Cm} \vp{{}^{c}{\teps}}{{}^{c}{\tkappa}}` with the sectional normal force :math:`{}^{c}{\nv}`, the torque :math:`{}^{c}{\mv}`, the strain :math:`{}^{c}{\teps}` and the curvature :math:`{}^{c}{\tkappa}`, all in the section frame :math:`c`; a list of lists or a numpy array."""
+    dampingMatrix:ArrayLike
+    r""":math:`{}^{c}{\Dm} \in \Rcal^{6 \times 6}\,` [SI:Nsm:math:`^2`, Nsm and Ns (mixed)] the sectional damping matrix, :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Dm} \vp{{}^{c}{\tepsDot}}{{}^{c}{\tkappaDot}}`; a simple model, usually not derived from the material, which adjusts the damping of a model to the observed damping; a list of lists or a numpy array."""
+    massPerLength:float
+    r""":math:`\rho A\,` [SI:kg/m] the mass per unit length of the beam."""
+    inertia:ArrayLike
+    r""":math:`{}^{c}{\Jm} \in \Rcal^{3 \times 3}\,` [SI:kg:math:`\,`m] the sectional inertia per unit length, of shear-deformable beams; a list of lists or a numpy array."""
+    @overload
+    def GetDictionary(self) -> dict: 
+        """The members in a dict, with numpy arrays for the vectors and matrices."""
+        ...
+    @overload
+    def SetDictionary(self, d: dict) -> None: 
+        """Set the members given in the dict d; the others stay; an unknown key raises a ValueError."""
+        ...
+
+#stub information for class BeamSectionGeometry functions
+class BeamSectionGeometry:
+    """The geometry of a 2D or 3D beam section for the visualization of the; beams: a polygon, a circle or ellipse, or a circular tube, drawn along the beam axis; ObjectANCFBeam and; ObjectBeamGeometricallyExact take it as sectionGeometry of their visualization."""
+    def __init__(self, crossSectionType: CrossSectionType | None = None, crossSectionRadiusY: float | None = None, crossSectionRadiusZ: float | None = None, innerRadius: float | None = None, polygonalPoints: Vector2DList | List[ArrayLike] | None = None) -> None: ...
+    crossSectionType:CrossSectionType
+    """the type of the section: Polygon (by polygonalPoints, the default), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius)."""
+    crossSectionRadiusY:float
+    r""":math:`c_Y\,` [SI:m] the :math:`Y` radius of a circular section, the outer radius of a tube."""
+    crossSectionRadiusZ:float
+    r""":math:`c_Z\,` [SI:m] the :math:`Z` radius of a circular section; 0 for a circle of radius :math:`c_Y`."""
+    innerRadius:float
+    r""":math:`r_i\,` [SI:m] the inner radius of a tube, smaller than crossSectionRadiusY."""
+    polygonalPoints:Vector2DList
+    r""":math:`\mathbf{p}_{pg}\,` [SI:(m,m)] the (:math:`Y`, :math:`Z`) points of a polygonal section in the section coordinates, in the positive direction of rotation; a Vector2DList or a list of 2D points."""
+    @overload
+    def GetDictionary(self) -> dict: 
+        """The members in a dict, with numpy arrays for the vectors and matrices."""
+        ...
+    @overload
+    def SetDictionary(self, d: dict) -> None: 
+        """Set the members given in the dict d; the others stay; an unknown key raises a ValueError."""
+        ...
+
+#stub information for class PlateSection functions
+class PlateSection:
+    """The data of a plate section, as ObjectANCFThinPlate takes it: the thickness, the; density, the stiffness coefficients of the membrane strains and of the curvatures, integrated over the thickness, and; the damping factors."""
+    def __init__(self, thickness: ArrayLike | float | None = None, density: float | None = None, strainCoefficients: Matrix3DList | List[ArrayLike] | None = None, curvatureCoefficients: Matrix3DList | List[ArrayLike] | None = None, massProportionalDamping: float | None = None, stiffnessProportionalDamping: float | None = None, bendingStiffnessProportionalDamping: float | None = None) -> None: ...
+    thickness:ArrayLike
+    """:math:`h` [SI:m] the thickness: one value for a constant thickness, or 4 values at the nodes, or 12 values with the gradients along the slopes of the nodes, as the thickness of ObjectANCFThinPlate."""
+    density:float
+    r""":math:`\rho` [SI:kg/m:math:`^3`] the density, possibly averaged over the thickness."""
+    strainCoefficients:List[ArrayLike]
+    r""":math:`\Dm_\varepsilon` [SI:N/m] the stiffness coefficients of the in-plane normal and shear strains, integrated over the thickness, a list of 3 x 3 matrices, as strainCoefficients of ObjectANCFThinPlate."""
+    curvatureCoefficients:List[ArrayLike]
+    r""":math:`\Dm_\kappa` [SI:Nm] the stiffness coefficients of the curvatures, integrated over the thickness, a list of 3 x 3 matrices, as curvatureCoefficients of ObjectANCFThinPlate."""
+    massProportionalDamping:float
+    r""":math:`\alpha` [SI:1/s] the mass-proportional damping."""
+    stiffnessProportionalDamping:float
+    r""":math:`\beta_\varepsilon` [SI:s] the stiffness-proportional damping of the membrane."""
+    bendingStiffnessProportionalDamping:float
+    r""":math:`\beta_\kappa` [SI:s] the stiffness-proportional damping of the bending; negative (the default): that of the membrane, 0 switches it off."""
+    @overload
+    def GetDictionary(self) -> dict: 
+        """The members in a dict, with numpy arrays for the vectors and matrices."""
+        ...
+    @overload
+    def SetDictionary(self, d: dict) -> None: 
+        """Set the members given in the dict d; the others stay; an unknown key raises a ValueError."""
+        ...

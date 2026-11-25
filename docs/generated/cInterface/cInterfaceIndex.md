@@ -14,6 +14,7 @@ SystemData
 Symbolic
 GeneralContact
 DataStructures
+StructuralElements
 TypeDefinitions
 EnvironmentVariables
 ```

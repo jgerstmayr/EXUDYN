@@ -54,6 +54,7 @@ exudyn.Parallel.multithreadedLLimitLoads
 exudyn.Parallel.multithreadedLLimitMassMatrices
 exudyn.Parallel.multithreadedLLimitResiduals
 exudyn.PardisoSettings
+exudyn.PlateSection
 exudyn.RealtimeSettings
 exudyn.Renderer
 exudyn.RendererScopes

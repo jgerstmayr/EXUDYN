@@ -3,36 +3,6 @@
 #This file will greatly improve autocompletion
 
 
-#information for BeamSection
-class BeamSection:
-    """Data structure for definition of 2D and 3D beam (cross) section mechanical properties. The beam has local coordinates, in which :math:`X` represents the beam centerline (beam axis) coordinate, being the neutral fiber w.r.t. bending; :math:`Y` and :math:`Z` are the local cross section coordinates. Note that most elements do not accept all parameters, which results in an error if those parameters (e.g., stiffness parameters) are non-zero."""
-    dampingMatrix: ArrayLike
-    r"""[SI:Nsm:math:`^2`, Nsm and Ns (mixed)] sectional linear damping matrix related to :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Dm} \vp{{}^{c}{\tepsDot}}{{}^{c}{\tkappaDot}}`; note that this damping models is highly simplified and usually, it cannot be derived from material parameters; however, it can be used to adjust model damping to observed damping behavior. Set with list of lists or numpy array."""
-    inertia: ArrayLike
-    r"""[SI:kg:math:`\,`m:math:`^2`] sectional inertia for shear-deformable beams. Set with list of lists or numpy array."""
-    massPerLength: float
-    """[SI:kg/m] mass per unit length of the beam."""
-    stiffnessMatrix: ArrayLike
-    r"""[SI:Nm:math:`^2`, Nm and N (mixed)] sectional stiffness matrix related to :math:`\vp{{}^{c}{\nv}}{{}^{c}{\mv}} = {}^{c}{\Cm} \vp{{}^{c}{\teps}}{{}^{c}{\tkappa}}` with sectional normal force :math:`{}^{c}{\nv}`, torque :math:`{}^{c}{\mv}`, strain :math:`{}^{c}{\teps}` and curvature :math:`{}^{c}{\tkappa}`, all quantities expressed in the cross section frame :math:`c`. Set with list of lists or numpy array."""
-    def GetDictionary(self) -> dict: ...
-    def SetDictionary(self, d: dict) -> None: ...
-
-#information for BeamSectionGeometry
-class BeamSectionGeometry:
-    """Data structure for definition of 2D and 3D beam (cross) section geometrical properties, for the visualization of the beams: a polygon, a circle or ellipse, or a circular tube."""
-    crossSectionRadiusY: float
-    """[SI:m] :math:`Y` radius for circular cross section."""
-    crossSectionRadiusZ: float
-    """[SI:m] :math:`Z` radius for circular cross section."""
-    crossSectionType: CrossSectionType
-    """Type of cross section: Polygon (polygonalPoints), Circular (the radii crossSectionRadiusY and crossSectionRadiusZ) or Tube (the outer radius crossSectionRadiusY and innerRadius)."""
-    innerRadius: float
-    """[SI:m] the inner radius of a Tube, smaller than crossSectionRadiusY."""
-    polygonalPoints: Vector2DList
-    """[SI: (m,m) ] list of polygonal (:math:`Y,Z`) points in local beam cross section coordinates, defined in positive rotation direction."""
-    def GetDictionary(self) -> dict: ...
-    def SetDictionary(self, d: dict) -> None: ...
-
 #information for SolutionFileExportSettings
 class SolutionFileExportSettings:
     """The quantities written into the coordinates solution file in addition to the coordinates."""

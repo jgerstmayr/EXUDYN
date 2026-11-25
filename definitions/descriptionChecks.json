@@ -224,7 +224,7 @@
   "ObjectANCFBeam": {
    "checked": "2026-11-25",
    "by": "Claude-JG",
-   "fingerprint": "7bfef07bf659"
+   "fingerprint": "0548a1f1be36"
   },
   "ObjectANCFCable": {
    "checked": "2026-11-23",
@@ -242,9 +242,9 @@
    "fingerprint": "6e95a5c5a123"
   },
   "ObjectBeamGeometricallyExact": {
-   "checked": "2026-11-23",
+   "checked": "2026-11-25",
    "by": "Claude-JG",
-   "fingerprint": "2bb3772640c4"
+   "fingerprint": "c5e92b146ca8"
   },
   "ObjectBeamGeometricallyExact2D": {
    "checked": "2026-11-23",

@@ -5308,7 +5308,7 @@ class VObjectANCFBeam:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; geometry is defined by sectionGeometry; type: bool
 
-        sectionGeometry: defines cross section shape used for visualization and contact; type: BeamSectionGeometry
+        sectionGeometry: the shape of the cross section for drawing, a BeamSectionGeometry
 
         color: RGBA color of the object; if R==-1, use default color; type: [float,float,float,float]
 
@@ -5338,7 +5338,7 @@ class ObjectANCFBeam:
 
         length: [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives :math:`\rho A L`; must be positive; type: float
 
-        sectionData: data as given by exudyn.BeamSection(), defining inertial, stiffness and damping parameters of beam section.
+        sectionData: the mass, inertia, stiffness and damping of the beam section, a BeamSection
 
         crossSectionPenaltyFactor: [SI:1] additional penalty factors for cross section deformation, which are in total :math:`k_{cs} = [f_{yy}\cdot EA,\, f_{zz}\cdot EA,\, f_{yz}\cdot (GA_y+GA_z)]\tp`; type: [float,float,float]
 
@@ -5559,7 +5559,7 @@ class VObjectBeamGeometricallyExact:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; geometry is defined by sectionGeometry; type: bool
 
-        sectionGeometry: defines cross section shape used for visualization and contact; type: BeamSectionGeometry
+        sectionGeometry: the shape of the cross section for drawing, a BeamSectionGeometry
 
         color: RGBA color of the object; if R==-1, use default color; type: [float,float,float,float]
 
@@ -5589,7 +5589,7 @@ class ObjectBeamGeometricallyExact:
 
         length: [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives :math:`\rho A L`; must be positive; type: float
 
-        sectionData: data as given by exudyn.BeamSection(), defining inertial, stiffness and damping parameters of beam section.
+        sectionData: the mass, inertia, stiffness and damping of the beam section, a BeamSection
 
         physicsLength: deprecated since 1.12.258, removed in 2031: use length
 

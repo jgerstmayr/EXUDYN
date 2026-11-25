@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 853 | 1.13.922 |
+| 1.13 | Newborn | 854 | 1.13.923 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.923** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` BeamSection, BeamSectionGeometry and PlateSection as hand-written classes with keyword constructors, dict conversion and pickling, documented on the page Structural element data (#3736)
+  - description: BeamSection and BeamSectionGeometry are hand-written C++ classes bound through definitions/pybindStructuralElements.py instead of generated structures, and the new PlateSection holds the section data of ObjectANCFThinPlate (thickness, density, strain and curvature coefficients, the damping factors). Each class takes its members as keyword arguments (exu.BeamSection(stiffnessMatrix=C, massPerLength=m)), converts to and from a dict with GetDictionary and SetDictionary (an unknown key raises a ValueError), can be pickled and copied, and its repr is the constructor call. Before, GetDictionary returned an empty dict and pickling lost the data. The classes are documented on the page Structural element data of the Python-C++ interface; the item pages of ObjectANCFBeam and ObjectBeamGeometricallyExact link to them.
+  - **notes:** BeamSection, BeamSectionGeometry and the new PlateSection take their members as keyword arguments, convert to and from a dict (GetDictionary returned an empty dict, pickling lost the data), pickle, copy and have the constructor call as repr; documented on the page Structural element data of the Python-C++ interface. revision2026c step RG22.3.5.1
+  - date resolved: **2026-11-25 22:21**, date raised: 2026-11-25
 - **1.13.922** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` BeamSectionGeometry: a Tube section, and Circular and Tube sections drawn (#3735)
   - description: BeamSectionGeometry gets crossSectionType Tube with innerRadius (outer radius crossSectionRadiusY); the 3D beams draw a Tube as its outer and inner surface with rings at both ends, and a Circular section (circle or ellipse of the two radii) as its surface, both with general.circleTiling segments - before, only polygons were drawn and a circular section was drawn as a line. The description says visualization, as no contact reads the geometry.
   - **notes:** BeamSectionGeometry has crossSectionType Tube with innerRadius; the 3D beams draw a Tube with its inner surface and end rings and a Circular section as circle or ellipse, with general.circleTiling segments; before, a circular section was drawn as a line. revision2026c step RG22.3.5.1 (part)
