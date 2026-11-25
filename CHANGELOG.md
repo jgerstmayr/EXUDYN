@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 843 | 1.13.912 |
+| 1.13 | Newborn | 844 | 1.13.913 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.913** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The user-function path of the reduced-order FFRF decoupled from the C++ path (#3726)
+  - description: ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder adds the object computed in C++ on its own, instead of calling the user-function method without user functions; the code of AddObjectFFRFreducedOrderWithUserFunctions, UFmassFFRFreducedOrder and UFforceFFRFreducedOrder moves to functions of exudyn.FEM.FFRF, with the matrices only they need; the methods stay as calls of these functions, so existing scripts run unchanged.
+  - **notes:** ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder adds the object computed in C++ on its own; the code of the user-function path (AddObjectFFRFreducedOrderWithUserFunctions, UFmassFFRFreducedOrder, UFforceFFRFreducedOrder) is in exudyn.FEM.FFRF, and the methods with their arguments call it, so scripts run unchanged and give the same results. revision2026c step RG25.10
+  - date resolved: **2026-11-25 17:11**, date raised: 2026-11-25
 - **1.13.912** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM becomes a package of topic files, without functional change (#3725)
   - description: FEM.py is split into the package exudyn.FEM: FEMcore (the class FEMinterface with its data, storage and matrices), mesh, misc, importers, ngsolveInterface, CMS, FFRF and nonlinear; FEMinterface is composed of private mixin classes of the topic files, so every method stays where users call it, and from exudyn.FEM import \* gives the same names. The documentation page of the module collects the package with the same anchors; setup.py ships the package.
   - **notes:** exudyn.FEM is a package: FEMcore (the class FEMinterface with its data, storage and matrices), mesh, misc, importers, ngsolveInterface, CMS, FFRF and nonlinear; FEMinterface is composed of private mixin classes of the topic files, so all methods and the names of from exudyn.FEM import \* are as before. The documentation page collects the package with the same anchors; the test models and examples that use the module give the same results. revision2026c step RG25.3

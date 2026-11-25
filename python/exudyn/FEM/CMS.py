@@ -17,11 +17,12 @@ from exudyn.basicUtilities import CreateDirectoryForFile
 import exudyn.itemInterface as eii
 from exudyn.advancedUtilities import IsListOrArray, PlotLineCode, RoundMatrix
 import exudyn.cMath as cMath
-from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, EulerParameters2GLocal, GetRigidBodyNode, RotXYZ2GLocal, RotXYZ2GLocal_t, RotationVector2GLocal, Skew, StrNodeType2NodeType
+from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, GetRigidBodyNode, Skew, StrNodeType2NodeType
 import numpy as np
 from enum import Enum
-from .misc import CompressedRowSparseToDenseMatrix, FileNameToMode, VectorDiadicUnitMatrix3D
+from .misc import CompressedRowSparseToDenseMatrix, FileNameToMode
 from .ngsolveInterface import KirchhoffMaterial
+from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -216,10 +217,8 @@ class ObjectFFRFreducedOrderInterface:
             
             self.nODE2rigid = self.dim3D + self.nODE2rot
             self.nODE2FFRFreduced = self.nODE2rigid + self.nModes
-    
-            self.massMatrixFFRFreduced = np.zeros((self.nODE2FFRFreduced,self.nODE2FFRFreduced)) #create larger FFRF mass matrix
-    
-            #+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++
             #FFRFreduced constant matrices:
             Phit = np.kron(np.ones(self.nNodes),np.eye(3)).T
             PhitTM = Phit.T @ massMatrixSparse #LARGE MATRIX COMPUTATION
@@ -246,11 +245,6 @@ class ObjectFFRFreducedOrderInterface:
             self.mPhitTPsiTilde = Phit.T @ massMatrixSparse @ self.PsiTilde       #LARGE MATRIX COMPUTATION
             self.mXRefTildePsi = xRefTilde.T @ massMatrixSparse @ self.modeBasis       #LARGE MATRIX COMPUTATION
             self.mXRefTildePsiTilde = xRefTilde.T @ massMatrixSparse @ self.PsiTilde    #LARGE MATRIX COMPUTATION
-    
-            #fill already parts of the mass matrix in order to avoid copying this constant data during user function calls:
-            self.massMatrixFFRFreduced[0:3,0:3] = self.Mtt
-            #FillInSubMatrix(self.massMatrixReduced, self.massMatrixFFRFreduced, self.nODE2rigid, self.nODE2rigid)
-            self.massMatrixFFRFreduced[self.nODE2rigid:,self.nODE2rigid:] = self.massMatrixReduced
 
     #internal function
     def GetDictionary(self):
@@ -383,16 +377,159 @@ class ObjectFFRFreducedOrderInterface:
             dictData = LoadDictFromHDF5(fileName+fileExtension)
             self.SetWithDictionary(dictData)
 
-        self.massMatrixFFRFreduced = np.zeros((self.nODE2FFRFreduced,self.nODE2FFRFreduced)) #create larger FFRF mass matrix
-        #fill already parts of the mass matrix in order to avoid copying this constant data during user function calls:
-        self.massMatrixFFRFreduced[0:3,0:3] = self.Mtt
-        #FillInSubMatrix(self.massMatrixReduced, self.massMatrixFFRFreduced, self.nODE2rigid, self.nODE2rigid)
-        self.massMatrixFFRFreduced[self.nODE2rigid:,self.nODE2rigid:] = self.massMatrixReduced
-                
         return fileVersion
-        
-    ##  UFforce: (OPTIONAL, computation is slower) provide a user function, which computes the quadratic velocity vector and applied forces; usually this function reads like:\\ \texttt{def UFforceFFRFreducedOrder(mbs, t, itemIndex, qReduced, qReduced\_t):\\ \phantom{XXXX}return cms.UFforceFFRFreducedOrder(exu, mbs, t, qReduced, qReduced\_t)}
 
+    #the rigid body node and the node of the modal coordinates of the object, for both ways of adding it
+    def _AddNodes(self, mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name,
+                  eulerParametersRef=[]):
+        #check chosen rotation parameterization:
+        if len(rotationMatrixRef) == 0 and len(eulerParametersRef) == 0:
+            rotationMatrixRef=np.diag([1,1,1])
+        elif len(rotationMatrixRef) != 0 and len(eulerParametersRef) != 0:
+            raise ValueError('AddObjectFFRFreducedOrderWithUserFunctions: rotationMatrixRef or eulerParametersRef must be zero')
+        
+        nameNodeRigid = '' if name=='' else 'NodeRigidBody:'+name
+        nameNodeGeneric = '' if name=='' else 'NodeGeneric:'+name
+        
+        if len(eulerParametersRef) != 0:
+            if str(self.rigidBodyNodeType) != 'NodeType.RotationEulerParameters':
+                raise ValueError('AddObjectFFRFreducedOrderWithUserFunctions: inconsistent reference rotation parameters and rigidBodyNodeType')
+            #compute initial euler parameter velocities from angular velocity vector
+            self.rotationParameters_t0 = AngularVelocity2EulerParameters_t(initialAngularVelocity, eulerParametersRef)
+            self.rotationParameters0 = eulerParametersRef
+    
+            #rigid body node for ObjectFFRFreducedOrder
+            self.nRigidBody = mbs.AddNode(eii.NodeRigidBodyEP(name=nameNodeRigid, referenceCoordinates=list(positionRef)+list(eulerParametersRef), 
+                                                initialVelocities=list(initialVelocity)+list(self.rotationParameters_t0)))
+            self.rigidBodyNodeType = exu.NodeType.RotationEulerParameters
+        else:
+            #compute initial rotation parameter velocities from angular velocity vector
+            nodeItem = GetRigidBodyNode(nodeType=self.rigidBodyNodeType, position=positionRef, 
+                                        velocity=initialVelocity, rotationMatrix=rotationMatrixRef, 
+                                        angularVelocity=initialAngularVelocity)
+            nodeItem.name = nameNodeRigid
+            self.nRigidBody = mbs.AddNode(nodeItem)
+                        
+            self.rotationParameters0 = nodeItem.referenceCoordinates[3:]
+            self.rotationParameters_t0 = nodeItem.initialVelocities[3:]
+
+        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+        #generic node for modal coordinates in ObjectFFRFreducedOrder
+        self.nGenericODE2 = mbs.AddNode(eii.NodeGenericODE2(name=nameNodeGeneric,
+                                                            numberOfODE2Coordinates=self.nModes,
+                                                            referenceCoordinates=[0]*self.nModes,
+                                                            initialCoordinates=[0]*self.nModes,
+                                                            initialCoordinates_t=[0]*self.nModes))
+
+    #the stress or strain modes of the object, if the interface has postprocessing modes
+    def _OutputVariableModeBasis(self):
+        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+        #check if postProcessingModes exist
+        outputVariableModeBasis = []
+        outputVariableTypeModeBasis = 0
+        #FEM: self.postProcessingModes = {}   # {'matrix':<matrix containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
+
+        if 'matrix' in self.postProcessingModes:
+            #check FEMinterface if modes exist:
+            if str(self.postProcessingModes['outputVariableType']) == 'OutputVariableType.StressLocal':
+                outputVariableTypeModeBasis = exu.OutputVariableType.StressLocal
+            elif str(self.postProcessingModes['outputVariableType']) == 'OutputVariableType.StrainLocal':
+                outputVariableTypeModeBasis = exu.OutputVariableType.StrainLocal
+            else:
+                raise ValueError('ObjectFFRFreducedOrderInterface: invalid outputVariableType in postProcessingModes')
+
+            outputVariableModeBasis  = self.postProcessingModes['matrix']
+        return [outputVariableModeBasis, outputVariableTypeModeBasis]
+
+    #the matrix containers of the reduced mass, stiffness and damping matrices
+    def _MatrixContainers(self, massProportionalDamping, stiffnessProportionalDamping):
+        stiffnessMatrixMC = exu.MatrixContainer()
+        stiffnessMatrixMC.SetWithDenseMatrix(self.stiffnessMatrixReduced,useDenseMatrix=False)
+
+        self.dampingMatrixReduced = massProportionalDamping*self.massMatrixReduced+stiffnessProportionalDamping*self.stiffnessMatrixReduced
+        if (massProportionalDamping != 0 or stiffnessProportionalDamping != 0):
+            dampingMatrixMC = exu.MatrixContainer()
+            dampingMatrixMC.SetWithDenseMatrix(self.dampingMatrixReduced, useDenseMatrix=False)
+        else:
+            dampingMatrixMC=[]
+
+        massMatrixMC = exu.MatrixContainer()
+        
+        #not needed, as not included in C++ computation until full CMS functionality
+        #factMass = 1.
+        #if UFmassMatrix != 0:
+        #    factMass = 0.
+        #massMatrixMC.SetWithDenseMatrix(factMass*self.massMatrixReduced,useDenseMatrix=False)
+        
+        massMatrixMC.SetWithDenseMatrix(self.massMatrixReduced,useDenseMatrix=False)
+        #emptyMC = exu.MatrixContainer()
+        return [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC]
+
+    #the item numbers of the object and its nodes and load, which both ways of adding return
+    def _ItemNumbers(self):
+        return {'nRigidBody':self.nRigidBody,
+                'nGenericODE2':self.nGenericODE2,
+                'oFFRFreducedOrder':self.oFFRFreducedOrder,
+                'loadGravity':self.loadGravity}
+
+    def AddObjectFFRFreducedOrder(self, mbs, 
+                                  positionRef=[0,0,0], initialVelocity=[0,0,0], 
+                                  rotationMatrixRef=[], initialAngularVelocity=[0,0,0],
+                                  massProportionalDamping = 0, stiffnessProportionalDamping = 0,
+                                  gravity = [0,0,0],
+                                  color=[0.1,0.9,0.1,1.], name=''):
+        """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(...)
+
+        Args:
+            exu: the exudyn module
+            mbs: a MainSystem object
+            positionRef: reference position of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
+            initialVelocity: initial velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
+            rotationMatrixRef: reference rotation of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder); if [], it becomes the unit matrix
+            initialAngularVelocity: initial angular velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
+            massProportionalDamping: Rayleigh damping factor for mass proportional damping, added to floating frame/modal coordinates only
+            stiffnessProportionalDamping: Rayleigh damping factor for stiffness proportional damping, added to floating frame/modal coordinates only
+            gravity: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise
+            color: provided as list of 4 RGBA values
+            name: name string for FFRFreducedOrder object, rigid body node is 'NodeRigidBody:'+name, GenericODE2 node is 'NodeGeneric:'+name
+        """
+        self._AddNodes(mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name)
+        self.gravity = gravity
+        self.loadGravity = None #only defined if LoadMassProportional is added
+        [outputVariableModeBasis, outputVariableTypeModeBasis] = self._OutputVariableModeBasis()
+        [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC] = self._MatrixContainers(massProportionalDamping, stiffnessProportionalDamping)
+
+        self.oFFRFreducedOrder = mbs.AddObject(eii.ObjectFFRFreducedOrder(name=name,
+                                                                          nodeNumbers = [self.nRigidBody, self.nGenericODE2],
+                                                                          stiffnessMatrixReduced=stiffnessMatrixMC,
+                                                                          massMatrixReduced=massMatrixMC,
+                                                                          dampingMatrixReduced=dampingMatrixMC,
+                                                                          modeBasis=self.modeBasis,
+                                                                          referencePositions = self.xRef,
+                                                                          mass=self.totalMass,
+                                                                          inertia=self.inertiaLocal,
+                                                                          centerOfMass=self.chiU,
+                                                                          mPsiTildePsi = self.mPsiTildePsi,
+                                                                          mPsiTildePsiTilde = self.mPsiTildePsiTilde,
+                                                                          mPhitTPsi = self.mPhitTPsi,
+                                                                          mPhitTPsiTilde = self.mPhitTPsiTilde,
+                                                                          mXRefTildePsi = self.mXRefTildePsi,
+                                                                          mXRefTildePsiTilde = self.mXRefTildePsiTilde,
+                                                                          outputVariableModeBasis = outputVariableModeBasis,
+                                                                          outputVariableTypeModeBasis = outputVariableTypeModeBasis,
+                                                                          computeFFRFterms=True,
+                                                                          visualization=eii.VObjectFFRF(triangleMesh = self.trigList,
+                                                                                                        color=color,
+                                                                                                        showNodes = True)))
+
+        if np.array(gravity) @ np.array(gravity) != 0.:
+            mBody = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=self.oFFRFreducedOrder))
+            self.loadGravity = mbs.AddLoad(eii.LoadMassProportional(markerNumber=mBody, loadVector= gravity))
+
+        return self._ItemNumbers()
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #the user-function path: the code is in exudyn.FEM.FFRF
     def AddObjectFFRFreducedOrderWithUserFunctions(self, exu, mbs, 
                                                   positionRef=[0,0,0], 
                                                   initialVelocity=[0,0,0], 
@@ -430,309 +567,26 @@ class ObjectFFRFreducedOrderInterface:
             def UFmassFFRFreducedOrder(mbs, t, itemIndex, qReduced, qReduced\_t):
                 return cms.UFmassFFRFreducedOrder(exu, mbs, t, qReduced, qReduced\_t)
         """
-
-        #check chosen rotation parameterization:
-        if len(rotationMatrixRef) == 0 and len(eulerParametersRef) == 0:
-            rotationMatrixRef=np.diag([1,1,1])
-        elif len(rotationMatrixRef) != 0 and len(eulerParametersRef) != 0:
-            raise ValueError('AddObjectFFRFreducedOrderWithUserFunctions: rotationMatrixRef or eulerParametersRef must be zero')
-        
-        nameNodeRigid = '' if name=='' else 'NodeRigidBody:'+name
-        nameNodeGeneric = '' if name=='' else 'NodeGeneric:'+name
-        
         if len(eulerParametersRef) != 0:
             DeprecatedArgument('eulerParametersRef', '1.11.0', 2029, use='rotationMatrixRef')
-            if str(self.rigidBodyNodeType) != 'NodeType.RotationEulerParameters':
-                raise ValueError('AddObjectFFRFreducedOrderWithUserFunctions: inconsistent reference rotation parameters and rigidBodyNodeType')
-            #compute initial euler parameter velocities from angular velocity vector
-            self.rotationParameters_t0 = AngularVelocity2EulerParameters_t(initialAngularVelocity, eulerParametersRef)
-            self.rotationParameters0 = eulerParametersRef
-    
-            #rigid body node for ObjectFFRFreducedOrder
-            self.nRigidBody = mbs.AddNode(eii.NodeRigidBodyEP(name=nameNodeRigid, referenceCoordinates=list(positionRef)+list(eulerParametersRef), 
-                                                initialVelocities=list(initialVelocity)+list(self.rotationParameters_t0)))
-            self.rigidBodyNodeType = exu.NodeType.RotationEulerParameters
-        else:
-            #compute initial rotation parameter velocities from angular velocity vector
-            nodeItem = GetRigidBodyNode(nodeType=self.rigidBodyNodeType, position=positionRef, 
-                                        velocity=initialVelocity, rotationMatrix=rotationMatrixRef, 
-                                        angularVelocity=initialAngularVelocity)
-            nodeItem.name = nameNodeRigid
-            self.nRigidBody = mbs.AddNode(nodeItem)
-                        
-            self.rotationParameters0 = nodeItem.referenceCoordinates[3:]
-            self.rotationParameters_t0 = nodeItem.initialVelocities[3:]
+        return _AddObjectFFRFreducedOrderWithUserFunctions(self, exu, mbs, positionRef=positionRef, initialVelocity=initialVelocity,
+                                                           rotationMatrixRef=rotationMatrixRef,
+                                                           initialAngularVelocity=initialAngularVelocity, gravity=gravity,
+                                                           UFforce=UFforce, UFmassMatrix=UFmassMatrix,
+                                                           massProportionalDamping=massProportionalDamping,
+                                                           stiffnessProportionalDamping=stiffnessProportionalDamping,
+                                                           color=color, eulerParametersRef=eulerParametersRef, name=name)
 
-        #exu.Print("self.rotationParameters0 =",self.rotationParameters0 )
-        #exu.Print("self.rotationParameters_t0 =",self.rotationParameters_t0 )
-
-        self.gravity = gravity
-        self.loadGravity = None #only defined if LoadMassProportional is added
-        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        #check if postProcessingModes exist
-        outputVariableModeBasis = []
-        outputVariableTypeModeBasis = 0
-        #FEM: self.postProcessingModes = {}   # {'matrix':<matrix containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
-
-        if 'matrix' in self.postProcessingModes:
-            #check FEMinterface if modes exist:
-            if str(self.postProcessingModes['outputVariableType']) == 'OutputVariableType.StressLocal':
-                outputVariableTypeModeBasis = exu.OutputVariableType.StressLocal
-            elif str(self.postProcessingModes['outputVariableType']) == 'OutputVariableType.StrainLocal':
-                outputVariableTypeModeBasis = exu.OutputVariableType.StrainLocal
-            else:
-                raise ValueError('AddObjectFFRFreducedOrderWithUserFunctions(...): invalid outputVariableType in postProcessingModes')
-
-            outputVariableModeBasis  = self.postProcessingModes['matrix']
-            
-        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        #generic node for modal coordinates in ObjectFFRFreducedOrder
-        self.nGenericODE2 = mbs.AddNode(eii.NodeGenericODE2(name=nameNodeGeneric,
-                                                            numberOfODE2Coordinates=self.nModes,
-                                                            referenceCoordinates=[0]*self.nModes,
-                                                            initialCoordinates=[0]*self.nModes,
-                                                            initialCoordinates_t=[0]*self.nModes))
-
-        stiffnessMatrixMC = exu.MatrixContainer()
-        stiffnessMatrixMC.SetWithDenseMatrix(self.stiffnessMatrixReduced,useDenseMatrix=False)
-
-        self.dampingMatrixReduced = massProportionalDamping*self.massMatrixReduced+stiffnessProportionalDamping*self.stiffnessMatrixReduced
-        if (massProportionalDamping != 0 or stiffnessProportionalDamping != 0):
-            dampingMatrixMC = exu.MatrixContainer()
-            dampingMatrixMC.SetWithDenseMatrix(self.dampingMatrixReduced, useDenseMatrix=False)
-        else:
-            dampingMatrixMC=[]
-
-        massMatrixMC = exu.MatrixContainer()
-        
-        #not needed, as not included in C++ computation until full CMS functionality
-        #factMass = 1.
-        #if UFmassMatrix != 0:
-        #    factMass = 0.
-        #massMatrixMC.SetWithDenseMatrix(factMass*self.massMatrixReduced,useDenseMatrix=False)
-        
-        massMatrixMC.SetWithDenseMatrix(self.massMatrixReduced,useDenseMatrix=False)
-        #emptyMC = exu.MatrixContainer()
-
-        #add generic body for FFRF-Object:
-        if UFmassMatrix == 0 or UFforce == 0:
-            
-            self.oFFRFreducedOrder = mbs.AddObject(eii.ObjectFFRFreducedOrder(name=name,
-                                                                              nodeNumbers = [self.nRigidBody, self.nGenericODE2], 
-                                                                            stiffnessMatrixReduced=stiffnessMatrixMC, 
-                                                                            massMatrixReduced=massMatrixMC,
-                                                                            dampingMatrixReduced=dampingMatrixMC,
-                                                                            modeBasis=self.modeBasis,
-                                                                            referencePositions = self.xRef,
-                                                                            mass=self.totalMass,
-                                                                            inertia=self.inertiaLocal,
-                                                                            centerOfMass=self.chiU,
-                                                                            mPsiTildePsi = self.mPsiTildePsi,
-                                                                            mPsiTildePsiTilde = self.mPsiTildePsiTilde,
-                                                                            mPhitTPsi = self.mPhitTPsi,
-                                                                            mPhitTPsiTilde = self.mPhitTPsiTilde,
-                                                                            mXRefTildePsi = self.mXRefTildePsi,
-                                                                            mXRefTildePsiTilde = self.mXRefTildePsiTilde,
-                                                                            outputVariableModeBasis = outputVariableModeBasis,
-                                                                            outputVariableTypeModeBasis = outputVariableTypeModeBasis,
-                                                                            #
-                                                                            forceUserFunction=UFforce,
-                                                                            massMatrixUserFunction=UFmassMatrix,
-                                                                            computeFFRFterms=True, #only compute user function, no internal components ...
-                                                                            visualization=eii.VObjectFFRF(triangleMesh = self.trigList, 
-                                                                                                        color=color,
-                                                                                                        showNodes = True)))
-
-            if np.array(gravity) @ np.array(gravity) != 0.:
-                mBody = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=self.oFFRFreducedOrder))
-                self.loadGravity = mbs.AddLoad(eii.LoadMassProportional(markerNumber=mBody, loadVector= gravity))
-
-        else:
-            self.oFFRFreducedOrder = mbs.AddObject(eii.ObjectFFRFreducedOrder(name=name,
-                                                                              nodeNumbers = [self.nRigidBody, self.nGenericODE2], 
-                                                                stiffnessMatrixReduced=stiffnessMatrixMC, 
-                                                                massMatrixReduced=massMatrixMC,
-                                                                dampingMatrixReduced=dampingMatrixMC,
-                                                                modeBasis=self.modeBasis,
-                                                                referencePositions = self.xRef,
-                                                                forceUserFunction=UFforce,
-                                                                massMatrixUserFunction=UFmassMatrix,
-                                                                computeFFRFterms=False, #only compaute user function, no internal components ...
-                                                                visualization=eii.VObjectFFRF(triangleMesh = self.trigList, 
-                                                                                            color=color,
-                                                                                            showNodes = True)))
-
-        dictReturn = {'nRigidBody':self.nRigidBody,
-                      'nGenericODE2':self.nGenericODE2,
-                      'oFFRFreducedOrder':self.oFFRFreducedOrder,
-                      'loadGravity':self.loadGravity}
-
-        #not needed any more; Euler parameter constraint included now in ObjectFFRFreducedOrder
-        #if self.nODE2rot == 4: #for euler parameters --> add body to constrain EP
-        #    epsMass = 1e-3#needed, if not all ffrf terms are included
-        #    #add rigid body to node for Euler Parameter constraint:
-        #    oAddedBody = mbs.AddObject(ObjectRigidBody(nodeNumber=self.nRigidBody, mass=epsMass, 
-        #                                               inertia=[epsMass,epsMass,epsMass,0,0,0])) 
-        #    dictReturn['oAddedBody'] = oAddedBody
-
-        return dictReturn
-
-
-
-    #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def UFmassFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t):
         """CMS mass matrix user function; qReduced and qReduced_t contain the coordiantes of the rigid body node and the modal coordinates in one vector!
         """
+        return _UFmassFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)
 
-        Avec = mbs.GetNodeOutput(self.nRigidBody,  exu.OutputVariableType.RotationMatrix)
-        A = Avec.reshape((3,3))
-        #compute rotation parameters including reference values:
-        rp = np.array(qReduced[self.dim3D:self.nODE2rigid]) + np.array(self.rotationParameters0) #add reference values, q are only the change w.r.t. reference values!
-        if self.rigidBodyNodeType == exu.NodeType.RotationEulerParameters:
-            G = EulerParameters2GLocal(rp)
-        elif self.rigidBodyNodeType == exu.NodeType.RotationRotationVector:
-            G = RotationVector2GLocal(rp)
-        elif self.rigidBodyNodeType ==exu.NodeType.RotationRxyz:
-            G = RotXYZ2GLocal(rp)
-        else:
-            raise ValueError('UFmassFFRFreducedOrder: rotation parameterization not implemented')
-        
-
-        zetaI = VectorDiadicUnitMatrix3D(qReduced[self.nODE2rigid:])
-        #zeta_tI = VectorDiadicUnitMatrix3D(qReduced_t[self.nODE2rigid:]) #not needed
-
-        #exu.Print("Mtt=",self.massMatrixFFRFreduced[0:3,0:3])
-        #exu.Print("Mff=",self.massMatrixFFRFreduced[self.nODE2rigid:,self.nODE2rigid:])
-        #Mtt and Mff already filled into massMatrixFFRFreduced
-        #Mtr:
-        Mtr = -A @ (self.totalMass*self.chiUtilde + self.mPhitTPsiTilde @ zetaI) @ G
-        self.massMatrixFFRFreduced[0:self.dim3D, self.dim3D:self.dim3D+self.nODE2rot] = Mtr
-        self.massMatrixFFRFreduced[self.dim3D:self.dim3D+self.nODE2rot, 0:self.dim3D] = Mtr.T
-
-        #Mtf:
-        Mtf = A @ self.mPhitTPsi
-        self.massMatrixFFRFreduced[0:self.dim3D, self.nODE2rigid:] = Mtf 
-        self.massMatrixFFRFreduced[self.nODE2rigid:, 0:self.dim3D] = Mtf.T
-
-        #Mrf:
-        Mrf = -G.T @ (self.mXRefTildePsi + zetaI.T @ self.mPsiTildePsi)
-        self.massMatrixFFRFreduced[self.dim3D:self.nODE2rigid, self.nODE2rigid:] = Mrf
-        self.massMatrixFFRFreduced[self.nODE2rigid:, self.dim3D:self.nODE2rigid] = Mrf.T
-
-        #Mrr:
-        self.massMatrixFFRFreduced[self.dim3D:self.nODE2rigid, self.dim3D:self.nODE2rigid] = G.T@(self.inertiaLocal + self.mXRefTildePsiTilde @ zetaI + 
-                                                                            zetaI.T @ self.mXRefTildePsiTilde.T + 
-                                                                            zetaI.T @ self.mPsiTildePsiTilde @ zetaI)@G
-
-        #exu.Print("Mtr=",Mtr)
-        #exu.Print("Mtf=",Mtf)
-        #exu.Print("Mrf=",Mrf)
-        #exu.Print("Mrr=",self.massMatrixFFRFreduced[self.dim3D:self.nODE2rigid, self.dim3D:self.nODE2rigid])
-
-        return self.massMatrixFFRFreduced
-
-    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def UFforceFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t):
         """CMS force matrix user function; qReduced and qReduced_t contain the coordiantes of the rigid body node and the modal coordinates in one vector!
         """
-        force = np.zeros(self.nODE2FFRFreduced)
+        return _UFforceFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)
 
-        Avec = mbs.GetNodeOutput(self.nRigidBody,  exu.OutputVariableType.RotationMatrix)
-        A = Avec.reshape((3,3))
-
-        #compute rotation parameters including reference values:
-        rp = np.array(qReduced[self.dim3D:self.nODE2rigid]) + np.array(self.rotationParameters0) #add reference values, q are only the change w.r.t. reference values!
-        # if len(ep) != 4: 
-        #     exu.Print("ERROR: equations only implemented for Euler parameters case (terms missing for other formulations)"); exit()
-
-        if self.rigidBodyNodeType == exu.NodeType.RotationEulerParameters:
-            G = EulerParameters2GLocal(rp)
-        elif self.rigidBodyNodeType == exu.NodeType.RotationRotationVector:
-            G = RotationVector2GLocal(rp)
-        elif self.rigidBodyNodeType ==exu.NodeType.RotationRxyz:
-            G = RotXYZ2GLocal(rp)
-            #time derivatives:
-            rp_t = np.array(qReduced_t[self.dim3D:self.nODE2rigid])
-            G_t = RotXYZ2GLocal_t(rp, rp_t)
-            G_tRp_t = G_t @ rp_t
-        else:
-            raise ValueError('UFforceFFRFreducedOrder: rotation parameterization not implemented')
-
-        zetaI = VectorDiadicUnitMatrix3D(qReduced[self.nODE2rigid:])
-        zeta_tI = VectorDiadicUnitMatrix3D(qReduced_t[self.nODE2rigid:])
-
-        omega3D = G @ np.array(qReduced_t[self.dim3D:self.nODE2rigid])
-        omega3Dtilde = Skew(omega3D)
-        IZetadiadicOmega = np.kron(np.eye(self.nModes), np.array(omega3D)).T
-
-        qReducedFF = np.array(qReduced[self.nODE2rigid:])
-        qReduced_tFF = np.array(qReduced_t[self.nODE2rigid:])
-
-        #CMS:
-        force[0:self.dim3D] = (A @ omega3Dtilde @ (self.totalMass*self.chiUtilde + self.mPhitTPsiTilde @ zetaI) @ omega3D + 
-                               2*A @ self.mPhitTPsiTilde @ zeta_tI @ omega3D) #identical to FFRF up to 1e-16
-    
-        force[self.dim3D:self.nODE2rigid] = (-G.T @ omega3Dtilde @ (self.inertiaLocal + self.mXRefTildePsiTilde @ zetaI + 
-                                                                    zetaI.T @ self.mXRefTildePsiTilde.T + 
-                                                                    zetaI.T @ self.mPsiTildePsiTilde @ zetaI ) @ omega3D - 
-                                   2*G.T @ (self.mXRefTildePsiTilde @ zeta_tI + zetaI.T @ self.mPsiTildePsiTilde @ zeta_tI ) @ omega3D)  #identical to FFRF up to 1e-16
-        
-        force[self.nODE2rigid:] = (IZetadiadicOmega.T @ (self.mXRefTildePsiTilde.T + self.mPsiTildePsiTilde @ zetaI) @ omega3D + 
-                                   2 * self.mPsiTildePsi.T @ zeta_tI @ omega3D #identical to FFRF up to 1e-16
-                                   - self.stiffnessMatrixReduced @ qReducedFF  #stiffness term added to user function, for better distinguishing with internal FFRF
-                                   - self.dampingMatrixReduced @ qReduced_tFF) #damping term added to user function, for better distinguishing with internal FFRF
-
-        #exu.Print("fQV=", force)
-        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        #additional terms for Euler angles:
-        if self.rigidBodyNodeType == exu.NodeType.RotationRxyz:
-            force[0:self.dim3D] += A @ (self.totalMass*self.chiUtilde + self.mPhitTPsiTilde @ zetaI) @ G_tRp_t
-            
-            force[self.dim3D:self.nODE2rigid] += -G.T @ (self.inertiaLocal + self.mXRefTildePsiTilde @ zetaI + 
-                                                         zetaI.T @ self.mXRefTildePsiTilde.T + 
-                                                         zetaI.T @ self.mPsiTildePsiTilde @ zetaI ) @ G_tRp_t
-            
-            force[self.nODE2rigid:] += (self.mXRefTildePsi.T + self.mPsiTildePsi.T @ zetaI) @ G_tRp_t
-
-        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        #add gravity (needs to be tested):
-        if True:
-            force[0:self.dim3D] += self.totalMass*np.array(self.gravity)
-            force[self.dim3D:self.nODE2rigid] += G.T @ (Skew(self.chiU) @ (self.totalMass*A.T @ np.array(self.gravity)))
-            force[self.nODE2rigid:] += self.mPhitTPsi.T @ (A.T @ np.array(self.gravity))
-
-            #force[nODE2rigid:] += modeBasis.T @ PhitTM.T @ (A.T @ g)
-
-        return force
-
-    def AddObjectFFRFreducedOrder(self, mbs, 
-                                  positionRef=[0,0,0], initialVelocity=[0,0,0], 
-                                  rotationMatrixRef=[], initialAngularVelocity=[0,0,0],
-                                  massProportionalDamping = 0, stiffnessProportionalDamping = 0,
-                                  gravity = [0,0,0],
-                                  color=[0.1,0.9,0.1,1.], name=''):
-        """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; use this function in order to use internal C++ functionality, which is approx. 10x faster than AddObjectFFRFreducedOrderWithUserFunctions(...)
-
-        Args:
-            exu: the exudyn module
-            mbs: a MainSystem object
-            positionRef: reference position of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
-            initialVelocity: initial velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
-            rotationMatrixRef: reference rotation of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder); if [], it becomes the unit matrix
-            initialAngularVelocity: initial angular velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
-            massProportionalDamping: Rayleigh damping factor for mass proportional damping, added to floating frame/modal coordinates only
-            stiffnessProportionalDamping: Rayleigh damping factor for stiffness proportional damping, added to floating frame/modal coordinates only
-            gravity: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise
-            color: provided as list of 4 RGBA values
-            name: name string for FFRFreducedOrder object, rigid body node is 'NodeRigidBody:'+name, GenericODE2 node is 'NodeGeneric:'+name
-        """
-        return self.AddObjectFFRFreducedOrderWithUserFunctions(exu=exu, mbs=mbs, 
-                                                  positionRef=positionRef, initialVelocity=initialVelocity, rotationMatrixRef=rotationMatrixRef, 
-                                                  initialAngularVelocity=initialAngularVelocity,
-                                                  massProportionalDamping = massProportionalDamping, stiffnessProportionalDamping = stiffnessProportionalDamping,
-                                                  gravity = gravity, color=color, name=name)
-    
-        
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class HCBstaticModeSelection(Enum):

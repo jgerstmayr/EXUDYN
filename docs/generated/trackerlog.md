@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.912.dev1
+- Exudyn version = 1.13.913.dev1
 - last change = 2026-11-25
-- Number of issues = 3728
-- Number of resolved issues = 3689 (912 in current version)
+- Number of issues = 3729
+- Number of resolved issues = 3690 (913 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9042,9 +9042,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` The 1.13.x additions of exudyn.FEM in their places: nonlinear.CreateSolidFEM(mbs, fem, material); the internal names removed (#3727)
   - description: The method FEMinterface.CreateSolidFEM (added after 1.13.6) becomes the function exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material, ...), which also takes a material item or its dict; CreateSolidTetrahedraFromFEM and InitialStressFromFunction are in exudyn.FEM.nonlinear, which is not star-imported. The internal names of 1.13.6 (VectorDiadicUnitMatrix3D, CyclicCompareReversed, FileNameToMode, ConvertHexToTrigs, ConvertTetToTrigs, the NGsolve resorting functions, MaterialBaseClass, FiniteElement, Tet4, PostProcessingModesToStorage/FromStorage) become private and FEMinterface.CheckConsistency, used nowhere, is removed; revisions.md names the replacements. Mutable default arguments become tuples.
   - date raised: 2026-11-25
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` The user-function path of the reduced-order FFRF decoupled from the C++ path (#3726)
-  - description: ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder adds the object computed in C++ on its own, instead of calling the user-function method without user functions; the code of AddObjectFFRFreducedOrderWithUserFunctions, UFmassFFRFreducedOrder and UFforceFFRFreducedOrder moves to functions of exudyn.FEM.FFRF, with the matrices only they need; the methods stay as calls of these functions, so existing scripts run unchanged.
-  - date raised: 2026-11-25
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21
@@ -9186,3 +9183,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` sliderCrankCMSacme.py stops at a missing import os (#3728)
+  - description: The publication example builds the path of its test data with os.path but does not import os, so it raises a NameError before the model is built; it is not in the example runs, so this went unnoticed.
+  - date raised: 2026-11-25

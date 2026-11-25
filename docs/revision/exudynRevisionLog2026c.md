@@ -7987,6 +7987,25 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-10"></a>
+### RG25.10 — the user-function path of the reduced-order FFRF decoupled (2026-11-25, #3726)
+
+- `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` adds the C++ object itself; it called the user-function
+  method without user functions before. What both ways share became private methods of the class: `_AddNodes` (the
+  rigid body node and the node of the modal coordinates), `_OutputVariableModeBasis`, `_MatrixContainers`,
+  `_ItemNumbers` (the returned dict).
+- The code of the user-function path is in `exudyn/FEM/FFRF.py` as `_AddObjectFFRFreducedOrderWithUserFunctions`,
+  `_UFmassFFRFreducedOrder`, `_UFforceFFRFreducedOrder`, with the interface as first argument; the methods keep their
+  signatures and docstrings and call them. The mass matrix `massMatrixFFRFreduced` that only `UFmassFFRFreducedOrder`
+  fills is built when the user-function path adds the object, no longer in `__init__` and `LoadFromFile`. The
+  functions are private: the methods are the interface, and the research file is read and changed as code.
+- The deprecation of `eulerParametersRef` is raised by the public method, so the generated deprecation table keeps
+  naming it.
+- The run list: the same 70 of 72 results bit for bit as before RG25.3 (the two threaded runs differ from run to run),
+  among them `objectFFRFreducedOrderAccelerations.py` and `objectFFRFreducedOrderNetgen.py` with both user
+  functions and `createFFRFReducedOrderObjectTest.py` on the C++ path. `publications/sliderCrankCMSacme.py`, the third
+  user of the path, stops before the model at a missing `import os` (#3728).
+
 <a id="rg25-3"></a>
 ### RG25.3 — exudyn.FEM as a package, the pure move (2026-11-25, #3725)
 

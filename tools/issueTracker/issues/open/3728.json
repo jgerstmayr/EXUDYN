@@ -1,0 +1,12 @@
+{
+  "number": 3728,
+  "title": "sliderCrankCMSacme.py stops at a missing import os",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The publication example builds the path of its test data with os.path but does not import os, so it raises a NameError before the model is built; it is not in the example runs, so this went unnoticed.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "file": "python/Examples/publications/sliderCrankCMSacme.py"
+}

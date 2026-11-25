@@ -11,8 +11,9 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn.itemInterface as eii
-from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, EulerParameters2GLocal, Skew, eulerParameters0
+from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, EulerParameters2GLocal, RotationVector2GLocal, RotXYZ2GLocal, RotXYZ2GLocal_t, Skew, eulerParameters0
 import numpy as np
+from .misc import VectorDiadicUnitMatrix3D
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -243,3 +244,197 @@ class ObjectFFRFinterface:
         Mnew[self.dim3D:self.dim3D+self.nODE2rot, self.dim3D:self.dim3D+self.nODE2rot] = -Mrf @ rfTilde @ G   #G.T @ rfTilde.T @ massMatrix @ rfTilde @ G
 
         return Mnew
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the user-function path of the reduced-order FFRF: the methods AddObjectFFRFreducedOrderWithUserFunctions,
+#UFmassFFRFreducedOrder and UFforceFFRFreducedOrder of ObjectFFRFreducedOrderInterface (exudyn.FEM.CMS), which document
+#the arguments, call these functions with the interface as first argument
+
+def _AddObjectFFRFreducedOrderWithUserFunctions(interface, exu, mbs, positionRef, initialVelocity, rotationMatrixRef,
+                                                initialAngularVelocity, gravity, UFforce, UFmassMatrix,
+                                                massProportionalDamping, stiffnessProportionalDamping, color,
+                                                eulerParametersRef, name):
+    interface._AddNodes(mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name,
+                        eulerParametersRef)
+    interface.gravity = gravity
+    interface.loadGravity = None #only defined if LoadMassProportional is added
+    [outputVariableModeBasis, outputVariableTypeModeBasis] = interface._OutputVariableModeBasis()
+    [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC] = interface._MatrixContainers(massProportionalDamping,
+                                                                                     stiffnessProportionalDamping)
+
+    #the constant parts of the mass matrix of UFmassFFRFreducedOrder, filled once:
+    interface.massMatrixFFRFreduced = np.zeros((interface.nODE2FFRFreduced,interface.nODE2FFRFreduced))
+    interface.massMatrixFFRFreduced[0:3,0:3] = interface.Mtt
+    interface.massMatrixFFRFreduced[interface.nODE2rigid:,interface.nODE2rigid:] = interface.massMatrixReduced
+
+    #add generic body for FFRF-Object:
+    if UFmassMatrix == 0 or UFforce == 0:
+        
+        interface.oFFRFreducedOrder = mbs.AddObject(eii.ObjectFFRFreducedOrder(name=name,
+                                                                          nodeNumbers = [interface.nRigidBody, interface.nGenericODE2], 
+                                                                        stiffnessMatrixReduced=stiffnessMatrixMC, 
+                                                                        massMatrixReduced=massMatrixMC,
+                                                                        dampingMatrixReduced=dampingMatrixMC,
+                                                                        modeBasis=interface.modeBasis,
+                                                                        referencePositions = interface.xRef,
+                                                                        mass=interface.totalMass,
+                                                                        inertia=interface.inertiaLocal,
+                                                                        centerOfMass=interface.chiU,
+                                                                        mPsiTildePsi = interface.mPsiTildePsi,
+                                                                        mPsiTildePsiTilde = interface.mPsiTildePsiTilde,
+                                                                        mPhitTPsi = interface.mPhitTPsi,
+                                                                        mPhitTPsiTilde = interface.mPhitTPsiTilde,
+                                                                        mXRefTildePsi = interface.mXRefTildePsi,
+                                                                        mXRefTildePsiTilde = interface.mXRefTildePsiTilde,
+                                                                        outputVariableModeBasis = outputVariableModeBasis,
+                                                                        outputVariableTypeModeBasis = outputVariableTypeModeBasis,
+                                                                        #
+                                                                        forceUserFunction=UFforce,
+                                                                        massMatrixUserFunction=UFmassMatrix,
+                                                                        computeFFRFterms=True, #only compute user function, no internal components ...
+                                                                        visualization=eii.VObjectFFRF(triangleMesh = interface.trigList, 
+                                                                                                    color=color,
+                                                                                                    showNodes = True)))
+
+        if np.array(gravity) @ np.array(gravity) != 0.:
+            mBody = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=interface.oFFRFreducedOrder))
+            interface.loadGravity = mbs.AddLoad(eii.LoadMassProportional(markerNumber=mBody, loadVector= gravity))
+
+    else:
+        interface.oFFRFreducedOrder = mbs.AddObject(eii.ObjectFFRFreducedOrder(name=name,
+                                                                          nodeNumbers = [interface.nRigidBody, interface.nGenericODE2], 
+                                                            stiffnessMatrixReduced=stiffnessMatrixMC, 
+                                                            massMatrixReduced=massMatrixMC,
+                                                            dampingMatrixReduced=dampingMatrixMC,
+                                                            modeBasis=interface.modeBasis,
+                                                            referencePositions = interface.xRef,
+                                                            forceUserFunction=UFforce,
+                                                            massMatrixUserFunction=UFmassMatrix,
+                                                            computeFFRFterms=False, #only compaute user function, no internal components ...
+                                                            visualization=eii.VObjectFFRF(triangleMesh = interface.trigList, 
+                                                                                        color=color,
+                                                                                        showNodes = True)))
+
+    return interface._ItemNumbers()
+
+def _UFmassFFRFreducedOrder(interface, exu, mbs, t, qReduced, qReduced_t):
+
+    Avec = mbs.GetNodeOutput(interface.nRigidBody,  exu.OutputVariableType.RotationMatrix)
+    A = Avec.reshape((3,3))
+    #compute rotation parameters including reference values:
+    rp = np.array(qReduced[interface.dim3D:interface.nODE2rigid]) + np.array(interface.rotationParameters0) #add reference values, q are only the change w.r.t. reference values!
+    if interface.rigidBodyNodeType == exu.NodeType.RotationEulerParameters:
+        G = EulerParameters2GLocal(rp)
+    elif interface.rigidBodyNodeType == exu.NodeType.RotationRotationVector:
+        G = RotationVector2GLocal(rp)
+    elif interface.rigidBodyNodeType ==exu.NodeType.RotationRxyz:
+        G = RotXYZ2GLocal(rp)
+    else:
+        raise ValueError('UFmassFFRFreducedOrder: rotation parameterization not implemented')
+    
+
+    zetaI = VectorDiadicUnitMatrix3D(qReduced[interface.nODE2rigid:])
+    #zeta_tI = VectorDiadicUnitMatrix3D(qReduced_t[interface.nODE2rigid:]) #not needed
+
+    #exu.Print("Mtt=",interface.massMatrixFFRFreduced[0:3,0:3])
+    #exu.Print("Mff=",interface.massMatrixFFRFreduced[interface.nODE2rigid:,interface.nODE2rigid:])
+    #Mtt and Mff already filled into massMatrixFFRFreduced
+    #Mtr:
+    Mtr = -A @ (interface.totalMass*interface.chiUtilde + interface.mPhitTPsiTilde @ zetaI) @ G
+    interface.massMatrixFFRFreduced[0:interface.dim3D, interface.dim3D:interface.dim3D+interface.nODE2rot] = Mtr
+    interface.massMatrixFFRFreduced[interface.dim3D:interface.dim3D+interface.nODE2rot, 0:interface.dim3D] = Mtr.T
+
+    #Mtf:
+    Mtf = A @ interface.mPhitTPsi
+    interface.massMatrixFFRFreduced[0:interface.dim3D, interface.nODE2rigid:] = Mtf 
+    interface.massMatrixFFRFreduced[interface.nODE2rigid:, 0:interface.dim3D] = Mtf.T
+
+    #Mrf:
+    Mrf = -G.T @ (interface.mXRefTildePsi + zetaI.T @ interface.mPsiTildePsi)
+    interface.massMatrixFFRFreduced[interface.dim3D:interface.nODE2rigid, interface.nODE2rigid:] = Mrf
+    interface.massMatrixFFRFreduced[interface.nODE2rigid:, interface.dim3D:interface.nODE2rigid] = Mrf.T
+
+    #Mrr:
+    interface.massMatrixFFRFreduced[interface.dim3D:interface.nODE2rigid, interface.dim3D:interface.nODE2rigid] = G.T@(interface.inertiaLocal + interface.mXRefTildePsiTilde @ zetaI + 
+                                                                        zetaI.T @ interface.mXRefTildePsiTilde.T + 
+                                                                        zetaI.T @ interface.mPsiTildePsiTilde @ zetaI)@G
+
+    #exu.Print("Mtr=",Mtr)
+    #exu.Print("Mtf=",Mtf)
+    #exu.Print("Mrf=",Mrf)
+    #exu.Print("Mrr=",interface.massMatrixFFRFreduced[interface.dim3D:interface.nODE2rigid, interface.dim3D:interface.nODE2rigid])
+
+    return interface.massMatrixFFRFreduced
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+def _UFforceFFRFreducedOrder(interface, exu, mbs, t, qReduced, qReduced_t):
+    force = np.zeros(interface.nODE2FFRFreduced)
+
+    Avec = mbs.GetNodeOutput(interface.nRigidBody,  exu.OutputVariableType.RotationMatrix)
+    A = Avec.reshape((3,3))
+
+    #compute rotation parameters including reference values:
+    rp = np.array(qReduced[interface.dim3D:interface.nODE2rigid]) + np.array(interface.rotationParameters0) #add reference values, q are only the change w.r.t. reference values!
+    # if len(ep) != 4: 
+    #     exu.Print("ERROR: equations only implemented for Euler parameters case (terms missing for other formulations)"); exit()
+
+    if interface.rigidBodyNodeType == exu.NodeType.RotationEulerParameters:
+        G = EulerParameters2GLocal(rp)
+    elif interface.rigidBodyNodeType == exu.NodeType.RotationRotationVector:
+        G = RotationVector2GLocal(rp)
+    elif interface.rigidBodyNodeType ==exu.NodeType.RotationRxyz:
+        G = RotXYZ2GLocal(rp)
+        #time derivatives:
+        rp_t = np.array(qReduced_t[interface.dim3D:interface.nODE2rigid])
+        G_t = RotXYZ2GLocal_t(rp, rp_t)
+        G_tRp_t = G_t @ rp_t
+    else:
+        raise ValueError('UFforceFFRFreducedOrder: rotation parameterization not implemented')
+
+    zetaI = VectorDiadicUnitMatrix3D(qReduced[interface.nODE2rigid:])
+    zeta_tI = VectorDiadicUnitMatrix3D(qReduced_t[interface.nODE2rigid:])
+
+    omega3D = G @ np.array(qReduced_t[interface.dim3D:interface.nODE2rigid])
+    omega3Dtilde = Skew(omega3D)
+    IZetadiadicOmega = np.kron(np.eye(interface.nModes), np.array(omega3D)).T
+
+    qReducedFF = np.array(qReduced[interface.nODE2rigid:])
+    qReduced_tFF = np.array(qReduced_t[interface.nODE2rigid:])
+
+    #CMS:
+    force[0:interface.dim3D] = (A @ omega3Dtilde @ (interface.totalMass*interface.chiUtilde + interface.mPhitTPsiTilde @ zetaI) @ omega3D + 
+                           2*A @ interface.mPhitTPsiTilde @ zeta_tI @ omega3D) #identical to FFRF up to 1e-16
+
+    force[interface.dim3D:interface.nODE2rigid] = (-G.T @ omega3Dtilde @ (interface.inertiaLocal + interface.mXRefTildePsiTilde @ zetaI + 
+                                                                zetaI.T @ interface.mXRefTildePsiTilde.T + 
+                                                                zetaI.T @ interface.mPsiTildePsiTilde @ zetaI ) @ omega3D - 
+                               2*G.T @ (interface.mXRefTildePsiTilde @ zeta_tI + zetaI.T @ interface.mPsiTildePsiTilde @ zeta_tI ) @ omega3D)  #identical to FFRF up to 1e-16
+    
+    force[interface.nODE2rigid:] = (IZetadiadicOmega.T @ (interface.mXRefTildePsiTilde.T + interface.mPsiTildePsiTilde @ zetaI) @ omega3D + 
+                               2 * interface.mPsiTildePsi.T @ zeta_tI @ omega3D #identical to FFRF up to 1e-16
+                               - interface.stiffnessMatrixReduced @ qReducedFF  #stiffness term added to user function, for better distinguishing with internal FFRF
+                               - interface.dampingMatrixReduced @ qReduced_tFF) #damping term added to user function, for better distinguishing with internal FFRF
+
+    #exu.Print("fQV=", force)
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #additional terms for Euler angles:
+    if interface.rigidBodyNodeType == exu.NodeType.RotationRxyz:
+        force[0:interface.dim3D] += A @ (interface.totalMass*interface.chiUtilde + interface.mPhitTPsiTilde @ zetaI) @ G_tRp_t
+        
+        force[interface.dim3D:interface.nODE2rigid] += -G.T @ (interface.inertiaLocal + interface.mXRefTildePsiTilde @ zetaI + 
+                                                     zetaI.T @ interface.mXRefTildePsiTilde.T + 
+                                                     zetaI.T @ interface.mPsiTildePsiTilde @ zetaI ) @ G_tRp_t
+        
+        force[interface.nODE2rigid:] += (interface.mXRefTildePsi.T + interface.mPsiTildePsi.T @ zetaI) @ G_tRp_t
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #add gravity (needs to be tested):
+    if True:
+        force[0:interface.dim3D] += interface.totalMass*np.array(interface.gravity)
+        force[interface.dim3D:interface.nODE2rigid] += G.T @ (Skew(interface.chiU) @ (interface.totalMass*A.T @ np.array(interface.gravity)))
+        force[interface.nODE2rigid:] += interface.mPhitTPsi.T @ (A.T @ np.array(interface.gravity))
+
+        #force[nODE2rigid:] += modeBasis.T @ PhitTM.T @ (A.T @ g)
+
+    return force
