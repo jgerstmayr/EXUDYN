@@ -4,7 +4,8 @@ The evaluation of revision2026c step RG24.1: surfaces on bodies - first the inte
 too stiff RBE2 and the too soft RBE3, then the surfaces for contact. The curves are in `curveMarkers.md` (RG23), whose
 pattern - a marker that provides the geometry, users that do not see what carries it, a segment as a state of the user,
 the recording of local iterations - this note takes over for surfaces. Revised 2026-11-24 with the use cases of the
-maintainer; the first version (2026-11-21) proposed one polynomial interface marker for everything.
+maintainer; the first version (2026-11-21) proposed one polynomial interface marker for everything. The questions of
+section 6 decided by the maintainer 2026-11-25.
 
 ## 1. The use cases (maintainer 2026-11-24)
 
@@ -13,7 +14,7 @@ of `FEMinterface.ComputeHurtyCraigBamptonModes`): RBE2 is too stiff, RBE3 too so
 valuable and works in many cases with a few deformation modes attached to the interface: the in-plane deformation (3
 modes: two stretches and the shear), the out-of-plane deformation (warping). The case in view: two beam-like structures
 with open cross-sections connected, which includes warping. The enhancement acts first in the computation of the modes
-in the FEM module, as an extension of RBE3 (its name to be chosen, section 4.1); then a marker on the superelement
+in the FEM module, as an extension of RBE3 (`FlexibleIE`, section 4.1); then a marker on the superelement
 (`MarkerSuperElement...`, section 4.2) gives these deformation coordinates to a connector, possibly of higher order.
 
 **(B) Contact of surfaces** of `ObjectFFRFreducedOrder`, `ObjectANCFThinPlate`, `ObjectSolidFEM` and rigid bodies -
@@ -82,18 +83,20 @@ displacement field of the interface nodes:
 - out-of-plane: the warping $w = u v$ and the bending of the cross-section $w = u^2$, $v^2$ (degree 2);
 - higher degrees by the tensor product of Legendre polynomials, the rigid motions removed.
 
-Two ways to make modes of them, as RBE2 and RBE3 differ:
+Two ways to make modes of them, as RBE2 and RBE3 differ - RBE means rigid body element, so the extensions are
+**interface elements** (IE):
 
-1. **Constrained** (RBE2-like on the enlarged space): the interface nodes follow exactly the rigid motions plus the
-   polynomial fields; a static mode per field. Stiffer than RBE3, as soft as the fields allow.
-2. **Distributed** (RBE3-like): the averaged motion of each field by a weighted least-squares projection, the
-   interface otherwise free; a mode per field from the load that the projection distributes.
+1. **`FlexibleIE`** (distributed, RBE3-like): the averaged motion of each field by a weighted least-squares
+   projection, the interface otherwise free; a mode per field from the load that the projection distributes. With no
+   fields it is RBE3.
+2. **`PolynomialIE`** (constrained, RBE2-like on the enlarged space): the interface nodes follow exactly the rigid
+   motions plus the polynomial fields; a static mode per field. Stiffer than `FlexibleIE`, as soft as the fields allow;
+   with no fields it is RBE2.
 
-Recommended: the constrained way first - it converges to the exact interface with the degree, and with degree 0 it is
-RBE2; the distributed way as an option later. Names to choose: `HCBstaticModeSelection.RBE2Poly`,
-`RBE3Ext`, `RBE3Flex`, or `InterfacePolynomial` with the degree and the fields as parameters - proposed:
-**`RBEpoly`**, which names neither of the two and says what it adds, with `interfaceFields` = a list of the fields
-('stretch', 'shear', 'warping', 'bending' or a degree).
+`FlexibleIE` comes first: it induces less locking, and it extends the RBE3 modes of `ComputeHurtyCraigBamptonModes`
+by the fields, the same weighted projection; `PolynomialIE` follows on the code of the RBE2 modes (maintainer
+2026-11-25). Both are values of `HCBstaticModeSelection`, with `interfaceFields` = a list of the fields ('stretch',
+'shear', 'warping', 'bending' or a degree).
 
 The modes then carry the interface deformation; `ObjectFFRFreducedOrder` needs nothing new. The interface coordinates
 $\mathbf{a}$ (rigid pose plus the amplitudes of the fields) are the weighted least-squares fit of the nodal
@@ -109,11 +112,17 @@ have the same fields on the same parametrization, which the constructor in Pytho
 the fields free is RBE3-like, with the fields zero RBE2-like.
 
 The test of the use case: two beam-like FFRF bodies with an open cross-section (a C or an I profile) under torsion,
-tied, against the one-body FE solution - RBE2, RBE3 and the polynomial interface with and without warping.
+tied, against the one-body FE solution - RBE2, RBE3, `FlexibleIE` and `PolynomialIE` with and without warping.
+
+The interface needs no patches: the fields are functions of the coordinates $(u, v)$ of the interface nodes, so the
+shape of the cross-section only enters through the nodes and their weights; a tied interface interpolates the
+deformation, not the geometry. The patches of section 4.3 are for the surfaces.
 
 ### 4.3 (B) The surface: patches with a reference geometry and a deformation
 
-A surface marker holds **patches**, each on a rectangle $(u, v) \in [0, 1]^2$ (triangles later). A patch is a reference
+A surface marker holds **patches**, each on a rectangle $(u, v) \in [0, 1]^2$; triangles come with the contacts on
+meshes that need them (RG24.6, RG24.7) - press fits, a contact with `ObjectANCFThinPlate` or gear teeth work with
+rectangles. A patch is a reference
 geometry plus a deformation linear in the coordinates:
 
 $$
@@ -155,7 +164,7 @@ What handles many patches and many pairs - the broad phase, the parallel loop - 
 
 | step | content |
 |---|---|
-| RG24.2 | (A) the polynomial interface modes in `FEMinterface` (`RBEpoly`, the fields, constrained first), their test on two beam-like FFRF bodies with open cross-sections against the one-body solution |
+| RG24.2 | (A) the interface modes in `FEMinterface`: `FlexibleIE` with the fields, then `PolynomialIE`; their test on two beam-like FFRF bodies with open cross-sections against the one-body solution |
 | RG24.3 | (A) the interface marker with the field amplitudes and the tie connector; the manual section on interfaces (RBE2, RBE3, polynomial) |
 | RG24.4 | (B) the surface geometry in C++ (`EGeometry::Surface`): patches of the analytic types and Bezier, derivatives to the second order, normals, boxes, the closest point; in `cUtilities`, tested |
 | RG24.5 | (B) `Marker::Surface` with `ComputeSurfaceData`; `MarkerRigidSurface` (patches on a rigid marker) and `ObjectContactSphereSurface`; tests: a ball on a plane, in a cylinder, on a sphere (analytic) |
@@ -163,11 +172,12 @@ What handles many patches and many pairs - the broad phase, the parallel loop - 
 | RG24.7 | (B) Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces |
 | RG24.8 | (C) the curve and the surface-surface contact, single items |
 
-## 6. Open questions for the maintainer
+## 6. Decisions (maintainer 2026-11-25)
 
-1. The name of the RBE3 extension: `RBEpoly` (proposed), `RBE3Ext`, `RBE3Flex`, `InterfacePolynomial`?
-2. The constrained (RBE2-like) polynomial modes first, the distributed (RBE3-like) later - agreed?
-3. The interface marker and the surface marker as two markers (proposed), or one marker with both capabilities?
-4. Triangular patches: needed early (the faces of tetrahedra, Gregory triangles), or rectangles first and the triangles
-   with the meshes (RG24.6, RG24.7)?
-5. The order (A) first (RG24.2, RG24.3), then (B), as above?
+1. The names: `FlexibleIE` (flexible interface element) for the RBE3 extension, `PolynomialIE` for the RBE2 extension;
+   not RBE..., which means rigid body element.
+2. `FlexibleIE` first, as it induces less locking; `PolynomialIE` after it, as far as the simpler way allows.
+3. The interface marker and the surface marker are two markers.
+4. Rectangular patches first; the triangles later for the contacts where rectangles do not work.
+5. The interface steps (A) first, RG24.2 and RG24.3, before the 1.14 release; the surface steps (B) after them, in
+   the order that fits.

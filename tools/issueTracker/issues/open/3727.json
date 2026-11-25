@@ -1,0 +1,12 @@
+{
+  "number": 3727,
+  "title": "The 1.13.x additions of exudyn.FEM in their places: nonlinear.CreateSolidFEM(mbs, fem, material); the internal names removed",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The method FEMinterface.CreateSolidFEM (added after 1.13.6) becomes the function exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material, ...), which also takes a material item or its dict; CreateSolidTetrahedraFromFEM and InitialStressFromFunction are in exudyn.FEM.nonlinear, which is not star-imported. The internal names of 1.13.6 (VectorDiadicUnitMatrix3D, CyclicCompareReversed, FileNameToMode, ConvertHexToTrigs, ConvertTetToTrigs, the NGsolve resorting functions, MaterialBaseClass, FiniteElement, Tet4, PostProcessingModesToStorage/FromStorage) become private and FEMinterface.CheckConsistency, used nowhere, is removed; revisions.md names the replacements. Mutable default arguments become tuples.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "file": "python/exudyn/FEM/nonlinear.py"
+}

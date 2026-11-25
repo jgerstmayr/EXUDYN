@@ -1,0 +1,12 @@
+{
+  "number": 3726,
+  "title": "The user-function path of the reduced-order FFRF decoupled from the C++ path",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder adds the object computed in C++ on its own, instead of calling the user-function method without user functions; the code of AddObjectFFRFreducedOrderWithUserFunctions, UFmassFFRFreducedOrder and UFforceFFRFreducedOrder moves to functions of exudyn.FEM.FFRF, with the matrices only they need; the methods stay as calls of these functions, so existing scripts run unchanged.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "file": "python/exudyn/FEM/FFRF.py"
+}

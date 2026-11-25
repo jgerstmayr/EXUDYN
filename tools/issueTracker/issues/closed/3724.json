@@ -1,0 +1,16 @@
+{
+  "number": 3724,
+  "title": "A test of the public interface of exudyn.FEM against the release 1.13.6",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Every name of __all__ of exudyn.FEM in 1.13.6 and every public method of its classes stays, with the parameters in the same order, defaults kept and new parameters last with a default - except the names removed on purpose, which revisions.md lists. The reference is the interface of FEM.py at the tag v1.13.6, stored as python/testing/femInterface1136.json. The run list of the test models and examples that use exudyn.FEM, for the bitwise comparison of the restructuring steps.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 16:18",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/test_femPublicInterface.py",
+  "releaseNotes": "python/testing/test_femPublicInterface.py checks every name and public method of exudyn.FEM of the release 1.13.6 against today, with the parameters in their order and their defaults, except the names removed on purpose; the reference femInterface1136.json is the interface of FEM.py at the tag v1.13.6. revision2026c step RG25.2",
+  "resolvedInVersion": "1.13.911"
+}

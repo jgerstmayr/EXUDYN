@@ -95,7 +95,7 @@ python/exudyn/FEM/
     misc.py              sparse helpers, file-mode helper, SciPy checks (private where internal)
     importers.py         _ImportMixin and functions: Abaqus, Ansys
     ngsolveInterface.py  _NGsolveMixin, KirchhoffMaterial (D5): every use of ngsolve/netgen, imported in the functions
-    CMS.py               _CMSMixin: eigenmodes, Hurty-Craig-Bampton (RBE2, RBE3, later RBEpoly), postprocessing modes,
+    CMS.py               _CMSMixin: eigenmodes, Hurty-Craig-Bampton (RBE2, RBE3, FlexibleIE, PolynomialIE), postprocessing modes,
                          mass and stiffness from ObjectSolidFEM, curve samples, gyroscopic matrix, Campbell diagram;
                          HCBstaticModeSelection, ObjectFFRFreducedOrderInterface, CMSObjectComputeNorm
     FFRF.py              ObjectFFRFinterface (the full ObjectFFRF)
@@ -271,7 +271,7 @@ naming SciPy if it is missing (D12).
 
 - **Sparse RBE3**: the averaging conditions as 6 sparse constraint rows per interface, $\mathbf{C}\mathbf{u}=\mathbf{r}$,
   static modes from the saddle-point system $\begin{bmatrix}\mathbf{K}&\mathbf{C}^\mathrm{T}\\\mathbf{C}&\mathbf{0}\end{bmatrix}$
-  - no dense SVD, any interface size; the same machinery gives RBEpoly (Section 7) with more rows per interface.
+  - no dense SVD, any interface size; the same machinery gives `FlexibleIE` (Section 7) with more rows per interface.
 - **One factorization**: today `factorized` (static modes) and `eigsh` with a shift (eigenmodes) factorize
   $\mathbf{K}_{ii}$ separately; one factorization, passed to `eigsh` as `OPinv`, serves both (Section 8.2).
 - **Repeatable results**: `eigsh` with a fixed start vector `v0`.
@@ -408,8 +408,8 @@ interface = fem.GetInterface(nodeList=None, faces=None, weighting='area', fields
   the patches of the surface marker (RG24.6);
 - `fields=None` is RBE3 (no fields), a list of fields (`'stretch'`, `'shear'`, `'warping'`, `'bending'`, or a degree) the
   polynomial interface;
-- the name of the method, the fields and `HCBstaticModeSelection.RBEpoly` are the open names of surfaceMarkers.md
-  (question 1), decided in RG24.2.
+- the interface elements are `HCBstaticModeSelection.FlexibleIE` (RBE3-like) and `.PolynomialIE` (RBE2-like)
+  (surfaceMarkers.md section 6); the name of the method is chosen in RG24.2.
 
 ### 7.2 The weights
 
@@ -420,9 +420,9 @@ for its RBE3 modes. Today the weights of the markers and of the modes are passed
 ### 7.3 The static modes
 
 `ComputeHurtyCraigBamptonModes(interfaces=[interface0, interface1, ...], computationMode=...)` accepts the interface dicts
-besides `boundaryNodesList`/`boundaryNodesWeights`. RBE2 and RBE3 as today; RBEpoly (RG24.2) adds per interface the
-static modes of its fields - constrained: the interface nodes follow the rigid motions plus the fields exactly, one
-static mode per field. With the matrices of Section 6, the modes come from the same element code as the full model.
+besides `boundaryNodesList`/`boundaryNodesWeights`. RBE2 and RBE3 as today; `FlexibleIE` (RG24.2) adds per interface the
+static modes of its fields by the weighted projection of RBE3, `PolynomialIE` those of the constrained fields - the
+interface nodes follow the rigid motions plus the fields exactly, one static mode per field. With the matrices of Section 6, the modes come from the same element code as the full model.
 
 ### 7.4 The interface marker on the reduced and on the full body
 

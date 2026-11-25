@@ -1,0 +1,12 @@
+{
+  "number": 3725,
+  "title": "exudyn.FEM becomes a package of topic files, without functional change",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "FEM.py is split into the package exudyn.FEM: FEMcore (the class FEMinterface with its data, storage and matrices), mesh, misc, importers, ngsolveInterface, CMS, FFRF and nonlinear; FEMinterface is composed of private mixin classes of the topic files, so every method stays where users call it, and from exudyn.FEM import * gives the same names. The documentation page of the module collects the package with the same anchors; setup.py ships the package.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "file": "python/exudyn/FEM/__init__.py"
+}

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 840 | 1.13.909 |
+| 1.13 | Newborn | 842 | 1.13.911 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.911** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A test of the public interface of exudyn.FEM against the release 1.13.6 (#3724)
+  - description: Every name of \_\_all\_\_ of exudyn.FEM in 1.13.6 and every public method of its classes stays, with the parameters in the same order, defaults kept and new parameters last with a default - except the names removed on purpose, which revisions.md lists. The reference is the interface of FEM.py at the tag v1.13.6, stored as python/testing/femInterface1136.json. The run list of the test models and examples that use exudyn.FEM, for the bitwise comparison of the restructuring steps.
+  - **notes:** python/testing/test\_femPublicInterface.py checks every name and public method of exudyn.FEM of the release 1.13.6 against today, with the parameters in their order and their defaults, except the names removed on purpose; the reference femInterface1136.json is the interface of FEM.py at the tag v1.13.6. revision2026c step RG25.2
+  - date resolved: **2026-11-25 16:18**, date raised: 2026-11-25
+- **1.13.910** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The decisions on the surface markers: FlexibleIE and PolynomialIE, two markers, rectangular patches first, the interface steps before 1.14 (#3723)
+  - description: docs/dev/design/surfaceMarkers.md: the RBE3 extension is the flexible interface element FlexibleIE and comes first (less locking), the RBE2 extension PolynomialIE; interface and surface are two markers; rectangular patches first, triangles for the contacts that need them; the interface steps before the 1.14 release. The steps of the design become the sub-steps RG24.2-RG24.8 of the plan.
+  - **notes:** docs/dev/design/surfaceMarkers.md records the decisions: the interface elements FlexibleIE (the RBE3 extension, first) and PolynomialIE (the RBE2 extension), interface and surface as two markers, rectangular patches first, the interface steps before 1.14; the plan has the steps RG24.2-RG24.8. revision2026c step RG24.1
+  - date resolved: **2026-11-25 16:18**, date raised: 2026-11-25
 - **1.13.909** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes: the check of boundaryNodesWeights against boundaryNodesList never runs (#3722)
   - description: The comparison len(boundaryNodesList) != len(boundaryNodesList) is always False and the check of each sublist was indented inside its raise, so weights that do not fit the node lists failed later with an IndexError or gave wrong modes. Fixed: both checks run and raise a ValueError; tested in libraryErrorsTest. revision2026c step RG25.5, FEMredesign.md section 4.1.
   - **notes:** ComputeHurtyCraigBamptonModes raises a ValueError for boundaryNodesWeights that do not fit boundaryNodesList; the check never ran.

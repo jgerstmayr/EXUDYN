@@ -7987,6 +7987,33 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg24-decisions"></a>
+### RG24.1 — the decisions on the surface markers (2026-11-25, #3723)
+
+- Maintainer 2026-11-25: RBE means rigid body element, so the extensions are interface elements - `FlexibleIE` (the
+  RBE3 extension, preferred and first, as it induces less locking) and `PolynomialIE` (the RBE2 extension); interface
+  and surface as two markers; rectangular patches first - the interfaces are rather rectangular, and for a tied
+  interface the cross-section does not matter, only the interpolation of the deformation (confirmed in
+  surfaceMarkers.md section 4.2: the fields live on the $(u, v)$ of the nodes, the patches are for the surfaces);
+  triangles later for the contacts where rectangles do not work (press fits, `ObjectANCFThinPlate` contact and gear
+  teeth work with rectangles); the interface steps before 1.14, the order of RG24 otherwise free.
+- `FlexibleIE` first is also the simpler way: it extends the weighted projection of the RBE3 modes of
+  `ComputeHurtyCraigBamptonModes` by the fields; `PolynomialIE` follows on the code of the RBE2 modes.
+- Sub-steps RG24.2-RG24.8 from section 5 of the design; RG24.1 closed.
+
+<a id="rg25-2"></a>
+### RG25.2 — the test of the public interface of exudyn.FEM (2026-11-25, #3724)
+
+- `python/testing/test_femPublicInterface.py` against `python/testing/femInterface1136.json`, the interface of
+  `FEM.py` at `v1.13.6` extracted by AST (45 names of `__all__`, the public methods of its 9 classes, per parameter the
+  name and whether it has a default): names present in `__all__`, parameters in the same order, a default kept, new
+  parameters last with a default; the deliberately removed names in one set, which grows with RG25.4. At the time of
+  the step: 29 passed, with the names of RG25.9 removed.
+- The run list for the bitwise comparison of RG25.3, RG25.10 and RG25.4: the 46 test models and 29 examples of
+  `python/TestModels`, `python/Examples`, `python/MiniExamples` that use `exudyn.FEM` or `FEMinterface` (without the
+  publications and `modelLibrary.py`), each in its own process - a test model by `repr(exu.sys['testResult'])`, an
+  example by the SHA-1 of its final ODE2 coordinates and velocities.
+
 <a id="rg25-decisions"></a>
 ### RG25, RG22.3 — the decisions of the FEM and materials designs; RG25.5, RG25.9, RG22.3.7 (2026-11-25, #3720-#3722)
 

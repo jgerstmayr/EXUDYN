@@ -1,0 +1,15 @@
+{
+  "number": 3723,
+  "title": "The decisions on the surface markers: FlexibleIE and PolynomialIE, two markers, rectangular patches first, the interface steps before 1.14",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "docs/dev/design/surfaceMarkers.md: the RBE3 extension is the flexible interface element FlexibleIE and comes first (less locking), the RBE2 extension PolynomialIE; interface and surface are two markers; rectangular patches first, triangles for the contacts that need them; the interface steps before the 1.14 release. The steps of the design become the sub-steps RG24.2-RG24.8 of the plan.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 16:18",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "docs/dev/design/surfaceMarkers.md records the decisions: the interface elements FlexibleIE (the RBE3 extension, first) and PolynomialIE (the RBE2 extension), interface and surface as two markers, rectangular patches first, the interface steps before 1.14; the plan has the steps RG24.2-RG24.8. revision2026c step RG24.1",
+  "resolvedInVersion": "1.13.910"
+}
