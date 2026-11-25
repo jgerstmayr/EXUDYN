@@ -18,14 +18,17 @@ implementation and its interface (Section 14), not computational homogenization 
    `mesh.py` (node selection, surfaces, weights, block meshes), `misc.py` (sparse and file helpers), `importers.py`
    (Abaqus, Ansys), `ngsolveInterface.py` (everything that imports `ngsolve`), `CMS.py` (eigenmodes,
    Hurty-Craig-Bampton, interfaces, postprocessing modes, the reduced-order FFRF interface, gyroscopic matrix and
-   Campbell diagram), `FFRF.py` (the full `ObjectFFRF`), `nonlinear.py` (`ObjectSolidFEM`: `CreateSolidFEM` and its
-   helpers).
+   Campbell diagram), `FFRF.py` (the full `ObjectFFRF` and the Python user functions of the reduced-order FFRF, the
+   research file), `nonlinear.py` (`ObjectSolidFEM`: `CreateSolidFEM` and its helpers). `import exudyn.FEM` needs SciPy
+   and raises a clear ImportError without it (D12).
 2. **`FEMinterface` stays one class with the same methods**, composed of private mixin classes of the topic files; every
    `fem.Method(...)` of 1.13.6 keeps working.
 3. **`from exudyn.FEM import *`** gives the public names of 1.13.6 except the internal ones, which are dropped at once
    (D4, Section 3.9); `docs/manual/revisions.md` names the replacement of those a user could have used.
-4. **Before 1.14** (Section 15): the move, the placement of the 1.13.x additions, the material arguments, and the
-   mass and stiffness matrices from `ObjectSolidFEM` for the modes, with consistent interface weights of TET10 meshes.
+4. **Before 1.14** (Section 15): the cleanup of the old formats (NumPy 1.x, NPY, the old CSR format, the SciPy checks),
+   the move, the placement of the 1.13.x additions, the user-function path of the reduced-order FFRF decoupled from its
+   C++ path, the material arguments, and the mass and stiffness matrices from `ObjectSolidFEM` for the modes, with
+   consistent interface weights of TET10 meshes.
 5. **1.14.x** (Section 16): C++ for the postprocessing modes and the surface extraction, a reusable sparse
    factorization, the importers completed without new dependencies, ties, modal tools, the nonlinear reduced bodies of
    nonlinearFFRF.md.
@@ -160,9 +163,10 @@ move (D4); **priv**: renamed with a leading underscore in its file.
 |---|---|---|
 | `SparseTripletsToScipySparseCSR`, `ScipySparseCSRtoCSR`, `CompressedRowSparseToDenseMatrix` | pub | |
 | `CSRtoScipySparseCSR` | dep (1.11.0, 2029) | unchanged |
-| `useOldCSRformat` | pub, open (Q1) | a flag set as `exudyn.FEM.useOldCSRformat = True` would change only the package attribute; Q1 |
-| `ConvertDenseToCompressedRowMatrix`, `AddEntryToCompressedRowSparseArray`, `CSRtoRowsAndColumns`, `MapSparseMatrixIndices` | drop -> priv | the old CSR format, used inside only |
-| `scipyInstalled`, `WarnNumpy2`, `CheckForSciPyAndWarn`, `CheckForSciPyAndError`, `CheckForSciPyMatrix`, `warnedCSRtoScipySparseCSR`, `warnedConvertDenseToCompressedRowMatrix`, `VectorDiadicUnitMatrix3D`, `CyclicCompareReversed`, `FileNameToMode` | drop -> priv | |
+| `useOldCSRformat` | drop (Q1) | the old CSR format goes with its helpers (RG25.9) |
+| `ConvertDenseToCompressedRowMatrix`, `AddEntryToCompressedRowSparseArray`, `CSRtoRowsAndColumns`, `MapSparseMatrixIndices` | drop | the old CSR format (Q1, RG25.9) |
+| `scipyInstalled`, `WarnNumpy2`, `CheckForSciPyAndWarn`, `CheckForSciPyAndError`, `CheckForSciPyMatrix` | drop | NumPy 2 is the standard (D11), SciPy is required by the package (D12) (RG25.9) |
+| `warnedCSRtoScipySparseCSR`, `warnedConvertDenseToCompressedRowMatrix`, `VectorDiadicUnitMatrix3D`, `CyclicCompareReversed`, `FileNameToMode` | drop -> priv | |
 
 ### 3.4 `importers.py` (`_ImportMixin` and functions)
 
@@ -177,8 +181,8 @@ move (D4); **priv**: renamed with a leading underscore in its file.
 | name | status | note |
 |---|---|---|
 | `ImportMeshFromNGsolve`, `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`, `ComputePostProcessingModesNGsolve`, `CreateNGsolveBoundaryNodeSets`, `GetNodesOfNGsolveBoundary` | pub (methods) | material arguments: Section 9 |
-| `CreateNonlinearFEMObjectGenericODE2NGsolve` | pub, open (D6) | `ObjectSolidFEM` does the same in C++, in parallel, with all materials |
-| `KirchhoffMaterial` | pub, open (D5) | Section 9 |
+| `CreateNonlinearFEMObjectGenericODE2NGsolve` | pub (D6) | kept: NGsolve's functionality makes it the starting point of special implementations; `ObjectSolidFEM` is the C++ way |
+| `KirchhoffMaterial` | pub (D5) | the name kept; deprecated in 1.14.x with expiry 2031, Section 9 |
 | `MaterialBaseClass` | drop | the base class of `KirchhoffMaterial` only |
 | `ResortIndicesOfCSRmatrix`, `ResortIndicesOfNGvector`, `ResortIndicesExudyn2NGvector` | drop -> priv | |
 
@@ -192,12 +196,14 @@ move (D4); **priv**: renamed with a leading underscore in its file.
 | `InternalComputePostprocessingMode` | priv | the worker of the Python postprocessing |
 | `FiniteElement`, `Tet4` | drop -> priv (`_Tet4`) | used by `ComputePostProcessingModes` until it is C++ (1.14.x); `NGsolveTetrahedraImportTest.py` checks against the solid elements instead |
 | `HCBstaticModeSelection`, `ObjectFFRFreducedOrderInterface`, `CMSObjectComputeNorm` | pub | |
-| `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions`, `UFmassFFRFreducedOrder`, `UFforceFFRFreducedOrder` | pub, open (D6) | the C++ object computes these terms (`computeFFRFterms`, analytic Jacobian #3212) |
+| `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions`, `UFmassFFRFreducedOrder`, `UFforceFFRFreducedOrder` | pub (D6) | kept, no deprecation: the code of the user-function path moves to functions of `FFRF.py`; the class keeps the C++ path, and its method `AddObjectFFRFreducedOrderWithUserFunctions` calls the function of `FFRF.py` (Section 4.7) |
 | `PostProcessingModesToStorage`, `PostProcessingModesFromStorage` | drop -> priv | |
 
 ### 3.7 `FFRF.py` and `nonlinear.py`
 
-`ObjectFFRFinterface` (pub; the full FFRF, research only, maintainer 2026-11-02) in `FFRF.py`. `nonlinear.py`, not in
+`ObjectFFRFinterface` (pub; the full FFRF, research only, maintainer 2026-11-02) in `FFRF.py`, with the user-function
+path of the reduced-order FFRF (D6): `AddObjectFFRFreducedOrderWithUserFunctions(interface, exu, mbs, ...)` and the
+user functions of the mass matrix and the forces, which read the data of an `ObjectFFRFreducedOrderInterface`. `nonlinear.py`, not in
 `__all__` and imported as `exudyn.FEM.nonlinear`: `CreateSolidFEM` (Section 10), `CreateSolidTetrahedraFromFEM`,
 `InitialStressFromFunction`, `_SolidPointsPerElement`.
 
@@ -214,7 +220,9 @@ entry, with a replacement where a user could have used one:
 | `PostProcessingModesToStorage`, `PostProcessingModesFromStorage` | `FEMinterface.SaveToFile`, `LoadFromFile` |
 | `ResortIndicesOfCSRmatrix`, `ResortIndicesOfNGvector`, `ResortIndicesExudyn2NGvector` | `ImportMeshFromNGsolve`, which sorts |
 | `VectorDiadicUnitMatrix3D` | `np.kron(v, np.eye(3)).T` |
+| `useOldCSRformat`, `ScipySparseCSRtoCSR`, `CSRtoScipySparseCSR` | SciPy CSR matrices, the format since 1.8.69 (Q1) |
 | `scipyInstalled`, `WarnNumpy2`, `CheckForSciPyAndWarn`, `CheckForSciPyAndError`, `CheckForSciPyMatrix`, `warnedCSRtoScipySparseCSR`, `warnedConvertDenseToCompressedRowMatrix`, `CyclicCompareReversed`, `FileNameToMode` | none needed (internal) |
+| `mode='NPY'` of `SaveToFile`, `LoadFromFile` and of `ObjectFFRFreducedOrderInterface.SaveToFile`, `LoadFromFile` | `mode='NPZ'` (the default); an old `.npy` file is read with NumPy 1.x and saved again as NPZ (D11) |
 
 ## 4. Existing functionality to improve or finish
 
@@ -251,11 +259,13 @@ the weights of the NGsolve and the block mesh equal. Before 1.14 (Section 15), s
 | `GetNodeWeightsFromSurfaceAreas` | loop over all triangles | vectorized, with 4.2 |
 | RBE3 in `ComputeHurtyCraigBamptonModes` | dense SVD per interface (`FEM.py:4340`) | sparse constraint rows (4.5) |
 
-### 4.4 The old CSR format
+### 4.4 The old formats: CSR, NumPy 1.x, NPY, the SciPy checks
 
-Since 1.8.69 the matrices are SciPy CSR; `useOldCSRformat` and four helpers remain, read in six places. In the package
-the flag would silently stop working (set on `exudyn.FEM`, read in `misc.py`). Q1 (Section 17): drop the old format with
-the helpers (D4) or keep the flag working through `sys.modules['exudyn.FEM']`.
+Since 1.8.69 the matrices are SciPy CSR; `useOldCSRformat` and four helpers remained, read in six places, and in the
+package the flag would silently stop working. They are dropped (Q1), before the move (RG25.9), so that the move does not
+carry them. With them go `WarnNumpy2` and the NPY file mode, which needs NumPy 1.x (D11; NPZ is the default), and the
+SciPy checks (`scipyInstalled`, `CheckForSciPy...`): the package imports SciPy at the top and raises an ImportError
+naming SciPy if it is missing (D12).
 
 ### 4.5 Hurty-Craig-Bampton (1.14.x)
 
@@ -274,7 +284,15 @@ the helpers (D4) or keep the flag working through `sys.modules['exudyn.FEM']`.
 reduced version (projection on a mode basis, dense eigenproblem of size $2m$), mode tracking by MAC between speeds, a
 test against the analytic splitting of a disk rotor; `GetGyroscopicMatrix` checked for `np.dot` on sparse matrices.
 
-### 4.7 Two ways to add a reduced body
+### 4.7 Two ways to add a reduced body; the user-function path (D6)
+
+The user-function path of `ObjectFFRFreducedOrderInterface` is kept (D6): the community uses it, and it is the simple
+way to extend the reduced body. It is decoupled from the C++ path before 1.14 (RG25.10): `AddObjectFFRFreducedOrder`
+creates the object with `computeFFRFterms=True` itself (today it calls the user-function method with no user
+functions), and the user-function code - the method, `UFmassFFRFreducedOrder`, `UFforceFFRFreducedOrder` and the
+precomputed matrices only they need - moves to functions of `FFRF.py`, the research file; the class keeps a one-line
+method `AddObjectFFRFreducedOrderWithUserFunctions` calling it, so the 9 files that use it run unchanged.
+
 
 `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder(...)` and `mbs.CreateFFRFReducedOrderObject(...)` overlap with
 different arguments. `CreateFFRFReducedOrderObject` is the recommended function; the interface class holds the data and
@@ -430,6 +448,11 @@ of TET4/TET10 faces) and the control net of the Gregory patches of RG24.7; the f
 
 ## 8. Independence from NGsolve, and dependencies
 
+`import exudyn.FEM` needs NumPy and SciPy (D12): the mass and stiffness matrices are SciPy CSR matrices and every
+workflow of the module uses them, so the package imports SciPy at the top and raises an ImportError naming SciPy and
+`pip install scipy` without it. Exudyn itself imports `exudyn.FEM` only inside the functions that need it
+(`mbs.CreateFFRFReducedOrderObject`), so the rest of Exudyn keeps NumPy as its only mandatory dependency.
+
 ### 8.1 The NGsolve-free chain
 
 | task | with NGsolve | without NGsolve |
@@ -468,14 +491,13 @@ a linear elastic material for the Python postprocessing (`Strain2Stress`, `Strai
 material item, its dict, or `{elementSetName: material}` for several regions, and a material index where it knows the
 `mbs` (M11): `ImportMeshFromNGsolve(mesh, material=None, density=None, youngsModulus=None, poissonsRatio=None, ...)`,
 `ComputePostProcessingModes(material=...)`, `ComputePostProcessingModesNGsolve(fes, material=...)`,
-`ComputeMassAndStiffnessMatrices(material)`, `CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=...)` (unless D6
-deprecates it), `nonlinear.CreateSolidFEM(mbs, fem, material)`. The old arguments default to None; exactly one way is
+`ComputeMassAndStiffnessMatrices(material)`, `CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=...)`,
+`nonlinear.CreateSolidFEM(mbs, fem, material)`. The old arguments default to None; exactly one way is
 given (M10). The NGsolve coefficient functions are built inside `ngsolveInterface.py` from the material items. Plane
 stress (`planeStress=True`) concerns 2D only; no 2D postprocessing modes exist.
 
-**`KirchhoffMaterial`** lives in `ngsolveInterface.py`, the NGsolve workflow it belongs to. Its name and future are D5
-(Section 17): M15 (renamed `NGSolveKirchhoffMaterial`, the old name kept as an alias) or a deprecation (expiry 2031)
-once every function takes the material items.
+**`KirchhoffMaterial`** lives in `ngsolveInterface.py`, the NGsolve workflow it belongs to, under its name (D5): it is
+deprecated in 1.14.x with expiry 2031 once every function takes the material items; no rename.
 
 ## 10. `nonlinear.py` and `CreateSolidFEM` (D3)
 
@@ -579,8 +601,11 @@ New functions follow these conventions at once; old names get an alias with a de
 | RG25.6 | the material arguments (Section 9; RG22.3.6 done here or linked to it), `KirchhoffMaterial` in `ngsolveInterface.py` as D5 decides | M |
 | RG25.7 | `ComputeMassAndStiffnessMatrices` from `ObjectSolidFEM` (Section 6), checked against NGsolve; the two marker test models use it | S |
 | RG25.8 | the TET10 interface weights of Section 4.2, the same for every source | S |
+| RG25.9 | the old formats (Section 4.4): `useOldCSRformat` and its helpers, `WarnNumpy2` and the NPY mode, the SciPy checks; SciPy imported at the top with a clear ImportError (D11, D12); before the move | S |
+| RG25.10 | the user-function path of the reduced-order FFRF decoupled (Section 4.7, D6): `AddObjectFFRFreducedOrder` on its own, the user functions as functions of `FFRF.py` | S |
 
-RG25.3 and RG25.4 are separate commits: the pure move first, then the changes. The interface dicts of Section 7 come
+RG25.9 comes before the move (less to move). RG25.3 and RG25.4 are separate commits: the pure move first, then the
+changes. The interface dicts of Section 7 come
 with RG24.2/RG24.3, which build on RG25.7 and RG25.8.
 
 ## 16. 1.14.x, in a later revision plan
@@ -598,31 +623,22 @@ and the interface class (4.7); the data of 4.8; the NGsolve-free examples; nonli
 | D2 | `misc.py` or `sparseUtilities.py` | `misc.py` (maintainer 2026-11-25) |
 | D3 | `CreateSolidFEM` as a function of `nonlinear.py` or a method | function of `nonlinear.py`, interface in Section 10 (maintainer 2026-11-25) |
 | D4 | the internal names: forwarded with a deprecation, or dropped | mostly dropped at once; `revisions.md` names the replacements (Section 3.8) (maintainer 2026-11-25) |
-| D5 | `KirchhoffMaterial`: M15 (rename with alias) or deprecation | **open** |
-| D6 | deprecate the Python user-function path of `ObjectFFRFreducedOrderInterface` and `CreateNonlinearFEMObjectGenericODE2NGsolve` | **open** |
+| D5 | `KirchhoffMaterial`: M15 (rename with alias) or deprecation | the name kept, in `ngsolveInterface.py`, every function also takes material items, deprecated in 1.14.x with expiry 2031; replaces M15 (maintainer 2026-11-25) |
+| D6 | deprecate the Python user-function path of `ObjectFFRFreducedOrderInterface` and `CreateNonlinearFEMObjectGenericODE2NGsolve` | neither: the user-function path is kept and decoupled into `FFRF.py` (Section 4.7); `CreateNonlinearFEMObjectGenericODE2NGsolve` stays as the starting point of NGsolve-based implementations (maintainer 2026-11-25) |
 | D7 | optional dependencies | the importers kept in the design, no dependency added for them; pypardiso: Section 8.2 (maintainer 2026-11-25) |
 | D8 | `rotordynamics.py` | no; Campbell and gyroscopic matrix in `CMS.py` (maintainer 2026-11-25) |
 | D9 | computational homogenization | no; "homogenization" meant the unification of the implementation (maintainer 2026-11-25) |
 | D10 | VTU export | kept as an option, not planned; first what can be exported (maintainer 2026-11-25) |
-
-Open questions:
-
-- **D5**: recommended - keep the name `KirchhoffMaterial` (no rename), in `ngsolveInterface.py`; every function also takes
-  material items (RG25.6); deprecate `KirchhoffMaterial` in 1.14.x with expiry 2031 once the material items cover the
-  several regions of the NGsolve import. A rename followed by a deprecation would give users a third name for one class.
-  This replaces M15 of materials.md if agreed.
-- **D6**: recommended - deprecate both at 1.14.0, expiry 2031: `ObjectFFRFreducedOrder` computes the FFRF terms in C++
-  with an analytic Jacobian, `ObjectSolidFEM` replaces `CreateNonlinearFEMObjectGenericODE2NGsolve` (1 user file); the
-  user-function path (9 files) is 10-100 times slower. The description of `ObjectFFRFreducedOrder` says that the
-  object computes the terms in C++ and names the user functions as the slower alternative (2026-11-25).
-- **Q1**: the old CSR format: recommended - drop `useOldCSRformat` with the helpers of D4 at the move (SciPy CSR since
-  1.8.69, the flag used nowhere in the repository); the alternative keeps it working through the package module.
+| Q1 | the old CSR format | dropped with `useOldCSRformat` and its helpers, before the move (maintainer 2026-11-25) |
+| D11 | NumPy 1.x | NumPy 2 is the standard: `WarnNumpy2` and the NPY file mode removed (maintainer 2026-11-25) |
+| D12 | SciPy | required by `exudyn.FEM`, imported at the top with a clear ImportError; the unused checks removed (maintainer 2026-11-25: rely on SciPy in the module; the import error proposed) |
 
 ## 18. Tests
 
 - The interface test of RG25.2: every public name and method signature of `exudyn.FEM` of 1.13.6 present after the
   move, except the names of Section 3.8; the star import gives `__all__`.
 - All FEM test models and examples give identical results after RG25.3 and RG25.4 (bitwise; no algorithm changes).
-- `import exudyn.FEM` without SciPy and without NGsolve imports; functions needing them raise a clear message.
+- `import exudyn.FEM` without NGsolve imports, and the functions needing NGsolve raise a clear message; without SciPy
+  it raises an ImportError naming SciPy (D12).
 - RG25.7: SolidFEM against NGsolve matrices, eigenfrequencies, HCB modes. RG25.8: the moment test of 4.2.
 - The generated pages keep their anchors `sec-fem-...`.

@@ -411,6 +411,7 @@ def TestExamplesReferenceSolution():
         'explicitEliminatedCoordinatesTest.py':-0.50118554, #new 2026-11-22: the explicit solvers take the eliminated coordinates out of the mass matrix; an ANCF cantilever clamped by constraints against the implicit solution (#3639)
         'diagnosticsTest.py':151, #new 2026-11-22: exudyn.diagnostics, the events of a sliding joint at the end of its chain, of inconsistent initial conditions and of a deprecated name (#3638)
         'diagnosticsWarningsTest.py':12, #new 2026-11-25: the warnings of exudyn.diagnostics from Python and C++, printed, suppressed, stored (#3711)
+        'standardMaterialsTest.py':21.699251, #new 2026-11-25: StandardMaterial of exudyn.materials, the groups, a cantilever of copper and titanium (#3720)
         'ANCFBeamJacobianTest.py':16.64686859678111, #new 2026-11-25: the ODE2 Jacobian of ObjectANCFBeam against a numerical one, 2 and 3 nodes, damping, reference strains (#3213)
         'libraryErrorsTest.py':3, #new 2026-11-25: the errors of the Python library raise, the warnings counted once; SolidOfRevolution with nTiles < 2, the convexity of Generatrix2Polynomial (#3716)
         'rollerChainPolygonEffectTest.py':0.964597, #new 2026-11-22: the polygon effect of a roller chain, the speed of the strand against the exact kinematics (#3636); 10 links on the sprocket (#3637)

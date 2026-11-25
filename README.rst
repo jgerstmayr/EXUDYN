@@ -50,7 +50,7 @@ the reference pages and the examples, and a developer to the plan and the rules.
 .. the line below is written by tools/issueTracker/issueTracker.py; everything else in this
 .. file is hand-written (decision D11)
 
-+  Exudyn version = 1.13.906.dev1 (Newborn)
++  Exudyn version = 1.13.909.dev1 (Newborn)
 +  **University of Innsbruck**, Department of Mechatronics, Innsbruck, Austria
 
 .. |pic7| image:: docs/figures/ExudynLOGO1.9.jpg

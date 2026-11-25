@@ -347,6 +347,7 @@ sphericalJointTest
 SpringDamperMesh
 springDamperUserFunctionTest
 springDamperVelocityOffsetTest
+standardMaterialsTest
 stiffFlyballGovernor
 stlFileImportTest
 superElementRigidJointTest

@@ -1,0 +1,16 @@
+{
+  "number": 3722,
+  "title": "ComputeHurtyCraigBamptonModes: the check of boundaryNodesWeights against boundaryNodesList never runs",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The comparison len(boundaryNodesList) != len(boundaryNodesList) is always False and the check of each sublist was indented inside its raise, so weights that do not fit the node lists failed later with an IndexError or gave wrong modes. Fixed: both checks run and raise a ValueError; tested in libraryErrorsTest. revision2026c step RG25.5, FEMredesign.md section 4.1.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 15:55",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM.py",
+  "releaseNotes": "ComputeHurtyCraigBamptonModes raises a ValueError for boundaryNodesWeights that do not fit boundaryNodesList; the check never ran.",
+  "resolvedInVersion": "1.13.909"
+}

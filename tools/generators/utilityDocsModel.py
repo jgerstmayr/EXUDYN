@@ -118,6 +118,7 @@ filesParsed=[
              'kinematicTree.py',
              'lieGroupBasics.py', #Stefan Holzinger
              'machines.py',
+             'materials.py',
              'misc/mainSystemExtensions.py', 
              'particles.py',
              'physics.py',

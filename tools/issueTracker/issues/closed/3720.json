@@ -1,0 +1,16 @@
+{
+  "number": 3720,
+  "title": "exudyn.materials: StandardMaterial and MaterialName, a database of standard materials including plastics and rubber",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The module exudyn.materials with MaterialName and StandardMaterial(materialName, groups=None, name=None), which returns a MaterialSolidBasic with the density, Young's modulus and Poisson's ratio of steel, stainless steel, cast iron, aluminium, titanium, copper, glass, concrete, ABS, PLA, PMMA and a soft rubber, nominal values at room temperature; groups select the data, a group without data raises. revision2026c step RG22.3.7, materials.md M13.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 15:55",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/materials.py",
+  "releaseNotes": "exudyn.materials.StandardMaterial(MaterialName.Steel) gives a MaterialSolidBasic with the density, Young's modulus and Poisson's ratio of a common material - steels, cast iron, aluminium, titanium, copper, glass, concrete, ABS, PLA, PMMA and a soft rubber -, typical values at room temperature for examples and first models.",
+  "resolvedInVersion": "1.13.907"
+}

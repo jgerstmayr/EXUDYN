@@ -7987,6 +7987,43 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-decisions"></a>
+### RG25, RG22.3 — the decisions of the FEM and materials designs; RG25.5, RG25.9, RG22.3.7 (2026-11-25, #3720-#3722)
+
+- Maintainer 2026-11-25, FEM: D5 `KirchhoffMaterial` keeps its name in `ngsolveInterface.py`, deprecated in 1.14.x;
+  D6 no deprecation - the user-function path of the reduced-order FFRF is decoupled into `FFRF.py` (new RG25.10),
+  `CreateNonlinearFEMObjectGenericODE2NGsolve` stays as the start of NGsolve-based implementations; Q1 the old CSR format
+  dropped; D3 `nonlinear.CreateSolidFEM(mbs, fem, material, ...)`; NumPy 2 the standard (D11) and SciPy relied upon
+  (D12, new RG25.9). FEMredesign.md sections 0, 3, 4.4, 4.7, 8, 9, 15, 17, 18 revised.
+- Materials: R1 the section groups of the material dropped (M3 revised), R2 a section with any scalar section parameter
+  refused, R3 a tube geometry, R4 no damping factor - the damping matrix, a 2D beam takes $D_{00}$ and $D_{55}$ -, R5 as
+  D5 (M15 revised); RG22.3.5 split into .1-.4. The plastics ABS (2.3 GPa, 0.35), PLA (3.5 GPa, 0.36), PMMA (3.2 GPa,
+  0.37) and a soft rubber (1 MPa, 0.49) added to the standard materials (the maintainer's ABS 2.4, PLA 3.4, PMMA 3.1,
+  $\nu$ 0.37 as the order; the nominal values of unfilled grades taken).
+- D12, the reasoning for SciPy at the import: the mass and stiffness matrices are SciPy CSR matrices and every workflow
+  of the module uses them; Exudyn imports `exudyn.FEM` only inside `mbs.CreateFFRFReducedOrderObject`, so NumPy stays
+  the only mandatory dependency of Exudyn. The guard binds no module name (stubtest reported `exudyn.FEM.error` for
+  `except ImportError as error`).
+
+<a id="rg25-5"></a>
+- RG25.5 (#3722): both checks of `boundaryNodesWeights` run; before the fix the installed module failed the new lines of
+  libraryErrorsTest with an IndexError deep in the computation, now a ValueError at the call.
+
+<a id="rg25-9"></a>
+- RG25.9 (#3721): FEM.py 418 lines changed, 338 removed. The NGsolve import and the nonlinear NGsolve object keep their
+  triplet resorting through a private `_ScipySparseToTriplets`; the Ansys import maps its rows and columns vectorized
+  and converts to CSR; `AddElasticSupportAtNode` and `AddNodeMass` add a SciPy matrix (the former SciPy branch). The NPY
+  branches of both `SaveToFile`/`LoadFromFile` pairs are gone, `.npy` and `mode='NPY'` raise with the advice;
+  `forceVersion` is ignored. `checkUserScripts` keeps its fix of `CSRtoScipySparseCSR` calls in user scripts. The suite
+  and NGsolveCMStutorial, NGsolveCraigBampton, CMSexampleCourse, NGsolveCMStest (NGsolve 6.2.2607) run unchanged.
+
+<a id="rg22-3-7"></a>
+- RG22.3.7 (#3720): `exudyn/materials.py` with `MaterialName`, `standardMaterialData` (one dict per material and group)
+  and `StandardMaterial(materialName, groups=None, name=None)`; groups 'mechanical'/'solid' and 'thermal'/
+  'thermalExpansion', the latter without data yet and refused; a paragraph in theorySolids.md. Test model
+  standardMaterialsTest.py: all 12 materials, the groups and refusals, a linear TET10 cantilever of copper and titanium
+  (the same $\nu$) with deflections in the ratio 120/114 to 1e-6 (the static Newton tolerance).
+
 <a id="rg22-3-10"></a>
 ### RG22.3.10 — materialSolidUserTest intermittent: a reduced step restarted from the rejected one (2026-11-25, #3717)
 

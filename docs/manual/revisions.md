@@ -184,6 +184,25 @@ their damping by nested automatic differentiation by the slopes of its integrati
 objects, instead of the numerical differentiation by the system; `flexibleBeamsFalling.py` runs its first 0.5 s in
 14 s instead of 23 s.
 
+**Standard materials** (#3720): `exudyn.materials.StandardMaterial(MaterialName.Steel)` gives a `MaterialSolidBasic`
+with the density, Young's modulus and Poisson's ratio of a common material - steels, cast iron, aluminium, titanium,
+copper, glass, concrete, ABS, PLA, PMMA and a soft rubber -, typical values at room temperature for examples and first
+models.
+
+**`exudyn.FEM` without the old formats** (#3721): the module needs SciPy and says so at the import; the NPY file format
+of NumPy 1.x is no longer read or written by `SaveToFile` and `LoadFromFile` of `FEMinterface` and
+`ObjectFFRFreducedOrderInterface` - NPZ is the default -, so an old `.npy` file is loaded with Exudyn 1.13 and NumPy 1.x
+and saved again as NPZ. Removed with the old internal sparse format of before 1.8.69: `useOldCSRformat`,
+`CSRtoScipySparseCSR` and `ScipySparseCSRtoCSR` (the matrices are SciPy CSR matrices; `SparseTripletsToScipySparseCSR`
+converts triplets), `ConvertDenseToCompressedRowMatrix` (`scipy.sparse.csr_matrix`), `AddEntryToCompressedRowSparseArray`,
+`CSRtoRowsAndColumns` (`.shape`), `MapSparseMatrixIndices`, and the checks `scipyInstalled`, `WarnNumpy2`,
+`CheckForSciPyAndWarn`, `CheckForSciPyAndError`, `CheckForSciPyMatrix`. The argument `forceVersion` of
+`FEMinterface.LoadFromFile` is ignored.
+
+**`ComputeHurtyCraigBamptonModes` checks its weights** (#3722): `boundaryNodesWeights` that do not fit
+`boundaryNodesList` raise a ValueError; the check never ran, and wrong weights failed later with an IndexError or gave
+wrong modes.
+
 **The step after a reduction of the step size** (#3717): the implicit time integration restarts a rejected step from
 the algorithmic accelerations of the start of the step and with a new Jacobian; before, the step with the smaller step
 size started from the algorithmic accelerations that the rejected step had changed and, with modified Newton, from the

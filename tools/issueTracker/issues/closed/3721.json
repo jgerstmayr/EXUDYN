@@ -1,0 +1,16 @@
+{
+  "number": 3721,
+  "title": "exudyn.FEM: the old formats removed - useOldCSRformat and its helpers, WarnNumpy2 and the NPY file mode, the SciPy checks; SciPy required at the import",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Before the move into the package exudyn.FEM: the old internal sparse format of before 1.8.69 (useOldCSRformat, CSRtoScipySparseCSR, ScipySparseCSRtoCSR, ConvertDenseToCompressedRowMatrix, AddEntryToCompressedRowSparseArray, CSRtoRowsAndColumns, MapSparseMatrixIndices), the NPY file mode of NumPy 1.x with WarnNumpy2, and the SciPy checks (scipyInstalled, CheckForSciPy...) are removed; the module imports SciPy at the top and raises an ImportError naming SciPy without it. Decided by the maintainer 2026-11-25 (FEMredesign.md Q1, D11, D12); revision2026c step RG25.9.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 15:55",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM.py",
+  "releaseNotes": "exudyn.FEM needs SciPy and says so at the import; the NPY file format of NumPy 1.x is no longer read or written (NPZ is the default), and the old internal sparse format of before 1.8.69 with its helpers (useOldCSRformat, CSRtoScipySparseCSR, ScipySparseCSRtoCSR, ConvertDenseToCompressedRowMatrix, AddEntryToCompressedRowSparseArray, CSRtoRowsAndColumns, MapSparseMatrixIndices) and the SciPy and NumPy checks are removed.",
+  "resolvedInVersion": "1.13.908"
+}

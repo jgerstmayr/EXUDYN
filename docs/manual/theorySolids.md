@@ -137,6 +137,11 @@ dilatation; `LawViscoelasticMaxwell` works with every solid law but the user law
 temperatures or mean dilatation; the user law takes no $\beta$ damping and no Maxwell branches - its function gives
 viscous stresses itself.
 
+For examples and first models, `exudyn.materials.StandardMaterial` gives a `MaterialSolidBasic` with typical values of
+common materials at room temperature - steels, cast iron, aluminium, titanium, copper, glass, concrete, the plastics
+ABS, PLA and PMMA, and a soft rubber -, e.g. `mbs.AddMaterial(StandardMaterial(MaterialName.Steel))`, see
+[](#sec-materials-standardmaterial); they are no design values.
+
 ## Thermal expansion
 
 With the nodal temperatures `temperature`, interpolated at the integration points, and the group `thermalExpansion`

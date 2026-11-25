@@ -2,14 +2,12 @@
 # This is an EXUDYN python utility library
 #
 # Details:  Support functions and helper classes for import of meshes, finite element models (ABAQUS, ANSYS, NETGEN) and for generation of FFRF (floating frame of reference) objects.
-#           Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinterface are either None or given in SciPy-sparse csr format (leading also to a new load/save fileVersion of FEMinterface)
+#           The mass and stiffness matrices of FEMinterface are None or SciPy sparse CSR matrices; the module needs SciPy.
 #
 # Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities); Joachim Schöberl (support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)
 # Date:     2020-03-10 (created)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
-#
-# Notes:    OLD internal CSR matrix storage format contains 3 float numbers per row: [row, column, value], can be converted to scipy csr sparse matrices with function CSRtoScipySparseCSR(...); the NEW format uses scipy's internal sparse csr format! To switch to the old format, set exudyn.FEM.useOldCSRformat=True
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #constants and fixed structures:
@@ -29,17 +27,18 @@ from exudyn.graphicsDataUtilities import ComputeTriangleArea
 
 import numpy as np #LoadSolutionFile
 from enum import Enum #for class HCBstaticModeSelection
+try: #the matrices are SciPy sparse matrices: the module needs SciPy, the rest of Exudyn does not
+    import scipy.sparse
+except ImportError:
+    raise ImportError('exudyn.FEM needs SciPy, which is not installed: pip install scipy (or pip install "exudyn[basic]")') from None
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'useOldCSRformat', 'scipyInstalled', 'WarnNumpy2', 'CheckForSciPyAndWarn',
-    'CheckForSciPyAndError', 'CheckForSciPyMatrix', 'CompressedRowSparseToDenseMatrix',
-    'MapSparseMatrixIndices', 'VectorDiadicUnitMatrix3D', 'CyclicCompareReversed',
-    'AddEntryToCompressedRowSparseArray', 'CSRtoRowsAndColumns', 'warnedCSRtoScipySparseCSR',
-    'CSRtoScipySparseCSR', 'SparseTripletsToScipySparseCSR', 'ScipySparseCSRtoCSR',
+    'CompressedRowSparseToDenseMatrix',
+    'VectorDiadicUnitMatrix3D', 'CyclicCompareReversed',
+    'SparseTripletsToScipySparseCSR',
     'ResortIndicesOfCSRmatrix', 'ResortIndicesOfNGvector', 'ResortIndicesExudyn2NGvector',
     'FileNameToMode', 'ReadNodesFromAbaqusInp', 'ConvertHexToTrigs', 'ConvertTetToTrigs',
-    'warnedConvertDenseToCompressedRowMatrix', 'ConvertDenseToCompressedRowMatrix',
     'ReadMatrixFromAnsysMMF', 'ReadMatrixDOFmappingVectorFromAnsysTxt',
     'ReadNodalCoordinatesFromAnsysTxt', 'ReadElementsFromAnsysTxt', 'MaterialBaseClass',
     'KirchhoffMaterial', 'FiniteElement', 'Tet4', 'ObjectFFRFinterface', 'CMSObjectComputeNorm',
@@ -48,47 +47,11 @@ __all__ = [
     'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction',
     ]
 
-#switch to old format for compatibility:
-useOldCSRformat = False
-
-#check if scipy is available:
-scipyInstalled = False
-try:
-    import scipy # noqa # pylint: disable=unused-import
-    scipyInstalled = True
-except ImportError:
-    pass
-
-def WarnNumpy2():
-    if int(np.__version__.split('.')[0]) > 1:
-        exu.diagnostics.Warn('FEM.numpy2', 'You have installed NumPy version '+np.__version__+
-                                           ' which is > 1.x and may cause problems with some Exudyn functionality, particularly Numpy does not offer backwards compatibility to .npy files!')
-        return True
-    return False
-
-def CheckForSciPyAndWarn():
-    global scipyInstalled
-    if not scipyInstalled:
-        exu.diagnostics.Warn('FEM.scipyMissing', 'Sparse matrix functionality in exudyn.FEM requires SciPy')
-
-def CheckForSciPyAndError(stringWhere=''):
-    global scipyInstalled
-    if not scipyInstalled:
-        raise ValueError('in function ' + stringWhere + ': Sparse matrix functionality in exudyn.FEM requires SciPy')
-
-def CheckForSciPyMatrix(data, stringWhere):
-    global scipyInstalled
-    if not scipyInstalled:
-        raise ValueError('in function ' + stringWhere + ': Sparse matrix functionality in exudyn.FEM requires SciPy')
-    from scipy.sparse import isspmatrix
-    if not isspmatrix(data):
-        raise ValueError('in function ' + stringWhere+': function expects either a [[row,col,value]] data or a scipy sparse matrix')
-
 def CompressedRowSparseToDenseMatrix(sparseData):
     """convert zero-based sparse matrix data to dense numpy matrix
 
     Args:
-        sparseData: format (per row): [row, column, value] ==> converted into dense format
+        sparseData: a scipy sparse matrix, or sparse triplets, one [row, column, value] per row
 
     Returns:
         a dense matrix as np.array
@@ -100,16 +63,8 @@ def CompressedRowSparseToDenseMatrix(sparseData):
         for row in sparseData:
             m[int(row[0]),int(row[1])] += row[2]  #+= for double entries
         return m
-    else: #must be scipy sparse matrix:
-        CheckForSciPyMatrix(sparseData, 'CompressedRowSparseToDenseMatrix')
+    else: #a scipy sparse matrix
         return sparseData.toarray()
-
-def MapSparseMatrixIndices(matrix, sorting):
-    """resort a sparse matrix (internal CSR format) with given sorting for rows and columns; changes matrix directly! used for ANSYS matrix import
-    """
-    for row in matrix:
-        row[0] = sorting[int(row[0])]
-        row[1] = sorting[int(row[1])]
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -129,63 +84,6 @@ def CyclicCompareReversed(list1, list2):
     return False
 
 
-def AddEntryToCompressedRowSparseArray(sparseData, row, column, value):
-    """add entry to compressedRowSparse matrix, avoiding duplicates
-    value is either added to existing entry (avoid duplicates) or a new entry is appended
-    """
-    if IsListOrArray(sparseData):
-        n = len(sparseData[:,0])
-
-        for i in range(n):
-            if int(sparseData[i,0]) == row and int(sparseData[i,1]) == column:
-                sparseData[i,2] += value
-
-                return sparseData
-    
-        np.insert(sparseData, n, np.array((row, column, value)), 0)
-        return sparseData
-    else:
-        CheckForSciPyMatrix(sparseData, 'AddEntryToCompressedRowSparseArray')
-        from scipy.sparse import coo_matrix
-        new_entry = coo_matrix(([value], ([row], [column])), shape=sparseData.shape)
-
-        # Add the new entry to the existing matrix
-        return sparseData + new_entry.tocsr()
-
-def CSRtoRowsAndColumns(sparseMatrixCSR):
-    """compute rows and columns of a compressed sparse matrix and return as tuple: (rows,columns)
-    """
-    if sparseMatrixCSR is None:
-        return (0, 0) #empty matrix
-    if IsListOrArray(sparseMatrixCSR):
-        rows = sparseMatrixCSR[:,0].max()
-        columns = sparseMatrixCSR[:,1].max()
-        return (rows, columns)
-    else:
-        CheckForSciPyMatrix(sparseMatrixCSR, 'CSRtoRowsAndColumns')
-        return sparseMatrixCSR.shape
-
-
-warnedCSRtoScipySparseCSR = False #add warning if this function is used with old format!
-@Deprecated('1.11.0', 2029, use='SparseTripletsToScipySparseCSR')
-def CSRtoScipySparseCSR(sparseMatrixCSR):
-    """DEPRECATED: convert internal compressed CSR to scipy.sparse csr matrix; should not be used and raises warning; use SparseTripletsToScipySparseCSR instead!
-    """
-    if IsListOrArray(sparseMatrixCSR):
-        global warnedCSRtoScipySparseCSR
-        if not useOldCSRformat and not warnedCSRtoScipySparseCSR:
-            exu.diagnostics.Warn('FEM.oldCSRformat', 'function CSRtoScipySparseCSR(...) is using the old internal CSR format; adjust your functionality and only use scipy sparse csr matrices!')
-            warnedCSRtoScipySparseCSR = True
-
-        from scipy.sparse import csr_matrix
-        X = csr_matrix((sparseMatrixCSR[:,2],(sparseMatrixCSR[:,0].astype(int),sparseMatrixCSR[:,1].astype(int))))
-        #X.sum_duplicates() 
-        return X
-    else:
-        #check if it is already a sparse matrix => do nothing
-        CheckForSciPyMatrix(sparseMatrixCSR, 'CSRtoScipySparseCSR')
-        return sparseMatrixCSR
-
 def SparseTripletsToScipySparseCSR(sparseTriplets):
     """convert list of sparse triplets (or numpy array with one sparse triplet per row) into scipy.sparse csr_matrix
     """
@@ -199,10 +97,9 @@ def SparseTripletsToScipySparseCSR(sparseTriplets):
     else:
         raise ValueError('SparseTripletsToScipySparseCSR: requires sparse triplets as input')
 
-def ScipySparseCSRtoCSR(scipyCSR):
-    """convert scipy.sparse csr matrix to internal compressed CSR
+def _ScipySparseToTriplets(scipyCSR):
+    """the sparse triplets [row, column, value], one per row, of a scipy sparse matrix
     """
-    #from scipy.sparse import csr_matrix
     data=scipyCSR.tocoo()
     sparseData = [data.row,data.col,data.data]
     return np.array(sparseData).T
@@ -267,13 +164,13 @@ def ResortIndicesExudyn2NGvector(vXYZXYZ):
     
 #internal function: convert fileName and mode to unique filename, extension and mode
 def FileNameToMode(fileName, mode):
-    if mode not in ['NPZ','NPY','PKL','HDF5',None]:
-        raise ValueError('FEM.FileNameToMode: Load/Save: legal values for file mode in FEM module are "NPZ", "NPY", "PKL" and "HDF5"')
+    if mode not in ['NPZ','PKL','HDF5',None]:
+        raise ValueError('FEM.FileNameToMode: Load/Save: legal values for file mode in FEM module are "NPZ", "PKL" and "HDF5"; the NPY format of NumPy 1.x is no longer read or written')
 
+    if fileName.lower().endswith('.npy'):
+        raise ValueError('FEM.FileNameToMode: Load/Save: the NPY format of NumPy 1.x is no longer read or written: load the file with an Exudyn before 1.14 and NumPy 1.x and save it again as NPZ')
     if fileName.lower().endswith('.npz'):
         fileExtension = '.npz'
-    if fileName.lower().endswith('.npy'):
-        fileExtension = '.npy'
     elif fileName.lower().endswith('.hdf5'):
         fileExtension = '.hdf5'
     elif fileName.lower().endswith('.pkl'):
@@ -291,11 +188,6 @@ def FileNameToMode(fileName, mode):
         mode = fileExtension[1:].upper()
     if fileName.endswith(fileExtension):
         fileName = fileName[:-len(fileExtension)]
-
-    if mode=='NPY': #reported for the Save/Load function that called this one
-        DeprecatedArgument("mode='NPY'", '1.11.0', 2029, use="mode='NPZ'", function='FEM', stackLevel=4)
-        if WarnNumpy2():
-            exu.diagnostics.Warn('FEM.npyNumpy2', 'FEM.FileNameToMode: Load/Save: NPY format does not work with NumPy 2.x => switch to NPZ or other formats!')
 
     return [fileName, fileExtension, mode]
 
@@ -441,26 +333,6 @@ def ConvertTetToTrigs(nodeNumbers):
         ind = [nodeNumbers[trig[0]], nodeNumbers[trig[1]], nodeNumbers[trig[2]]]
         trigList += [ind]
     return trigList
-
-
-warnedConvertDenseToCompressedRowMatrix = False #add warning if this function is used with old format!
-def ConvertDenseToCompressedRowMatrix(denseMatrix):
-    """convert numpy.array dense matrix to OLD FEM internal compressed row sparse format; do not use!
-    """
-    global warnedConvertDenseToCompressedRowMatrix
-    if not useOldCSRformat and not warnedConvertDenseToCompressedRowMatrix:
-        exu.diagnostics.Warn('FEM.oldCSRformat', 'function ConvertDenseToCompressedRowMatrix(...) should not be used any more! use scipy sparse csr matrices in FEM module!')
-        warnedConvertDenseToCompressedRowMatrix = True
-
-    sparseMatrix = []
-    (nRows,nColumns) = denseMatrix.shape
-    for i in range(nRows):
-        for j in range(nColumns):
-            if denseMatrix[i,j] != 0.:
-                sparseMatrix += [[i,j,denseMatrix[i,j]]]
-    return np.array(sparseMatrix)
-
-
 
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1428,7 +1300,7 @@ class ObjectFFRFreducedOrderInterface:
         """save all data to a data filename; can be used to avoid loading femInterface and FE data
 
         Args:
-            fileName: string for path and file name without ending ==> ".npy" will be added
+            fileName: string for path and file name; without ending, ".npz" is added
             fileVersion: FOR EXPERTS: this allows to store in older format, will be recovered when loading; must be integer; version must by > 0; the default value will change in future!
 
         Returns:
@@ -1439,59 +1311,26 @@ class ObjectFFRFreducedOrderInterface:
 
         CreateDirectoryForFile(fileName+fileExtension) #(#2493)
 
-        if mode == 'NPY':
+        data = self.GetDictionary()
+        data['fileVersion'] = int(fileVersion)
+        data['type'] = 'ObjectFFRFreducedOrderInterface'
+        if mode == 'NPZ':
+            np.savez(fileName + fileExtension, **data)
+        if mode == 'PKL':
+            import pickle
             with open(fileName+fileExtension, 'wb') as f:
-                np.save(f, np.array([int(fileVersion)])) #array allows to add more data in future
-    
-                np.save(f, self.modeBasis)
-                np.save(f, self.trigList, allow_pickle=True)
-                np.save(f, self.postProcessingModes, allow_pickle=True)
-                np.save(f, self.massMatrixReduced)
-                np.save(f, self.stiffnessMatrixReduced)
-                
-                infoList = np.array([self.nModes, self.nNodes, self.dim3D, self.nODE2rot, self.nODE2rigid, self.nODE2FFRFreduced])
-                np.save(f, infoList)
-                np.save(f, str(self.rigidBodyNodeType), allow_pickle=True)
-    
-                np.save(f, self.xRef)
-    
-                np.save(f, self.inertiaLocal)
-                np.save(f, self.Mtt)
-                np.save(f, self.totalMass)
-                np.save(f, self.chiU)
-                np.save(f, self.chiUtilde)
-                np.save(f, self.mPsiTildePsi)
-                np.save(f, self.mPsiTildePsiTilde)
-                np.save(f, self.mPhitTPsi)
-                np.save(f, self.mPhitTPsiTilde)
-                np.save(f, self.mXRefTildePsi)
-                np.save(f, self.mXRefTildePsiTilde)
-                #np.save(f, self.PsiTilde) #large (3 x modeBasis)!, not needed
-                #np.save(f, self.Phit)
-                #np.save(f, self.PhitTM)
-                #np.save(f, self.xRefTilde)
-                #np.save(f, self.massMatrixFFRFreduced) #created when loaded; only needed for user functions
-        else:
-            data = self.GetDictionary()
-            data['fileVersion'] = int(fileVersion)
-            data['type'] = 'ObjectFFRFreducedOrderInterface'
-            if mode == 'NPZ':
-                np.savez(fileName + fileExtension, **data)
-            if mode == 'PKL':
-                import pickle
-                with open(fileName+fileExtension, 'wb') as f:
-                    pickle.dump(data, f) #not good: pickle.HIGHEST_PROTOCOL => switches always to newest protocol
-            elif mode == 'HDF5':
-                from exudyn.advancedUtilities import SaveDictToHDF5
-                SaveDictToHDF5(fileName+fileExtension, data)
+                pickle.dump(data, f) #not good: pickle.HIGHEST_PROTOCOL => switches always to newest protocol
+        elif mode == 'HDF5':
+            from exudyn.advancedUtilities import SaveDictToHDF5
+            SaveDictToHDF5(fileName+fileExtension, data)
                 
     def LoadFromFile(self, fileName, mode=None):
         """load all data (nodes, elements, ...) from a data filename previously stored with SaveToFile(...).
         this function is much faster than the text-based import functions
 
         Args:
-            fileName: string for path and file name without ending ==> ".npy" will be added
-            mode: choose between different file formats (NPY and NPZ); Note: NPY only works for Numpy 1.x, not for Numpy >= 2.0
+            fileName: string for path and file name; without ending, ".npz" is assumed
+            mode: the file format, None (from the ending), 'NPZ', 'PKL' or 'HDF5'
 
         Returns:
             loads data into fem (note that existing values are not overwritten!)
@@ -1501,40 +1340,7 @@ class ObjectFFRFreducedOrderInterface:
             
         
         fileVersion = None
-        if mode == 'NPY': 
-            with open(fileName+fileExtension, 'rb') as f:
-                fileVersion = int(np.load(f)[0])
-                if fileVersion == 1:
-                    self.modeBasis = np.load(f)
-                    self.trigList = np.load(f, allow_pickle=True).tolist()
-                    self.postProcessingModes = np.load(f, allow_pickle=True).item()
-                    self.massMatrixReduced = np.load(f)
-                    self.stiffnessMatrixReduced = np.load(f)
-        
-                    infoList = list(np.load(f))
-                    #exu.Print('list=',infoList)
-                    [self.nModes, self.nNodes, self.dim3D, self.nODE2rot, self.nODE2rigid, self.nODE2FFRFreduced] = infoList
-        
-                    self.rigidBodyNodeType = StrNodeType2NodeType(np.load(f, allow_pickle=True))
-        
-                    #this term is large, but currently needed for markers / constraints!
-                    self.xRef = np.load(f)
-        
-                    #reduced inertia terms
-                    self.inertiaLocal = np.load(f)
-                    self.Mtt = np.load(f)
-                    self.totalMass = np.load(f)
-                    self.chiU = np.load(f)
-                    self.chiUtilde = np.load(f)
-                    self.mPsiTildePsi = np.load(f)
-                    self.mPsiTildePsiTilde = np.load(f)
-                    self.mPhitTPsi = np.load(f)
-                    self.mPhitTPsiTilde = np.load(f)
-                    self.mXRefTildePsi = np.load(f)
-                    self.mXRefTildePsiTilde = np.load(f)
-                else:
-                    raise ValueError(f"Unsupported fileVersion in ObjectFFRFreducedOrderInterface.LoadFromFile (NPY): {fileVersion}")
-        elif mode == 'NPZ':
+        if mode == 'NPZ':
             with np.load(fileName+fileExtension, allow_pickle=True) as dictData:
                 self.SetWithDictionary(dictData)
         elif mode == 'PKL':
@@ -2080,60 +1886,35 @@ class FEMinterface:
         """save all data (nodes, elements, ...) to a data filename; this function is much faster than the text-based import functions; note that HDF5 and PKL formats lead to smaller files
 
         Args:
-            fileName: string for path and file name; if no ending is provided ==> ".npy" will be added and NumPy format will be used; alternatives: '.pkl' ending uses Python's pickle method (smaller files) and '.hdf5' uses the HDF5 file format, but requires the python package h5py to be installed!
-            fileVersion: FOR EXPERTS: this allows to store in older format, will be recovered when loading; must be integer; version must by > 0
-            mode: default: numpy format ('NPZ'); alternatives: 'HDF5' (requires h5py package) and 'PKL' (pickle); NPY (deprecated, under Numpy 1.x)
+            fileName: string for path and file name; if no ending is provided ==> ".npz" will be added and NumPy format will be used; alternatives: '.pkl' ending uses Python's pickle method (smaller files) and '.hdf5' uses the HDF5 file format, but requires the python package h5py to be installed!
+            fileVersion: FOR EXPERTS: the version stored in the file; must be integer > 0
+            mode: default: numpy format ('NPZ'); alternatives: 'HDF5' (requires h5py package) and 'PKL' (pickle)
 
         Returns:
             stores file
 
         Note:
-            test with 10-node tets and 86154 nodes, 50752 elements and 20 modes (incl. stress modes) gives the timings for save+load: [NPY: 2.10s, PKL: 0.76s, HDF5: 0.69s] and file sizes [NPY: 1032MB, PKL: 580MB, HDF5: 581MB]
+            test with 10-node tets and 86154 nodes, 50752 elements and 20 modes (incl. stress modes) gives the timings for save+load: [PKL: 0.76s, HDF5: 0.69s] and file sizes [PKL: 580MB, HDF5: 581MB]
         """
         [fileName, fileExtension, mode] = FileNameToMode(fileName, mode)
 
         CreateDirectoryForFile(fileName+fileExtension) #(#2493)
 
-        if mode == 'NPY': #only for numpy version < 2.0
-            with open(fileName+fileExtension, 'wb') as f:
-                if fileVersion>0:
-                    dataVersion = np.array([int(fileVersion)])
-                    np.save(f, dataVersion)
-    
-                np.save(f, self.nodes, allow_pickle=True) #allow_pickle=True for lists or dictionaries
-                np.save(f, self.elements, allow_pickle=True)
-                if fileVersion >= 2: #now as dict, allows to use None, numpy-array and scipy sparse matrix
-                    np.save(f, {'massMatrix':ScipySparseCSRtoCSR(self.massMatrix), 
-                                'stiffnessMatrix':ScipySparseCSRtoCSR(self.stiffnessMatrix),
-                                'type': 'sparseTriplets'}, 
-                            allow_pickle=True)
-                else:
-                    np.save(f, ScipySparseCSRtoCSR(self.massMatrix) )
-                    np.save(f, ScipySparseCSRtoCSR(self.stiffnessMatrix) )
-                np.save(f, self.surface, allow_pickle=True)
-                np.save(f, self.nodeSets, allow_pickle=True)
-                np.save(f, self.elementSets, allow_pickle=True)
-                np.save(f, self.modeBasis, allow_pickle=True)
-                np.save(f, self.eigenValues, allow_pickle=True)
-                np.save(f, self.postProcessingModes, allow_pickle=True)
-                if fileVersion >= 4:
-                    np.save(f, self.metaData, allow_pickle=True)
-        else:
-            data = self.GetDictionary()
-            data['fileVersion'] = fileVersion
-            data['type']  = 'FEMinterface'
-            #by NAME, so that the file can be read by any exudyn module, #2471
-            data['postProcessingModes'] = PostProcessingModesToStorage(self.postProcessingModes)
+        data = self.GetDictionary()
+        data['fileVersion'] = fileVersion
+        data['type']  = 'FEMinterface'
+        #by NAME, so that the file can be read by any exudyn module, #2471
+        data['postProcessingModes'] = PostProcessingModesToStorage(self.postProcessingModes)
 
-            if mode == 'NPZ':
-                np.savez(fileName + fileExtension, **data)
-            if mode == 'PKL':
-                import pickle
-                with open(fileName+fileExtension, 'wb') as f:
-                    pickle.dump(data, f) #not good: pickle.HIGHEST_PROTOCOL => switches always to newest protocol
-            elif mode == 'HDF5':
-                from exudyn.advancedUtilities import SaveDictToHDF5
-                SaveDictToHDF5(fileName+fileExtension, data)
+        if mode == 'NPZ':
+            np.savez(fileName + fileExtension, **data)
+        if mode == 'PKL':
+            import pickle
+            with open(fileName+fileExtension, 'wb') as f:
+                pickle.dump(data, f) #not good: pickle.HIGHEST_PROTOCOL => switches always to newest protocol
+        elif mode == 'HDF5':
+            from exudyn.advancedUtilities import SaveDictToHDF5
+            SaveDictToHDF5(fileName+fileExtension, data)
 
 
             
@@ -2144,7 +1925,8 @@ class FEMinterface:
 
         Args:
             fileName: string for path and file name; if no ending is provided ==> ".npz" will be added and NumPy format will be assumed; alternatives: '.pkl' ending uses Python's pickle method and '.hdf5' uses the HDF5 file format, but requires the python package h5py to be installed!
-            forceVersion: FOR EXPERTS: this allows to store in older format, will be recovered when loading; must be integer; for old files, use forceVersion=0
+            forceVersion: ignored; it applied to the NPY format of NumPy 1.x, which is no longer read
+            mode: the file format, None (from the ending), 'NPZ', 'PKL' or 'HDF5'
 
         Returns:
             loads data into fem (note that existing values are not overwritten!); returns file version or None if version is not available
@@ -2153,33 +1935,7 @@ class FEMinterface:
 
         fileVersion = None
         try:
-            if mode == 'NPY':
-                with open(fileName+fileExtension, 'rb') as f:
-                    fileVersion=forceVersion
-                    if forceVersion is None or forceVersion>0:
-                        versionData = np.load(f)
-                        #exu.Print('LoadFromFile:file version:', versionData)
-                        if forceVersion is None:
-                            fileVersion = int(versionData[0])
-                        
-                    self.nodes = np.load(f, allow_pickle=True).all()   #allow_pickle=True for lists or dictionaries; .all() for dictionaries
-                    self.elements = list(np.load(f, allow_pickle=True))#list(...) to convert into list again!
-                    if fileVersion >= 2:
-                        MK = np.load(f, allow_pickle=True).all()
-                        self.massMatrix = SparseTripletsToScipySparseCSR(MK['massMatrix'])
-                        self.stiffnessMatrix = SparseTripletsToScipySparseCSR(MK['stiffnessMatrix'])
-                    else:
-                        self.massMatrix = SparseTripletsToScipySparseCSR( np.load(f) )
-                        self.stiffnessMatrix = SparseTripletsToScipySparseCSR( np.load(f) )
-                    self.surface = list(np.load(f, allow_pickle=True))
-                    self.nodeSets =  list(np.load(f, allow_pickle=True))
-                    self.elementSets = list(np.load(f, allow_pickle=True))
-                    self.modeBasis = np.load(f, allow_pickle=True).all()
-                    self.eigenValues = np.array(list(np.load(f, allow_pickle=True))) #load as numpy array!
-                    self.postProcessingModes = np.load(f, allow_pickle=True).all()
-                    if fileVersion >= 4:
-                        self.metaData = np.load(f, allow_pickle=True).all()
-            elif mode == 'NPZ':
+            if mode == 'NPZ':
                 with np.load(fileName+fileExtension, allow_pickle=True) as dictData:
                     self.SetWithDictionary(dictData,fromNPZ=True)
             elif mode == 'PKL':
@@ -2196,7 +1952,7 @@ class FEMinterface:
             self.ConvertSurfaceLists2Numpy()  #in case that old format is loaded
                     
         except Exception as e:
-            exu.Print(f'\n\nFEMinterface.LoadFromFile(...) failed:\n{e}\n; check filename; if your data file is using old format, try with: LoadFromFile(self, fileName=..., forceVersion=0)\n')
+            exu.Print(f'\n\nFEMinterface.LoadFromFile(...) failed:\n{e}\n; check the file name\n')
             raise
         return fileVersion
 
@@ -2401,9 +2157,7 @@ class FEMinterface:
         self.massMatrix = np.loadtxt(fileName)
         self.massMatrix[:,0] -= 1 #convert 1-based indices to 0-based indices
         self.massMatrix[:,1] -= 1
-        
-        if not useOldCSRformat:
-            self.massMatrix = SparseTripletsToScipySparseCSR(self.massMatrix)
+        self.massMatrix = SparseTripletsToScipySparseCSR(self.massMatrix)
 
     def ReadStiffnessMatrixFromAbaqus(self, fileName, type='SparseRowColumnValue'):
         """read stiffness matrix from compressed row text format (exported from Abaqus)
@@ -2411,9 +2165,7 @@ class FEMinterface:
         self.stiffnessMatrix = np.loadtxt(fileName)
         self.stiffnessMatrix[:,0] -= 1 #convert 1-based indices to 0-based indices
         self.stiffnessMatrix[:,1] -= 1
-
-        if not useOldCSRformat:
-            self.stiffnessMatrix = SparseTripletsToScipySparseCSR(self.stiffnessMatrix)
+        self.stiffnessMatrix = SparseTripletsToScipySparseCSR(self.stiffnessMatrix)
 
     def GetBoundaryNodeSetsAsLists(self):
         """function to get all node sets in FEMinterface.nodeSet which have type 'boundary', e.g. made in function GetNodesOfNGsolveBoundary; can be directly used for HCB modes
@@ -2603,8 +2355,8 @@ class FEMinterface:
         if verbose: exu.Print("K.shape=",K.shape)
 
         #convert csr_matrix in NGsolve to exudyn sparse CSR np.array:
-        M1 = ScipySparseCSRtoCSR(M)
-        K1 = ScipySparseCSRtoCSR(K)
+        M1 = _ScipySparseToTriplets(M)
+        K1 = _ScipySparseToTriplets(K)
 
         nMK = M.shape[0] #get size of mass matrix; assume square matrix!
         #NGsolve sorts indices as x0x1x2...y0y1y2...z0z1z2...., but is needed as x0y0z0x1y1z1...
@@ -3443,21 +3195,13 @@ class FEMinterface:
     def ScaleMassMatrix(self, factor):
         """scale (=multiply) mass matrix with factor
         """
-        if useOldCSRformat:
-            self.massMatrix[:,2] *= factor
-        else:
-            CheckForSciPyMatrix(self.massMatrix, 'FEMinterface.ScaleMassMatrix')
-            self.massMatrix *= factor
+        self.massMatrix *= factor
 
 
     def ScaleStiffnessMatrix(self, factor):
         """scale (=multiply) stiffness matrix with factor
         """
-        if useOldCSRformat:
-            self.stiffnessMatrix[:,2] *= factor
-        else:
-            CheckForSciPyMatrix(self.stiffnessMatrix, 'FEMinterface.ScaleStiffnessMatrix')
-            self.stiffnessMatrix *= factor
+        self.stiffnessMatrix *= factor
 
         
     def AddElasticSupportAtNode(self, nodeNumber, springStiffness=[1e8,1e8,1e8]):
@@ -3472,11 +3216,9 @@ class FEMinterface:
         nCoordinate = nodeNumber * nodeSize
         #exu.Print("AddElasticSupportAtNode, nCoordinate=", nCoordinate)
         
-        #supports = []
         for i in range(nodeSize):
-            #supports += [[nCoordinate+i,nCoordinate+i,springStiffness[i]]]
-            self.stiffnessMatrix = AddEntryToCompressedRowSparseArray(self.stiffnessMatrix, nCoordinate+i,nCoordinate+i,springStiffness[i])
-        #np.vstack((self.stiffnessMatrix, np.array(supports))) #append supports to sparse matrix
+            self.stiffnessMatrix = self.stiffnessMatrix + scipy.sparse.coo_matrix(([springStiffness[i]], ([nCoordinate+i], [nCoordinate+i])),
+                                                                                  shape=self.stiffnessMatrix.shape).tocsr()
 
     def AddNodeMass(self, nodeNumber, addedMass):
         """modify mass matrix by adding a mass to a certain node, modifying directly the mass matrix
@@ -3489,11 +3231,9 @@ class FEMinterface:
         nodeSize = self.coordinatesPerNodeType[nodeTypeName]
 
         nCoordinate = nodeNumber * nodeSize
-        #supports = []
         for i in range(nodeSize):
-            #supports += [[nCoordinate+i,nCoordinate+i,addedMass]]
-            self.massMatrix = AddEntryToCompressedRowSparseArray(self.massMatrix, nCoordinate+i,nCoordinate+i,addedMass)
-        #np.vstack((self.massMatrix, np.array(supports))) #append supports to sparse matrix
+            self.massMatrix = self.massMatrix + scipy.sparse.coo_matrix(([addedMass], ([nCoordinate+i], [nCoordinate+i])),
+                                                                        shape=self.massMatrix.shape).tocsr()
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def CreateLinearFEMObjectGenericODE2(self, mbs, color=[0.9,0.4,0.4,1.]):
@@ -3825,7 +3565,7 @@ class FEMinterface:
             u.vec[:] = ResortIndicesExudyn2NGvector(np.array(q))
             a.AssembleLinearization(u.vec)
             Knonlinear = fODE2*csr_matrix( a.mat.CSR())#, copy=True )
-            Kexu = ScipySparseCSRtoCSR(Knonlinear)
+            Kexu = _ScipySparseToTriplets(Knonlinear)
             nMK = Knonlinear.shape[0] #get size of mass matrix; assume square matrix!
             ResortIndicesOfCSRmatrix(Kexu, nMK)
             MCK = exu.MatrixContainer()
@@ -4041,11 +3781,11 @@ class FEMinterface:
     
             
         if len(boundaryNodesWeights) != 0:
-            if len(boundaryNodesList) != len(boundaryNodesList):
+            if len(boundaryNodesWeights) != len(boundaryNodesList):
                 raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesWeights must be either empty or have same dimension as boundaryNodesList')
-                for i in range(len(boundaryNodesList)):
-                    if len(boundaryNodesWeights[i]) != len(boundaryNodesList[i]):
-                        raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesWeights and boundaryNodesList must have same dimension for every sublist')
+            for i in range(len(boundaryNodesList)):
+                if len(boundaryNodesWeights[i]) != len(boundaryNodesList[i]):
+                    raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesWeights and boundaryNodesList must have same dimension for every sublist')
             BNWlist = list(boundaryNodesWeights)
         else: #create boundaryNodesWeights
             BNWlist = []
@@ -4790,13 +4530,13 @@ class FEMinterface:
         """
         nNodes = self.NumberOfNodes()
         #nNodes = len(self.nodes['Position']) #old
-        (rows,columns) = CSRtoRowsAndColumns(self.massMatrix)
+        (rows,columns) = self.massMatrix.shape if self.massMatrix is not None else (0, 0)
         if rows != nNodes*3:
             exu.Print("ERROR: CheckConsistency: massMatrix rows different from nodes coordinates dimension")
         if columns != nNodes*3:
             exu.Print("ERROR: CheckConsistency: massMatrix columns different from nodes coordinates dimension")
 
-        (rows,columns) = CSRtoRowsAndColumns(self.stiffnessMatrix)
+        (rows,columns) = self.stiffnessMatrix.shape if self.stiffnessMatrix is not None else (0, 0)
         if rows != nNodes*3:
             exu.Print("ERROR: CheckConsistency: stiffnessMatrix rows different from nodes coordinates dimension")
         if columns != nNodes*3:
@@ -4814,15 +4554,16 @@ class FEMinterface:
             self.massMatrix = ReadMatrixFromAnsysMMF(fileName, verbose)
         else:
             M = np.loadtxt(fileName,delimiter=',')
-            self.massMatrix = ConvertDenseToCompressedRowMatrix(M)
+            self.massMatrix = _ScipySparseToTriplets(scipy.sparse.csr_matrix(M)) #the non-zero entries
 
         sorting = ReadMatrixDOFmappingVectorFromAnsysTxt(dofMappingVectorFile)
         if len(sorting) < max(self.massMatrix[:,0]):
             raise ValueError("ReadMassMatrixFromAnsys: dofMappingVectorFile and matrix size do not fit")
 
-        MapSparseMatrixIndices(self.massMatrix, sorting)
-        if not useOldCSRformat:
-            self.massMatrix = SparseTripletsToScipySparseCSR(self.massMatrix)
+        sorting = np.array(sorting)
+        self.massMatrix[:,0] = sorting[self.massMatrix[:,0].astype(int)] #rows and columns in the order of the nodes
+        self.massMatrix[:,1] = sorting[self.massMatrix[:,1].astype(int)]
+        self.massMatrix = SparseTripletsToScipySparseCSR(self.massMatrix)
 
     def ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse=True, verbose=False):
         """read stiffness matrix from CSV format (exported from Ansys)
@@ -4831,15 +4572,16 @@ class FEMinterface:
             self.stiffnessMatrix = ReadMatrixFromAnsysMMF(fileName, verbose) 
         else:
             K = np.loadtxt(fileName,delimiter=',')
-            self.stiffnessMatrix = ConvertDenseToCompressedRowMatrix(K)
+            self.stiffnessMatrix = _ScipySparseToTriplets(scipy.sparse.csr_matrix(K)) #the non-zero entries
 
         sorting = ReadMatrixDOFmappingVectorFromAnsysTxt(dofMappingVectorFile)
         if len(sorting) < max(self.stiffnessMatrix[:,0]):
             raise ValueError("ReadStiffnessMatrixFromAnsys: dofMappingVectorFile and matrix size do not fit")
 
-        MapSparseMatrixIndices(self.stiffnessMatrix, sorting)
-        if not useOldCSRformat:
-            self.stiffnessMatrix = SparseTripletsToScipySparseCSR(self.stiffnessMatrix)
+        sorting = np.array(sorting)
+        self.stiffnessMatrix[:,0] = sorting[self.stiffnessMatrix[:,0].astype(int)] #rows and columns in the order of the nodes
+        self.stiffnessMatrix[:,1] = sorting[self.stiffnessMatrix[:,1].astype(int)]
+        self.stiffnessMatrix = SparseTripletsToScipySparseCSR(self.stiffnessMatrix)
                     
     def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=False):
         """read nodal coordinates (exported from Ansys as .txt-File)

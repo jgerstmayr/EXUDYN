@@ -43,6 +43,7 @@ interactive
 kinematicTree
 lieGroupBasics
 machines
+materials
 misc.mainSystemExtensions
 particles
 physics

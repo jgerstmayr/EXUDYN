@@ -59,7 +59,7 @@ mbs.SetMaterialParameter(steel, 'damping.beta', 2e-4)
 - **The parameters of a type**: `name`; `density`, which belongs to no single physics (the mechanical mass and the
   thermal capacity $\rho c$ both use it); the parameters of its solid law, flat (`youngsModulus`, `poissonsRatio`);
   and **the further groups by physics as structure parameters**: `damping`, `plasticity`, `viscoelasticity`,
-  `damage`, `beamSection`, `plateSection`, `thermalExpansion`, `thermalConduction`, `thermalCapacity`. Each holds
+  `damage`, `thermalExpansion`, `thermalConduction`, `thermalCapacity`. Each holds
   **one law**, a small generated structure with its type and validated, named parameters (`LawDampingRayleigh`,
   `LawPlasticityJ2`, ...); a law is not a material and `AddMaterial` refuses it.
 - **The groups are independent**: every solid type combines with any damping, plasticity and thermal law, so there
@@ -78,7 +78,7 @@ mbs.SetMaterialParameter(steel, 'damping.beta', 2e-4)
 - An object checks at `Assemble` that the groups it needs are active, and refuses it with the object, the material
   and the group named ("ObjectSolidFEM 3: material 0 'steel': the solid law is not active (youngsModulus = 0)").
 - Inside, the groups are ordered by physics - `mechanical` (solid, plasticity, viscoelasticity, damage, damping,
-  beam, plate), `thermal` (expansion, conduction, capacity), later `electrical`, `magnetic`, `fluid` - as the
+  ), `thermal` (expansion, conduction, capacity), later `electrical`, `magnetic`, `fluid` - as the
   behaviors of an Abaqus material; a selection of groups (`StandardMaterial`, Section 5) names a physics or a group.
 
 The material types and the laws of the groups, by the names of their Python classes:
@@ -90,8 +90,6 @@ The material types and the laws of the groups, by the names of their Python clas
 | `viscoelasticity` | `LawViscoelasticMaxwell` (per branch: relative modulus and relaxation time) | solid elements |
 | `damage` (plan) | a scalar isotropic damage law | solid elements |
 | `damping` | **`LawDampingRayleigh`** ($\alpha$ mass-proportional, $\beta$ stiffness-proportional, objective) | solid elements; beams and plates later |
-| `beamSection` | `BeamSection` (Section 5); whether the material keeps this group is open (Q R1) | beams |
-| `plateSection` | `PlateSection` (Section 5); as `beamSection` (Q R1) | the thin plate |
 | `thermalExpansion` | **`LawThermalExpansion`** (isotropic coefficient, reference temperature) | thermal strain of the solid |
 | `thermalConduction`, `thermalCapacity` | `LawThermalConduction` (isotropic conductivity), `LawThermalCapacity` (specific heat) | the heat equation (later) |
 | electrical (plan) | piezoelectric (the coupling matrix $\mathbf{e}$, 3 x 6, the permittivity at constant strain), electrical conductivity | a piezoelectric solid |
@@ -181,13 +179,13 @@ have scalar parameters instead (Section 1).
 *What is missing in the two structures.*
 
 - `BeamSection`: nothing for the beams that use it - the couplings (eccentric centroid or shear centre) are entries of
-  the 6 x 6 matrices. Missing is only the **damping as a factor**: the full damping matrix is rarely known, a
-  stiffness-proportional factor $\beta$ (as the plate's `stiffnessProportionalDamping`) is what users have; proposed
-  as a member `stiffnessProportionalDamping` (default 0) added to `dampingMatrix` as $\beta\,\mathbf{C}$.
+  the 6 x 6 matrices, the damping is the 6 x 6 `dampingMatrix` $\mathbf{D}$ of the strain rates; no extra
+  stiffness-proportional factor (maintainer 2026-11-25, R4): $\mathbf{D}$ holds the damping of each deformation rate.
+  A 2D beam takes only $D_{00}$ (axial) and $D_{55}$ (bending about $z$) of it.
 - `BeamSectionGeometry`: the description says *visualization and contact*, but no contact reads it - the tube contacts
   (ObjectContactCurveCurve, ObjectContactCircleCurve, ...) have their own radii; the description is corrected to
-  *visualization*. A **tube** (inner radius) cannot be drawn, and a polygon has no hole; proposed: `crossSectionType`
-  `Tube` with `innerRadius`, if wanted (Q R3).
+  *visualization*. A **tube** (inner radius) cannot be drawn, and a polygon has no hole: `crossSectionType` `Tube` with
+  `innerRadius` (maintainer 2026-11-25, R3), drawn as two circles of `circleSegments` with their ends.
 - `PlateSection` does not exist (below).
 
 *The classes, bound like the other data structures.* `BeamSection`, `BeamSectionGeometry` and the new `PlateSection`
@@ -204,13 +202,16 @@ every member with its symbol, unit and description; the generated `PyStructuralE
 ObjectANCFCable2D, ObjectALEANCFCable2D and ObjectBeamGeometricallyExact2D get a parameter `sectionData` (a
 `BeamSection`, default None) in their item classes; their section parameters (`massPerLength`, `axialStiffness`,
 `bendingStiffness`, `shearStiffness`, `crossSectionInertia`, `axialDamping`, `bendingDamping`, `shearDamping`) default
-to None there. The `__init__` of the item class fills each parameter that is None from the section, or with 0 if no
-section is given:
+to None there. Exactly one way is given (maintainer 2026-11-25, R2): either `sectionData` and all section parameters
+None - the `__init__` of the item class fills them from the section -, or `sectionData` None and the section parameters
+given, those not given being 0 as today; a section together with any section parameter raises a ValueError naming the
+parameters:
 
 ```python
 section = em.BeamSectionFromMaterial(steel, em.RectangularSection(0.01, 0.002))   #exudyn.materials
 cable = ObjectANCFCable2D(length=0.1, sectionData=section, nodeNumbers=[n0, n1])   #EA, EI, rhoA from the section
-beam2D = ObjectBeamGeometricallyExact2D(sectionData=section, bendingDamping=0.01)   #a parameter given wins
+beam2D = ObjectBeamGeometricallyExact2D(sectionData=section, bendingDamping=0.01)   #ValueError: section and bendingDamping
+beam2D = ObjectBeamGeometricallyExact2D(axialStiffness=EA, bendingStiffness=EI, ...)  #as today, the others 0
 ```
 
 - The map is declared per parameter in `definitions/itemDefsObjects.py` (`fromSection='stiffnessMatrix[5][5]'` for the
@@ -227,8 +228,8 @@ beam2D = ObjectBeamGeometricallyExact2D(sectionData=section, bendingDamping=0.01
 
 *Plates.* `PlateSection`: `thickness` (1, 4 or 12 values, as the plate), `density`, `strainCoefficients` and
 `curvatureCoefficients` (lists of 3 x 3 matrices, as the plate), `massProportionalDamping`,
-`stiffnessProportionalDamping`, `bendingStiffnessProportionalDamping`. ObjectANCFThinPlate takes `sectionData` in its
-item class in the same way; `shells.ShellMesh` takes a `PlateSection` next to its `youngsModulus`, `poissonsRatio`,
+`stiffnessProportionalDamping`, `bendingStiffnessProportionalDamping` (the plate has these factors, not a matrix).
+ObjectANCFThinPlate takes `sectionData` in its item class in the same way, exactly one way; `shells.ShellMesh` takes a `PlateSection` next to its `youngsModulus`, `poissonsRatio`,
 `density` and `thickness` (exactly one of the two ways). `PlateSectionFromMaterial(material, thickness)` in
 `exudyn.materials` computes the coefficients of an isotropic plate (the code of `ShellMesh` moved there).
 
@@ -240,9 +241,9 @@ template without section parameters and a section is the short form. Without a t
 
 *Where material and geometry meet.* `BeamSectionFromMaterial(material, sectionGeometry)` in `exudyn.materials`
 computes a `BeamSection` from the solid law (E, $\nu$, density) and a `BeamSectionGeometry` - area, area moments and
-torsion constant of the polygon, the circle or the tube; the shear correction from the shape; the damping from the
-material's `LawDampingRayleigh` ($\beta\,\mathbf{C}$, $\alpha$ is mass-proportional and belongs to the object). It is
-the one place where material and geometry meet.
+torsion constant of the polygon, the circle or the tube; the shear correction from the shape; the damping matrix from
+the material's `LawDampingRayleigh` ($\mathbf{D} = \beta\,\mathbf{C}$; $\alpha$ is mass-proportional and belongs to the
+object). It is the one place where material and geometry meet.
 
 **FEMinterface.** The methods that take material numbers today also take a material:
 `ImportMeshFromNGsolve(mesh, material=None, density=None, youngsModulus=None, poissonsRatio=None, ...)`,
@@ -253,18 +254,15 @@ The old arguments default to None, exactly one way must be given, both is refuse
 decided after a release (M10). Several regions: a material per element set
 (`{'steel': material1, 'aluminium': material2}`), with the element sets of the NGsolve import (RG22.1.3).
 
-**`NGSolveKirchhoffMaterial`** (M15) is the class `KirchhoffMaterial` of `exudyn.FEM` under a name that says what it
-is: the material data carrier of the NGsolve workflow of `FEMinterface` - one linear elastic material, or with
-`materials=` and `fes=` the NGsolve coefficient functions of several regions - with its attributes and methods
-(`youngsModulus`, `poissonsRatio`, `density`, `planeStress`, `elasticityTensor`, `Strain2Stress`,
-`StrainVector2StressVector`, ...). It is not a material item and is not converted to one; its docstring says so and
-points to the material types. `KirchhoffMaterial` stays as a second Python name of the same class
-(`KirchhoffMaterial = NGSolveKirchhoffMaterial`), so that every script using it - 20 files of `python/`, several of
-them with several regions - runs unchanged. The functions of `FEMinterface` that take it today keep taking it, next
-to a material.
-
-The reasons: the class is bound to NGsolve (coefficient functions per region, `fes`), and a dict subclass holding both
-forms would mix the two workflows instead of separating them.
+**`KirchhoffMaterial`** (M15, as decided by D5 of [FEMredesign.md](FEMredesign.md), maintainer 2026-11-25) keeps its
+name and moves to `exudyn/FEM/ngsolveInterface.py`: the material data carrier of the NGsolve workflow of
+`FEMinterface` - one linear elastic material, or with `materials=` and `fes=` the NGsolve coefficient functions of
+several regions - with its attributes and methods (`youngsModulus`, `poissonsRatio`, `density`, `planeStress`,
+`elasticityTensor`, `Strain2Stress`, `StrainVector2StressVector`, ...). It is not a material item and is not converted
+to one; its docstring says so and points to the material types. Every function that takes it also takes a material
+item (RG25.6); once the material items cover the several regions of the NGsolve import, `KirchhoffMaterial` is
+deprecated in 1.14.x with expiry 2031. No rename: a rename followed by a deprecation would give users a third name for
+one class.
 
 **Standard materials** (M13). A small database of common materials in `exudyn.materials`, with the density,
 Young's modulus and Poisson's ratio - typical values at room temperature for examples and first models, not design
@@ -288,6 +286,15 @@ mesh = fem.ImportMeshFromNGsolve(..., material=em.StandardMaterial(em.MaterialNa
 | `Copper` | 8960 | 120 | 0.34 |
 | `Glass` (soda-lime) | 2500 | 72 | 0.22 |
 | `Concrete` | 2400 | 30 | 0.20 |
+| `ABS` | 1050 | 2.3 | 0.35 |
+| `PLA` | 1240 | 3.5 | 0.36 |
+| `PMMA` | 1190 | 3.2 | 0.37 |
+| `Rubber` (soft, natural) | 1100 | 0.001 | 0.49 |
+
+The plastics are nominal values of unfilled grades at room temperature (maintainer 2026-11-25); they creep and depend
+on the temperature and, printed, on the direction. `Rubber` is linear only for small strains, with $E$ = 1 MPa
+(Shore A about 40); for large strains `MaterialSolidNeoHooke` with the same $E$ and $\nu$, and with $\nu$ = 0.49 the
+solid elements need `meanDilatation` against locking.
 
 - `MaterialName` is a Python `Enum` in `exudyn.materials`; a string of the same name is accepted.
 - `StandardMaterial(materialName, groups=None, name=None)` returns a `MaterialSolidBasic`: the density, which every
@@ -320,7 +327,7 @@ As test models (user features):
 - `StandardMaterial` for each `MaterialName`, with and without `groups`, the refusal of a group without data;
 - `BeamSectionFromMaterial` for a rectangle, a circle and a polygon against the closed forms; a beam fed by it equal to
   one with the numbers given directly; `FEMinterface` with a material equal to the old arguments and to
-  `NGSolveKirchhoffMaterial`, and `KirchhoffMaterial` being the same class;
+  a `KirchhoffMaterial`;
 - each law against its closed form: the stress and the tangent at a given $\Fm$, the tangent against central
   differences of the stress, the strain energy against the integral of the stress along a path;
 - the symbolic user law reproducing a built-in law to round-off;
@@ -344,7 +351,7 @@ by hand; `materialItemsTest.py` compares the classes with the C++ defaults.
 | RG22.1.7 (with the former RG22.3.3) | `MaterialSolidUser` (symbolic), the Python law for experiments |
 | RG22.3.4 | `plasticity` (J2) and `viscoelasticity` (Maxwell) with the history variables of the elements; `damage` later |
 | RG22.3.5 | the sections (Section 5, revised 2026-11-25): `BeamSection`, `BeamSectionGeometry` and the new `PlateSection` as bound C++ classes (`pybindStructuralElements.py`); `sectionData` in the item classes of the cables, the 2D beams and the plate, filling their scalar parameters; `beamSection=` of the beam generators, `PlateSection` in `ShellMesh`; `exudyn.materials` with `BeamSectionFromMaterial`, `PlateSectionFromMaterial` |
-| RG22.3.6 | `FEMinterface` taking a material; `KirchhoffMaterial` renamed `NGSolveKirchhoffMaterial`, the old name kept (Section 5) |
+| RG22.3.6 | `FEMinterface` taking a material; `KirchhoffMaterial` kept in `ngsolveInterface.py` (Section 5, D5); done with RG25.6 |
 | RG22.3.7 | the standard materials: `MaterialName`, `StandardMaterial` with `groups` (M13) |
 | later | `electrical` (piezoelectric), `magnetic`, `fluid` |
 
@@ -378,7 +385,7 @@ and `thermalCapacity` come with the heat equation of the solid, RG22.3.8.
 |---|---|
 | M1 | One material with groups by physics, not one item type per combination of laws; the material types of M14 carry the groups. |
 | M2 | The groups ordered by physics inside; a group is considered only if active (M8, Section 3). |
-| M3 | Beams and plates as section groups in the material, built on the existing `BeamSection`/`BeamSectionGeometry`; the beam structures homogenized later (Section 5). |
+| M3 | Beams and plates on `BeamSection`/`PlateSection`, computed from a material by the helpers of `exudyn.materials`; the material has no section groups (R1, 2026-11-25; before: section groups in the material) (Section 5). |
 | M4 | Beams and the plate fed from a material by Python helpers; `FEMinterface` takes a material, its old arguments default to None; the hydraulic actuator is not considered. |
 | M5 | Looked up by index, with a change counter that makes objects recompute their precomputed constants. |
 | M6 | The Python classes of the material and its laws in `exudyn.itemInterface`, the helpers in `exudyn.materials`. |
@@ -391,14 +398,16 @@ and `thermalCapacity` come with the heat equation of the solid, RG22.3.8.
 | M13 | A database of standard materials with density, Young's modulus and Poisson's ratio, `MaterialName`, and the selection of groups (Section 5). |
 
 | M14 | Material types named by their solid law (`MaterialSolidBasic`, later `MaterialSolidNeoHooke`, ...), item classes as the object types are, with the other groups as structure parameters (`LawDampingRayleigh`, ...); no general class `Material`, which would bind the models to today's structure, so that a more general interface can be added later (Q8, Section 3). |
-| M15 | `KirchhoffMaterial` renamed `NGSolveKirchhoffMaterial`, the data carrier of the NGsolve workflow, not a material item; `KirchhoffMaterial` kept as a Python name of it, so that old scripts with one or several materials run unchanged (Q6, Section 5). |
+| M15 | `KirchhoffMaterial` keeps its name, the data carrier of the NGsolve workflow in `ngsolveInterface.py`, not a material item; deprecated in 1.14.x with expiry 2031 once the material items cover its uses (D5 of FEMredesign.md, 2026-11-25; before: renamed `NGSolveKirchhoffMaterial` with an alias) (Section 5). |
 
-## 10. Open questions (2026-11-25, the sections of Section 5)
+## 10. Decisions on the sections (maintainer 2026-11-25)
 
-| # | question | recommendation |
+| # | question | decision |
 |---|---|---|
-| R1 | Do the material types keep the groups `beamSection` and `plateSection` (M3), now that every beam and the plate take a `BeamSection`/`PlateSection` directly? | Drop them: a section is a material in a geometry, so two steel beams of different sections would be two materials, and the beams would read their section from a material index while they take `sectionData`; `BeamSectionFromMaterial` and `PlateSectionFromMaterial` are the link. M3 then reads: *beams and plates on `BeamSection`/`PlateSection`, computed from a material by the helpers of `exudyn.materials`*. |
-| R2 | A section and a scalar parameter both given (`sectionData=s, bendingDamping=0.01`): the scalar wins, or refused? | The scalar wins: the damping and the inertia are often set apart from the section. |
-| R3 | A tube in `BeamSectionGeometry` (`crossSectionType` `Tube`, `innerRadius`)? | Yes; the tube contacts and the coaster draw their beams as tubes. |
-| R4 | `BeamSection.stiffnessProportionalDamping` ($\beta$, added as $\beta\,\mathbf{C}$ to the damping matrix)? | Yes; the factor is what users know. |
-| R5 | `KirchhoffMaterial`: M15 (renamed, old name kept) or deprecated with expiry? | Decision D5 of [FEMredesign.md](FEMredesign.md); its place is the NGsolve file of the package `exudyn.FEM`. |
+| R1 | the material groups `beamSection` and `plateSection` (M3) | dropped: beams and plates take a `BeamSection`/`PlateSection`, `BeamSectionFromMaterial` and `PlateSectionFromMaterial` are the link; M3 revised |
+| R2 | a section and a scalar section parameter both given | refused (ValueError): either the section with all section parameters None, or no section and the parameters, those not given 0 |
+| R3 | a tube in `BeamSectionGeometry` | yes: `crossSectionType` `Tube` with `innerRadius` |
+| R4 | `BeamSection.stiffnessProportionalDamping` | no: the `dampingMatrix` holds the damping of each deformation rate; a 2D beam takes $D_{00}$ and $D_{55}$ |
+| R5 | `KirchhoffMaterial` | D5 of FEMredesign.md: the name kept, in `ngsolveInterface.py`, deprecated in 1.14.x (M15 revised) |
+
+Further (maintainer 2026-11-25): the standard materials get the plastics ABS, PLA, PMMA and a soft rubber (Section 5).

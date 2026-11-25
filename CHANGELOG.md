@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 837 | 1.13.906 |
+| 1.13 | Newborn | 840 | 1.13.909 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.909** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes: the check of boundaryNodesWeights against boundaryNodesList never runs (#3722)
+  - description: The comparison len(boundaryNodesList) != len(boundaryNodesList) is always False and the check of each sublist was indented inside its raise, so weights that do not fit the node lists failed later with an IndexError or gave wrong modes. Fixed: both checks run and raise a ValueError; tested in libraryErrorsTest. revision2026c step RG25.5, FEMredesign.md section 4.1.
+  - **notes:** ComputeHurtyCraigBamptonModes raises a ValueError for boundaryNodesWeights that do not fit boundaryNodesList; the check never ran.
+  - date resolved: **2026-11-25 15:55**, date raised: 2026-11-25
+- **1.13.908** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: the old formats removed - useOldCSRformat and its helpers, WarnNumpy2 and the NPY file mode, the SciPy checks; SciPy required at the import (#3721)
+  - description: Before the move into the package exudyn.FEM: the old internal sparse format of before 1.8.69 (useOldCSRformat, CSRtoScipySparseCSR, ScipySparseCSRtoCSR, ConvertDenseToCompressedRowMatrix, AddEntryToCompressedRowSparseArray, CSRtoRowsAndColumns, MapSparseMatrixIndices), the NPY file mode of NumPy 1.x with WarnNumpy2, and the SciPy checks (scipyInstalled, CheckForSciPy...) are removed; the module imports SciPy at the top and raises an ImportError naming SciPy without it. Decided by the maintainer 2026-11-25 (FEMredesign.md Q1, D11, D12); revision2026c step RG25.9.
+  - **notes:** exudyn.FEM needs SciPy and says so at the import; the NPY file format of NumPy 1.x is no longer read or written (NPZ is the default), and the old internal sparse format of before 1.8.69 with its helpers (useOldCSRformat, CSRtoScipySparseCSR, ScipySparseCSRtoCSR, ConvertDenseToCompressedRowMatrix, AddEntryToCompressedRowSparseArray, CSRtoRowsAndColumns, MapSparseMatrixIndices) and the SciPy and NumPy checks are removed.
+  - date resolved: **2026-11-25 15:55**, date raised: 2026-11-25
+- **1.13.907** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.materials: StandardMaterial and MaterialName, a database of standard materials including plastics and rubber (#3720)
+  - description: The module exudyn.materials with MaterialName and StandardMaterial(materialName, groups=None, name=None), which returns a MaterialSolidBasic with the density, Young's modulus and Poisson's ratio of steel, stainless steel, cast iron, aluminium, titanium, copper, glass, concrete, ABS, PLA, PMMA and a soft rubber, nominal values at room temperature; groups select the data, a group without data raises. revision2026c step RG22.3.7, materials.md M13.
+  - **notes:** exudyn.materials.StandardMaterial(MaterialName.Steel) gives a MaterialSolidBasic with the density, Young's modulus and Poisson's ratio of a common material - steels, cast iron, aluminium, titanium, copper, glass, concrete, ABS, PLA, PMMA and a soft rubber -, typical values at room temperature for examples and first models.
+  - date resolved: **2026-11-25 15:55**, date raised: 2026-11-25
 - **1.13.906** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` explicitLieGroupMBSTest and coordinateVectorConstraintGenericODE2 fail when run alone with a redirected output directory (#3719)
   - description: Run directly with EXUDYN\_OUTPUTDIRECTORY, explicitLieGroupMBSTest wrote its sensors to files in the redirected folder and read them back with numpy from the relative path, and coordinateVectorConstraintGenericODE2 plotted a reference file that no script writes. Fixed: the sensors keep their values in memory and mbs.PlotSensor shows them; the missing reference is no longer plotted.
   - **notes:** explicitLieGroupMBSTest and coordinateVectorConstraintGenericODE2 run alone with a redirected output directory: their sensors keep the values in memory for the plots.
