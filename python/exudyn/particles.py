@@ -106,7 +106,7 @@ def CreateParticlesInBox(minPointBox, maxPointBox, minRadius, maxRadius=None,
                     minPointBox[1] + radius <= position[1] <= maxPointBox[1] - radius and
                     minPointBox[2] + radius <= position[2] <= maxPointBox[2] - radius):
                     
-                    exudyn.Print('WARNING: CreateParticlesInBox: particle not inside box: p=',position,', r=', radius)
+                    exudyn.diagnostics.Warn('particles.outsideBox', 'CreateParticlesInBox: particle not inside box: p= ' + str(position) + ' , r= ' + str(radius))
 
                 # Append the particle's position and radius as a tuple
                 listPR.append((np.array(position), radius))

@@ -242,11 +242,11 @@ void PyProcessRendererControlQueue()
 		}
 		catch (const pybind11::error_already_set& ex)
 		{
-			PyWarning("Error in the user function of the buttons and sliders, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
+			PyWarning("renderer.callbackFailed", "Error in the user function of the buttons and sliders, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
 		}
 		catch (const EXUexception& ex)
 		{
-			PyWarning("Error in the user function of the buttons and sliders, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
+			PyWarning("renderer.callbackFailed", "Error in the user function of the buttons and sliders, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
 		}
 	}
 	deactivateGlobalPyRuntimeErrorFlag = false;
@@ -292,7 +292,7 @@ void PyProcessPythonProcessQueue()
 		catch (pybind11::error_already_set& ex)
 		{
             PyProcessSetResult(-2); //error
-			PyWarning("Error when executing process " + ProcessID::GetTypeString(processID) + +"':\n" + STDstring(ex.what()) + "\n; maybe a module is missing!");
+			PyWarning("renderer.processFailed", "Error when executing process " + ProcessID::GetTypeString(processID) + ":\n" + STDstring(ex.what()) + "\n; maybe a module is missing!");
 			deactivateGlobalPyRuntimeErrorFlag = false;
             // Discard the Python error using Python APIs, using the C++ magic
             // variable __func__. Python already knows the type and value and of the
@@ -304,7 +304,7 @@ void PyProcessPythonProcessQueue()
 		{
             PyProcessSetResult(-2); //error
             //EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
-			PyWarning("Error when executing process " + ProcessID::GetTypeString(processID) +
+			PyWarning("renderer.processFailed", "Error when executing process " + ProcessID::GetTypeString(processID) +
 				":\n" + STDstring(ex.what()) + "\n; maybe a module is missing!!");
 			deactivateGlobalPyRuntimeErrorFlag = false;
 			throw; //avoid multiple exceptions trown again 
@@ -314,7 +314,7 @@ void PyProcessPythonProcessQueue()
 		{
             PyProcessSetResult(-2); //error
             //EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
-			PyWarning("Error when executing process " + ProcessID::GetTypeString(processID) + "\nmaybe a module is missing and check your Python code!!");
+			PyWarning("renderer.processFailed", "Error when executing process " + ProcessID::GetTypeString(processID) + "\nmaybe a module is missing and check your Python code!!");
 		}
 		//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); 
 		deactivateGlobalPyRuntimeErrorFlag = false;
@@ -348,21 +348,21 @@ void PyProcessExecutableStringQueue()
 		catch (const pybind11::error_already_set& ex)
 		{
 			//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); 
-			PyWarning("Error when executing '" + STDstring(execStr) + "':\n" + STDstring(ex.what()) + "\n; maybe a module is missing!");
+			PyWarning("renderer.executeFailed", "Error when executing '" + STDstring(execStr) + "':\n" + STDstring(ex.what()) + "\n; maybe a module is missing!");
 			deactivateGlobalPyRuntimeErrorFlag = false;
 			throw; //avoid multiple exceptions trown again; see notes in pybind11: Any Python error must be thrown or cleared, or Python/pybind11 will be left in an invalid state
 		}
 		catch (const EXUexception& ex)
 		{
 			//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
-			PyWarning("Error when executing '" + STDstring(execStr) + "':\n" + STDstring(ex.what()) + "\n; maybe a module is missing!!");
+			PyWarning("renderer.executeFailed", "Error when executing '" + STDstring(execStr) + "':\n" + STDstring(ex.what()) + "\n; maybe a module is missing!!");
 			deactivateGlobalPyRuntimeErrorFlag = false;
 			throw; //avoid multiple exceptions trown again see notes in pybind11: Any Python error must be thrown or cleared, or Python/pybind11 will be left in an invalid state
 		}
 		catch (...) //any other exception
 		{
 			//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
-			PyWarning("Error when executing '" + STDstring(execStr) + "'\nmaybe a module is missing and check your Python code!!");
+			PyWarning("renderer.executeFailed", "Error when executing '" + STDstring(execStr) + "'\nmaybe a module is missing and check your Python code!!");
 		}
 		//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); 
 		deactivateGlobalPyRuntimeErrorFlag = false;
@@ -414,14 +414,14 @@ void PyProcessRendererKeyQueue()
 					catch (const pybind11::error_already_set& ex)
 					{
 						//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
-						PyWarning("Error when executing key press function with key " + EXUstd::ToString(key) + "':\n" + STDstring(ex.what()) + "\n; check function parameters!");
+						PyWarning("renderer.keyPressCallbackFailed", "Error when executing key press function with key " + EXUstd::ToString(key) + ":\n" + STDstring(ex.what()) + "\n; check function parameters!");
 						deactivateGlobalPyRuntimeErrorFlag = false;
 						throw; //avoid multiple exceptions trown again (don't know why!)!
 					}
 					catch (const EXUexception& ex)
 					{
 						//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
-						PyWarning("Error when executing key press function with key " + EXUstd::ToString(key) + "':\n" + STDstring(ex.what()) + "\n; check function parameters!");
+						PyWarning("renderer.keyPressCallbackFailed", "Error when executing key press function with key " + EXUstd::ToString(key) + ":\n" + STDstring(ex.what()) + "\n; check function parameters!");
 						deactivateGlobalPyRuntimeErrorFlag = false;
 						throw; //avoid multiple exceptions trown again (don't know why!)!
 						//throw(ex); //avoid multiple exceptions trown again (don't know why!)!
@@ -429,7 +429,7 @@ void PyProcessRendererKeyQueue()
 					catch (...) //any other exception
 					{
 						//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
-						PyWarning("Error when executing key press function with key " + EXUstd::ToString(key) + "\n; check function parameters!");
+						PyWarning("renderer.keyPressCallbackFailed", "Error when executing key press function with key " + EXUstd::ToString(key) + "\n; check function parameters!");
 					}
 					//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
 				}

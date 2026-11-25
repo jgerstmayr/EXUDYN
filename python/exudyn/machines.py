@@ -974,7 +974,7 @@ class RollerChainDrive:
         for (k, sp) in enumerate(self.sprockets):
             dist = min(cMath.norm(q - self.centers[k]) for q in self.pinPositions)
             if dist < sp.pitchRadius*(1 - 1e-9) - 0.5*chain.rollerDiameter:
-                exu.Print('WARNING: RollerChainDrive: a pin lies inside sprocket ' + str(k) + '; give slackSide or nLinks')
+                exu.diagnostics.Warn('machines.pinInsideSprocket', 'RollerChainDrive: a pin lies inside sprocket ' + str(k) + '; give slackSide or nLinks')
 
     @staticmethod
     def CenterDistance(chain, nTeeth0, nTeeth1, nLinks):

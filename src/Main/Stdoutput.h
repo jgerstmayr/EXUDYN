@@ -109,7 +109,10 @@ void SysError(std::string error_msg, PyErrorType errorType = PyErrorType::intern
 
 void PyError(std::string error_msg, PyErrorType errorType = PyErrorType::runtimeError); //!< prints a formated python error message (+log file, etc.); 'error_msg' shall only contain the error information, do not write "Python ERROR: ..." or similar; errorType selects the Python exception (#2432)
 
-void PyWarning(std::string warning_msg); //!< prints a formated python warning message (+log file, etc.); 'warning_msg' shall only contain the warning information, do not write "Python WARNING: ..." or similar
+//! a warning: counted and stored in exudyn.diagnostics.warnings under event, its class '<area>.<name>' (e.g.
+//! 'solver.minimumStepSize'), and printed for the first maxPrintedEvents of each event, with the file and line of the
+//! user's script, unless exudyn.config.suppressWarnings; message is the information only, without "WARNING"
+void PyWarning(const std::string& event, const std::string& message);
 
 void StopRendererOnError(); //!< raise globalPyRuntimeErrorFlag, which shuts the renderer down, unless the renderer itself asked for errors to be survivable (#2531)
 
@@ -125,7 +128,7 @@ void PyDeprecated(const std::string& source, const std::string& name, const std:
 //which catches it where the file is known. That covers every helper, including the 1100+ macro
 //sites that could never pass a file. PyWarning keeps the overload, because a warning throws
 //nothing and that catch can never see it.
-void PyWarning(std::string warning_msg, std::ofstream& file); //!< prints a formated python warning message (+log file, etc.); 'warning_msg' shall only contain the warning information, do not write "Python WARNING: ..." or similar; additionally writes to file if file.is_open()=true
+void PyWarning(const std::string& event, const std::string& message, std::ofstream& file); //!< PyWarning, printed also to file if file.is_open()
 
 
 void PyGetCurrentFileInformation(std::string& fileName, Index& lineNumber); //!< retrieve current parsed file information from python (for error/warning messages...)

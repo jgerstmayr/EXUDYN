@@ -27,9 +27,9 @@
    "fingerprint": "05680455be7f"
   },
   "MarkerBeamCurve": {
-   "checked": "2026-11-24",
+   "checked": "2026-11-25",
    "by": "Claude-JG",
-   "fingerprint": "512a58cb3e37"
+   "fingerprint": "b26ef12dddf1"
   },
   "MarkerBodiesRelativeRotationCoordinate": {
    "checked": "2026-11-14",
@@ -332,9 +332,9 @@
    "fingerprint": "eb7c90e1fdff"
   },
   "ObjectContactCircleCurve": {
-   "checked": "2026-11-23",
+   "checked": "2026-11-25",
    "by": "Claude-JG",
-   "fingerprint": "494f7dcc9179"
+   "fingerprint": "126ff5a3d88e"
   },
   "ObjectContactConvexConvex": {
    "checked": "2026-11-18",
@@ -342,9 +342,9 @@
    "fingerprint": "607bbd25112f"
   },
   "ObjectContactConvexRoll": {
-   "checked": "2026-11-22",
+   "checked": "2026-11-25",
    "by": "Claude-JG",
-   "fingerprint": "3a741fdab41d"
+   "fingerprint": "ce9c0ab4d9c8"
   },
   "ObjectContactCoordinate": {
    "checked": "2026-11-08",
@@ -407,9 +407,9 @@
    "fingerprint": "395ef68b7b01"
   },
   "ObjectFFRF": {
-   "checked": "2026-11-12",
+   "checked": "2026-11-25",
    "by": "Claude-JG",
-   "fingerprint": "4c0f1308e4b2"
+   "fingerprint": "f0ba0a9e38d4"
   },
   "ObjectFFRFreducedOrder": {
    "checked": "2026-11-20",

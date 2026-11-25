@@ -192,7 +192,7 @@ def CompleteInertiasFromMeshes(robotData, density=1000., verbose=1):
             link['inertiaCOM'] = _CorrectedInertia(link['inertiaCOM'])
             problems = [problem + ' (corrected)' for problem in problems]
         elif verbose > 0:
-            exudyn.Print('WARNING: CompleteInertiasFromMeshes: link', link['name'], 'has neither a mass nor meshes')
+            exudyn.diagnostics.Warn('robotics.urdfInertia', 'CompleteInertiasFromMeshes: link ' + str(link['name']) + ' has neither a mass nor meshes')
         link['inertiaProblems'] = problems
     return result
 
@@ -370,7 +370,7 @@ def GetURDFrobotData(robot,
         hasPymeshlab = True
     except ImportError:
         if verbose > 0: 
-            exudyn.Print('WARNING: GetURDFrobotData: import of pymeshlab failed. You have to do "pip install pymeshlab" in order to enable visualization!')
+            exudyn.diagnostics.Warn('robotics.pymeshlabMissing', 'GetURDFrobotData: import of pymeshlab failed. You have to do "pip install pymeshlab" in order to enable visualization!')
     
     linkName2Index = {}
     index2linkName = [None]*len(robot.links)
@@ -610,7 +610,7 @@ def GetURDFrobotData(robot,
                     points = (T[:3, :3] @ (mesh.vertex_matrix() * scene.scale).T).T + T[:3, 3]
                     target += [{'type': 'mesh', 'points': points, 'triangles': np.array(mesh.face_matrix())}]
                 elif verbose > 0:
-                    exudyn.Print('WARNING: GetURDFrobotData: collision geometry', scene.stype, 'of link', link.name, 'is ignored')
+                    exudyn.diagnostics.Warn('robotics.urdfGeometry', 'GetURDFrobotData: collision geometry ' + str(scene.stype) + ' of link ' + str(link.name) + ' is ignored')
 
     for linkDict in linkList:
         if densityForInertiaEstimation is not None and linkDict['mass'] <= 0 and np.max(np.abs(linkDict['inertiaCOM'])) == 0:
@@ -620,7 +620,7 @@ def GetURDFrobotData(robot,
         problems = _InertiaProblems(linkDict['mass'], linkDict['inertiaCOM'])
         linkDict['inertiaProblems'] = problems
         if len(problems) != 0 and verbose > 0:
-            exudyn.Print('WARNING: GetURDFrobotData: link', linkDict['name'] + ':', '; '.join(problems))
+            exudyn.diagnostics.Warn('robotics.urdfInertia', 'GetURDFrobotData: link ' + str(linkDict['name']) + ': ' + '; '.join(problems))
 
     robotData = {'linkList': linkList,
             'baseLinkNames': baseLinkNames,
@@ -959,7 +959,7 @@ def ConvexHullOfMesh(points, triangles, name='', verbose=1):
     tri = points[triangles]
     ratio = abs(np.sum(np.einsum('ij,ij->i', tri[:, 0], np.cross(tri[:, 1], tri[:, 2])))/6)/hull.volume
     if ratio < 0.98 and verbose > 0:
-        exudyn.Print('WARNING: the collision mesh', name, 'is not convex: volume/hull =', round(ratio, 3), '; its convex hull is used')
+        exudyn.diagnostics.Warn('robotics.nonConvexMesh', 'ConvexHullOfMesh: the collision mesh ' + str(name) + ' is not convex: volume/hull = ' + str(round(ratio, 3)) + ' ; its convex hull is used')
     indices = np.zeros(len(points), dtype=int)
     indices[hull.vertices] = np.arange(len(hull.vertices))
     hullTriangles = []
@@ -1140,7 +1140,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
         for visual in link.findall('visual'):
             mesh = visual.find('geometry/mesh')
             if mesh is None:
-                exudyn.Print('WARNING: LoadURDFgraphics: link ' + str(link.get('name')) + ': only meshes are loaded')
+                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: link ' + str(link.get('name')) + ': only meshes are loaded')
                 continue
             fileName = mesh.get('filename')
             if fileName.startswith('package://'):
@@ -1148,7 +1148,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
             elif not os.path.isabs(fileName):
                 fileName = os.path.join(os.path.dirname(os.path.abspath(urdfFile)), fileName)
             if not fileName.lower().endswith('.stl'):
-                exudyn.Print('WARNING: LoadURDFgraphics: ' + fileName + ' skipped; only STL files are read')
+                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; only STL files are read')
                 continue
             rgba = [0.6, 0.6, 0.6, 1.]
             material = visual.find('material')

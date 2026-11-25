@@ -15415,7 +15415,8 @@ definitions.append(ItemDefinition(
     The force $\LU{0}{\fv}$ acts on marker 0 at the contact point, with its torque about $\LU{0}{\pv}_{m0}$ by the
     rotation Jacobian of the marker; the curve gets $-\LU{0}{\fv}$ at the curve point $s^*$, and with friction or a user
     function the torque about it by the rotation Jacobian of its frame. Without a force, the curve is not evaluated
-    with its Jacobians. The Jacobian is computed numerically.
+    with its Jacobians. The Jacobian is analytic, with the change of the closest points, of the normal and of the
+    contact point by the coordinates; with a contactForceUserFunction it is computed numerically.
     """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeContact,
@@ -15548,7 +15549,10 @@ mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mCurve], nodeNumbe
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',
-            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='ComputeLocalJacobianODE2',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2',
+            description=r'the analytic Jacobian of the contact; false with a contactForceUserFunction or a circle marker without the derivative of its Jacobian, which the system differentiates numerically'),
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),

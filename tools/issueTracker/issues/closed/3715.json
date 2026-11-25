@@ -2,10 +2,14 @@
   "number": 3715,
   "title": "Test models without a SolutionViewer still write coordinatesSolution.txt in the test suite",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "LOW",
   "description": "About 45 older test models (e.g. ANCFBeamTest, heavyTop, driveTrainTest, rigidBody2Dtest, sphericalJointTest, stiffFlyballGovernor) never set solution.file.write, which defaults to True, and generalContactSpheresTest, reevingSystemSpringsTest and resultsMonitorTest set it True, although nothing reads the file; each suite run writes the file. Fix: file.write = False, and storeInternal with a SolutionViewer behind 'if not testIsActive' where the model has something to see.",
   "dateRaised": "2026-11-25",
-  "deadline": "2027-05-24"
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 08:18",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The test models no longer write solution files in the test suite: those with something to see keep the solution in memory for their SolutionViewer, the others switch the file off; the models that test or read the file keep it.",
+  "resolvedInVersion": "1.13.901"
 }

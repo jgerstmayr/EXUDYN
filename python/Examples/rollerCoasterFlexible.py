@@ -3,8 +3,9 @@
 #
 # Details:  The roller coaster of rollerCoaster.py on a flexible track: the track is a closed chain of geometrically
 #           exact beam elements (ObjectBeamGeometricallyExact) along the same spline, clamped on posts every few
-#           meters, with two tubular rails beside the girder. With carOnWheels the car rolls on two bogies, the rear one
-#           fixed to it and the front one turning about its long axis with the twist of the track: each has a running wheel on top of each rail, a rigid body
+#           meters, with two tubular rails beside the girder. With carOnWheels the car rolls on two bogies, both turning
+#           about its long axis with the twist of the track, the rear one held by a soft roll spring, so that the car
+#           does not roll on their common axis: each has a running wheel on top of each rail, a rigid body
 #           on a revolute joint in contact with the rail by ObjectContactCircleCurve with friction, and guide rollers
 #           without friction below and outside the rails; the rails are MarkerBeamCurve on the chain at a point of
 #           the cross section (sectionOffset), with the offset of the spline as reference curve;
@@ -12,8 +13,8 @@
 #           of the curve. The rails sag under the weight of the car between the posts and swing after it has passed.
 #           The track sags under its weight first, by a static solution; a thin grey line shows the undeformed track,
 #           and deformationScale draws the deflection of the track larger (the car is drawn where it is).
-#           The car on wheels runs 8 s, the drop, the loop and the first turn, in about 40 minutes (the contacts have
-#           numerical Jacobians); with the joint 20 s, more than a lap, in a minute.
+#           The car on wheels runs 8 s, the drop, the loop and the first turn, in about a minute; with the joint
+#           20 s, more than a lap, in a minute.
 #           Printed: the sag under the weight, the largest deflection below the car and the largest load factor.
 #
 # Author:   Johannes Gerstmayr
@@ -176,12 +177,14 @@ else:
     rails = [mbs.AddMarker(MarkerBeamCurve(bodyNumbers=beams, closed=True, sectionOffset=[yRail, side*zRail],
                                            referenceSegments=RailSegments(np.array([0, yRail, side*zRail])),
                                            visualization=VMarkerBeamCurve(show=False))) for side in [1, -1]]
-    #two bogies under the car, at the axles x = -0.6 and 0.6: the rear one fixed to the car, the front one on a revolute
-    #joint about the x-axis of the car, so that it follows the twist of the track; on each bogie and rail a running wheel on top, rolling with friction on
+    #two bogies under the car, at the axles x = -0.6 and 0.6, each on a revolute joint about the x-axis of the car, so
+    #that it follows the twist of the track; the car would roll freely on the common axis of the joints, so a soft roll
+    #spring holds it to the rear bogie. On each bogie and rail a running wheel on top, rolling with friction on
     #a revolute joint, and two guide rollers without friction, fixed to the bogie: below the rail and outside it.
     #The positions in the frame of the car (x along the track, y up, z sideways): [x, y, z], the radius, the axis,
     #the clearance to the rail, rolling
     rWheel, rSmall, clearance, mWheel, mBogie = 0.1, 0.06, 0.003, 10., 30.
+    rollStiffness, rollDamping = 2e4, 1e3 #of the car about the axis of the rear bogie, 1.8 Hz in roll
     A0 = np.array(start['frame'])
     omega0 = v0/cMath.norm(tangent)*np.array(start['curvature']) #global
     vCar = v0*tangent/cMath.norm(tangent)
@@ -197,12 +200,10 @@ else:
                                     referencePosition=center, referenceRotationMatrix=AB, initialVelocity=vCar + np.cross(omega0, center - np.array(start['position'][0])),
                                     initialAngularVelocity=omega0, gravity=[0, 0, -g],
                                     graphicsDataList=[graphics.Brick(centerPoint=[0, 0.02, 0], size=[0.3, 0.06, 1.0], color=graphics.color.grey)])
-        if x > 0: #the front bogie turns about the x-axis of the car; with both turning, the car could roll about their axis
-            mbs.CreateRevoluteJoint(itemNumbers=[car, bogie], position=center, axis=A0[:, 0], useGlobalFrame=True, show=False)
-        else: #the rear bogie fixed to the car, in its turned frame
-            mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=car, localHT=HomogeneousTransformation(RotationMatrixX(angle), A0.T @ (center - np.array(start['position'][0]))))),
-                                                      mbs.AddMarker(MarkerBodyRigid(bodyNumber=bogie))],
-                                       constrainedAxes=[1]*6, visualization=VGenericJoint(show=False)))
+        mbs.CreateRevoluteJoint(itemNumbers=[car, bogie], position=center, axis=A0[:, 0], useGlobalFrame=True, show=False)
+        if x < 0: #the roll spring, relaxed in the initial state
+            mbs.CreateTorsionalSpringDamper(itemNumbers=[car, bogie], position=center, axis=A0[:, 0], useGlobalFrame=True,
+                                            stiffness=rollStiffness, damping=rollDamping, show=False)
         for (k, side) in enumerate([1, -1]):
             for (local, radius, axis, gap, rolling) in [([0, rRail + rWheel, side*zRail], rWheel, 2, 0., True), #in the frame of the bogie
                                                         ([0, -rRail - rSmall - clearance, side*zRail], rSmall, 2, clearance, False),
@@ -242,7 +243,10 @@ tEnd = 8 if carOnWheels else 20 #the wheels through the drop and the loop; the j
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/2e-3)
-simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.9 #little numerical damping: the energy of the car is needed for the climb at the end
+#little numerical damping with the joint: the energy of the car is needed for the climb at the end; on wheels more, as
+#the wheels and rollers rattle in their clearance on the twisting track at the entry of the banked turn (about 5.2 s),
+#which takes the step size down to microseconds with 0.9
+simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.7 if carOnWheels else 0.9
 simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize = False #the wheel contacts would reduce the step at each impact

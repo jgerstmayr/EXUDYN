@@ -38,7 +38,9 @@ sMass = mbs.AddSensor(SensorBody(bodyNumber = mass, storeInternal=True,
 
 mbs.Assemble()                     #assemble system and solve
 simulationSettings = exu.SimulationSettings()
-    
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
+
 if not testIsActive: #only start graphics once, but after background is set
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
@@ -99,6 +101,7 @@ for i in range(4):
     #RK67/2:  p= [1.0332409398209812, 0.0, 0.0]
 if not testIsActive: #only start graphics once, but after background is set
     SC.renderer.Stop()
+    mbs.SolutionViewer() #the last run, the smallest step
     mbs.PlotSensor(sMass,components=[0])
 
 exu.Print("velocityVerletTest result=",sumSol)

@@ -103,7 +103,6 @@ public: //made public for access via pybind
 	bool hasConstantMassMatrix; //!< avoid recomputation of mass matrix
 	bool computeMassMatrixInversePerBody;
 
-	bool minStepSizeWarned; //!< set true, if already warned because of reaching minimum step due to error control
 	StepSizeController controller; //!< the PI controller of the automatic step size, shared with the implicit Runge-Kutta solvers (#3245)
 	Real nextStepSize; //!< step size the error control proposes for the NEXT step, applied when it starts; -1: none (#2109)
 

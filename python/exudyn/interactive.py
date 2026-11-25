@@ -315,7 +315,7 @@ class InteractiveDialog:
         if (self.doTimeIntegration 
             and self.simulationSettings.solution.file.writeInitialValues 
             and mbs.systemData.AEsize() != 0):
-            exudyn.Print('WARNING: InteractiveDialog:\nyou should set simulationSettings.solution.file.writeInitialValues = False in order to avoid erroneous constraint outputs during time integration periods.\n')
+            exudyn.diagnostics.Warn('interactive.writeInitialValues', 'InteractiveDialog: you should set simulationSettings.solution.file.writeInitialValues = False in order to avoid erroneous constraint outputs during time integration periods')
 
         #change global font size
         if True:
@@ -517,7 +517,7 @@ class InteractiveDialog:
             self.recordedGeometry = RememberWindowGeometry(self.tkWindow, self.dialogName)
         except Exception as error:                                           # noqa: BLE001
             self.recordedGeometry = {}
-            exudyn.Print('WARNING: InteractiveDialog could not restore its window: ' + str(error))
+            exudyn.diagnostics.Warn('interactive.windowGeometry', 'InteractiveDialog could not restore its window: ' + str(error))
 
         openDialogs.append(self)
 
@@ -544,7 +544,7 @@ class InteractiveDialog:
 
             StoreWindowGeometry(self.recordedGeometry, self.dialogName)
         except Exception as error:                                           # noqa: BLE001
-            exudyn.Print('WARNING: InteractiveDialog could not store its window: ' + str(error))
+            exudyn.diagnostics.Warn('interactive.windowGeometry', 'InteractiveDialog could not store its window: ' + str(error))
         if self in openDialogs:
             openDialogs.remove(self)
         #del exudyn.sys['tkinterRoot'] #this is not thread safe, but interuption should not happen ...

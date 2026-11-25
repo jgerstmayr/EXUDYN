@@ -302,7 +302,7 @@ void PythonUserFunctionBase<UFT>::SetPythonObject(const PyUFobject& pyObjectInit
 		else if (typeString == "Symbolic")
 		{
 			ufType = UserFunctionType::Symbolic;
-			PyWarning("PythonUserFunctionBase::SetPythonObject: symbolic user functions are currently only copied as regular Python functions!");
+			PyWarning("symbolic.copiedAsPythonFunction", "symbolic user functions are copied as regular Python functions");
 		}
 		else { PyError(STDstring("PythonUserFunctionBase::SetPythonObject: invalid function type: ") + typeString, PyErrorType::valueError); }
 		userFunction = PythonUserFunctionToStdFunction(pyDict["function"], (UFT*)nullptr);

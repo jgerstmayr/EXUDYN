@@ -352,7 +352,7 @@ def ComputeTriangularMesh(vertices, segments):
     for s in vertices2simplices:
         if len(s) == 0:
             import exudyn as exu
-            exu.Print('WARNING: ComputeTriangularMesh: vertex with no relation to triangles found - this indicates duplicated vertices, e.g., in SolidExtrusion() vertices')
+            exu.diagnostics.Warn('graphics.unusedVertex', 'ComputeTriangularMesh: vertex with no relation to triangles found - this indicates duplicated vertices, e.g., in SolidExtrusion() vertices')
             break
 
     trigNeighbors = tri.neighbors 

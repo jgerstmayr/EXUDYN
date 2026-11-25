@@ -68,7 +68,7 @@ def FilterSensorOutput(signal, filterWindow=5, polyOrder=3, derivative=0, centra
                 raise ValueError("FilterSensorOutput: unfiltered signals only supported up to 2nd derivatives")
             data[:,i+1] = der
         elif filterWindow == 0 and derivative == 0:
-            exudyn.Print("WARNING: FilterSensorOutput: no processing")
+            exudyn.diagnostics.Warn('signal.noProcessing', 'FilterSensorOutput: no processing')
         else:
             if filterWindow%2 != 1:
                 raise ValueError("FilterSensorOutput: filterWindow must be ODD integer and >= 1")
@@ -115,7 +115,7 @@ def FilterSignal(signal, samplingRate=-1, filterWindow=5, polyOrder=3, derivativ
             raise ValueError("FilterSignal: unfiltered signals only supported up to 2nd derivatives")
         data = der
     elif filterWindow == 0 and derivative == 0:
-        exudyn.Print("WARNING: FilterSignal: no processing")
+        exudyn.diagnostics.Warn('signal.noProcessing', 'FilterSignal: no processing')
     else:
         if filterWindow%2 != 1:
             raise ValueError("FilterSignal: filterWindow must be ODD integer and >= 1")
@@ -219,14 +219,14 @@ def GetInterpolatedSignalValue(time, dataArray, timeArray=[], dataArrayIndex = -
     if (time-t0) < 0.: #no interpolation
         index = 0
         if rangeWarning:
-            exudyn.Print('Warning: GetInterpolatedSignalValue: index returned smaller than 0; using 0 instead')
+            exudyn.diagnostics.Warn('signal.outOfRange', 'GetInterpolatedSignalValue: index returned smaller than 0; using 0 instead')
         if dataArrayIndex == -1: #1D array
             value = dataArray[0]
         else: #2D array
             value = dataArray[0,dataArrayIndex]
     elif index >= len(dataArray)-1: #no interpolation any more
         if time > tEnd and rangeWarning:
-            exudyn.Print('Warning: GetInterpolatedSignalValue: time larger than available time data; using last row of dataArray instead')
+            exudyn.diagnostics.Warn('signal.outOfRange', 'GetInterpolatedSignalValue: time larger than available time data; using last row of dataArray instead')
         index = len(dataArray)-1
         if dataArrayIndex == -1: #1D array
             value = dataArray[-1]
@@ -240,11 +240,11 @@ def GetInterpolatedSignalValue(time, dataArray, timeArray=[], dataArrayIndex = -
         #check if time index is correct:
         if timeArrayIndex == -1: #1D array
             if abs(tA-timeArrayNew[index]) > tolerance or abs(tB-timeArrayNew[index+1]) > tolerance :
-                exudyn.Print('Warning: GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
+                exudyn.diagnostics.Warn('signal.samplingRate', 'GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
         else: #2D array
             if (abs(tA-timeArrayNew[index,timeArrayIndex]) > tolerance or 
                 abs(tB-timeArrayNew[index+1,timeArrayIndex]) > tolerance):
-                exudyn.Print('Warning: GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
+                exudyn.diagnostics.Warn('signal.samplingRate', 'GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
             
 
         if dataArrayIndex == -1: #1D array

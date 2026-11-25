@@ -295,6 +295,12 @@ public: //
 	virtual void GetCurveSegmentRange(Index segment, Real& sStart, Real& sEnd) const { CHECKandTHROWstring("Invalid call to CMarker::GetCurveSegmentRange"); }
 	//! true if the coordinates of a curve marker depend on the segment, so that a user updates its lists with the segment
 	virtual bool CurveCoordinatesDependOnSegment() const { return false; }
+	//! the change of a curve marker at fixed segment and s with its coordinates, for the analytic Jacobian of a user
+	//! (#3698): forceJacobian_q = d(J_pos^T force)/dq, the change of the force it distributes to its coordinates, and
+	//! velocity_q = d(velocity)/dq at fixed velocity coordinates, in the coordinates of the segment; false if the
+	//! marker does not give them
+	virtual bool ComputeCurveJacobianDerivative(const CSystemData& cSystemData, Index segment, Real s, const Vector3D& force,
+		ResizableMatrix& forceJacobian_q, ResizableMatrix& velocity_q) const { return false; }
 
 	//! GetOutputVariable with type; writes values into value and returns true, if successful
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;

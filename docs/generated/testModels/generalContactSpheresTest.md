@@ -168,7 +168,8 @@ tEnd = 0.1
 h= 0.0002
 simulationSettings = exu.SimulationSettings()
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-simulationSettings.solution.file.write = True
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.02
 simulationSettings.solution.sensors.writePeriod = h*10
 simulationSettings.solution.precision = 5 #make files smaller
@@ -227,6 +228,7 @@ exu.sys['testResult'] = uSum
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 if not testIsActive:
     

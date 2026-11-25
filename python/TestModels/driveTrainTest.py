@@ -288,6 +288,8 @@ mbs.Assemble()
 #exu.Print(mbs)
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 tEnd = 0.1
 h=1e-4
@@ -343,6 +345,7 @@ if not testIsActive:
     SC.renderer.Stop() #safely close rendering window!
 
     lastRenderState = SC.renderer.GetState() #store model view for next simulation
+    mbs.SolutionViewer()
 
     mbs.PlotSensor(sensorNumbers=[sFlyWheelAngle], 
                components=[0], closeAll=True, offsets=-phiCrankData,

@@ -121,7 +121,8 @@ that of ObjectContactSphereCurve, with the same data node as active set, or `con
 The force $\LU{0}{\fv}$ acts on marker 0 at the contact point, with its torque about $\LU{0}{\pv}_{m0}$ by the
 rotation Jacobian of the marker; the curve gets $-\LU{0}{\fv}$ at the curve point $s^*$, and with friction or a user
 function the torque about it by the rotation Jacobian of its frame. Without a force, the curve is not evaluated
-with its Jacobians. The Jacobian is computed numerically.
+with its Jacobians. The Jacobian is analytic, with the change of the closest points, of the normal and of the
+contact point by the coordinates; with a contactForceUserFunction it is computed numerically.
 
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the

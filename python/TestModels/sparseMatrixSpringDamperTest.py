@@ -69,6 +69,7 @@ if not testIsActive:
     SC.renderer.Start()
 
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
 #simulationSettings.show.statistics = True
 
 SC.visualizationSettings.nodes.show = False

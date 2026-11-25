@@ -452,7 +452,7 @@ def Generatrix2Polynomial(param, GeneratrixFunction, tol=1e-14, nFit=101, nTest 
             break
     maxErr = np.max(np.abs(err),1)
     if np.min(maxErr) > tol:
-        exu.Print('Warning: err fitted polynomial = ' + str(np.min(maxErr))+  ' of Polynomial > tol = ' + str(tol))
+        exu.diagnostics.Warn('robotics.polynomialFit', 'Generatrix2Polynomial: err fitted polynomial = ' + str(np.min(maxErr))+  ' of Polynomial > tol = ' + str(tol))
         ibest = np.argmin(maxErr)
     param['aPoly'] = coefficients[ibest]
     param['aPoly0'] = coefficients[1] # use for starting point of Newton
@@ -462,7 +462,7 @@ def Generatrix2Polynomial(param, GeneratrixFunction, tol=1e-14, nFit=101, nTest 
     for i in range(xTest.size): 
         ddy[i] = FunDDiffPoly(xTest[i], param['aPoly']) #
     if (min(ddy) >= 0): 
-        exu.Print('Warning: the function seems not to be strictly convex: dd(f)/ddt <= 0 occurs! ')
+        exu.diagnostics.Warn('robotics.polynomialFit', 'Generatrix2Polynomial: the function seems not to be strictly convex: dd(f)/ddt <= 0 occurs!')
         
     param['dyBoundary'] = [-FunDiffPoly(-param['lRoll']/2, param['aPoly']), -FunDiffPoly(param['lRoll']/2, param['aPoly'])] 
     param['xBoundary'] = [-param['lRoll']/2, param['lRoll']/2]
@@ -553,7 +553,7 @@ def MecanumXYphi2WheelVelocities(xVel, yVel, angVel, R, Lx, Ly, wheeltype):
                             [-1,-1,+LxLy2]])    
         return mat @ [xVel, yVel, angVel]
     elif wheeltype == 2: # standard wheel
-        exu.Print('Warning! Standardwheel not implemented yet, this Function is only a Placeholder!')
+        exu.diagnostics.Warn('robotics.wheelType', 'MecanumXYphi2WheelVelocities: standard wheel not implemented yet, this function is only a placeholder!')
         LxLy2 = (Lx+Ly)/2
         mat = (1/R)*np.array([[-1,+1,+LxLy2],
                             [-1,-1,-LxLy2],
@@ -574,9 +574,9 @@ def MecanumWheelVelocity2XYphi(w, R, Lx, Ly, wheeltype):
         LxLy2 = (Lx-Ly)/2
         c = -1
     elif wheeltype == 2: 
-        exu.Print('ToDo: Implement Standard wheels')
+        exu.diagnostics.Warn('robotics.wheelType', 'MecanumWheelVelocity2XYphi: standard wheel not implemented yet')
     else: 
-        exu.Print('Warning: Only Wheeltypes 0 (O-Configuration) and 1 (X-Configuration) are considered!') 
+        exu.diagnostics.Warn('robotics.wheelType', 'MecanumWheelVelocity2XYphi: only wheeltypes 0 (O-Configuration) and 1 (X-Configuration) are considered!') 
         return []
     mat = R/(4) * np.array([[1, 1, 1, 1], 
                             [-c, c, c, -c], 

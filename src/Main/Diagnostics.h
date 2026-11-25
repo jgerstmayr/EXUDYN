@@ -3,8 +3,9 @@
 * @brief        exudyn.diagnostics: the counts and records of what happened in a run
 * @details      Details: events that do not stop a simulation but explain its result - a local iteration of an
 *               item that did not converge, an item outside its valid range, a fallback of the solver, the use of a
-*               deprecated name. Each category counts its events by name, always; with reportLevel 1 it also stores
-*               a record per event, with reportLevel 2 it also prints the first maxPrintedEvents of each event.
+*               deprecated name, a warning. Each category counts its events by name, always; with reportLevel 1 it
+*               also stores a record per event, with reportLevel 2 it also prints the first maxPrintedEvents of each
+*               event; exudyn.config.suppressWarnings stops the printing of all categories, not the counting.
 *               An event may come from a worker thread: the counting and the records are guarded by a mutex, which
 *               only the path of an event takes, and the lines to print wait in the category until the main thread
 *               prints them (FlushMessages, called by the solver after each step), as pout calls Python.
@@ -29,7 +30,7 @@
 struct DiagnosticsRecord
 {
 	std::string event;      //!< the name of the event, e.g. 'maximumIterations'
-	std::string item;       //!< the type of the item, e.g. 'ObjectContactConvexRoll', or the source of a deprecated name
+	std::string item;       //!< the type of the item, e.g. 'ObjectContactConvexRoll', the source of a deprecated name, or the place 'file:line' of a warning
 	Index itemNumber;       //!< the number of the item, -1 if none
 	Index systemNumber;     //!< the number of the system that was solved, -1 outside a solver
 	Real time;              //!< the time of the step that was computed, NaN outside a solver
@@ -51,10 +52,16 @@ public:
 	Index maxPrintedEvents;     //!< the lines printed per event with reportLevel 2
 
 	DiagnosticsCategory(const std::string& nameInit, const std::string& descriptionInit, Index reportLevelDefault,
-		Index maxPrintedEventsDefault, const std::string& value0NameInit = "", const std::string& value1NameInit = "");
+		Index maxPrintedEventsDefault, const std::string& value0NameInit = "", const std::string& value1NameInit = "",
+		Index maxReportedRecordsDefault = 100000);
 
 	//! count an event; store and print it according to reportLevel; may be called from any thread
 	void Event(const std::string& event, const std::string& item, Index itemNumber, const std::string& message,
+		Real value0 = std::numeric_limits<Real>::quiet_NaN(), Real value1 = std::numeric_limits<Real>::quiet_NaN());
+
+	//! count an event and store it according to reportLevel, without printing; returns the count of this event name,
+	//! for a caller that prints the event itself (PyWarning); may be called from any thread
+	Index CountAndStore(const std::string& event, const std::string& item, Index itemNumber, const std::string& message,
 		Real value0 = std::numeric_limits<Real>::quiet_NaN(), Real value1 = std::numeric_limits<Real>::quiet_NaN());
 
 	//! the counts by event name
@@ -77,6 +84,7 @@ public:
 private:
 	Index reportLevelDefault;
 	Index maxPrintedEventsDefault;
+	Index maxReportedRecordsDefault;
 	mutable std::mutex mutex;
 	std::atomic<Index> numberOfEvents;
 	std::atomic<bool> messagesWaiting;
@@ -94,6 +102,7 @@ public:
 	DiagnosticsCategory itemWarnings;     //!< an item outside its valid range
 	DiagnosticsCategory solver;           //!< events of the solvers: initial conditions, fallbacks
 	DiagnosticsCategory deprecation;      //!< the uses of deprecated names
+	DiagnosticsCategory warnings;         //!< the warnings without a category of their own, from C++ (PyWarning) and Python (diagnostics.Warn)
 
 	std::atomic<Index> contextSystemNumber; //!< the system of the running solver, -1 outside
 	std::atomic<Real> contextTime;          //!< the time of the step being computed, NaN outside a solver

@@ -87,7 +87,7 @@ py::object MainSystem::GetSymbolicVariables()
 
 void MainSystem::SystemHasChanged()
 {
-	if (!HasMainSystemContainer()) { PyWarning("MainSystem has not been yet linked to a system container. Having a MainSystem mbs, you should do first:\nSC=exudyn.SystemContainer()\nSC.AppendSystem(mbs)\n"); }
+	if (!HasMainSystemContainer()) { PyWarning("system.noSystemContainer", "MainSystem has not been yet linked to a system container. Having a MainSystem mbs, you should do first:\nSC=exudyn.SystemContainer()\nSC.AppendSystem(mbs)\n"); }
 	GetCSystem().SystemHasChanged();
 	GetVisualizationSystem().SetSystemHasChanged(true);
 }
@@ -111,7 +111,7 @@ py::dict MainSystem::GetDictionary() const
 
 	if (GetCSystem().GetGeneralContacts().NumberOfItems() != 0)
 	{
-		PyWarning(STDstring("GetDictionary (pickle/copy): MainSystem contains GeneralContact which cannot be copied!"));
+		PyWarning("system.generalContactNotCopied", STDstring("GetDictionary (pickle/copy): MainSystem contains GeneralContact which cannot be copied!"));
 	}
 
 	//const CSystemData& csd = GetCSystem().GetSystemData();
@@ -554,7 +554,7 @@ void MainSystem::DeleteNode(Index deleteItemNumber, bool suppressWarnings)
 				if (item->GetNodeNumber(i) == deleteItemNumber)
 				{
 					if (!suppressWarnings) {
-						PyWarning("DeleteNode: WARNING: Object with ID " +
+						PyWarning("system.deleteNodeUsed", "DeleteNode: Object with ID " +
 							EXUstd::ToString(cntObjects) +
 							" references to deleted node " +
 							EXUstd::ToString(deleteItemNumber));
@@ -580,7 +580,7 @@ void MainSystem::DeleteNode(Index deleteItemNumber, bool suppressWarnings)
 					if (item->GetNodeNumber(i) == deleteItemNumber) //also works for InvalidIndex
 					{
 						if (!suppressWarnings) {
-							PyWarning("DeleteNode: WARNING: Marker with ID " +
+							PyWarning("system.deleteNodeUsed", "DeleteNode: Marker with ID " +
 								EXUstd::ToString(cntMarkers) +
 								" references to deleted node " +
 								EXUstd::ToString(deleteItemNumber));
@@ -606,7 +606,7 @@ void MainSystem::DeleteNode(Index deleteItemNumber, bool suppressWarnings)
 				if (item->GetNodeNumber() == deleteItemNumber)
 				{
 					if (!suppressWarnings) {
-						PyWarning("DeleteNode: WARNING: Sensor with ID " +
+						PyWarning("system.deleteNodeUsed", "DeleteNode: Sensor with ID " +
 							EXUstd::ToString(cntSensors) +
 							" references to deleted node " +
 							EXUstd::ToString(deleteItemNumber));
@@ -990,7 +990,7 @@ void MainSystem::PyDeleteObject(const py::object& objectNumber, bool deleteDepen
 					if (item->GetObjectNumber(iLocal) == deleteItemNumber)
 					{
 						if (!suppressWarnings) {
-							PyWarning("DeleteObject: WARNING: Marker with ID " +
+							PyWarning("system.deleteObjectUsed", "DeleteObject: Marker with ID " +
 								EXUstd::ToString(cntMarkers) +
 								" references to deleted object " +
 								EXUstd::ToString(deleteItemNumber));
@@ -1015,7 +1015,7 @@ void MainSystem::PyDeleteObject(const py::object& objectNumber, bool deleteDepen
 				if (item->GetObjectNumber() == deleteItemNumber)
 				{
 					if (!suppressWarnings) {
-						PyWarning("DeleteObject: WARNING: Sensor with ID " +
+						PyWarning("system.deleteObjectUsed", "DeleteObject: Sensor with ID " +
 							EXUstd::ToString(cntSensors) +
 							" references to deleted object " +
 							EXUstd::ToString(deleteItemNumber));
@@ -1835,7 +1835,7 @@ void MainSystem::DeleteMarker(Index deleteItemNumber, bool suppressWarnings)
 					if (marker == deleteItemNumber)
 					{
 						if (!suppressWarnings) {
-							PyWarning("DeleteMarker: WARNING: Object with ID " +
+							PyWarning("system.deleteMarkerUsed", "DeleteMarker: Object with ID " +
 								EXUstd::ToString(cntObjects) +
 								" references to deleted Marker " +
 								EXUstd::ToString(deleteItemNumber));
@@ -1859,8 +1859,8 @@ void MainSystem::DeleteMarker(Index deleteItemNumber, bool suppressWarnings)
 			if (item->GetMarkerNumber() == deleteItemNumber)
 			{
 				if (!suppressWarnings) {
-					PyWarning("DeleteMarker: WARNING: Load with ID " +
-						EXUstd::ToString(deleteItemNumber) +
+					PyWarning("system.deleteMarkerUsed", "DeleteMarker: Load with ID " +
+						EXUstd::ToString(cntLoads) +
 						" references to deleted Marker " +
 						EXUstd::ToString(deleteItemNumber));
 				}
@@ -1886,7 +1886,7 @@ void MainSystem::DeleteMarker(Index deleteItemNumber, bool suppressWarnings)
 				if (item->GetMarkerNumber() == deleteItemNumber)
 				{
 					if (!suppressWarnings) {
-						PyWarning("DeleteObject: WARNING: Sensor with ID " +
+						PyWarning("system.deleteMarkerUsed", "DeleteMarker: Sensor with ID " +
 							EXUstd::ToString(cntSensors) +
 							" references to deleted marker " +
 							EXUstd::ToString(deleteItemNumber));
@@ -2206,7 +2206,7 @@ void MainSystem::DeleteLoad(Index deleteItemNumber, bool deleteDependentMarkers,
 				if (item->GetLoadNumber() == deleteItemNumber)
 				{
 					if (!suppressWarnings) {
-						PyWarning("DeleteSensor: WARNING: Sensor with ID " +
+						PyWarning("system.deleteLoadUsed", "DeleteLoad: Sensor with ID " +
 							EXUstd::ToString(cntSensors) +
 							" references to deleted load " +
 							EXUstd::ToString(deleteItemNumber));
@@ -2481,7 +2481,7 @@ void MainSystem::DeleteSensor(Index deleteItemNumber, bool suppressWarnings)
 					if (item->GetSensorNumber(i) == deleteItemNumber)
 					{
 						if (!suppressWarnings) {
-							PyWarning("DeleteSensor: WARNING: Sensor with ID " +
+							PyWarning("system.deleteSensorUsed", "DeleteSensor: Sensor with ID " +
 								EXUstd::ToString(cntSensors) + " [" + EXUstd::ToString(i) + "]" +
 								" references to deleted sensor " +
 								EXUstd::ToString(deleteItemNumber));
@@ -2831,7 +2831,7 @@ py::dict MainSystem::PyGetSolutionData(const STDstring& source)
 	}
 	if (source == "auto" && storage.SizeLimitReached())
 	{
-		PyWarning(STDstring(where) + ": the solution in memory stopped at solution.internalSizeLimit and no solution file was written; the rows up to the limit are returned");
+		PyWarning("system.solutionSizeLimit", STDstring(where) + ": the solution in memory stopped at solution.internalSizeLimit and no solution file was written; the rows up to the limit are returned");
 	}
 
 	Index nRows = storage.NumberOfRows();

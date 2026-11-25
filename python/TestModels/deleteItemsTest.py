@@ -96,6 +96,8 @@ tEnd = 0.5
 stepSize = 0.002
 
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 #simulationSettings.solution.file.writePeriod = 1e-1
 simulationSettings.solution.sensors.writePeriod = 1e-2
@@ -116,6 +118,7 @@ mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop()
+    mbs.SolutionViewer()
 
 #+++++++++++++++++++++++++++++++++++++++++++++
 #the number of an object, as its user functions get it: from AddObject on, and renumbered by DeleteObject (#3012)

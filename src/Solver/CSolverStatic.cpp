@@ -113,7 +113,7 @@ void CSolverStatic::PostInitializeSolverSpecific(CSystem& computationalSystem, c
 	if (staticSettings.loadStepGeometric && it.numberOfSteps <= 1) 
 	{ 
 		it.numberOfSteps = 2; 
-		PyWarning("loadStepGeometric must have at least 2 load steps; performing 2 load steps", file.solverFile); 
+		PyWarning("solver.loadStepGeometric", "loadStepGeometric must have at least 2 load steps; performing 2 load steps", file.solverFile); 
 	}
 	loadStepGeometricFactor = EM::Pow(staticSettings.loadStepGeometricRange, 1. / (it.numberOfSteps - 1)); //multiplicative load step factor
 

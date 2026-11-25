@@ -207,6 +207,8 @@ mbs.AddLoad(Torque(markerNumber=markerWheels[1],loadVector=[-200,0,0], bodyFixed
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 
 tEnd = 0.5 #40#1.2
@@ -235,6 +237,8 @@ mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.Trapezoida
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
+    mbs.SolutionViewer()
 
 c=mbs.GetNodeOutput(n0, variableType=exu.OutputVariableType.Coordinates)
 u=sum(c)

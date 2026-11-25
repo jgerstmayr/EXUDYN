@@ -163,7 +163,7 @@ class ProfileConstantAcceleration:
         """return a class representing profile which is used in Trajectory
         """
         if len(globalMaxVelocities)+len(globalMaxAccelerations) != 0:
-            exudyn.Print('WARNING: ProfileConstantAcceleration: max acceleration and velocities in Trajectory not applicable')
+            exudyn.diagnostics.Warn('robotics.profileLimits', 'ProfileConstantAcceleration: max acceleration and velocities in Trajectory not applicable')
         distances = self.finalCoordinates-initialCoordinates
         aMax=abs(4.*distances/self.duration**2)
         return BasicProfile(coordinateSets=[np.array(initialCoordinates,dtype=float),self.finalCoordinates],
@@ -203,7 +203,7 @@ class ProfileLinearAccelerationsList:
         if len(self.accelerationList[0][1]) != len(initialCoordinates):
             raise ValueError('ProfileLinearAccelerationsList (robotics.motion): length of acceleration vectors are different from size of initialCoordinates!')
         if len(globalMaxVelocities)+len(globalMaxAccelerations) != 0:
-            exudyn.Print('WARNING: ProfileLinearAccelerationsList: max acceleration and velocities in Trajectory not applicable')
+            exudyn.diagnostics.Warn('robotics.profileLimits', 'ProfileLinearAccelerationsList: max acceleration and velocities in Trajectory not applicable')
 
         return BasicProfileLinearAcceleration(initialCoordinates, initialTime, self.accelerationList)
         

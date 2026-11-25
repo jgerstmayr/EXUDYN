@@ -49,6 +49,7 @@ errors = 0
 #the solver: dense and sparse matrices
 for linearSolverType in [exu.LinearSolverType.EXUdense, exu.LinearSolverType.EigenSparse]:
     simulationSettings = exu.SimulationSettings()
+    simulationSettings.solution.file.write = False
     simulationSettings.linearSolver.solverType = linearSolverType
     solver = exu.MainSolverStatic()
     solver.InitializeSolver(mbs, simulationSettings)

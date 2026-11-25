@@ -99,7 +99,8 @@ mechanism is [](#sec-usersettings).
 (sec-overview-basics-errors-switches)=
 ### Switches
 
-- `exudyn.config.suppressWarnings = True`: no warnings, on the console or in a file.
+- `exudyn.config.suppressWarnings = True`: no warnings, on the console or in a file; `exudyn.diagnostics` still counts
+  them, see [](#sec-solver-diagnostics).
 - `exudyn.special.exceptions.parameterRangeChecks = False`: do not check parameter ranges; faster, and a wrong value then reaches the computation instead of being reported.
 - `exudyn.special.exceptions.dictionaryVersionMismatch`, `.dictionaryNonCopyable`: turn those two specific errors off.
 

@@ -2,10 +2,14 @@
   "number": 3711,
   "title": "Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "HIGH",
   "description": "Exudyn warns in several ways: PyWarning in C++ (70 sites, printed, not counted), events of exudyn.diagnostics (counted), exudyn.Print and print with WARNING in the Python library (about 110, not counted, print not in the log file), warnings.warn in the symbolic solvers; config.suppressWarnings covers only some of them, and two events are reported twice. Proposal in docs/dev/design/warnings.md: a category warnings of exudyn.diagnostics with event names per class, PyWarning(event, message) feeding it, exudyn.diagnostics.Warn for Python, suppressWarnings for all printing, the counts per model and the totals in the test logs with a baseline.",
   "dateRaised": "2026-11-25",
-  "deadline": "2027-05-24"
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 08:18",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The warnings of the C++ core and of the Python library are counted in exudyn.diagnostics.warnings by their class '<area>.<name>', stored (at most 1000) and printed for the first 10 of each class, with the line of the script; exudyn.diagnostics.Warn(event, message) issues one from Python; exudyn.config.suppressWarnings stops the printing of all diagnostics and deprecations, still counting them; the solver category prints each event once. The test suite and the examples runner log the counts per model, the totals and the events that grew against a baseline.",
+  "resolvedInVersion": "1.13.900"
 }

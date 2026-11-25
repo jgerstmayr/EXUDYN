@@ -258,8 +258,13 @@ tells them whether the mistake was theirs.
 | `CHECKandTHROWcond(condition)` | a condition with no message; always `ExudynInternalError` | yes, if false |
 | `PyError(message[, PyErrorType])` | prints a **User ERROR** block with the Python file and line, then throws | always |
 | `SysError(message[, PyErrorType])` | prints a **SYSTEM ERROR** block, then throws; defaults to `internalError` | always |
-| `PyWarning(message)` | prints a warning | no |
-| `PyDeprecated(message)` | a real Python `DeprecationWarning`, shown once per call site | no |
+| `PyWarning(event, message[, file])` | a warning: counted in `exudyn.diagnostics.warnings` under its class `event`, `<area>.<name>`, printed for the first 10 per class | no |
+| `PyDeprecated(source, name, message)` | a real Python `DeprecationWarning`, once per session and name, counted in `exudyn.diagnostics.deprecation` | no |
+
+A warning of the Python library is `exudyn.diagnostics.Warn(event, message)`, the same path as `PyWarning`, never a
+`print` or `exudyn.Print` of 'WARNING' or a `warnings.warn`. Once-only flags are not needed: the category prints the
+first `maxPrintedEvents` of each class. A category of its own (`localIterations`, `itemWarnings`, `solver`) reports by
+its `Event`, not by a second `PyWarning`.
 
 **What `exudynCPPfast` keeps** (`__FAST_EXUDYN_LINALG`, #3295): a `CHECKandTHROW` **with** a class and every
 `CHECKandTHROWstring` - the class says that a user can trigger the check, and an unconditional throw costs nothing
@@ -401,7 +406,7 @@ parameter variation that handles its own errors (§10.6).
 never see it, and passing the file is the only way a warning reaches the solver log.
 
 `exudyn.config.suppressWarnings` suppresses a warning on **both** channels, deliberately: a
-warning the user switched off should not fill the log file either.
+warning the user switched off should not fill the log file either; it is still counted in `exudyn.diagnostics`.
 
 ### 10.8 Checking what is where
 

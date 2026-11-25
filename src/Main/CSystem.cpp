@@ -1722,7 +1722,7 @@ void CSystem::UpdatePostProcessData(bool recordImage, bool visualizationStateUpd
 
 	if (postProcessData.recordImageCounter == postProcessData.updateCounter)
 	{
-		PyWarning("CSystem::UpdatePostProcessData:: timeout for record image; increase exportImages.saveImageTimeOut");
+		PyWarning("renderer.recordImageTimeout", "timeout for record image; increase exportImages.saveImageTimeOut");
 	}
 
 	//use semaphores, because the postProcessData.state is also accessed from the visualization thread

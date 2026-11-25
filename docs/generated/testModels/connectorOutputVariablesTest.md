@@ -41,6 +41,7 @@ testIsActive = exu.sys.get('testIsActive', False)
 
 OV = exu.OutputVariableType
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 testResult = 0
 

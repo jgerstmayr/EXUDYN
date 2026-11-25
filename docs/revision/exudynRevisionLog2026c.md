@@ -7987,6 +7987,80 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg9-19-done"></a>
+### RG9.19 — The warnings through exudyn.diagnostics (2026-11-25)
+
+- #3711, resolved, by the design of docs/dev/design/warnings.md with the recommended answers (maintainer
+  2026-11-25: Q1-Q4 as recommended).
+- C++: the category `exudyn.diagnostics.warnings` (reportLevel 2, maxPrintedEvents 10, maxReportedRecords 1000);
+  `PyWarning(event, message[, file])` counts and stores the warning (the item of the record is `file:line` of the
+  script) and prints it at once as `Python WARNING [file, line] (event): message`, the tenth with the note that
+  further ones are only counted; `DiagnosticsCategory::CountAndStore` is the part of `Event` without the printing.
+  The 70 sites have an event name `<area>.<name>` (system, solver, renderer, contact, item, symbolic); the prefixes
+  "WARNING:" and the function prefixes that the frame repeats are gone, two Delete* messages that named the wrong
+  function corrected. Once-only flags removed where they only guarded the warning (minStepSizeWarned of the explicit
+  and the implicit Runge-Kutta solvers, the user function outside the main thread); kept where they guard more
+  (constraintDriftWarned, the render window conflicts, the eigenvalues of the ANCF cable contact, which runs on worker
+  threads).
+- The double reports: the PARDISO fallback and the initial constraint violations are events of `solver` only; that
+  category now prints each event once (reportLevel 2, maxPrintedEvents 1, as itemWarnings), so that they stay
+  visible. The deprecated contactModel 0 of ObjectContactCurveCircles goes through PyDeprecated.
+- `exudyn.config.suppressWarnings` stops the printing of all categories (not only of PyWarning) and still counts.
+- Python: `exudyn.diagnostics.Warn(event, message)`, bound to PyWarning, so the file and line are those of the first
+  frame outside the package, the line of the script that called the library. 119 warnings of the library in 27 files
+  migrated (73 event names: `FEM.numpy2`, `graphics.nTiles`, `solver.autoAssemble`, `robotics.urdfGeometry`, ...), the
+  two `warnings.warn` of the symbolic solvers too; the once-only flags of the step size controller of
+  symbolics.advancedSolvers and of the node loop of FEM removed. Deprecations, dialogs, errors and NOTE prints stay.
+- The runners: `exu.diagnostics.Reset()` before each model (before: only `solver`), a line `diagnostics: warnings 3,
+  solver 1` per model with events, at the end the totals per category and per event name, the ten models with the most
+  events and the events that are new or grew to more than twice and by at least 10 against
+  `python/testing/diagnosticsBaseline.json` (per runner; `--write-diagnostics-baseline` writes it) - a remark, not a
+  failure. The worker processes pass the counts behind a marker line; the examples at exit (atexit), also after the
+  solver timeout.
+- Test model diagnosticsWarningsTest.py: 12 warnings of a class, 10 printed, the place in the record, a C++ warning
+  (DeleteNode of a used node), suppressed but counted, maxReportedRecords, reportLevel 0, Warn without a name.
+- Documentation: solver.md *Diagnostics* (the category, the printing, suppressWarnings, the logs), performanceErrors.md,
+  CODING_STYLE.md §10.1 (PyWarning with its event, diagnostics.Warn for the library, no once-only flags).
+- Found on the way, not fixed (#3716, RG9.19.2): RigidBodyInertia checks the triangle inequality twice, SolidOfRevolution
+  warns about nTiles < 3 without setting it, Generatrix2Polynomial warns "not strictly convex" for min(ddy) >= 0 (looks
+  inverted); ERROR prints of the library that do not raise (basicUtilities, FEM, GUI, resultsMonitor).
+
+<a id="rg9-18-4"></a>
+### RG9.18.4 — The test models without a viewer that wrote a solution file (2026-11-25)
+
+- #3715, resolved. The models that wrote a solution file in the suite found by running them all with testIsActive and
+  listing their output directories (47). 44 changed: 26 keep the solution in memory for a SolutionViewer behind
+  `if not testIsActive` (none had one; all ran the live renderer; pickleCopyMbs shows mbs2, the system it solves),
+  the others write no file (pure numerics, or a viewer that cannot run as the model sets testIsActive itself);
+  symbolicUserItemsCreateExamplesTest switches the file off in the examples it executes; sliderCrankFloatingTest
+  writes the file only when run directly, as its plot reads it. All results equal the references.
+- Left writing on purpose: resultsMonitorTest (reads the file), allExudynModulesTest (the demos of the package), and
+  the tests of the file itself (binarySolutionFileTest, solutionFileWithoutCoordinatesTest,
+  visualizationStateGraphicsTest, solutionStorageTest, symbolicSolverOutputTest, restartFileTest,
+  fileHeaderThreadsTest).
+
+<a id="rg23-7-10-done"></a>
+### RG23.7.10 — The analytic Jacobian of ObjectContactCircleCurve taken; the coaster through the turn (2026-11-25)
+
+- #3698, resolved (maintainer 2026-11-25: take the analytic Jacobian, and a rear bogie that turns about the car axis
+  with a soft roll spring). jac3698_third.diff applied unchanged: ComputeLocalJacobianODE2 of the contact with the
+  change of the closest points, of the normal and of the contact point, and MarkerBeamCurve
+  ComputeCurveJacobianDerivative; numerical with a contactForceUserFunction. contactCircleCurveTest.py: 2.7e-5 by the
+  coordinates, 7e-10 by the velocities.
+- In the coaster at 5.2 s, the 7 closed contacts: by the coordinates 0.4 to 0.8 relative difference to the numerical
+  Jacobian, but 1e-8 to 2e-6 when the Euler parameters are varied in their tangent space only (the difference is the
+  radial direction of the Euler parameters, which the numerical one sees as a scaling of the rotation and the
+  constraint of the parameters fixes); by the velocities 2e-9 to 2.5e-7. So the Jacobian is right.
+- rollerCoasterFlexible.py: both bogies on revolute joints about the car axis, a torsional spring-damper of 2e4 Nm/rad
+  and 1e3 Nms (1.8 Hz in roll) between the car and the rear bogie. The run still stalled at 5.0-5.25 s (the step size
+  down to 1.6 microseconds: 161000 steps for 0.26 s); now the wheels of both bogies lose the rails one after the other
+  and the rollers below and outside take them, while the outside rollers carry the side force of the turn.
+- Variants from 0 to 6 s, 200 s CPU each: contact damping 5e4 instead of 1e4 reaches 5.59 s; a clearance of 1 mm
+  5.31 s; a roll spring 10 times stiffer 3.1 s; the spectral radius 0.6 instead of 0.9 reaches 6 s in 43 s. 8 s with
+  0.7: 52 s CPU, 4001 steps, 3909 Jacobians (with 0.6: 52 s); the largest contact forces as with 0.9 up to the stall.
+  The rattling in the 3 mm clearance has frequencies that generalized-alpha with 0.9 resolves with tiny steps; 0.7
+  damps them. The example takes 0.7 with the wheels (0.9 with the joint, whose climb at the end needs the energy):
+  8 s in about a minute instead of 40 minutes.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 

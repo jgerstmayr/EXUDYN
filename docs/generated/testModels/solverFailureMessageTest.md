@@ -37,6 +37,7 @@ mbs.CreateSpringDamper(itemNumbers=[oGround, body], stiffness=1e6)
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.numberOfSteps = 10
 simulationSettings.timeIntegration.endTime = 10
@@ -64,6 +65,7 @@ mbs2.AddLoad(LoadForceVector(markerNumber=mbs2.AddMarker(MarkerBodyPosition(body
                              loadVector=[0, 1, 0], loadVectorUserFunction=UFforce))
 mbs2.Assemble()
 simulationSettings2 = exu.SimulationSettings()
+simulationSettings2.solution.file.write = False
 simulationSettings2.timeIntegration.verboseMode = 0
 try:
     mbs2.SolveDynamic(simulationSettings2)
@@ -80,6 +82,7 @@ body3 = mbs3.CreateMassPoint(referencePosition=[1, 0.2, 0.1], mass=1)
 mbs3.CreateSpringDamper(itemNumbers=[oGround3, body3], stiffness=100)
 mbs3.Assemble()
 simulationSettings3 = exu.SimulationSettings()
+simulationSettings3.solution.file.write = False
 simulationSettings3.staticSolver.verboseMode = 0
 try:
     mbs3.SolveStatic(simulationSettings3, showHints=True)

@@ -71,6 +71,7 @@ def CableModel(offset):
 #(1) the torque 1 + 0.2*1 turns the table by phi = t^2/2 * 1.2/0.5 = 1.2 rad after 1 s; the rim follows
 (mbs, sRim) = TableModel()
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
 simulationSettings.timeIntegration.numberOfSteps = 100
 simulationSettings.timeIntegration.endTime = 1
 mbs.SolveDynamic(simulationSettings)
@@ -79,8 +80,10 @@ exu.Print('position of the rim after 1 s:', rim, ', expected', 0.2*np.array([cMa
 
 #(2) the tip deflection, F L^3/(3 EI) = 0.01/3 for the Euler-Bernoulli beam
 (mbs, nTip) = CableModel(offset=0)
-mbs.SolveStatic()
-tip = mbs.GetNodeOutput(nTip, exu.OutputVariableType.Displacement)
+staticSettings = exu.SimulationSettings()
+staticSettings.solution.file.write = False
+mbs.SolveStatic(staticSettings)
+tip =mbs.GetNodeOutput(nTip, exu.OutputVariableType.Displacement)
 exu.Print('tip deflection of the cable:', tip[1], ', expected', -0.01/3)
 
 #(3) refused at Assemble(), with the reason

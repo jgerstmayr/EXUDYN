@@ -12,13 +12,14 @@
 #include <cmath>
 
 PyDiagnostics pyDiagnostics;
+extern bool suppressWarnings; //exudyn.config.suppressWarnings, in Stdoutput.cpp: no printing of any category
 
 DiagnosticsCategory::DiagnosticsCategory(const std::string& nameInit, const std::string& descriptionInit,
 	Index reportLevelDefaultInit, Index maxPrintedEventsDefaultInit, const std::string& value0NameInit,
-	const std::string& value1NameInit) :
+	const std::string& value1NameInit, Index maxReportedRecordsDefaultInit) :
 	name(nameInit), description(descriptionInit), value0Name(value0NameInit), value1Name(value1NameInit),
 	reportLevelDefault(reportLevelDefaultInit), maxPrintedEventsDefault(maxPrintedEventsDefaultInit),
-	numberOfEvents(0), messagesWaiting(false), droppedRecords(0)
+	maxReportedRecordsDefault(maxReportedRecordsDefaultInit), numberOfEvents(0), messagesWaiting(false), droppedRecords(0)
 {
 	ResetSettings();
 }
@@ -26,28 +27,36 @@ DiagnosticsCategory::DiagnosticsCategory(const std::string& nameInit, const std:
 void DiagnosticsCategory::ResetSettings()
 {
 	reportLevel = reportLevelDefault;
-	maxReportedRecords = 100000;
+	maxReportedRecords = maxReportedRecordsDefault;
 	maxPrintedEvents = maxPrintedEventsDefault;
 }
 
-void DiagnosticsCategory::Event(const std::string& event, const std::string& item, Index itemNumber,
+Index DiagnosticsCategory::CountAndStore(const std::string& event, const std::string& item, Index itemNumber,
 	const std::string& message, Real value0, Real value1)
 {
 	std::lock_guard<std::mutex> lock(mutex);
 	numberOfEvents++;
 	Index count = ++counts[event];
-	if (reportLevel < 1) { return; }
+	if (reportLevel < 1) { return count; }
 
-	Index systemNumber = pyDiagnostics.contextSystemNumber.load();
-	Real time = pyDiagnostics.contextTime.load();
 	if ((Index)records.size() < maxReportedRecords)
 	{
-		records.push_back(DiagnosticsRecord({ event, item, itemNumber, systemNumber, time, value0, value1, message }));
+		records.push_back(DiagnosticsRecord({ event, item, itemNumber, pyDiagnostics.contextSystemNumber.load(),
+			pyDiagnostics.contextTime.load(), value0, value1, message }));
 	}
 	else { droppedRecords++; }
+	return count;
+}
 
-	if (reportLevel >= 2 && count <= maxPrintedEvents)
+void DiagnosticsCategory::Event(const std::string& event, const std::string& item, Index itemNumber,
+	const std::string& message, Real value0, Real value1)
+{
+	Index count = CountAndStore(event, item, itemNumber, message, value0, value1);
+	if (reportLevel >= 2 && count <= maxPrintedEvents && !suppressWarnings)
 	{
+		Index systemNumber = pyDiagnostics.contextSystemNumber.load();
+		Real time = pyDiagnostics.contextTime.load();
+		std::lock_guard<std::mutex> lock(mutex);
 		std::string line = "diagnostics." + name + ": " + item;
 		if (itemNumber >= 0) { line += " " + EXUstd::ToString(itemNumber); }
 		if (systemNumber >= 0) { line += " of mbs " + EXUstd::ToString(systemNumber); }
@@ -115,15 +124,16 @@ std::string DiagnosticsCategory::CountsString() const
 PyDiagnostics::PyDiagnostics() :
 	localIterations("localIterations", "iterations of an item inside its own evaluation that did not converge; the solver continues, the force of the item is wrong in that evaluation", 0, 10, "iterations", "residual"),
 	itemWarnings("itemWarnings", "an item left its valid range, e.g. a sliding joint at the end of its chain", 2, 1, "value"),
-	solver("solver", "events of the solvers, e.g. initial conditions that violate the constraints, a fallback of the linear solver", 0, 10),
+	solver("solver", "events of the solvers, e.g. initial conditions that violate the constraints, a fallback of the linear solver", 2, 1),
 	deprecation("deprecation", "the uses of deprecated names, by source and name", 0, 10),
+	warnings("warnings", "the warnings without a category of their own, by their class '<area>.<name>', from the C++ core and from the Python library", 2, 10, "", "", 1000),
 	contextSystemNumber(-1), contextTime(std::numeric_limits<Real>::quiet_NaN()), eventsAtStartOfSolve(0)
 {
 }
 
 std::vector<DiagnosticsCategory*> PyDiagnostics::Categories()
 {
-	return { &localIterations, &itemWarnings, &solver, &deprecation };
+	return { &localIterations, &itemWarnings, &solver, &deprecation, &warnings };
 }
 
 Index PyDiagnostics::NumberOfEvents()

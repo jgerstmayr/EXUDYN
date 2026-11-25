@@ -116,7 +116,7 @@ public:
 		}
 		if (!(frictionPairingsC.GetTransposed() == frictionPairingsC))
 		{
-			PyWarning("SetFrictionPairings: frictionPairings Matrix should be symmetric for Physics reasons!");
+			PyWarning("contact.frictionPairingsNotSymmetric", "SetFrictionPairings: frictionPairings Matrix should be symmetric for Physics reasons!");
 		}
 		settings.frictionPairings = frictionPairingsC;
 	}

@@ -258,6 +258,8 @@ mbs.SetPreStepUserFunction(PreStepUserFunction)
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 tEnd = 4 #the first part of the trajectory: 4 m forward
 if not testIsActive:
@@ -311,6 +313,8 @@ exu.sys['testResult'] = p0[0]
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
+    mbs.SolutionViewer()
 
 ##++++++++++++++++++++++++++++++++++++++++++++++q+++++++
 #plot results

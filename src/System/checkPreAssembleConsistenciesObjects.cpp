@@ -315,7 +315,7 @@ bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(c
     }
     if (!needsDataNode && cObject->GetParameters().nodeNumber != EXUstd::InvalidIndex)
     {
-        PyWarning("CObjectConnectorCoordinateSpringDamperExt: a data node is supplied, but not needed in this configuration; data values will be ignored");
+        PyWarning("item.dataNodeNotNeeded", "ObjectConnectorCoordinateSpringDamperExt: a data node is supplied, but not needed in this configuration; data values will be ignored");
     }
 
     //remove when implemented:
@@ -1332,7 +1332,7 @@ bool MainObjectContactCurveCircles::CheckPreAssembleConsistency(const MainSystem
 	}
 	if (parameters.contactModel == 0) //deprecated, computed as the integral model (#3634)
 	{
-		PyWarning("ObjectContactCurveCircles: contactModel 0 is deprecated and computed as contactModel 1, the integral model; "
+		PyDeprecated("items", "ObjectContactCurveCircles.contactModel0", "ObjectContactCurveCircles: contactModel 0 is deprecated since 1.13.815 and computed as contactModel 1, the integral model; "
 			"set contactModel = 1 (or 2, the point model)");
 	}
 	if (parameters.numberOfIntegrationPoints < 1 || parameters.numberOfIntegrationPoints > 5)

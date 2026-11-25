@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    materials (RG22.3: sections, FEMinterface, standard materials, the heat equation, the shared solid code).
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; open: their removal in 1.15 (RG23.10.3), the analytic Jacobian of ObjectContactCircleCurve (RG23.7.10) - the coaster is slowed by its guide rollers on the flexible rails, not by the curve markers; exudyn.diagnostics, which they report to, exists. The solution is kept in memory and shown without a file, the test models use it (RG9.18; the models still writing files without a viewer: RG9.18.4); the warnings through exudyn.diagnostics (RG9.19) wait for the decisions.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do; open: the defects of the library found with the warnings (RG9.19.2).
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -89,8 +89,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
   - RG9.15 ObjectContactCurveCircles finalized: the polynomial segments, the fixes, representative tests
-  - RG9.18 The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file (1 open sub-step)
-  - RG9.19 Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs
+  - RG9.19 Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs (1 open sub-step)
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -105,7 +104,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG22.2 MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
   - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
-  - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes (1 open sub-step)
+  - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
 - **RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
   - RG24.1 Evaluate the surface markers: the polynomial interface, the ties, the contact surface, the literature
@@ -124,7 +123,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 5 | Structural core improvements |
+| RG9 | OPEN | 4 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
@@ -134,7 +133,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
 | RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
-| RG23 | OPEN | 4 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
+| RG23 | OPEN | 3 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
 
@@ -3310,7 +3309,7 @@ CLOSED 2026-11-22. [log](exudynRevisionLog2026c.md#rg9-16-6)
 
 #3638, approved 2026-11-22 as proposed. CLOSED 2026-11-22: a mutex on the path of an event, the lines printed by the main thread after a step; test model diagnosticsTest.py, solver.md. [log](exudynRevisionLog2026c.md#rg9-17)
 
-### **OPEN_RG9.18** The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file
+### **CLOSED_RG9.18** The solution stored in memory: storeInternal, a size limit, GetSolutionData, SolutionViewer without a file
 
 #3710. Maintainer 2026-11-24: the coordinates kept in memory as the sensors with storeInternal, with the writePeriod, append and export of the solution file; a storage class with rows of their own sizes; a size limit in MB (50, -1 unlimited) with a warning; mbs.GetSolutionData from the memory or the file; SolutionViewer without a file, used by the test models. Design docs/dev/design/solutionStorage.md, with the open questions Q1-Q4 and the proposed sub-steps.
 
@@ -3330,13 +3329,25 @@ CLOSED 2026-11-25: mbs.GetSolutionData, ResetSolutionData, SetSolutionState with
 
 CLOSED 2026-11-25 (#3710): about 200 test models keep their solution in memory for the SolutionViewer, none of them writes a file in the suite; six viewers that showed the wrong run or nothing fixed; new viewers in nine models. [log](exudynRevisionLog2026c.md#rg9-18-3)
 
-#### **OPEN_RG9.18.4** The test models without a viewer that still write a solution file in the suite
+#### **CLOSED_RG9.18.4** The test models without a viewer that still write a solution file in the suite
 
 #3715, found in RG9.18.3: about 45 older models never set solution.file.write; three set it True without reading the file.
+
+2026-11-25: 44 models changed, 26 of them with a SolutionViewer on the solution in memory; the models that test or read the file keep writing it. [log](exudynRevisionLog2026c.md#rg9-18-4)
 
 ### **OPEN_RG9.19** Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs
 
 #3711. Maintainer 2026-11-25: a warning raisable from Python as from C++, one mechanism with one suppression, unification rather than new functionality; each printed warning counted and stored (at most about 1000 records), the counts per class after a run and as text; the test logs print the counts per category and the totals, growing counts are analyzed. Exceptions are not touched. Design docs/dev/design/warnings.md: the inventory (70 PyWarning, about 110 printed warnings of the library, 2 warnings.warn), the category warnings of exudyn.diagnostics, PyWarning(event, message), exudyn.diagnostics.Warn, config.suppressWarnings for all printing, the logs with a baseline; questions Q1-Q4, sub-steps 1-4.
+
+2026-11-25: done in RG9.19.1; open: RG9.19.2. [log](exudynRevisionLog2026c.md#rg9-19-done)
+
+#### **CLOSED_RG9.19.1** The category warnings, PyWarning with its event, diagnostics.Warn, the library migrated, the counts in the test logs, the documentation
+
+#3711, 2026-11-25 (maintainer: Q1-Q4 as recommended): the design note sub-steps 1-4 in one step; the solver category prints each event once, so that the PARDISO fallback and the initial constraint violations stay visible without a second PyWarning. [log](exudynRevisionLog2026c.md#rg9-19-done)
+
+#### **OPEN_RG9.19.2** The Python library: wrong or doubled warnings, ERROR prints that do not raise
+
+#3716, found in RG9.19.1: the triangle inequality checked twice in RigidBodyInertia, SolidOfRevolution nTiles, the convexity check of Generatrix2Polynomial, ERROR prints that continue (basicUtilities, FEM, GUI, resultsMonitor), a few warnings without Warn.
 
 ## **CLOSED_RG10** Tooling and process
 
@@ -6480,7 +6491,7 @@ CLOSED 2026-11-24: the car on two bogies with running wheels and guide rollers o
 
 2026-11-25 (maintainer: the car looked wrong): both bogies turned about the same axis, so the car could roll about it; the rear bogie fixed to the car. [log](exudynRevisionLog2026c.md#rg23-7-9-bogie)
 
-#### **OPEN_RG23.7.10** ObjectContactCircleCurve: an analytic Jacobian
+#### **CLOSED_RG23.7.10** ObjectContactCircleCurve: an analytic Jacobian
 
 #3698. from the closest point and its derivatives, checked against the numerical one; the time of rollerCoasterFlexible.py on wheels (about 40 min for 8 s) measured before and after.
 
@@ -6489,6 +6500,8 @@ CLOSED 2026-11-24: the car on two bogies with running wheels and guide rollers o
 2026-11-25 (maintainer: go ahead with the full Jacobian): the full derivative agrees to 2.7e-5 in contactCircleCurveTest.py, but in the coaster on wheels it differs by 30-80 % (rails with section offset on geometrically exact beams, the circle at an offset on an Euler-parameter body) and Newton stalls - not yet taken; next the curve terms at fixed s. [log](exudynRevisionLog2026c.md#rg23-7-10-full)
 
 2026-11-24 (third trial): the change of the curve at fixed s added (a curve-marker function ComputeCurveJacobianDerivative); the remaining difference to the numerical Jacobian lies in the radial direction of the Euler parameters, 0^{-4}$ in their tangent space; the first second of the coaster 19 times faster, but the run still stalls at 5.36 s - not taken; next a restart file before the stall to examine the step in its own state. [log](exudynRevisionLog2026c.md#rg23-7-10-third)
+
+2026-11-25 (maintainer: take the analytic Jacobian, the rear bogie turning with a soft roll spring): taken; in the coaster it agrees with the numerical one to 2e-6 with the Euler parameters in their tangent space. The stall at the banked turn remained with the turning bogie - the wheels and rollers of both bogies rattle in their clearance; the spectral radius 0.7 instead of 0.9 damps it: 8 s in 52 s CPU instead of 40 min. [log](exudynRevisionLog2026c.md#rg23-7-10-done)
 
 #### **CLOSED_RG23.7.11** A floor for the tube contacts: flexible beams coming to rest on a plane
 

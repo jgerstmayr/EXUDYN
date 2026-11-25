@@ -61,17 +61,15 @@ except ImportError:
 
 def WarnNumpy2():
     if int(np.__version__.split('.')[0]) > 1:
-        exu.Print('*******************************')
-        exu.Print('WARNING: You have installed NumPy version '+np.__version__+
-                  ' which is > 1.x and may cause problems with some Exudyn functionality, particularly Numpy does not offer backwards compatibility to .npy files!')
-        exu.Print('*******************************')
+        exu.diagnostics.Warn('FEM.numpy2', 'You have installed NumPy version '+np.__version__+
+                                           ' which is > 1.x and may cause problems with some Exudyn functionality, particularly Numpy does not offer backwards compatibility to .npy files!')
         return True
     return False
 
 def CheckForSciPyAndWarn():
     global scipyInstalled
     if not scipyInstalled:
-        exu.Print('WARNING: Sparse matrix functionality in exudyn.FEM requires SciPy')
+        exu.diagnostics.Warn('FEM.scipyMissing', 'Sparse matrix functionality in exudyn.FEM requires SciPy')
 
 def CheckForSciPyAndError(stringWhere=''):
     global scipyInstalled
@@ -176,7 +174,7 @@ def CSRtoScipySparseCSR(sparseMatrixCSR):
     if IsListOrArray(sparseMatrixCSR):
         global warnedCSRtoScipySparseCSR
         if not useOldCSRformat and not warnedCSRtoScipySparseCSR:
-            exu.Print('WARNING: function CSRtoScipySparseCSR(...) is using the old internal CSR format; adjust your functionality and only use scipy sparse csr matrices!')
+            exu.diagnostics.Warn('FEM.oldCSRformat', 'function CSRtoScipySparseCSR(...) is using the old internal CSR format; adjust your functionality and only use scipy sparse csr matrices!')
             warnedCSRtoScipySparseCSR = True
 
         from scipy.sparse import csr_matrix
@@ -297,7 +295,7 @@ def FileNameToMode(fileName, mode):
     if mode=='NPY': #reported for the Save/Load function that called this one
         DeprecatedArgument("mode='NPY'", '1.11.0', 2029, use="mode='NPZ'", function='FEM', stackLevel=4)
         if WarnNumpy2():
-            exu.Print('FEM.FileNameToMode: Load/Save: NPY format does not work with NumPy 2.x => switch to NPZ or other formats!')
+            exu.diagnostics.Warn('FEM.npyNumpy2', 'FEM.FileNameToMode: Load/Save: NPY format does not work with NumPy 2.x => switch to NPZ or other formats!')
 
     return [fileName, fileExtension, mode]
 
@@ -457,7 +455,7 @@ def ConvertDenseToCompressedRowMatrix(denseMatrix):
     """
     global warnedConvertDenseToCompressedRowMatrix
     if not useOldCSRformat and not warnedConvertDenseToCompressedRowMatrix:
-        exu.Print('WARNING: function ConvertDenseToCompressedRowMatrix(...) should not be used any more! use scipy sparse csr matrices in FEM module!')
+        exu.diagnostics.Warn('FEM.oldCSRformat', 'function ConvertDenseToCompressedRowMatrix(...) should not be used any more! use scipy sparse csr matrices in FEM module!')
         warnedConvertDenseToCompressedRowMatrix = True
 
     sparseMatrix = []
@@ -2056,7 +2054,7 @@ class FEMinterface:
 
         fileVersion = 1 if 'fileVersion' not in dictData else int(dictData['fileVersion'])
         if fileVersion < 1: #adjust this in future for different behavior
-            print('WARNING: FEMinterface.SetDictionary: illegal fileVersion')
+            exu.diagnostics.Warn('FEM.fileVersion', 'FEMinterface.SetWithDictionary: illegal fileVersion ' + str(fileVersion))
         #... fileVersion may be used in future
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
@@ -2075,7 +2073,7 @@ class FEMinterface:
                         data = data.item()
                 self.__setattr__(item, data)
             elif warn and item != 'metaData':
-                exu.Print('WARNING: FEMinterface.SetDictionary: key '+item+' not found in dictionary')
+                exu.diagnostics.Warn('FEM.dictionaryKey', 'FEMinterface.SetWithDictionary: key '+item+' not found in dictionary')
         
         #the file stores the outputVariableType by name since #2471; older files hold the enum
         self.postProcessingModes = PostProcessingModesFromStorage(self.postProcessingModes)
@@ -2491,14 +2489,14 @@ class FEMinterface:
                     weights = self.GetNodeWeightsFromSurfaceAreas(nodeList)
                 except Exception as _: #e
                     if warnNodeSets: 
-                        exu.Print('Warning: CreateNGsolveBoundaryNodeSets: could not compute correct node weights for boundary "'+name+'"')
+                        exu.diagnostics.Warn('FEM.boundaryNodeSets', 'CreateNGsolveBoundaryNodeSets: could not compute correct node weights for boundary "'+name+'"')
                     weights = 1/nNodesBC*np.ones(nNodesBC)
                     
                 bcDict = {'Name':name, 'NodeNumbers':nodeList, 'NodeWeights':weights, 'type':'boundary'}
                 nodeSets.append(bcDict)
         except Exception as _: #e
             if warnNodeSets: 
-                exu.Print('Warning: CreateNGsolveBoundaryNodeSets: could not compute node sets for boundaries')
+                exu.diagnostics.Warn('FEM.boundaryNodeSets', 'CreateNGsolveBoundaryNodeSets: could not compute node sets for boundaries')
 
         return nodeSets
 
@@ -4344,8 +4342,8 @@ class FEMinterface:
                             VlocalList += [V[rbSize:,:]]
                         
                             if np.amin(s) / np.amax(s) < 1e-8:
-                                exu.Print('************\nWARNING: ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
-                                      ' singular values, but some values are smaller than a threshold of 1e-8; check boundary nodes and mesh and \n************')
+                                exu.diagnostics.Warn('FEM.singularValues', 'ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
+                                                                           ' singular values, but some values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
                                 #exu.Print('singular values=',s)
                         
                         V1 = block_diag(*VlocalList)
@@ -4396,7 +4394,7 @@ class FEMinterface:
                 modeBasis[np.ix_(DOFi,DOFeig)] = eigVecs[:,:nEigenModes]
             
             if modeBasis.shape[1] == 0:
-                exu.Print('************\nWARNING: ComputeHurtyCraigBamptonModes computed 0 modes, check boundaryNodesList and settings\n************')
+                exu.diagnostics.Warn('FEM.noModes', 'ComputeHurtyCraigBamptonModes computed 0 modes, check boundaryNodesList and settings')
            
             self.modeBasis = {'matrix':modeBasis, 'type':'HCBmodes'}
             if nEigenModes != 0:
@@ -4461,13 +4459,10 @@ class FEMinterface:
                         stressModesMatrix[ind,j] += Ev4[cnt, j]
                     else:
                         stressModesMatrix[ind,j] += Sv4[cnt, j]
-        nodeWarned = False
         for ind in range(nNodes):
             elPerNode = stressModesCnt[ind]
             if elPerNode == 0:
-                if not nodeWarned:
-                    nodeWarned = True
-                    exu.Print('********\nWARNING:\n********\n Compute stress/strain modes: averaging of stress/strain at nodes failed, because node not connected to elements; this function only works for linear elements!')
+                exu.diagnostics.Warn('FEM.nodeAveraging', 'Compute stress/strain modes: averaging of stress/strain at node ' + str(ind) + ' failed, because the node is not connected to elements; this function only works for linear elements!')
                 elPerNode = 1 #does not matter because no element attached, no stress computed
             stressModesMatrix[ind,:] *= 1/elPerNode
 
@@ -4623,7 +4618,7 @@ class FEMinterface:
 #        G=np.dot(xBlock,M)
         
         if self.NumberOfCoordinates() > 1000 and not useSparseSolver:
-            exu.Print('WARNING: ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
+            exu.diagnostics.Warn('FEM.denseSolver', 'ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
             if self.NumberOfCoordinates() > 5000:
                 raise ValueError('ComputeCampbellDiagram(...): system has more than 5000 coordinates, MUST set useSparseSolver=True')
 

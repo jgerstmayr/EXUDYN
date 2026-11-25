@@ -949,7 +949,7 @@ def LinkDictModDHKK2Robot(robotLinkDict, robotClass=None):
     Note:
         DEPRECATED; function uses modDHKK in robotLinkDict for creation, transforms inertia parameters; should only be used for testing!
     """
-    exudyn.Print('WARNING: LinkDictModDHKK2Robot: untested')
+    exudyn.diagnostics.Warn('robotics.untested', 'LinkDictModDHKK2Robot: untested')
     dhMode = robotLinkDict['dhMode']
     
     if robotClass is None:

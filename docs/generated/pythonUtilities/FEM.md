@@ -13,7 +13,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-compressedrowsparsetodensematrix)=
 ## Function: CompressedRowSparseToDenseMatrix
 
-[`CompressedRowSparseToDenseMatrix(sparseData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L89)
+[`CompressedRowSparseToDenseMatrix(sparseData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L87)
 
 - **function description**: convert zero-based sparse matrix data to dense numpy matrix
 - **input**:
@@ -24,7 +24,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-mapsparsematrixindices)=
 ## Function: MapSparseMatrixIndices
 
-[`MapSparseMatrixIndices(matrix, sorting)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L109)
+[`MapSparseMatrixIndices(matrix, sorting)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L107)
 
 - **function description**: resort a sparse matrix (internal CSR format) with given sorting for rows and columns; changes matrix directly! used for ANSYS matrix import
 
@@ -32,7 +32,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-vectordiadicunitmatrix3d)=
 ## Function: VectorDiadicUnitMatrix3D
 
-[`VectorDiadicUnitMatrix3D(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L118)
+[`VectorDiadicUnitMatrix3D(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L116)
 
 - **function description**: compute diadic product of vector v and a 3D unit matrix = diadic(v,I$_{3x3}$); used for ObjectFFRF and CMS implementation
 
@@ -40,7 +40,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-cycliccomparereversed)=
 ## Function: CyclicCompareReversed
 
-[`CyclicCompareReversed(list1, list2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L125)
+[`CyclicCompareReversed(list1, list2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L123)
 
 - **function description**: compare cyclic two lists, reverse second list; return True, if any cyclic shifted lists are same, False otherwise
 
@@ -48,7 +48,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-addentrytocompressedrowsparsearray)=
 ## Function: AddEntryToCompressedRowSparseArray
 
-[`AddEntryToCompressedRowSparseArray(sparseData, row, column, value)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L134)
+[`AddEntryToCompressedRowSparseArray(sparseData, row, column, value)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L132)
 
 - **function description**: add entry to compressedRowSparse matrix, avoiding duplicates value is either added to existing entry (avoid duplicates) or a new entry is appended
 
@@ -56,7 +56,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-csrtorowsandcolumns)=
 ## Function: CSRtoRowsAndColumns
 
-[`CSRtoRowsAndColumns(sparseMatrixCSR)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L157)
+[`CSRtoRowsAndColumns(sparseMatrixCSR)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L155)
 
 - **function description**: compute rows and columns of a compressed sparse matrix and return as tuple: (rows,columns)
 
@@ -64,7 +64,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-csrtoscipysparsecsr)=
 ## Function: CSRtoScipySparseCSR
 
-[`CSRtoScipySparseCSR(sparseMatrixCSR)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L173)
+[`CSRtoScipySparseCSR(sparseMatrixCSR)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L171)
 
 - **function description**: DEPRECATED: convert internal compressed CSR to scipy.sparse csr matrix; should not be used and raises warning; use SparseTripletsToScipySparseCSR instead!
 
@@ -72,7 +72,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-sparsetripletstoscipysparsecsr)=
 ## Function: SparseTripletsToScipySparseCSR
 
-[`SparseTripletsToScipySparseCSR(sparseTriplets)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L191)
+[`SparseTripletsToScipySparseCSR(sparseTriplets)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L189)
 
 - **function description**: convert list of sparse triplets (or numpy array with one sparse triplet per row) into scipy.sparse csr_matrix
 
@@ -80,7 +80,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-scipysparsecsrtocsr)=
 ## Function: ScipySparseCSRtoCSR
 
-[`ScipySparseCSRtoCSR(scipyCSR)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L204)
+[`ScipySparseCSRtoCSR(scipyCSR)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L202)
 
 - **function description**: convert scipy.sparse csr matrix to internal compressed CSR
 
@@ -88,7 +88,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-resortindicesofcsrmatrix)=
 ## Function: ResortIndicesOfCSRmatrix
 
-[`ResortIndicesOfCSRmatrix(mXXYYZZ, numberOfRows)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L212)
+[`ResortIndicesOfCSRmatrix(mXXYYZZ, numberOfRows)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L210)
 
 - **function description**: resort indices of given NGsolve CSR matrix in XXXYYYZZZ format to XYZXYZXYZ format; numberOfRows must be equal to columns needed for import from NGsolve
 
@@ -96,7 +96,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-resortindicesofngvector)=
 ## Function: ResortIndicesOfNGvector
 
-[`ResortIndicesOfNGvector(vXXYYZZ)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L228)
+[`ResortIndicesOfNGvector(vXXYYZZ)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L226)
 
 - **function description**: resort indices of given NGsolve vector in XXXYYYZZZ format to XYZXYZXYZ format
 
@@ -104,7 +104,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-resortindicesexudyn2ngvector)=
 ## Function: ResortIndicesExudyn2NGvector
 
-[`ResortIndicesExudyn2NGvector(vXYZXYZ)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L249)
+[`ResortIndicesExudyn2NGvector(vXYZXYZ)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L247)
 
 - **function description**: resort indices of given Exudyun vector XYZXYZXYZ to NGsolve vector in XXXYYYZZZ format
 
@@ -112,7 +112,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-readnodesfromabaqusinp)=
 ## Function: ReadNodesFromAbaqusInp
 
-[`ReadNodesFromAbaqusInp(fileName, typeName = 'Part', name = 'Part-1', exportElements = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L307)
+[`ReadNodesFromAbaqusInp(fileName, typeName = 'Part', name = 'Part-1', exportElements = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L305)
 
 - **function description**: DEPRECATED: read the nodes of an Abaqus input file into a numpy array; use FEMinterface.ImportFromAbaqusInputFile
 - **input**:
@@ -126,7 +126,7 @@ Note that since exudyn version 1.8.69 the mass and stiffness matrices in FEMinte
 (sec-fem-converthextotrigs)=
 ## Function: ConvertHexToTrigs
 
-[`ConvertHexToTrigs(nodeNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L425)
+[`ConvertHexToTrigs(nodeNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L423)
 
 - **function description**: convert list of Hex8/C3D8  element with 8 nodes in nodeNumbers into triangle-List
 - **notes**: works for Hex20 elements, but does only take the corner nodes for drawing!
@@ -138,7 +138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-fem-converttettotrigs)=
 ## Function: ConvertTetToTrigs
 
-[`ConvertTetToTrigs(nodeNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L439)
+[`ConvertTetToTrigs(nodeNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L437)
 
 - **function description**: convert list of Tet4/Tet10 element with 4 or 10 nodes in nodeNumbers into triangle-List
 - **notes**: works for Tet10 elements, but does only take the corner nodes for drawing!
@@ -147,7 +147,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-fem-convertdensetocompressedrowmatrix)=
 ## Function: ConvertDenseToCompressedRowMatrix
 
-[`ConvertDenseToCompressedRowMatrix(denseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L455)
+[`ConvertDenseToCompressedRowMatrix(denseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L453)
 
 - **function description**: convert numpy.array dense matrix to OLD FEM internal compressed row sparse format; do not use!
 
@@ -155,7 +155,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-fem-readmatrixfromansysmmf)=
 ## Function: ReadMatrixFromAnsysMMF
 
-[`ReadMatrixFromAnsysMMF(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L476)
+[`ReadMatrixFromAnsysMMF(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L474)
 
 - **function description**: This function reads either the mass or stiffness matrix from an Ansys Matrix Market Format (MMF). The corresponding matrix can either be exported as dense matrix or sparse matrix.
 - **input**: fileName of MMF file
@@ -167,7 +167,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-fem-readmatrixdofmappingvectorfromansystxt)=
 ## Function: ReadMatrixDOFmappingVectorFromAnsysTxt
 
-[`ReadMatrixDOFmappingVectorFromAnsysTxt(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L551)
+[`ReadMatrixDOFmappingVectorFromAnsysTxt(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L549)
 
 - **function description**: read sorting vector for ANSYS mass and stiffness matrices and return sorting vector as np.array the file contains sorting for nodes and applies this sorting to the DOF (assuming 3 DOF per node!) the resulting sorted vector is already converted to 0-based indices
 
@@ -175,7 +175,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-fem-readnodalcoordinatesfromansystxt)=
 ## Function: ReadNodalCoordinatesFromAnsysTxt
 
-[`ReadNodalCoordinatesFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L594)
+[`ReadNodalCoordinatesFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L592)
 
 - **function description**: This function reads the nodal coordinates exported from Ansys.
 - **input**: fileName (file name ending must be .txt!)
@@ -187,7 +187,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-fem-readelementsfromansystxt)=
 ## Function: ReadElementsFromAnsysTxt
 
-[`ReadElementsFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L676)
+[`ReadElementsFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L674)
 
 - **function description**: This function reads the nodal coordinates exported from Ansys.
 - **input**: fileName (file name ending must be .txt!)
@@ -199,7 +199,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-fem-cmsobjectcomputenorm)=
 ## Function: CMSObjectComputeNorm
 
-[`CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm = 'max', nodeNumberList = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1202)
+[`CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm = 'max', nodeNumberList = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1200)
 
 - **function description**: compute current (max, min, ...) value for chosen ObjectFFRFreducedOrder object (CMSobject) with exu.OutputVariableType. The function operates on nodal values. This is a helper function, which can be used to conveniently compute output quantities of the CMSobject efficiently and to use it in sensors
 - **input**:
@@ -217,7 +217,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`netgenSTLte
 (sec-fem-postprocessingmodestostorage)=
 ## Function: PostProcessingModesToStorage
 
-[`PostProcessingModesToStorage(postProcessingModes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1932)
+[`PostProcessingModesToStorage(postProcessingModes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1930)
 
 - **function description**: replace the outputVariableType enum by its name, on a COPY; used before writing a file
 
@@ -225,7 +225,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`netgenSTLte
 (sec-fem-postprocessingmodesfromstorage)=
 ## Function: PostProcessingModesFromStorage
 
-[`PostProcessingModesFromStorage(postProcessingModes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1940)
+[`PostProcessingModesFromStorage(postProcessingModes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1938)
 
 - **function description**: turn the outputVariableType name back into the enum; files written before #2471 hold the enum itself and are left as they are
 
@@ -233,7 +233,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`netgenSTLte
 (sec-fem-solidelementssurface)=
 ## Function: SolidElementsSurface
 
-[`SolidElementsSurface(elements)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4880)
+[`SolidElementsSurface(elements)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4875)
 
 - **function description**: the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the triangleMesh of ObjectSolidFEM takes them
 - **input**:
@@ -244,7 +244,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`netgenSTLte
 (sec-fem-createsolidtetrahedrafromfem)=
 ## Function: CreateSolidTetrahedraFromFEM
 
-[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4912)
+[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4907)
 
 - **function description**: add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive, as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active, the whole mesh as single elements; the parameters are copied once, the objects stay independent; each takes the data node of the history of its element, the temperatures of its nodes and the initial stress of its integration points, if the mesh has them
 - **input**:
@@ -263,7 +263,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTes
 (sec-fem-initialstressfromfunction)=
 ## Function: InitialStressFromFunction
 
-[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4976)
+[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4971)
 
 - **function description**: the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the reference position, evaluated once at the integration points of the object, in the form of its parameter initialStress
 - **input**:
@@ -305,7 +305,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-kirchhoffmaterial(materialbaseclass)---init--)=
 ### Class function: __init__
 
-[`__init__(self, youngsModulus = None, poissonsRatio = None, density = 0, materials = None, fes = None, planeStress = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L783)
+[`__init__(self, youngsModulus = None, poissonsRatio = None, density = 0, materials = None, fes = None, planeStress = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L781)
 
 - **class function description**: add according nodes, objects and constraints for FFRF object to MainSystem mbs; only implemented for Euler parameters
 - **input**:
@@ -320,7 +320,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-kirchhoffmaterial(materialbaseclass)-strain2stress)=
 ### Class function: Strain2Stress
 
-[`Strain2Stress(self, strain)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L857)
+[`Strain2Stress(self, strain)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L855)
 
 - **class function description**: convert strain tensor into stress tensor using elasticity tensor
 
@@ -328,7 +328,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-kirchhoffmaterial(materialbaseclass)-strainvector2stressvector)=
 ### Class function: StrainVector2StressVector
 
-[`StrainVector2StressVector(self, strainVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L871)
+[`StrainVector2StressVector(self, strainVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L869)
 
 - **class function description**: convert strain vector into stress vector
 
@@ -336,7 +336,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-kirchhoffmaterial(materialbaseclass)-strainvector2stressvector2d)=
 ### Class function: StrainVector2StressVector2D
 
-[`StrainVector2StressVector2D(self, strainVector2D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L878)
+[`StrainVector2StressVector2D(self, strainVector2D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L876)
 
 - **class function description**: compute 2D stress vector from strain vector
 
@@ -344,7 +344,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-kirchhoffmaterial(materialbaseclass)-lameparameters)=
 ### Class function: LameParameters
 
-[`LameParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L889)
+[`LameParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L887)
 
 - **class function description**: compute Lame parameters from internal Young's modulus and Poisson ratio
 - **output**: return vector [mu, lam] of Lame parameters
@@ -374,7 +374,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-objectffrfinterface---init--)=
 ### Class function: __init__
 
-[`__init__(self, femInterface)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L983)
+[`__init__(self, femInterface)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L981)
 
 - **class function description**: initialize ObjectFFRFinterface with FEMinterface class initializes the ObjectFFRFinterface with nodes, modes, surface description and systemmatrices from FEMinterface data is then transfered to mbs object with classFunction AddObjectFFRF(...)
 
@@ -382,7 +382,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-objectffrfinterface-addobjectffrf)=
 ### Class function: AddObjectFFRF
 
-[`AddObjectFFRF(self, exu, mbs, positionRef = [0,0,0], eulerParametersRef = [1,0,0,0], initialVelocity = [0,0,0], initialAngularVelocity = [0,0,0], gravity = [0,0,0], constrainRigidBodyMotion = True, massProportionalDamping = 0, stiffnessProportionalDamping = 0, color = [0.1,0.9,0.1,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1020)
+[`AddObjectFFRF(self, exu, mbs, positionRef = [0,0,0], eulerParametersRef = [1,0,0,0], initialVelocity = [0,0,0], initialAngularVelocity = [0,0,0], gravity = [0,0,0], constrainRigidBodyMotion = True, massProportionalDamping = 0, stiffnessProportionalDamping = 0, color = [0.1,0.9,0.1,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1018)
 
 - **class function description**: add according nodes, objects and constraints for FFRF object to MainSystem mbs; only implemented for Euler parameters
 - **input**:
@@ -400,7 +400,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-objectffrfinterface-ufforce)=
 ### Class function: UFforce
 
-[`UFforce(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1122)
+[`UFforce(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1120)
 
 - **class function description**: optional forceUserFunction for ObjectFFRF (per default, this user function is ignored)
 
@@ -408,7 +408,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-objectffrfinterface-ufmassgenericode2)=
 ### Class function: UFmassGenericODE2
 
-[`UFmassGenericODE2(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1169)
+[`UFmassGenericODE2(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1167)
 
 - **class function description**: optional massMatrixUserFunction for ObjectFFRF (per default, this user function is ignored)
 
@@ -425,7 +425,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-objectffrfreducedorderinterface---init--)=
 ### Class function: __init__
 
-[`__init__(self, femInterface = None, rigidBodyNodeType = 'NodeType.RotationEulerParameters', roundMassMatrix = 1e-13, roundStiffnessMatrix = 1e-13)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1279)
+[`__init__(self, femInterface = None, rigidBodyNodeType = 'NodeType.RotationEulerParameters', roundMassMatrix = 1e-13, roundStiffnessMatrix = 1e-13)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1277)
 
 - **class function description**: initialize ObjectFFRFreducedOrderInterface with FEMinterface class initializes the ObjectFFRFreducedOrderInterface with nodes, modes, surface description and reduced system matrices from FEMinterface data is then transfered to mbs object with classFunction AddObjectFFRFreducedOrderWithUserFunctions(...)
 - **input**:
@@ -437,7 +437,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-objectffrfreducedorderinterface-savetofile)=
 ### Class function: SaveToFile
 
-[`SaveToFile(self, fileName, fileVersion = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1435)
+[`SaveToFile(self, fileName, fileVersion = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1433)
 
 - **class function description**: save all data to a data filename; can be used to avoid loading femInterface and FE data
 - **input**:
@@ -449,7 +449,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-objectffrfreducedorderinterface-loadfromfile)=
 ### Class function: LoadFromFile
 
-[`LoadFromFile(self, fileName, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1496)
+[`LoadFromFile(self, fileName, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1494)
 
 - **class function description**: load all data (nodes, elements, ...) from a data filename previously stored with SaveToFile(...). this function is much faster than the text-based import functions
 - **input**:
@@ -461,7 +461,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions)=
 ### Class function: AddObjectFFRFreducedOrderWithUserFunctions
 
-[`AddObjectFFRFreducedOrderWithUserFunctions(self, exu, mbs, positionRef = [0,0,0], initialVelocity = [0,0,0], rotationMatrixRef = [], initialAngularVelocity = [0,0,0], gravity = [0,0,0], UFforce = 0, UFmassMatrix = 0, massProportionalDamping = 0, stiffnessProportionalDamping = 0, color = [0.1,0.9,0.1,1.], eulerParametersRef = [], name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1568)
+[`AddObjectFFRFreducedOrderWithUserFunctions(self, exu, mbs, positionRef = [0,0,0], initialVelocity = [0,0,0], rotationMatrixRef = [], initialAngularVelocity = [0,0,0], gravity = [0,0,0], UFforce = 0, UFmassMatrix = 0, massProportionalDamping = 0, stiffnessProportionalDamping = 0, color = [0.1,0.9,0.1,1.], eulerParametersRef = [], name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1566)
 
 - **class function description**: add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; use this function with userfunctions=0 in order to use internal C++ functionality, which is approx. 10x faster; implementation of userfunctions also available for rotation vector (Lie group formulation), which needs further testing
 - **input**:
@@ -496,7 +496,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-objectffrfreducedorderinterface-ufmassffrfreducedorder)=
 ### Class function: UFmassFFRFreducedOrder
 
-[`UFmassFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1755)
+[`UFmassFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1753)
 
 - **class function description**: CMS mass matrix user function; qReduced and qReduced_t contain the coordiantes of the rigid body node and the modal coordinates in one vector!
 
@@ -504,7 +504,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-objectffrfreducedorderinterface-ufforceffrfreducedorder)=
 ### Class function: UFforceFFRFreducedOrder
 
-[`UFforceFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1807)
+[`UFforceFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1805)
 
 - **class function description**: CMS force matrix user function; qReduced and qReduced_t contain the coordiantes of the rigid body node and the modal coordinates in one vector!
 
@@ -512,7 +512,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder)=
 ### Class function: AddObjectFFRFreducedOrder
 
-[`AddObjectFFRFreducedOrder(self, mbs, positionRef = [0,0,0], initialVelocity = [0,0,0], rotationMatrixRef = [], initialAngularVelocity = [0,0,0], massProportionalDamping = 0, stiffnessProportionalDamping = 0, gravity = [0,0,0], color = [0.1,0.9,0.1,1.], name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1880)
+[`AddObjectFFRFreducedOrder(self, mbs, positionRef = [0,0,0], initialVelocity = [0,0,0], rotationMatrixRef = [], initialAngularVelocity = [0,0,0], massProportionalDamping = 0, stiffnessProportionalDamping = 0, gravity = [0,0,0], color = [0.1,0.9,0.1,1.], name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1878)
 
 - **class function description**: add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; use this function in order to use internal C++ functionality, which is approx. 10x faster than AddObjectFFRFreducedOrderWithUserFunctions(...)
 - **input**:
@@ -547,7 +547,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface---init--)=
 ### Class function: __init__
 
-[`__init__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1962)
+[`__init__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L1960)
 
 - **class function description**: initalize all data of the FEMinterface by, e.g., `fem = FEMinterface()`
 
@@ -581,7 +581,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getdictionary)=
 ### Class function: GetDictionary
 
-[`GetDictionary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2028)
+[`GetDictionary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2026)
 
 - **class function description**: get dictionary containing current data of FEMinterface
 
@@ -589,7 +589,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-setwithdictionary)=
 ### Class function: SetWithDictionary
 
-[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2046)
+[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2044)
 
 - **class function description**: set dictionary containing current data for FEMinterface; used internally
 
@@ -597,7 +597,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-savetofile)=
 ### Class function: SaveToFile
 
-[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2087)
+[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2085)
 
 - **class function description**: save all data (nodes, elements, ...) to a data filename; this function is much faster than the text-based import functions; note that HDF5 and PKL formats lead to smaller files
 - **input**:
@@ -611,7 +611,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-loadfromfile)=
 ### Class function: LoadFromFile
 
-[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2149)
+[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2147)
 
 - **class function description**: load all data (nodes, elements, ...) from a data filename previously stored with SaveToFile(...). this function is much faster than the text-based import functions
 - **input**:
@@ -623,7 +623,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-importfromabaqusinputfile)=
 ### Class function: ImportFromAbaqusInputFile
 
-[`ImportFromAbaqusInputFile(self, fileName, typeName = 'Part', name = 'Part-1', verbose = False, createSurfaceTrigs = True, surfaceTrigsAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2216)
+[`ImportFromAbaqusInputFile(self, fileName, typeName = 'Part', name = 'Part-1', verbose = False, createSurfaceTrigs = True, surfaceTrigsAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2214)
 
 - **class function description**: import nodes and elements from Abaqus input file and create surface elements; node numbers in elements are converted from 1-based indices to python's 0-based indices; This function can only import one part or instance; this means that you have to merge all instances or parts in order to use this function for import of flexible bodies for order reduction methods
 - **input**:
@@ -640,7 +640,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-readmassmatrixfromabaqus)=
 ### Class function: ReadMassMatrixFromAbaqus
 
-[`ReadMassMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2402)
+[`ReadMassMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2400)
 
 - **class function description**: read mass matrix from compressed row text format (exported from Abaqus); in order to export system matrices, write the following lines in your Abaqus input file: *STEP *MATRIX GENERATE, STIFFNESS, MASS *MATRIX OUTPUT, STIFFNESS, MASS, FORMAT=COORDINATE *End Step
 
@@ -648,7 +648,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-readstiffnessmatrixfromabaqus)=
 ### Class function: ReadStiffnessMatrixFromAbaqus
 
-[`ReadStiffnessMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2416)
+[`ReadStiffnessMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2414)
 
 - **class function description**: read stiffness matrix from compressed row text format (exported from Abaqus)
 
@@ -656,7 +656,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getboundarynodesetsaslists)=
 ### Class function: GetBoundaryNodeSetsAsLists
 
-[`GetBoundaryNodeSetsAsLists(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2426)
+[`GetBoundaryNodeSetsAsLists(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2424)
 
 - **class function description**: function to get all node sets in FEMinterface.nodeSet which have type 'boundary', e.g. made in function GetNodesOfNGsolveBoundary; can be directly used for HCB modes
 
@@ -664,7 +664,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodesofngsolveboundary)=
 ### Class function: GetNodesOfNGsolveBoundary
 
-[`GetNodesOfNGsolveBoundary(self, mesh, boundaryName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2442)
+[`GetNodesOfNGsolveBoundary(self, mesh, boundaryName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2440)
 
 - **class function description**: internal function to get ngsolve mesh nodes of boundary with name boundaryName
 
@@ -672,7 +672,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-createngsolveboundarynodesets)=
 ### Class function: CreateNGsolveBoundaryNodeSets
 
-[`CreateNGsolveBoundaryNodeSets(self, mesh, boundaryNamesList = None, warnNodeSets = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2456)
+[`CreateNGsolveBoundaryNodeSets(self, mesh, boundaryNamesList = None, warnNodeSets = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2454)
 
 - **class function description**: create node sets for given (or all) boundaries in NGsolve; node sets are added to existing node sets
 - **input**:
@@ -684,7 +684,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-importmeshfromngsolve)=
 ### Class function: ImportMeshFromNGsolve
 
-[`ImportMeshFromNGsolve(self, mesh, density = None, youngsModulus = None, poissonsRatio = None, materials = None, createBoundaryNodeSets = True, boundaryNamesList = None, verbose = False, meshOrder = 1, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2506)
+[`ImportMeshFromNGsolve(self, mesh, density = None, youngsModulus = None, poissonsRatio = None, materials = None, createBoundaryNodeSets = True, boundaryNamesList = None, verbose = False, meshOrder = 1, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2504)
 
 - **class function description**: import mesh from NETGEN/NGsolve and setup mechanical problem
 - **input**:
@@ -719,7 +719,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computeeigenmodesngsolve)=
 ### Class function: ComputeEigenmodesNGsolve
 
-[`ComputeEigenmodesNGsolve(self, bfM, bfK, nModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2716)
+[`ComputeEigenmodesNGsolve(self, bfM, bfK, nModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2714)
 
 - **class function description**: compute nModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 - **input**:
@@ -734,7 +734,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computehurtycraigbamptonmodesngsolve)=
 ### Class function: ComputeHurtyCraigBamptonModesNGsolve
 
-[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, boundaryNodesList, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2760)
+[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, boundaryNodesList, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2758)
 
 - **class function description**: compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part {ref}`sec-theory-cms`. This function uses internal computational functionality of NGsolve and is often much faster than the scipy variant
 - **input**:
@@ -751,7 +751,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computepostprocessingmodesngsolve)=
 ### Class function: ComputePostProcessingModesNGsolve
 
-[`ComputePostProcessingModesNGsolve(self, fes, material = 0, outputVariableType = 'OutputVariableType.StressLocal', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2907)
+[`ComputePostProcessingModesNGsolve(self, fes, material = 0, outputVariableType = 'OutputVariableType.StressLocal', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2905)
 
 - **class function description**: compute special stress or strain modes in order to enable visualization of stresses and strains in ObjectFFRFreducedOrder; takes a NGsolve fes as input and uses internal NGsolve methods to efficiently compute stresses or strains
 - **input**:
@@ -766,7 +766,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getmassmatrix)=
 ### Class function: GetMassMatrix
 
-[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2994)
+[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L2992)
 
 - **class function description**: get sparse mass matrix in according format
 
@@ -774,7 +774,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getstiffnessmatrix)=
 ### Class function: GetStiffnessMatrix
 
-[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3002)
+[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3000)
 
 - **class function description**: get sparse stiffness matrix in according format
 
@@ -782,7 +782,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-numberofnodes)=
 ### Class function: NumberOfNodes
 
-[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3010)
+[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3008)
 
 - **class function description**: get total number of nodes
 
@@ -790,7 +790,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodepositionsasarray)=
 ### Class function: GetNodePositionsAsArray
 
-[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3018)
+[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3016)
 
 - **class function description**: get node points as array; only possible, if there exists only one type of Position nodes
 - **notes**: in order to obtain a list of certain node positions, see example
@@ -808,7 +808,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodepositionsmean)=
 ### Class function: GetNodePositionsMean
 
-[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3035)
+[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3033)
 
 - **class function description**: get mean (average) position of nodes defined by list of node numbers
 
@@ -816,7 +816,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-numberofcoordinates)=
 ### Class function: NumberOfCoordinates
 
-[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3043)
+[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3041)
 
 - **class function description**: get number of total nodal coordinates
 
@@ -824,7 +824,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodeatpoint)=
 ### Class function: GetNodeAtPoint
 
-[`GetNodeAtPoint(self, point, tolerance = 1e-5, raiseException = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3051)
+[`GetNodeAtPoint(self, point, tolerance = 1e-5, raiseException = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3049)
 
 - **class function description**: get node number for node at given point, e.g. p=[0.1,0.5,-0.2], using a tolerance (+/-) if coordinates are available only with reduced accuracy if not found, it returns an invalid index
 
@@ -832,7 +832,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodesinplane)=
 ### Class function: GetNodesInPlane
 
-[`GetNodesInPlane(self, point, normal, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3068)
+[`GetNodesInPlane(self, point, normal, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3066)
 
 - **class function description**: get node numbers in plane defined by point p and (normalized) normal vector n using a tolerance for the distance to the plane if not found, it returns an empty list
 
@@ -840,7 +840,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodesincube)=
 ### Class function: GetNodesInCube
 
-[`GetNodesInCube(self, pMin, pMax)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3083)
+[`GetNodesInCube(self, pMin, pMax)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3081)
 
 - **class function description**: get node numbers in cube, given by pMin and pMax, containing the minimum and maximum x, y, and z coordinates
 - **output**: returns list of nodes; if no nodes found, return an empty list
@@ -856,7 +856,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodesonline)=
 ### Class function: GetNodesOnLine
 
-[`GetNodesOnLine(self, p1, p2, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3105)
+[`GetNodesOnLine(self, p1, p2, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3103)
 
 - **class function description**: get node numbers lying on line defined by points p1 and p2 and tolerance, which is accepted for points slightly outside the surface
 
@@ -864,7 +864,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodesoncylinder)=
 ### Class function: GetNodesOnCylinder
 
-[`GetNodesOnCylinder(self, p1, p2, radius, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3110)
+[`GetNodesOnCylinder(self, p1, p2, radius, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3108)
 
 - **class function description**: get node numbers lying on cylinder surface; cylinder defined by cylinder axes (points p1 and p2), cylinder radius and tolerance, which is accepted for points slightly outside the surface if not found, it returns an empty list
 
@@ -872,7 +872,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodesoncircle)=
 ### Class function: GetNodesOnCircle
 
-[`GetNodesOnCircle(self, point, normal, r, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3139)
+[`GetNodesOnCircle(self, point, normal, r, tolerance = 1e-5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3137)
 
 - **class function description**: get node numbers lying on a circle, by point p, (normalized) normal vector n (which is the axis of the circle) and radius r using a tolerance for the distance to the plane if not found, it returns an empty list
 
@@ -880,7 +880,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getnodeweightsfromsurfaceareas)=
 ### Class function: GetNodeWeightsFromSurfaceAreas
 
-[`GetNodeWeightsFromSurfaceAreas(self, nodeList, normalizeWeights = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3157)
+[`GetNodeWeightsFromSurfaceAreas(self, nodeList, normalizeWeights = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3155)
 
 - **class function description**: return list of node weights based on surface triangle areas; surface triangles are identified as such for which all nodes of a triangle are on the surface
 - **input**:
@@ -893,7 +893,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getsurfacetriangles)=
 ### Class function: GetSurfaceTriangles
 
-[`GetSurfaceTriangles(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3220)
+[`GetSurfaceTriangles(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3218)
 
 - **class function description**: return surface trigs as node number list (for drawing in EXUDYN and for node weights)
 
@@ -901,7 +901,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getsurfacetriangles6)=
 ### Class function: GetSurfaceTriangles6
 
-[`GetSurfaceTriangles6(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3229)
+[`GetSurfaceTriangles6(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3227)
 
 - **class function description**: return the 6-node surface triangles of a quadratic mesh as node number list, six per triangle - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 - for drawing curved in EXUDYN (triangleMesh of the FFRF objects); an empty list if a surface has no 6-node triangles (#2709)
 
@@ -909,7 +909,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-volumetosurfaceelements)=
 ### Class function: VolumeToSurfaceElements
 
-[`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3242)
+[`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3240)
 
 - **class function description**: generate surface elements from volume elements stores the surface in self.surface only works for one element list and only for element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10'; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles of tetrahedra point outward, whichever their orientation (#3528)
 
@@ -917,7 +917,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getrigidbodyinertia)=
 ### Class function: GetRigidBodyInertia
 
-[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3394)
+[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3392)
 
 - **class function description**: get rigid body inertia parameters according to Exudyn's internal RigidBodyInertia class, to be used e.g. for CreateRigidBody
 
@@ -925,7 +925,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getgyroscopicmatrix)=
 ### Class function: GetGyroscopicMatrix
 
-[`GetGyroscopicMatrix(self, rotationAxis = 2, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3421)
+[`GetGyroscopicMatrix(self, rotationAxis = 2, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3419)
 
 - **class function description**: get gyroscopic matrix in according format; rotationAxis=[0,1,2] = [x,y,z]
 
@@ -933,7 +933,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-scalemassmatrix)=
 ### Class function: ScaleMassMatrix
 
-[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3451)
+[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3449)
 
 - **class function description**: scale (=multiply) mass matrix with factor
 
@@ -941,7 +941,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-scalestiffnessmatrix)=
 ### Class function: ScaleStiffnessMatrix
 
-[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3461)
+[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3459)
 
 - **class function description**: scale (=multiply) stiffness matrix with factor
 
@@ -949,7 +949,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-addelasticsupportatnode)=
 ### Class function: AddElasticSupportAtNode
 
-[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = [1e8,1e8,1e8])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3471)
+[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = [1e8,1e8,1e8])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3469)
 
 - **class function description**: modify stiffness matrix to add elastic support (joint, etc.) to a node; nodeNumber zero based (as everywhere in the code...) springStiffness must have length according to the node size
 
@@ -957,7 +957,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-addnodemass)=
 ### Class function: AddNodeMass
 
-[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3489)
+[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3487)
 
 - **class function description**: modify mass matrix by adding a mass to a certain node, modifying directly the mass matrix
 
@@ -965,7 +965,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-createlinearfemobjectgenericode2)=
 ### Class function: CreateLinearFEMObjectGenericODE2
 
-[`CreateLinearFEMObjectGenericODE2(self, mbs, color = [0.9,0.4,0.4,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3507)
+[`CreateLinearFEMObjectGenericODE2(self, mbs, color = [0.9,0.4,0.4,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3505)
 
 - **class function description**: create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 - **input**:
@@ -976,7 +976,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-curvesamples)=
 ### Class function: CurveSamples
 
-[`CurveSamples(self, segments, sampleParameters, numberOfNodes = 4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3541)
+[`CurveSamples(self, segments, sampleParameters, numberOfNodes = 4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3539)
 
 - **class function description**: the samples of a curve embedded in the mesh, for MarkerSuperElementCurve: each sample is the point of the curve at its parameter, as the weighted mean of the numberOfNodes mesh nodes nearest to it, with the affine weights of least norm that reproduce the point exactly (a single node where the point is a node); the curve and the mesh in the same coordinates, those of the mesh nodes (the body frame of an ObjectFFRFreducedOrder)
 - **input**:
@@ -989,7 +989,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-createtetrahedralblockmesh)=
 ### Class function: CreateTetrahedralBlockMesh
 
-[`CreateTetrahedralBlockMesh(self, size = [1,1,1], divisions = [2,2,2], meshOrder = 1, position = [0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3586)
+[`CreateTetrahedralBlockMesh(self, size = [1,1,1], divisions = [2,2,2], meshOrder = 1, position = [0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3584)
 
 - **class function description**: create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10 (meshOrder=2) in the node order of Abaqus C3D4 or C3D10, with its surface; for tests and examples of ObjectSolidFEM
 - **input**:
@@ -1011,7 +1011,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getsolidelements)=
 ### Class function: GetSolidElements
 
-[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3635)
+[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3633)
 
 - **class function description**: the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
 - **input**:
@@ -1022,7 +1022,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-getsolidelementfaces)=
 ### Class function: GetSolidElementFaces
 
-[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3661)
+[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3659)
 
 - **class function description**: the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 - **input**:
@@ -1034,7 +1034,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-createsolidfem)=
 ### Class function: CreateSolidFEM
 
-[`CreateSolidFEM(self, mbs, materialNumber, elementSet = None, nodeNumbers = None, color = [0.9,0.4,0.4,1.], **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3685)
+[`CreateSolidFEM(self, mbs, materialNumber, elementSet = None, nodeNumbers = None, color = [0.9,0.4,0.4,1.], **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3683)
 
 - **class function description**: add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as dataNodeNumbers
 - **input**:
@@ -1059,7 +1059,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-createnonlinearfemobjectgenericode2ngsolve)=
 ### Class function: CreateNonlinearFEMObjectGenericODE2NGsolve
 
-[`CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, density, youngsModulus, poissonsRatio, meshOrder = 1, color = [0.9,0.4,0.4,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3736)
+[`CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, density, youngsModulus, poissonsRatio, meshOrder = 1, color = [0.9,0.4,0.4,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3734)
 
 - **class function description**: create GenericODE2 object fully nonlinear FEM model using NGsolve; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic nonlinear FEM subsystem undergoing large deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 - **input**:
@@ -1077,7 +1077,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computeeigenmodes)=
 ### Class function: ComputeEigenmodes
 
-[`ComputeEigenmodes(self, nModes, excludeRigidBodyModes = 0, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3854)
+[`ComputeEigenmodes(self, nModes, excludeRigidBodyModes = 0, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3852)
 
 - **class function description**: compute nModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 - **input**:
@@ -1091,7 +1091,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computeeigenmodeswithboundarynodes)=
 ### Class function: ComputeEigenModesWithBoundaryNodes
 
-[`ComputeEigenModesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3905)
+[`ComputeEigenModesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3903)
 
 - **class function description**: compute eigenmodes, using a set of boundary nodes that are all fixed; very similar to ComputeEigenmodes, but with additional definition of (fixed) boundary nodes.
 - **input**:
@@ -1104,7 +1104,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computehurtycraigbamptonmodes)=
 ### Class function: ComputeHurtyCraigBamptonModes
 
-[`ComputeHurtyCraigBamptonModes(self, boundaryNodesList, nEigenModes, useSparseSolver = True, computationMode = HCBstaticModeSelection.RBE2, boundaryNodesWeights = [], excludeRigidBodyMotion = True, RBE3secondMomentOfAreaWeighting = True, numberOfRigidBodyModes = None, verboseMode = False, timerTreshold = 20000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3987)
+[`ComputeHurtyCraigBamptonModes(self, boundaryNodesList, nEigenModes, useSparseSolver = True, computationMode = HCBstaticModeSelection.RBE2, boundaryNodesWeights = [], excludeRigidBodyMotion = True, RBE3secondMomentOfAreaWeighting = True, numberOfRigidBodyModes = None, verboseMode = False, timerTreshold = 20000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L3985)
 
 - **class function description**: compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part {ref}`sec-theory-cms`. Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 - **input**:
@@ -1125,7 +1125,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-geteigenfrequencieshz)=
 ### Class function: GetEigenFrequenciesHz
 
-[`GetEigenFrequenciesHz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4423)
+[`GetEigenFrequenciesHz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4421)
 
 - **class function description**: return list of eigenvalues in Hz of previously computed eigenmodes
 
@@ -1133,7 +1133,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computepostprocessingmodes)=
 ### Class function: ComputePostProcessingModes
 
-[`ComputePostProcessingModes(self, material = 0, outputVariableType = 'OutputVariableType.StressLocal', numberOfThreads = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4478)
+[`ComputePostProcessingModes(self, material = 0, outputVariableType = 'OutputVariableType.StressLocal', numberOfThreads = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4473)
 
 - **class function description**: compute special stress or strain modes in order to enable visualization of stresses and strains in ObjectFFRFreducedOrder;
 - **input**:
@@ -1147,7 +1147,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-computecampbelldiagram)=
 ### Class function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4593)
+[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4588)
 
 - **class function description**: compute Campbell diagram for given mechanical system create a first order system Axd + Bx = 0 with x= [q,qd]' and compute eigenvalues takes mass M, stiffness K and gyroscopic matrix G from FEMinterface currently only uses dense matrices, so it is limited to approx. 5000 unknowns!
 - **input**:
@@ -1164,7 +1164,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-checkconsistency)=
 ### Class function: CheckConsistency
 
-[`CheckConsistency(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4799)
+[`CheckConsistency(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4794)
 
 - **class function description**: perform some consistency checks
 
@@ -1172,7 +1172,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-readmassmatrixfromansys)=
 ### Class function: ReadMassMatrixFromAnsys
 
-[`ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4821)
+[`ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4816)
 
 - **class function description**: read mass matrix from CSV format (exported from Ansys)
 
@@ -1180,7 +1180,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-readstiffnessmatrixfromansys)=
 ### Class function: ReadStiffnessMatrixFromAnsys
 
-[`ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4838)
+[`ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4833)
 
 - **class function description**: read stiffness matrix from CSV format (exported from Ansys)
 
@@ -1188,7 +1188,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-readnodalcoordinatesfromansys)=
 ### Class function: ReadNodalCoordinatesFromAnsys
 
-[`ReadNodalCoordinatesFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4855)
+[`ReadNodalCoordinatesFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4850)
 
 - **class function description**: read nodal coordinates (exported from Ansys as .txt-File)
 
@@ -1196,7 +1196,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-feminterface-readelementsfromansys)=
 ### Class function: ReadElementsFromAnsys
 
-[`ReadElementsFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4862)
+[`ReadElementsFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM.py#L4857)
 
 - **class function description**: read elements (exported from Ansys as .txt-File)
 

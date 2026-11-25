@@ -17,7 +17,6 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import numpy as np
-import warnings
 import exudyn
 import exudyn.cMath as cMath
 from exudyn.symbolics.solvers import (_Output, _Steps, _StepSize, _PostNewton, _InitialAccelerations,
@@ -52,7 +51,7 @@ class _ErrorStepSize(_StepSize):
         (self.absoluteTolerance, self.relativeTolerance) = (timeIntegration.absoluteTolerance, timeIntegration.relativeTolerance)
         (self.safety, self.maxIncrease) = (timeIntegration.stepSizeSafety, timeIntegration.stepSizeMaxIncrease)
         self.rejectedByError = 0
-        (self.errorPrevious, self.rejectedLast, self.warned) = (None, False, False)
+        (self.errorPrevious, self.rejectedLast) = (None, False)
         if self.automatic:
             if self.absoluteTolerance <= 0:
                 raise ValueError('SolveTrapezoidalGGL: timeIntegration.absoluteTolerance must be > 0')
@@ -86,10 +85,8 @@ class _ErrorStepSize(_StepSize):
                 self.h = max(self.hMin, self.safety*self.h*cMath.pow(1./error, 1./k))
                 (self.rejectedByError, self.rejectedLast) = (self.rejectedByError + 1, True)
                 return False
-            if not self.warned:
-                warnings.warn('the automatic step size reached timeIntegration.minimumStepSize at t=' + str(self.t)
-                              + '; the error is above the tolerances')
-                self.warned = True
+            exudyn.diagnostics.Warn('symbolic.minimumStepSize', 'the automatic step size reached timeIntegration.minimumStepSize at t='
+                                                                + str(self.t) + '; the error is above the tolerances')
         if self.errorPrevious is None:
             factor = self.safety*cMath.pow(1./error, 1./k)
         else:

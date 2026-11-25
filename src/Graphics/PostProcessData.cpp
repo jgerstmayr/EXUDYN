@@ -195,10 +195,9 @@ void PostProcessData::ProcessUserFunctionDrawing()
 		visualizationSystem->UpdateMainThreadGraphics(visSettings);
 		inUserFunctionDrawing = false;
 		requestUserFunctionDrawing = false;
-		if (UserFunctionCalledOutsideMainThread() && !userFunctionOutsideMainThreadReported)
+		if (UserFunctionCalledOutsideMainThread())
 		{
-			userFunctionOutsideMainThreadReported = true;
-			PyWarning("a user function was called from the render thread, which may not call Python and may not evaluate a symbolic "
+			PyWarning("renderer.userFunctionInRenderThread", "a user function was called from the render thread, which may not call Python and may not evaluate a symbolic "
 				"function while the solver does; an item that depends on user functions was not found for drawing in the main thread (#3003)");
 		}
 	}

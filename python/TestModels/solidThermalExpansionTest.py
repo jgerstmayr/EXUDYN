@@ -202,6 +202,7 @@ def Jacobians(order, materialClass, single, numericalJacobian):
         fem.CreateSolidFEM(mbs, material, nodeNumbers=nodes, temperature=temperatures, numericalJacobian=numericalJacobian)
     mbs.Assemble()
     settings = exu.SimulationSettings()
+    settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)

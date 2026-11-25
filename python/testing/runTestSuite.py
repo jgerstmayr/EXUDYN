@@ -101,6 +101,7 @@ TSScope.fastSubset = False
 TSScope.parallel = False
 TSScope.numberOfProcesses = 0 #0: chosen by testRunnerTools.RunModelsInParallel
 otherCompiler = False #--other-compiler: the module is not built by the compiler of the reference values (#3495)
+writeDiagnosticsBaseline = False #--write-diagnostics-baseline: the totals of exudyn.diagnostics of this run become the baseline
 
 if len(sys.argv) > 1:
     for i in range(len(sys.argv)-1):
@@ -125,6 +126,8 @@ if len(sys.argv) > 1:
             overwriteLog = True
         elif sys.argv[i+1] == '--other-compiler':
             otherCompiler = True
+        elif sys.argv[i+1] == '--write-diagnostics-baseline':
+            writeDiagnosticsBaseline = True
         # elif sys.argv[i+1] == '-copylog': #not needed any more
         #     copyLog = True
         else:
@@ -261,6 +264,7 @@ TSScope.examplesTestSolList={}
 TSScope.examplesTestErrorList={}
 TSScope.examplesTestTimeList={}     #per-test runtime, for the overview at the end of the log
 TSScope.initialConstraintsViolations={} #per test model: the time integrations whose initial conditions violate the constraints (#2234)
+TSScope.diagnosticsCounts={} #per model: the counts of exudyn.diagnostics, testRunnerTools.DiagnosticsCounts()
 TSScope.examplesTestTolList={}      #effective tolerance actually applied, varies per test
 TSScope.examplesTestFinalErrorList={} #error vs reference solution, after recomputation
 TSScope.examplesFailedNames=set()   #names rather than indices, for the overview
@@ -369,7 +373,7 @@ if TSScope.runTestExamples:
         exu.sys['testResult'] = TSScope.invalidResult
         exu.sys.pop('testTolerance', None)
         TSScope.testTimeStart = time.perf_counter()
-        exu.diagnostics.solver.Reset() #counted per model (#2234)
+        exu.diagnostics.Reset() #counted per model (#2234)
         try:
             if TSScope.parallel:
                 #already run in its own interpreter; reproduce its output in the log here
@@ -403,6 +407,10 @@ if TSScope.runTestExamples:
                           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0))
             if violations > 0:
                 TSScope.initialConstraintsViolations[TSScope.name] = violations
+            TSScope.diagnosticsCounts[TSScope.name] = (TSScope.modelRun.get('diagnostics', {}) if TSScope.parallel else
+                                                       testRunnerTools.DiagnosticsCounts())
+            if TSScope.diagnosticsCounts[TSScope.name]:
+                exu.Print('  ' + testRunnerTools.DiagnosticsLine(TSScope.diagnosticsCounts[TSScope.name]))
 
             TSScope.examplesTestErrorList[TSScope.name] = TSScope.testError
             TSScope.examplesTestSolList[TSScope.name] = TSScope.testResult
@@ -509,7 +517,7 @@ if TSScope.runMiniExamples:
         exu.config.outputDirectory = TSScope.solutionDirectory + '/MiniExamples/' + file[:-3] #(#2418)
         fileDir = '../MiniExamples/'+file
         miniTimeStart = time.perf_counter()
-        exu.diagnostics.solver.Reset() #counted per model (#2234)
+        exu.diagnostics.Reset() #counted per model (#2234)
         try:
             testRunnerTools.ExecModel(fileDir, quiet=not writeToConsole) #as when it runs alone (#2875)
         except Exception as e:
@@ -521,6 +529,9 @@ if TSScope.runMiniExamples:
             violations = exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0)
             if violations > 0:
                 TSScope.initialConstraintsViolations['MiniExamples/' + name] = violations
+            TSScope.diagnosticsCounts['MiniExamples/' + name] = testRunnerTools.DiagnosticsCounts()
+            if TSScope.diagnosticsCounts['MiniExamples/' + name]:
+                exu.Print('  ' + testRunnerTools.DiagnosticsLine(TSScope.diagnosticsCounts['MiniExamples/' + name]))
             TSScope.testError = TSScope.testResult-miniExamplesRefSol[name]
             if abs(TSScope.testError) < TSScope.testTolerance:
                 exu.Print('  MINI EXAMPLE ' + str(testExamplesCnt) + ' ("' + file + '") FINISHED SUCCESSFUL')
@@ -658,6 +669,8 @@ exu.Print('\nINITIAL CONDITIONS THAT DO NOT FULFILL THE CONSTRAINTS (#2234): ' +
           + ' models; per model the number of time integrations')
 for (name, count) in sorted(TSScope.initialConstraintsViolations.items()):
     exu.Print('  ' + name + ': ' + str(count))
+exu.Print(testRunnerTools.DiagnosticsReport(TSScope.diagnosticsCounts, 'runTestSuite',
+                                            writeBaseline=writeDiagnosticsBaseline and not TSScope.fastSubset))
 
 if TSScope.runMiniExamples:
     exu.Print(testRunnerTools.FormatTestOverview(

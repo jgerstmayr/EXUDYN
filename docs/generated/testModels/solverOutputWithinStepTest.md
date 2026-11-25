@@ -101,6 +101,7 @@ simulationSettings.timeIntegration.numberOfSteps = 37
 simulationSettings.timeIntegration.endTime = 1.
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.solution.sensors.writePeriod = period
+simulationSettings.solution.file.write = False
 mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.RK44)
 data = mbs.GetSensorStoredData(sensor)
 angleError = np.max(np.abs(data[:, 3] - 2.*data[:, 0]))

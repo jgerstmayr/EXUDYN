@@ -154,6 +154,8 @@ def Load():
         `fileFormatVersion`. A file that cannot be read prints the reason once and is not an error:
         a broken settings file must never stop `import exudyn`.
     """
+    import exudyn
+
     if Ignoring():
         return {}
     fileName = FileName()
@@ -163,10 +165,10 @@ def Load():
         with open(fileName, 'r', encoding='utf-8') as file:
             settings = json.load(file)
     except Exception as e:
-        print('WARNING: could not read ' + fileName + ': ' + str(e))
+        exudyn.diagnostics.Warn('settings.fileUnreadable', 'could not read ' + fileName + ': ' + str(e))
         return {}
     if not isinstance(settings, dict):
-        print('WARNING: ' + fileName + ' does not hold a dictionary; it is ignored')
+        exudyn.diagnostics.Warn('settings.fileUnreadable', fileName + ' does not hold a dictionary; it is ignored')
         return {}
 
     version = settings.pop('version', None)      #never a section, and never in the store
@@ -178,8 +180,8 @@ def Load():
 
     for name in settings:
         if name not in sectionNames and name not in flagNames:
-            print('WARNING: ' + fileName + ': unknown section "' + name + '"; known sections are '
-                  + ', '.join(sectionNames))
+            exudyn.diagnostics.Warn('settings.unknownSection', fileName + ': unknown section "' + name + '"; known sections are '
+                                                               + ', '.join(sectionNames))
     return settings
 
 
@@ -759,6 +761,7 @@ def ApplyStoredSettings(visualizationSettings, index, renderer=None):
         The defaults are those of the class, without the visualizationSettings section of the
         file. `interactive.highlightItemType` is the state of an interaction and keeps its value.
     """
+    import exudyn
     from exudyn.misc.settingsUtilities import (DefaultSettingsDictionary,   # noqa: PLC0415
                                                SettingsLeafList, SettingsValueStrings)
     _CheckStoredSettingsIndex(index)
@@ -777,7 +780,7 @@ def ApplyStoredSettings(visualizationSettings, index, renderer=None):
                     structure = getattr(structure, part)
                 setattr(structure, parts[-1], value)
             except Exception as e:
-                print('WARNING: visualizationSettings.' + path + ' could not be reset: ' + str(e))
+                exudyn.diagnostics.Warn('settings.resetFailed', 'visualizationSettings.' + path + ' could not be reset: ' + str(e))
         applied = ApplyVisualizationSettings(visualizationSettings, {'visualizationSettings': values},
                                              record=False)
     modelView = {key: value for (key, value) in configuration['modelView'].items() if key in modelViewKeys}

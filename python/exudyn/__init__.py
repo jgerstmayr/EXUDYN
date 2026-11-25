@@ -222,7 +222,7 @@ try:
     _InstallSymbolicConstructor(_compiledModule.HT, 'HT')
     _InstallSymbolicConstructor(_compiledModule.Twist, 'Twist')
 except Exception as e: #a failed patch must never stop 'import exudyn'
-    print('WARNING: exudyn.HT and exudyn.Twist take no symbolic arguments:', e)
+    _compiledModule.diagnostics.Warn('import.symbolicConstructors', 'exudyn.HT and exudyn.Twist take no symbolic arguments: ' + str(e))
 
 #use exudyn.demos.Demo1() from 1.9.137 onwards!
 try:
@@ -268,7 +268,7 @@ def _ApplyEnvironmentSettings():
 try:
     _ApplyEnvironmentSettings()
 except Exception as e: #an environment that cannot be read must never stop 'import exudyn'
-    print('WARNING: exudyn could not apply its environment settings: ' + str(e))
+    _compiledModule.diagnostics.Warn('settings.environment', 'exudyn could not apply its environment settings: ' + str(e))
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -322,8 +322,8 @@ def _ApplyUserSettings(reload=False):
             try:
                 _settings.ApplyVisualizationSettings(visualizationSettings, stored)
             except Exception as error: #a stored setting must never stop a model from starting
-                print('WARNING: exudyn could not apply the stored visualizationSettings: '
-                      + str(error))
+                _compiledModule.diagnostics.Warn('settings.applyFailed', 'exudyn could not apply the stored visualizationSettings: '
+                                                                         + str(error))
 
         def _ApplyingConstructor(theClass, GetSettings):
             """wrap theClass.__init__ so that it applies the stored settings afterwards"""
@@ -349,9 +349,9 @@ def _ApplyUserSettings(reload=False):
         except (TypeError, AttributeError) as error:
             #a build whose classes refuse it: say so rather than fall back to a subclass, which is
             #what broke the dialogs
-            print('WARNING: exudyn cannot apply the stored visualizationSettings on this build ('
-                  + str(error) + '); they are in exudyn.special.overrideSettings and can be applied'
-                  + ' with exudyn.misc.overrideSettings.ApplyVisualizationSettings(...)')
+            _compiledModule.diagnostics.Warn('settings.applyFailed', 'exudyn cannot apply the stored visualizationSettings on this build ('
+                                                                     + str(error) + '); they are in exudyn.special.overrideSettings and can be applied'
+                                                                     + ' with exudyn.misc.overrideSettings.ApplyVisualizationSettings(...)')
 
     #the visualizationSettings are applied when such a structure is created, so they are counted
     #here as what WILL happen rather than as what has happened
@@ -368,14 +368,14 @@ def _ApplyUserSettings(reload=False):
     if len(counts) != 0 and not _settings.NoteSuppressed():
         print('NOTE: ' + ' and '.join(counts) + ' read from ' + _settings.ShownFileName())
     for (path, reason) in ignored:
-        print('WARNING: ' + path + ' from ' + _settings.ShownFileName() + ' was not applied - '
-              + reason)
+        _compiledModule.diagnostics.Warn('settings.notApplied', path + ' from ' + _settings.ShownFileName() + ' was not applied - '
+                                                                + reason)
 
 
 try:
     _ApplyUserSettings()
 except Exception as e: #a settings file that cannot be read must never stop 'import exudyn'
-    print('WARNING: exudyn could not apply its override settings: ' + str(e))
+    _compiledModule.diagnostics.Warn('settings.applyFailed', 'exudyn could not apply its override settings: ' + str(e))
 
 
 __version__ = config.Version() #add __version__ to exudyn module ...

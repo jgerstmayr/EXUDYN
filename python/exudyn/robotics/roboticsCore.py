@@ -662,7 +662,7 @@ class Robot:
         
         if not self.isSerialRobot and (cMath.norm(self.tool.HT.HT44() - np.eye(4)) >= 1e-15
             or self.tool.visualization.graphicsData != []):
-            exudyn.Print('Warning: class Robot: tool defined in kinematic tree; currently tool is only allowed for serial robots')
+            exudyn.diagnostics.Warn('robotics.toolInTree', 'class Robot: tool defined in kinematic tree; currently tool is only allowed for serial robots')
 
         return i #return index of link
 

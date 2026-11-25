@@ -427,7 +427,7 @@ namespace
 		if (conflicts.size() != 0)
 		{
 			alreadySaid = true;
-			PyWarning("the render window geometry stored in the settings file differs from what this"
+			PyWarning("renderer.windowGeometryConflict", "the render window geometry stored in the settings file differs from what this"
 				" session set, and what the session set is used:" + conflicts
 				+ "\nstore the settings again to change the file, or remove them from it");
 		}

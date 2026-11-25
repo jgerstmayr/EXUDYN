@@ -71,6 +71,7 @@ mbs.Assemble()
 checks += [OVT.BendingStrain in mbs.Inspect(body, exu.InspectType.OutputVariables)]
 
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
 simulationSettings.timeIntegration.numberOfSteps = 10
 simulationSettings.timeIntegration.endTime = 1
 simulationSettings.timeIntegration.verboseMode = 0

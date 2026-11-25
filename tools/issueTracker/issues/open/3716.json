@@ -1,0 +1,11 @@
+{
+  "number": 3716,
+  "title": "Python library: wrong or doubled warnings and ERROR prints that do not raise",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "Found while moving the library's warnings to exudyn.diagnostics.Warn: rigidBodyUtilities.RigidBodyInertia checks the triangle inequality twice, so the warning counts 2 per call; graphics.SolidOfRevolution warns about nTiles < 3 but does not set nTiles = 3; robotics.mobile.Generatrix2Polynomial warns 'not strictly convex' when min(ddy) >= 0, which looks inverted; several functions print 'ERROR' and continue instead of raising (basicUtilities, FEM, misc.GUI, misc.resultsMonitor); a few warning-like prints without a prefix remain (robotics.mobile, lieGroupIntegration, rosInterface). Fix: correct the three checks, raise or warn instead of the ERROR prints, Warn for the remaining warnings.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24"
+}

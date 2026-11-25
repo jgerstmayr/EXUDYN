@@ -349,6 +349,8 @@ mbs.Assemble()
 # print('end')
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 tEnd = 0.5
 if not testIsActive:
@@ -421,6 +423,7 @@ exu.sys['testResult'] = u
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 ##++++++++++++++++++++++++++++++++++++++++++++++q+++++++
 #plot results

@@ -543,11 +543,10 @@ void SysError(std::string error_msg, PyErrorType errorType)
 	ThrowPyErrorType(errorType, ErrorMessageWithLocation(error_msg, fileName, lineNumber).c_str());
 }
 
-//!< prints a formated warning message (+log file, etc.); 'warning_msg' shall only contain the warning information, do not write "Python WARNING: ..." or similar
-void PyWarning(std::string warning_msg)
+void PyWarning(const std::string& event, const std::string& message)
 {
 	std::ofstream dummy; //ofstream which is not active
-	PyWarning(warning_msg, dummy);
+	PyWarning(event, message, dummy);
 }
 
 //! a deprecation is neither an error nor a line of output: it is a statement about the user's code
@@ -582,25 +581,28 @@ void PyDeprecated(const std::string& source, const std::string& name, const std:
 	}
 }
 
-bool suppressWarnings = false; //!< global flag to suppress warnings
-							  //! prints a formated warning message (+log file, etc.); 'warning_msg' shall only contain the warning information, do not write "Python WARNING: ..." or similar
-//! additional output to file
-void PyWarning(std::string warning_msg, std::ofstream& file)
+bool suppressWarnings = false; //!< exudyn.config.suppressWarnings: no printing of warnings and diagnostics; they are counted
+
+//! a warning is an event of exudyn.diagnostics.warnings: counted always, stored with reportLevel >= 1, printed with
+//! reportLevel 2 for the first maxPrintedEvents of its event name; it is printed here at once and not after the step
+//! as the other events, because the place in the user's script is known only now
+void PyWarning(const std::string& event, const std::string& message, std::ofstream& file)
 {
-	if (!suppressWarnings)
+	DiagnosticsCategory& warnings = pyDiagnostics.warnings;
+	bool print = warnings.reportLevel >= 2 && !suppressWarnings;
+	STDstring fileName;
+	Index lineNumber = 0;
+	if (print || warnings.reportLevel >= 1) { PyGetCurrentFileInformation(fileName, lineNumber); }
+	Index count = warnings.CountAndStore(event, fileName.size() ? fileName + ":" + EXUstd::ToString(lineNumber) : STDstring(), -1, message);
+	if (!print || count > warnings.maxPrintedEvents) { return; }
+
+	STDstring text = "\nPython WARNING [file '" + fileName + "', line " + EXUstd::ToString(lineNumber) + "] (" + event + "): \n" + message + "\n";
+	if (count == warnings.maxPrintedEvents)
 	{
-		STDstring fileName;
-		Index lineNumber;
-		PyGetCurrentFileInformation(fileName, lineNumber);
-
-		pout << "\nPython WARNING [file '" << fileName << "', line " << lineNumber << "]: \n";
-		pout << warning_msg << "\n\n";
-
-		if (file.is_open())
-		{
-			file << "\nPython WARNING [file '" << fileName << "', line " << lineNumber << "]: \n";
-			file << warning_msg << "\n\n";
-		}
+		text += "(further '" + event + "' warnings are only counted, see exudyn.diagnostics.warnings)\n";
 	}
+	text += "\n";
+	pout << text;
+	if (file.is_open()) { file << text; }
 }
 

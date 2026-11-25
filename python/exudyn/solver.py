@@ -198,7 +198,7 @@ def SolveStatic(mbs, simulationSettings = None,
     """
     if simulationSettings is None: simulationSettings = exudyn.SimulationSettings()
     if not mbs.systemIsConsistent and autoAssemble:
-        exudyn.Print('WARNING: SolveStatic: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'SolveStatic: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
         mbs.Assemble()
 
     staticSolver = exudyn.MainSolverStatic()
@@ -296,7 +296,7 @@ def _SolveDynamic(mbs, simulationSettings, solverType, updateInitialValues, stor
     """SolveDynamic with the solver type decided and set in the settings"""
     success = False
     if not mbs.systemIsConsistent and autoAssemble:
-        exudyn.Print('WARNING: SolveDynamic: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'SolveDynamic: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
         mbs.Assemble()
 
     if solverType in [exudyn.DynamicSolverType.TrapezoidalIndex2, exudyn.DynamicSolverType.GeneralizedAlpha,
@@ -496,7 +496,7 @@ def ComputeLinearizedSystem(mbs,
     linearSolverTypeStored = UseSparseLinearSolver(simulationSettings, useSparseMatrices)
 
     if not mbs.systemIsConsistent and autoAssemble:
-        exudyn.Print('WARNING: ComputeLinearizedSystem: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'ComputeLinearizedSystem: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
         mbs.Assemble()
 
     #use static solver, as it does not include factors from time integration (and no velocity derivatives) in the jacobian
@@ -509,7 +509,7 @@ def ComputeLinearizedSystem(mbs,
     nODE1 = staticSolver.GetODE1size()
     nAE = staticSolver.GetAEsize()
     if nODE1 != 0:
-        exudyn.Print('WARNING: ComputeLinearizedSystem: not implemented for ODE1 coordinates; results may be wrong')
+        exudyn.diagnostics.Warn('solver.ODE1notSupported', 'ComputeLinearizedSystem: not implemented for ODE1 coordinates; results may be wrong')
 
     staticSolver.ComputeMassMatrix(mbs)
     Mode2 = staticSolver.GetSystemMassMatrix(sparse=useSparseMatrices)[0:nODE2,0:nODE2]
@@ -640,7 +640,7 @@ def ComputeODE2Eigenvalues(mbs,
     store = DeactivateWritingOfSolvers(simulationSettings)
 
     if not mbs.systemIsConsistent and autoAssemble:
-        exudyn.Print('WARNING: ComputeODE2Eigenvalues: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'ComputeODE2Eigenvalues: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
         mbs.Assemble()
 
     #sparse matrices where the eigenvalues are computed with eigsh (#1529); the projection into the nullspace of the
@@ -666,7 +666,7 @@ def ComputeODE2Eigenvalues(mbs,
     nODE1 = staticSolver.GetODE1size()
     nAE = staticSolver.GetAEsize()
     if nODE1 != 0:
-        exudyn.Print('WARNING: ComputeODE2Eigenvalues: not implemented for ODE1 coordinates; results may be wrong')
+        exudyn.diagnostics.Warn('solver.ODE1notSupported', 'ComputeODE2Eigenvalues: not implemented for ODE1 coordinates; results may be wrong')
 
     staticSolver.ComputeMassMatrix(mbs)
     Mode2 = staticSolver.GetSystemMassMatrix(sparse=sparseMatrices)[0:nODE2,0:nODE2]
@@ -883,7 +883,7 @@ def ComputeSystemDegreeOfFreedom(mbs,
     store = DeactivateWritingOfSolvers(simulationSettings)
 
     if not mbs.systemIsConsistent and autoAssemble:
-        exudyn.Print('WARNING: ComputeSystemDegreeOfFreedom: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'ComputeSystemDegreeOfFreedom: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
         mbs.Assemble()
 
     staticSolver = exudyn.MainSolverStatic()
@@ -893,7 +893,7 @@ def ComputeSystemDegreeOfFreedom(mbs,
     nODE2 = staticSolver.GetODE2size()
     nODE1 = staticSolver.GetODE1size()
     if nODE1 != 0:
-        exudyn.Print('WARNING: ComputeSystemDegreeOfFreedom(...) not suitable in case of ODE1 coordinates; ODE1 coordinates will not count as additional DOF!')
+        exudyn.diagnostics.Warn('solver.ODE1notSupported', 'ComputeSystemDegreeOfFreedom(...) not suitable in case of ODE1 coordinates; ODE1 coordinates will not count as additional DOF!')
     nODE12 = nODE2+nODE1
     nAE = staticSolver.GetAEsize()
 
@@ -975,7 +975,7 @@ def CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations):
     newCnt = max(stat[0],stat[2],stat[4]) #array, vector, matrix new counts
 
     if newCnt > solverCheckMemoryAllocationsThreshold and newCnt >= numberOfEvaluations:
-        exudyn.Print("WARNING: "+solverName+" detected large amount ("+str(newCnt)+") of memory allocations, which seem to occur in every time step; this may be due to user functions; solver may be slow")
+        exudyn.diagnostics.Warn('solver.memoryAllocations', solverName+" detected large amount ("+str(newCnt)+") of memory allocations, which seem to occur in every time step; this may be due to user functions; solver may be slow")
 
 
 #%%+++++++++++++++++++

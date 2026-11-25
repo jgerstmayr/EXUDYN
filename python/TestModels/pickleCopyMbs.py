@@ -139,6 +139,8 @@ mbs2.Assemble()
 #print(mbs2)
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 tEnd = 1
 h = 1e-3
@@ -166,6 +168,7 @@ mbs2.SolveDynamic(simulationSettings)
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs2.SolutionViewer()
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++

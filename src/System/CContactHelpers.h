@@ -305,7 +305,7 @@ namespace ContactHelper
 			{
 				if (!warnedComputeEigenValuesANCFcableCircleContact)
 				{
-					PyWarning("GeneralContact::ComputeEigenValuesANCFcableCircleContact: polynomial has less than 2 non-zero coefficients; this should not happen, probably your ANCF element or circle have zero size? Please report to Exudyn developers!");
+					PyWarning("contact.ancfCableCircleRoots", "GeneralContact::ComputeEigenValuesANCFcableCircleContact: polynomial has less than 2 non-zero coefficients; this should not happen, probably your ANCF element or circle have zero size? Please report to Exudyn developers!");
 					warnedComputeEigenValuesANCFcableCircleContact = true;
 				}
 			}

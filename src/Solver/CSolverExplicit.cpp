@@ -50,7 +50,6 @@ void CSolverExplicitTimeInt::PreInitializeSolverSpecific(CSystem& computationalS
 
 	eliminateConstraints = timeint.explicitSettings.eliminateConstraints;
 	useLieGroupIntegration = timeint.explicitSettings.useLieGroupIntegration;
-	minStepSizeWarned = false;
 	nextStepSize = -1;
 
 }
@@ -532,10 +531,9 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 		bool minimumReached;
 		stepRejected = !controller.Control(err, h, (Real)rk.orderMethod, hNew, minimumReached);
 		if (stepRejected) { it.rejectedAutomaticStepSizeSteps++; }
-		if (minimumReached && !minStepSizeWarned)
+		if (minimumReached)
 		{
-			PyWarning("ExplicitSolver: t="+ EXUstd::ToString(t0) + "; automatic stepsize control reached minStepSize; integration continued, but error will be larger than given tolerances; reduce timeIntegration.minStepSize or increase tolerances");
-			minStepSizeWarned = true;
+			PyWarning("solver.minimumStepSize", "ExplicitSolver: t="+ EXUstd::ToString(t0) + "; automatic stepsize control reached minStepSize; integration continued, but error will be larger than given tolerances; reduce timeIntegration.minStepSize or increase tolerances");
 		}
 
 		//a rejected step is repeated at once with the smaller step size; an accepted step keeps its step size
@@ -956,7 +954,7 @@ void CSolverExplicitTimeInt::PrecomputeConstraintElimination(CSystem& computatio
 {
 	if (!eliminateConstraints)
 	{
-		PyWarning("SolverExplicit: number of algebraic equations (nAE) != 0: explicit INTEGRATOR WILL IGNORE CONSTRAINTS", file.solverFile);
+		PyWarning("solver.explicitConstraintsIgnored", "SolverExplicit: number of algebraic equations (nAE) != 0: the explicit integrator ignores the constraints", file.solverFile);
 	}
 	else
 	{

@@ -145,8 +145,8 @@ def StorePlotWindowGeometry():
             if __StorePlotWindow(figure, __PlotWindowName(number)):
                 stored += 1
         except Exception as error:                           # noqa: BLE001
-            exudyn.Print('WARNING: could not store the position of plot window ' + str(number)
-                         + ': ' + str(error))
+            exudyn.diagnostics.Warn('plot.windowGeometry', 'could not store the position of plot window ' + str(number)
+                                                           + ': ' + str(error))
     __plotWindowFigures[:] = alive
     return stored
 
@@ -222,13 +222,13 @@ def __PlacePlotWindow(fig):
             try:
                 __StorePlotWindow(fig, name)
             except Exception as error:                      # noqa: BLE001
-                exudyn.Print('WARNING: PlotSensor could not store the window position: ' + str(error))
+                exudyn.diagnostics.Warn('plot.windowGeometry', 'PlotSensor could not store the window position: ' + str(error))
 
         fig.canvas.mpl_connect('close_event', Store)
         return sizeApplied
     except Exception as error:                              # noqa: BLE001
         #a plot must never fail because of where its window is
-        exudyn.Print('WARNING: PlotSensor could not place the window: ' + str(error))
+        exudyn.diagnostics.Warn('plot.windowGeometry', 'PlotSensor could not place the window: ' + str(error))
         return False
 
 
@@ -243,8 +243,8 @@ def _ApplyOverrideSettings():
         return
     for (name, value) in (overrideSettings.Settings().get('plotSensor') or {}).items():
         if not hasattr(__plotSensorDefaults, name):
-            exudyn.Print('WARNING: ' + overrideSettings.FileName() + ', plotSensor: "' + str(name)
-                         + '" is not a PlotSensor default and is ignored')
+            exudyn.diagnostics.Warn('plot.overrideSettings', overrideSettings.FileName() + ', plotSensor: "' + str(name)
+                                                             + '" is not a PlotSensor default and is ignored')
             continue
         setattr(__plotSensorDefaults, name, value)
 
@@ -588,7 +588,7 @@ def PlotSensor(mbs, sensorNumbers=[], components=0, xLabel=None, yLabel=None, la
             storedSizeApplied = __PlacePlotWindow(fig)
         else:
             if IsEmptyList(plt.get_fignums()):
-                exudyn.Print('WARNING: PlotSensor(...,newFigure=False):  no existing figure was found, creating new figure')
+                exudyn.diagnostics.Warn('plot.noFigure', 'PlotSensor(...,newFigure=False): no existing figure was found, creating new figure')
                 fig = plt.figure()
             else:
                 fig = plt.figure(plt.get_fignums()[-1]) #get last (current figure)
@@ -1176,7 +1176,7 @@ def PlotImage(imageData, HT = np.eye(4), axesEqual=True, plot3D=False, lineWidth
                 ax.set_aspect('equal', 'box') #for 2D only
 
         if len(triangles) != 0:
-            exudyn.Print('WARNING: PlotImage: triangles are ignored; they can only be plotted if plot3D=True')
+            exudyn.diagnostics.Warn('plot.trianglesIgnored', 'PlotImage: triangles are ignored; they can only be plotted if plot3D=True')
             
     else: #plot in 3D
         ax = fig.add_subplot(projection='3d') #fig.gca(projection=...) is gone since matplotlib 3.6 (#2701)

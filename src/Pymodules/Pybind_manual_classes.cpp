@@ -295,7 +295,7 @@ bool PyStartOpenGLRenderer(Index verbose = true, bool deprecationWarning = false
 #endif
 	return glfwRenderer.StartRenderer(verbose);
 #else
-	PyWarning("SC.renderer.Start(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
+	PyWarning("renderer.noGraphicsModule", "SC.renderer.Start(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 	return false;
 #endif
 }
@@ -329,7 +329,7 @@ void PyStopOpenGLRenderer(bool deprecationWarning = false)
 		SysError("Unexpected exception during renderer.Stop()!\n");
 	}
 #else
-		PyWarning("SC.renderer.Stop(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
+		PyWarning("renderer.noGraphicsModule", "SC.renderer.Stop(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 #endif
 }
 
@@ -381,7 +381,7 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 #ifdef USE_GLFW_GRAPHICS
 	glfwRenderer.DoRendererIdleTasks(waitSeconds);
 #else
-	PyWarning("DoRendererIdleTasks(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
+	PyWarning("renderer.noGraphicsModule", "DoRendererIdleTasks(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 #endif
 }
 
@@ -869,9 +869,16 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_property_readonly("itemWarnings", [](PyDiagnostics& item) { return &item.itemWarnings; }, py::return_value_policy::reference,
 			"an item left its valid range - a sliding joint at the end of its chain, more contact regions than allowed; printed once per event by default (reportLevel 2, maxPrintedEvents 1)")
 		.def_property_readonly("solver", [](PyDiagnostics& item) { return &item.solver; }, py::return_value_policy::reference,
-			"events of the solvers: initial conditions that violate the constraints, the fallback of PARDISO to SparseLU")
+			"events of the solvers: initial conditions that violate the constraints, the fallback of PARDISO to SparseLU; printed once per event by default (reportLevel 2, maxPrintedEvents 1)")
 		.def_property_readonly("deprecation", [](PyDiagnostics& item) { return &item.deprecation; }, py::return_value_policy::reference,
 			"the uses of deprecated names, counted by 'source.name', e.g. 'simulationSettings.parallel.numberOfThreadsMax', also when no warning is shown")
+		.def_property_readonly("warnings", [](PyDiagnostics& item) { return &item.warnings; }, py::return_value_policy::reference,
+			"the warnings of the C++ core and of the Python library without a category of their own, counted by their class '<area>.<name>', e.g. 'solver.minimumStepSize'; the first 10 of each class are printed (reportLevel 2, maxPrintedEvents 10), at most 1000 records are stored")
+		.def("Warn", [](PyDiagnostics&, const STDstring& event, const STDstring& message) {
+			if (event.empty()) { PyError("exudyn.diagnostics.Warn: event must be a name such as 'myModule.myWarning'", PyErrorType::valueError); }
+			PyWarning(event, message);
+			}, "a warning from Python, as the C++ core issues it: counted in exudyn.diagnostics.warnings under event, its class '<area>.<name>', stored, and printed with the file and line of the user's script for the first maxPrintedEvents of the class, unless exudyn.config.suppressWarnings",
+			py::arg("event"), py::arg("message"))
 		.def("Summary", [](PyDiagnostics& item, bool asText) -> py::object {
 			if (asText) { return py::str(item.SummaryString()); }
 			py::dict d;

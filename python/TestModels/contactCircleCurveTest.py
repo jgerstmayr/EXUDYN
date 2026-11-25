@@ -8,7 +8,8 @@
 #               moves with v0/(1 + I/(m R^2)) = 2/3 v0, and its angular velocity is v/R;
 #           (c) the contact law of (b) as contactForceUserFunction: the same motion;
 #           (d) a wheel resting on a rail of 3-node ObjectANCFBeam elements clamped at both ends (MarkerBeamCurve), a
-#               static solution: the deflection under the wheel against F L^3/(192 EI) + F L/(4 GA);
+#               static solution: the deflection under the wheel against F L^3/(192 EI) + F L/(4 GA); the analytic
+#               Jacobian of the contact against the numerical one;
 #           (e) a wheel tilted by 30 degrees about the tube, at rest on it: the point of the circle closest to the
 #               tube and the height of the center against the geometry.
 #           The result is the number of passed checks plus the velocity of (b).
@@ -127,7 +128,8 @@ for node in [nodes[0], nodes[-1]]:
 mRail = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=rail))
 wheel, mWheel, inertia = Wheel(mbs, [0, 0, R + rT])
 #static: the contact assumed closed at the start (the gap in the data node), else the wheel would be free
-Contact(mbs, mWheel, mRail, 0.5*L, gap0=-1., circleRadius=R, circleAxis=[0, 1, 0], curveRadius=rT, contactStiffness=k)
+contactRail = Contact(mbs, mWheel, mRail, 0.5*L, gap0=-1., circleRadius=R, circleAxis=[0, 1, 0], curveRadius=rT, contactStiffness=k,
+                      contactDamping=100., dynamicFriction=0.3, frictionProportionalZone=0.01)
 mbs.Assemble()
 staticSettings = exu.SimulationSettings()
 staticSettings.staticSolver.verboseMode = 0
@@ -139,6 +141,17 @@ deflection = -mbs.GetNodeOutput(nodes[4], exu.OutputVariableType.Displacement)[2
 expected = F*L**3/(192*EI) + F*L/(4*GA)
 exu.Print('(d) wheel on a flexible rail: deflection', deflection, ', clamped beam', expected)
 checks += [abs(deflection/expected - 1) < 1e-2]
+#the analytic Jacobian of the contact against the numerical one, at the static solution with some velocities: by the
+#velocities exact, by the coordinates up to the change of the frame of the curve at fixed s (about 3e-5 here)
+from exudyn.systemUtilities import NumericalJacobian
+mbs.systemData.SetODE2Coordinates_t(0.01*np.array([cMath.sin(i) for i in range(mbs.systemData.ODE2Size())]))
+coordinates = mbs.systemData.GetObjectLTGODE2(contactRail)
+LHS = lambda: mbs.ComputeItem(contactRail, exu.ComputeItemType.ODE2LHS)
+for (what, velocityLevel, tolerance) in [(exu.ComputeItemType.JacobianODE2, False, 1e-4), (exu.ComputeItemType.JacobianODE2_t, True, 1e-6)]:
+    numerical = NumericalJacobian(mbs, LHS, coordinates, velocityLevel=velocityLevel, epsilon=1e-7)
+    error = cMath.norm(mbs.ComputeItem(contactRail, what) - numerical)/cMath.norm(numerical)
+    exu.Print('(d) the Jacobian of the contact by the', 'velocities' if velocityLevel else 'coordinates', ': relative difference', error)
+    checks += [error < tolerance]
 viewers.append((SC, mbs))
 
 #(e) the wheel tilted by 30 degrees about the tube axis x: its lowest point, R cos(30) below the center, rests on the tube

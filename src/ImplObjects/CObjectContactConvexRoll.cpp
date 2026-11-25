@@ -129,7 +129,7 @@ void CObjectContactConvexRoll::InitializeObject(const CObjectContactConvexRollPa
 	SetCoefficientsHullDDerivative(ddpoly);
 
 	if (not(CObjectContactConvexRoll::CheckConvexityOfPolynomial(parameters))) {
-		PyWarning("The given polynomial of ContactConvexRoll seems not to be convex. Check the coefficients of the Hull.");
+		PyWarning("item.contactConvexRollNotConvex", "ObjectContactConvexRoll: the given polynomial seems not to be convex. Check the coefficients of the Hull.");
 	}
 	SetRBoundingSphere(ExuMath::Polyval(parameters.coefficientsHull, 0));
 

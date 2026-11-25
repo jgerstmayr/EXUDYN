@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.898.dev1
+- Exudyn version = 1.13.901.dev1
 - last change = 2026-11-25
-- Number of issues = 3716
-- Number of resolved issues = 3675 (898 in current version)
+- Number of issues = 3717
+- Number of resolved issues = 3678 (901 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,15 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `TESTING` `LOW EFF` `raised by: Claude-JG` Test models without a SolutionViewer still write coordinatesSolution.txt in the test suite (#3715)
-  - description: About 45 older test models (e.g. ANCFBeamTest, heavyTop, driveTrainTest, rigidBody2Dtest, sphericalJointTest, stiffFlyballGovernor) never set solution.file.write, which defaults to True, and generalContactSpheresTest, reevingSystemSpringsTest and resultsMonitorTest set it True, although nothing reads the file; each suite run writes the file. Fix: file.write = False, and storeInternal with a SolutionViewer behind 'if not testIsActive' where the model has something to see.
+- `FIX` `LOW EFF` `raised by: Claude-JG` Python library: wrong or doubled warnings and ERROR prints that do not raise (#3716)
+  - description: Found while moving the library's warnings to exudyn.diagnostics.Warn: rigidBodyUtilities.RigidBodyInertia checks the triangle inequality twice, so the warning counts 2 per call; graphics.SolidOfRevolution warns about nTiles \< 3 but does not set nTiles = 3; robotics.mobile.Generatrix2Polynomial warns 'not strictly convex' when min(ddy) \>= 0, which looks inverted; several functions print 'ERROR' and continue instead of raising (basicUtilities, FEM, misc.GUI, misc.resultsMonitor); a few warning-like prints without a prefix remain (robotics.mobile, lieGroupIntegration, rosInterface). Fix: correct the three checks, raise or warn instead of the ERROR prints, Warn for the remaining warnings.
   - date raised: 2026-11-25
-- `CHANGE` `HIGH EFF` `raised by: Claude-JG` Warnings of the C++ core and of the Python library through exudyn.diagnostics: counted, stored, suppressed alike, summarized in the test logs (#3711)
-  - description: Exudyn warns in several ways: PyWarning in C++ (70 sites, printed, not counted), events of exudyn.diagnostics (counted), exudyn.Print and print with WARNING in the Python library (about 110, not counted, print not in the log file), warnings.warn in the symbolic solvers; config.suppressWarnings covers only some of them, and two events are reported twice. Proposal in docs/dev/design/warnings.md: a category warnings of exudyn.diagnostics with event names per class, PyWarning(event, message) feeding it, exudyn.diagnostics.Warn for Python, suppressWarnings for all printing, the counts per model and the totals in the test logs with a baseline.
-  - date raised: 2026-11-25
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCircleCurve: an analytic Jacobian (#3698)
-  - description: The Jacobian of ObjectContactCircleCurve is computed numerically over the coordinates of the body of the circle and the nodes of the curve segment; an analytic Jacobian from the closest point and its derivatives, checked against the numerical one. rollerCoasterFlexible.py with the car on wheels takes about 40 minutes for 8 s.
-  - date raised: 2026-11-24
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21

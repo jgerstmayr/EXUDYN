@@ -135,7 +135,7 @@ void CObjectFFRF::InitializeObject()
 	}
 	else
 	{
-		PyWarning("CObjectFFRF::InitializeObject(): total mass is zero");
+		PyWarning("item.ffrfZeroMass", "ObjectFFRF: total mass is zero");
 	}
 
 	//inertiaLocal = xRefTilde.T @ massMatrix @ xRefTilde

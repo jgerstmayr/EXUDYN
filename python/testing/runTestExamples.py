@@ -68,6 +68,7 @@ if __name__ == '__main__': #include to avoid potential problems with multiproces
     writeToConsole = True #do not output to console / shell
     quietMode = True
     writeFileNames = False
+    writeDiagnosticsBaseline = False #--write-diagnostics-baseline: the totals of exudyn.diagnostics of this run become the baseline
     overwriteLog = False    #--overwrite-log: replace an existing log instead of diverting to tmp
     useExitCode = False     #--exit-code: exit non-zero on an UNEXPECTED failure (#2504)
     #the examples are an API check, not a numerical one, so they run in parallel processes with a
@@ -90,6 +91,8 @@ if __name__ == '__main__': #include to avoid potential problems with multiproces
                 useExitCode = True
             elif sys.argv[i+1] == '--serial':
                 runParallel = False
+            elif sys.argv[i+1] == '--write-diagnostics-baseline': #the totals of exudyn.diagnostics of this run become the baseline
+                writeDiagnosticsBaseline = True
             elif sys.argv[i+1].startswith('--parallel'):
                 #--parallel, or --parallel=N to fix the number of interpreters
                 runParallel = True
@@ -247,6 +250,7 @@ if __name__ == '__main__': #include to avoid potential problems with multiproces
     #. Each example runs in its own interpreter, which is what allows
     #them to run in parallel and keeps a crashing example from taking the runner with it.
     exampleTimings = {}
+    diagnosticsCounts = {} #per example: the counts of exudyn.diagnostics, testRunnerTools.DiagnosticsCounts()
     if runParallel:
         print('running '+str(len(runList))+' examples in parallel, timeout '
               +str(exampleTimeout)+' s', flush=True)
@@ -265,6 +269,9 @@ if __name__ == '__main__': #include to avoid potential problems with multiproces
             exu.Print('******************************************')
             exu.Print(r['output'])
             exampleTimings[exampleFileName] = r['seconds']
+            diagnosticsCounts[exampleFileName] = r.get('diagnostics', {})
+            if diagnosticsCounts[exampleFileName]:
+                exu.Print('  ' + testRunnerTools.DiagnosticsLine(diagnosticsCounts[exampleFileName]))
             if r['timedOut'] and not r['failed']:
                 exu.Print('  ... timeout after '+str(exampleTimeout)
                           +' s while solving - counted as PASSED')
@@ -293,6 +300,7 @@ if __name__ == '__main__': #include to avoid potential problems with multiproces
                 fileString = file.read()
 
             timeExample = -time.time()
+            exu.diagnostics.Reset()
             runnerFile = globals()['__file__']
             globals()['__file__'] = os.path.abspath(dirPath+exampleFileName) #the example finds its data beside it (#3284)
             try:
@@ -307,6 +315,7 @@ if __name__ == '__main__': #include to avoid potential problems with multiproces
                 examplesFailed += [str(testExamplesCnt)+' : '+exampleFileName]
             globals()['__file__'] = runnerFile
             exampleTimings[exampleFileName] = timeExample + time.time()
+            diagnosticsCounts[exampleFileName] = testRunnerTools.DiagnosticsCounts()
 
     timeStart += time.time()
             
@@ -338,6 +347,7 @@ if __name__ == '__main__': #include to avoid potential problems with multiproces
         exu.Print('')
 
     exu.Print('Skipped '+str(nSkipped)+' examples')
+    exu.Print(testRunnerTools.DiagnosticsReport(diagnosticsCounts, 'runTestExamples', writeBaseline=writeDiagnosticsBaseline))
     exu.Print('******************************************')
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

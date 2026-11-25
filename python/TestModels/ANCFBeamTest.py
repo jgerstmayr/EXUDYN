@@ -221,6 +221,7 @@ for case in caseList:
     stepSize = 0.5*0.01*0.1    #step size; leads to 1000 steps
 
     simulationSettings = exu.SimulationSettings()
+    simulationSettings.solution.file.write = False
     simulationSettings.solution.file.writePeriod = 2e-2  #output interval general
     simulationSettings.solution.sensors.writePeriod = 1e-1  #output interval of sensors
     simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize) #must be integer

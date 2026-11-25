@@ -117,7 +117,7 @@ def SaveSettings(settings):
             'resultsMonitor', {key: settings[key] for key in _defaultSettings if key in settings})
         return True
     except Exception as e:
-        print('WARNING: could not write ' + overrideSettings.FileName() + ': ' + str(e))
+        exudyn.diagnostics.Warn('resultsMonitor.storeSettings', 'could not write ' + overrideSettings.FileName() + ': ' + str(e))
         return False
 
 
@@ -554,7 +554,7 @@ class ResultsMonitor:
                     #depending on for one line (CLAUDE.md rule 6)
                     print('NOTE: alwaysOnTop is only available with the tkinter backend (TkAgg)')
             except Exception as error:                          # noqa: BLE001
-                print('WARNING: results monitor could not stay on top: ' + str(error))
+                exudyn.diagnostics.Warn('resultsMonitor.alwaysOnTop', 'results monitor could not stay on top: ' + str(error))
         #'constrained' re-computes the margins at every draw, so the axis labels stay inside the
         #window when the user makes it smaller; tight_layout() would only do it once, at creation
         self.figure.set_layout_engine('constrained')
@@ -1122,7 +1122,7 @@ def StartResultsMonitor(fileName, xColumns=None, yColumns=None, updatePeriod=Non
         #a pipe that nobody reads and block the monitor
         return subprocess.Popen(arguments)
     except Exception as e:
-        print('WARNING: could not start the results monitor: ' + str(e))
+        exudyn.diagnostics.Warn('resultsMonitor.start', 'could not start the results monitor: ' + str(e))
         return None
 
 

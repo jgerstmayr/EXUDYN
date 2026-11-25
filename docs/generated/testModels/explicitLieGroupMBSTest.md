@@ -146,6 +146,8 @@ if not testIsActive:
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 
 #SC.visualizationSettings.bodies.showNumbers = False
@@ -264,6 +266,7 @@ exu.sys['testResult'] = omegay
 if not testIsActive: #only start graphics once, but after background is set
     #SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 if not testIsActive:
     import matplotlib.pyplot as plt

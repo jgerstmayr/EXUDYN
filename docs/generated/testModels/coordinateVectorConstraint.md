@@ -148,6 +148,8 @@ if doublePendulum:
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 
 # testIsActive = True
@@ -187,6 +189,7 @@ exu.sys['testResult'] = u
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
     
     if doublePendulum:
         mbs.PlotSensor([sPos0,sPos0,sPos1,sPos1], components=[0,1,0,1], closeAll=True)

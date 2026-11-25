@@ -478,7 +478,7 @@ def GenerateCircularArcANCFCable2D(mbs, positionOfNode0, radius, startAngle, arc
     loadList=[]
     cableCoordinateConstraintList=[]
     if len(positionOfNode0) != 3:
-        exudyn.Print('WARNING: GenerateCircularArcANCFCable2D: positionOfNode0 should be a 3D vector')
+        exudyn.diagnostics.Warn('beams.positionNot3D', 'GenerateCircularArcANCFCable2D: positionOfNode0 should be a 3D vector')
 
     if (numberOfElements <= 0 or numberOfElements != int(numberOfElements)): 
         raise ValueError('GenerateCircularArcANCFCable2D: number of elements must be integer, non-zero and positive')
@@ -733,7 +733,7 @@ def CreateReevingCurve(circleList, drawingLinesPerCircle = 64, numberOfANCFnodes
                 (removeLastLine and i==len(circleListExt)-1)):
             segmentLength = cMath.norm(p1-p0)
             if segmentLength == 0.:
-                exudyn.Print('WARNING: CreateReevingCurve: curve seems to be degenerated, check location of circles')
+                exudyn.diagnostics.Warn('beams.degeneratedCurve', 'CreateReevingCurve: curve seems to be degenerated, check location of circles')
             curve2D += [{'type':'LINE', 'point0':p0, 'point1':p1}]
             totalLength += segmentLength
     

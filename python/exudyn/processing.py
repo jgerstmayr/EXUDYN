@@ -200,7 +200,7 @@ def ProcessParameterList(parameterFunction, parameterList, useMultiProcessing, c
         try:
             import dispy
         except ImportError:
-            exudyn.Print('WARNING: ProcessParameterList: dispy is not installed (try: pip install dispy); switching to multiprocessing mode instead')
+            exudyn.diagnostics.Warn('processing.dispyMissing', 'ProcessParameterList: dispy is not installed (try: pip install dispy); switching to multiprocessing mode instead')
             useCluster = False
 
     useMPI = False
@@ -210,7 +210,7 @@ def ProcessParameterList(parameterFunction, parameterList, useMultiProcessing, c
             try:
                 from mpi4py.futures import MPIPoolExecutor
             except ImportError:
-                exudyn.Print('WARNING: ProcessParameterList: mpi4py is not installed or mpi4py.futures not available (try: conda install mpi4py); switching to multiprocessing mode instead')
+                exudyn.diagnostics.Warn('processing.mpi4pyMissing', 'ProcessParameterList: mpi4py is not installed or mpi4py.futures not available (try: conda install mpi4py); switching to multiprocessing mode instead')
                 useMPI = False
 
     useTQDM = False
@@ -445,7 +445,7 @@ def ParameterVariation(parameterFunction, parameters,
         
     nVariations = np.array(nParams).prod() #product of all ranges gives total count
     if nVariations == 0:
-        exudyn.Print("WARNING: number of variations =", nVariations)
+        exudyn.diagnostics.Warn('processing.noVariations', 'ParameterVariation: number of variations = ' + str(nVariations))
         return []
 
     if debugMode:
@@ -655,11 +655,11 @@ def GeneticOptimization(objectiveFunction, parameters,
     if survivingIndividuals < 1:
         elitistRatio = 1/populationSize
         survivingIndividuals = 1
-        exudyn.Print("WARNING: elitistRatio*populationSize < 1. Setting elitistRatio=", elitistRatio,'\n')
+        exudyn.diagnostics.Warn('processing.optimizationParameters', 'GeneticOptimization: elitistRatio*populationSize < 1; setting elitistRatio = ' + str(elitistRatio))
 
     if distanceFactor >= 1:
         distanceFactor = 0.5
-        exudyn.Print("WARNING: distanceFactor >= 1, setting distanceFactor = 0.5\n")
+        exudyn.diagnostics.Warn('processing.optimizationParameters', 'GeneticOptimization: distanceFactor >= 1, setting distanceFactor = 0.5')
 
     if distanceFactorGenerations < 0:
         distanceFactorGenerations = numberOfGenerations+1 #will be never active
@@ -814,7 +814,7 @@ def GeneticOptimization(objectiveFunction, parameters,
             #modification of parents
             genSize = len(newGeneration)
             if genSize == 0:
-                exudyn.Print("WARNING: size of generation = 0, terminating (check your optimization parameters...)\n")
+                exudyn.diagnostics.Warn('processing.emptyGeneration', 'GeneticOptimization: size of generation = 0, terminating (check your optimization parameters)')
                 
             p = 0 #current population size
             while p < populationSize and genSize != 0:
@@ -1256,7 +1256,7 @@ def PlotOptimizationResults2D(parameterList, valueList, xLogScale=False, yLogSca
 
     n = len(valueList) #length of data
     if  n == 0:
-        exudyn.Print('WARNING: PlotOptimizationResults: parameterList has zero length and therefore terminates!')
+        exudyn.diagnostics.Warn('processing.noData', 'PlotOptimizationResults2D: parameterList has zero length and therefore terminates')
     
     figList = []
     axList = []

@@ -71,7 +71,6 @@ public:
 	Real nextStepSize = -1.;			//!< the step the error control proposes for the next step; -1: none
 	bool rejectedByError = false;		//!< the last Step was rejected by the error estimate, the step size already set
 	Index rejectedStepsError = 0;
-	bool minStepSizeWarned = false;
 
 	//the method
 	ArrayIndex implicitStages;			//!< the stages with a row of A not zero

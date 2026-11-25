@@ -289,6 +289,8 @@ sAngVel=mbs.AddSensor(SensorNode(nodeNumber = nodeNumberList[0],
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 
 if not testIsActive: #only start graphics once, but after background is set
@@ -334,6 +336,7 @@ dynamicSolver.SolveSystem(mbs, simulationSettings)
 if not testIsActive: #only start graphics once, but after background is set
     #SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 
 for i in range(4):

@@ -266,7 +266,7 @@ bool CSystem::CheckSystemIntegrity(const MainSystem& mainSystem)
 				{
 					if (connector->GetMarkerNumbers()[0] == connector->GetMarkerNumbers()[1])
 					{
-						PyWarning(STDstring("Object ") + EXUstd::ToString(itemIndex) + ", name = '" + item->GetName() + ", contains two identical markers");
+						PyWarning("system.identicalMarkers", STDstring("Object ") + EXUstd::ToString(itemIndex) + ", name = '" + item->GetName() + "', contains two identical markers");
 					}
 				}
 				for (Index i = 0; i < connector->GetMarkerNumbers().NumberOfItems(); i++)
@@ -601,7 +601,7 @@ bool CSystem::CheckSystemIntegrity(const MainSystem& mainSystem)
 		}
 		else
 		{
-			PyWarning("CheckSystemIntegrity: sensor type not implemented");
+			PyWarning("system.sensorTypeNotImplemented", "CheckSystemIntegrity: sensor type not implemented");
 		}
 
 		itemIndex++;

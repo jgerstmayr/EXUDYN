@@ -1986,7 +1986,7 @@ def MainSystemCreateDistanceConstraint(mbs, name='',
                  visualization=eii.VObjectConnectorDistance(show=show, drawSize=drawSize, color=color) ))
     else:
         #VERY SPECIAL case, which should help to resolve problems if distance=0 is used ... 
-        exu.Print('WARNING: CreateDistanceConstraint called with distance=0; creating SphericalJoint instead')
+        exu.diagnostics.Warn('mainSystem.distanceZero', 'CreateDistanceConstraint called with distance=0; creating SphericalJoint instead')
         constrainedAxes = [1,1,1]
         for item in itemNumbers:
             if ItemKind(item) == 'body' and '2D' in mbs.GetObject(item)['objectType']:
@@ -3888,7 +3888,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
     freeEigenmodes = (femInterface.nodeSets == [])
     if freeEigenmodes and verbose:
         # make a print since no boundary conditions here is not very usual; warn the user
-        exu.Print('WARNING: The given femInterface does not hold nodeSets: Free eigenmodes are used and no markers will be created.')
+        exu.diagnostics.Warn('mainSystem.freeEigenmodes', 'CreateFFRFReducedOrderObject: the given femInterface does not hold nodeSets: Free eigenmodes are used and no markers will be created.')
     # before doing costly computations, initialize markerNameslist and check whether the marker names and offsets are valid
     # the order of marker names in markerNamesList follows the order in boundaryNamesList upon creating the femInterface
     markerNamesList = []

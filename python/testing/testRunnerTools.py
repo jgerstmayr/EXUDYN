@@ -856,6 +856,8 @@ for _name in ['SolveDynamic', 'SolveStatic', 'SolveSystem']:
         setattr(exu.MainSystem, _name, _Wrapped)
 
 import testRunnerTools
+import atexit
+atexit.register(testRunnerTools.PrintDiagnosticsCounts) #also when the example ends by sys.exit
 #an example finds its data beside it by __file__, as when it is run directly (#3284)
 __file__ = os.path.abspath({examplePath!r})
 _source = open({examplePath!r}, encoding='utf8').read()
@@ -889,7 +891,8 @@ def RunExampleInProcess(exampleFileName, examplesDirectory, outputDirectory='', 
         environment (dict): the environment of the process; default None, the one of the runner
 
     Returns:
-        dict with 'seconds', 'output', 'failed', 'timedOut' and 'reachedSolver'
+        dict with 'seconds', 'output', 'failed', 'timedOut', 'reachedSolver' and 'diagnostics', the counts of
+        DiagnosticsCounts() ({} if the process was killed)
     """
     import subprocess
 
@@ -918,6 +921,7 @@ def RunExampleInProcess(exampleFileName, examplesDirectory, outputDirectory='', 
                    'utf8', 'replace'))
         failed = True
 
+    output, diagnostics = SplitDiagnosticsCounts(output)
     reachedSolver = (exampleSolvingMarker in output)
     if timedOut and reachedSolver:
         #the example built its model and was solving; that is all this run can tell us
@@ -926,7 +930,7 @@ def RunExampleInProcess(exampleFileName, examplesDirectory, outputDirectory='', 
     return {'seconds': time.perf_counter()-start,
             'output': '\n'.join([line for line in output.split('\n')
                                  if not line.startswith(exampleSolvingMarker)]).rstrip(),
-            'failed': failed, 'timedOut': timedOut, 'reachedSolver': reachedSolver}
+            'failed': failed, 'timedOut': timedOut, 'reachedSolver': reachedSolver, 'diagnostics': diagnostics}
 
 
 #%%******************************************************************************************************
@@ -1008,6 +1012,97 @@ def RunExamplesInParallel(exampleFileNames, examplesDirectory, outputDirectory,
 
 
 #%%******************************************************************************************************
+#the counts of exudyn.diagnostics per model, in the logs of both runners: one line per model with the totals per
+#category, at the end the totals per event and the models with the most events, and the events that are new or grew
+#against python/testing/diagnosticsBaseline.json - a remark, not a failure
+diagnosticsMarker = '#__EXUDYN_DIAGNOSTICS__'
+diagnosticsBaselineFile = os.path.join(testingDir, 'diagnosticsBaseline.json')
+
+def DiagnosticsCounts():
+    """the counts of exudyn.diagnostics since its last Reset() as a flat dict 'category.event' -> count"""
+    import exudyn as exu                                                       # noqa: PLC0415
+    return {category + '.' + event: count for (category, counts) in exu.diagnostics.Summary().items()
+            for (event, count) in counts.items()}
+
+def PrintDiagnosticsCounts():
+    """print the counts of exudyn.diagnostics behind diagnosticsMarker, for the runner of a worker process"""
+    import json                                                                # noqa: PLC0415
+    print(diagnosticsMarker, json.dumps(DiagnosticsCounts()), flush=True)
+
+def SplitDiagnosticsCounts(output):
+    """the output of a worker without the line of PrintDiagnosticsCounts, and the counts of that line ({} if none)"""
+    import json                                                                # noqa: PLC0415
+    counts, kept = {}, []
+    for line in output.split('\n'):
+        if line.startswith(diagnosticsMarker):
+            try:
+                counts = json.loads(line[len(diagnosticsMarker):])
+            except ValueError:
+                pass
+        else:
+            kept += [line]
+    return '\n'.join(kept), counts
+
+def DiagnosticsLine(counts):
+    """the totals per category of one model's counts, as 'diagnostics: warnings 3, solver 1'; '' if there are none"""
+    totals = {}
+    for (name, count) in counts.items():
+        category = name.split('.')[0]
+        totals[category] = totals.get(category, 0) + count
+    return ('diagnostics: ' + ', '.join(c + ' ' + str(n) for (c, n) in sorted(totals.items()))) if totals else ''
+
+def DiagnosticsReport(countsPerModel, runner, writeBaseline=False):
+    """
+    The diagnostics of a run for its log: the totals per category and per event, the models with the most events,
+    and the events that are new or grew by more than a factor 2 and at least 10 against the baseline of the runner.
+
+    Args:
+        countsPerModel (dict): model name -> dict 'category.event' -> count
+        runner (str): the key of the runner in the baseline, 'runTestSuite' or 'runTestExamples'
+        writeBaseline (bool): write the totals of this run as the baseline of the runner
+
+    Returns:
+        str: the text for the log
+    """
+    import json                                                                # noqa: PLC0415
+    totals = {}
+    for counts in countsPerModel.values():
+        for (name, count) in counts.items():
+            totals[name] = totals.get(name, 0) + count
+    perCategory = {}
+    for (name, count) in totals.items():
+        perCategory[name.split('.')[0]] = perCategory.get(name.split('.')[0], 0) + count
+
+    lines = ['', 'DIAGNOSTICS (exudyn.diagnostics, the events of all models): ' +
+             (', '.join(c + ' ' + str(n) for (c, n) in sorted(perCategory.items())) if perCategory else 'none')]
+    for (name, count) in sorted(totals.items()):
+        lines += ['  %-70s %6d' % (name, count)]
+    ranked = sorted(((sum(c.values()), m) for (m, c) in countsPerModel.items() if c), reverse=True)[:10]
+    if ranked:
+        lines += ['models with the most events:']
+        lines += ['  %-60s %6d' % (m, n) for (n, m) in ranked]
+
+    baseline = {}
+    if os.path.isfile(diagnosticsBaselineFile):
+        with open(diagnosticsBaselineFile, encoding='utf-8') as file:
+            baseline = json.load(file)
+    if writeBaseline:
+        baseline[runner] = dict(sorted(totals.items()))
+        with open(diagnosticsBaselineFile, 'w', encoding='utf-8') as file:
+            json.dump(baseline, file, indent=1)
+            file.write('\n')
+        lines += ['the diagnostics baseline of ' + runner + ' written: ' + diagnosticsBaselineFile]
+    elif runner in baseline:
+        reference = baseline[runner]
+        grown = [(name, reference.get(name, 0), count) for (name, count) in sorted(totals.items())
+                 if count > 2*reference.get(name, 0) and count - reference.get(name, 0) >= (10 if name in reference else 1)]
+        lines += ['events new or grown against the baseline (more than twice and at least 10 more; a remark, not a failure): '
+                  + str(len(grown))]
+        lines += ['  %-70s %6d -> %d' % (name, before, after) for (name, before, after) in grown]
+    return '\n'.join(lines)
+
+
+#%%******************************************************************************************************
 #the marker the bootstrap below prints, so that the result survives the process boundary
 resultMarker = '#__EXUDYN_TEST_RESULT__'
 
@@ -1040,6 +1135,7 @@ finally:
     #initial conditions did not fulfill the constraints (#2234)
     print({resultMarker!r}, repr(_testResult), repr(time.perf_counter()-start),
           repr(float(exu.sys.get('testTolerance', 0.))), repr(exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0)))
+    testRunnerTools.PrintDiagnosticsCounts()
 """
 
 
@@ -1103,8 +1199,8 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
         environment: the environment variables of the process; default those of this one
 
     Returns:
-        dict with 'result', 'seconds', 'output' (everything the model printed), 'failed', 'tolerance' and
-        'initialConstraintsViolations' (#2234)
+        dict with 'result', 'seconds', 'output' (everything the model printed), 'failed', 'tolerance',
+        'initialConstraintsViolations' (#2234) and 'diagnostics', the counts of DiagnosticsCounts()
     """
     import subprocess
 
@@ -1126,7 +1222,8 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
         failed = completed.returncode != 0
     except subprocess.TimeoutExpired:
         return {'result': invalidResult, 'seconds': time.perf_counter()-start,
-                'output': 'TIMEOUT after ' + str(timeout) + ' seconds', 'failed': True}
+                'output': 'TIMEOUT after ' + str(timeout) + ' seconds', 'failed': True, 'diagnostics': {}}
+    output, diagnostics = SplitDiagnosticsCounts(output)
 
     result = invalidResult
     tolerance = 0.       #a tolerance the model asked for; 0 means it asked for none
@@ -1147,7 +1244,8 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
             keptLines += [line]
 
     return {'result': result, 'seconds': seconds, 'output': '\n'.join(keptLines).rstrip(),
-            'failed': failed, 'tolerance': tolerance, 'initialConstraintsViolations': initialConstraintsViolations}
+            'failed': failed, 'tolerance': tolerance, 'initialConstraintsViolations': initialConstraintsViolations,
+            'diagnostics': diagnostics}
 
 
 #%%******************************************************************************************************

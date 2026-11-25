@@ -130,6 +130,8 @@ mbs.Assemble()
 
 #+++++++++++++++++++++++++++++++++++++++++++++
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.numberOfSteps = int(T/stepSize)
 simulationSettings.solution.sensors.writePeriod = stepSize
 simulationSettings.timeIntegration.endTime = T
@@ -147,6 +149,7 @@ mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
     SC.renderer.DoIdleTasks()    # wait for pressing 'Q' to quit
     SC.renderer.Stop()                  # safely close rendering window!
+    mbs.SolutionViewer()
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++

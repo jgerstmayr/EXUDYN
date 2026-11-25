@@ -107,6 +107,8 @@ mbs.Assemble()
 
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 tEnd = 0.4
 stepSize = 1e-3
@@ -133,8 +135,9 @@ mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
-phi = mbs.GetNodeOutput(nRigid, variableType=exu.OutputVariableType.Coordinates)[2]
+phi =mbs.GetNodeOutput(nRigid, variableType=exu.OutputVariableType.Coordinates)[2]
 phi2 = mbs.GetNodeOutput(nRigid2, variableType=exu.OutputVariableType.Coordinates)[2]
 phi3 = mbs.GetNodeOutput(nRigid3, variableType=exu.OutputVariableType.Coordinates)[5]
 

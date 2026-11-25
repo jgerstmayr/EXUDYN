@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  20:59:23 (last modified)
+* @date         2026-11-24  23:05:30 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -123,6 +123,9 @@ public: // AUTO:
 
     //! AUTO:  appends the ODE2 coordinates on which the curve of a curve marker at segment depends, in the order of the columns of its Jacobians; segment = -1: all coordinates of the curve
     virtual void GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const override;
+
+    //! AUTO:  the change of the curve at fixed segment and s with its coordinates: d(J_pos^T force)/dq and the velocity by the coordinates; zero on the cables and on ObjectANCFBeam, from the rotation of the nodes with sectionOffset on ObjectBeamGeometricallyExact
+    virtual bool ComputeCurveJacobianDerivative(const CSystemData& cSystemData, Index segment, Real s, const Vector3D& force, ResizableMatrix& forceJacobian_q, ResizableMatrix& velocity_q) const override;
 
     //! AUTO:  true if the coordinates of a curve marker depend on the segment
     virtual bool CurveCoordinatesDependOnSegment() const override

@@ -86,6 +86,11 @@ of `mbs.Delete*` stays and means the same for that call. Printing of one categor
 
 ## 4. Questions for the maintainer
 
+Decided 2026-11-25: all four as recommended; built in RG9.19.1, where the solver category also prints each event
+once (reportLevel 2, maxPrintedEvents 1), so that the PARDISO fallback and the initial constraint violations stay
+visible without their second report by PyWarning.
+
+
 - Q1: `exudyn.diagnostics.Warn` (recommended) or `exudyn.special.Warn`?
 - Q2: the event names `<area>.<name>` per site (recommended), or one event name per file?
 - Q3: the warnings category prints the first 10 of each event name (recommended), or only the first one, as

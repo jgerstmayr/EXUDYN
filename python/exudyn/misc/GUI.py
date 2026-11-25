@@ -100,8 +100,8 @@ def _ComplainOnce(reason):
     """say once per process that the renderer's SystemContainer could not be used, and why"""
     if reason not in _rendererContainerComplaints:
         _rendererContainerComplaints.append(reason)
-        exudyn.Print('WARNING: the SystemContainer attached to the renderer could not be used, so'
-                     ' the dialogs that need it do nothing - ' + reason)
+        exudyn.diagnostics.Warn('GUI.rendererContainer', 'the SystemContainer attached to the renderer could not be used, so'
+                                                         ' the dialogs that need it do nothing - ' + reason)
 
 
 def GetRendererSystemContainer():
@@ -890,8 +890,8 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             self.defaultValueStrings = SettingsValueStrings(
                 DefaultSettingsDictionary(self.settingsStructure))
         except Exception as exception:                                       # noqa: BLE001
-            exudyn.Print('WARNING: the settings defaults are not available, so nothing is'
-                         ' marked as changed: ' + str(exception))
+            exudyn.diagnostics.Warn('GUI.settingsDefaults', 'the settings defaults are not available, so nothing is'
+                                                            ' marked as changed: ' + str(exception))
         #and what THIS dialog started with, which is the other thing a user calls "changed"
         self.openingValueStrings = {path: valueStr
                                     for (path, _, valueStr, _, _, _) in self.TreeLeaves()}
@@ -1288,7 +1288,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                 exudyn.Print('stored the model view as configuration CFG' + str(CFG) + ' in '
                              + overrideSettings.ShownFileName())
             except Exception as exception:                                   # noqa: BLE001
-                exudyn.Print('WARNING: could not store the model view: ' + str(exception))
+                exudyn.diagnostics.Warn('GUI.storeSettings', 'could not store the model view: ' + str(exception))
 
         #the model view of the stored configurations CFG0 to CFG3 (#3045)
         self.ShowCodeLines('model view', RenderStateCodeLines(renderState),
@@ -1351,7 +1351,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     exudyn.Print('stored ' + str(len(values)) + ' setting(s) as configuration CFG'
                                  + str(CFG) + ' in ' + fileName)
             except Exception as exception:                                   # noqa: BLE001
-                exudyn.Print('WARNING: could not store the settings: ' + str(exception))
+                exudyn.diagnostics.Warn('GUI.storeSettings', 'could not store the settings: ' + str(exception))
 
         #the stored configurations CFG0 to CFG3 (#3043), only for the visualizationSettings
         configurationButtons = []
@@ -1389,7 +1389,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             if 'exudyn.plot' in sys.modules:
                 windows += sys.modules['exudyn.plot'].PlotWindowGeometries()
         except Exception as error:                                           # noqa: BLE001
-            exudyn.Print('WARNING: the positions of the other windows could not be read: ' + str(error))
+            exudyn.diagnostics.Warn('GUI.windowGeometry', 'the positions of the other windows could not be read: ' + str(error))
 
         #THE RENDER WINDOW, where it IS - the render state - and not what the settings say. It is
         #stored as settings of the view, view0.window.renderWindowSize and renderWindowPosition, and
@@ -1407,7 +1407,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     renderValues = {'view0.window.renderWindowSize': size,
                                     'view0.window.renderWindowPosition': position}
         except Exception as error:                                           # noqa: BLE001
-            exudyn.Print('WARNING: the render window position could not be read: ' + str(error))
+            exudyn.diagnostics.Warn('GUI.windowGeometry', 'the render window position could not be read: ' + str(error))
 
         lines = [('', '#the size and the position of these windows will be stored in ' + fileName)]
         lines += [('', '#under "dialogs": ' + str(name) + ': ' + str(geometry)) for (name, geometry) in windows]
@@ -1766,9 +1766,9 @@ def EditDictionaryWithTypeInfo(settingsStructure, exu=None, dictionaryName='edit
             if screen_height > 1.2*treeEditDefaultHeight:
                 windowHeight = int(min(treeEditMaxInitialHeight, 0.85*screen_height))
         except tk.TclError:
-            exudyn.Print('WARNING: EditDictionaryWithTypeInfo could not determine the screen'
-                         ' size; please report this with your Python version and platform as a'
-                         ' github issue')
+            exudyn.diagnostics.Warn('GUI.screenSize', 'EditDictionaryWithTypeInfo could not determine the screen'
+                                                      ' size; please report this with your Python version and platform as a'
+                                                      ' github issue')
 
     #the size and the position of the last time, if the user asked for them to be remembered
     #(#2608)
@@ -2232,8 +2232,8 @@ def StoreGeometryString(geometry, name):
     match = re.match(r'^(\d+)x(\d+)\+?(-?\d+)\+?(-?\d+)$', str(geometry).strip())
     if match is None:
         if str(geometry).strip() != '':
-            exudyn.Print('WARNING: could not store the position of the dialog "' + str(name)
-                         + '": the window reported the geometry "' + str(geometry) + '"')
+            exudyn.diagnostics.Warn('GUI.windowGeometry', 'could not store the position of the dialog "' + str(name)
+                                                          + '": the window reported the geometry "' + str(geometry) + '"')
         return False
     userSettings.StoreDialogGeometry(name, [int(match.group(1)), int(match.group(2))],
                                      [int(match.group(3)), int(match.group(4))])
@@ -2539,8 +2539,8 @@ def StoreVisualizationSettings(SC=None, CFG=None, storeSettings=True, storeModel
         raise ValueError('StoreVisualizationSettings: the model view is stored in a configuration, CFG=0 to 3')
     SC = GetRendererSystemContainer() if SC is None else SC
     if SC is None:
-        exudyn.Print('WARNING: StoreVisualizationSettings: no SystemContainer is given or attached'
-                     ' to the renderer; nothing stored')
+        exudyn.diagnostics.Warn('GUI.noSystemContainer', 'StoreVisualizationSettings: no SystemContainer is given or attached'
+                                                         ' to the renderer; nothing stored')
         return -1
     values = overrideSettings.ChangedVisualizationSettings(SC.visualizationSettings) if storeSettings else None
     what = (str(len(values)) + ' visualization setting(s)') if storeSettings else ''
@@ -2575,8 +2575,8 @@ def ApplyStoredVisualizationSettings(CFG, SC=None):
     from exudyn.misc import overrideSettings                                 # noqa: PLC0415
     SC = GetRendererSystemContainer() if SC is None else SC
     if SC is None:
-        exudyn.Print('WARNING: ApplyStoredVisualizationSettings: no SystemContainer is given or'
-                     ' attached to the renderer')
+        exudyn.diagnostics.Warn('GUI.noSystemContainer', 'ApplyStoredVisualizationSettings: no SystemContainer is given or'
+                                                         ' attached to the renderer')
         return None
     (applied, modelView) = overrideSettings.ApplyStoredSettings(SC.visualizationSettings, CFG, SC.renderer)
     exudyn.Print('switched to configuration CFG' + str(CFG) + ': ' + str(applied) + ' stored setting(s)'

@@ -917,14 +917,14 @@ class RigidBodyInertia:
         Iy = inertiaValues[1,1]
         Iz = inertiaValues[2,2]
         if (Ix + Iy < Iz) or (Ix + Iz < Iy) or (Iy + Iz < Ix):
-            exu.Print('WARNING: RigidBodyInertia: inertiaTensor does not fulfill triangle inequality! This may lead to unphysical and numerically unstable results!')
+            exu.diagnostics.Warn('rigidBody.inertiaTriangleInequality', 'RigidBodyInertia: inertiaTensor does not fulfill triangle inequality! This may lead to unphysical and numerically unstable results!')
         if (Ix + Iy < Iz) or (Ix + Iz < Iy) or (Iy + Iz < Ix):
-            exu.Print('WARNING: RigidBodyInertia: inertiaTensor does not fulfill triangle inequality! This may lead to unphysical and numerically unstable results!')
+            exu.diagnostics.Warn('rigidBody.inertiaTriangleInequality', 'RigidBodyInertia: inertiaTensor does not fulfill triangle inequality! This may lead to unphysical and numerically unstable results!')
 
         norm = cMath.norm(inertiaValues)
         if norm != 0: #in case of mass point, this shall be possible
             if cMath.norm(inertiaValues - inertiaValues.T)/norm > 1e-14:
-                exu.Print('WARNING: RigidBodyInertia: inertiaTensor seems to be unsymmetric; This may lead to unphysical and numerically unstable results!')
+                exu.diagnostics.Warn('rigidBody.inertiaUnsymmetric', 'RigidBodyInertia: inertiaTensor seems to be unsymmetric; This may lead to unphysical and numerically unstable results!')
             
         self.mass = mass
         self.inertiaTensor = inertiaTensor

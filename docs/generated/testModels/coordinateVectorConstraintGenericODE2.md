@@ -132,6 +132,8 @@ sPos1 = mbs.AddSensor(SensorNode(nodeNumber = nR1, storeInternal = True,
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 
 #testIsActive = True
@@ -174,6 +176,7 @@ exu.sys['testResult'] = u
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
     from exudyn.plot import PlotSensorDefaults
     PlotSensorDefaults().fontSize = 12

@@ -46,7 +46,7 @@ bool VisualizationSystemContainer::AttachToRenderEngine(bool warnNoRenderer)
 #else
 	if (warnNoRenderer)
 	{
-		PyWarning("AttachToRenderEngine(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
+		PyWarning("renderer.noGraphicsModule", "AttachToRenderEngine(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 	}
 	return false;
 #endif
@@ -59,7 +59,7 @@ bool VisualizationSystemContainer::DetachFromRenderEngine(VisualizationSystemCon
 #else
 	if (warnNoRenderer)
 	{
-		PyWarning("DetachFromRenderEngine(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
+		PyWarning("renderer.noGraphicsModule", "DetachFromRenderEngine(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 	}
 	return false;
 #endif
@@ -136,7 +136,7 @@ void VisualizationSystemContainer::RedrawAndSaveImage(Index viewID)
 	}
 	if (renderViewDataArray[viewID].saveImageOpenGL || renderViewDataArray[viewID].saveImage)
 	{
-		PyWarning("PostProcessData::RedrawAndSaveImage: save frame to image file did not finish; increase timeout parameter");
+		PyWarning("renderer.saveImageTimeout", "save frame to image file did not finish; increase timeout parameter");
 	}
 }
 

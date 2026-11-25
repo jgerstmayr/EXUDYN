@@ -1563,7 +1563,7 @@ bool GlfwRenderer::StartRenderer(Index verbose)
 
 	if (rendererActive)//check that renderer is not already running and that link to SystemContainer exists
 	{
-		PyWarning("OpenGL renderer already active");
+		PyWarning("renderer.alreadyActive", "OpenGL renderer already active");
 		return false;
 	}
 	else if (basicVisualizationSystemContainer != nullptr) //check that renderer is not already running and that link to SystemContainer exists

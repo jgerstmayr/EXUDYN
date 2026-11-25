@@ -130,6 +130,8 @@ mbs.Assemble()
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 
 tEnd = 0.4
@@ -161,6 +163,7 @@ mbs.SolveDynamic(simulationSettings, showHints=False)
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 exu.Print('hydraulics C++:')
 exu.Print('pressures=', mbs.GetSensorValues(sPressures))

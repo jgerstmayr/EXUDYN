@@ -90,7 +90,7 @@ def GetComboBoxListsDict(exu = None):
             if isinstance(members, dict) and len(members) != 0:
                 dT[name] = [members[key] for key in members]
     else:
-        exudyn.Print('WARNING: GetComboBoxListsDict: exudyn not loaded as "exu"')
+        exudyn.diagnostics.Warn('GUI.exudynNotExu', 'GetComboBoxListsDict: exudyn not loaded as "exu"')
 
     #d['bool'] = ['True','False']
     dT['bool'] = [True, False]

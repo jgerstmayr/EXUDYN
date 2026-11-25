@@ -269,7 +269,7 @@ bool MainMarkerSuperElementPosition::CheckPreAssembleConsistency(const MainSyste
 	Real sumWF = weightingFactors.Sum();
 	if (fabs(sumWF - 1.) > toleranceChecks)
 	{
-		PyWarning("MainMarkerSuperElementPosition: Sum of weightingFactors should be 1, but received" + EXUstd::ToString(sumWF) + ", weightingFactors=" + EXUstd::ToString(weightingFactors));
+		PyWarning("item.weightingFactorsSum", "MarkerSuperElementPosition: the sum of weightingFactors should be 1, but received " + EXUstd::ToString(sumWF) + ", weightingFactors=" + EXUstd::ToString(weightingFactors));
 	}
 
 	//weighting factors and number of nodes must be equal
@@ -353,7 +353,7 @@ bool MainMarkerSuperElementRigid::CheckPreAssembleConsistency(const MainSystem& 
 	Real sumWF = weightingFactors.Sum();
 	if (fabs(sumWF - 1.) > toleranceChecks)
 	{
-		PyWarning("MainMarkerSuperElementRigid " + this->GetName() + ": Sum of weightingFactors should be 1, but received" + EXUstd::ToString(sumWF) + ", weightingFactors=" + EXUstd::ToString(weightingFactors));
+		PyWarning("item.weightingFactorsSum", "MarkerSuperElementRigid " + this->GetName() + ": the sum of weightingFactors should be 1, but received " + EXUstd::ToString(sumWF) + ", weightingFactors=" + EXUstd::ToString(weightingFactors));
 	}
 
 	//weighting factors and number of nodes must be equal

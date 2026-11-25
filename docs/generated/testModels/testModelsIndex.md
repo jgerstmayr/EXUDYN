@@ -109,6 +109,7 @@ cUtilitiesTest
 cylinderContactTest
 deleteItemsTest
 diagnosticsTest
+diagnosticsWarningsTest
 distanceSensor
 driveTrainTest
 emptySystemTest

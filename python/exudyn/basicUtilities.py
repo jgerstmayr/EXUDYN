@@ -638,7 +638,7 @@ def LoadSolutionFile(fileName, safeMode=False, maxRows=-1, verbose=True, hasHead
         colsLastLine = len(lines[dataRowLast].split(','))
         skipLast = 0
         if colsLastLine != cols:
-            if verbose: exudyn.Print('LoadSolution: WARNING number of columns in last data row is inconsistent; will be skipped')
+            if verbose: exudyn.diagnostics.Warn('utilities.solutionFile', 'LoadSolutionFile: number of columns in last data row is inconsistent; will be skipped')
             skipLast = 1
         
         if verbose: exudyn.Print('file contains ',cntDataRows, ' rows and ', cols, ' columns (incl. time)',sep='')
@@ -662,7 +662,7 @@ def LoadSolutionFile(fileName, safeMode=False, maxRows=-1, verbose=True, hasHead
                 y=np.array(ylist, dtype=float)
                 data[i,:] = y[:]
             elif verbose:
-                exudyn.Print('  data row', i, 'is inconsistent:',len(ylist), nColumns+1,' ... skipped')
+                exudyn.diagnostics.Warn('utilities.solutionFile', 'LoadSolutionFile: data row ' + str(i) + ' is inconsistent: ' + str(len(ylist)) + ' ' + str(nColumns+1) + ' ... skipped')
 
     if verbose: exudyn.Print('columns imported =', columnsExported)
     if verbose: exudyn.Print('total columns to be imported =', nColumns, ', array size of file =', np.size(data,1))
@@ -906,7 +906,7 @@ def LoadBinarySolutionFile(fileName, maxRows=-1, verbose=True):
         nRows = np.size(data,0)
 
         if not validEndFound:
-            exudyn.Print('LoadBinarySolutionFile: WARNING: end of file inconsistent!')
+            exudyn.diagnostics.Warn('utilities.solutionFile', 'LoadBinarySolutionFile: end of file inconsistent!')
         else:
             if int(verbose)>1: 
                 exudyn.Print('  valid end of data found')
@@ -968,7 +968,7 @@ def RecoverSolutionFile(fileName, newFileName, verbose=0):
                         fileWrite.write(line)
                     else:
                         if verbose >= 1:
-                            exudyn.Print('\nWARNING: ignored solution data',cntSolution, '(file line',cnt,'), columns=', cols, '\n')
+                            exudyn.diagnostics.Warn('utilities.solutionFile', 'RecoverSolutionFile: ignored solution data ' + str(cntSolution) + ' (file line ' + str(cnt) + '), columns= ' + str(cols))
                     cntSolution += 1
                 
                 cnt += 1

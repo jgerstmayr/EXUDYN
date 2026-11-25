@@ -38,7 +38,9 @@ section.massPerLength = m/L
 mbs.AddObject(ObjectBeamGeometricallyExact(nodeNumbers=nodes, length=L, sectionData=section))
 mbs.Assemble()
 solver = exu.MainSolverImplicitSecondOrder()
-solver.InitializeSolver(mbs, exu.SimulationSettings())
+massSettings = exu.SimulationSettings()
+massSettings.solution.file.write = False
+solver.InitializeSolver(mbs, massSettings)
 solver.ComputeMassMatrix(mbs)
 q_t = mbs.systemData.GetODE2Coordinates_t()
 kineticEnergy = 0.5*q_t @ solver.GetSystemMassMatrix() @ q_t

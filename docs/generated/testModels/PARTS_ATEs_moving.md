@@ -466,6 +466,8 @@ mbs.Assemble() #creates initial configuration
 #exu.Print(mbs)
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 
 uList=[]
@@ -531,8 +533,9 @@ if computeDynamic:
 if not testIsActive: #only start graphics once, but after background is set
     if displaySimulation:
         SC.renderer.DoIdleTasks()
-        
+
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 nLast = mbs.systemData.NumberOfNodes()-1#just take last node-1 (last node is ground)
 

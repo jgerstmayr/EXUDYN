@@ -456,24 +456,26 @@ The sensors keep their values in memory in the same way with their own `storeInt
 ### Diagnostics: what happened in a run
 
 Some events do not stop a simulation but explain its result: a local iteration of an item that did not converge, an
-item outside its valid range, a fallback of the linear solver, the use of a deprecated name. `exudyn.diagnostics`
-counts them, by category and event name, from the import of exudyn on:
+item outside its valid range, a fallback of the linear solver, the use of a deprecated name, a warning.
+`exudyn.diagnostics` counts them, by category and event name, from the import of exudyn on:
 
 | category | what it counts | default |
 |---|---|---|
 | `localIterations` | iterations that an item runs inside its own evaluation and that did not converge - the contact point on the hull of `ObjectContactConvexRoll` (`maximumIterations`), the closest point of the curve of `ObjectContactSphereCurve` (`closestPoint`), the closest points of the two curves of `ObjectContactCurveCurve` (`closestPoints`); the solver continues, the force of the item is wrong in that evaluation | count only |
 | `itemWarnings` | an item outside its valid range: a sliding joint before the start or beyond the end of its chain (`startOfChain`, `endOfChain`), more contact regions of `ObjectContactCurveCircles` than `maximumContactRegions` (`tooManyContactRegions`), a curve parameter of `ObjectJointCurve` that passed more than one segment in a step (`segmentJump`) | printed once per event name |
-| `solver` | `initialConstraintsViolations`, the time integrations that start from inconsistent initial conditions ({ref}`sec-solver-initialconstraints`), and `pardisoFallback`, a matrix that PARDISO failed to solve | count only |
+| `solver` | `initialConstraintsViolations`, the time integrations that start from inconsistent initial conditions ({ref}`sec-solver-initialconstraints`), and `pardisoFallback`, a matrix that PARDISO failed to solve | printed once per event name |
 | `deprecation` | the uses of deprecated names as `source.name`, also when the warning is not shown | count only |
+| `warnings` | the warnings of the C++ core and of the Python library without a category of their own, by their class `<area>.<name>`, e.g. `solver.minimumStepSize`, `system.deleteNodeUsed`; a warning from Python by `exu.diagnostics.Warn(event, message)` | printed, the first 10 per event name |
 
 Each category has the same fields:
 
 - `counts`: a dict of the event name to its count, always kept;
 - `reportLevel`: 0 counts only, 1 also stores a record per event, 2 also prints the first `maxPrintedEvents` events of
   each name, one line each, after the step in which they happened;
-- `maxReportedRecords` (100000) and `maxPrintedEvents` (10, for `itemWarnings` 1); `droppedRecords` counts the events
-  beyond `maxReportedRecords`;
-- `GetRecords()`: a list of dicts with `event`, `item` (the type of the item, or the source of a deprecated name),
+- `maxReportedRecords` (100000, for `warnings` 1000) and `maxPrintedEvents` (10, for `itemWarnings` and `solver` 1); `droppedRecords`
+  counts the events beyond `maxReportedRecords`;
+- `GetRecords()`: a list of dicts with `event`, `item` (the type of the item, the source of a deprecated name, or the
+  place `file:line` of a warning in the script),
   `itemNumber`, `systemNumber` and `time` of the step that was solved (-1 and nan before the first step and outside a
   solver), the values of the category (`iterations` and `residual` for `localIterations`, `value` for
   `itemWarnings`) and the `message`;
@@ -483,6 +485,13 @@ Each category has the same fields:
 `HasEvents()` whether there is any, and `Reset()` clears all. With `verboseMode` >= 1, a solver prints the summary at
 its end when the run added an event. An item evaluated by a worker thread counts and stores its event at once; its
 line is printed by the main thread after the step.
+
+A warning is printed at once, as `Python WARNING [file '...', line n] (event): message`, with the line of the script
+that caused it - for a warning of a function of the Python library, the line of the script that called the library;
+the tenth warning of a class says that further ones are only counted. `exudyn.config.suppressWarnings = True` stops
+the printing of all categories and of the deprecation warnings; they are still counted and stored. The test suite and
+the examples runner write the counts of each model into their logs and the totals at the end, and report the events
+that are new or grew against `python/testing/diagnosticsBaseline.json`.
 
 ```python
 exu.diagnostics.Reset()

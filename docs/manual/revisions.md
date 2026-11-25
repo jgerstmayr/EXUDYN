@@ -156,6 +156,19 @@ the last simulation, as `LoadSolutionFile` does, and `mbs.SolutionViewer()` show
 the ODE1 velocities by `solution.file.export.ODE1Velocities`, as the rows are written; before, it counted them by
 `export.velocities`, and a file with only one of the two could not be read (#3712).
 
+**The warnings in `exudyn.diagnostics`** (#3711): every warning of the C++ core and of the Python library is counted
+in the category `exudyn.diagnostics.warnings` by its class, e.g. `solver.minimumStepSize`, stored with the line of the
+script (at most 1000 records) and printed for the first 10 of each class, as
+`Python WARNING [file, line] (class): message`; a script or a library warns the same way with
+`exudyn.diagnostics.Warn(event, message)`. `exudyn.config.suppressWarnings` stops the printing of all warnings, events
+and deprecations, which are still counted. The category `solver` prints each of its events once (it counted them
+only); the warnings of the library that were printed with `print` reach the log file now. See
+{ref}`sec-solver-diagnostics`.
+
+**`ObjectContactCircleCurve` with an analytic Jacobian** (#3698): faster on curves of many coordinates, e.g. the car of
+`rollerCoasterFlexible.py` on wheels runs its 8 s in a minute instead of 40 minutes; with a
+`contactForceUserFunction` the Jacobian is numerical.
+
 **`CoordinateConstraint` drawn smaller, without a circle at the ground** (#3707): the circles at the markers have the
 diameter of a twentieth of `connectors.defaultSize` (5 mm by default) instead of the whole size, and a marker on a
 ground node gets none, whose position has no meaning for a coordinate; a solid clamped by constraints to one ground

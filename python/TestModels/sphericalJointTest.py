@@ -78,6 +78,8 @@ mbs.Assemble()
 #exu.Print(mbs)
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 fact = 1000
 simulationSettings.timeIntegration.numberOfSteps = 1*fact
@@ -117,4 +119,5 @@ exu.sys['testResult'] = u
 if not testIsActive:
     #SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 

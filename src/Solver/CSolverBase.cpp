@@ -199,7 +199,7 @@ void CSolverBase::InitializeSolverOutput(CSystem& computationalSystem, const Sim
 
 	if (IsStaticSolver() && (solution.restart.write || solution.restart.continueIfAvailable))
 	{
-		PyWarning("solution.restart: the static solver writes and reads no restart file; only the dynamic solvers do (#2850)");
+		PyWarning("solver.staticSolverRestart", "solution.restart: the static solver writes and reads no restart file; only the dynamic solvers do (#2850)");
 	}
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -328,7 +328,7 @@ bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const 
 	//check for static solver, dynamic solver checked in solver specific implementation!
 	if (IsStaticSolver() && data.nODE1 != 0) 
     { 
-        PyWarning("StaticSolver: system contains ODE1 equations, which is untested", file.solverFile);
+        PyWarning("solver.staticSolverODE1", "StaticSolver: system contains ODE1 equations, which is untested", file.solverFile);
     }
 
 	//a system without coordinates (nSys = 0) is solved as well: time, user functions and sensors advance; the linear
@@ -339,7 +339,7 @@ bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const 
 		Index n = computationalSystem.GetSystemData().GetNumberOfComputationCoordinates();
 		if (n > 1000) 
 		{ 
-			PyWarning("The number of total coordinates (unknowns) is larger than 1000. Consider a sparse solver (SimulationSettings().linearSolver.solverType = exu.LinearSolverType.EigenSparse) to reduce memory consumption and computation time; explicit integrators multiply with the dense (inverse) mass matrix in every step, which costs O(n^2), also with explicitIntegration.computeMassMatrixInversePerBody (#2398, #2400).", file.solverFile);
+			PyWarning("solver.largeDenseSystem", "The number of total coordinates (unknowns) is larger than 1000. Consider a sparse solver (SimulationSettings().linearSolver.solverType = exu.LinearSolverType.EigenSparse) to reduce memory consumption and computation time; explicit integrators multiply with the dense (inverse) mass matrix in every step, which costs O(n^2), also with explicitIntegration.computeMassMatrixInversePerBody (#2398, #2400).", file.solverFile);
 		}
 	}
 	else if (simulationSettings.linearSolver.solverType == LinearSolverType::EigenSparse ||
@@ -499,14 +499,14 @@ void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const Simul
 		workersAcquired = ExuThreading::workersNotAcquired;
 	}
 	workersAcquired = ExuThreading::TaskManager::AcquireWorkers(nThreads, true, threadsMessage, workersTicket);
-	if (threadsMessage.size()) { PyWarning("Initialize Solver: " + threadsMessage); }
+	if (threadsMessage.size()) { PyWarning("solver.threads", "Initialize Solver: " + threadsMessage); }
 	if (nThreads > 1)
 	{
         output.numberOfThreadsUsed = ExuThreading::TaskManager::GetNumThreads();
         
         if (output.numberOfThreadsUsed == 1) //this reflects that taskmanager is not running!
 		{
-			PyWarning("Initialize Solver: requested " + EXUstd::ToString(nThreads) + " threads, but taskmanager not available (Exudyn maybe not built with taskmanager?)");
+			PyWarning("solver.threads", "Initialize Solver: requested " + EXUstd::ToString(nThreads) + " threads, but taskmanager not available (Exudyn maybe not built with taskmanager?)");
 		}
 		else
 		{
@@ -545,7 +545,7 @@ void CSolverBase::InitializeSolverInitialConditions(CSystem& computationalSystem
 		it.numberOfSteps = (Index)std::round(timeint.numberOfSteps);
 		if (it.numberOfSteps == 0)
 		{
-			PyWarning("SolverInitialConditions: timeIntegration.numberOfSteps == 0: setting number of steps to 1", file.solverFile);
+			PyWarning("solver.zeroNumberOfSteps", "SolverInitialConditions: timeIntegration.numberOfSteps == 0: setting number of steps to 1", file.solverFile);
 			it.numberOfSteps = 1;
 		}
 
@@ -579,7 +579,7 @@ void CSolverBase::InitializeSolverInitialConditions(CSystem& computationalSystem
 		it.automaticStepSize = false; //not available for static solver, set false to be safe
 		if (staticSolver.loadStepGeometric && staticSolver.adaptiveStep)
 		{
-			PyWarning("CSolverBase::InitializeSolverPreChecks: staticSolver.adaptiveStep is not possible for staticSolver.loadStepGeometric; adaptiveStep will be ignored", file.solverFile);
+			PyWarning("solver.adaptiveStepIgnored", "staticSolver.adaptiveStep is not possible for staticSolver.loadStepGeometric; adaptiveStep will be ignored", file.solverFile);
 			it.adaptiveStep = false;
 		}
 	}
@@ -2054,7 +2054,7 @@ void CSolverBase::WriteRestartFile(const CSystem& computationalSystem, const Sim
 	std::ofstream restartFile(temporaryName, std::ofstream::out);
 	if (!restartFile.is_open())
 	{
-		PyWarning("solution.restart: failed to write the restart file '" + temporaryName + "'", file.solverFile);
+		PyWarning("solver.restartFileFailed", "solution.restart: failed to write the restart file '" + temporaryName + "'", file.solverFile);
 		return;
 	}
 	restartFile.precision(17);
@@ -2090,7 +2090,7 @@ void CSolverBase::WriteRestartFile(const CSystem& computationalSystem, const Sim
 	std::rename(fileName.c_str(), backupName.c_str()); //fails if there is no file yet, which is fine
 	if (std::rename(temporaryName.c_str(), fileName.c_str()) != 0)
 	{
-		PyWarning("solution.restart: failed to rename '" + temporaryName + "' to '" + fileName + "'", file.solverFile);
+		PyWarning("solver.restartFileFailed", "solution.restart: failed to rename '" + temporaryName + "' to '" + fileName + "'", file.solverFile);
 	}
 	output.lastRestartWritten = state.time;
 }
@@ -2420,7 +2420,7 @@ void CSolverBase::WriteCoordinatesToFile(CSystem& computationalSystem, const Sim
 			bool limitReachedBefore = storage.SizeLimitReached();
 			if (!storage.Append(t, vectors, solution.internalSizeLimit) && !limitReachedBefore)
 			{
-				PyWarning("solution.storeInternal: the stored solution reached solution.internalSizeLimit = " +
+				PyWarning("solver.solutionSizeLimit", "solution.storeInternal: the stored solution reached solution.internalSizeLimit = " +
 					EXUstd::ToString(solution.internalSizeLimit) + " MB at t = " + EXUstd::ToString(t) + " with " +
 					EXUstd::ToString(storage.NumberOfRows()) + " rows; the rows stored are kept, further ones are not stored; "
 					"raise the limit (0: no limit), increase solution.file.writePeriod or write the solution file (solution.file.write)");

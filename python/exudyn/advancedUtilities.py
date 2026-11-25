@@ -467,10 +467,10 @@ def IndexFromValue(data, value, tolerance=1e-7, assumeConstantSampleRate=False, 
         if index < 0:
             index = 0
             if rangeWarning:
-                exudyn.Print('Warning: IndexFromValue: index returned smaller than 0; using 0 instead')
+                exudyn.diagnostics.Warn('utilities.indexOutOfRange', 'IndexFromValue: index returned smaller than 0; using 0 instead')
         elif index >= len(data):
             if rangeWarning:
-                exudyn.Print('Warning: IndexFromValue: index returned larger than array length-1; using array max length-1 instead')
+                exudyn.diagnostics.Warn('utilities.indexOutOfRange', 'IndexFromValue: index returned larger than array length-1; using array max length-1 instead')
             index = len(data)-1
             
     else:
@@ -1430,7 +1430,7 @@ def TCPIPsendReceive(TCPIPobject, sendData):
     #now receive data:
     data = TCPIPobject.connection.recv(TCPIPobject.packerReceive.size) #data size in bytes
     if not data:
-        exudyn.Print('WARNING: TCPIPsendReceive: loss of data') #usually does not happen!
+        exudyn.diagnostics.Warn('utilities.TCPIPdataLoss', 'TCPIPsendReceive: loss of data') #usually does not happen!
         return np.zeros(TCPIPobject.receiveSize)
     else:
         return TCPIPobject.packerReceive.unpack(data)

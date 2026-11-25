@@ -23,7 +23,6 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import numpy as np
-import warnings
 import exudyn
 import exudyn.cMath as cMath
 from exudyn.symbolics.systemModel import _denseMassMatrixSize
@@ -389,7 +388,7 @@ def SolveExplicit(system, simulationSettings=None, solverType=None):
     rows = [i for i in range(system.nAE) if i not in rowsEP]
     (fixed, fixedValues, free, coupled) = (np.zeros(0, dtype=int), np.zeros(0), np.arange(system.nODE2), bool(rowsEP))
     if rows and not timeIntegration.explicit.eliminateConstraints:
-        warnings.warn('SolveExplicit: eliminateConstraints=False: the algebraic equations are ignored')
+        exudyn.diagnostics.Warn('symbolic.constraintsIgnored', 'SolveExplicit: eliminateConstraints=False: the algebraic equations are ignored')
     elif rows:
         (fixed, fixedValues) = _FixedCoordinates(system, q, q_t, y, tStart, rows)
         free = np.setdiff1d(np.arange(system.nODE2), fixed)

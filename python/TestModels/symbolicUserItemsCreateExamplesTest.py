@@ -48,7 +48,8 @@ def UserItemsCode(code):
 def Run(code):
     """run an example; its nodes' positions and velocities at the end, and the CPU time of the solver"""
     space = {'UserItemCreator': UserItemCreator}
-    source = code.replace('mbs.SolveDynamic(', 'startTime = time.perf_counter()\nmbs.SolveDynamic(')
+    source = code.replace('mbs.SolveDynamic(', 'simulationSettings.solution.file.write = False\n'
+                          'startTime = time.perf_counter()\nmbs.SolveDynamic(')
     exec(source + '\nsolverTime = time.perf_counter() - startTime\n', {'time': time, **space}, space)
     mbs = space['mbs']
     state = []

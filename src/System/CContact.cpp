@@ -333,7 +333,7 @@ Index GeneralContact::AddSphereWithMarker(Index markerIndex, Real radius, Real c
 
 	if (contactStiffness <= 0)
 	{
-		PyWarning("GeneralContact: AddSphereWithMarker(...): contactStiffness should be non-zero and positive (markerIndex=" +
+		PyWarning("contact.zeroStiffness", "GeneralContact: AddSphereWithMarker(...): contactStiffness should be non-zero and positive (markerIndex=" +
 			EXUstd::ToString(markerIndex) + ")");
 	}
 
@@ -363,7 +363,7 @@ Index GeneralContact::AddANCFCable(Index objectIndex, Real halfHeight, Real cont
 
 	if (contactStiffness <= 0)
 	{
-		PyWarning("GeneralConact: AddANCFCable(...): contactStiffness should be non-zero and positive (objectIndex=" +
+		PyWarning("contact.zeroStiffness", "GeneralContact: AddANCFCable(...): contactStiffness should be non-zero and positive (objectIndex=" +
 			EXUstd::ToString(objectIndex) + ")");
 	}
 
@@ -450,7 +450,7 @@ void GeneralContact::FinalizeContact(const CSystem& cSystem)//, Index3 searchTre
 	if (settings.ancfCableNumberOfContactSegments > DANCFselectedSegmentsLength)
 	{
 		//pout << "maxFric=" << maxFrictionMaterialIndex << "\n";
-		PyWarning("Assemble() / GeneralContact::FinalizeContact(...): ancfCableNumberOfContactSegments may not be larger than " + EXUstd::ToString(DANCFselectedSegmentsLength) + ", using max size!");
+		PyWarning("contact.ancfCableSegments", "Assemble() / GeneralContact::FinalizeContact(...): ancfCableNumberOfContactSegments may not be larger than " + EXUstd::ToString(DANCFselectedSegmentsLength) + ", using max size!");
 		settings.ancfCableNumberOfContactSegments = DANCFselectedSegmentsLength;
 	}
 
@@ -591,7 +591,7 @@ void GeneralContact::FinalizeContact(const CSystem& cSystem)//, Index3 searchTre
 	//for spheres, some warning
 	if (maxFrictionCoeff > 0. && hasPositionMarker)
 	{
-		PyWarning("FinalizeContact(...): sphereMarkerBased: friction coefficients are != 0, but some sphere/circle markers contain position based markers (no orientation), which will not work as intended with friction!");
+		PyWarning("contact.frictionPositionMarkers", "FinalizeContact(...): sphereMarkerBased: friction coefficients are != 0, but some sphere/circle markers contain position based markers (no orientation), which will not work as intended with friction!");
 	}
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

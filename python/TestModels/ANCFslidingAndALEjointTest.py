@@ -190,6 +190,8 @@ mbs.Assemble()
 # Simualtion settings:
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 #simulationSettings.staticSolver.loadStepGeometric = True
 #simulationSettings.staticSolver.adaptiveStep = False
@@ -277,6 +279,7 @@ if solveDynamic:
 if not testIsActive: 
     #SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer() #the dynamic solution, the last one stored
 
 
 sol = mbs.systemData.GetODE2Coordinates(); 

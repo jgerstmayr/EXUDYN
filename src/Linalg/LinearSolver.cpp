@@ -498,20 +498,21 @@ void GeneralMatrixEigenSparse::PardisoFallBack(const std::string& reason)
 		PyError("LinearSolverType.PardisoMKL: " + reason + "; no fallback to SparseLU, as simulationSettings.linearSolver.pardiso.fallback is False");
 	}
 	pardisoMatrixFallbacks++;
-	pyDiagnostics.solver.Event("pardisoFallback", "PardisoMKL", -1, "PARDISO failed, the matrix is solved by SparseLU: " + reason);
 	statistics.pardisoMatrixFallbacks = pardisoMatrixFallbacks;
+	std::string message = "PARDISO failed: " + reason;
 	if (pardisoMatrixFallbacks > pardiso.maximumFallbacks)
 	{
-		PyWarning("LinearSolverType.PardisoMKL: " + reason + "; this simulation continues with SparseLU (as EigenSparse), after " +
-			EXUstd::ToString(pardisoMatrixFallbacks) + " fallbacks (simulationSettings.linearSolver.pardiso.maximumFallbacks)");
+		message += "; this simulation continues with SparseLU (as EigenSparse), after " +
+			EXUstd::ToString(pardisoMatrixFallbacks) + " fallbacks (simulationSettings.linearSolver.pardiso.maximumFallbacks)";
 		pardisoFallenBack = true;
 		statistics.pardisoFallenBack = 1;
 	}
-	else if (pardisoMatrixFallbacks == 1) //one warning for the single matrices (#3538)
+	else
 	{
-		PyWarning("LinearSolverType.PardisoMKL: " + reason + "; this matrix is solved with SparseLU (as EigenSparse), the next one with PARDISO again, up to " +
-			EXUstd::ToString(pardiso.maximumFallbacks) + " times (simulationSettings.linearSolver.pardiso.maximumFallbacks)");
+		message += "; this matrix is solved with SparseLU (as EigenSparse), the next one with PARDISO again, up to " +
+			EXUstd::ToString(pardiso.maximumFallbacks) + " times (simulationSettings.linearSolver.pardiso.maximumFallbacks)";
 	}
+	pyDiagnostics.solver.Event("pardisoFallback", "PardisoMKL", -1, message);
 	pardisoMatrixBySparseLU = true;
 	pardisoCheckNextSolve = false;
 	parallelSubstitutionActive = false;

@@ -155,7 +155,7 @@ void CSolverImplicitSecondOrderTimeInt::CheckConstraintDrift(CSystem& computatio
 		if (!constraintDriftWarned)
 		{
 			constraintDriftWarned = true;
-			PyWarning(STDstring("the drift of the constraints could not be evaluated (#565): ") + error.what()
+			PyWarning("solver.constraintDriftNotEvaluated", STDstring("the drift of the constraints could not be evaluated (#565): ") + error.what()
 				+ "\nthe simulation continues without this check; " + switchOff, file.solverFile);
 		}
 		return;
@@ -180,7 +180,7 @@ void CSolverImplicitSecondOrderTimeInt::CheckConstraintDrift(CSystem& computatio
 	if (drift > 1e-3*tolerance && !constraintDriftWarned)
 	{
 		constraintDriftWarned = true;
-		PyWarning("the drift of the constraints exceeds 0.001 constraintDriftTolerance (#565): " + EXUstd::ToString(drift) + " in "
+		PyWarning("solver.constraintDrift", "the drift of the constraints exceeds 0.001 constraintDriftTolerance (#565): " + EXUstd::ToString(drift) + " in "
 			+ item + " at t = " + EXUstd::ToString(t) + "; the solver stops above constraintDriftTolerance = " + EXUstd::ToString(tolerance)
 			+ "; the largest drift of the run is reported at its end", file.solverFile);
 	}
@@ -203,7 +203,7 @@ void CSolverImplicitSecondOrderTimeInt::FinalizeSolver(CSystem& computationalSys
 {
 	if (constraintDriftWarned && output.constraintDriftMaximum >= 0.)
 	{
-		PyWarning("the largest drift of the constraints in this run (#565): " + EXUstd::ToString(output.constraintDriftMaximum) + " in "
+		PyWarning("solver.constraintDriftMaximum", "the largest drift of the constraints in this run (#565): " + EXUstd::ToString(output.constraintDriftMaximum) + " in "
 			+ output.constraintDriftItem + " at t = " + EXUstd::ToString(output.constraintDriftTime), file.solverFile);
 	}
 	CSolverBase::FinalizeSolver(computationalSystem, simulationSettings);
@@ -281,19 +281,19 @@ bool CSolverImplicitSecondOrderTimeInt::CheckInitialConstraints(CSystem& computa
 	catch (const std::exception& error) { failure += STDstring(failure.empty() ? "" : "; ") + "velocities: " + error.what(); }
 	if (!failure.empty() && alpha.checkInitialConstraints)
 	{
-		PyWarning("the initial conditions could not be checked against the constraints (#2234): " + failure
+		PyWarning("solver.initialConstraintsNotChecked", "the initial conditions could not be checked against the constraints (#2234): " + failure
 			+ "\nthe simulation continues without this check; " + switchOff
 			+ "; timeIntegration.generalizedAlpha.projectInitialVelocities = True needs the evaluation of the velocities", file.solverFile);
 	}
 
 	const bool positionViolated = output.initialConstraintsResidualPosition > limitPosition;
 	bool velocityViolated = output.initialConstraintsResidualVelocity > limitVelocity;
-	if (positionViolated || velocityViolated)
-	{
-		pyDiagnostics.solver.Event("initialConstraintsViolations", "SolveDynamic", -1, "the initial positions or velocities do not fulfill the constraints, residual "
-			+ EXUstd::ToString(output.initialConstraintsResidualPosition) + " (positions), " + EXUstd::ToString(output.initialConstraintsResidualVelocity) + " (velocities)",
-			output.initialConstraintsResidualPosition, output.initialConstraintsResidualVelocity);
-	}
+	//the event of the run, with the residuals before a projection; its message is the warning below, if there is one
+	const bool violatedInitially = positionViolated || velocityViolated;
+	const Real residualPositionInitial = output.initialConstraintsResidualPosition;
+	const Real residualVelocityInitial = output.initialConstraintsResidualVelocity;
+	STDstring violationMessage = "the initial positions or velocities do not fulfill the constraints, residual "
+		+ EXUstd::ToString(residualPositionInitial) + " (positions), " + EXUstd::ToString(residualVelocityInitial) + " (velocities)";
 
 	STDstring projection;
 	bool factorized = false;
@@ -363,11 +363,18 @@ bool CSolverImplicitSecondOrderTimeInt::CheckInitialConstraints(CSystem& computa
 		}
 		if (positionViolated) { s += "; the initial positions are not corrected by the solver"; }
 		s += "; " + switchOff;
-		PyWarning(s, file.solverFile);
+		violationMessage = s;
+		if (file.solverFile.is_open()) { file.solverFile << "WARNING (initialConstraintsViolations): " << s << "\n"; }
 	}
 	else if (!projection.empty() && !output.initialVelocitiesProjected) //the projection was asked for and failed
 	{
-		PyWarning(projection.substr(1), file.solverFile);
+		PyWarning("solver.initialVelocitiesNotProjected", projection.substr(1), file.solverFile);
+	}
+	//one event per run, reported by exudyn.diagnostics.solver, not as a separate warning
+	if (violatedInitially)
+	{
+		pyDiagnostics.solver.Event("initialConstraintsViolations", "SolveDynamic", -1, violationMessage,
+			residualPositionInitial, residualVelocityInitial);
 	}
 	return factorized;
 }
@@ -463,15 +470,13 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 
 		if (factorizeOutput != -1)
 		{
-			std::string s = "CSolverImplicitSecondOrder::InitializeSolverInitialConditions: System Jacobian seems to be singular / not invertible!";
+			std::string s = "the system Jacobian of the initial accelerations seems to be singular / not invertible";
 			if (factorizeOutput < data.systemJacobian->NumberOfRows())
 			{
-				s += "The solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(factorizeOutput) + "\n";
+				s += "; the solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(factorizeOutput);
 			}
-			s += "\n******************************************\n";
-			s += "\nWARNING: using zero initial accelerations!\n";
-			s += "\n******************************************\n";
-			PyWarning(s);
+			s += "; the initial accelerations are set to zero";
+			PyWarning("solver.singularInitialJacobian", s);
 			solutionODE2_tt.SetAll(0.);
 			solutionAE.SetAll(0.);
 		}

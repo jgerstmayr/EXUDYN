@@ -1729,7 +1729,7 @@ __version__:str
 class Config:
     """global config settings, like precision, print behavior, warnings, etc."""
     suppressWarnings:int
-    """flag to suppress all warnings (default=False)."""
+    """if True, no warning is printed: the warnings, the events of exudyn.diagnostics and the deprecations; they are still counted and stored (default=False)."""
     outputDirectory:str
     """directory which is prepended to all files written by the solver: the coordinates solution file, the solver information file, sensor files and exported images; default='' (files are written exactly as given). An absolute file name together with a non-empty outputDirectory raises an error when the file is opened. NOTE: this setting is global and stays active as long as the exudyn module is loaded, so running two models one after the other in the same process will put both outputs into the same directory; normally you should specify the output folder directly in the file names and use this setting only for a test runner or a batch script. The rule is: everything WRITTEN as output of a run follows the setting, while a file is READ from there only if its name comes from Exudyn itself. Writing: the coordinates solution file, the solver information file, sensor files, exported images, the exudyn.Print log (SetWriteToFile), the figure saved by PlotSensor and the results file of ParameterVariation/GeneticOptimization. Reading: SolutionViewer (name taken from the simulation settings) and PlotSensor for a sensor given by its number (name taken from the sensor). NOT affected: a file name you pass yourself, e.g. to LoadSolutionFile, LoadBinarySolutionFile, RecoverSolutionFile or PlotSensor as a string, and all model data such as mesh import, FEMinterface/ObjectFFRFreducedOrderInterface SaveToFile/LoadFromFile and SaveDictToHDF5/LoadDictFromHDF5; use exudyn.basicUtilities.OutputFilePath(fileName, callerInfo) in your script if you want those in the output directory as well."""
     outputPrecision:int
@@ -1914,12 +1914,12 @@ class DiagnosticsCategory:
     reportLevel:int
     """0: count only; 1: also store a record per event; 2: also print the first maxPrintedEvents events of each name, one line each, after the step in which they happened."""
     maxReportedRecords:int
-    """the records stored at most (default 100000); further events are counted only."""
+    """the records stored at most (default 100000, 1000 for warnings); further events are counted only."""
     maxPrintedEvents:int
-    """with reportLevel 2, the lines printed per event name (default 10, 1 for itemWarnings)."""
+    """with reportLevel 2, the events printed per event name (default 10, 1 for itemWarnings and solver)."""
     @overload
     def GetRecords(self) -> List[dict]: 
-        """The stored records (reportLevel >= 1) as a list of dicts: event, item (the type of the item, or the source of a deprecated name), itemNumber (-1 if none), systemNumber and time of the step that was solved (-1 and nan outside a solver and before the first step), the values of the category and the message."""
+        """The stored records (reportLevel >= 1) as a list of dicts: event, item (the type of the item, the source of a deprecated name, or the place file:line of a warning), itemNumber (-1 if none), systemNumber and time of the step that was solved (-1 and nan outside a solver and before the first step), the values of the category and the message."""
         ...
     @overload
     def Reset(self) -> None: 
@@ -1967,15 +1967,23 @@ class Diagnostics:
         ...
     @property
     def solver(self) -> DiagnosticsCategory:
-        """a category: events of the solvers - ``initialConstraintsViolations``, the time integrations whose initial positions or velocities do not fulfill the constraints (``timeIntegration.generalizedAlpha.checkInitialConstraints``), and ``pardisoFallback``, a matrix that PARDISO failed to solve and SparseLU solved; the test suite reports them per test model; reportLevel 0 by default."""
+        """a category: events of the solvers - ``initialConstraintsViolations``, the time integrations whose initial positions or velocities do not fulfill the constraints (``timeIntegration.generalizedAlpha.checkInitialConstraints``), and ``pardisoFallback``, a matrix that PARDISO failed to solve and SparseLU solved; the test suite reports them per test model; reportLevel 2 and maxPrintedEvents 1 by default, so that each event is printed once."""
         ...
     @property
     def deprecation(self) -> DiagnosticsCategory:
         """a category: the uses of deprecated names, counted by ``source.name``, the source being ``simulationSettings``, ``visualizationSettings``, ``settings``, ``items``, ``functions`` or ``library``, e.g. ``settings.special.solver.multiThreadingLoadBalancing``; counted also when the warning is not shown, so that a test reads it instead of catching warnings; reportLevel 0 by default."""
         ...
+    @property
+    def warnings(self) -> DiagnosticsCategory:
+        """a category: the warnings of the C++ core and of the Python library that have no category of their own, counted by their class ``<area>.<name>``, e.g. ``solver.minimumStepSize``, ``system.deleteNodeUsed``, ``FEM.numpy2``; the records carry the place ``file:line`` in the user's script as item; reportLevel 2, maxPrintedEvents 10 and maxReportedRecords 1000 by default, so that the first 10 warnings of each class are printed; a warning from Python by diagnostics.Warn."""
+        ...
     @overload
     def Summary(self, asText: bool=False) -> Union[dict, str]: 
         """The non-zero counts of all categories: a dict of the category name to its dict of counts, or with asText=True a text with one line per category."""
+        ...
+    @overload
+    def Warn(self, event: str, message: str) -> None: 
+        """A warning from Python, e.g. from a function of a library or a script, as the C++ core issues it: counted in diagnostics.warnings under event, its class `<area>.<name>`, stored, and printed as Python WARNING with the file and line of the user's script (the first frame outside the exudyn package) for the first maxPrintedEvents of its class, unless config.suppressWarnings."""
         ...
     @overload
     def HasEvents(self) -> bool: 

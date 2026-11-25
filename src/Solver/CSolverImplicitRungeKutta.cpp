@@ -160,7 +160,6 @@ void CSolverImplicitRungeKutta::Initialize(CSolverImplicitSecondOrderTimeInt& so
 	hasPrevious = false;
 	candidateH = 0.;
 	numberOfMeans = 0;
-	minStepSizeWarned = false;
 }
 
 //! the state of stage i (iterate: the positions of the previous iterate, for C_q^T mu) into the current state
@@ -921,10 +920,9 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			nextStepSize = -1.;
 			return false;
 		}
-		if (minimumReached && !minStepSizeWarned)
+		if (minimumReached)
 		{
-			PyWarning(STDstring(method.name) + ": t=" + EXUstd::ToString(t0) + "; the automatic step size reached timeIntegration.minimumStepSize; the error is above the tolerances");
-			minStepSizeWarned = true;
+			PyWarning("solver.minimumStepSize", STDstring(method.name) + ": t=" + EXUstd::ToString(t0) + "; the automatic step size reached timeIntegration.minimumStepSize; the error is above the tolerances");
 		}
 		nextStepSize = hNext;
 	}
