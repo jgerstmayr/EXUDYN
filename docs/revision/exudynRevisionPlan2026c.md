@@ -77,7 +77,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG1.5 Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools
   - RG1.6 Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
   - RG1.7 Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
-  - RG1.8 The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 the contact module), the closed ones in the log
+  - RG1.8 The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 MultiContact), the closed ones in the log
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -219,7 +219,7 @@ of 1.14, in the structure of the 1.13 section (*What can break a script*, *What 
 - Less relevant entries shortened to a line with the issue number.
 - The PDF built and the links checked (`exudev docs`, `--pdf`).
 
-### **OPEN_RG1.8** The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 the contact module), the closed ones in the log
+### **OPEN_RG1.8** The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 MultiContact), the closed ones in the log
 
 Maintainer 2026-11-25: the plans are named from now on after the release they lead to; the plan after the release 1.14
 is `docs/revision/exudynRevisionPlan1.15.md` with the log `exudynRevisionLog1.15.md`. Done after RG1.5 (cleanup),
@@ -235,13 +235,13 @@ checks the prefixed numbers against its own steps)
 | 15 | what remains of RG22, RG25 and the 1.14.x items of FEMredesign.md | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | 16 | nonlinearFFRF.md | FFRFnonlinear: the reduced FFRF data from the tetrahedra (A), speed-dependent stiffening (B), the geometric nonlinearity of the reduced body (C), as in the design note; its open decisions (section 7) first |
 | 17 | curveMarkers.md, surfaceMarkers.md | Surfaces and curves |
-| 18 | futureContactModule.md | the future contact module - its name to be decided (proposals: MultiContact, ContactScene, ContactWorld) |
+| 18 | futureContactModule.md | MultiContact: the future contact module (the name: maintainer 2026-11-25), starting from a clean design, without leftovers of other groups |
 
 - RG13 (Total coordinates) is closed and stays in the log of revision2026c; RG19, RG21 and RG25 are closed and go to
   the log only.
-- **RG22, RG23 and RG24 are to be resolved in revision2026c**; what is left of them moves to group 15 (FEM,
-  maintainer 2026-11-25) - a curve or surface marker or a contact item left over is proposed for group 17 or 18
-  instead.
+- **RG22, RG23 and RG24 are to be resolved in revision2026c**; what is left of them moves to group 17
+  (Surfaces and curves) preferably, otherwise to group 15 (FEM); none to group 18, which starts with a clean design
+  (maintainer 2026-11-25).
 - **The numbers**: an open step that keeps its group keeps its number. The steps of RG20 get new numbers in group 13
   after the highest one revision2026c gave there (13.11 on), the old number in their text ("revision2026c step
   RG20.3"). `planManager.py` gets the plan 1.15 as its default and knows the numbers of revision2026c and 2026b.
