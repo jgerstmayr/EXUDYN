@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 856 | 1.13.925 |
+| 1.13 | Newborn | 857 | 1.13.926 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.926** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.materials: BeamSectionFromMaterial and PlateSectionFromMaterial, the section geometries RectangularSection, CircularSection and TubeSection (#3740)
+  - description: BeamSectionFromMaterial(material, sectionGeometry) computes a BeamSection from a linear elastic material (MaterialSolidBasic or its dict: density, Young's modulus, Poisson's ratio, the Rayleigh damping) and a BeamSectionGeometry (polygon, circle or ellipse, tube): area, second moments, torsion constant, the shear correction of the shape, the inertia per length, the damping matrix beta C. PlateSectionFromMaterial(material, thickness) gives the PlateSection of a homogeneous isotropic plate; ShellMesh uses the same plane-stress matrix. RectangularSection, CircularSection and TubeSection create the geometries.
+  - **notes:** exudyn.materials: BeamSectionFromMaterial computes a BeamSection from a linear elastic material and a polygon, circle, ellipse or tube; PlateSectionFromMaterial the PlateSection of an isotropic plate; PlaneStressMatrix, RectangularSection, CircularSection, TubeSection. revision2026c step RG22.3.5.4
+  - date resolved: **2026-11-26 00:09**, date raised: 2026-11-25
 - **1.13.925** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection, ShellMesh takes plateSection (#3739)
   - description: GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection (a BeamSection) and beamType: the section gives the section parameters of a copy of beamTemplate, whose other parameters stay, or without a template those of a beam of beamType (default ObjectANCFBeam). ShellMesh takes plateSection (a PlateSection of one thickness) instead of youngsModulus, poissonsRatio, density, thickness and the damping factors, exactly one of the two ways; with thicknessAtNodes or thicknessFunction the coefficients follow from the material matrix of a homogeneous section.
   - **notes:** GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve take beamSection and beamType: the section gives the section parameters of a copy of the template, or of a beam of beamType without one; ShellMesh takes plateSection instead of the material parameters and the thickness, exactly one of the two ways. revision2026c step RG22.3.5.3

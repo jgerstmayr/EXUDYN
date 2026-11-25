@@ -218,6 +218,13 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**Sections from a material** (#3740): `exudyn.materials.BeamSectionFromMaterial(material, sectionGeometry)` computes
+the `BeamSection` of a linear elastic material and a polygon, circle, ellipse or tube - area, second moments, torsion
+constant, shear correction, inertia per length, the damping matrix from the Rayleigh $\beta$ of the material;
+`RectangularSection`, `CircularSection` and `TubeSection` create the geometries; `PlateSectionFromMaterial(material,
+thickness)` gives the `PlateSection` of an isotropic plate, and `PlaneStressMatrix` its material matrix, which
+`ShellMesh` uses.
+
 **Beam generators and ShellMesh take a section** (#3739): `GenerateBeamElementsAlongLine` and
 `GenerateBeamElementsAlongCurve` take `beamSection`, which gives the section parameters of a copy of `beamTemplate`, or
 without a template those of a beam of `beamType` (default `ObjectANCFBeam`); `GenerateBeamElementsAlongCurve` needs no

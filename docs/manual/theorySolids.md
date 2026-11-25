@@ -142,6 +142,15 @@ common materials at room temperature - steels, cast iron, aluminium, titanium, c
 ABS, PLA and PMMA, and a soft rubber -, e.g. `mbs.AddMaterial(StandardMaterial(MaterialName.Steel))`, see
 [](#sec-materials-standardmaterial); they are no design values.
 
+Beams and plates take the material through their sections: `exudyn.materials.BeamSectionFromMaterial(material,
+sectionGeometry)` gives the [BeamSection](#sec-beamsection) of a homogeneous linear elastic section - the stiffness
+$\mathrm{diag}(EA, kGA, kGA, GJ, EI_y, EI_z)$ with the shear correction $k$ of the shape, the damping $\beta$ times the
+stiffness from the Rayleigh damping of the material, the mass and inertia per length - for a polygon, a circle or
+ellipse and a tube (`RectangularSection`, `CircularSection`, `TubeSection`); `PlateSectionFromMaterial(material,
+thickness)` the [PlateSection](#sec-platesection) of an isotropic plate. The cables, the 2D beams and the plate take a
+section as `sectionData`, the beam generators as `beamSection`, `ShellMesh` as `plateSection`
+(`TestModels/beamSectionFromMaterialTest.py`).
+
 ## Thermal expansion
 
 With the nodal temperatures `temperature`, interpolated at the integration points, and the group `thermalExpansion`

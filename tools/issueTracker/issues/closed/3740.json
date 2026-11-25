@@ -1,0 +1,16 @@
+{
+  "number": 3740,
+  "title": "exudyn.materials: BeamSectionFromMaterial and PlateSectionFromMaterial, the section geometries RectangularSection, CircularSection and TubeSection",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "BeamSectionFromMaterial(material, sectionGeometry) computes a BeamSection from a linear elastic material (MaterialSolidBasic or its dict: density, Young's modulus, Poisson's ratio, the Rayleigh damping) and a BeamSectionGeometry (polygon, circle or ellipse, tube): area, second moments, torsion constant, the shear correction of the shape, the inertia per length, the damping matrix beta C. PlateSectionFromMaterial(material, thickness) gives the PlateSection of a homogeneous isotropic plate; ShellMesh uses the same plane-stress matrix. RectangularSection, CircularSection and TubeSection create the geometries.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-26 00:09",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/materials.py",
+  "releaseNotes": "exudyn.materials: BeamSectionFromMaterial computes a BeamSection from a linear elastic material and a polygon, circle, ellipse or tube; PlateSectionFromMaterial the PlateSection of an isotropic plate; PlaneStressMatrix, RectangularSection, CircularSection, TubeSection. revision2026c step RG22.3.5.4",
+  "resolvedInVersion": "1.13.926"
+}

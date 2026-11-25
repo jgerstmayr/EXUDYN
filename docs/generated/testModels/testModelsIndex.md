@@ -40,6 +40,7 @@ beamDeformationScaleTest
 beamMarkerAccessTest
 beamSectionClassesTest
 beamSectionDataTest
+beamSectionFromMaterialTest
 beamSectionGeneratorsTest
 beamSectionOutputDrawingTest
 beamSectionTubeTest

@@ -17,6 +17,7 @@ from exudyn.misc.docmeta import docmeta
 import numpy as np
 import exudyn as exu
 import exudyn.itemInterface as eii
+from exudyn.materials import PlaneStressMatrix
 from exudyn.basicUtilities import Normalize
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform (#2962)
 
@@ -539,20 +540,10 @@ class ShellMesh:
                     constitutiveThicknesses = [] #done
 
                 for t in constitutiveThicknesses:
-                    # membrane stiffness: D_eps = E*h / (1-nu^2) * [[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]]
-                    localDstrain = (Em * t / (1.0 - nu * nu)) * np.array([
-                        [1.0, nu,  0.0],
-                        [nu,  1.0, 0.0],
-                        [0.0, 0.0, (1.0 - nu) / 2.0],
-                    ], dtype=float)
-                    # bending stiffness: D_kappa = E*h^3 / (12*(1-nu^2)) * [[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]]
-                    localDcurvature = (Em * t**3 / (12.0 * (1.0 - nu * nu))) * np.array([
-                        [1.0, nu,  0.0],
-                        [nu,  1.0, 0.0],
-                        [0.0, 0.0, (1.0 - nu) / 2.0],
-                    ], dtype=float)
-                    self.Dstrain.Append(localDstrain)
-                    self.Dcurvature.Append(localDcurvature)
+                    # membrane stiffness D_b h, bending stiffness D_b h^3/12 with the plane-stress matrix D_b
+                    Db = PlaneStressMatrix(Em, nu)
+                    self.Dstrain.Append(Db*t)
+                    self.Dcurvature.Append(Db*t**3/12.0)
                     
 
 

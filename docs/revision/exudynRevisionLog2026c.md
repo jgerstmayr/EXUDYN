@@ -8063,6 +8063,25 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   beamType; the plate dictionaries of ShellMesh with the section equal to those with the material, also with a
   thickness at the nodes; three cantilevers against $FL^3/(3EI)$ (4 linear ObjectANCFBeam 1.5 percent stiffer).
 
+<a id="rg22-3-5-4"></a>
+### RG22.3.5.4 — exudyn.materials: the sections from a material (2026-11-26, #3740)
+
+- `BeamSectionFromMaterial(material, sectionGeometry)`: MaterialSolidBasic or its dict; $C = \mathrm{diag}(EA, kGA,
+  kGA, GJ, EI_y, EI_z)$, $I_y = \int z^2$, $I_z = \int y^2$, $D = \beta C$ (the Rayleigh $\alpha$ belongs to the
+  object), inertia $\rho\,\mathrm{diag}(I_y + I_z, I_y, I_z)$. Circle, ellipse, tube exact (the ellipse torsion of
+  Saint-Venant), Cowper's shear factors of the tube (the circle for $r_i = 0$) and the rectangle; a polygon by the
+  shoelace integrals, refused if its centroid is off the axis or its axes are not principal (no coupling entries:
+  their signs in the beams are not checked yet); a rectangle along the axes with the series torsion constant (0.5
+  percent), any other polygon $J \approx A^4/(4\pi^2 I_p)$ with $k = 5/6$.
+- `PlateSectionFromMaterial(material, thickness)`: $D_b h$, $D_b h^3/12$, the density, $\alpha$ as
+  massProportionalDamping, $\beta$ for the membrane and the bending; `PlaneStressMatrix(E, nu)` shared with ShellMesh
+  (its curvature coefficients now $D_b t^3/12$, the same values to the last bits but one association).
+- `RectangularSection`, `CircularSection`, `TubeSection` create the BeamSectionGeometry.
+- New test model `beamSectionFromMaterialTest.py`: the three shapes against their formulas, the damping, the refused
+  polygons, the plate against ShellMesh, a cantilever of 8 ObjectBeamGeometricallyExact on a steel tube from
+  StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
+- RG22.3.5 is complete with it.
+
 <a id="rg24-3-1"></a>
 ### RG24.3.1 — the interface marker on ObjectSolidFEM: a reduced body tied to a nonlinear solid (2026-11-25, #3734)
 

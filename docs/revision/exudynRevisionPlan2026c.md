@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    dilatation, J2 plasticity (also at unloading), generalized Maxwell viscoelasticity, the surface pressure and a
    plasticity example exist, and MarkerSuperElementRigid on large rotations is decided and studied; the outputs,
    the distributed loads and the user material law MaterialSolidUser too; open: the rest of the
-   materials (RG22.3: the sections, decided 2026-11-25, the classes and the tube exist, open: RG22.3.5.4, FEMinterface, the heat equation; the standard materials exist). The FEM module is done for 1.14: a package, the matrices from ObjectSolidFEM, the Tet10 interface weights, the material items; the interface elements FlexibleIE and PolynomialIE, the interface marker and the tie exist.
+   materials (RG22.3: the sections exist (classes, sectionData, generators, helpers of exudyn.materials), FEMinterface, the heat equation; the standard materials exist). The FEM module is done for 1.14: a package, the matrices from ObjectSolidFEM, the Tet10 interface weights, the material items; the interface elements FlexibleIE and PolynomialIE, the interface marker and the tie exist.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
    MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one.
@@ -107,7 +107,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
   - RG22.2 MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
-  - RG22.3 Materials as items: the sixth item category, with groups by physics (3 open sub-steps)
+  - RG22.3 Materials as items: the sixth item category, with groups by physics (1 open sub-step)
   - RG22.5 FlexBodyDemo: examples of the new flexible-body features - an elasto-plastic ObjectSolidFEM cantilever with an RBE3 tip sphere hit by a sphere, a body sliding on U-shaped reduced rails, tied reduced bodies with FlexibleIE - raytraced, GIFs for the README
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes
@@ -142,7 +142,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 4 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 3 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 5 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | CLOSED | 0 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
@@ -6338,7 +6338,7 @@ With RG22.1.8 (history variables).
 
 CLOSED 2026-11-17 with RG22.1.8: LawPlasticityJ2 (#3545, #3550), LawViscoelasticMaxwell (#3551).
 
-#### **OPEN_RG22.3.5** The sections: BeamSection, BeamSectionGeometry and PlateSection as bound classes, sectionData in the item classes of the cables, 2D beams and the plate, the beam generators; exudyn.materials with the section helpers
+#### **CLOSED_RG22.3.5** The sections: BeamSection, BeamSectionGeometry and PlateSection as bound classes, sectionData in the item classes of the cables, 2D beams and the plate, the beam generators; exudyn.materials with the section helpers
 
 materials.md section 5, revised 2026-11-25 by the maintainer's points (the classes bound like pybindDataStructures.py, the scalars of the 2D beams kept and filled from a section in the item classes, the generators taking a section, the plate the same); open questions R1-R5 in materials.md section 10. Independent of the tetrahedra.
 
@@ -6358,9 +6358,9 @@ materials.md section 5 (R2). 2026-11-25 (#3737): fromSection per parameter in th
 
 materials.md section 5. 2026-11-25 (#3739): beamSection and beamType in GenerateBeamElementsAlongLine and GenerateBeamElementsAlongCurve, plateSection in ShellMesh. [log](exudynRevisionLog2026c.md#rg22-3-5-3)
 
-##### **OPEN_RG22.3.5.4** exudyn.materials: BeamSectionFromMaterial and PlateSectionFromMaterial
+##### **CLOSED_RG22.3.5.4** exudyn.materials: BeamSectionFromMaterial and PlateSectionFromMaterial
 
-materials.md section 5; the code of ShellMesh for the plate coefficients moved there.
+materials.md section 5. 2026-11-26 (#3740): BeamSectionFromMaterial, PlateSectionFromMaterial, PlaneStressMatrix, RectangularSection, CircularSection, TubeSection. [log](exudynRevisionLog2026c.md#rg22-3-5-4)
 
 #### **CLOSED_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None; KirchhoffMaterial under its name in ngsolveInterface.py (D5)
 
