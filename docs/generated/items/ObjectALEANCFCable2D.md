@@ -35,6 +35,7 @@ The parameters of the item; in a dictionary, its type is 'ALEANCFCable2D':
 | **nodeNumbers** | NodeIndex3 | 3 | [invalid (-1), invalid (-1), invalid (-1)] | two node numbers ANCF cable element, third node=ALE GenericODE2 node |
 | **useReducedOrderIntegration** | Index |  | 0 | 0/false: use Gauss order 9 integration for virtual work of axial forces, order 5 for virtual work of bending moments; 1/true: use Gauss order 7 integration for virtual work of axial forces, order 3 for virtual work of bending moments |
 | **strainIsRelativeToReference** | Real |  | 0. | (symbol: $f\cRef$) if set to 1., a pre-deformed reference configuration is considered as the stressless state; if set to 0., the straight configuration plus the values of $\varepsilon_0$ and $\kappa_0$ serve as a reference geometry; allows also values between 0. and 1. |
+| **sectionData** | BeamSection |  | None | a [BeamSection](#sec-beamsection) which gives the section parameters, for the item class only (the dictionary of the item has the parameters): `massPerLength` = `massPerLength`, `bendingStiffness` = `stiffnessMatrix[5][5]`, `axialStiffness` = `stiffnessMatrix[0][0]`, `bendingDamping` = `dampingMatrix[5][5]`, `axialDamping` = `dampingMatrix[0][0]`; either the section or these parameters, those not given with their defaults; a section together with one of them, two entries that must be equal and differ, or a coupling between the entries used raise a ValueError |
 | **visualization** | VObjectALEANCFCable2D |  |  | parameters for visualization of item |
 
 

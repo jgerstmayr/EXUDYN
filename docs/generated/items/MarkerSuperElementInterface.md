@@ -38,9 +38,7 @@ The parameters of `VMarkerSuperElementInterface`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all markers](#sec-drawing-markers); as MarkerSuperElementRigid: at the weighted position of its mesh nodes, with its frame.
-
-Settings beyond those of all markers: [`bodies.deformationScaleFactor`](#sec-vsettingsbodies).
+Drawn as [all markers](#sec-drawing-markers); its frame at the weighted position of its mesh nodes, without the deformation scale factor.
 (description-markersuperelementinterface)=
 ## Detailed description
 

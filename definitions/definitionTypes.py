@@ -695,7 +695,11 @@ def ItemParameter(type=Required, destination=Required, pythonName=Required,
                   defaultValue=Required, description=Required,
                   cFlags='', size='', args='', cplusplusName='',
                   fromParent=False, deprecated=None, userFunction=None, userFunctionExample=None, partOfHT='',
-                  htListOf=None):
+                  htListOf=None, fromSection=None):
+    #fromSection: for a section parameter of a beam or plate, where it comes from in the section the item class takes
+    #as sectionData: a member of the section ('massPerLength', 'thickness') or an entry of one of its matrices
+    #('stiffnessMatrix[5][5]'); a list of entries that must be equal, e.g. the two bending stiffnesses of an
+    #isotropic cable; sectionData is a parameter of the item class only, which fills these parameters
     #htListOf: for a list of HTs (THomogeneousTransformationList), the names of the list of rotations (a
     #TMatrix3DList) and of translations (a TVector3DList) it is composed of: those are stored, the list of HTs
     #reads and writes them; it defaults to None, "not given" (#2798)

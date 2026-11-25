@@ -39,6 +39,7 @@ ballBearingTest
 beamDeformationScaleTest
 beamMarkerAccessTest
 beamSectionClassesTest
+beamSectionDataTest
 beamSectionOutputDrawingTest
 beamSectionTubeTest
 binarySolutionFileTest

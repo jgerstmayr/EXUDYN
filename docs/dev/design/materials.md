@@ -167,8 +167,8 @@ and `VSettingsMaterial`).
 
 **Beams and plates: the sections** (revised 2026-11-25, maintainer's points on RG22.3; the open questions in Section 10).
 
-*Done (#3736):* the three classes as described below in *The classes*; the text up to there describes the state
-before.
+*Done (#3736, #3737):* the three classes as described below in *The classes*, and `sectionData` of the beams with
+scalar parameters and of the plate; the text up to there describes the state before.
 
 *What exists.* `BeamSection` holds the resultants of a 3D section: the 6 x 6 stiffness and damping matrices (order
 $\varepsilon_x, \gamma_y, \gamma_z, \kappa_x, \kappa_y, \kappa_z$), the mass per length and the 3 x 3 inertia.

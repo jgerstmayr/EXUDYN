@@ -74,6 +74,7 @@ def _Member(member, lineDefinition, source, structureClassNames):
     #guessed (#2682)
     line['defaultValueDocument'] = _DefaultValueDocument(member)
     line['deprecated'] = member.get('deprecated', None) if 'Function' not in member['kind'] else None #a renamed item parameter (#2589)
+    line['fromSection'] = member.get('fromSection', None) #a section parameter, filled from sectionData by the item class
     if member.get('userFunction') is not None:
         line['userFunction'] = member['userFunction']
         line['userFunctionExample'] = member.get('userFunctionExample') or ''

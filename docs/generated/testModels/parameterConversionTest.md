@@ -113,10 +113,17 @@ def VisualizationDefaults(itemClass):
 
 def DefaultDict(itemClass, typeKey, itemType):
     d = {typeKey: itemType}
-    for name, parameter in inspect.signature(itemClass).parameters.items():
+    signature = inspect.signature(itemClass).parameters
+    #sectionData of the beams and plates is a parameter of the class only, and their section parameters default to
+    #None there, which the class replaces by the defaults (#3737)
+    sectionDefaults = dict(itemClass()) if 'sectionData' in signature and itemType not in ['ANCFBeam', 'BeamGeometricallyExact'] else {}
+    for name, parameter in signature.items():
         if name == 'visualization':
             for vName, value in VisualizationDefaults(itemClass).items():
                 d['V' + vName] = value
+        elif name != 'name' and (name in sectionDefaults or (name == 'sectionData' and sectionDefaults)):
+            if name != 'sectionData':
+                d[name] = sectionDefaults[name]
         elif name != 'name':
             d[name] = parameter.default
     return d

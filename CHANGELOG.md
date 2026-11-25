@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 854 | 1.13.923 |
+| 1.13 | Newborn | 855 | 1.13.924 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.924** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` sectionData in the item classes of ObjectANCFCable, ObjectANCFCable2D, ObjectALEANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate: the section fills the scalar section parameters (#3737)
+  - description: The item classes of the cables, the 2D beams and the thin plate take sectionData, a BeamSection or a PlateSection, which fills their section parameters (mass per length, axial, bending and shear stiffness, the dampings, the inertia; for the plate thickness, density, coefficients and damping factors) by a map declared per parameter (fromSection in the definitions) and shown on the item page. Exactly one way: either the section, or the scalar parameters, those not given with their defaults; a section together with a scalar parameter raises a ValueError, as do two entries that must be equal and differ (the two bending stiffnesses of the 3D cable) and a coupling between the entries used. sectionData is a parameter of the item class only; the dictionary of the item keeps the scalars.
+  - **notes:** The item classes of ObjectANCFCable, ObjectANCFCable2D, ObjectALEANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate take sectionData, a BeamSection or a PlateSection, which fills their section parameters; either the section or the parameters, a section with a parameter, unequal entries and couplings raise a ValueError; the item page shows the map. In these classes the section parameters default to None, meaning their former defaults. revision2026c step RG22.3.5.2
+  - date resolved: **2026-11-25 23:35**, date raised: 2026-11-25
 - **1.13.923** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` BeamSection, BeamSectionGeometry and PlateSection as hand-written classes with keyword constructors, dict conversion and pickling, documented on the page Structural element data (#3736)
   - description: BeamSection and BeamSectionGeometry are hand-written C++ classes bound through definitions/pybindStructuralElements.py instead of generated structures, and the new PlateSection holds the section data of ObjectANCFThinPlate (thickness, density, strain and curvature coefficients, the damping factors). Each class takes its members as keyword arguments (exu.BeamSection(stiffnessMatrix=C, massPerLength=m)), converts to and from a dict with GetDictionary and SetDictionary (an unknown key raises a ValueError), can be pickled and copied, and its repr is the constructor call. Before, GetDictionary returned an empty dict and pickling lost the data. The classes are documented on the page Structural element data of the Python-C++ interface; the item pages of ObjectANCFBeam and ObjectBeamGeometricallyExact link to them.
   - **notes:** BeamSection, BeamSectionGeometry and the new PlateSection take their members as keyword arguments, convert to and from a dict (GetDictionary returned an empty dict, pickling lost the data), pickle, copy and have the constructor call as repr; documented on the page Structural element data of the Python-C++ interface. revision2026c step RG22.3.5.1

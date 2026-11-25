@@ -31,6 +31,7 @@ The parameters of the item; in a dictionary, its type is 'ANCFCable':
 | **strainIsRelativeToReference** | Real |  | 0. | (symbol: $f\cRef$) if set to 1., a pre-deformed reference configuration is considered as the stressless state; if set to 0., the straight configuration plus the values of $\varepsilon_0$ and $\kappa_0$ serve as a reference geometry; allows also values between 0. and 1. |
 | **nodeNumbers** | NodeIndex2 | 2 | [invalid (-1), invalid (-1)] | two node numbers ANCF cable element |
 | **useReducedOrderIntegration** | Index |  | 0 | 0/false: use Gauss order 9 integration for virtual work of axial forces, order 5 for virtual work of bending moments; 1/true: use Gauss order 7 integration for virtual work of axial forces, order 3 for virtual work of bending moments |
+| **sectionData** | BeamSection |  | None | a [BeamSection](#sec-beamsection) which gives the section parameters, for the item class only (the dictionary of the item has the parameters): `massPerLength` = `massPerLength`, `bendingStiffness` = `stiffnessMatrix[4][4]` = `stiffnessMatrix[5][5]`, `axialStiffness` = `stiffnessMatrix[0][0]`, `bendingDamping` = `dampingMatrix[4][4]` = `dampingMatrix[5][5]`, `axialDamping` = `dampingMatrix[0][0]`; either the section or these parameters, those not given with their defaults; a section together with one of them, two entries that must be equal and differ, or a coupling between the entries used raise a ValueError |
 | **visualization** | VObjectANCFCable |  |  | parameters for visualization of item |
 
 

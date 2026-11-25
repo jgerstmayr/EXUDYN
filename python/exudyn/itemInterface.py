@@ -238,6 +238,51 @@ def CheckForValidNumpyArray(value):
     else:
         return np.array(value)
 
+#helper function of the items that take sectionData: the section parameters from the section, or as given, those not
+#given with their defaults; parameters is a list of (name, value, default, entries of the section)
+def _ParametersFromSection(objectName, section, parameters, renamed):
+    if section is None:
+        return tuple(default if value is None else value for (name, value, default, entries) in parameters)
+    given = [name for (name, value, default, entries) in parameters if value is not None]
+    given += [name for (name, value) in renamed if value is not None]
+    if len(given):
+        raise ValueError(objectName + ': sectionData and the section parameters ' + ', '.join(given) + ' given; '
+                         + 'give either the section or the parameters')
+    expected = 'PlateSection' if any(e.split('[')[0] in ['thickness', 'density', 'strainCoefficients', 'curvatureCoefficients',
+                                                             'massProportionalDamping', 'stiffnessProportionalDamping',
+                                                             'bendingStiffnessProportionalDamping']
+                                     for p in parameters for e in p[3]) else 'BeamSection'
+    if not isinstance(section, getattr(exudyn, expected)):
+        raise TypeError(objectName + ': sectionData must be a ' + expected + ', but received ' + str(type(section)))
+    def Entry(entry):
+        parts = entry.replace(']', '').split('[')
+        value = getattr(section, parts[0])
+        for index in parts[1:]:
+            value = value[int(index)]
+        return value.item() if isinstance(value, np.generic) else value #a float, not a numpy scalar
+    values = []
+    used = {} #the diagonal entries used, per matrix
+    for (name, value, default, entries) in parameters:
+        candidates = [Entry(e) for e in entries]
+        for (e, v) in zip(entries[1:], candidates[1:]):
+            if v != candidates[0]:
+                raise ValueError(objectName + ': ' + name + ' takes ' + ' = '.join(entries) + ', but ' + entries[0]
+                                 + ' = ' + str(candidates[0]) + ' and ' + e + ' = ' + str(v))
+        for e in entries:
+            parts = e.replace(']', '').split('[')
+            if len(parts) == 3:
+                used.setdefault(parts[0], []).append(int(parts[1]))
+        values.append(candidates[0])
+    for (matrix, indices) in used.items(): #a coupling of the entries used cannot be represented
+        m = getattr(section, matrix)
+        for i in indices:
+            for j in indices:
+                if i != j and m[i][j] != 0:
+                    raise ValueError(objectName + ': the entry ' + matrix + '[' + str(i) + '][' + str(j) + '] = '
+                                     + str(m[i][j]) + ' of the section couples entries the object uses separately; '
+                                     + 'it cannot be represented')
+    return tuple(values)
+
 
 userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'], ['mbs', 'arg0'], ['bool']],
         'MainSystem,postStepUserFunction': [['MainSystem', 'Real'], ['mbs', 'arg0'], ['bool']],
@@ -4909,6 +4954,8 @@ class ObjectANCFCable:
 
         useReducedOrderIntegration: 0/false: use Gauss order 9 integration for virtual work of axial forces, order 5 for virtual work of bending moments; 1/true: use Gauss order 7 integration for virtual work of axial forces, order 3 for virtual work of bending moments
 
+        sectionData: a BeamSection which gives massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
+
         physicsLength: deprecated since 1.12.258, removed in 2031: use length
 
         physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
@@ -4931,7 +4978,8 @@ class ObjectANCFCable:
         Requested Node type: ``Position``
 
     """
-    def __init__(self, name = '', length = 0., massPerLength = 0., bendingStiffness = 0., axialStiffness = 0., bendingDamping = 0., axialDamping = 0., referenceAxialStrain = 0., strainIsRelativeToReference = 0., nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, physicsLength = None, physicsMassPerLength = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsReferenceAxialStrain = None, visualization = None):
+    def __init__(self, name = '', length = 0., massPerLength = None, bendingStiffness = None, axialStiffness = None, bendingDamping = None, axialDamping = None, referenceAxialStrain = 0., strainIsRelativeToReference = 0., nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, sectionData = None, physicsLength = None, physicsMassPerLength = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsReferenceAxialStrain = None, visualization = None):
+        (massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping) = _ParametersFromSection('ObjectANCFCable', sectionData, [('massPerLength', massPerLength, 0., ['massPerLength']), ('bendingStiffness', bendingStiffness, 0., ['stiffnessMatrix[4][4]', 'stiffnessMatrix[5][5]']), ('axialStiffness', axialStiffness, 0., ['stiffnessMatrix[0][0]']), ('bendingDamping', bendingDamping, 0., ['dampingMatrix[4][4]', 'dampingMatrix[5][5]']), ('axialDamping', axialDamping, 0., ['dampingMatrix[0][0]'])], [('physicsMassPerLength', physicsMassPerLength), ('physicsBendingStiffness', physicsBendingStiffness), ('physicsAxialStiffness', physicsAxialStiffness), ('physicsBendingDamping', physicsBendingDamping), ('physicsAxialDamping', physicsAxialDamping)])
         self.name = name
         self.length = length
         self.massPerLength = massPerLength
@@ -5048,6 +5096,8 @@ class ObjectANCFCable2D:
 
         bendingMomentUserFunction: A Python function which defines the (nonlinear relations) of local strains (including axial strain and bending strain) as well as time derivatives to the local bending moment; see description below; type: ObjectANCFCable2DBendingMomentUserFunction
 
+        sectionData: a BeamSection which gives massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
+
         physicsLength: deprecated since 1.12.258, removed in 2031: use length
 
         physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
@@ -5070,7 +5120,8 @@ class ObjectANCFCable2D:
         Requested Node type: ``Position2D`` + ``Orientation2D`` + ``Point2DSlope1`` + ``Position`` + ``Orientation``
 
     """
-    def __init__(self, name = '', length = 0., massPerLength = 0., bendingStiffness = 0., axialStiffness = 0., bendingDamping = 0., axialDamping = 0., referenceAxialStrain = 0., referenceCurvature = 0., strainIsRelativeToReference = 0., nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, axialForceUserFunction: Union[ObjectANCFCable2DAxialForceUserFunction, int] = 0, bendingMomentUserFunction: Union[ObjectANCFCable2DBendingMomentUserFunction, int] = 0, physicsLength = None, physicsMassPerLength = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsReferenceAxialStrain = None, physicsReferenceCurvature = None, visualization = None):
+    def __init__(self, name = '', length = 0., massPerLength = None, bendingStiffness = None, axialStiffness = None, bendingDamping = None, axialDamping = None, referenceAxialStrain = 0., referenceCurvature = 0., strainIsRelativeToReference = 0., nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, axialForceUserFunction: Union[ObjectANCFCable2DAxialForceUserFunction, int] = 0, bendingMomentUserFunction: Union[ObjectANCFCable2DBendingMomentUserFunction, int] = 0, sectionData = None, physicsLength = None, physicsMassPerLength = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsReferenceAxialStrain = None, physicsReferenceCurvature = None, visualization = None):
+        (massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping) = _ParametersFromSection('ObjectANCFCable2D', sectionData, [('massPerLength', massPerLength, 0., ['massPerLength']), ('bendingStiffness', bendingStiffness, 0., ['stiffnessMatrix[5][5]']), ('axialStiffness', axialStiffness, 0., ['stiffnessMatrix[0][0]']), ('bendingDamping', bendingDamping, 0., ['dampingMatrix[5][5]']), ('axialDamping', axialDamping, 0., ['dampingMatrix[0][0]'])], [('physicsMassPerLength', physicsMassPerLength), ('physicsBendingStiffness', physicsBendingStiffness), ('physicsAxialStiffness', physicsAxialStiffness), ('physicsBendingDamping', physicsBendingDamping), ('physicsAxialDamping', physicsAxialDamping)])
         self.name = name
         self.length = length
         self.massPerLength = massPerLength
@@ -5198,6 +5249,8 @@ class ObjectALEANCFCable2D:
 
         strainIsRelativeToReference: if set to 1., a pre-deformed reference configuration is considered as the stressless state; if set to 0., the straight configuration plus the values of :math:`\varepsilon_0` and :math:`\kappa_0` serve as a reference geometry; allows also values between 0. and 1.; type: float
 
+        sectionData: a BeamSection which gives massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
+
         physicsLength: deprecated since 1.12.258, removed in 2031: use length
 
         physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
@@ -5223,7 +5276,8 @@ class ObjectALEANCFCable2D:
         visualization: visualization data, see VObjectALEANCFCable2D
 
     """
-    def __init__(self, name = '', length = 0., massPerLength = 0., movingMassFactor = 1., bendingStiffness = 0., axialStiffness = 0., bendingDamping = 0., axialDamping = 0., referenceAxialStrain = 0., referenceCurvature = 0., useCouplingTerms = True, addALEvariation = True, nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, strainIsRelativeToReference = 0., physicsLength = None, physicsMassPerLength = None, physicsMovingMassFactor = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsReferenceAxialStrain = None, physicsReferenceCurvature = None, physicsUseCouplingTerms = None, physicsAddALEvariation = None, visualization = None):
+    def __init__(self, name = '', length = 0., massPerLength = None, movingMassFactor = 1., bendingStiffness = None, axialStiffness = None, bendingDamping = None, axialDamping = None, referenceAxialStrain = 0., referenceCurvature = 0., useCouplingTerms = True, addALEvariation = True, nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, strainIsRelativeToReference = 0., sectionData = None, physicsLength = None, physicsMassPerLength = None, physicsMovingMassFactor = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsReferenceAxialStrain = None, physicsReferenceCurvature = None, physicsUseCouplingTerms = None, physicsAddALEvariation = None, visualization = None):
+        (massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping) = _ParametersFromSection('ObjectALEANCFCable2D', sectionData, [('massPerLength', massPerLength, 0., ['massPerLength']), ('bendingStiffness', bendingStiffness, 0., ['stiffnessMatrix[5][5]']), ('axialStiffness', axialStiffness, 0., ['stiffnessMatrix[0][0]']), ('bendingDamping', bendingDamping, 0., ['dampingMatrix[5][5]']), ('axialDamping', axialDamping, 0., ['dampingMatrix[0][0]'])], [('physicsMassPerLength', physicsMassPerLength), ('physicsBendingStiffness', physicsBendingStiffness), ('physicsAxialStiffness', physicsAxialStiffness), ('physicsBendingDamping', physicsBendingDamping), ('physicsAxialDamping', physicsAxialDamping)])
         self.name = name
         self.length = length
         self.massPerLength = massPerLength
@@ -5453,6 +5507,8 @@ class ObjectBeamGeometricallyExact2D:
 
         includeReferenceRotations: if True, rotation of the cross section at the nodes includes node reference rotations (within referenceCoordinates of NodeRigidBody2D), which are used for the computation of bending strains (this means that a pre-curved beam is stress-free); if False, the reference rotation of the cross section is orthogonal to the reference slope vector. This allows to easily share nodes among several beams with different reference cross section orientation (i.e., only the change of rotation counts).; type: bool
 
+        sectionData: a BeamSection which gives massPerLength, crossSectionInertia, bendingStiffness, axialStiffness, shearStiffness, bendingDamping, axialDamping, shearDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
+
         physicsLength: deprecated since 1.12.258, removed in 2031: use length
 
         physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
@@ -5481,7 +5537,8 @@ class ObjectBeamGeometricallyExact2D:
         Requested Node type: ``Position2D`` + ``Orientation2D`` + ``Position`` + ``Orientation`` + ``RigidBody``
 
     """
-    def __init__(self, name = '', nodeNumbers = [], length = 0., massPerLength = 0., crossSectionInertia = 0., bendingStiffness = 0., axialStiffness = 0., shearStiffness = 0., bendingDamping = 0., axialDamping = 0., shearDamping = 0., referenceCurvature = 0., includeReferenceRotations = False, physicsLength = None, physicsMassPerLength = None, physicsCrossSectionInertia = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsShearStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsShearDamping = None, physicsReferenceCurvature = None, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], length = 0., massPerLength = None, crossSectionInertia = None, bendingStiffness = None, axialStiffness = None, shearStiffness = None, bendingDamping = None, axialDamping = None, shearDamping = None, referenceCurvature = 0., includeReferenceRotations = False, sectionData = None, physicsLength = None, physicsMassPerLength = None, physicsCrossSectionInertia = None, physicsBendingStiffness = None, physicsAxialStiffness = None, physicsShearStiffness = None, physicsBendingDamping = None, physicsAxialDamping = None, physicsShearDamping = None, physicsReferenceCurvature = None, visualization = None):
+        (massPerLength, crossSectionInertia, bendingStiffness, axialStiffness, shearStiffness, bendingDamping, axialDamping, shearDamping) = _ParametersFromSection('ObjectBeamGeometricallyExact2D', sectionData, [('massPerLength', massPerLength, 0., ['massPerLength']), ('crossSectionInertia', crossSectionInertia, 0., ['inertia[2][2]']), ('bendingStiffness', bendingStiffness, 0., ['stiffnessMatrix[5][5]']), ('axialStiffness', axialStiffness, 0., ['stiffnessMatrix[0][0]']), ('shearStiffness', shearStiffness, 0., ['stiffnessMatrix[1][1]']), ('bendingDamping', bendingDamping, 0., ['dampingMatrix[5][5]']), ('axialDamping', axialDamping, 0., ['dampingMatrix[0][0]']), ('shearDamping', shearDamping, 0., ['dampingMatrix[1][1]'])], [('physicsMassPerLength', physicsMassPerLength), ('physicsCrossSectionInertia', physicsCrossSectionInertia), ('physicsBendingStiffness', physicsBendingStiffness), ('physicsAxialStiffness', physicsAxialStiffness), ('physicsShearStiffness', physicsShearStiffness), ('physicsBendingDamping', physicsBendingDamping), ('physicsAxialDamping', physicsAxialDamping), ('physicsShearDamping', physicsShearDamping)])
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.length = length
@@ -5678,6 +5735,8 @@ class ObjectANCFThinPlate:
 
         useReducedOrderIntegration: integration of the virtual work: 0 - Gauss 5 x 5 points for the membrane and the bending terms; 1 - Lobatto 3 x 3 points for the membrane and Gauss 2 x 2 for the bending terms (disjoint points, against membrane locking); 2 - the same as 1
 
+        sectionData: a PlateSection which gives thickness, density, massProportionalDamping, stiffnessProportionalDamping, bendingStiffnessProportionalDamping, strainCoefficients, curvatureCoefficients; either the section or these parameters, which then default to None, meaning their defaults; type: PlateSection
+
         physicsThickness: deprecated since 1.12.258, removed in 2031: use thickness
 
         physicsDensity: deprecated since 1.12.258, removed in 2031: use density
@@ -5696,7 +5755,8 @@ class ObjectANCFThinPlate:
         Requested Node type: ``Position``
 
     """
-    def __init__(self, name = '', thickness = [], density = 0., massProportionalDamping = 0., stiffnessProportionalDamping = 0., bendingStiffnessProportionalDamping = -1., strainCoefficients = None, curvatureCoefficients = None, slopesScalingX = [-1.,-1.,-1.,-1.], slopesScalingY = [-1.,-1.,-1.,-1.], nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex(), exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, physicsThickness = None, physicsDensity = None, physicsMassProportionalDamping = None, physicsStrainCoefficients = None, physicsCurvatureCoefficients = None, visualization = None):
+    def __init__(self, name = '', thickness = None, density = None, massProportionalDamping = None, stiffnessProportionalDamping = None, bendingStiffnessProportionalDamping = None, strainCoefficients = None, curvatureCoefficients = None, slopesScalingX = [-1.,-1.,-1.,-1.], slopesScalingY = [-1.,-1.,-1.,-1.], nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex(), exudyn.InvalidIndex(), exudyn.InvalidIndex()], useReducedOrderIntegration = 0, sectionData = None, physicsThickness = None, physicsDensity = None, physicsMassProportionalDamping = None, physicsStrainCoefficients = None, physicsCurvatureCoefficients = None, visualization = None):
+        (thickness, density, massProportionalDamping, stiffnessProportionalDamping, bendingStiffnessProportionalDamping, strainCoefficients, curvatureCoefficients) = _ParametersFromSection('ObjectANCFThinPlate', sectionData, [('thickness', thickness, [], ['thickness']), ('density', density, 0., ['density']), ('massProportionalDamping', massProportionalDamping, 0., ['massProportionalDamping']), ('stiffnessProportionalDamping', stiffnessProportionalDamping, 0., ['stiffnessProportionalDamping']), ('bendingStiffnessProportionalDamping', bendingStiffnessProportionalDamping, -1., ['bendingStiffnessProportionalDamping']), ('strainCoefficients', strainCoefficients, None, ['strainCoefficients']), ('curvatureCoefficients', curvatureCoefficients, None, ['curvatureCoefficients'])], [('physicsThickness', physicsThickness), ('physicsDensity', physicsDensity), ('physicsMassProportionalDamping', physicsMassProportionalDamping), ('physicsStrainCoefficients', physicsStrainCoefficients), ('physicsCurvatureCoefficients', physicsCurvatureCoefficients)])
         self.name = name
         self.thickness = CheckForValidNumpyArray(thickness)
         self.density = density

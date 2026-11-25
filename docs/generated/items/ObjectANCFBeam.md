@@ -46,9 +46,9 @@ The parameters of `VObjectANCFBeam`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its `sectionGeometry` extruded along the axis, of `bodies.beams.axialTiling` segments; without section geometry a line, colored along it in a contour plot.
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its `sectionGeometry` extruded along the axis, of `bodies.beams.axialTiling` segments, a circle or tube with `general.circleTiling` segments around; without section geometry a line, colored along it in a contour plot.
 
-Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams), [`bodies.deformationScaleFactor`](#sec-vsettingsbodies).
+Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams), [`general.circleTiling`](#sec-vsettingsgeneral), [`bodies.deformationScaleFactor`](#sec-vsettingsbodies).
 
 ## Output variables
 

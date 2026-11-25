@@ -8027,6 +8027,24 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   keyword arguments against $FL^3/(3EI)$ (0.4 percent stiffer), the section read back from the object.
 - Open in RG22.3.5: `sectionData` with a PlateSection in ObjectANCFThinPlate and the 2D beams (RG22.3.5.2).
 
+<a id="rg22-3-5-2"></a>
+### RG22.3.5.2 — sectionData in the item classes of the cables, the 2D beams and the plate (2026-11-25, #3737)
+
+- `ItemParameter(fromSection=...)` (definitionTypes.py): a member of the section or an entry of one of its matrices,
+  or a list of entries that must be equal. Declared for ObjectANCFCable2D and ObjectALEANCFCable2D (massPerLength,
+  axial [0][0], bending [5][5], their dampings), ObjectBeamGeometricallyExact2D (plus shear [1][1], its damping,
+  crossSectionInertia inertia[2][2]), ObjectANCFCable (bending and its damping [4][4] = [5][5]) and ObjectANCFThinPlate
+  (the seven members of PlateSection).
+- itemInterfaceEmitter: those parameters default to None in the item class, `sectionData=None` comes before the
+  renamed parameters, and `_ParametersFromSection` (in the header of itemInterface.py) returns the values: without a
+  section the given ones and the defaults; with a section the entries, as Python floats; it raises for a section
+  with a given parameter (also a renamed one, physicsMassPerLength), entries of a list that differ, a non-zero
+  off-diagonal entry between two diagonal entries used, and a section of the other class (TypeError).
+- itemDocsEmitter: the row `sectionData` in the parameter table, with the map.
+- New test model `beamSectionDataTest.py`: the dictionaries of the four beams and the plate from a section against
+  those of the scalars, the refused combinations, a cable cantilever by GenerateBeamElementsAlongLine with the
+  template `Cable2D(sectionData=section)` against $FL^3/(3EI)$ (1e-5).
+
 <a id="rg24-3-1"></a>
 ### RG24.3.1 — the interface marker on ObjectSolidFEM: a reduced body tied to a nonlinear solid (2026-11-25, #3734)
 

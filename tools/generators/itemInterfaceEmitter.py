@@ -185,6 +185,12 @@ def ItemDocstrings(definition):
             dataDocstring['notes'].append('Requested Node type: '
                                           + CleanStringForPyiDescription(requestedNodeString))
 
+    sectionNames = [m['pythonName'] for m in definition['members'] if m.get('fromSection') is not None]
+    if sectionNames: #sectionData of the item class (#3737)
+        sectionClass = 'PlateSection' if 'thickness' in sectionNames else 'BeamSection'
+        dataDocstring['inputs'].append({'name': 'sectionData',
+            'description': 'a ' + sectionClass + ' which gives ' + ', '.join(sectionNames) + '; either the section or '
+                           + 'these parameters, which then default to None, meaning their defaults; type: ' + sectionClass})
     dataDocstring['inputs'] += deprecatedInputs
     dataDocstring['inputs'].append({'name': 'visualization',
                                     'description': 'visualization data, see V' + className})
@@ -223,6 +229,8 @@ def ItemClasses(definition):
     vPythonClass += sIndent+'def __init__(self'
 
     deprecatedPieces = [] #the renamed parameters, after all others (#2589)
+    sectionMembers = [m for m in definition['members'] if m.get('fromSection') is not None]
+    sectionNames = [m['pythonName'] for m in sectionMembers]
     for member in definition['members']:
         if im.IsInterfaceParameter(member) and not im.IsReadOnly(member):
             typeName = im.TypeName(member)
@@ -232,6 +240,8 @@ def ItemClasses(definition):
                 sString="'"
 
             defaultValueStr = sString+im.DefaultValuePython(member)+sString
+            if pythonName in sectionNames: #None: not given; filled from sectionData or set to the default
+                defaultValueStr = 'None'
 
             #special treatment of BodyGraphicsData
             if typeName == 'BodyGraphicsData' or typeName == 'BodyGraphicsDataList':
@@ -256,7 +266,7 @@ def ItemClasses(definition):
                     parameterWithCheck = 'CheckForValidNumpyArray('+parameterWithCheck+')'
                 elif typeName == 'NumpyMatrix':
                     parameterWithCheck = 'CheckForValidNumpyArray('+parameterWithCheck+')'
-                elif defaultValueStr == 'None': #None means not given, e.g. the parts of an HT (#2793)
+                elif defaultValueStr == 'None' and pythonName not in sectionNames: #None means not given, e.g. the parts of an HT (#2793)
                     parameterWithCheck = 'None if ' + pythonName + ' is None else np.array(' + pythonName + ')'
                 else:
                     parameterWithCheck = 'np.array('+parameterWithCheck+')'
@@ -292,6 +302,20 @@ def ItemClasses(definition):
                 sPythonClassInit += tempPythonClassInit
                 sPythonIter += tempPythonIter
 
+    if sectionMembers: #sectionData of the item class: it fills the section parameters, or they are given (#3737)
+        sPythonClass += ', sectionData = None'
+        entries = []
+        for m in sectionMembers:
+            paths = m['fromSection'] if isinstance(m['fromSection'], list) else [m['fromSection']]
+            sString = "'" if im.TypeName(m) == 'String' else ''
+            entries.append('(' + repr(m['pythonName']) + ', ' + m['pythonName'] + ', ' + sString + im.DefaultValuePython(m)
+                           + sString + ', ' + repr(paths) + ')')
+        renamed = [m['pythonName'] for m in definition['members']
+                   if im.IsDeprecatedItemParameter(m) and m.get('description', '') in sectionNames]
+        sectionCall = (sIndent*2 + '(' + ', '.join(sectionNames) + (',' if len(sectionNames) == 1 else '') + ') = _ParametersFromSection('
+                       + repr(className) + ', sectionData, [' + ', '.join(entries) + '], ['
+                       + ', '.join('(' + repr(name) + ', ' + name + ')' for name in renamed) + '])\n')
+        sPythonClassInit = sectionCall + sPythonClassInit
     for (tempPythonClass, tempPythonClassInit, tempPythonIter) in deprecatedPieces:
         sPythonClass += tempPythonClass
         sPythonClassInit += tempPythonClassInit
@@ -436,6 +460,51 @@ def CheckForValidNumpyArray(value):
         return value
     else:
         return np.array(value)
+
+#helper function of the items that take sectionData: the section parameters from the section, or as given, those not
+#given with their defaults; parameters is a list of (name, value, default, entries of the section)
+def _ParametersFromSection(objectName, section, parameters, renamed):
+    if section is None:
+        return tuple(default if value is None else value for (name, value, default, entries) in parameters)
+    given = [name for (name, value, default, entries) in parameters if value is not None]
+    given += [name for (name, value) in renamed if value is not None]
+    if len(given):
+        raise ValueError(objectName + ': sectionData and the section parameters ' + ', '.join(given) + ' given; '
+                         + 'give either the section or the parameters')
+    expected = 'PlateSection' if any(e.split('[')[0] in ['thickness', 'density', 'strainCoefficients', 'curvatureCoefficients',
+                                                             'massProportionalDamping', 'stiffnessProportionalDamping',
+                                                             'bendingStiffnessProportionalDamping']
+                                     for p in parameters for e in p[3]) else 'BeamSection'
+    if not isinstance(section, getattr(exudyn, expected)):
+        raise TypeError(objectName + ': sectionData must be a ' + expected + ', but received ' + str(type(section)))
+    def Entry(entry):
+        parts = entry.replace(']', '').split('[')
+        value = getattr(section, parts[0])
+        for index in parts[1:]:
+            value = value[int(index)]
+        return value.item() if isinstance(value, np.generic) else value #a float, not a numpy scalar
+    values = []
+    used = {} #the diagonal entries used, per matrix
+    for (name, value, default, entries) in parameters:
+        candidates = [Entry(e) for e in entries]
+        for (e, v) in zip(entries[1:], candidates[1:]):
+            if v != candidates[0]:
+                raise ValueError(objectName + ': ' + name + ' takes ' + ' = '.join(entries) + ', but ' + entries[0]
+                                 + ' = ' + str(candidates[0]) + ' and ' + e + ' = ' + str(v))
+        for e in entries:
+            parts = e.replace(']', '').split('[')
+            if len(parts) == 3:
+                used.setdefault(parts[0], []).append(int(parts[1]))
+        values.append(candidates[0])
+    for (matrix, indices) in used.items(): #a coupling of the entries used cannot be represented
+        m = getattr(section, matrix)
+        for i in indices:
+            for j in indices:
+                if i != j and m[i][j] != 0:
+                    raise ValueError(objectName + ': the entry ' + matrix + '[' + str(i) + '][' + str(j) + '] = '
+                                     + str(m[i][j]) + ' of the section couples entries the object uses separately; '
+                                     + 'it cannot be represented')
+    return tuple(values)
 
 '''
 

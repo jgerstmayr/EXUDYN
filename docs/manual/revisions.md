@@ -218,6 +218,14 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**Cables, 2D beams and the thin plate take a section** (#3737): the item classes of `ObjectANCFCable`,
+`ObjectANCFCable2D`, `ObjectALEANCFCable2D` and `ObjectBeamGeometricallyExact2D` take `sectionData`, a `BeamSection`,
+and `ObjectANCFThinPlate` a `PlateSection`, which fills their section parameters - e.g. the bending stiffness of a 2D
+beam from `stiffnessMatrix[5][5]`; the item page lists the map. Either the section or the parameters is given: a
+section together with a section parameter, two entries that must be equal and differ (the two bending stiffnesses of
+`ObjectANCFCable`) and a coupling of the entries used raise a ValueError. In the item classes, the section parameters
+default to None, which stands for their former default. The dictionary of the item has the parameters, as before.
+
 **The section classes** (#3736): `BeamSection`, `BeamSectionGeometry` and the new `PlateSection` (the section data of
 `ObjectANCFThinPlate`) take their members as keyword arguments, `exu.BeamSection(stiffnessMatrix=C, massPerLength=m)`;
 `GetDictionary` returns the members - it returned an empty dict, and pickling lost the data -, `SetDictionary` raises

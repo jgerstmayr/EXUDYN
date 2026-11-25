@@ -1,0 +1,16 @@
+{
+  "number": 3737,
+  "title": "sectionData in the item classes of ObjectANCFCable, ObjectANCFCable2D, ObjectALEANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate: the section fills the scalar section parameters",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The item classes of the cables, the 2D beams and the thin plate take sectionData, a BeamSection or a PlateSection, which fills their section parameters (mass per length, axial, bending and shear stiffness, the dampings, the inertia; for the plate thickness, density, coefficients and damping factors) by a map declared per parameter (fromSection in the definitions) and shown on the item page. Exactly one way: either the section, or the scalar parameters, those not given with their defaults; a section together with a scalar parameter raises a ValueError, as do two entries that must be equal and differ (the two bending stiffnesses of the 3D cable) and a coupling between the entries used. sectionData is a parameter of the item class only; the dictionary of the item keeps the scalars.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 23:35",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/generators/itemInterfaceEmitter.py",
+  "releaseNotes": "The item classes of ObjectANCFCable, ObjectANCFCable2D, ObjectALEANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate take sectionData, a BeamSection or a PlateSection, which fills their section parameters; either the section or the parameters, a section with a parameter, unequal entries and couplings raise a ValueError; the item page shows the map. In these classes the section parameters default to None, meaning their former defaults. revision2026c step RG22.3.5.2",
+  "resolvedInVersion": "1.13.924"
+}

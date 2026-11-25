@@ -324,6 +324,19 @@ def WriteFile(parseInfo, parameterList):
                 itemTypeString = GetTypesStringDocu(parameter['defaultValue'],searchType, possibleTypes[parseInfo['classType']])
                 #print(parseInfo['classType']+':'+itemTypeString)
 
+        #sectionData of the item class, which fills the section parameters (#3737)
+        sectionParameters = [p for p in parameterList if p.get('fromSection') is not None]
+        if sectionParameters:
+            sectionClass = 'PlateSection' if any(p['pythonName'] == 'thickness' for p in sectionParameters) else 'BeamSection'
+            mapText = ', '.join('`' + p['pythonName'] + '` = `' + ('` = `'.join(p['fromSection']) if isinstance(p['fromSection'], list)
+                                                                 else p['fromSection']) + '`' for p in sectionParameters)
+            cWriter.ItemInterfaceWriteRow(pythonName = 'sectionData', typeName = sectionClass, sSize = '', sDefaultVal = 'None',
+                                          description = 'a [' + sectionClass + '](#sec-' + sectionClass.lower() + ') which gives '
+                                          + 'the section parameters, for the item class only (the dictionary of the item has the '
+                                          + 'parameters): ' + mapText + '; either the section or these parameters, those not '
+                                          + 'given with their defaults; a section together with one of them, two entries that '
+                                          + 'must be equal and differ, or a coupling between the entries used raise a ValueError')
+
         cWriter.ItemInterfaceWriteRow(pythonName = 'visualization', 
                                    typeName = 'V' + parseInfo['class'], sSize = '', sDefaultVal = '',
                                    description = 'parameters for visualization of item')
