@@ -7968,6 +7968,25 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   ACFtest, revoluteJointPrismaticJointTest (only when run alone).
 - Not done: about 45 older models without a viewer still write coordinatesSolution.txt in the suite because they never
   set `file.write` (#3715, RG9.18.4).
+<a id="rg23-7-10-stall"></a>
+### RG23.7.10 — The analytic Jacobian on the coaster variants, and where the run stalls (2026-11-25)
+
+- #3698, open. The third trial (jac3698_third.diff) applied again and measured on the variants of the log entry
+  [above](#rg23-7-10-torque), the first second: with the guide rollers on the flexible rails 3.2 s, 501 steps,
+  4135 Newton iterations, 179 Jacobians (numerical: 92 s, 1776 steps, 3842 Jacobians); without the guide rollers
+  2.7 s, 501 steps. The analytic Jacobian removes what the guide rollers cost.
+- The 8 s run with it: 1 s of motion in 3.4 s CPU up to 5.25 s (31 s at 5 s), then the step size collapses: 5.5 s at
+  243 s CPU, 5.85 s after 900 s. The forces of the 12 contacts at 2 ms around it: from 5.29 s (s = 49.6 m, the
+  entry of the banked turn) the two running wheels of the rear bogie - which is fixed to the car, while the front one
+  turns about the car axis - lose the rails one after the other, the rollers below the rails take the bogie (up to
+  5 kN), and at 5.36 s the wheels hit again (7.3 and 6.8 kN); the rear bogie rattles in the 3 mm clearance between its
+  wheels and its rollers below, while the twist of the track changes into the turn. The front bogie keeps its wheels.
+- So the stall is a rattling of the fixed rear bogie on the twisting flexible track, an event of the model; the
+  numerical Jacobian passed this place in the earlier runs on another trajectory (it parts from 2 s on), slowly.
+- Not taken yet; the patch kept outside the repository. Options for the maintainer: take the analytic Jacobian (19 to
+  30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
+  with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
+  below, or more contact damping - or keep the numerical one.
 <a id="rg23-7-9"></a>
 ### RG23.7.9 — The roller coaster car on wheels on the flexible track (2026-11-24)
 
