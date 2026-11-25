@@ -1,0 +1,16 @@
+{
+  "number": 3729,
+  "title": "FEMinterface.ComputeMassAndStiffnessMatrices(material): the mass and stiffness matrices from ObjectSolidFEM, without NGsolve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The mass and stiffness matrices of a tetrahedral mesh come from the elements of ObjectSolidFEM (linear kinematics, at the reference configuration) in a temporary system and are stored in the FEMinterface, so that the eigenmodes, the Hurty-Craig-Bampton modes and the other computations on these matrices work without NGsolve. The material is a material item or its dict, or a dict of element sets and materials for several regions. A test model compares the matrices, the eigenfrequencies and the HCB modes with NGsolve on Tet4 and Tet10 meshes of two materials.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 18:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "FEMinterface.ComputeMassAndStiffnessMatrices(material) computes the mass and stiffness matrices of a tetrahedral mesh with the elements of ObjectSolidFEM, for a material item or one per element set, so that the eigenmodes and the Hurty-Craig-Bampton modes follow without NGsolve. revision2026c step RG25.7",
+  "resolvedInVersion": "1.13.916"
+}

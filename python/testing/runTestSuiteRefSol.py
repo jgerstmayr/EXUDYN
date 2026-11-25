@@ -218,6 +218,7 @@ def TestExamplesReferenceSolution():
         'symbolicSystemExportTest.py':0, #new 2026-11-15: SymbolicSystem.Export as numpy and C++, CompileExport, CompiledSystem in SolveExplicit against the SymbolicSystem, a parameter, the driver (#3520)
         'inactiveBodiesTest.py':8.61996198, #new 2026-11-16: activeBody of ObjectRigidBody and ObjectMassPoint, inactive bodies skipped in the mass matrix, implicit and explicit, the system energy, activated by SetObjectParameter (#3527)
         'materialItemsTest.py':13, #new 2026-11-16: materials as items, AddMaterial, GetMaterial, ModifyMaterial, SetMaterialParameter, DeleteMaterial, pickle, the classes of itemInterface, 13 refused calls (#3522)
+        'solidFEMMassStiffnessTest.py':0.6395952648805404, #new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
         'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
@@ -542,6 +543,7 @@ def OptionalPackageTests():
         'ACFtest.py': 'ngsolve',
         'NGsolveCMStest.py': 'ngsolve',
         'NGsolveTetrahedraImportTest.py': 'ngsolve',
+        'solidFEMMassStiffnessTest.py': 'ngsolve',
         'allExudynModulesTest.py': 'stable_baselines3',  #the RL part; skipped without it
         }
 

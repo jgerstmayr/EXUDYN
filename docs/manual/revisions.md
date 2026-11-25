@@ -213,6 +213,11 @@ and `ResortIndicesExudyn2NGvector` (`ImportMeshFromNGsolve` sorts), `PostProcess
 and `FEMinterface.CheckConsistency`, which only printed. The default arguments of the functions of `exudyn.FEM` that
 were lists are tuples.
 
+**Mass and stiffness matrices without NGsolve** (#3729): `FEMinterface.ComputeMassAndStiffnessMatrices(material)`
+computes the mass and stiffness matrices of a tetrahedral mesh with the elements of `ObjectSolidFEM`, for a material item
+or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
+follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
+
 **`ComputeHurtyCraigBamptonModes` checks its weights** (#3722): `boundaryNodesWeights` that do not fit
 `boundaryNodesList` raise a ValueError; the check never ran, and wrong weights failed later with an IndexError or gave
 wrong modes.

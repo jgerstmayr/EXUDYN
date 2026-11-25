@@ -363,7 +363,7 @@ matrices without dense intermediates. `solidFEMTest.py` checks the tangent at th
 Abaqus stiffness of C3D4/C3D10 blocks to 1e-15 and the mass to 3e-15. The TET10 stiffness is exact with the 4-point rule
 for straight edges, the mass with the mass rule.
 
-**Proposal (before 1.14).** One method of `_CMSMixin`:
+**Done (RG25.7, #3729).** One method of `_CMSMixin`:
 
 ```python
 fem.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)

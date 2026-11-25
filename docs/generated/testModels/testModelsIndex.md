@@ -321,6 +321,7 @@ slidingJoint2DReactionTest
 SlidingJoint2DTest
 slidingJointReactionTest
 slidingJointRotationTest
+solidFEMMassStiffnessTest
 solidFEMPlasticityTest
 solidFEMPressureTest
 solidFEMTest

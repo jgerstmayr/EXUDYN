@@ -217,14 +217,7 @@ def Reference(setup):
 
 def MassStiffness(fem):
     """the linear mass and stiffness matrices of the mesh, from an ObjectSolidFEM in its reference configuration"""
-    SC = exu.SystemContainer()
-    mbs = SC.AddSystem()
-    material = mbs.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
-    CreateSolidFEM(mbs, fem, material)
-    mbs.Assemble()
-    [M, K, D] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
-    fem.massMatrix = M
-    fem.stiffnessMatrix = K
+    fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
 
 def ReducedBodies(setup):
     """the meshes, interfaces and modes of the boxes, computed once per setup"""

@@ -7987,6 +7987,19 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-7"></a>
+### RG25.7 — the mass and stiffness matrices from ObjectSolidFEM (2026-11-25, #3729)
+
+- `FEMinterface.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)` in
+  `CMS.py`: a temporary system with `nonlinear.CreateSolidFEM` per element set on shared nodes, `linearKinematics=True`,
+  then `ComputeLinearizedSystem(useSparseMatrices=True)`; stores and returns `[M, K]` (SciPy CSR). The material is an item
+  or its dict (a dict with `materialType`), or `{elementSet: material}` for several regions.
+- New test model `solidFEMMassStiffnessTest.py` (needs NGsolve): two glued boxes of steel and aluminium, Tet4 and Tet10.
+  Against NGsolve: M to 2e-14, K to 3e-15 (relative to the largest entry), the free eigenfrequencies to 1e-10, the HCB
+  modes (RBE2, both ends) to 2e-13 up to the sign of each mode.
+- `markerSuperElementRigidBeamTest.py` and `markerSuperElementCurveTest.py` use the method; their results are the same
+  bit for bit (the tangent of the nonlinear element at the reference is the linear one here).
+
 <a id="rg25-4"></a>
 ### RG25.4 — the places of the 1.13.x additions, the internal names, the mutable defaults (2026-11-25, #3727)
 

@@ -96,13 +96,7 @@ SCa, mbsA = SC, mbs
 #    face (6 static modes) as interfaces and 4 eigen modes; the frame fixed to the ground
 def Reduced():
     fem = Mesh()
-    SCm = exu.SystemContainer()
-    mbsm = SCm.AddSystem()
-    CreateSolidFEM(mbsm, fem, mbsm.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu)))
-    mbsm.Assemble()
-    [M, K, D] = mbsm.ComputeLinearizedSystem(useSparseMatrices=True)
-    fem.massMatrix = M
-    fem.stiffnessMatrix = K
+    fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
     positions = fem.GetNodePositionsAsArray()
     clamped = [i for (i, p) in enumerate(positions) if abs(p[0]) < 1e-10]
     tip = [i for (i, p) in enumerate(positions) if abs(p[0] - L) < 1e-10]

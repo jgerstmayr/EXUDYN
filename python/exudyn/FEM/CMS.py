@@ -709,7 +709,48 @@ class _CMSMixin:
             weightingFactors += list(weights)
         return {'sampleParameters': list(sampleParameters), 'meshNodeNumbers': meshNodeNumbers, 'numberOfMeshNodes': numberOfMeshNodes,
                 'weightingFactors': weightingFactors, 'referenceSegments': np.array(segments, dtype=float)}
-        
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def ComputeMassAndStiffnessMatrices(self, material, numberOfIntegrationPoints=0, lumpedMass=False):
+        """the mass and stiffness matrices of the tetrahedral mesh from the elements of ObjectSolidFEM (linear kinematics,
+        at the reference configuration), without NGsolve; stored in massMatrix and stiffnessMatrix, so that the eigenmodes,
+        the Hurty-Craig-Bampton modes and the other computations of the FEMinterface follow; the rows are the coordinates
+        x, y, z of the nodes in the order of nodes['Position']
+
+        Args:
+            material: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the
+                names or indices of the element sets (GetSolidElements) for several regions; the same material is then
+                given to CreateSolidFEM for the full model
+            numberOfIntegrationPoints: as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
+            lumpedMass: as in ObjectSolidFEM: True for the lumped (HRZ) mass matrix
+
+        Returns:
+            [M, K]: the mass and the stiffness matrix as SciPy CSR matrices
+
+        Example:
+            fem = FEMinterface()
+            fem.CreateTetrahedralBlockMesh(size=[1,0.1,0.1], divisions=[20,2,2], meshOrder=2)
+            fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+            fem.ComputeEigenmodes(nModes=8, excludeRigidBodyModes=6)
+        """
+        from .nonlinear import CreateSolidFEM
+        if isinstance(material, dict) and 'materialType' not in material:
+            regions = list(material.items()) #{elementSet: material}
+        else:
+            regions = [(None, material)]
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        nodeNumbers = None
+        for (elementSet, regionMaterial) in regions:
+            [_, nodeNumbers] = CreateSolidFEM(mbs, self, mbs.AddMaterial(regionMaterial), elementSet=elementSet,
+                                              nodeNumbers=nodeNumbers, linearKinematics=True, lumpedMass=lumpedMass,
+                                              numberOfIntegrationPoints=numberOfIntegrationPoints)
+        mbs.Assemble()
+        [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
+        self.massMatrix = M
+        self.stiffnessMatrix = K
+        return [M, K]
+
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeEigenmodes(self, nModes, excludeRigidBodyModes = 0, useSparseSolver = True):
         """compute nModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 846 | 1.13.915 |
+| 1.13 | Newborn | 847 | 1.13.916 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.916** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMinterface.ComputeMassAndStiffnessMatrices(material): the mass and stiffness matrices from ObjectSolidFEM, without NGsolve (#3729)
+  - description: The mass and stiffness matrices of a tetrahedral mesh come from the elements of ObjectSolidFEM (linear kinematics, at the reference configuration) in a temporary system and are stored in the FEMinterface, so that the eigenmodes, the Hurty-Craig-Bampton modes and the other computations on these matrices work without NGsolve. The material is a material item or its dict, or a dict of element sets and materials for several regions. A test model compares the matrices, the eigenfrequencies and the HCB modes with NGsolve on Tet4 and Tet10 meshes of two materials.
+  - **notes:** FEMinterface.ComputeMassAndStiffnessMatrices(material) computes the mass and stiffness matrices of a tetrahedral mesh with the elements of ObjectSolidFEM, for a material item or one per element set, so that the eigenmodes and the Hurty-Craig-Bampton modes follow without NGsolve. revision2026c step RG25.7
+  - date resolved: **2026-11-25 18:39**, date raised: 2026-11-25
 - **1.13.915** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` sliderCrankCMSacme.py stops at a missing import os (#3728)
   - description: The publication example builds the path of its test data with os.path but does not import os, so it raises a NameError before the model is built; it is not in the example runs, so this went unnoticed.
   - **notes:** sliderCrankCMSacme.py imports os at the top and runs again
