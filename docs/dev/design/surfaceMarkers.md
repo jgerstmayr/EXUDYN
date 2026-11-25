@@ -209,3 +209,120 @@ What handles many patches and many pairs - the broad phase, the parallel loop - 
      `MarkerSuperElementSurface` (the mesh faces, Gregory patches, RG24.6/RG24.7), `MarkerPlateSurface`
      (ObjectANCFThinPlate, RG24.6). Rectangle or triangle is a patch type of a surface marker, not a marker of its own.
    - The tie: `ObjectConnectorInterfaceTie`.
+
+## 7. The interface connector and the interface joint: proposals (2026-11-26)
+
+The maintainer's points on `ObjectConnectorInterfaceTie` (2026-11-26): it is a spring-damper, so *tie* is the wrong
+word; its parameters are ad hoc (one `stiffness`, one `rotationalStiffness`, one `fieldStiffness`) instead of the
+couplings of `ObjectConnectorRigidBodySpringDamper`; the fields need integrals over the interface, not a penalty on
+amplitudes; it needs a user function with access to the rigid motion and the deformation of the interface, for
+nonlinear laws, contact and friction; and the constraint that joins two interfaces rigidly is missing. With the moving
+frames of `ObjectFFRFreducedOrder`, both items are geometrically nonlinear in the rigid motion and model moderately
+large deformations.
+
+### 7.1 What the two sides provide
+
+Each side $s = 0, 1$ is a `MarkerSuperElementInterface` (or a rigid marker, with no fields): the pose $\mathbf{p}_s$,
+$\mathbf{R}_s$ of the interface frame and the amplitudes $\mathbf{a}_s$ of the fields $\boldsymbol{\Phi}_s(u, v)$, which are
+polynomials in the coordinates $(u, v)$ of the interface plane (`GetInterface`: the axes are the in-plane principal
+axes and the normal, $u$ and $v$ scaled by the radius of gyration). A point $(u, v)$ of the interface is therefore
+known everywhere, not only at the nodes:
+$$
+\mathbf{x}_s(u, v) = \mathbf{p}_s + \mathbf{R}_s \left( \mathbf{X}(u, v) + \boldsymbol{\Phi}_s(u, v)\, \mathbf{a}_s \right),
+\qquad \mathbf{X}(u, v) = r_g\, (u\, \mathbf{e}_1 + v\, \mathbf{e}_2),
+$$
+with the velocity from $\dot{\mathbf{p}}_s$, $\boldsymbol{\omega}_s$ and $\dot{\mathbf{a}}_s$, and the Jacobians
+$\partial \mathbf{x}_s / \partial \mathbf{q}$ from those the marker has (position, rotation, amplitudes). The fields
+must be evaluable at any $(u, v)$: today the marker holds them at its nodes only; the coefficients of the polynomials
+are added to the marker (`interfaceFieldCoefficients`, from `GetInterface`), or the fields at given points.
+
+### 7.2 Names
+
+In finite element codes a *tie* is a kinematic constraint (Abaqus `*TIE`), so the name belongs to the constraint, if to
+anything. In Exudyn a *joint* is a constraint and a *connector* a spring-damper (`ObjectJointGeneric`,
+`ObjectConnectorRigidBodySpringDamper`). Proposals:
+
+| item | recommended | alternatives |
+|---|---|---|
+| the spring-damper (today's tie) | `ObjectConnectorInterfaceSpringDamper` | `ObjectConnectorInterfaceLayer` (a distributed elastic layer), `ObjectConnectorInterfaceCohesive` |
+| the constraint | `ObjectJointInterface` | `ObjectJointInterfaceTie`, `ObjectConstraintInterface` |
+
+The tie was added after the release 1.13.6 and is not released: it is renamed without deprecation.
+
+### 7.3 The spring-damper: three ways to the forces
+
+**Option A - resultants, as ObjectConnectorRigidBodySpringDamper.** The relative pose in the frame of side 0 (the
+displacement and the rotation vector) with a $6 \times 6$ stiffness and damping matrix, the couplings included; the
+amplitudes with an $n_a \times n_a$ matrix (or a vector, diagonal); a user function of the relative pose, its velocity,
+the amplitudes and their rates, returning the $6 + n_a$ forces. Cheap and close to what exists; but the field
+stiffness has no physical meaning (a penalty), and contact or friction on the interface cannot be written with
+resultants.
+
+**Option B - integration over the interface (recommended).** The connector is a distributed layer: at integration
+points $(u_i, v_i)$ with weights $w_i$ (areas), the relative displacement
+$\Delta \mathbf{u}_i = \mathbf{R}_0^{\mathrm{T}} (\mathbf{x}_1(u_i, v_i) - \mathbf{x}_0(u_i, v_i))$ and its velocity in the
+frame of side 0, split into the normal component and the two tangential ones; the traction
+$\mathbf{t}_i = \mathrm{diag}(k_n, k_t, k_t)\, \Delta \mathbf{u}_i + \mathrm{diag}(d_n, d_t, d_t)\, \Delta \dot{\mathbf{u}}_i$
+(stiffness per area, N/m$^3$), and the generalized forces from the virtual work
+$\delta W = -\sum_i w_i\, \mathbf{t}_i \cdot \delta \Delta \mathbf{u}_i$. Three components of stiffness and damping, normal
+and transverse, as the maintainer suggests; the resultant stiffness of Option A follows from the moments of the
+weights ($k_n A$, $k_t A$, $k_t I_p$ in torsion, $k_n I_y$, $k_n I_z$ in bending, and $\sum w_i \boldsymbol{\Phi}_i^{\mathrm{T}}
+\mathbf{K} \boldsymbol{\Phi}_i$ for the fields), so Option A is the special case of a linear law, and the fields are coupled
+to the rigid motion as the geometry says. A user function per point,
+`tractionUserFunction(mbs, t, itemNumber, pointIndex, u, v, deltaU, deltaU_t)` returning the local traction (3), writes
+nonlinear laws, a gap that opens (no tension in the normal direction), cohesive damage, regularized friction.
+The integration points, three options:
+
+- **B1 (recommended default): the interface nodes and their weights**, which the markers have: no geometry to give,
+  the same quadrature as the interface modes, and consistent with them; for nodes of the two sides that do not
+  coincide, the points of side 0 and the fields of side 1 evaluated there (7.1).
+- **B2: points and weights given by the user**, in $(u, v)$: any quadrature, also on a part of the interface (a
+  contact zone, a bolt flange).
+- **B3: a simplified cross-section geometry** - a `BeamSectionGeometry` (rectangle, circle, tube, polygon) with Gauss
+  points, made in Python by a helper (`exudyn.FEM.InterfaceQuadrature(sectionGeometry, order)`) that returns the
+  points and weights of B2; the C++ item needs no geometry of its own.
+
+Cost: per point $3 \times (6 + n_a)$ per side for the Jacobian; for 50 points and $n_a = 9$ about 4500 products per
+evaluation - small against the reduced bodies. The Jacobian analytic for the linear law (it is the $\sum w_i
+\mathbf{J}_i^{\mathrm{T}} \mathbf{K} \mathbf{J}_i$ of the point Jacobians, plus the geometric term of the rotations, numerically at
+first), numerical with a user function.
+
+**Option C - both:** Option A as the resultant item for rigid-rigid and rigid-flexible cases, Option B for the
+distributed layer. Not recommended: the rigid-rigid case is `ObjectConnectorRigidBodySpringDamper` already, and B with a
+linear law contains A.
+
+### 7.4 The joint
+
+`ObjectJointInterface`: the algebraic equations
+$$
+\mathbf{R}_0^{\mathrm{T}}(\mathbf{p}_1 - \mathbf{p}_0) = \mathbf{0}, \qquad \mathrm{Log}(\mathbf{R}_0^{\mathrm{T}}\mathbf{R}_1) = \mathbf{0}, \qquad
+\mathbf{a}_1 - \mathbf{a}_0 = \mathbf{0},
+$$
+$6 + n_a$ Lagrange multipliers, index 3 as the other joints (an index-2 option later); the Jacobians are those the tie
+uses already. With a rigid marker on one side, $\mathbf{a}_0 = \mathbf{0}$: the flexible interface held rigid in the
+deformation of its fields (RBE2-like up to the fields). The multipliers are the resultant force, torque and the
+generalized forces of the fields - output variables `ForceLocal`, `TorqueLocal`, `Coordinates`. Equal amplitudes are
+the weak (mortar-like) equality of the displacements of the two interfaces in the space of the fields, not a
+constraint per point, which would overconstrain the reduced bodies. A constraint per integration point (B1/B2) is not
+proposed.
+
+### 7.5 Questions for the maintainer
+
+1. The names: `ObjectConnectorInterfaceSpringDamper` and `ObjectJointInterface` (recommended), or others of 7.2?
+2. Option B (the distributed layer) as the spring-damper, with the default B1 (the nodes and weights of the
+   markers) and B2/B3 as options - or Option A (resultants) first, B later?
+3. The law of Option B: linear normal and tangential stiffness and damping plus the per-point user function
+   (recommended), or also a resultant user function on the relative pose and amplitudes?
+4. Friction and a gap need a state per point (stick, the last tangential slip): as data coordinates of the item, with
+   the post-Newton switching of the contact objects - now, or after the plain law?
+5. The fields evaluated anywhere (7.1): the polynomial coefficients in the marker (recommended), or the fields given
+   at the integration points?
+6. The joint in 1.14, or after it with the spring-damper of Option B?
+
+### 7.6 Steps, once decided
+
+- rename (7.2) and the coefficients of the fields in `MarkerSuperElementInterface` (7.1);
+- `ObjectJointInterface` (7.4), tested on the C profile against the spring-damper with large stiffness and the one body;
+- Option B with B1, the linear law and the user function; B2, and the helper of B3; tested on the C profile (the
+  twist of the layer against the resultant formula), and a bolted flange with a gap that opens;
+- friction and the gap state (question 4), if decided.
