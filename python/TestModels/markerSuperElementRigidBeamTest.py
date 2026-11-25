@@ -29,6 +29,7 @@
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
 import time
@@ -178,7 +179,7 @@ def Reference(setup):
     tipMarkers = []
     for (box, faces) in zip(setup['boxes'], setup['faces']):
         fem = BoxMesh(box)
-        [oMesh, nodes] = fem.CreateSolidFEM(mbs, material)
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
         positions = fem.nodes['Position']
         boxMarkers = []
         for face in faces:
@@ -210,7 +211,7 @@ def MassStiffness(fem):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
-    fem.CreateSolidFEM(mbs, material)
+    CreateSolidFEM(mbs, fem, material)
     mbs.Assemble()
     [M, K, D] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
     fem.massMatrix = M

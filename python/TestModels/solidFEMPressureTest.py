@@ -21,6 +21,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the cylinder
@@ -58,7 +59,7 @@ def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDefor
     else:
         nodesOfFaces = [fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])]
     faces = np.vstack([fem.GetSolidElementFaces(nodes) for nodes in nodesOfFaces])
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, nMaterial, linearKinematics=linearKinematics, pressureFaces=faces,
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics, pressureFaces=faces,
                                         pressures=[pressure], numericalJacobian=numericalJacobian,
                                         followerPressure=followerPressure)
     if initialDeformation != 0: #a deformed mesh, for the Jacobian
@@ -138,7 +139,7 @@ block = fem.nodes['Position'].copy()
 r = a + block[:, 2]
 fem.nodes['Position'] = np.column_stack([r*cMath.cos(block[:, 0]), r*cMath.sin(block[:, 0]), block[:, 1]])
 faces = fem.GetSolidElementFaces(inner)
-[oCylinder, nodes] = fem.CreateSolidFEM(mbs, nMaterial, linearKinematics=True, pressureFaces=faces, pressures=[p],
+[oCylinder, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=True, pressureFaces=faces, pressures=[p],
                                         followerPressure=False) #linear: on the reference faces
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for n in nodes:

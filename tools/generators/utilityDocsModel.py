@@ -465,10 +465,16 @@ def _ParseDocstrings(fileName, mixins=None):
     return [functionList, classList]
 
 def _PackageModules(packageDirectory):
-    """the modules of a package in the order of the star imports of its __init__.py"""
+    """the modules of a package in the order of the imports of its __init__.py: from .x import * and from . import y"""
     source = io.open(os.path.join(packageDirectory, '__init__.py'), 'r', encoding='utf8').read()
-    return [node.module for node in ast.parse(source).body if isinstance(node, ast.ImportFrom) and node.level == 1
-            and node.module is not None and [a.name for a in node.names] == ['*']]
+    modules = []
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ImportFrom) and node.level == 1:
+            if node.module is not None and [a.name for a in node.names] == ['*']:
+                modules.append(node.module)
+            elif node.module is None:
+                modules += [a.name for a in node.names]
+    return modules
 
 def _ParsePackage(packageDirectory):
     """[functionList, classList, headerDict] of a package: the header of its __init__.py, the functions and classes of

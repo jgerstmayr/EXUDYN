@@ -13,7 +13,7 @@
 import exudyn.itemInterface as eii
 from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, EulerParameters2GLocal, RotationVector2GLocal, RotXYZ2GLocal, RotXYZ2GLocal_t, Skew, eulerParameters0
 import numpy as np
-from .misc import VectorDiadicUnitMatrix3D
+from .misc import _VectorDiadicUnitMatrix3D
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -66,12 +66,12 @@ class ObjectFFRFinterface:
 
 
     def AddObjectFFRF(self, exu, mbs, 
-                      positionRef=[0,0,0], eulerParametersRef=[1,0,0,0], 
-                      initialVelocity=[0,0,0], initialAngularVelocity=[0,0,0],
-                      gravity=[0,0,0],
+                      positionRef=(0,0,0), eulerParametersRef=(1,0,0,0), 
+                      initialVelocity=(0,0,0), initialAngularVelocity=(0,0,0),
+                      gravity=(0,0,0),
                       constrainRigidBodyMotion=True, 
                       massProportionalDamping = 0, stiffnessProportionalDamping = 0,
-                      color=[0.1,0.9,0.1,1.]):
+                      color=(0.1,0.9,0.1,1.)):
         """add according nodes, objects and constraints for FFRF object to MainSystem mbs; only implemented for Euler parameters
 
         Args:
@@ -333,8 +333,8 @@ def _UFmassFFRFreducedOrder(interface, exu, mbs, t, qReduced, qReduced_t):
         raise ValueError('UFmassFFRFreducedOrder: rotation parameterization not implemented')
     
 
-    zetaI = VectorDiadicUnitMatrix3D(qReduced[interface.nODE2rigid:])
-    #zeta_tI = VectorDiadicUnitMatrix3D(qReduced_t[interface.nODE2rigid:]) #not needed
+    zetaI = _VectorDiadicUnitMatrix3D(qReduced[interface.nODE2rigid:])
+    #zeta_tI = _VectorDiadicUnitMatrix3D(qReduced_t[interface.nODE2rigid:]) #not needed
 
     #exu.Print("Mtt=",interface.massMatrixFFRFreduced[0:3,0:3])
     #exu.Print("Mff=",interface.massMatrixFFRFreduced[interface.nODE2rigid:,interface.nODE2rigid:])
@@ -392,8 +392,8 @@ def _UFforceFFRFreducedOrder(interface, exu, mbs, t, qReduced, qReduced_t):
     else:
         raise ValueError('UFforceFFRFreducedOrder: rotation parameterization not implemented')
 
-    zetaI = VectorDiadicUnitMatrix3D(qReduced[interface.nODE2rigid:])
-    zeta_tI = VectorDiadicUnitMatrix3D(qReduced_t[interface.nODE2rigid:])
+    zetaI = _VectorDiadicUnitMatrix3D(qReduced[interface.nODE2rigid:])
+    zeta_tI = _VectorDiadicUnitMatrix3D(qReduced_t[interface.nODE2rigid:])
 
     omega3D = G @ np.array(qReduced_t[interface.dim3D:interface.nODE2rigid])
     omega3Dtilde = Skew(omega3D)

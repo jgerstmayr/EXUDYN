@@ -7607,7 +7607,7 @@ definitions.append(ItemDefinition(
 
     The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
     `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
-    columns, TET10). `FEMinterface.CreateSolidFEM` adds the nodes, the data nodes and the object from a mesh of the
+    columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
     `FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
 
     The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
@@ -7636,7 +7636,7 @@ definitions.append(ItemDefinition(
     `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes, `MarkerNodePosition` on a single
     node, `MarkerBodyMass` - and so `LoadMassProportional` and `LoadDistributed` - on the whole mesh. `MarkerBodyPosition`
     and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron` on
-    the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM`.
+    the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM.nonlinear`.
 
     As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the

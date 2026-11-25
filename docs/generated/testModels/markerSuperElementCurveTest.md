@@ -42,6 +42,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.curves as curves
 from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, ObjectFFRFinterface, HCBstaticModeSelection
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
 
@@ -67,7 +68,7 @@ mbs = SC.AddSystem()
 fem = Mesh()
 positions = fem.GetNodePositionsAsArray()
 material = mbs.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
-[oSolid, meshNodes] = fem.CreateSolidFEM(mbs, material)
+[oSolid, meshNodes] = CreateSolidFEM(mbs, fem, material)
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for (i, p) in enumerate(positions):
     if abs(p[0]) < 1e-10:
@@ -106,7 +107,7 @@ def Reduced():
     fem = Mesh()
     SCm = exu.SystemContainer()
     mbsm = SCm.AddSystem()
-    fem.CreateSolidFEM(mbsm, mbsm.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu)))
+    CreateSolidFEM(mbsm, fem, mbsm.AddMaterial(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu)))
     mbsm.Assemble()
     [M, K, D] = mbsm.ComputeLinearizedSystem(useSparseMatrices=True)
     fem.massMatrix = M

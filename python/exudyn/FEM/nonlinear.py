@@ -1,7 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  ObjectSolidFEM: the solid tetrahedra of a mesh and the initial stress.
+# Details:  ObjectSolidFEM: the solid elements of a mesh as one object, its tetrahedra as single objects, the
+#           initial stress; imported as exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -12,14 +13,12 @@
 import exudyn as exu
 import exudyn.itemInterface as eii
 import numpy as np
+from .mesh import _SolidElementsSurface
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction',
+    'CreateSolidFEM', 'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction',
     ]
-
-    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def _SolidPointsPerElement(nodesPerElement, numberOfIntegrationPoints):
@@ -29,6 +28,59 @@ def _SolidPointsPerElement(nodesPerElement, numberOfIntegrationPoints):
         return numberOfIntegrationPoints
     return 1 if nodesPerElement == 4 else 4
 
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=(0.9,0.4,0.4,1.), **parameters):
+    """add the tetrahedra of a mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on NodePoint
+    nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword arguments are
+    parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a material with plasticity,
+    viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as
+    dataNodeNumbers
+
+    Args:
+        mbs: the system to which the nodes and the object are added
+        fem: the FEMinterface with the mesh
+        material: the material: its number in mbs (of mbs.AddMaterial), or a material item or its dict, e.g.
+            MaterialSolidBasic(...), which is added to mbs
+        elementSet: None for all elements, or the name or the index of an element set (FEMinterface.GetSolidElements);
+            several element sets, e.g. of several materials, are several objects on the same nodes
+        nodeNumbers: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so
+            that the objects share their nodes
+        color: the color of the drawn surface
+
+    Returns:
+        [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the
+        order of fem.nodes['Position']
+
+    Example:
+        from exudyn.FEM.nonlinear import CreateSolidFEM
+        fem = FEMinterface()
+        fem.ImportMeshFromNGsolve(mesh, meshOrder=2)
+        steel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, steel)
+    """
+    materialNumber = material if isinstance(material, (int, exu.MaterialIndex)) else mbs.AddMaterial(material)
+    if nodeNumbers is None:
+        nodeNumbers = [mbs.AddNode(eii.NodePoint(referenceCoordinates=list(p))) for p in fem.GetNodePositionsAsArray()]
+    elif len(nodeNumbers) != fem.NumberOfNodes():
+        raise ValueError('CreateSolidFEM: nodeNumbers must have one node per mesh node')
+    elements = fem.GetSolidElements(elementSet)
+    used = np.unique(elements)                       #the mesh nodes of the object
+    local = -np.ones(fem.NumberOfNodes(), dtype=int)
+    local[used] = np.arange(len(used))
+    triangles = _SolidElementsSurface(elements)
+    if 'dataNodeNumbers' not in parameters:
+        nHistory = mbs.GetMaterialHistorySize(materialNumber) #per integration point
+        if nHistory != 0:
+            nData = nHistory*_SolidPointsPerElement(elements.shape[1], parameters.get('numberOfIntegrationPoints', 0))
+            parameters['dataNodeNumbers'] = [mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData,
+                                                                             initialCoordinates=[0.]*nData))
+                                             for e in range(len(elements))]
+    oSolidFEM = mbs.AddObject(eii.ObjectSolidFEM(nodeNumbers=[int(nodeNumbers[k]) for k in used],
+                                                 elementNodes=local[elements], materialNumber=materialNumber,
+                                                 visualization=eii.VObjectSolidFEM(triangleMesh=local[triangles], color=list(color)),
+                                                 **parameters))
+    return [oSolidFEM, list(nodeNumbers)]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None, activeElement=False, show=False):

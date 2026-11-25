@@ -37,6 +37,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -182,7 +183,7 @@ def Cube(solverType, numberOfSteps, plastic):
     material = mbs.AddMaterial(MaterialSolidBasic(density=100., youngsModulus=1000., poissonsRatio=0.3, **law))
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=1, position=[0, 0, 0])
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, material, linearKinematics=True)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for k in range(3):
         for i in fem.GetNodesInPlane([0, 0, 0], list(np.eye(3)[k])):

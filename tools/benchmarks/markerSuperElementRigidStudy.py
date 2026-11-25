@@ -16,6 +16,7 @@
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
 def BestFitRotation(X, x, w):
@@ -35,7 +36,7 @@ def Cantilever(phi, rotationMode):
     material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=0.))
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[40, 2, 2], meshOrder=2, position=[0, -h/2, -h/2])
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, material)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
         for c in range(3):

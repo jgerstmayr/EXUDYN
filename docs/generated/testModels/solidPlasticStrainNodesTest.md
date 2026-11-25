@@ -33,7 +33,8 @@ You can view and download this file on Github: [solidPlasticStrainNodesTest.py](
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface, CreateSolidTetrahedraFromFEM
+from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the bent cantilever
 
@@ -51,7 +52,7 @@ material = mbs.AddMaterial(MaterialSolidBasic(density=100, youngsModulus=1000, p
                                               plasticity=LawPlasticityJ2(yieldStress=10, hardeningModulus=100)))
 fem = FEMinterface()
 fem.CreateTetrahedralBlockMesh(size=[length, height, height], divisions=[16, 2, 2], meshOrder=2, position=[0, 0, 0])
-[oMesh, nodes] = fem.CreateSolidFEM(mbs, material)
+[oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]): #clamped
     for k in range(3):

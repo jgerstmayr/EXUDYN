@@ -22,6 +22,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 from itertools import permutations
 
@@ -58,7 +59,7 @@ def Relaxation(linearKinematics):
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=1, position=[0, 0, 0])
     nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p), initialCoordinates=[eps*p[0], 0, 0])) for p in fem.GetNodePositionsAsArray()]
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, material, nodeNumbers=nodes, linearKinematics=linearKinematics)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, nodeNumbers=nodes, linearKinematics=linearKinematics)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     face = fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])
     loaded = []

@@ -17,10 +17,9 @@ import numpy as np
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'ConvertHexToTrigs', 'ConvertTetToTrigs', 'SolidElementsSurface',
     ]
 
-def ConvertHexToTrigs(nodeNumbers):
+def _ConvertHexToTrigs(nodeNumbers):
     """convert list of Hex8/C3D8  element with 8 nodes in nodeNumbers into triangle-List
 
     Note:
@@ -34,7 +33,7 @@ def ConvertHexToTrigs(nodeNumbers):
         trigList += [ind]
     return trigList
 
-def ConvertTetToTrigs(nodeNumbers):
+def _ConvertTetToTrigs(nodeNumbers):
     """convert list of Tet4/Tet10 element with 4 or 10 nodes in nodeNumbers into triangle-List
 
     Note:
@@ -48,7 +47,7 @@ def ConvertTetToTrigs(nodeNumbers):
         trigList += [ind]
     return trigList
 
-def SolidElementsSurface(elements):
+def _SolidElementsSurface(elements):
     """the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns
     for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the
     triangleMesh of ObjectSolidFEM takes them
@@ -439,7 +438,7 @@ class _MeshMixin:
         
         self.ConvertSurfaceLists2Numpy()
 
-    def CreateTetrahedralBlockMesh(self, size=[1,1,1], divisions=[2,2,2], meshOrder=1, position=[0,0,0]):
+    def CreateTetrahedralBlockMesh(self, size=(1,1,1), divisions=(2,2,2), meshOrder=1, position=(0,0,0)):
         """create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x
         divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10
         (meshOrder=2) in the node order of Abaqus C3D4 or C3D10, with its surface; for tests and examples of

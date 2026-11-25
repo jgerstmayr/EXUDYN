@@ -15,7 +15,7 @@ from exudyn.misc.deprecation import Deprecated
 import exudyn as exu
 import numpy as np
 import scipy.sparse
-from .mesh import ConvertHexToTrigs, ConvertTetToTrigs
+from .mesh import _ConvertHexToTrigs, _ConvertTetToTrigs
 from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -596,16 +596,16 @@ class _ImportMixin:
                 trigList = []
                 if 'Hex8' in elementsDict:
                     for element in elementsDict['Hex8']:
-                        trigList += ConvertHexToTrigs(element) #node numbers are already 0-based
+                        trigList += _ConvertHexToTrigs(element) #node numbers are already 0-based
                 if 'Hex20' in elementsDict:
                     for element in elementsDict['Hex20']:
-                        trigList += ConvertHexToTrigs(element) #node numbers are already 0-based
+                        trigList += _ConvertHexToTrigs(element) #node numbers are already 0-based
                 if 'Tet4' in elementsDict:
                     for element in elementsDict['Tet4']:
-                        trigList += ConvertTetToTrigs(element) #node numbers are already 0-based
+                        trigList += _ConvertTetToTrigs(element) #node numbers are already 0-based
                 if 'Tet10' in elementsDict:
                     for element in elementsDict['Tet10']:
-                        trigList += ConvertTetToTrigs(element) #node numbers are already 0-based
+                        trigList += _ConvertTetToTrigs(element) #node numbers are already 0-based
         
                 self.surface += [{'Name':'meshSurface', 'Trigs':trigList}]    # [{'Name':'identifier', 'Trigs':[[n0,n1,n2],...], 'Quads':[[n0,...,n3],...],  },...]           #surface with faces
 

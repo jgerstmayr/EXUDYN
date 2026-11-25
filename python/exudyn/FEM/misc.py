@@ -14,8 +14,7 @@ import numpy as np
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'CompressedRowSparseToDenseMatrix', 'VectorDiadicUnitMatrix3D', 'CyclicCompareReversed',
-    'SparseTripletsToScipySparseCSR', 'FileNameToMode',
+    'CompressedRowSparseToDenseMatrix', 'SparseTripletsToScipySparseCSR',
     ]
 
 def CompressedRowSparseToDenseMatrix(sparseData):
@@ -39,14 +38,14 @@ def CompressedRowSparseToDenseMatrix(sparseData):
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def VectorDiadicUnitMatrix3D(v):
+def _VectorDiadicUnitMatrix3D(v):
     """compute diadic product of vector v and a 3D unit matrix = diadic(v,I$_{3x3}$); used for ObjectFFRF and CMS implementation
     """
     return np.kron(np.array(v), np.eye(3)).T
 
 
 #+++++++++++++++++++++++++++
-def CyclicCompareReversed(list1, list2):
+def _CyclicCompareReversed(list1, list2):
     """compare cyclic two lists, reverse second list; return True, if any cyclic shifted lists are same, False otherwise
     """
     revList1 = np.flip(list1,0)
@@ -76,7 +75,7 @@ def _ScipySparseToTriplets(scipyCSR):
     return np.array(sparseData).T
     
 #internal function: convert fileName and mode to unique filename, extension and mode
-def FileNameToMode(fileName, mode):
+def _FileNameToMode(fileName, mode):
     if mode not in ['NPZ','PKL','HDF5',None]:
         raise ValueError('FEM.FileNameToMode: Load/Save: legal values for file mode in FEM module are "NPZ", "PKL" and "HDF5"; the NPY format of NumPy 1.x is no longer read or written')
 

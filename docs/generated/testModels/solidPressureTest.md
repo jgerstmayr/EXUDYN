@@ -32,6 +32,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the cube under pressure
 
@@ -76,7 +77,7 @@ def Cube(meshOrder, useMesh=False, material=None, linearKinematics=True, allFace
     positions = fem.GetNodePositionsAsArray()
     elements = fem.GetSolidElements()
     if useMesh:
-        [oMesh, nodes] = fem.CreateSolidFEM(mbs, nMaterial, linearKinematics=linearKinematics)
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics)
     else:
         nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(x))) for x in positions]
     planes = [(2, 1.)] if not allFaces else [(c, v) for c in range(3) for v in [0., 1.]]

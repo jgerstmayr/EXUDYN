@@ -31,6 +31,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -68,7 +69,7 @@ def Block(mbs, materialClass, order, size, divisions, temperature, **parameters)
     material = mbs.AddMaterial(materialClass(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
                                              thermalExpansion=expansion))
     temperatures = [temperature(p) for p in fem.GetNodePositionsAsArray()]
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, material, temperature=temperatures, **parameters)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, temperature=temperatures, **parameters)
     return (fem, oMesh, nodes)
 
 def Support(mbs, fem, nodes, clamped=False, atStart=False):
@@ -208,7 +209,7 @@ def Jacobians(order, materialClass, single, numericalJacobian):
             mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=[nodes[k] for k in element], materialNumber=material,
                                                  temperature=[temperatures[k] for k in element], numericalJacobian=numericalJacobian))
     else:
-        fem.CreateSolidFEM(mbs, material, nodeNumbers=nodes, temperature=temperatures, numericalJacobian=numericalJacobian)
+        CreateSolidFEM(mbs, fem, material, nodeNumbers=nodes, temperature=temperatures, numericalJacobian=numericalJacobian)
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.solution.file.write = False

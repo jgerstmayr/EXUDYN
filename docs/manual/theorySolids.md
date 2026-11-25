@@ -18,10 +18,10 @@ contact of the mesh nodes and other nonlinear effects.
 
 A mesh comes from `FEMinterface` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
 an Abaqus input file `ImportFromAbaqusInputFile`, or `CreateTetrahedralBlockMesh` for a block. `CreateSolidFEM(mbs,
-materialNumber, elementSet, ...)` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
+fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
 element set and, for a material with a history, one data node per element. A mesh of several materials is several
-objects on shared nodes, one per element set. The material is a material item, `mbs.AddMaterial(...)`
-([](#sec-item-materialsolidbasic) and the other material types). `CreateSolidTetrahedraFromFEM` adds single elements
+objects on shared nodes, one per element set. The material is a material item or the number of one,
+`mbs.AddMaterial(...)` ([](#sec-item-materialsolidbasic) and the other material types). `CreateSolidTetrahedraFromFEM` adds single elements
 on the nodes of mesh elements, e.g. an inactive element as a view of one element of the mesh (section
 {ref}`sec-theory-solids-views`).
 
@@ -218,7 +218,7 @@ stiffening of a prestressed part, which `linearKinematics` does not have -, in t
 in the trial stress of J2 plasticity, and in the stress outputs. An initial stress that is not in equilibrium - a
 traction on a free surface - makes the body move until it is; a static solution first finds that state.
 `mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, the initial stress of another model on the
-same mesh; `InitialStressFromFunction` in `exudyn.FEM` evaluates a function of the reference position at the points.
+same mesh; `InitialStressFromFunction` in `exudyn.FEM.nonlinear` evaluates a function of the reference position at the points.
 
 ## Surface pressure
 

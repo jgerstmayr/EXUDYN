@@ -7987,6 +7987,29 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-4"></a>
+### RG25.4 — the places of the 1.13.x additions, the internal names, the mutable defaults (2026-11-25, #3727)
+
+- `exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material, ...)` instead of the method (D3); `material` is a number of
+  `mbs.AddMaterial`, or a material item or dict, which the function adds. The calls in 28 files - 21 test models, 2 examples,
+  the mini example and its definition, the performance model, `test_systemJacobians.py` and the 2 benchmarks, by
+  `fem.CreateSolidFEM(mbs, ` -> `CreateSolidFEM(mbs, fem, ` and one import line each. `nonlinear` is not
+  star-imported; `__init__.py` imports it as a module (`exudyn.FEM.nonlinear`), and the documentation generator takes
+  the modules of `from . import x` too, so the functions stay on the FEM page.
+- Already in place by the move: `CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces` in
+  `mesh.py`, `CurveSamples` in `CMS.py`; `SolidElementsSurface` became `_SolidElementsSurface`.
+- D4: private in their files `VectorDiadicUnitMatrix3D`, `CyclicCompareReversed`, `FileNameToMode`,
+  `ConvertHexToTrigs`, `ConvertTetToTrigs`, the three NGsolve resorting functions, `PostProcessingModesTo/FromStorage`;
+  `Tet4` became `_Tet4` with `FiniteElement` folded in, `MaterialBaseClass` folded into `KirchhoffMaterial`.
+  `objectFFRFTest.py` draws its Hex8 elements with its own triangle table. The package `__all__` has 12 names.
+- The #3716 leftover: `FEMinterface.CheckConsistency` removed (maintainer 2026-11-25: remove it if unused; it was
+  used nowhere and only printed).
+- 28 list defaults became tuples; `CMSObjectComputeNorm` compared `nodeNumberList != []`, which a tuple default would
+  have made true - now `len(...) != 0`. The colors go to the visualization through `list(color)` or the item
+  interface, which converts.
+- The run list: the same 70 of 72 results bit for bit (the two threaded runs differ from run to run);
+  `perfSolidFEM.py` 4.906261501163526e-06 against the reference 4.906261501164709e-06 (8 threads).
+
 <a id="rg25-10"></a>
 ### RG25.10 — the user-function path of the reduced-order FFRF decoupled (2026-11-25, #3726)
 

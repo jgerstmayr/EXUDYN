@@ -25,6 +25,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 esym = exu.symbolic
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the bent cantilever
@@ -77,7 +78,7 @@ def Strip(pzt, eigenstress):
     inPzt = centroids[:, 2] > tSteel
     fem.elementSets = [{'Name': 'steel', 'ElementNumbers': np.where(~inPzt)[0]},
                        {'Name': 'pzt', 'ElementNumbers': np.where(inPzt)[0]}]
-    [oSteel, nodes] = fem.CreateSolidFEM(mbs, steel, elementSet='steel', color=[0.6, 0.6, 0.65, 1])
+    [oSteel, nodes] = CreateSolidFEM(mbs, fem, steel, elementSet='steel', color=[0.6, 0.6, 0.65, 1])
     nPoints = 4 #of the TET10
     parameters = {'numberOfIntegrationPoints': nPoints}
     if eigenstress:
@@ -85,7 +86,7 @@ def Strip(pzt, eigenstress):
         for k, x in enumerate(centroids[inPzt, 0]):
             if x < Le: S0[k*nPoints:(k + 1)*nPoints, 0:2] = -e31*Efield
         parameters['initialStress'] = S0
-    [oPzt, _] = fem.CreateSolidFEM(mbs, nPzt, elementSet='pzt', nodeNumbers=nodes, color=[0.9, 0.7, 0.2, 1], **parameters)
+    [oPzt, _] = CreateSolidFEM(mbs, fem, nPzt, elementSet='pzt', nodeNumbers=nodes, color=[0.9, 0.7, 0.2, 1], **parameters)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
         for k in range(3):

@@ -20,11 +20,10 @@ from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'ResortIndicesOfCSRmatrix', 'ResortIndicesOfNGvector', 'ResortIndicesExudyn2NGvector',
-    'MaterialBaseClass', 'KirchhoffMaterial',
+    'KirchhoffMaterial',
     ]
 
-def ResortIndicesOfCSRmatrix(mXXYYZZ, numberOfRows):
+def _ResortIndicesOfCSRmatrix(mXXYYZZ, numberOfRows):
     """resort indices of given NGsolve CSR matrix in XXXYYYZZZ format to XYZXYZXYZ format; numberOfRows must be equal to columns
     needed for import from NGsolve
     """
@@ -40,7 +39,7 @@ def ResortIndicesOfCSRmatrix(mXXYYZZ, numberOfRows):
     mXXYYZZ[:,1] = r[mXXYYZZ[:,1].astype(int)]
 
     
-def ResortIndicesOfNGvector(vXXYYZZ):
+def _ResortIndicesOfNGvector(vXXYYZZ):
     """resort indices of given NGsolve vector in XXXYYYZZZ format to XYZXYZXYZ format
     """
     #compute resorting index array [0,1,2, 3,4,5, 6,7,8] ==> [0,3,6, 1,4,7, 2,5,8]
@@ -61,7 +60,7 @@ def ResortIndicesOfNGvector(vXXYYZZ):
 
     return vNew
     
-def ResortIndicesExudyn2NGvector(vXYZXYZ):
+def _ResortIndicesExudyn2NGvector(vXYZXYZ):
     """resort indices of given Exudyun vector XYZXYZXYZ to NGsolve vector in XXXYYYZZZ format
     """
     #compute resorting index array [0,1,2, 3,4,5, 6,7,8] ==> [0,3,6, 1,4,7, 2,5,8]
@@ -87,15 +86,7 @@ def ResortIndicesExudyn2NGvector(vXYZXYZ):
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-class MaterialBaseClass:
-    """INTERNAL material base class, e.g., for FiniteElement
-    """
-    def __init__(self, youngsModulus, poissonsRatio, density):
-        self.youngsModulus = youngsModulus
-        self.poissonsRatio = poissonsRatio
-        self.density = density
-
-class KirchhoffMaterial(MaterialBaseClass):
+class KirchhoffMaterial:
     """class for representation of Kirchhoff (linear elastic, 3D and 2D) material
 
     Note:
@@ -114,7 +105,9 @@ class KirchhoffMaterial(MaterialBaseClass):
             fes: in case of materials dictionary, fes (as returned by ImportMeshFromNGsolve) has to be provided
             planeStress: set True for 2D materials (currently not used)
         """
-        super().__init__(youngsModulus, poissonsRatio, density)
+        self.youngsModulus = youngsModulus
+        self.poissonsRatio = poissonsRatio
+        self.density = density
         self.planeStress = planeStress
 
         self.useMaterials = materials is not None            
@@ -403,8 +396,8 @@ class _NGsolveMixin:
 
         nMK = M.shape[0] #get size of mass matrix; assume square matrix!
         #NGsolve sorts indices as x0x1x2...y0y1y2...z0z1z2...., but is needed as x0y0z0x1y1z1...
-        ResortIndicesOfCSRmatrix(M1, nMK)
-        ResortIndicesOfCSRmatrix(K1, nMK)
+        _ResortIndicesOfCSRmatrix(M1, nMK)
+        _ResortIndicesOfCSRmatrix(K1, nMK)
 
 
         #+++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -535,7 +528,7 @@ class _NGsolveMixin:
         eigVecs = np.zeros((nDOF, nModes))
         for i in range(nModes):
             #eigVecs[:,i] = np.array(res[1][excludeRigidBodyModes+i])
-            eigVecs[:,i] = ResortIndicesOfNGvector(np.array(res[1][excludeRigidBodyModes+i]))
+            eigVecs[:,i] = _ResortIndicesOfNGvector(np.array(res[1][excludeRigidBodyModes+i]))
         
         self.modeBasis = {'matrix':eigVecs, 'type':'NormalModes'}
         self.eigenValues = np.abs(res[0][excludeRigidBodyModes:excludeRigidBodyModes + nModes])
@@ -653,7 +646,7 @@ class _NGsolveMixin:
         mvAll.data = mvAll - KiiInv @ K * mvAll
             
         for i in range(len(mvAll)-1*rbSize):
-            modeBasis[:,i] = ResortIndicesOfNGvector(mvAll[i+1*rbSize])
+            modeBasis[:,i] = _ResortIndicesOfNGvector(mvAll[i+1*rbSize])
    
         #++++++++++++++++++++++++++++++++++++++
         #compute modes for free inner nodes:    
@@ -675,7 +668,7 @@ class _NGsolveMixin:
             if verbose: exu.Print('...ready')
     
             for i in range(nEigenModes):
-                modeBasis[:,i+nbRBE2] = ResortIndicesOfNGvector(np.array(res[1][i]))
+                modeBasis[:,i+nbRBE2] = _ResortIndicesOfNGvector(np.array(res[1][i]))
 
             self.eigenValues = np.abs(res[0][0:nEigenModes])
         else:
@@ -758,7 +751,7 @@ class _NGsolveMixin:
             for i in range(nModeVectors):
                 if verbose: exu.Print('compute stress mode ', i, 'of', nModeVectors)
                 v = modeBasis[:,i]
-                gfu.vec.FV()[:] = ResortIndicesExudyn2NGvector(v)
+                gfu.vec.FV()[:] = _ResortIndicesExudyn2NGvector(v)
                 #gfStress.Interpolate(StressFunction(ngs.Sym(ngs.Grad(gfu)), mu, lam).Compile())
                 gfStress.Set(StressFunction(ngs.Sym(ngs.Grad(gfu)), mu, lam))
                 
@@ -774,7 +767,7 @@ class _NGsolveMixin:
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, 
                                                    density, youngsModulus, poissonsRatio, 
-                                                   meshOrder=1, color=[0.9,0.4,0.4,1.]):
+                                                   meshOrder=1, color=(0.9,0.4,0.4,1.)):
         """create GenericODE2 object fully nonlinear FEM model using NGsolve; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic nonlinear FEM subsystem undergoing large deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 
         Args:
@@ -861,20 +854,20 @@ class _NGsolveMixin:
         
         #compute RHS of FEM object
         def UFforce(mbs, t, itemIndex, q, q_t):
-            u.vec[:] = ResortIndicesExudyn2NGvector(np.array(q))
+            u.vec[:] = _ResortIndicesExudyn2NGvector(np.array(q))
             a.Apply(u.vec, res)
-            resNonlin = ResortIndicesOfNGvector(-res.FV().NumPy())
+            resNonlin = _ResortIndicesOfNGvector(-res.FV().NumPy())
             return resNonlin
 
         #jacobian function for FEM object:
         #put some of the following functions into PyMatrixContainer for higher efficiency
         def UFjacobian(mbs, t, itemNumber, q, q_t, fODE2, fODE2_t):
-            u.vec[:] = ResortIndicesExudyn2NGvector(np.array(q))
+            u.vec[:] = _ResortIndicesExudyn2NGvector(np.array(q))
             a.AssembleLinearization(u.vec)
             Knonlinear = fODE2*csr_matrix( a.mat.CSR())#, copy=True )
             Kexu = _ScipySparseToTriplets(Knonlinear)
             nMK = Knonlinear.shape[0] #get size of mass matrix; assume square matrix!
-            ResortIndicesOfCSRmatrix(Kexu, nMK)
+            _ResortIndicesOfCSRmatrix(Kexu, nMK)
             MCK = exu.MatrixContainer()
             MCK.SetWithSparseMatrixCSR(nMK,nMK,Kexu)
             return MCK

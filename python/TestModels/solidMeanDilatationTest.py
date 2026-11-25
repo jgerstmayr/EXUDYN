@@ -22,6 +22,7 @@ import exudyn.graphics as graphics
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from itertools import permutations
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -137,7 +138,7 @@ def TipDeflection(meanDilatation, show=False):
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[16, 2, 2], meshOrder=2, position=[0, -a/2, -a/2])
     material = mbs.AddMaterial(MaterialSolidMooneyRivlin(density=density, c10=c10, c01=0, bulkModulus=1000*mu))
-    [oBar, nodes] = fem.CreateSolidFEM(mbs, material, meanDilatation=meanDilatation)
+    [oBar, nodes] = CreateSolidFEM(mbs, fem, material, meanDilatation=meanDilatation)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for k in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
         for c in range(3):

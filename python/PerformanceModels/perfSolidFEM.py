@@ -17,6 +17,7 @@ import exudyn as exu
 from exudyn.itemInterface import *
 from exudyn.utilities import *
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
 import testRunnerTools
@@ -34,7 +35,7 @@ for run in runs:
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[4, 1, 1], divisions=run['divisions'], meshOrder=run['order'])
     aluminium = mbs.AddMaterial(MaterialSolidNeoHooke(density=2700, youngsModulus=7e10, poissonsRatio=0.33))
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, aluminium)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, aluminium)
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)), loadVector=[0, 0, -9.81]))
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for k in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):

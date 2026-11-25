@@ -20,7 +20,8 @@ import os
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface, CreateSolidTetrahedraFromFEM
+from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -52,7 +53,7 @@ def System(fem, kind, initial=False, damping=None, **parameters):
         nodes.append(mbs.AddNode(NodePoint(referenceCoordinates=list(p), initialCoordinates=list(Deformed(p)) if initial else [0, 0, 0],
                                            initialVelocities=list(Moving(p)) if initial else [0, 0, 0])))
     if kind == 'mesh':
-        [oMesh, nodes] = fem.CreateSolidFEM(mbs, material, nodeNumbers=nodes, **parameters)
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, nodeNumbers=nodes, **parameters)
         objects = [oMesh]
     else:
         objects = [mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=[nodes[k] for k in element], materialNumber=material, **parameters))

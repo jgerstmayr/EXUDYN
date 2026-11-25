@@ -23,6 +23,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the disc
@@ -108,7 +109,7 @@ def Cube(meshOrder, loadType, tetrahedra=False, material=None, linearKinematics=
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
     if not tetrahedra:
-        [oMesh, nodes] = fem.CreateSolidFEM(mbs, nMaterial, linearKinematics=linearKinematics)
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics)
         meshes = [oMesh]
     else:
         nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p))) for p in fem.GetNodePositionsAsArray()]
@@ -175,7 +176,7 @@ fem.CreateTetrahedralBlockMesh(size=[0.5*np.pi, height, b - a], divisions=[8, 1,
 block = fem.nodes['Position'].copy() #the block onto the quarter ring: x is the angle, z the radius, y the axis
 radius = a + block[:, 2]
 fem.nodes['Position'] = np.column_stack([radius*cMath.cos(block[:, 0]), radius*cMath.sin(block[:, 0]), block[:, 1]])
-[oDisc, nodes] = fem.CreateSolidFEM(mbs, nMaterial, linearKinematics=True)
+[oDisc, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=True)
 mbs.AddLoad(LoadDistributed(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oDisc)),
                             distributedLoadType=exu.DistributedLoadType.Centrifugal, parameters=[0, 0, 0, 0, 0, omegaDisc]))
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

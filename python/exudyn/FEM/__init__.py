@@ -22,30 +22,23 @@ from .importers import *                                                        
 from .ngsolveInterface import *                                                  # noqa: F403
 from .CMS import *                                                               # noqa: F403
 from .FFRF import *                                                              # noqa: F403
-from .nonlinear import *                                                         # noqa: F403
 from .FEMcore import *                                                           # noqa: F403
+from . import nonlinear                                                          # noqa: F401 - exudyn.FEM.nonlinear, not in the star import
 
 #the public names of the package: the __all__ of the topic files in the order of the imports above, as a literal
 #for the type checkers; python/testing/test_femPublicInterface.py checks that it matches them
 __all__ = [
     #misc
-    'CompressedRowSparseToDenseMatrix', 'VectorDiadicUnitMatrix3D', 'CyclicCompareReversed',
-    'SparseTripletsToScipySparseCSR', 'FileNameToMode',
-    #mesh
-    'ConvertHexToTrigs', 'ConvertTetToTrigs', 'SolidElementsSurface',
+    'CompressedRowSparseToDenseMatrix', 'SparseTripletsToScipySparseCSR',
     #importers
     'ReadNodesFromAbaqusInp', 'ReadMatrixFromAnsysMMF', 'ReadMatrixDOFmappingVectorFromAnsysTxt',
     'ReadNodalCoordinatesFromAnsysTxt', 'ReadElementsFromAnsysTxt',
     #ngsolveInterface
-    'ResortIndicesOfCSRmatrix', 'ResortIndicesOfNGvector', 'ResortIndicesExudyn2NGvector', 'MaterialBaseClass',
     'KirchhoffMaterial',
     #CMS
-    'FiniteElement', 'Tet4', 'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection',
-    'PostProcessingModesToStorage', 'PostProcessingModesFromStorage',
+    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection',
     #FFRF
     'ObjectFFRFinterface',
-    #nonlinear
-    'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction',
     #FEMcore
     'FEMinterface',
     ]

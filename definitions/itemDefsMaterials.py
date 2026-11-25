@@ -238,7 +238,7 @@ postNewtonFunction = CreateSymbolicUserFunction(mbs, UFpostNewton, 'postNewtonUs
     `t - mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)`, so that its derivative is consistent in the
     Newton iteration; only the derivative of $\Sm$ is used. After each converged step the element writes $\hv_1$ into
     its data node (dataNodeNumber of ObjectSolidTetrahedron, dataNodeNumbers of ObjectSolidFEM, $n_h$ values per point;
-    FEMinterface.CreateSolidFEM creates them), which is $\hv_0$ of the next step. The output variable HistoryLocal gives
+    CreateSolidFEM of exudyn.FEM.nonlinear creates them), which is $\hv_0$ of the next step. The output variable HistoryLocal gives
     the history at a local position or a mesh node, from the values at the points.
 
     A state that switches - stick and slip, a crack open or closed, a damage threshold - is changed by the

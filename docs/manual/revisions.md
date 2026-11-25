@@ -204,6 +204,15 @@ converts triplets), `ConvertDenseToCompressedRowMatrix` (`scipy.sparse.csr_matri
 `from exudyn.FEM import ...` works as before. A script that imported a file of the package by its path, rather than
 `exudyn.FEM` by its name, imports `exudyn.FEM` now.
 
+**Internal names of `exudyn.FEM` removed** (#3727): `VectorDiadicUnitMatrix3D` (`np.kron(v, np.eye(3)).T`),
+`CyclicCompareReversed`, `FileNameToMode`, `ConvertHexToTrigs` and `ConvertTetToTrigs`
+(`FEMinterface.VolumeToSurfaceElements`, `GetSurfaceTriangles`), `ResortIndicesOfCSRmatrix`, `ResortIndicesOfNGvector`
+and `ResortIndicesExudyn2NGvector` (`ImportMeshFromNGsolve` sorts), `PostProcessingModesToStorage` and
+`PostProcessingModesFromStorage` (`FEMinterface.SaveToFile`, `LoadFromFile`), `Tet4`, `FiniteElement` and
+`MaterialBaseClass` (`ComputePostProcessingModes`; `ObjectSolidTetrahedron`, `ObjectSolidFEM` and the material items),
+and `FEMinterface.CheckConsistency`, which only printed. The default arguments of the functions of `exudyn.FEM` that
+were lists are tuples.
+
 **`ComputeHurtyCraigBamptonModes` checks its weights** (#3722): `boundaryNodesWeights` that do not fit
 `boundaryNodesList` raise a ValueError; the check never ran, and wrong weights failed later with an IndexError or gave
 wrong modes.
@@ -449,9 +458,10 @@ strain and the second Piola-Kirchhoff stress (#3529).
 elements given as rows of mesh node numbers, the mass as sparse triplets, the work of the residual, the Jacobian and the
 mass matrix split into tasks of `elementsPerTask` elements, which run on all threads together with the other items.
 `MarkerSuperElementPosition`, `MarkerSuperElementRigid`, `MarkerBodyMass` and `LoadMassProportional` act on it, and
-the strains and stresses are averaged at the mesh nodes, for sensors and contour colors. `FEMinterface.CreateSolidFEM`
-adds a mesh of a `FEMinterface`, `CreateTetrahedralBlockMesh` makes the mesh of a block without a mesher, and
-`exudyn.FEM.CreateSolidTetrahedraFromFEM` adds single `ObjectSolidTetrahedron` on elements of a mesh, for example as
+the strains and stresses are averaged at the mesh nodes, for sensors and contour colors.
+`exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material)` adds a mesh of a `FEMinterface`,
+`FEMinterface.CreateTetrahedralBlockMesh` makes the mesh of a block without a mesher, and
+`exudyn.FEM.nonlinear.CreateSolidTetrahedraFromFEM` adds single `ObjectSolidTetrahedron` on elements of a mesh, for example as
 views for the stress at a point. The single element now computes with the coordinates of its nodes, the displacements,
 instead of differences of positions, which lowers the residual of round-off; for steel it was above the default
 tolerance of Newton's method (#3531). A load on `MarkerSuperElementPosition` or `MarkerSuperElementRigid` is
@@ -464,7 +474,7 @@ mean dilatation of each element, one pressure per element, so that nearly incomp
 `MaterialSolidBasic` is J2 plasticity with linear isotropic hardening, additive in the Green-Lagrange strain;
 `ObjectSolidTetrahedron` keeps the plastic strain of its integration points in a `NodeGenericData` (`dataNodeNumber`),
 computes the stress by the radial return with the consistent tangent and writes the history after each step (#3545); `ObjectSolidFEM` takes it with one data node per element
-(`dataNodeNumbers`), which `FEMinterface.CreateSolidFEM` adds; the stress outputs include the plastic strain (#3550).
+(`dataNodeNumbers`), which `CreateSolidFEM` adds; the stress outputs include the plastic strain (#3550).
 
 **Viscoelasticity**: `LawViscoelasticMaxwell` (`shearModuli`, `relaxationTimes`) in the group `viscoelasticity` of every
 material type is generalized Maxwell viscoelasticity: branches of a spring and a dashpot on the deviatoric strain,
@@ -599,7 +609,7 @@ theoryModal.md, *The rotation of an interface in joints*.
 point of the elements) and of `ObjectSolidTetrahedron` (6 values per point) is an initial second Piola-Kirchhoff stress
 $\mathbf{S}_0$ added to the stress of the law - in the forces, the geometric stiffness (the stress stiffening of a
 prestressed part), the strain energy, the trial stress of `LawPlasticityJ2` and the outputs. A residual or prestress
-given as a field is evaluated at the points by `exudyn.FEM.InitialStressFromFunction`; `mbs.GetObjectOutputIntegrationPoints`
+given as a field is evaluated at the points by `exudyn.FEM.nonlinear.InitialStressFromFunction`; `mbs.GetObjectOutputIntegrationPoints`
 gives the positions, strains and stresses at the integration points, also as the initial stress of another model on
 the same mesh. An initial stress that is not in equilibrium is brought there by a static solution first (#3597).
 

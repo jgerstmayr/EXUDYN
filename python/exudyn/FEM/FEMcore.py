@@ -16,12 +16,11 @@ import exudyn.itemInterface as eii
 from exudyn.rigidBodyUtilities import ComputeSkewMatrix, RigidBodyInertia
 import numpy as np
 import scipy.sparse
-from .CMS import PostProcessingModesFromStorage, PostProcessingModesToStorage, _CMSMixin
+from .CMS import _PostProcessingModesFromStorage, _PostProcessingModesToStorage, _CMSMixin
 from .importers import _ImportMixin
-from .mesh import SolidElementsSurface, _MeshMixin
-from .misc import CompressedRowSparseToDenseMatrix, FileNameToMode
+from .mesh import _MeshMixin
+from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode
 from .ngsolveInterface import _NGsolveMixin
-from .nonlinear import _SolidPointsPerElement
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -154,7 +153,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                 exu.diagnostics.Warn('FEM.dictionaryKey', 'FEMinterface.SetWithDictionary: key '+item+' not found in dictionary')
         
         #the file stores the outputVariableType by name since #2471; older files hold the enum
-        self.postProcessingModes = PostProcessingModesFromStorage(self.postProcessingModes)
+        self.postProcessingModes = _PostProcessingModesFromStorage(self.postProcessingModes)
 
         self.ConvertElementsLists2Numpy() #if loading old format
         self.ConvertSurfaceLists2Numpy()  #if loading old format
@@ -174,7 +173,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         Note:
             test with 10-node tets and 86154 nodes, 50752 elements and 20 modes (incl. stress modes) gives the timings for save+load: [PKL: 0.76s, HDF5: 0.69s] and file sizes [PKL: 580MB, HDF5: 581MB]
         """
-        [fileName, fileExtension, mode] = FileNameToMode(fileName, mode)
+        [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
 
         CreateDirectoryForFile(fileName+fileExtension) #(#2493)
 
@@ -182,7 +181,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         data['fileVersion'] = fileVersion
         data['type']  = 'FEMinterface'
         #by NAME, so that the file can be read by any exudyn module, #2471
-        data['postProcessingModes'] = PostProcessingModesToStorage(self.postProcessingModes)
+        data['postProcessingModes'] = _PostProcessingModesToStorage(self.postProcessingModes)
 
         if mode == 'NPZ':
             np.savez(fileName + fileExtension, **data)
@@ -209,7 +208,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         Returns:
             loads data into fem (note that existing values are not overwritten!); returns file version or None if version is not available
         """
-        [fileName, fileExtension, mode] = FileNameToMode(fileName, mode)
+        [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
 
         fileVersion = None
         try:
@@ -337,7 +336,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         self.stiffnessMatrix *= factor
 
         
-    def AddElasticSupportAtNode(self, nodeNumber, springStiffness=[1e8,1e8,1e8]):
+    def AddElasticSupportAtNode(self, nodeNumber, springStiffness=(1e8,1e8,1e8)):
         """modify stiffness matrix to add elastic support (joint, etc.) to a node; nodeNumber zero based (as everywhere in the code...)
         springStiffness must have length according to the node size
         """
@@ -369,7 +368,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                                                                         shape=self.massMatrix.shape).tocsr()
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def CreateLinearFEMObjectGenericODE2(self, mbs, color=[0.9,0.4,0.4,1.]):
+    def CreateLinearFEMObjectGenericODE2(self, mbs, color=(0.9,0.4,0.4,1.)):
         """create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 
         Args:
@@ -402,68 +401,3 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                                                         ))
         return [oGenericODE2, allNodeList]
 
-    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def CreateSolidFEM(self, mbs, materialNumber, elementSet=None, nodeNumbers=None, color=[0.9,0.4,0.4,1.], **parameters):
-        """add the tetrahedra of the mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on
-        NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword
-        arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a
-        material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element
-        for the history, as dataNodeNumbers
-
-        Args:
-            mbs: the system to which the nodes and the object are added
-            materialNumber: the material item, e.g. of mbs.AddMaterial(MaterialSolidBasic(...))
-            elementSet: None for all elements, or the name or the index of an element set (GetSolidElements); several
-                element sets, e.g. of several materials, are several objects on the same nodes
-            nodeNumbers: None: a NodePoint is added for every node of the mesh; or the node list a former call
-                returned, so that the objects share their nodes
-            color: the color of the drawn surface
-
-        Returns:
-            [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes,
-            in the order of fem.nodes['Position']
-
-        Example:
-            fem = FEMinterface()
-            fem.ImportMeshFromNGsolve(mesh, meshOrder=2)
-            steel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
-            [oMesh, nodes] = fem.CreateSolidFEM(mbs, steel)
-        """
-        if nodeNumbers is None:
-            nodeNumbers = [mbs.AddNode(eii.NodePoint(referenceCoordinates=list(p))) for p in self.GetNodePositionsAsArray()]
-        elif len(nodeNumbers) != self.NumberOfNodes():
-            raise ValueError('FEMinterface.CreateSolidFEM: nodeNumbers must have one node per mesh node')
-        elements = self.GetSolidElements(elementSet)
-        used = np.unique(elements)                       #the mesh nodes of the object
-        local = -np.ones(self.NumberOfNodes(), dtype=int)
-        local[used] = np.arange(len(used))
-        triangles = SolidElementsSurface(elements)
-        if 'dataNodeNumbers' not in parameters:
-            nHistory = mbs.GetMaterialHistorySize(materialNumber) #per integration point
-            if nHistory != 0:
-                nData = nHistory*_SolidPointsPerElement(elements.shape[1], parameters.get('numberOfIntegrationPoints', 0))
-                parameters['dataNodeNumbers'] = [mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData,
-                                                                                 initialCoordinates=[0.]*nData))
-                                                 for e in range(len(elements))]
-        oSolidFEM = mbs.AddObject(eii.ObjectSolidFEM(nodeNumbers=[int(nodeNumbers[k]) for k in used],
-                                                     elementNodes=local[elements], materialNumber=materialNumber,
-                                                     visualization=eii.VObjectSolidFEM(triangleMesh=local[triangles], color=color),
-                                                     **parameters))
-        return [oSolidFEM, list(nodeNumbers)]
-
-    def CheckConsistency(self):
-        """perform some consistency checks
-        """
-        nNodes = self.NumberOfNodes()
-        #nNodes = len(self.nodes['Position']) #old
-        (rows,columns) = self.massMatrix.shape if self.massMatrix is not None else (0, 0)
-        if rows != nNodes*3:
-            exu.Print("ERROR: CheckConsistency: massMatrix rows different from nodes coordinates dimension")
-        if columns != nNodes*3:
-            exu.Print("ERROR: CheckConsistency: massMatrix columns different from nodes coordinates dimension")
-
-        (rows,columns) = self.stiffnessMatrix.shape if self.stiffnessMatrix is not None else (0, 0)
-        if rows != nNodes*3:
-            exu.Print("ERROR: CheckConsistency: stiffnessMatrix rows different from nodes coordinates dimension")
-        if columns != nNodes*3:
-            exu.Print("ERROR: CheckConsistency: stiffnessMatrix columns different from nodes coordinates dimension")

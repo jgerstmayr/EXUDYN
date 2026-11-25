@@ -19,6 +19,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.materials import MaterialName, StandardMaterial, standardMaterialData
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -57,7 +58,7 @@ for materialName in [MaterialName.Copper, MaterialName.Titanium]:
     nMaterial = mbs.AddMaterial(StandardMaterial(materialName))
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[0.2, 0.02, 0.02], divisions=[8, 1, 1], meshOrder=2, position=[0, 0, 0])
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, nMaterial, linearKinematics=True)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=True)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
         for k in range(3):

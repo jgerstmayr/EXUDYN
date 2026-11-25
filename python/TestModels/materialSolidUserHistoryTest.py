@@ -22,6 +22,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 esym = exu.symbolic
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the plastic cantilever
@@ -86,7 +87,7 @@ def Cantilever(material, numberOfThreads=1):
     nMaterial = mbs.AddMaterial(material)
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[8, 2, 2], meshOrder=1, position=[0, 0, 0])
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, nMaterial, elementsPerTask=8)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, elementsPerTask=8)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
         for k in range(3):

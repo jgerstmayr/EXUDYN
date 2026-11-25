@@ -30,6 +30,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the bar pulled beyond the yield stress
 
@@ -67,7 +68,7 @@ def Model(meshOrder, dataNodeNumbers=None, density=density):
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
     parameters = {} if dataNodeNumbers is None else {'dataNodeNumbers': dataNodeNumbers}
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, material, linearKinematics=True, **parameters)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True, **parameters)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for k in range(3):
         for i in fem.GetNodesInPlane([0, 0, 0], list(np.eye(3)[k])):

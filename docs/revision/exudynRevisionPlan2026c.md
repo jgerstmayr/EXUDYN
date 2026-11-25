@@ -59,7 +59,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    dilatation, J2 plasticity (also at unloading), generalized Maxwell viscoelasticity, the surface pressure and a
    plasticity example exist, and MarkerSuperElementRigid on large rotations is decided and studied; the outputs,
    the distributed loads and the user material law MaterialSolidUser too; open: the rest of the
-   materials (RG22.3: the sections, decided 2026-11-25 (RG22.3.5.1-.4), FEMinterface, the heat equation; the standard materials exist). Before 1.14 also the FEM module as a package (RG25), with the places of the 1.13.x additions.
+   materials (RG22.3: the sections, decided 2026-11-25 (RG22.3.5.1-.4), FEMinterface, the heat equation; the standard materials exist). Before 1.14 also the rest of RG25: exudyn.FEM is a package with the 1.13.x additions in their places and the user-function path of the reduced FFRF decoupled; open the material arguments (RG25.6), the matrices from ObjectSolidFEM (RG25.7) and the TET10 interface weights (RG25.8), which the interface elements of RG24 (RG24.2, RG24.3: FlexibleIE first) build on.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
    MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one.
@@ -112,7 +112,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG24.7 Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
   - RG24.8 The curve-surface and the surface-surface contact, single items
 - **RG25** The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes
-  - RG25.4 The places of the 1.13.x additions: nonlinear.CreateSolidFEM and the solid helpers, the block mesh and the solid faces in mesh.py, CurveSamples in CMS.py; the D4 removals with their revisions.md entry; the mutable defaults
   - RG25.6 The material arguments in every FEM function; KirchhoffMaterial in ngsolveInterface.py under its name (D5), with RG22.3.6
   - RG25.7 FEMinterface.ComputeMassAndStiffnessMatrices(material) from ObjectSolidFEM, checked against NGsolve
   - RG25.8 Consistent TET10 interface weights for every mesh source
@@ -143,7 +142,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG22 | OPEN | 9 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 3 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 7 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
-| RG25 | OPEN | 4 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
+| RG25 | OPEN | 3 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
 
 ## **CLOSED_RG1** Release and publication
@@ -6864,9 +6863,11 @@ docs/dev/design/FEMredesign.md sections 2, 3, 15; D1, D2.
 
 Done 2026-11-25 (#3725): FEM.py split into FEMcore, mesh, misc, importers, ngsolveInterface, CMS, FFRF, nonlinear with the mixins of FEMinterface; one documentation page with the same anchors; 70 of 72 runs of the run list identical bit for bit, the 2 others threaded and differing from run to run. [log](exudynRevisionLog2026c.md#rg25-3)
 
-### **OPEN_RG25.4** The places of the 1.13.x additions: nonlinear.CreateSolidFEM and the solid helpers, the block mesh and the solid faces in mesh.py, CurveSamples in CMS.py; the D4 removals with their revisions.md entry; the mutable defaults
+### **CLOSED_RG25.4** The places of the 1.13.x additions: nonlinear.CreateSolidFEM and the solid helpers, the block mesh and the solid faces in mesh.py, CurveSamples in CMS.py; the D4 removals with their revisions.md entry; the mutable defaults
 
 docs/dev/design/FEMredesign.md sections 3, 10, 15; D3, D4.
+
+Done 2026-11-25 (#3727): exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material) with its call sites; the internal names of 1.13.6 private, FEMinterface.CheckConsistency removed, revisions.md names the replacements; list defaults as tuples; the run list unchanged. [log](exudynRevisionLog2026c.md#rg25-4)
 
 ### **CLOSED_RG25.5** ComputeHurtyCraigBamptonModes: the check of the weights against the node lists never runs
 

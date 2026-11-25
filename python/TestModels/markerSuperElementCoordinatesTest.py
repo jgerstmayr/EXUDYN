@@ -21,6 +21,7 @@
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 import time
 
@@ -47,7 +48,7 @@ def Solve(onView, storeSolution=False):
     for k in range(2):
         fem = FEMinterface()
         fem.CreateTetrahedralBlockMesh(size=[L/2, h, h], divisions=divisions, meshOrder=2, position=[k*L/2, -h/2, -h/2])
-        [oMesh, nodes] = fem.CreateSolidFEM(mbs, material)
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
         for x in [k*L/2, (k+1)*L/2]:
             face = list(fem.GetNodesInPlane([x, 0, 0], [1, 0, 0]))
             weights = list(fem.GetNodeWeightsFromSurfaceAreas(face))

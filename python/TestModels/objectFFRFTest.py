@@ -356,10 +356,11 @@ def UFmassGenericODE2(mbs, t, itemIndex, q, q_t):
     return Mnew
 
 
-#convert elements to triangles for drawing:
+#convert the Hex8 elements to triangles for drawing, two per face:
+hexTrigs = [[0,1,2], [0,2,3], [6,5,4], [6,4,7], [0,4,1], [1,4,5], [1,5,2], [2,5,6], [2,6,3], [3,6,7], [3,7,0], [0,7,4]]
 trigList = []
 for element in elements:
-    trigList += ConvertHexToTrigs(element)
+    trigList += [[element[i] for i in trig] for trig in hexTrigs]
 trigList = np.array(trigList) 
 #exu.Print("trig list=", trigList)
 #exu.Print("trig list size=", trigList.shape)

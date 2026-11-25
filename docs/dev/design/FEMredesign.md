@@ -89,8 +89,7 @@ python/exudyn/FEM/
     __init__.py          the public names (__all__), from the topic files
     FEMcore.py           class FEMinterface (composed of the mixins), __init__ with all data members,
                          Get/SetDictionary, Save/LoadFromFile, Get/Scale matrices, node masses and supports,
-                         NumberOf..., GetNodePositions..., GetRigidBodyInertia, CreateLinearFEMObjectGenericODE2,
-                         CheckConsistency
+                         NumberOf..., GetNodePositions..., GetRigidBodyInertia, CreateLinearFEMObjectGenericODE2
     mesh.py              _MeshMixin: node selection, surfaces, node weights, solid elements and faces, block mesh
     misc.py              sparse helpers, file-mode helper, SciPy checks (private where internal)
     importers.py         _ImportMixin and functions: Abaqus, Ansys
@@ -145,7 +144,8 @@ move (D4); **priv**: renamed with a leading underscore in its file.
 `NumpyArray2ListOfLists`, `GetDictionary`, `SetWithDictionary`, `SaveToFile`, `LoadFromFile`, `GetMassMatrix`,
 `GetStiffnessMatrix`, `ScaleMassMatrix`, `ScaleStiffnessMatrix`, `AddElasticSupportAtNode`, `AddNodeMass`,
 `NumberOfNodes`, `NumberOfCoordinates`, `GetNodePositionsAsArray`, `GetNodePositionsMean`, `GetRigidBodyInertia`,
-`CreateLinearFEMObjectGenericODE2`, `CheckConsistency`.
+`CreateLinearFEMObjectGenericODE2`. `CheckConsistency` is removed (maintainer 2026-11-25: used nowhere; it only
+printed).
 
 ### 3.2 `mesh.py` (`_MeshMixin`)
 
@@ -301,7 +301,7 @@ its `AddObjectFFRFreducedOrder` calls the same code with the same argument names
 ### 4.8 The data of `FEMinterface` (1.14.x)
 
 - `nodes` is a dict of node types, but every function requires exactly one `'Position'` set: documented as the only
-  type, checked in `CheckConsistency`.
+  type, checked where the mesh is set.
 - Sets: `nodeSets`, `elementSets`, and new `surfaceSets` - faces as `[element, face]` rows, the form of
   `GetSolidElementFaces` and of `pressureFaces` of `ObjectSolidFEM` - for pressures, ties and interfaces;
   `GetNodeSet(name)` and set operations.
@@ -565,7 +565,7 @@ bulk, MED, binary formats) are left to the user's own conversion, e.g. to Abaqus
 | fixed-base reduced superelements | CMS without floating frame for foundations and housings | CMS.py |
 | interface reduction | for large or many interfaces | CMS.py |
 | structured meshes | cylinder/tube, extrusion and revolution of a triangulation, TET4 to TET10, refinement | mesh.py |
-| mesh checks | inverted and degenerate elements, unused and duplicate nodes, connected components, in `CheckConsistency` | mesh.py |
+| mesh checks | inverted and degenerate elements, unused and duplicate nodes, connected components, as a check function returning True/False with `verbose` | mesh.py |
 | hexahedra, wedges | import and surface; elements when `ObjectSolidHexahedron` exists | mesh.py, nonlinear.py |
 | thermal | thermal load cases of reduced bodies; temperature fields once the heat equation exists (RG22.3.8) | CMS.py, nonlinear.py |
 | units | `fem.ScaleGeometry(factor)` for mm-t-s meshes | FEMcore.py |

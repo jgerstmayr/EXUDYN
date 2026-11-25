@@ -34,6 +34,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
 import numpy as np
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 esym = exu.symbolic
 
@@ -125,7 +126,7 @@ def Cantilever(material, linearKinematics=False, temperature=False, numberOfThre
     parameters = dict(linearKinematics=linearKinematics, elementsPerTask=1) #a task per element, for the threads
     if temperature: #a temperature linear in x
         parameters['temperature'] = [T0 + (T1 - T0)*p[0] for p in positions]
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, nMaterial, **parameters)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, **parameters)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
         for k in range(3):

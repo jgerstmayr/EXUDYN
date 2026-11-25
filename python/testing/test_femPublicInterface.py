@@ -34,8 +34,14 @@ removedNames = {
     'WarnNumpy2', 'CheckForSciPyAndWarn', 'CheckForSciPyAndError', 'CheckForSciPyMatrix', 'MapSparseMatrixIndices',
     'AddEntryToCompressedRowSparseArray', 'CSRtoRowsAndColumns', 'CSRtoScipySparseCSR', 'ScipySparseCSRtoCSR',
     'ConvertDenseToCompressedRowMatrix',
+    #internal helpers, private in their files
+    'VectorDiadicUnitMatrix3D', 'CyclicCompareReversed', 'FileNameToMode', 'ConvertHexToTrigs', 'ConvertTetToTrigs',
+    'ResortIndicesOfCSRmatrix', 'ResortIndicesOfNGvector', 'ResortIndicesExudyn2NGvector',
+    'PostProcessingModesToStorage', 'PostProcessingModesFromStorage', 'MaterialBaseClass', 'FiniteElement', 'Tet4',
     }
-removedMethods = set()
+removedMethods = {
+    ('FEMinterface', 'CheckConsistency'),
+    }
 
 
 def Signature(function):
@@ -76,6 +82,14 @@ def test_removedNamesAreGone():
 
 def test_allNamesExist():
     assert [name for name in FEM.__all__ if not hasattr(FEM, name)] == []
+
+
+def test_nonlinear():
+    """the functions of ObjectSolidFEM are in exudyn.FEM.nonlinear, which the star import does not give"""
+    import exudyn.FEM.nonlinear as nonlinear
+    for name in ['CreateSolidFEM', 'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction']:
+        assert hasattr(nonlinear, name) and name not in FEM.__all__
+    assert not hasattr(FEM.FEMinterface, 'CreateSolidFEM')
 
 
 def test_allOfThePackage():

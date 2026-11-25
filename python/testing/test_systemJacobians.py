@@ -492,6 +492,7 @@ def test_aConstantMassProportionalLoadAddsNothingToTheJacobian(gravityOn):
     """LoadMassProportional on ObjectSolidFEM does not depend on the coordinates and is not differentiated; on a rigid
     body with its center of mass off the reference point it is, and the Jacobian is that of the numerical derivative"""
     from exudyn.FEM import FEMinterface
+    from exudyn.FEM.nonlinear import CreateSolidFEM
     jacobians = []
     for withLoad in [False, True]:
         SC = exu.SystemContainer()
@@ -499,7 +500,7 @@ def test_aConstantMassProportionalLoadAddsNothingToTheJacobian(gravityOn):
         material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=1e5, poissonsRatio=0.3, density=1000))
         fem = FEMinterface()
         fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[2, 1, 1], meshOrder=1)
-        [oMesh, nodes] = fem.CreateSolidFEM(mbs, material)
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
         body = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.4, 0.2, 0.1]).Translated([0.1, 0.05, 0]),
                                    referencePosition=[2, 0, 0], gravity=[0, 0, 0], create2D=False)
         if withLoad:

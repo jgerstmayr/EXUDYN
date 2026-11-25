@@ -20,29 +20,22 @@ import exudyn.cMath as cMath
 from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, GetRigidBodyNode, Skew, StrNodeType2NodeType
 import numpy as np
 from enum import Enum
-from .misc import CompressedRowSparseToDenseMatrix, FileNameToMode
+from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode
 from .ngsolveInterface import KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'FiniteElement', 'Tet4', 'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface',
-    'HCBstaticModeSelection', 'PostProcessingModesToStorage', 'PostProcessingModesFromStorage',
+    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection',
     ]
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-class FiniteElement:
-    """finite element base class for lateron implementations of other finite elements
-    """
-    def __init__(self, material):
-        self.material = material
-    
-class Tet4(FiniteElement):
+class _Tet4:
     """simplistic 4-noded tetrahedral interface to compute strain/stress at nodal points
     """
     def __init__(self, material):
-        super().__init__(material)
-    
+        self.material = material
+
     #return (per node) linearized strain, linearized stress, reference B-matrix and deformation gradient
     def ComputeMatrices(self, nodalReferenceCoordinates, nodalDisplacements):
         #following routines implemented according to implementation in AMFE (TU-Munich):
@@ -94,7 +87,7 @@ class Tet4(FiniteElement):
 
 
 
-def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', nodeNumberList=[]):
+def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', nodeNumberList=()):
     """compute current (max, min, ...) value for chosen ObjectFFRFreducedOrder object (CMSobject) with exu.OutputVariableType. The function operates on nodal values. This is a helper function, which can be used to conveniently compute output quantities of the CMSobject efficiently and to use it in sensors
 
     Args:
@@ -144,7 +137,7 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
         raise ValueError("CMSObjectComputeNorm: illegal outputVariableType")
 
     #restrict evaluation to given nodes
-    if nodeNumberList != []:
+    if len(nodeNumberList) != 0:
         values = values[nodeNumberList]
 
     if norm == 'max':
@@ -331,7 +324,7 @@ class ObjectFFRFreducedOrderInterface:
             stores file
         """
 
-        [fileName, fileExtension, mode] = FileNameToMode(fileName, None)
+        [fileName, fileExtension, mode] = _FileNameToMode(fileName, None)
 
         CreateDirectoryForFile(fileName+fileExtension) #(#2493)
 
@@ -359,7 +352,7 @@ class ObjectFFRFreducedOrderInterface:
         Returns:
             loads data into fem (note that existing values are not overwritten!)
         """
-        [fileName, fileExtension, mode] = FileNameToMode(fileName, mode)
+        [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
         
             
         
@@ -381,7 +374,7 @@ class ObjectFFRFreducedOrderInterface:
 
     #the rigid body node and the node of the modal coordinates of the object, for both ways of adding it
     def _AddNodes(self, mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name,
-                  eulerParametersRef=[]):
+                  eulerParametersRef=()):
         #check chosen rotation parameterization:
         if len(rotationMatrixRef) == 0 and len(eulerParametersRef) == 0:
             rotationMatrixRef=np.diag([1,1,1])
@@ -473,11 +466,11 @@ class ObjectFFRFreducedOrderInterface:
                 'loadGravity':self.loadGravity}
 
     def AddObjectFFRFreducedOrder(self, mbs, 
-                                  positionRef=[0,0,0], initialVelocity=[0,0,0], 
-                                  rotationMatrixRef=[], initialAngularVelocity=[0,0,0],
+                                  positionRef=(0,0,0), initialVelocity=(0,0,0), 
+                                  rotationMatrixRef=(), initialAngularVelocity=(0,0,0),
                                   massProportionalDamping = 0, stiffnessProportionalDamping = 0,
-                                  gravity = [0,0,0],
-                                  color=[0.1,0.9,0.1,1.], name=''):
+                                  gravity = (0,0,0),
+                                  color=(0.1,0.9,0.1,1.), name=''):
         """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(...)
 
         Args:
@@ -531,15 +524,15 @@ class ObjectFFRFreducedOrderInterface:
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #the user-function path: the code is in exudyn.FEM.FFRF
     def AddObjectFFRFreducedOrderWithUserFunctions(self, exu, mbs, 
-                                                  positionRef=[0,0,0], 
-                                                  initialVelocity=[0,0,0], 
-                                                  rotationMatrixRef=[], 
-                                                  initialAngularVelocity=[0,0,0],
-                                                  gravity=[0,0,0],
+                                                  positionRef=(0,0,0), 
+                                                  initialVelocity=(0,0,0), 
+                                                  rotationMatrixRef=(), 
+                                                  initialAngularVelocity=(0,0,0),
+                                                  gravity=(0,0,0),
                                                   UFforce=0, UFmassMatrix=0,
                                                   massProportionalDamping = 0, stiffnessProportionalDamping = 0,
-                                                  color=[0.1,0.9,0.1,1.],
-                                                  eulerParametersRef=[],
+                                                  color=(0.1,0.9,0.1,1.),
+                                                  eulerParametersRef=(),
                                                   name=''):
         r"""add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; use this function with userfunctions=0 in order to use internal C++ functionality, which is approx. 10x faster; implementation of userfunctions also available for rotation vector (Lie group formulation), which needs further testing
 
@@ -611,7 +604,7 @@ class HCBstaticModeSelection(Enum):
 #exudynCPPfast then fails with 'type "Real" is already registered', so the data cannot be read at
 #all by a second module. The file stores the NAME instead, and the value is converted back on
 #load, so nothing changes for the object in memory (#2471).
-def PostProcessingModesToStorage(postProcessingModes):
+def _PostProcessingModesToStorage(postProcessingModes):
     """replace the outputVariableType enum by its name, on a COPY; used before writing a file"""
     if not isinstance(postProcessingModes, dict) or 'outputVariableType' not in postProcessingModes:
         return postProcessingModes
@@ -619,7 +612,7 @@ def PostProcessingModesToStorage(postProcessingModes):
     storedModes['outputVariableType'] = str(storedModes['outputVariableType'])
     return storedModes
 
-def PostProcessingModesFromStorage(postProcessingModes):
+def _PostProcessingModesFromStorage(postProcessingModes):
     """turn the outputVariableType name back into the enum; files written before #2471 hold the
     enum itself and are left as they are"""
     if not isinstance(postProcessingModes, dict) or 'outputVariableType' not in postProcessingModes:
@@ -856,7 +849,7 @@ class _CMSMixin:
                                   nEigenModes, 
                                   useSparseSolver = True,
                                   computationMode = HCBstaticModeSelection.RBE2,
-                                  boundaryNodesWeights = [],
+                                  boundaryNodesWeights = (),
                                   excludeRigidBodyMotion = True,
                                   RBE3secondMomentOfAreaWeighting = True,
                                   numberOfRigidBodyModes = None,
@@ -1315,7 +1308,7 @@ class _CMSMixin:
                 elemRefCoords[cnt*3:cnt*3+3] = nodes[ind,:]
                 displacements[cnt*3:cnt*3+3] = modes[ind*3:ind*3+3,iMode]
                 
-            tet=Tet4(material) #all material is the same ...
+            tet=_Tet4(material) #all material is the same ...
             [Ev4, Sv4, B0, grad]=tet.ComputeMatrices(elemRefCoords, displacements)
 
             #now write stresses into stress modes

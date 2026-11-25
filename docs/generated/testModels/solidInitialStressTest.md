@@ -32,7 +32,8 @@ You can view and download this file on Github: [solidInitialStressTest.py](https
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface, CreateSolidTetrahedraFromFEM, InitialStressFromFunction
+from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM, InitialStressFromFunction
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the ring
@@ -61,7 +62,7 @@ def StaticSettings():
 def Mesh(mbs, size, divisions, material, **parameters):
     fem = FEMinterface()
     fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=2, position=[0, 0, 0])
-    [oMesh, nodes] = fem.CreateSolidFEM(mbs, material, **parameters)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, **parameters)
     return fem, oMesh, nodes
 
 def Fix(mbs, mGround, node, coordinates):
@@ -145,7 +146,7 @@ fem = FEMinterface()
 fem.CreateTetrahedralBlockMesh(size=[arcAngle, width, thickness], divisions=[40, 1, 1], meshOrder=2, position=[0, 0, -0.5*thickness])
 block = fem.nodes['Position'].copy()
 fem.nodes['Position'] = np.column_stack([(radius + block[:, 2])*cMath.cos(block[:, 0]), (radius + block[:, 2])*cMath.sin(block[:, 0]), block[:, 1]])
-[oRing, nodesRing] = fem.CreateSolidFEM(mbsRing, material)
+[oRing, nodesRing] = CreateSolidFEM(mbsRing, fem, material)
 mGround = mbsRing.AddMarker(MarkerNodeCoordinate(nodeNumber=mbsRing.AddNode(NodePointGround()), coordinate=0))
 X = fem.nodes['Position']
 nearest = lambda p: int(np.argmin(np.sqrt(np.sum((X - np.array(p))**2, axis=1))))

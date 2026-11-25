@@ -31,6 +31,7 @@ You can view and download this file on Github: [solidFEMPlasticClip.py](https://
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
@@ -68,7 +69,7 @@ def AddClip(plastic, offset):
     r = radius + block[:, 2]
     fem.nodes['Position'] = np.column_stack([offset[0] + r*cMath.cos(angle), offset[1] + r*cMath.sin(angle),
                                              offset[2] + block[:, 1]])
-    [oClip, nodes] = fem.CreateSolidFEM(mbs, material, color=[0.6, 0.6, 0.7, 1.])
+    [oClip, nodes] = CreateSolidFEM(mbs, fem, material, color=[0.6, 0.6, 0.7, 1.])
 
     for k in clampedEnd:
         for c in range(3):

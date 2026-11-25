@@ -20,6 +20,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
 L, a = 2., 0.2                      #length and the side of the square section
@@ -40,7 +41,7 @@ mbs = SC.AddSystem()
 fem = FEMinterface()
 fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[20*meshRefinement, 2*meshRefinement, 2*meshRefinement], meshOrder=2, position=[0, -a/2, -a/2])
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=0))
-[oBar, nodes] = fem.CreateSolidFEM(mbs, material)
+[oBar, nodes] = CreateSolidFEM(mbs, fem, material)
 exu.Print('the bar:', len(fem.GetSolidElements()), 'TET10,', len(nodes), 'nodes')
 
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

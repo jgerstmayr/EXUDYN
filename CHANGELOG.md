@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 844 | 1.13.913 |
+| 1.13 | Newborn | 845 | 1.13.914 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.914** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The 1.13.x additions of exudyn.FEM in their places: nonlinear.CreateSolidFEM(mbs, fem, material); the internal names removed (#3727)
+  - description: The method FEMinterface.CreateSolidFEM (added after 1.13.6) becomes the function exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material, ...), which also takes a material item or its dict; CreateSolidTetrahedraFromFEM and InitialStressFromFunction are in exudyn.FEM.nonlinear, which is not star-imported. The internal names of 1.13.6 (VectorDiadicUnitMatrix3D, CyclicCompareReversed, FileNameToMode, ConvertHexToTrigs, ConvertTetToTrigs, the NGsolve resorting functions, MaterialBaseClass, FiniteElement, Tet4, PostProcessingModesToStorage/FromStorage) become private and FEMinterface.CheckConsistency, used nowhere, is removed; revisions.md names the replacements. Mutable default arguments become tuples.
+  - **notes:** exudyn.FEM.nonlinear.CreateSolidFEM(mbs, fem, material, ...) adds a mesh as ObjectSolidFEM and takes the material as a number, an item or a dict; with CreateSolidTetrahedraFromFEM and InitialStressFromFunction it is in exudyn.FEM.nonlinear, outside the star import. The internal names of 1.13.6 are private and FEMinterface.CheckConsistency is removed - revisions.md names the replacements -; the list defaults of exudyn.FEM are tuples. revision2026c step RG25.4
+  - date resolved: **2026-11-25 17:31**, date raised: 2026-11-25
 - **1.13.913** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The user-function path of the reduced-order FFRF decoupled from the C++ path (#3726)
   - description: ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder adds the object computed in C++ on its own, instead of calling the user-function method without user functions; the code of AddObjectFFRFreducedOrderWithUserFunctions, UFmassFFRFreducedOrder and UFforceFFRFreducedOrder moves to functions of exudyn.FEM.FFRF, with the matrices only they need; the methods stay as calls of these functions, so existing scripts run unchanged.
   - **notes:** ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder adds the object computed in C++ on its own; the code of the user-function path (AddObjectFFRFreducedOrderWithUserFunctions, UFmassFFRFreducedOrder, UFforceFFRFreducedOrder) is in exudyn.FEM.FFRF, and the methods with their arguments call it, so scripts run unchanged and give the same results. revision2026c step RG25.10
