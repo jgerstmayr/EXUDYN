@@ -7987,6 +7987,42 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg25-1"></a>
+### RG25.1 — the FEM module as a package: the drafts checked, the group proposed (2026-11-25)
+
+- Maintainer 2026-11-25: the external drafts `tmp/FEM-FFRF-revision/FEMredesign.md` and `nonlinearFFRFproposal.md`
+  integrated into docs/dev/design after a check, with D1 `importers.py`, D2 `misc.py`, D3 `CreateSolidFEM` a function
+  of `nonlinear.py`, D4 the names used only inside dropped at once (their replacement in revisions.md), D7 the
+  importers without additional dependencies, D8 Campbell and gyroscopic matrix in `CMS.py`, D9 no computational
+  homogenization ("homogenization" meant the unification of the interface), D10 VTU an option, not planned. A new group
+  with the steps before 1.14 only; the rest and the nonlinear reduced FFRF go to a later plan.
+- Added to the design: `ObjectSolidFEM` in the computation of modes (the mass and stiffness matrices from the solid
+  object and the same material item, eigenmodes and Hurty-Craig-Bampton from them) and one interface definition for
+  RBE3, the polynomial interface and the surface markers, on a reduced and on a full body.
+- Found wrong in the drafts: the TET10 interface weights differ by mesh source (the NGsolve import splits each 6-node
+  face into 4 triangles, mid nodes A/4 and corners A/12; the block mesh and the Abaqus import use the corner triangles,
+  mid nodes 0) - RG25.8; the 21 "internal" names were in `__all__` of 1.13.6; `CreateSolidFEM` has 27 call sites; the
+  nonlinear draft proposed what exists (the best-fit rotation, the initial stress, the centrifugal load).
+- Open: D5 (`KirchhoffMaterial`: deprecated in 1.14.x rather than renamed), D6 (the Python user-function path of the
+  reduced-order interface and `CreateNonlinearFEMObjectGenericODE2NGsolve` deprecated), Q1 (`useOldCSRformat` dropped
+  at the move).
+
+<a id="rg22-3-sections"></a>
+### RG22.3.5 — the sections revised (2026-11-25)
+
+- Maintainer 2026-11-25: `BeamSection`, `BeamSectionGeometry` and a new `PlateSection` as classes bound like
+  `pybindDataStructures.py`; the scalar parameters of the cables and 2D beams are not deprecated, the item classes
+  take a section and fill them (preferred over an export `ToCable2D()`); the same for the plate; the beam generators
+  take a section. materials.md section 5 rewritten, open questions R1-R5 in its section 10 (whether the material keeps
+  the section groups, a scalar given with a section, a tube geometry, a damping factor of the section,
+  `KirchhoffMaterial`).
+- Found: `BeamSectionGeometry` is said to serve contact, but no contact reads it.
+
+<a id="rg4-45-done"></a>
+### RG4.45 — closed (2026-11-25)
+
+- Maintainer 2026-11-25: all sub-steps done, the step closed.
+
 <a id="rg9-19-done"></a>
 ### RG9.19 — The warnings through exudyn.diagnostics (2026-11-25)
 

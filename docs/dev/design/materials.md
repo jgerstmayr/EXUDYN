@@ -90,8 +90,8 @@ The material types and the laws of the groups, by the names of their Python clas
 | `viscoelasticity` | `LawViscoelasticMaxwell` (per branch: relative modulus and relaxation time) | solid elements |
 | `damage` (plan) | a scalar isotropic damage law | solid elements |
 | `damping` | **`LawDampingRayleigh`** ($\alpha$ mass-proportional, $\beta$ stiffness-proportional, objective) | solid elements; beams and plates later |
-| `beamSection` | `BeamSection`, the existing structure (Section 5) | beams |
-| `plateSection` | `PlateSection` (thickness, the strain and curvature coefficient matrices, damping), new, built like `BeamSection` | the thin plate (Section 5) |
+| `beamSection` | `BeamSection` (Section 5); whether the material keeps this group is open (Q R1) | beams |
+| `plateSection` | `PlateSection` (Section 5); as `beamSection` (Q R1) | the thin plate |
 | `thermalExpansion` | **`LawThermalExpansion`** (isotropic coefficient, reference temperature) | thermal strain of the solid |
 | `thermalConduction`, `thermalCapacity` | `LawThermalConduction` (isotropic conductivity), `LawThermalCapacity` (specific heat) | the heat equation (later) |
 | electrical (plan) | piezoelectric (the coupling matrix $\mathbf{e}$, 3 x 6, the permittivity at constant strain), electrical conductivity | a piezoelectric solid |
@@ -167,26 +167,82 @@ and `VSettingsMaterial`).
 
 ## 5. Beams, plates, FEMinterface and standard materials
 
-**Beams.** Exudyn has the section structure already: `BeamSection` holds the resultants of a 3D section (the 6 x 6
-stiffness and damping matrices, mass per length, the 3 x 3 inertia), `BeamSectionGeometry` the shape (polygon or
-circle/ellipse) for drawing and contact. The material uses them, it does not repeat them:
+**Beams and plates: the sections** (revised 2026-11-25, maintainer's points on RG22.3; the open questions in Section 10).
 
-- The group `beamSection` **is** a `BeamSection`: the same generated structure, one definition. A material of a beam is then
-  a material in one cross-section - two steel beams of different sections are two materials, as an Abaqus general beam
-  section.
-- `BeamSectionFromMaterial(material, sectionGeometry)` in `exudyn.materials` computes a `BeamSection` from the solid
-  law (E, $\nu$, density) and a `BeamSectionGeometry` - area, area moments and torsion constant of the polygon or the
-  ellipse; the shear correction from the shape. It is the one place where material and geometry meet.
-- The beams with scalar parameters (ObjectANCFCable, ObjectANCFCable2D, ObjectBeamGeometricallyExact2D:
-  `bendingStiffness`, `axialStiffness`, ...) get a helper that fills them from a `BeamSection` (EA, EI,
-  GA from its stiffness matrix), so that all beams can be fed from one material.
-- To be homogenized later: the scalar parameters of the 2D beams and cables replaced by a `BeamSection` (an issue of
-  its own, with the deprecation of the scalars).
+*What exists.* `BeamSection` holds the resultants of a 3D section: the 6 x 6 stiffness and damping matrices (order
+$\varepsilon_x, \gamma_y, \gamma_z, \kappa_x, \kappa_y, \kappa_z$), the mass per length and the 3 x 3 inertia.
+`BeamSectionGeometry` holds the shape: `crossSectionType` (Polygon, Circular), the two radii, the polygon points. Both
+are defined in `definitions/structureDefsOther.py` as generated structures (`PyBeamSection` derived from the hand-written
+`BeamSection` of `src/Main/StructuralElementsDataStructures.h`) - the only structures there that are not settings. Only
+ObjectANCFBeam and ObjectBeamGeometricallyExact take them (`sectionData`, converted into their internal parameters by
+`MainObject...::SetInternalBeamSection`; `sectionGeometry` of their visualization). The cables and 2D beams and the plate
+have scalar parameters instead (Section 1).
 
-**Plates.** The group `plateSection` is a `PlateSection`, defined like `BeamSection`: thickness, the strain and curvature
-coefficient matrices (the `strainCoefficients` and `curvatureCoefficients` of ObjectANCFThinPlate),
-damping. `PlateSectionFromMaterial(material, thickness)` computes it for an isotropic plate; a helper fills the plate's
-parameters from it.
+*What is missing in the two structures.*
+
+- `BeamSection`: nothing for the beams that use it - the couplings (eccentric centroid or shear centre) are entries of
+  the 6 x 6 matrices. Missing is only the **damping as a factor**: the full damping matrix is rarely known, a
+  stiffness-proportional factor $\beta$ (as the plate's `stiffnessProportionalDamping`) is what users have; proposed
+  as a member `stiffnessProportionalDamping` (default 0) added to `dampingMatrix` as $\beta\,\mathbf{C}$.
+- `BeamSectionGeometry`: the description says *visualization and contact*, but no contact reads it - the tube contacts
+  (ObjectContactCurveCurve, ObjectContactCircleCurve, ...) have their own radii; the description is corrected to
+  *visualization*. A **tube** (inner radius) cannot be drawn, and a polygon has no hole; proposed: `crossSectionType`
+  `Tube` with `innerRadius`, if wanted (Q R3).
+- `PlateSection` does not exist (below).
+
+*The classes, bound like the other data structures.* `BeamSection`, `BeamSectionGeometry` and the new `PlateSection`
+become hand-written C++ classes in `src/Main/StructuralElementsDataStructures.h`, bound through a definition file
+`definitions/pybindStructuralElements.py` in the form of `pybindDataStructures.py` (`DefPyStartClass`, the members as
+`def_readwrite`/`def_property` with the matrix conversions, `DefPyFinishClass`), and documented on a page *Structural
+element data* of the Python-C++ interface (`docs/generated/cInterface/`) instead of the structures pages. The page keeps
+every member with its symbol, unit and description; the generated `PyStructuralElementsDataStructures.h` and
+`BeamSectionGeometry.h` go. The item pages of ObjectANCFBeam and ObjectBeamGeometricallyExact (`sectionData`,
+`sectionGeometry`) link to the class sections. Additionally, each class gets a constructor with keyword arguments
+(`BeamSection(stiffnessMatrix=..., massPerLength=...)`), `__repr__`, the dict conversion and pickling.
+
+*The beams with scalar parameters take a section* (the maintainer's preferred variant). ObjectANCFCable,
+ObjectANCFCable2D, ObjectALEANCFCable2D and ObjectBeamGeometricallyExact2D get a parameter `sectionData` (a
+`BeamSection`, default None) in their item classes; their section parameters (`massPerLength`, `axialStiffness`,
+`bendingStiffness`, `shearStiffness`, `crossSectionInertia`, `axialDamping`, `bendingDamping`, `shearDamping`) default
+to None there. The `__init__` of the item class fills each parameter that is None from the section, or with 0 if no
+section is given:
+
+```python
+section = em.BeamSectionFromMaterial(steel, em.RectangularSection(0.01, 0.002))   #exudyn.materials
+cable = ObjectANCFCable2D(length=0.1, sectionData=section, nodeNumbers=[n0, n1])   #EA, EI, rhoA from the section
+beam2D = ObjectBeamGeometricallyExact2D(sectionData=section, bendingDamping=0.01)   #a parameter given wins
+```
+
+- The map is declared per parameter in `definitions/itemDefsObjects.py` (`fromSection='stiffnessMatrix[5][5]'` for the
+  bending stiffness of a 2D beam about $z$, `[0][0]` for $EA$, `[1][1]` for $GA_y$, `inertia[2][2]` for
+  $\rho I_z$, ...), and the item interface emitter writes the filling; the reference page of each object gets the
+  table of the map.
+- The scalars stay - they are no deprecation - and the C++ objects keep them; `sectionData` is a parameter of the
+  item class only, not of the C++ object: the dict given to `AddObject` and returned by `GetObject` has the scalars.
+- Entries the object cannot represent are refused, not dropped: a non-zero coupling between the entries it uses (an
+  axial-bending coupling `[0][5]` for a 2D beam) raises a ValueError naming the object and the entry; the
+  out-of-plane entries of a 3D section are ignored by a 2D beam.
+- The export `BeamSection.ToCable2D()` returning the dict of the scalars, the other variant of the maintainer, is then
+  not needed; `ObjectANCFCable2D(**section.ToCable2D(), ...)` would duplicate the map.
+
+*Plates.* `PlateSection`: `thickness` (1, 4 or 12 values, as the plate), `density`, `strainCoefficients` and
+`curvatureCoefficients` (lists of 3 x 3 matrices, as the plate), `massProportionalDamping`,
+`stiffnessProportionalDamping`, `bendingStiffnessProportionalDamping`. ObjectANCFThinPlate takes `sectionData` in its
+item class in the same way; `shells.ShellMesh` takes a `PlateSection` next to its `youngsModulus`, `poissonsRatio`,
+`density` and `thickness` (exactly one of the two ways). `PlateSectionFromMaterial(material, thickness)` in
+`exudyn.materials` computes the coefficients of an isotropic plate (the code of `ShellMesh` moved there).
+
+*The beam generators.* `beams.GenerateBeamElementsAlongLine`, `GenerateBeamElementsAlongCurve`, `GenerateStraightBeam`
+and the cable functions take `beamSection=None` next to the template: the section fills the section parameters of the
+template (all beams, through `sectionData`), the template gives the type, the order and the other parameters; a
+template without section parameters and a section is the short form. Without a template, the section with
+`beamType='ObjectANCFBeam'` (default) suffices.
+
+*Where material and geometry meet.* `BeamSectionFromMaterial(material, sectionGeometry)` in `exudyn.materials`
+computes a `BeamSection` from the solid law (E, $\nu$, density) and a `BeamSectionGeometry` - area, area moments and
+torsion constant of the polygon, the circle or the tube; the shear correction from the shape; the damping from the
+material's `LawDampingRayleigh` ($\beta\,\mathbf{C}$, $\alpha$ is mass-proportional and belongs to the object). It is
+the one place where material and geometry meet.
 
 **FEMinterface.** The methods that take material numbers today also take a material:
 `ImportMeshFromNGsolve(mesh, material=None, density=None, youngsModulus=None, poissonsRatio=None, ...)`,
@@ -287,10 +343,10 @@ by hand; `materialItemsTest.py` compares the classes with the C++ defaults.
 | RG22.3.2 | `thermalExpansion` for the prescribed temperature of the solid; `thermalConduction` and `thermalCapacity` with the heat equation |
 | RG22.1.7 (with the former RG22.3.3) | `MaterialSolidUser` (symbolic), the Python law for experiments |
 | RG22.3.4 | `plasticity` (J2) and `viscoelasticity` (Maxwell) with the history variables of the elements; `damage` later |
-| RG22.3.5 | `beamSection` as `BeamSection`, `PlateSection` and `plateSection`; `exudyn.materials` with `BeamSectionFromMaterial`, `PlateSectionFromMaterial` and the helpers filling the beams' and the plate's parameters |
+| RG22.3.5 | the sections (Section 5, revised 2026-11-25): `BeamSection`, `BeamSectionGeometry` and the new `PlateSection` as bound C++ classes (`pybindStructuralElements.py`); `sectionData` in the item classes of the cables, the 2D beams and the plate, filling their scalar parameters; `beamSection=` of the beam generators, `PlateSection` in `ShellMesh`; `exudyn.materials` with `BeamSectionFromMaterial`, `PlateSectionFromMaterial` |
 | RG22.3.6 | `FEMinterface` taking a material; `KirchhoffMaterial` renamed `NGSolveKirchhoffMaterial`, the old name kept (Section 5) |
 | RG22.3.7 | the standard materials: `MaterialName`, `StandardMaterial` with `groups` (M13) |
-| later | `electrical` (piezoelectric), `magnetic`, `fluid`; the 2D beams on `BeamSection` |
+| later | `electrical` (piezoelectric), `magnetic`, `fluid` |
 
 RG22.3.1 comes before RG22.1.4 (the element needs a material); RG22.3.2-RG22.3.4 go with RG22.1.7-RG22.1.9;
 RG22.3.5-RG22.3.7 are independent of the tetrahedra; RG22.3.7 needs RG22.3.1.
@@ -337,4 +393,12 @@ and `thermalCapacity` come with the heat equation of the solid, RG22.3.8.
 | M14 | Material types named by their solid law (`MaterialSolidBasic`, later `MaterialSolidNeoHooke`, ...), item classes as the object types are, with the other groups as structure parameters (`LawDampingRayleigh`, ...); no general class `Material`, which would bind the models to today's structure, so that a more general interface can be added later (Q8, Section 3). |
 | M15 | `KirchhoffMaterial` renamed `NGSolveKirchhoffMaterial`, the data carrier of the NGsolve workflow, not a material item; `KirchhoffMaterial` kept as a Python name of it, so that old scripts with one or several materials run unchanged (Q6, Section 5). |
 
-No point is open.
+## 10. Open questions (2026-11-25, the sections of Section 5)
+
+| # | question | recommendation |
+|---|---|---|
+| R1 | Do the material types keep the groups `beamSection` and `plateSection` (M3), now that every beam and the plate take a `BeamSection`/`PlateSection` directly? | Drop them: a section is a material in a geometry, so two steel beams of different sections would be two materials, and the beams would read their section from a material index while they take `sectionData`; `BeamSectionFromMaterial` and `PlateSectionFromMaterial` are the link. M3 then reads: *beams and plates on `BeamSection`/`PlateSection`, computed from a material by the helpers of `exudyn.materials`*. |
+| R2 | A section and a scalar parameter both given (`sectionData=s, bendingDamping=0.01`): the scalar wins, or refused? | The scalar wins: the damping and the inertia are often set apart from the section. |
+| R3 | A tube in `BeamSectionGeometry` (`crossSectionType` `Tube`, `innerRadius`)? | Yes; the tube contacts and the coaster draw their beams as tubes. |
+| R4 | `BeamSection.stiffnessProportionalDamping` ($\beta$, added as $\beta\,\mathbf{C}$ to the damping matrix)? | Yes; the factor is what users know. |
+| R5 | `KirchhoffMaterial`: M15 (renamed, old name kept) or deprecated with expiry? | Decision D5 of [FEMredesign.md](FEMredesign.md); its place is the NGsolve file of the package `exudyn.FEM`. |

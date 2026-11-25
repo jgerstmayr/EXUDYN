@@ -497,10 +497,16 @@ the axis of the eyes free, and a torsional spring.
 - **Time integration**: generalized-$\alpha$ with $\rho_\infty = 0.8$, 100 steps per period of the first eigenmode;
   2 periods compared with the reference, 100 periods for the stability of the reduced models.
 
-The error is the largest distance of the tip from the reference over 2 periods, relative to the largest tip
-displacement of the reference; "rotation" is the largest tip rotation of the reference.
+{numref}`tab-interface-errors` compares the three modes of `MarkerSuperElementRigid` in the reduced models with the
+reference. Its last three columns are **errors, not results**: the largest distance between the tip of the reduced
+model and the tip of the reference over 2 periods, divided by the largest tip displacement of the reference - 0.002 is
+0.2 percent of the amplitude, 0.93 is 93 percent. The column *rotation* is a result of the reference, its largest tip
+rotation, and shows how large the deformation at that level is.
 
-| setup | level | rotation (rad) | `Standard` | `Alternative` | `BestFit` |
+```{table} The relative tip errors of the reduced models against the tetrahedral reference, per setup, level and mode of the interface markers
+:name: tab-interface-errors
+
+| setup | level | rotation of the reference (rad) | error `Standard` | error `Alternative` | error `BestFit` |
 |---|---|---|---|---|---|
 | beam | 0.01 | 0.023 | 0.93 | 0.002 | 0.002 |
 | | 0.1 | 0.23 | 0.93 | 0.023 | 0.060 |
@@ -521,6 +527,7 @@ displacement of the reference; "rotation" is the largest tip rotation of the ref
 | hingeRBE2 | 0.01 | 0.023 | 0.80 | 0.050 | 0.051 |
 | | 0.3 | 0.65 | 0.70 | 0.13 | 0.40 |
 | | 1 | 1.52 | 0.42 | 0.41 | 0.64 |
+```
 
 - **Small deformation** (up to about 0.03 rad): `Alternative` and `BestFit` agree, within 0.2 to 0.3 percent of the
   amplitude with RBE3 interfaces and 2.4 to 5 percent with RBE2 interfaces - the difference between the RBE2 modes of the reduced
