@@ -7987,6 +7987,32 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg24-2"></a>
+### RG24.2 — the interface elements FlexibleIE and PolynomialIE (2026-11-25, #3732)
+
+- `FEMinterface.GetInterface(nodeList, weights=None, fields=())` in `CMS.py`: the weighted center, the principal axes
+  (the larger in-plane second moment first, then the normal; each axis with its largest component positive, so that two
+  sides of a cut get the same frame), the coordinates $(u, v)$ over the radius of gyration, the fields - a list of
+  `'stretch'`, `'shear'`, `'warping'`, `'bending'`, or all monomials of the three components up to a degree -
+  Gram-Schmidt orthonormal to the rigid motions in $\sum_i w_i\,\mathbf{a}_i\cdot\mathbf{b}_i$ (dependent ones
+  dropped), and the projector of the translation, the rotation (weighted least squares) and the field amplitudes.
+- `ComputeHurtyCraigBamptonModes(..., interfaceFields=())`: `FlexibleIE` adds the field rows to the RBE3 constraints
+  of each interface (one static mode per row, the eigenmodes in the null space of all rows); `PolynomialIE` adds the
+  field columns to the RBE2 mapping. `excludeRigidBodyMotion` drops only the rigid motion of the first interface, its
+  fields stay. The interfaces are kept in `fem.interfaces` for the marker of RG24.3. The RBE2 and RBE3 branches were
+  rewritten for it, with the constraint values of the RBE3 static modes as before (the second moments $W$ for the
+  rotation): the suite gives the same results to the digit; without them the RBE3 basis changed by rounding (8e-11 in
+  `markerSuperElementRigidBeamTest.py`). The unused `rigidBoundaries` variant of the RBE3 eigenmodes is gone.
+- New test model `interfaceElementsTorsionTest.py` (no NGsolve): a C profile of Tet10 (a block mesh without the cells
+  of the opening), length 1.2, wall 0.05, clamped by stiff springs, an end moment by the RBE3 weights, cut at L/2 into
+  two reduced bodies (static modes only) tied by equal interface amplitudes in a linear static solve; the twist over the
+  one body: RBE2 0.584, RBE3 1.045, FlexibleIE 1.045 (no fields), 1.019 (degree 2), 1.004 (degree 3), PolynomialIE
+  0.734 (degree 2). The two meshes tied by the same constraints give the reduced result to 1e-8 - the static modes of a
+  FlexibleIE are exact for loads through its constraints. Cut at L/4: 0.641, 1.041, 1.014, 1.004 (degree 4: 1.002).
+- `'warping'` ($w = uv$) is the warping of a doubly symmetric section; on the C profile, whose warping refers to its
+  shear center, it leaves the twist at 1.045 - the degree 2 is needed. The tie of two `ObjectFFRFreducedOrder` in a dynamic model follows with
+  the marker and the tie connector of RG24.3.
+
 <a id="rg25-6"></a>
 ### RG25.6 — the material arguments of exudyn.FEM, with RG22.3.6 (2026-11-25, #3731)
 

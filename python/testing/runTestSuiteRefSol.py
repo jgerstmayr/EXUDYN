@@ -218,6 +218,7 @@ def TestExamplesReferenceSolution():
         'symbolicSystemExportTest.py':0, #new 2026-11-15: SymbolicSystem.Export as numpy and C++, CompileExport, CompiledSystem in SolveExplicit against the SymbolicSystem, a parameter, the driver (#3520)
         'inactiveBodiesTest.py':8.61996198, #new 2026-11-16: activeBody of ObjectRigidBody and ObjectMassPoint, inactive bodies skipped in the mass matrix, implicit and explicit, the system energy, activated by SetObjectParameter (#3527)
         'materialItemsTest.py':13, #new 2026-11-16: materials as items, AddMaterial, GetMaterial, ModifyMaterial, SetMaterialParameter, DeleteMaterial, pickle, the classes of itemInterface, 13 refused calls (#3522)
+        'interfaceElementsTorsionTest.py':5.432865943164909, #new 2026-11-25: FlexibleIE and PolynomialIE on a C profile cut in two reduced bodies under torsion, its own tolerance 1e-9 (#3732)
         'FEMmaterialArgumentsTest.py':2.119092619221438, #new 2026-11-25: the material items in ImportMeshFromNGsolve, the postprocessing modes and CreateNonlinearFEMObjectGenericODE2NGsolve against the old arguments (#3731)
         'solidFEMInterfaceWeightsTest.py':1.00208162836355, #new 2026-11-25: the weights of Tet10 interfaces from the 6-node triangles, block mesh and NGsolve, a cantilever under an RBE3 moment (#3730)
         'solidFEMMassStiffnessTest.py':0.6395952648805404, #new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)

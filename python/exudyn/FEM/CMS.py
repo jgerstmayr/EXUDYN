@@ -588,11 +588,17 @@ class HCBstaticModeSelection(Enum):
     - RBE2:                 static modes only for rigid body motion at boundary nodes; using rigid boundary surfaces (additional stiffening)
     - RBE3:                 static modes only for rigid body motion at boundary nodes; averaged rigid body motion at boundary surfaces (leads to deformation at boundaries)
     - noStaticModes:        do not compute static modes, only eigen modes (not recommended; usually only for tests)
+    - FlexibleIE:           the flexible interface element: RBE3 plus the polynomial fields of the interface (interfaceFields), each
+                            as a weighted projection of the interface displacements, the interface otherwise free; without fields RBE3
+    - PolynomialIE:         the polynomial interface element: the interface nodes follow exactly the rigid motion plus the polynomial
+                            fields (interfaceFields); without fields RBE2
     """
     allBoundaryNodes = 1    #compute a single static mode for every boundary coordinate; if this is used, 6 constraints need to be added to the ObjectFFRFreducedOrder, otherwise there is additional rigid body motion!
     RBE2 = 2                #static modes which include (exact / constrained) rigid body motion (3x translation, 3x rotation) at boundary / interface; recommended as basic / simpler method, however, leads to additional stiffening and stress concentration at boundary
     RBE3 = 3                #static modes which include averaged rigid body motion (3x translation, 3x rotation) at boundary / interface; recommended as advanced method; may lead to overly large deformation at boundary
     noStaticModes = 4       #do not compute static modes, only eigen modes (not really recommended; usually only for tests)
+    FlexibleIE = 5          #RBE3 plus the weighted projections on the polynomial fields of each interface: one static mode per field
+    PolynomialIE = 6        #RBE2 plus the polynomial fields of each interface: one static mode per field
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -709,6 +715,103 @@ class _CMSMixin:
             weightingFactors += list(weights)
         return {'sampleParameters': list(sampleParameters), 'meshNodeNumbers': meshNodeNumbers, 'numberOfMeshNodes': numberOfMeshNodes,
                 'weightingFactors': weightingFactors, 'referenceSegments': np.array(segments, dtype=float)}
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def GetInterface(self, nodeList, weights=None, fields=()):
+        """the data of an interface of the mesh for the interface elements of ComputeHurtyCraigBamptonModes: its frame,
+        the coordinates (u, v) of its nodes and the polynomial fields of FlexibleIE and PolynomialIE; the fields are
+        displacement fields of the interface nodes, orthogonal to the rigid motions and to each other in the inner
+        product weighted by the node weights, with the norm 1, so that their amplitudes in a displacement are its
+        weighted projection on them
+
+        Args:
+            nodeList: the mesh node numbers of the interface
+            weights: the weights of the nodes, e.g. of GetNodeWeightsFromSurfaceAreas; None: those of
+                GetNodeWeightsFromSurfaceAreas if the mesh has a surface, equal weights otherwise; normalized to the sum 1
+            fields: the polynomial fields: a list of 'stretch' (the two in-plane stretches u along u and v along v),
+                'shear' (the in-plane shear), 'warping' (w = u v) and 'bending' (w = u^2 and w = v^2, the bending of the
+                cross-section); or a degree d: all fields of the three components with the monomials u^a v^b,
+                1 <= a + b <= d; fields that depend on the others or on the rigid motions on these nodes are left out
+
+        Returns:
+            a dict with 'nodes', 'weights' (normalized), 'center' (the weighted mean of the nodes), 'axes' (3 x 3, the
+            columns the in-plane principal axes of the weighted nodes, the larger second moment first, and the normal),
+            'length' (the radius of gyration about the center, the unit of u and v), 'uv' (n x 2, the coordinates of the
+            nodes along the in-plane axes over length), 'fields' (3n x k, the k fields, x, y, z per node) and 'projector'
+            ((6 + k) x 3n: the weighted least-squares translation, rotation and field amplitudes of a displacement of the
+            interface nodes, the translation and rotation in global coordinates)
+        """
+        nodes = np.array(nodeList, dtype=int)
+        n = len(nodes)
+        if n < 3:
+            raise ValueError('FEMinterface.GetInterface: an interface needs at least 3 nodes')
+        positions = np.array(self.GetNodePositionsAsArray(), dtype=float)[nodes]
+        if weights is None:
+            weights = self.GetNodeWeightsFromSurfaceAreas(nodes) if len(self.surface) else np.ones(n)
+        w = np.array(weights, dtype=float)
+        if len(w) != n:
+            raise ValueError('FEMinterface.GetInterface: weights must have one value per node of nodeList')
+        w = w/np.sum(w)
+        center = w @ positions
+        r = positions - center
+        S = (r*w[:, None]).T @ r                          #the weighted second moments
+        (values, vectors) = np.linalg.eigh(S)             #ascending: the normal first
+        def Signed(e):                                    #the largest component positive, for the same axes on both sides of a tie
+            return e if e[np.argmax(np.abs(e))] > 0 else -e
+        normal = Signed(vectors[:, 0])
+        e1 = Signed(vectors[:, 2])
+        axes = np.column_stack([e1, np.cross(normal, e1), normal])
+        length = np.sqrt(values[1] + values[2])
+        if length == 0:
+            raise ValueError('FEMinterface.GetInterface: the nodes of the interface coincide')
+        uv = r @ axes[:, 0:2]/length
+        (u, v) = (uv[:, 0], uv[:, 1])
+
+        #the fields as n x 3 arrays
+        def Field(component, values):
+            return np.outer(values, axes[:, component])
+        raw = []
+        if isinstance(fields, (int, np.integer)):
+            raw = [Field(c, u**a*v**(d - a)) for d in range(1, int(fields) + 1) for a in range(d, -1, -1) for c in range(3)]
+        else:
+            for field in fields:
+                if field == 'stretch':
+                    raw += [Field(0, u), Field(1, v)]
+                elif field == 'shear':
+                    raw += [Field(0, v) + Field(1, u)]
+                elif field == 'warping':
+                    raw += [Field(2, u*v)]
+                elif field == 'bending':
+                    raw += [Field(2, u**2), Field(2, v**2)]
+                else:
+                    raise ValueError("FEMinterface.GetInterface: fields must be a degree or a list of 'stretch', 'shear', "
+                                     "'warping' and 'bending', but contains " + str(field))
+
+        #orthonormal in <A, B> = sum_i w_i A_i . B_i, the rigid motions first, which are not returned as fields
+        def Inner(A, B):
+            return np.sum(w*np.sum(A*B, axis=1))
+        basis = []
+        rigid = [np.tile(e, (n, 1)) for e in np.eye(3)] + [np.cross(e, r)/length for e in np.eye(3)]
+        kept = []
+        for (i, A) in enumerate(rigid + raw):
+            norm0 = np.sqrt(Inner(A, A))
+            for B in basis:
+                A = A - Inner(A, B)*B
+            norm = np.sqrt(Inner(A, A))
+            if norm <= 1e-8*norm0: #depends on the others
+                continue
+            basis.append(A/norm)
+            if i >= 6:
+                kept.append(A/norm)
+        fieldMatrix = np.column_stack([F.flatten() for F in kept]) if kept else np.zeros((3*n, 0))
+
+        projector = np.zeros((6 + len(kept), 3*n))
+        projector[0:3, :] = np.kron(w, np.eye(3))                                   #the weighted mean
+        W = np.sum([wi*(np.dot(ri, ri)*np.eye(3) - np.outer(ri, ri)) for (wi, ri) in zip(w, r)], axis=0)
+        projector[3:6, :] = np.linalg.solve(W, np.hstack([wi*Skew(ri) for (wi, ri) in zip(w, r)])) #r x u, least squares
+        projector[6:, :] = (fieldMatrix*np.repeat(w, 3)[:, None]).T
+        return {'nodes': nodes, 'weights': w, 'center': center, 'axes': axes, 'length': length, 'uv': uv,
+                'fields': fieldMatrix, 'projector': projector}
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeMassAndStiffnessMatrices(self, material, numberOfIntegrationPoints=0, lumpedMass=False):
@@ -895,7 +998,8 @@ class _CMSMixin:
                                   RBE3secondMomentOfAreaWeighting = True,
                                   numberOfRigidBodyModes = None,
                                   verboseMode = False,
-                                  timerTreshold = 20000):
+                                  timerTreshold = 20000,
+                                  interfaceFields = ()):
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
@@ -909,9 +1013,14 @@ class _CMSMixin:
             numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
             verboseMode: if True, some additional output is printed
             timerTreshold: for more DOF than this number, CPU times are printed even with verboseMode=False
+            interfaceFields: for computationMode FlexibleIE and PolynomialIE: the polynomial fields of every interface, as fields
+                in GetInterface - a list of 'stretch', 'shear', 'warping' and 'bending', or a degree
 
         Returns:
-            stores computed modes in self.modeBasis and abs(eigenvalues) in self.eigenValues
+            stores computed modes in self.modeBasis and abs(eigenvalues) in self.eigenValues; for FlexibleIE and PolynomialIE
+            the interfaces of GetInterface in self.interfaces, the static modes of each interface ordered as its rows of
+            'projector', the rigid motion and then the fields (without the rigid motion of the first interface if
+            excludeRigidBodyMotion)
 
         Note:
             for NGsolve / Netgen meshes, see the according ComputeHurtyCraigBamptonModesNGsolve function, which is usually much faster - currently only implemented for RBE2 case
@@ -933,8 +1042,8 @@ class _CMSMixin:
             M = self.GetMassMatrix(sparse=True)
     
         else: #not recommended for more than 2000 nodes (6000 DOF)!
-            if computationMode == HCBstaticModeSelection.RBE3:
-                raise ValueError('ComputeHurtyCraigBamptonModes: RBE3 mode only available in sparse mode')
+            if computationMode in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE):
+                raise ValueError('ComputeHurtyCraigBamptonModes: RBE3 and FlexibleIE only available in sparse mode')
     
             K = self.GetStiffnessMatrix(sparse=False)
             M = self.GetMassMatrix(sparse=False)
@@ -961,6 +1070,14 @@ class _CMSMixin:
             for i in range(len(boundaryNodesList)):
                 nBNL = len(boundaryNodesList[i])
                 BNWlist += [1/nBNL*np.ones(nBNL)]
+
+        #the interface elements: the fields of each interface
+        interfaces = []
+        if computationMode in (HCBstaticModeSelection.FlexibleIE, HCBstaticModeSelection.PolynomialIE):
+            interfaces = [self.GetInterface(nodes, weights, interfaceFields) for (nodes, weights) in zip(boundaryNodesList, BNWlist)]
+        elif not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0):
+            raise ValueError('ComputeHurtyCraigBamptonModes: interfaceFields needs computationMode FlexibleIE or PolynomialIE')
+        self.interfaces = interfaces
         
         
         #implementation with RBE2 boundary mode
@@ -968,7 +1085,6 @@ class _CMSMixin:
             
             nb = 0
             DOFb = []
-            nNodeLists = len(boundaryNodesList)
             if 'Position' not in self.nodes or len(self.nodes) != 1:
                 raise ValueError('ComputeHurtyCraigBamptonModes: nodes in FEMinterface must be of position type!')
             nodesPos = self.nodes['Position']
@@ -1006,7 +1122,7 @@ class _CMSMixin:
                 Mii = M[DOFi,:][:,DOFi] #these matrices are np.array (dense) or sparse ...
                 Kii = K[DOFi,:][:,DOFi]
                 Kib = K[DOFi,:][:,DOFb]
-                if computationMode == HCBstaticModeSelection.RBE3:
+                if computationMode in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE):
                     Kbi = K[DOFb,:][:,DOFi] #Kib.T may be used alternatively ...
                     Kbb = K[DOFb,:][:,DOFb]
                     
@@ -1022,7 +1138,7 @@ class _CMSMixin:
             #Mii, Kii, Kib are now np.array (dense) or sparse ...
         
             #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-            if nEigenModes != 0 and computationMode != HCBstaticModeSelection.RBE3:
+            if nEigenModes != 0 and computationMode not in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE):
                 if verboseTimer: exu.Print("compute eigenvalues and eigenvectors... "); start_time = time.time()
                 if useSparseSolver: 
                     #for details on solver settings, see selfComputeEigenmodes(...)
@@ -1052,240 +1168,153 @@ class _CMSMixin:
     
             #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
             #leading to infinitly stiff (rigid) boundaries; adds additional stiffening:
-            elif computationMode == HCBstaticModeSelection.RBE2:
+            elif computationMode in (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.PolynomialIE):
                 rbSize = 3 + 3*addRotationModes #size of rigid body coordinates (3 for translation, 6 for translation+rotation)
-                nbRBE = (nNodeLists-int(excludeRigidBodyMotion))*rbSize #number of chosen static modes, 6 DOF per rigid body interface; exclude first rigid body boundary in order to suppress rigid body motion of static modes
-    
+
+                #per interface the mapping of its rigid motion and, for PolynomialIE, of its fields to its nodes
+                rigidBodyMappings = []
+                for (k, boundaryNodes) in enumerate(boundaryNodesList):
+                    T = np.kron(np.ones(len(boundaryNodes)), np.eye(3)).T #the translation of all boundary nodes
+                    if addRotationModes:
+                        Trot = np.zeros((len(boundaryNodes)*3, 3))
+                        for j in range(len(boundaryNodes)):
+                            Trot[j*3:j*3+3, :] = Skew(nodesPos[boundaryNodes[j]] - boundaryNodesMidPoints[k])
+                        T = np.hstack((T, Trot))
+                    if interfaces:
+                        T = np.hstack((T, interfaces[k]['fields']))
+                    rigidBodyMappings.append(T)
+
+                Tall = block_diag(*rigidBodyMappings)  # '*' does unpacking of lists;
+                if excludeRigidBodyMotion:
+                    Tall = Tall[:,rbSize:] #exclude the rigid motion of the first interface, which defines the frame; its fields stay
+                nbRBE = Tall.shape[1] #the number of static modes
+
                 modeBasis = np.zeros((n, nbRBE+nEigenModes))
                 if nEigenModes != 0:
                     DOFeig = np.arange(nbRBE,nbRBE+nEigenModes) #for final mapping of eigenmode coordinates
                     modeBasis[np.ix_(DOFi,DOFeig)] = eigVecs[:,:nEigenModes]
-                
-                #create list of mappings between average rigid body motion and boundary DOF matrix
-                rigidBodyMappings = [[]]*nNodeLists #list of mappings
-                cntBoundary = 0 #counter for boundaryNodeLists / number of interfaces
-                for boundaryNodes in boundaryNodesList:
-                    nn = len(boundaryNodes)
-                    #compute mapping from average displacement to displacement at boundary nodes:
-                    T = np.kron(np.ones(nn),np.eye(3)).T #maps rigid body motion of interface to all boundary nodes
-                    
-                    #compute mapping from (averaged) rotation at boundary to displacement of boundary nodes:
-                    if addRotationModes:
-                        Trot = np.zeros((nn*3,3))
-                        p0 = boundaryNodesMidPoints[cntBoundary]
-                        # for i in range(3): #iterate about 3 rotation axes
-                        #     rot = np.zeros(3) #rotation vector, unit rotation
-                        #     rot[i] = 1
-                        #     rotTilde = Skew(rot)
-                        #     for j in range(len(boundaryNodes)):
-                        #         p = nodesPos[boundaryNodes[j]]-p0
-                        #         pRot = rotTilde@p
-                        #         Trot[j*3:j*3+3,i] = pRot
-                        #shorter:
-                        for j in range(len(boundaryNodes)):
-                            p = nodesPos[boundaryNodes[j]]-p0
-                            pRot = Skew(p)
-                            Trot[j*3:j*3+3,:] = pRot
-                            
-                        T = np.hstack((T,Trot))
-                                
-    
-                    rigidBodyMappings[cntBoundary] = T
-                    cntBoundary += 1
-    
-                
-                Tall = block_diag(*rigidBodyMappings)  # '*' does unpacking of lists;
-                if excludeRigidBodyMotion:
-                    Tall = Tall[:,rbSize:] #exclude first rigid body boundary in order to suppress rigid body motion of static modes
-    
-                DOFstatic = np.arange(nbRBE) #for final mapping of boundary coordinates; 
+
+                DOFstatic = np.arange(nbRBE) #for final mapping of boundary coordinates;
                 modeBasis[np.ix_(DOFb,DOFstatic)] = Tall
                 if verboseTimer: exu.Print("factorize Kii... "); start_time = time.time()
-                if useSparseSolver: 
+                if useSparseSolver:
                     invKii = factorized(Kii.tocsc()) #factorized expects csc format, otherwise warning
                     KiiInvKibTall = invKii(-(Kib @ Tall)) #(Kib @ Tall) gives already dense matrix; may be huge ...!
                 else:
                     KiiInvKibTall = -np.linalg.inv(Kii) @ (Kib @ Tall)
                 if verboseTimer: exu.Print("   ... needed %.3f seconds" % (time.time() - start_time))
-    
+
                 modeBasis[np.ix_(DOFi,DOFstatic)] = KiiInvKibTall #KiiInvKib @ Tall
-    
+
             #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
             #advanced case: modes average motion at boundary; may not be desired, but does not add additional stiffening
-            elif computationMode == HCBstaticModeSelection.RBE3:
+            elif computationMode in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE):
                 from scipy.linalg import svd
-                
-                rbSize = 3 + 3*addRotationModes #size of rigid body coordinates (3 for translation, 6 for translation+rotation)
-                nbRBE = (nNodeLists-int(excludeRigidBodyMotion))*rbSize #number of chosen static modes, 6 DOF per rigid body interface; exclude first rigid body boundary in order to suppress rigid body motion of static modes
-                dim3D =3 #3D displacement nodes
-    
-                modeBasis = np.zeros((n, nbRBE+nEigenModes))
-                
-                #create list of mappings between average rigid body motion and boundary DOF matrix
-                # rigidBodyMappings = [[]]*nNodeLists #list of mappings
-                modesRBE3 = [[]]*nNodeLists
-                #%%
                 from scipy import sparse
-                Knew = sparse.bmat([[Kbb,Kbi],[Kib, Kii]])
-                
-                bNodesCnt = 0
-                bNodesCntList = [bNodesCnt] #this list contains start and end indices of number of boundary nodes
-                for boundaryNodes in boundaryNodesList:
-                    bNodesCnt += len(boundaryNodes)
-                    bNodesCntList += [bNodesCnt]
-    
-                # exu.Print('boundaryNodesList =',boundaryNodesList )
-                # exu.Print('bNodesCntList =',bNodesCntList )
-    
-                Cmat = np.zeros((nNodeLists*rbSize, n)) #Constraint matrix
-                unitForces = []
-                
+
+                rbSize = 3 + 3*addRotationModes #size of rigid body coordinates (3 for translation, 6 for translation+rotation)
+                dim3D = 3 #3D displacement nodes
+
+                #per interface the constraint rows: the weighted mean displacement, the weighted moment of the
+                #displacements about the center (RBE3) and, for FlexibleIE, the weighted projections on its fields
+                #the values of the constraints of the static modes: for the rotation the second moments W of the weights
                 ClocalList = []
-                
-                for k, boundaryNodes in enumerate(boundaryNodesList):
-                    # exu.Print('********\nboundary ',k,':\n********')
-                    nPrev = bNodesCntList[k]
-                    nn = len(boundaryNodes)
+                unitValues = []
+                for (k, boundaryNodes) in enumerate(boundaryNodesList):
                     p0 = boundaryNodesMidPoints[k]
-    
-                    W=np.zeros((dim3D,dim3D)) #compute weighting ('inertia') for rotation part
                     if addRotationModes:
-                        Clocal = np.zeros((rbSize, nn*dim3D))
+                        Clocal = np.zeros((rbSize, len(boundaryNodes)*dim3D))
+                        W = np.zeros((dim3D, dim3D))
                         for j in range(len(boundaryNodes)):
-                            p = nodesPos[boundaryNodes[j]]-p0
+                            p = nodesPos[boundaryNodes[j]] - p0
                             pRot = Skew(p)
-    
-                            #Cnode = BNWlist[k][j]*block_diag(np.eye(dim3D), pRot)
-                            Cnode = BNWlist[k][j]*np.vstack((np.eye(dim3D), pRot))
-                            Clocal[:,j*dim3D:(j+1)*dim3D] = Cnode
-                            
+                            Clocal[:, j*dim3D:(j+1)*dim3D] = BNWlist[k][j]*np.vstack((np.eye(dim3D), pRot))
                             if RBE3secondMomentOfAreaWeighting:
                                 W += -BNWlist[k][j]*pRot@pRot
                             else:
-                                W += BNWlist[k][j]*(cMath.norm(p)**2)*np.eye(3) #could be easier to just sum up terms, but for consistency, it is also computed as matrix
-    
-                        WposRot = block_diag(np.eye(dim3D), W)
-                        WposRotInv = np.eye(6) #old mode
-                        #WposRotInv = np.linalg.inv(WposRot) #not necessary / does not influence results!
-                        
-                        Clocal = WposRotInv @ Clocal
-                        unitForces += [WposRotInv @ WposRot]
-                        #exu.Print('unit Forces=', unitForces)
-                        #exu.Print('W=', W)
-                        
-    
+                                W += BNWlist[k][j]*(cMath.norm(p)**2)*np.eye(3)
+                        unit = block_diag(np.eye(dim3D), W)
                     else:
-                        unitForces += [np.eye(dim3D)]
-                        Clocal = np.kron(BNWlist[k],np.eye(dim3D)) #maps rigid body motion of interface to all boundary nodes
-                    
-                    ClocalList += [Clocal]
-    
-    
-                    Cmat[k*rbSize:(k+1)*rbSize, nPrev*dim3D:(nPrev+nn)*dim3D] = Clocal
-    
-                    
-                #==> now Cmat contains the constraint jacobian                
-                # exu.Print('Knew=',Knew.shape)
-                # exu.Print('Cmat=',Cmat.shape)
-    
+                        Clocal = np.kron(BNWlist[k], np.eye(dim3D)) #maps rigid body motion of interface to all boundary nodes
+                        unit = np.eye(dim3D)
+                    if interfaces:
+                        Clocal = np.vstack((Clocal, interfaces[k]['projector'][6:, :]))
+                        unit = block_diag(unit, np.eye(Clocal.shape[0] - unit.shape[0]))
+                    ClocalList.append(Clocal)
+                    unitValues.append(unit)
+
+                rowsList = [C.shape[0] for C in ClocalList]
+                rowsStart = np.concatenate(([0], np.cumsum(rowsList))).astype(int)
+                rowsC = int(rowsStart[-1])
+                nbRBE = rowsC - int(excludeRigidBodyMotion)*rbSize #the number of static modes
+                modeBasis = np.zeros((n, nbRBE+nEigenModes))
+
+                Knew = sparse.bmat([[Kbb,Kbi],[Kib, Kii]])
+                Cmat = np.zeros((rowsC, n)) #the constraint Jacobian, the boundary DOF first
+                column = 0
+                for (k, Clocal) in enumerate(ClocalList):
+                    Cmat[rowsStart[k]:rowsStart[k+1], column:column + Clocal.shape[1]] = Clocal
+                    column += Clocal.shape[1]
+
                 #stiffness matrix + constraints:
                 KC = sparse.bmat([[Knew,Cmat.T],[Cmat, None]])
-                #exu.Print('KC=',KC.shape)
                 if verboseTimer: exu.Print("factorize KC... "); start_time = time.time()
                 invKC = factorized(KC.tocsc()) #factorized expects csc format, otherwise warning
                 if verboseTimer: exu.Print("   ... needed %.3f seconds" % (time.time() - start_time))
-                
-                fUnit = np.zeros((n + nNodeLists*rbSize, rbSize)) #prescribed displacements
-                        
-                for k, boundaryNodes in enumerate(boundaryNodesList):
-                
-                    #add unit displacements at constraint equations side:
-                    fUnit *= 0
-                    #fUnit[n + k*rbSize:n + (k+1)*rbSize, :] = len(boundaryNodes)*np.eye(rbSize) #prescribed average unit displacemnets/rotations for boundary
-                    fUnit[n + k*rbSize:n + (k+1)*rbSize, :] = unitForces[k] #prescribed average unit displacemnets/rotations for boundary
-                    modesWithC = invKC(fUnit) 
-                    modes = modesWithC [:n,:]
-                    if verboseMode: exu.Print('max displacement=', np.amax(modes))
-    
+
+                #per interface the static modes of unit values of its constraints, the others zero
+                modesRBE3 = []
+                for k in range(len(boundaryNodesList)):
+                    fUnit = np.zeros((n + rowsC, rowsList[k]))
+                    fUnit[n + rowsStart[k]:n + rowsStart[k+1], :] = unitValues[k]
+                    modes = invKC(fUnit)[:n, :] #without the Lagrange multipliers
+                    if k == 0 and excludeRigidBodyMotion:
+                        modes = modes[:, rbSize:] #the rigid motion of the first interface defines the frame; its fields stay
+                    if modes.shape[1] == 0:
+                        continue
                     maxDisplacement = np.amax(modes)
                     if maxDisplacement == 0: #should not occur
                         maxDisplacement = 1
-                    
-                    modesRBE3[k] = (1/maxDisplacement)*modes #exclude solution for Lagrange multipliers
-                    
-                                
-                allModes = np.hstack(tuple(modesRBE3[int(excludeRigidBodyMotion):])) 
-                #exu.Print('allModes=',allModes.shape)
-                DOFstatic = np.arange(nbRBE) #for final mapping of boundary coordinates; 
-    
-                modeBasis[np.ix_(DOFb,DOFstatic)] = allModes[0:nb,:]
-                modeBasis[np.ix_(DOFi,DOFstatic)] = allModes[nb:,:]
-    
-    
-                #+++++++++++++++++++++++++++++++++++++
-                #now compute special RBE3 eigenmodes:
-                rigidBoundaries = False
-                if nEigenModes != 0: #otherwise, nothing to be done!
-                    if rigidBoundaries:
-                        [eigVals, eigVecs] = eigsh(A=Kii, k=nEigenModes, M=Mii, 
-                                                   which='LM', sigma=0, mode='normal') #try modes 'normal','buckling' and 'cayley'
-                        # exu.Print('eigValues RBE2=', 0.5/pi*np.sqrt(eigVals))
-            
-                        DOFeig = np.arange(nbRBE,nbRBE+nEigenModes) #for final mapping of eigenmode coordinates
-                        modeBasis[np.ix_(DOFi,DOFeig)] = eigVecs[:,:nEigenModes]
-                    if not rigidBoundaries:
-                        #singular value decomposition needs to be done PER BOUNDARY!
-                        
-                        rowsC = nNodeLists*rbSize
-                        nbReduced = nb-rowsC
-                        VlocalList = []
-                        for i, Clocal in enumerate(ClocalList):
-                            [U, s, V] = svd(Clocal)
-                            #VlocalList += [V[:-rbSize,:]]
-                            VlocalList += [V[rbSize:,:]]
-                        
-                            if np.amin(s) / np.amax(s) < 1e-8:
-                                exu.diagnostics.Warn('FEM.singularValues', 'ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
-                                                                           ' singular values, but some values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
-                                #exu.Print('singular values=',s)
-                        
-                        V1 = block_diag(*VlocalList)
-                               
-                        # exu.Print('rowsC=',rowsC)
-                        # exu.Print('nb=',nb)
-                        # exu.Print('nbReduced=',nbReduced)
-                        # exu.Print('Kbb=',Kbb.shape)
-                        # exu.Print('Kbi=',Kbi.shape)
-                        # exu.Print('V=',V.shape)
-                        # exu.Print('U=',U.shape)
-                        # exu.Print('V1=',V1.shape)
-                        
-                        #compute reduced size matrices (just 6 columns/rows less per boundary/interface)
-                        KbbV = V1 @ Kbb @ V1.T
-                        KbiV = V1 @ Kbi
-                        KibV = Kib @ V1.T
-        
-                        MbbV = V1 @ Mbb @ V1.T
-                        MbiV = V1 @ Mbi
-                        MibV = Mib @ V1.T
-                        
-                        Knew = sparse.bmat([[KbbV,KbiV],[KibV, Kii]])
-                        Mnew = sparse.bmat([[MbbV,MbiV],[MibV, Mii]])
-                        # exu.Print('Knew=',Knew.shape)
-                        # exu.Print('Mnew=',Mnew.shape)
-                        
-                        [eigVals, eigVecs] = eigsh(A=Knew, k=nEigenModes, M=Mnew, 
-                                                   which='LM', sigma=0, mode='normal') #try modes 'normal','buckling' and 'cayley'
-                        # exu.Print('eigValues RBE3=', 0.5/pi*np.sqrt(eigVals))
-                        eigVecsB = eigVecs[0:nbReduced,:] 
-                        eigVecsI = eigVecs[nbReduced:,:] 
-                        # exu.Print('eigVecsB=',eigVecsB.shape)
-                        eigVecsB = V1.T @ eigVecsB #project into original unconstrained space ...
-                        eigVecs = np.vstack((eigVecsB, eigVecsI))
-            
-                        DOFeig = np.arange(nbRBE,nbRBE+nEigenModes) #for final mapping of eigenmode coordinates
-                        modeBasis[np.ix_(list(DOFb)+list(DOFi),DOFeig)] = eigVecs[:,:nEigenModes]
-                    
+                    modesRBE3.append((1/maxDisplacement)*modes)
+
+                if nbRBE != 0:
+                    allModes = np.hstack(tuple(modesRBE3))
+                    DOFstatic = np.arange(nbRBE) #for final mapping of boundary coordinates;
+                    modeBasis[np.ix_(DOFb,DOFstatic)] = allModes[0:nb,:]
+                    modeBasis[np.ix_(DOFi,DOFstatic)] = allModes[nb:,:]
+
+                #the eigenmodes in the null space of the constraints of each interface
+                if nEigenModes != 0:
+                    nbReduced = nb-rowsC
+                    VlocalList = []
+                    for (rows, Clocal) in zip(rowsList, ClocalList):
+                        [U, s, V] = svd(Clocal)
+                        VlocalList.append(V[rows:,:])
+                        if np.amin(s) / np.amax(s) < 1e-8:
+                            exu.diagnostics.Warn('FEM.singularValues', 'ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
+                                                                       ' singular values, but some values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
+                    V1 = block_diag(*VlocalList)
+
+                    #compute reduced size matrices (the rows of the constraints less per boundary/interface)
+                    KbbV = V1 @ Kbb @ V1.T
+                    KbiV = V1 @ Kbi
+                    KibV = Kib @ V1.T
+
+                    MbbV = V1 @ Mbb @ V1.T
+                    MbiV = V1 @ Mbi
+                    MibV = Mib @ V1.T
+
+                    Knew = sparse.bmat([[KbbV,KbiV],[KibV, Kii]])
+                    Mnew = sparse.bmat([[MbbV,MbiV],[MibV, Mii]])
+
+                    [eigVals, eigVecs] = eigsh(A=Knew, k=nEigenModes, M=Mnew,
+                                               which='LM', sigma=0, mode='normal') #try modes 'normal','buckling' and 'cayley'
+                    eigVecsB = V1.T @ eigVecs[0:nbReduced,:] #project into original unconstrained space ...
+                    eigVecs = np.vstack((eigVecsB, eigVecs[nbReduced:,:]))
+
+                    DOFeig = np.arange(nbRBE,nbRBE+nEigenModes) #for final mapping of eigenmode coordinates
+                    modeBasis[np.ix_(list(DOFb)+list(DOFi),DOFeig)] = eigVecs[:,:nEigenModes]
+
             #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     
             elif computationMode == HCBstaticModeSelection.onlyEigenModes: #only eigen modes, e.g., for testing

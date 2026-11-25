@@ -218,6 +218,15 @@ computes the mass and stiffness matrices of a tetrahedral mesh with the elements
 or one per element set; the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of `FEMinterface`
 follow from them, for a mesh of `CreateTetrahedralBlockMesh` or of the Abaqus import as well.
 
+**Interface elements between RBE2 and RBE3** (#3732): `ComputeHurtyCraigBamptonModes` computes the static modes of
+`HCBstaticModeSelection.FlexibleIE` - RBE3 plus the weighted projections of the interface displacements on polynomial
+fields - and of `PolynomialIE` - RBE2 plus these fields, which the interface nodes follow exactly -, with
+`interfaceFields` a list of `'stretch'`, `'shear'`, `'warping'`, `'bending'` or a degree; without fields they are RBE3
+and RBE2. `FEMinterface.GetInterface` gives the frame, the coordinates and the fields of an interface and the projector
+of its amplitudes, and the mode computation keeps them in `FEMinterface.interfaces`. A C profile cut in two reduced
+bodies, tied by these amplitudes, twists as the one body to 0.4 percent with fields of degree 3, against +4.5 percent
+with RBE3 and -42 percent with RBE2.
+
 **Material items in `exudyn.FEM`** (#3731): `ImportMeshFromNGsolve(mesh, material=...)`,
 `ComputePostProcessingModes(material=...)`, `ComputePostProcessingModesNGsolve(fes, material=...)` and
 `CreateNonlinearFEMObjectGenericODE2NGsolve(mbs, mesh, material=...)` take a `MaterialSolidBasic` item or its dict, for

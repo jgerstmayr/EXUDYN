@@ -98,6 +98,14 @@ by the fields, the same weighted projection; `PolynomialIE` follows on the code 
 2026-11-25). Both are values of `HCBstaticModeSelection`, with `interfaceFields` = a list of the fields ('stretch',
 'shear', 'warping', 'bending' or a degree).
 
+Done (RG24.2, #3732): `FEMinterface.GetInterface(nodeList, weights, fields)` and `interfaceFields` of
+`ComputeHurtyCraigBamptonModes`; the fields are orthonormal to the rigid motions in the inner product weighted by the
+node weights, so their amplitudes are the projections. On a C profile (Tet10, clamped, end moment, cut at L/2 into two
+reduced bodies tied by their amplitudes) the twist over the one body: RBE2 0.584, RBE3 1.045, `FlexibleIE` degree 2
+1.019, degree 3 1.004, degree 4 1.002; `PolynomialIE` degree 2 0.734. `'warping'` ($w = u v$ in the principal axes)
+is the warping of a doubly symmetric section; the C profile, whose warping refers to its shear center, needs the
+degree 2 or more (`'warping'` alone 1.045).
+
 The modes then carry the interface deformation; `ObjectFFRFreducedOrder` needs nothing new. The interface coordinates
 $\mathbf{a}$ (rigid pose plus the amplitudes of the fields) are the weighted least-squares fit of the nodal
 displacements, a constant projector $\mathbf{P}$ applied to the modes, precomputed like `precomputeMarkerModes`.
