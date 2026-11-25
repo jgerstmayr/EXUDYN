@@ -1050,6 +1050,8 @@ bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSetti
 				if (it.adaptiveStep || it.automaticStepSize)
 				{
 					computationalSystem.GetSystemData().GetCData().currentState = computationalSystem.GetSystemData().GetCData().startOfStepState; //completely reset state including data variables and time
+					data.aAlgorithmic.CopyFrom(data.startOfStepStateAAlgorithmic); //the predictor of the rejected step changed it (#3717)
+					conv.jacobianUpdateRequested = true; //not the Jacobian of the rejected iterations, for the new step size (#3717)
 
 					if (!ReduceStepSize(computationalSystem, simulationSettings, 1, it.recommendedStepSize)) //only for adaptiveStep; automaticStepSize already done in Newton()
 					{

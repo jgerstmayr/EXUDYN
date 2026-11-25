@@ -63,7 +63,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    heat equation). Before 1.14 also the FEM module as a package (RG25), with the places of the 1.13.x additions.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -100,7 +100,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
   - RG22.2 MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
-  - RG22.3 Materials as items: the sixth item category, with groups by physics (5 open sub-steps)
+  - RG22.3 Materials as items: the sixth item category, with groups by physics (4 open sub-steps)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
@@ -138,7 +138,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 7 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 6 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 3 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 1 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | OPEN | 7 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
@@ -800,7 +800,7 @@ CLOSED 2026-11-18 (#3562): the ODE2 rows -RHS + C_q^T lambda, the Jacobian [[K, 
 
 ### **CLOSED_RG4.41** Evaluate the reaction forces of the constraints and joints: meaning, sign and frame
 
-Maintainer 2026-11-17: check the constraint forces of the basic constraints and the joints, their interpretation and signs; at least the documentation says which forces and torques an output gives, ideally they are what a user expects (in some GenericJoint cases the torques are possibly mixed in the two body frames). One sub-step per class of joints; the results go into the design file [constraintForces.md](../dev/design/constraintForces.md) and, after completion, mostly into the item descriptions (RG4.41.6) rather than into internals. #3552 (RG4.40) is the first finding.
+Maintainer 2026-11-17: check the constraint forces of the basic constraints and the joints, their interpretation and signs; at least the documentation says which forces and torques an output gives, ideally they are what a user expects (in some GenericJoint cases the torques are possibly mixed in the two body frames). One sub-step per class of joints; the results go into the design file [constraintForces.md](../dev/internals/constraintForces.md) (now in the internals) and, after completion, mostly into the item descriptions (RG4.41.6) rather than into internals. #3552 (RG4.40) is the first finding.
 
 Maintainer 2026-11-17: the evaluation of RG4.41.1 looks good; the Lagrange multipliers should possibly all have the same interpretation, positive on the same marker (m0), although unexpected for a coordinate constraint on the ground, as it is more consistent; errors and strange behavior are reported in the chat; after the check of the whole evaluation by the maintainer, the results go into the descriptions and the implementation issues are fixed.
 
@@ -1417,7 +1417,7 @@ CLOSED 2026-11-12 (#1910, won't fix; maintainer 2026-11-12): a vector addition o
 
 ### **OPEN_RG5.9** Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
 
-Maintainer 2026-11-11: MKL installed by the user (e.g. pip) and used by the C++ through the API, not in the wheel, for the performance gains; the problems of PARDISO determined in an extra study - possibly the format, or other causes; resolvable at least for some classes of problems; the solver checked at least at one of the first steps that it produces a useful factorization. Exudyn's threads cannot be passed to the solvers: for a large system the Exudyn threads idle or stopped, the factorization multithreaded, then back to the Exudyn threads - ideally the solver takes the existing threads. The back-substitution is serial and done much more often than the factorization - whether it can be done by hand at least for Eigen. Design note: [sparseSolvers.md](../dev/design/sparseSolvers.md).
+Maintainer 2026-11-11: MKL installed by the user (e.g. pip) and used by the C++ through the API, not in the wheel, for the performance gains; the problems of PARDISO determined in an extra study - possibly the format, or other causes; resolvable at least for some classes of problems; the solver checked at least at one of the first steps that it produces a useful factorization. Exudyn's threads cannot be passed to the solvers: for a large system the Exudyn threads idle or stopped, the factorization multithreaded, then back to the Exudyn threads - ideally the solver takes the existing threads. The back-substitution is serial and done much more often than the factorization - whether it can be done by hand at least for Eigen. Design note, now in the internals: [sparseSolvers.md](../dev/internals/sparseSolvers.md).
 
 Maintainer 2026-11-11, later: the sleeping workers cost something for very small thread tasks, and how long they sleep must be decided (as in NGsolve's TaskManager), so at least a setting switches them on and off - exudyn.special for such linear algebra settings during testing; with a constant step size the Jacobian hardly changes in realistic models, so the back-substitutions are many and a parallel one makes sense; RG5.9.5 closed, not done: realistic models (a large ropeway, a complex machine) have no decoupled components, and a user who has them can split them into systems of one SystemContainer - solving those in parallel is a step of its own (RG5.10), critical for the resources shared in the SystemContainer; RG5.9.6 to be measured on the performance tests and the test models with sparse solvers (expected to help little); RG5.9.2-RG5.9.4 now.
 
@@ -6272,9 +6272,11 @@ Moved from RG22.3.2: the laws of the groups when the temperature becomes an unkn
 
 Done 2026-11-24 with the theory section of the solids (maintainer: the theory in the manual, the item pages element-specific and referring to it). [log](exudynRevisionLog2026c.md#rg22-3-9)
 
-#### **OPEN_RG22.3.10** materialSolidUserTest fails intermittently: the symbolic law with temperature on 2 threads
+#### **CLOSED_RG22.3.10** materialSolidUserTest fails intermittently: a reduced step restarted from the state of the rejected one
 
 #3717, found in the suite run of RG9.19.2.
+
+CLOSED 2026-11-25: not in the symbolic law - the built-in thermal law fails the same way; the step reduction of the implicit solver kept the algorithmic accelerations changed by the rejected step and, with modified Newton, its last Jacobian, which depends on the round-off of the threads; both reset now, 0 of 3000 threaded runs differ. [log](exudynRevisionLog2026c.md#rg22-3-10)
 
 ### **CLOSED_RG22.4** LoadDistributed: a load of a field of the position, evaluated by the body at its points
 
@@ -6423,6 +6425,10 @@ Maintainer 2026-11-23: ObjectANCFBeam has no local strain, curvature, force and 
 #3679.
 
 CLOSED 2026-11-24: the section quantities at the integration points of the reduced integration; beamSectionOutputDrawingTest.py (a). [log](exudynRevisionLog2026c.md#rg23-5-3-6)
+
+##### **CLOSED_RG23.5.3.7** ObjectANCFBeam: its own ODE2 Jacobian, exact, by nested automatic differentiation by the slopes
+
+#3213 (deferred in RG9.11.15 until the beam was revised). CLOSED 2026-11-25: the second derivatives of each deformation by the slopes of its integration point, mapped to the coordinates; against central differences to 1e-10 for 2 and 3 nodes, damping, reference strains; flexibleBeamsFalling.py 0.5 s in 14 s instead of 23 s. [log](exudynRevisionLog2026c.md#rg23-5-3-7)
 
 ### **CLOSED_RG23.6** MarkerSuperElementCurve on FFRF bodies and meshes
 

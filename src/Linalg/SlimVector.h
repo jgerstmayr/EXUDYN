@@ -371,7 +371,7 @@ public:
     //! scalar product, result = v1 * v2 (scalar result)
 	inline friend T operator* (const SlimVectorBase<T, dataSize>& v1, const SlimVectorBase<T, dataSize>& v2)
     {
-        T result = 0;
+        T result = T(0); //also for nested automatic differentiation
 		for (Index i = 0; i < dataSize; i++) { result += v1.data[i] * v2.data[i]; }
         return result;
     }

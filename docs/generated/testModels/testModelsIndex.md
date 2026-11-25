@@ -13,6 +13,7 @@ allExudynModulesTest
 analyticInverseKinematicsTest
 ANCFBeam3NodeTest
 ANCFBeamGeometricallyExactComparisonTest
+ANCFBeamJacobianTest
 ANCFBeamReferenceStrainsTest
 ANCFBeamTest
 ANCFbeltDrive

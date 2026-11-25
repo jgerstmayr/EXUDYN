@@ -148,7 +148,7 @@ the item:
 - the other items are **differentiated numerically by the system**, by their own coordinates - the rotation
   coordinates of the Lie group nodes by the composition of the rotation -: ObjectFFRF, ObjectFFRFreducedOrder with a
   forceUserFunction, on Lie group nodes or with `numericalJacobian`, ObjectKinematicTree with a floating base or a
-  forceUserFunction, ObjectANCFBeam,
+  forceUserFunction,
   ObjectALEANCFCable2D, ObjectUserBody, the connectors with Python user functions (ObjectConnectorUser and the
   spring-dampers with a user function), ConnectorReevingSystemSprings, the contacts on cables and curves, and
   connectors on markers that lack the derivatives the connector needs (MarkerSuperElementRigid, user markers,

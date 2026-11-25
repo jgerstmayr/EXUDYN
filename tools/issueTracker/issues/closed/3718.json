@@ -1,0 +1,16 @@
+{
+  "number": 3718,
+  "title": "ObjectFFRFreducedOrder: the description says the FFRF terms must be given by Python user functions",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The overall description and the note in the equations of ObjectFFRFreducedOrder say that the internal terms are zero and that the mass matrix and the quadratic velocity vector must be given by the user functions of ObjectFFRFreducedOrderInterface; the object computes them in C++ (computeFFRFterms), the user functions are the slower alternative. Corrected: the description names the C++ terms, mbs.CreateFFRFReducedOrderObject and AddObjectFFRFreducedOrder, and the user functions as the alternative.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 14:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsObjects.py",
+  "releaseNotes": "The description of ObjectFFRFreducedOrder says that the object computes the FFRF terms in C++ and names the Python user functions as the slower alternative.",
+  "resolvedInVersion": "1.13.905"
+}

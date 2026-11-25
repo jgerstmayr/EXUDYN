@@ -179,6 +179,17 @@ when the fitted roll is not convex, which it reported for the opposite case.
 `rollerCoasterFlexible.py` on wheels runs its 8 s in a minute instead of 40 minutes; with a
 `contactForceUserFunction` the Jacobian is numerical.
 
+**`ObjectANCFBeam` with an exact Jacobian** (#3213): the element computes the ODE2 Jacobian of its elastic forces and
+their damping by nested automatic differentiation by the slopes of its integration points, in parallel with the other
+objects, instead of the numerical differentiation by the system; `flexibleBeamsFalling.py` runs its first 0.5 s in
+14 s instead of 23 s.
+
+**The step after a reduction of the step size** (#3717): the implicit time integration restarts a rejected step from
+the algorithmic accelerations of the start of the step and with a new Jacobian; before, the step with the smaller step
+size started from the algorithmic accelerations that the rejected step had changed and, with modified Newton, from the
+Jacobian of its last iteration. Results of models whose steps are reduced change slightly, and they no longer depend on
+the round-off of a run with several threads.
+
 **`CoordinateConstraint` drawn smaller, without a circle at the ground** (#3707): the circles at the markers have the
 diameter of a twentieth of `connectors.defaultSize` (5 mm by default) instead of the whole size, and a marker on a
 ground node gets none, whose position has no meaning for a coordinate; a solid clamped by constraints to one ground

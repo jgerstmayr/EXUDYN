@@ -1,0 +1,16 @@
+{
+  "number": 3717,
+  "title": "materialSolidUserTest fails intermittently in the suite: the symbolic Neo-Hooke law with temperature on 2 threads",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "In one full run of runTestSuite.py (2026-11-25) materialSolidUserTest failed: the check of the symbolic Neo-Hooke law with the temperature, evaluated on 2 threads, differed by 0.0053 from the built-in law. Five direct runs and the earlier suite logs pass. A race in the threaded evaluation of the symbolic user law (the recorded expression or its state shared between threads) is the likely cause; to be reproduced by repeated runs with several threads. [2026-11-25, Claude-JG]: Analysis: reproduced in 8 of 1000 runs on 2 threads, also with MaterialSolidNeoHooke and its thermal expansion, so not in the symbolic law. The cantilever fails Newton at step 7 and halves the step. The implicit solver restarted the smaller step from the algorithmic accelerations that the predictor of the rejected step had changed, and with modified Newton from the Jacobian of the last rejected iteration, which depends on the round-off of the threaded summation; the threaded runs then ended at 0.5 % (or up to 7x) from the serial one. Fixed in CSolverBase::SolveSteps: the step reduction restores the algorithmic accelerations of the start of the step and requests a Jacobian update; 0 of 3000 runs differ by more than 1e-14.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 14:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/materialSolidUserTest.py",
+  "releaseNotes": "After a rejected step, the implicit time integration restarts the reduced step from the algorithmic accelerations of the start of the step and with a new Jacobian; before, it started from the values the rejected step had changed, so that a run with several threads could end in a different solution. Results of models with step reductions change slightly.",
+  "resolvedInVersion": "1.13.904"
+}

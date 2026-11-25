@@ -63,7 +63,6 @@ else:
 #
 mbs.AddLoad(Force(markerNumber = mTip0, loadVector = [0, -mass*g, 0])) 
 
-fileNameDouble = 'solution/coordVecConstraintRefDouble.txt'
     
 sPos0 = mbs.AddSensor(SensorNode(nodeNumber = nR0, storeInternal = True,
                                  outputVariableType=exu.OutputVariableType.Position))
@@ -124,7 +123,6 @@ else:
 mbs.AddLoad(Force(markerNumber = mTip1, loadVector = [0, -mass*g, 0])) 
 
 sPos1 = mbs.AddSensor(SensorNode(nodeNumber = nR1, storeInternal = True,
-                                 #fileName=fileNameDouble,
                                  outputVariableType=exu.OutputVariableType.Position))
 
 
@@ -180,10 +178,5 @@ if not testIsActive:
 
     from exudyn.plot import PlotSensorDefaults
     PlotSensorDefaults().fontSize = 12
-    # PlotSensorDefaults().markerStyles=['x','o ','v ','^ ','s ']
-    # mbs.PlotSensor([sPos0,sPos0,sPos1,sPos1], components=[0,1,0,1], closeAll=True)
-
-    #if reference solution computed:
-    mbs.PlotSensor([sPos0,sPos0,sPos1,sPos1,fileNameDouble], components=[0,1,0,1,1], closeAll=True, 
-               markerStyles=['','','','','x'], lineStyles=['-','-','-','-',''])
+    mbs.PlotSensor([sPos0,sPos0,sPos1,sPos1], components=[0,1,0,1], closeAll=True)
 ```

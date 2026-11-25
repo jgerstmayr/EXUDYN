@@ -4216,7 +4216,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
 """,
     author=r'Gerstmayr Johannes, Zwölfer Andreas',
     cParentClass=ParentClassCObjectSuperElement,
-    overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMinterface` in [](#sec-fem-feminterface---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. Currently, equations must be defined within user functions, which are available in the FEM module, see class `ObjectFFRFreducedOrderInterface`, especially the user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
+    overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMinterface` in [](#sec-fem-feminterface---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the ABRV:FFRF in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
     classType=ClassTypeObject,
     examples=['Examples/NGsolveCMStutorial.py', 'TestModels/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/objectFFRFreducedOrderAccelerations.py', 'TestModels/objectFFRFreducedOrderShowModes.py', 'TestModels/objectFFRFreducedOrderStressModesTest.py', 'TestModels/superElementRigidJointTest.py'],
     detailedDescription=r"""    <!--+++++++++++++++++++++++++++++++++++++ -->
@@ -4368,14 +4368,8 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
                         \end{aligned}
                         $$
 
-     (NOTE that currently the internal (C++) computed terms are zero,
-
-    $$
-                        \mr{\Mm\indtt}{\Mm\indtr}{\Mm\indtf} {}{\Mm\indrr}{\Mm\indrf} {\mathrm{sym.}}{}{\Mm\indff} = \Null \quad \mathrm{and} \quad
-                                \fv_v(\qv,\dot \qv) = \Null \, ,
-                        $$
-
-    but they are implemented in predefined user functions, see `FEM.py`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions). In near future, these terms will be implemented in C++ and replace the user functions.)
+    The mass terms $\Mm\indtt \ldots \Mm\indff$ and the quadratic velocity vector $\fv_v$ are computed by the object in C++;
+    the user functions $\Mm_{user}$ and $\fv_{user}$ are added to them.
     <!-- -->
     Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
     <!-- -->
@@ -6169,6 +6163,11 @@ definitions.append(ItemDefinition(
     the cross section penalty with the Lobatto points at the nodes. The mass of the axis is distributed to the nodes
     by the integral of the shape functions over the element, for loads proportional to the mass.
 
+    The ABRV:ODE2 Jacobian of the elastic forces and their damping is exact: each deformation depends on a few slopes
+    at its integration point, which are linear in the coordinates, and its first and second derivatives by these
+    slopes are computed by nested automatic differentiation; the element computes it in parallel with the other
+    objects.
+
     #### Marker interfaces
 
     The position Jacobian is the interpolation above at the local position, so a force may act at any
@@ -6275,7 +6274,8 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',
-            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunctionDef('ComputeJacobianODE2_ODE2'),
         ItemAccessFunctionTypes(),
         ItemFunctionDef('GetPositionJacobian'),
         ItemFunctionDef('GetMassWeightedPositionJacobian'),

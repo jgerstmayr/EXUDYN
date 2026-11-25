@@ -6,7 +6,7 @@
 (sec-item-objectffrfreducedorder)=
 # ObjectFFRFreducedOrder
 
-This object is used to represent modally reduced flexible bodies using the {ref}`FFRF <FFRF>` and the {ref}`CMS <CMS>`. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMinterface` in [](#sec-fem-feminterface---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. Currently, equations must be defined within user functions, which are available in the FEM module, see class `ObjectFFRFreducedOrderInterface`, especially the user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).
+This object is used to represent modally reduced flexible bodies using the {ref}`FFRF <FFRF>` and the {ref}`CMS <CMS>`. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMinterface` in [](#sec-fem-feminterface---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the {ref}`FFRF <FFRF>` in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).
 ```{image} /docs/figures/itemImages/ObjectFFRFreducedOrder.png
 :width: 500
 ```
@@ -211,14 +211,8 @@ $$
 \end{aligned}
 $$
 
-(NOTE that currently the internal (C++) computed terms are zero,
-
-$$
-\mr{\Mm\indtt}{\Mm\indtr}{\Mm\indtf} {}{\Mm\indrr}{\Mm\indrf} {\mathrm{sym.}}{}{\Mm\indff} = \Null \quad \mathrm{and} \quad
-\fv_v(\qv,\dot \qv) = \Null \, ,
-$$
-
-but they are implemented in predefined user functions, see `FEM.py`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions). In near future, these terms will be implemented in C++ and replace the user functions.)
+The mass terms $\Mm\indtt \ldots \Mm\indff$ and the quadratic velocity vector $\fv_v$ are computed by the object in C++;
+the user functions $\Mm_{user}$ and $\fv_{user}$ are added to them.
 
 Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
 

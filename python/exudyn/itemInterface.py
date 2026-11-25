@@ -4709,7 +4709,7 @@ class VObjectFFRFreducedOrder:
 class ObjectFFRFreducedOrder:
     r"""This object is used to represent modally reduced flexible bodies using the FFRF and the CMS.
     
-    It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the ``FEMinterface`` in sec-fem-feminterface---init--. It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. Currently, equations must be defined within user functions, which are available in the FEM module, see class ``ObjectFFRFreducedOrderInterface``, especially the user functions ``UFmassFFRFreducedOrder`` and ``UFforceFFRFreducedOrder``, sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions.
+    It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the ``FEMinterface`` in sec-fem-feminterface---init--. It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the FFRF in C++ (``computeFFRFterms = True``); it is created with its nodes and markers by ``mbs.CreateFFRFReducedOrderObject``, sec-mainsystemextensions-createffrfreducedorderobject, or by ``ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder``, sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder. The user functions ``UFmassFFRFreducedOrder`` and ``UFforceFFRFreducedOrder`` of the FEM module compute the same terms in Python, about ten times slower, sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions.
     
     Args:
         name: objects's unique name; type: str

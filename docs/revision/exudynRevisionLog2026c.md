@@ -7987,6 +7987,59 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   30 times faster up to the turn) and change the model at the turn - the rear bogie turning about the car axis too,
   with a soft roll spring of the car instead of the fixed bogie, a smaller clearance or a preload of the rollers
   below, or more contact damping - or keep the numerical one.
+<a id="rg22-3-10"></a>
+### RG22.3.10 — materialSolidUserTest intermittent: a reduced step restarted from the rejected one (2026-11-25, #3717)
+
+- Reproduced with the case of the test alone: 8 of 1000 runs on 2 threads, 16-25 on 4 and 8 threads, all with the
+  same deviation 0.005285 (some 0.34 and 7.3). The symbolic law is not the cause: `MaterialSolidNeoHooke` with
+  thermal expansion fails the same way; without temperature nothing fails, as the forces vanish at the start. The
+  residual evaluated 20000 times on 4 threads gives the same bits.
+- The cantilever fails Newton at step 7 (25 iterations, the error grows) and halves the step; the serial run does the
+  same. The threaded runs differed from that step on. `CSolverBase::SolveSteps` reset the state after the rejected step
+  but not `data.aAlgorithmic`, which the predictor of the generalized-alpha method changes in place; and with modified
+  Newton the retry used the Jacobian of the last rejected iteration, a state that depends on the round-off of the
+  threaded summation.
+- Fixed: the reduction restores `aAlgorithmic` from the start of the step and requests a Jacobian update. After the
+  first part the worst run still differed by 9e-10 (the Jacobian), after both 0 of 3000 runs differ by more than 1e-14.
+- revisions.md: results of models with step reductions change slightly. In the suite 15 test models with contacts,
+  robots and belts and a mini example moved, by 1e-11 to 3e-4 relative (createSphereTriangleContact 2.7e-4); references renewed.
+  The fast-module references (the second set) are not re-recorded here: no exudynCPPfast in this environment.
+
+<a id="rg23-5-3-7"></a>
+### RG23.5.3.7 — ObjectANCFBeam: its own ODE2 Jacobian (2026-11-25, #3213)
+
+- Each deformation - twist and curvature, axial and shear, the cross-section penalty - depends on a few slopes at its
+  integration point (12, 9, 6), which are linear in the coordinates. The deformation kernels take the slopes now
+  (`TwistAndCurvatureOfSlopes`, `AxialShearOfSlopes`, `CrossSectionOfSlopes`); the force computation calls them
+  unchanged. The Jacobian takes the first and second derivatives by the slopes with nested automatic differentiation
+  (`AutoDiff<m, AutoDiff<m>>`, at most 13 x 13 values per number) and maps them with the shape functions:
+  $\partial \fv/\partial \qv = \Pm\tp [w \gv\tp K \gv + \sum_k (\sigma_k \Hm_k + w D_k \gv_k\tp (\Hm_k \dot\sv)\tp)] \Pm$,
+  $\partial \fv/\partial \dot\qv = \Pm\tp [w \gv\tp D \gv] \Pm$.
+- `SlimVector`'s scalar product initialized its result from the integer 0, which a nested AD number does not take;
+  `T(0)` now.
+- Against central differences: 1e-10 relative for 2 and 3 nodes, with damping, reference strains and
+  `strainIsRelativeToReference` 0, 0.5, 1; symmetric without damping. New test model ANCFBeamJacobianTest.py.
+- flexibleBeamsFalling.py, 0.5 s: 23.2 s (numerical, 1 thread) and 22.3 s (4 threads) against 14.0 s and 12.5 s; the
+  heights agree to 1e-10. The rest of the Jacobian time is the tube contacts, differentiated numerically by the
+  system. rollerCoasterFlexible.py uses geometrically exact beams and is not affected.
+- contactBeamImpactTest failed two checks: Newton converges now where the numerical Jacobian made it reduce the step at
+  the impact, and the larger steps resolve it worse - the rebound converges to first order (0.715, 0.700, 0.692, 0.690
+  with 1250 to 10000 steps), the energy of (b) is 3 % off with 1250 steps and 0.002 % with 2500, the same for Newton
+  tolerances 1e-8 and 1e-11. The steps are halved (12 s -> 10 s in the suite, fewer reductions). ANCFBeamTest and the
+  ANCFBeam mini examples moved by 1e-9 and 2e-12 relative.
+
+<a id="rg-small-2026-11-25"></a>
+### Small fixes (2026-11-25, #3718, #3719)
+
+- #3718: the description of ObjectFFRFreducedOrder said that the FFRF terms are zero in C++ and must come from the
+  user functions; it names the C++ terms, the two creation functions and the user functions as the slower way now
+  (FEMredesign.md, D6, updated).
+- #3719: explicitLieGroupMBSTest read its sensor files from the relative path, coordinateVectorConstraintGenericODE2
+  plotted a reference that no script writes; both run alone with a redirected output directory now (sensors in memory,
+  `mbs.PlotSensor`).
+- The plan links of RG5.9 and RG4.41 to `design/sparseSolvers.md` and `design/constraintForces.md` point to the
+  internals, where the notes are now.
+
 <a id="rg9-19-2"></a>
 ### RG9.19.2 — the library: doubled and wrong warnings, ERROR prints that raise (2026-11-25, #3716)
 

@@ -613,8 +613,8 @@ Open questions:
   This replaces M15 of materials.md if agreed.
 - **D6**: recommended - deprecate both at 1.14.0, expiry 2031: `ObjectFFRFreducedOrder` computes the FFRF terms in C++
   with an analytic Jacobian, `ObjectSolidFEM` replaces `CreateNonlinearFEMObjectGenericODE2NGsolve` (1 user file); the
-  user-function path (9 files) is 10-100 times slower. The description of `ObjectFFRFreducedOrder` still says the
-  equations must be given by these user functions, which is no longer true; it is corrected with D6.
+  user-function path (9 files) is 10-100 times slower. The description of `ObjectFFRFreducedOrder` says that the
+  object computes the terms in C++ and names the user functions as the slower alternative (2026-11-25).
 - **Q1**: the old CSR format: recommended - drop `useOldCSRformat` with the helpers of D4 at the move (SciPy CSR since
   1.8.69, the flag used nowhere in the repository); the alternative keeps it working through the package module.
 

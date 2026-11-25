@@ -245,27 +245,73 @@ namespace ANCFBeamKernel {
 	//! the twist and the two curvatures at x, in the frame of the cross section: kappa = A^T axial(A' A^T), where the
 	//! derivative of the frame by x is its rotation Jacobian G - the one of the angular velocity - times the derivatives
 	//! of the slopes by x, kappa = A^T G [slopeY'; slopeZ'] (#2992)
-	template<class TReal, Index NN>
-	inline void TwistAndCurvature(const ConstSizeVectorBase<TReal, 9 * NN>& q, ConstSizeVectorBase<TReal, 3>& f, Real L, Real x)
-	{
-		const Vector3D position({ x, 0., 0. });
-		SlimVectorBase<TReal, 3> slopeY = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_y, position, L), q);
-		SlimVectorBase<TReal, 3> slopeZ = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_z, position, L), q);
-		SlimVectorBase<TReal, 3> slopeYX = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_yx, position, L), q);
-		SlimVectorBase<TReal, 3> slopeZX = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_zx, position, L), q);
+	//! the slopes that each deformation reads, in this order, 3 components each: the twist and curvature r_y, r_z, r_y',
+	//! r_z'; the axial and shear deformation r_x, r_y, r_z; the cross-section deformation r_y, r_z
+	const SF twistCurvatureSlopes[4] = { SF::r_y, SF::r_z, SF::r_yx, SF::r_zx };
+	const SF axialShearSlopes[3] = { SF::r_x, SF::r_y, SF::r_z };
+	const SF crossSectionSlopes[2] = { SF::r_y, SF::r_z };
 
-		const TReal s[6] = { slopeY[0], slopeY[1], slopeY[2], slopeZ[0], slopeZ[1], slopeZ[2] };
-		const TReal s_x[6] = { slopeYX[0], slopeYX[1], slopeYX[2], slopeZX[0], slopeZX[1], slopeZX[2] };
+	//! the twist and curvature of the slopes s = [r_y, r_z, r_y', r_z'] (12)
+	template<class TReal>
+	inline void TwistAndCurvatureOfSlopes(const TReal* s, TReal* f)
+	{
 		TReal G[3][6];
 		RigidBodyMath::SymmetricBasisRotationJacobian(&s[0], &s[3], G);
 		SlimVectorBase<TReal, 3> k((TReal)0.); //global curvature
 		for (Index r = 0; r < 3; r++)
 		{
-			for (Index j = 0; j < 6; j++) { k[r] += G[r][j] * s_x[j]; }
+			for (Index j = 0; j < 6; j++) { k[r] += G[r][j] * s[6 + j]; }
 		}
 		SlimVectorBase<TReal, 3> t[3];
-		CrossSectionFrame(slopeY, slopeZ, t);
-		f.CopyFrom(SlimVectorBase<TReal, 3>({ t[0] * k, t[1] * k, t[2] * k }));
+		CrossSectionFrame(SlimVectorBase<TReal, 3>({ s[0], s[1], s[2] }), SlimVectorBase<TReal, 3>({ s[3], s[4], s[5] }), t);
+		for (Index c = 0; c < 3; c++) { f[c] = t[c] * k; }
+	}
+
+	//! the axial and shear deformation of the slopes s = [r_x, r_y, r_z] (9)
+	template<class TReal>
+	inline void AxialShearOfSlopes(const TReal* s, TReal* f)
+	{
+		const SlimVectorBase<TReal, 3> slopeX({ s[0], s[1], s[2] });
+		SlimVectorBase<TReal, 3> ti[3]; //the frame of the cross section (#2992)
+		CrossSectionFrame(SlimVectorBase<TReal, 3>({ s[3], s[4], s[5] }), SlimVectorBase<TReal, 3>({ s[6], s[7], s[8] }), ti);
+		f[0] = ti[0] * slopeX - 1.;
+		f[1] = ti[1] * slopeX;
+		f[2] = ti[2] * slopeX;
+	}
+
+	//! the cross-section deformation of the slopes s = [r_y, r_z] (6): 0.5 (r_y.r_y - 1), 0.5 (r_z.r_z - 1), 0.5 r_y.r_z
+	template<class TReal>
+	inline void CrossSectionOfSlopes(const TReal* s, TReal* f)
+	{
+		TReal yy(0.), zz(0.), yz(0.);
+		for (Index c = 0; c < 3; c++) { yy += s[c] * s[c]; zz += s[3 + c] * s[3 + c]; yz += s[c] * s[3 + c]; }
+		f[0] = 0.5 * (yy - 1.);
+		f[1] = 0.5 * (zz - 1.);
+		f[2] = 0.5 * yz;
+	}
+
+	//! the slopes of the kinds at x of the element coordinates q, 3 components per kind
+	template<class TReal, Index NN, Index nKinds>
+	inline void SlopesAt(const SF(&kinds)[nKinds], const ConstSizeVectorBase<TReal, 9 * NN>& q, Real L, Real x, TReal* s)
+	{
+		const Vector3D position({ x, 0., 0. });
+		for (Index m = 0; m < nKinds; m++)
+		{
+			SlimVectorBase<TReal, 3> slope = Map<TReal, NN>(ShapeFunctions<NN>(kinds[m], position, L), q);
+			for (Index c = 0; c < 3; c++) { s[3 * m + c] = slope[c]; }
+		}
+	}
+
+	//! the twist and the two curvatures at x, in the frame of the cross section: kappa = A^T axial(A' A^T), where the
+	//! derivative of the frame by x is its rotation Jacobian G - the one of the angular velocity - times the derivatives
+	//! of the slopes by x, kappa = A^T G [slopeY'; slopeZ'] (#2992)
+	template<class TReal, Index NN>
+	inline void TwistAndCurvature(const ConstSizeVectorBase<TReal, 9 * NN>& q, ConstSizeVectorBase<TReal, 3>& f, Real L, Real x)
+	{
+		TReal s[12], value[3];
+		SlopesAt<TReal, NN>(twistCurvatureSlopes, q, L, x, s);
+		TwistAndCurvatureOfSlopes(s, value);
+		f.CopyFrom(SlimVectorBase<TReal, 3>({ value[0], value[1], value[2] }));
 	}
 
 	//! the axial and shear deformation at x, in the frame of the cross section: gamma_1 = t1 r_x - 1, gamma_2 = t2 r_x,
@@ -273,13 +319,10 @@ namespace ANCFBeamKernel {
 	template<class TReal, Index NN>
 	inline void AxialShearDeformation(const ConstSizeVectorBase<TReal, 9 * NN>& q, ConstSizeVectorBase<TReal, 3>& f, Real L, Real x)
 	{
-		const Vector3D position({ x, 0., 0. });
-		SlimVectorBase<TReal, 3> slopeX = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_x, position, L), q);
-		SlimVectorBase<TReal, 3> slopeY = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_y, position, L), q);
-		SlimVectorBase<TReal, 3> slopeZ = Map<TReal, NN>(ShapeFunctions<NN>(SF::r_z, position, L), q);
-		SlimVectorBase<TReal, 3> ti[3]; //the frame of the cross section (#2992)
-		CrossSectionFrame(slopeY, slopeZ, ti);
-		f.SetVector({ ti[0] * slopeX - 1., ti[1] * slopeX, ti[2] * slopeX });
+		TReal s[9], value[3];
+		SlopesAt<TReal, NN>(axialShearSlopes, q, L, x, s);
+		AxialShearOfSlopes(s, value);
+		f.CopyFrom(SlimVectorBase<TReal, 3>({ value[0], value[1], value[2] }));
 	}
 
 	//! the cross-section deformation at x, 0.5 (r_y.r_y - 1), 0.5 (r_z.r_z - 1), 0.5 r_y.r_z, and its derivative by q
@@ -484,6 +527,160 @@ namespace ANCFBeamKernel {
 				deformation.MultComponentWise(factInt * dCS);
 				EXUmath::MultMatrixTransposedVectorAdd(delta, deformation, ode2Lhs);
 			}
+		}
+	}
+
+	//! the Jacobian of one deformation at x added to jacobian: factorODE2 times the derivative of its forces by q plus
+	//! factorODE2_t times the one by q_t. The deformation d(s) depends on the m slopes s = P q, which are linear in the
+	//! coordinates; its forces are P^T g^T sigma with g = dd/ds and sigma = w (K (d - dRef) + D g s_t). By the second
+	//! derivatives H_k = d^2 d_k/ds^2 of nested automatic differentiation by the slopes:
+	//! d/dq = P^T [w g^T K g + sum_k (sigma_k H_k + w D_k g_k^T (H_k s_t)^T)] P and d/dq_t = P^T [w g^T D g] P
+	template<Index NN, Index m, Index nKinds, class TFunction>
+	inline void AddDeformationJacobian(const SF(&kinds)[nKinds], const TFunction& function, const ConstSizeVector<9 * NN>& q,
+		const ConstSizeVector<9 * NN>& q_t, Real L, Real x, Real factInt, const Vector3D& stiffness, const Vector3D& damping,
+		const Real* deformationRef, Real factorODE2, Real factorODE2_t, ResizableMatrix& jacobian)
+	{
+		static_assert(m == 3 * nKinds, "AddDeformationJacobian: 3 slope components per kind");
+		using DReal = EXUmath::AutoDiff<m, Real>;
+		using DDReal = EXUmath::AutoDiff<m, DReal>;
+		Real s[m], s_t[m];
+		SlopesAt<Real, NN>(kinds, q, L, x, s);
+		SlopesAt<Real, NN>(kinds, q_t, L, x, s_t);
+		DDReal sAD[m], f[3];
+		for (Index a = 0; a < m; a++)
+		{
+			sAD[a] = DDReal(DReal(s[a]));
+			sAD[a].Value().DValue((int)a) = 1.;
+			sAD[a].DValue((int)a) = DReal(1.);
+		}
+		function(sAD, f);
+
+		Real A[m][m]; //the matrix in the slopes
+		for (Index a = 0; a < m; a++) { for (Index b = 0; b < m; b++) { A[a][b] = 0.; } }
+		for (Index k = 0; k < 3; k++)
+		{
+			Real g[m], Hs_t[m];
+			Real d_t = 0.;
+			for (Index a = 0; a < m; a++) { g[a] = f[k].DValue((int)a).Value(); d_t += g[a] * s_t[a]; }
+			for (Index b = 0; b < m; b++)
+			{
+				Hs_t[b] = 0.;
+				for (Index a = 0; a < m; a++) { Hs_t[b] += f[k].DValue((int)a).DValue((int)b) * s_t[a]; }
+			}
+			const Real sigma = factInt * (stiffness[k] * (f[k].Value().Value() - deformationRef[k]) + damping[k] * d_t);
+			for (Index a = 0; a < m; a++)
+			{
+				for (Index b = 0; b < m; b++)
+				{
+					A[a][b] += factorODE2 * (factInt * stiffness[k] * g[a] * g[b] + sigma * f[k].DValue((int)a).DValue((int)b)
+						+ factInt * damping[k] * g[a] * Hs_t[b]) + factorODE2_t * factInt * damping[k] * g[a] * g[b];
+				}
+			}
+		}
+
+		//P^T A P: slope component 3 kind + i reads the coordinates 9 node + 3 j + i with the shape functions SV[j + 3 node]
+		const Vector3D position({ x, 0., 0. });
+		SlimVector<3 * NN> SV[nKinds];
+		for (Index kind = 0; kind < nKinds; kind++) { SV[kind] = ShapeFunctions<NN>(kinds[kind], position, L); }
+		for (Index kind1 = 0; kind1 < nKinds; kind1++)
+		{
+			for (Index j1 = 0; j1 < 3 * NN; j1++)
+			{
+				const Real p1 = SV[kind1][j1];
+				if (p1 == 0.) { continue; }
+				const Index column1 = 9 * (j1 / 3) + 3 * (j1 % 3);
+				for (Index kind2 = 0; kind2 < nKinds; kind2++)
+				{
+					for (Index j2 = 0; j2 < 3 * NN; j2++)
+					{
+						const Real p2 = SV[kind2][j2];
+						if (p2 == 0.) { continue; }
+						const Index column2 = 9 * (j2 / 3) + 3 * (j2 % 3);
+						for (Index i1 = 0; i1 < 3; i1++)
+						{
+							for (Index i2 = 0; i2 < 3; i2++)
+							{
+								jacobian(column1 + i1, column2 + i2) += p1 * A[3 * kind1 + i1][3 * kind2 + i2] * p2;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	//! factorODE2 times the derivative of the elastic forces and their damping by q plus factorODE2_t times the one by
+	//! q_t, the deformations and integration rules of ElasticForces (#3213)
+	template<Index NN>
+	inline void ElasticForcesJacobian(const CObjectANCFBeam& beam, Real factorODE2, Real factorODE2_t, ResizableMatrix& jacobian)
+	{
+		const Index nc = 9 * NN;
+		const CObjectANCFBeamParameters& parameters = beam.GetParameters();
+		ConstSizeVector<nc> q, q_t, qRef;
+		ElementCoordinates<NN>(beam, ConfigurationType::Current, 0, q);
+		ElementCoordinates<NN>(beam, ConfigurationType::Current, 1, q_t);
+		const Real fRef = parameters.strainIsRelativeToReference;
+		if (fRef != 0.) { ElementCoordinates<NN>(beam, ConfigurationType::Reference, 0, qRef); }
+		const Real L = parameters.length;
+		const Real a = -0.5 * L; //integration interval [a,b]
+		const Real b = 0.5 * L;
+		jacobian.SetNumberOfRowsAndColumns(nc, nc);
+		jacobian.SetAll(0.);
+		ConstSizeVector<EXUmath::maxIntegrationPoints> points, weights;
+
+		for (Index term = 0; term < 2; term++)
+		{
+			const Vector3D& stiffness = (term == 0) ? parameters.torsionalBendingStiffness : parameters.axialShearStiffness;
+			const Vector3D& damping = (term == 0) ? parameters.torsionalBendingDamping : parameters.axialShearDamping;
+			const Vector3D& strain0 = (term == 0) ? parameters.referenceTwistCurvature : parameters.referenceAxialShearStrain;
+			EXUmath::SetGaussIntegrationRule((term == 0) ? OrderCurvature<NN>() : OrderAxialShear<NN>(), points, weights);
+			for (Index ip = 0; ip < points.NumberOfItems(); ip++)
+			{
+				Real factInt = weights[ip] * 0.5 * (b - a);
+				Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+				Real deformationRef[3] = { strain0[0], strain0[1], strain0[2] };
+				if (fRef != 0.)
+				{
+					ConstSizeVector<3> strainReference;
+					if (term == 0) { TwistAndCurvature<Real, NN>(qRef, strainReference, L, x); }
+					else { AxialShearDeformation<Real, NN>(qRef, strainReference, L, x); }
+					for (Index k = 0; k < 3; k++) { deformationRef[k] += fRef * strainReference[k]; }
+				}
+				if (term == 0)
+				{
+					AddDeformationJacobian<NN, 12>(twistCurvatureSlopes, [](const auto* s, auto* f) { TwistAndCurvatureOfSlopes(s, f); },
+						q, q_t, L, x, factInt, stiffness, damping, deformationRef, factorODE2, factorODE2_t, jacobian);
+				}
+				else
+				{
+					AddDeformationJacobian<NN, 9>(axialShearSlopes, [](const auto* s, auto* f) { AxialShearOfSlopes(s, f); },
+						q, q_t, L, x, factInt, stiffness, damping, deformationRef, factorODE2, factorODE2_t, jacobian);
+				}
+			}
+		}
+
+		//the cross-section deformation, a penalty
+		Real EA = parameters.axialShearStiffness[0];
+		Real GA2 = parameters.axialShearStiffness[1] + parameters.axialShearStiffness[2];
+		Vector3D kCS({ EA,EA,GA2 });
+		kCS.MultComponentWise(parameters.crossSectionPenaltyFactor);
+		Vector3D dCS({ EA,EA,GA2 });
+		dCS.MultComponentWise(parameters.crossSectionDamping);
+		EXUmath::SetLobattoIntegrationRule(OrderCrossSection<NN>(), points, weights);
+		for (Index ip = 0; ip < points.NumberOfItems(); ip++)
+		{
+			Real factInt = weights[ip] * 0.5 * (b - a);
+			Real x = 0.5 * (b - a) * points[ip] + 0.5 * (b + a);
+			Real deformationRef[3] = { 0., 0., 0. };
+			if (fRef != 0.)
+			{
+				Real s[6];
+				SlopesAt<Real, NN>(crossSectionSlopes, qRef, L, x, s);
+				CrossSectionOfSlopes(s, deformationRef);
+				for (Index k = 0; k < 3; k++) { deformationRef[k] *= fRef; }
+			}
+			AddDeformationJacobian<NN, 6>(crossSectionSlopes, [](const auto* s, auto* f) { CrossSectionOfSlopes(s, f); },
+				q, q_t, L, x, factInt, kCS, dCS, deformationRef, factorODE2, factorODE2_t, jacobian);
 		}
 	}
 
@@ -722,6 +919,17 @@ void CObjectANCFBeam::ComputeODE2LHS(Vector& ode2Lhs) const
 {
 	if (GetNumberOfNodes() == 2) { ElasticForces<2>(*this, ode2Lhs, nullptr); }
 	else { ElasticForces<3>(*this, ode2Lhs, nullptr); }
+}
+
+//! the ODE2 Jacobian, factorODE2 times d(ode2Lhs)/dq plus factorODE2_t times d(ode2Lhs)/dq_t, by the second derivatives
+//! of the deformations by the slopes (#3213)
+void CObjectANCFBeam::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE2, JacobianTemp& temp, Real factorODE2,
+	Real factorODE2_t, const ArrayIndex& ltg) const
+{
+	jacobianODE2.SetUseDenseMatrix(true);
+	ResizableMatrix& jacobian = jacobianODE2.GetInternalDenseMatrix();
+	if (GetNumberOfNodes() == 2) { ElasticForcesJacobian<2>(*this, factorODE2, factorODE2_t, jacobian); }
+	else { ElasticForcesJacobian<3>(*this, factorODE2, factorODE2_t, jacobian); }
 }
 
 //! the position Jacobian d(v)/d(q_t) at localPosition, 3 x n (#2744)

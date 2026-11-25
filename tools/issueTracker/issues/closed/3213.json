@@ -1,0 +1,16 @@
+{
+  "number": 3213,
+  "title": "ObjectANCFBeam: its own ODE2 Jacobian",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "priority": "LOW",
+  "effort": "HIGH",
+  "description": "ObjectANCFBeam declares ODE2_ODE2 without a function and is differentiated numerically by CSystem, serially; the elastic forces would be differentiated automatically per element. Involved; low priority.",
+  "dateRaised": "2026-11-02",
+  "deadline": "2027-05-01",
+  "dateResolved": "2026-11-25 14:42",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectANCFBeam computes its ODE2 Jacobian itself, exact, by the second derivatives of its deformations by the slopes of the integration points (nested automatic differentiation), in parallel with the other objects; before, the system differentiated it numerically and serially. flexibleBeamsFalling.py runs its first 0.5 s in 14 s instead of 23 s.",
+  "resolvedInVersion": "1.13.903"
+}

@@ -1,0 +1,16 @@
+{
+  "number": 3719,
+  "title": "explicitLieGroupMBSTest and coordinateVectorConstraintGenericODE2 fail when run alone with a redirected output directory",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Run directly with EXUDYN_OUTPUTDIRECTORY, explicitLieGroupMBSTest wrote its sensors to files in the redirected folder and read them back with numpy from the relative path, and coordinateVectorConstraintGenericODE2 plotted a reference file that no script writes. Fixed: the sensors keep their values in memory and mbs.PlotSensor shows them; the missing reference is no longer plotted.",
+  "dateRaised": "2026-11-25",
+  "deadline": "2027-05-24",
+  "dateResolved": "2026-11-25 14:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/explicitLieGroupMBSTest.py",
+  "releaseNotes": "explicitLieGroupMBSTest and coordinateVectorConstraintGenericODE2 run alone with a redirected output directory: their sensors keep the values in memory for the plots.",
+  "resolvedInVersion": "1.13.906"
+}

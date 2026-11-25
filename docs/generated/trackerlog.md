@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.902.dev1
+- Exudyn version = 1.13.906.dev1
 - last change = 2026-11-25
-- Number of issues = 3718
-- Number of resolved issues = 3679 (902 in current version)
+- Number of issues = 3720
+- Number of resolved issues = 3683 (906 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9058,9 +9058,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` MarkerSuperElementRigid: dv/dq and the direction along the Euler parameters (#3215)
   - description: MarkerSuperElementRigid provides neither GetVelocity\_q nor GetRadialKinematics, so connectors on it fall back to CSystem or miss the direction along the Euler parameters of the reference node. Decided: deferred until the super element markers are revised.
   - date raised: 2026-11-02
-- `IMPROVEMENT` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` ObjectANCFBeam: its own ODE2 Jacobian (#3213)
-  - description: ObjectANCFBeam declares ODE2\_ODE2 without a function and is differentiated numerically by CSystem, serially; the elastic forces would be differentiated automatically per element. Involved; low priority.
-  - date raised: 2026-11-02
 - `EXTENSION` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests (#3200)
   - description: For the advanced tests of the uniform evaluation on the GPU (revision2026c group RG14): user items of exudyn.symbolics.userItems that reproduce ObjectJointGeneric (free axes, so equations lambda = 0), ObjectConnectorHydraulicActuatorSimple (ODE1 pressures coupled with the ODE2 coordinates), ObjectConnectorReevingSystemSprings (a rope over several sheaves of rigid markers) and ObjectFFRFreducedOrder (modal coordinates, a large constant mass matrix and the quadratic velocity vector), each checked against the built-in item. Decided: low priority, after the symbolic core features; not a next step.
   - **remarks:** revision2026c step RG14.6.1 (2026-11-11): the evaluation of the user items, extended to the contact primitives sphere-triangle, cylinder-triangle, cylinder-cylinder and cylinder-sphere, the 3D geometrically exact beam, the kinematic tree and ObjectConnectorRollingDiscPenalty, in docs/dev/design/userItems2.md: per item the user item kind, the needed interface extension, effort and order.
@@ -9183,6 +9180,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` materialSolidUserTest fails intermittently in the suite: the symbolic Neo-Hooke law with temperature on 2 threads (#3717)
-  - description: In one full run of runTestSuite.py (2026-11-25) materialSolidUserTest failed: the check of the symbolic Neo-Hooke law with the temperature, evaluated on 2 threads, differed by 0.0053 from the built-in law. Five direct runs and the earlier suite logs pass. A race in the threaded evaluation of the symbolic user law (the recorded expression or its state shared between threads) is the likely cause; to be reproduced by repeated runs with several threads.
-  - date raised: 2026-11-25

@@ -222,9 +222,9 @@
    "fingerprint": "8e5fd4b59ff7"
   },
   "ObjectANCFBeam": {
-   "checked": "2026-11-24",
+   "checked": "2026-11-25",
    "by": "Claude-JG",
-   "fingerprint": "c8d392ea6f39"
+   "fingerprint": "7bfef07bf659"
   },
   "ObjectANCFCable": {
    "checked": "2026-11-23",
@@ -412,7 +412,7 @@
    "fingerprint": "f0ba0a9e38d4"
   },
   "ObjectFFRFreducedOrder": {
-   "checked": "2026-11-20",
+   "checked": "2026-11-25",
    "by": "Claude-JG",
    "fingerprint": "f889f181d8a0"
   },
