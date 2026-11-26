@@ -99,8 +99,8 @@ __all__ = [
     'VSpringDamper', 'VObjectConnectorCartesianSpringDamper',
     'ObjectConnectorCartesianSpringDamper', 'CartesianSpringDamper', 'VCartesianSpringDamper',
     'VObjectConnectorRigidBodySpringDamper', 'ObjectConnectorRigidBodySpringDamper',
-    'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorInterfaceTie',
-    'ObjectConnectorInterfaceTie', 'VObjectConnectorLinearSpringDamper',
+    'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorInterfaceSpringDamper',
+    'ObjectConnectorInterfaceSpringDamper', 'VObjectConnectorLinearSpringDamper',
     'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper', 'VLinearSpringDamper',
     'VObjectConnectorTorsionalSpringDamper', 'ObjectConnectorTorsionalSpringDamper',
     'TorsionalSpringDamper', 'VTorsionalSpringDamper', 'VObjectConnectorCoordinateSpringDamper',
@@ -6317,8 +6317,8 @@ class ObjectConnectorRigidBodySpringDamper:
 RigidBodySpringDamper = ObjectConnectorRigidBodySpringDamper
 VRigidBodySpringDamper = VObjectConnectorRigidBodySpringDamper
 
-class VObjectConnectorInterfaceTie:
-    """Visualization data for ObjectConnectorInterfaceTie.
+class VObjectConnectorInterfaceSpringDamper:
+    """Visualization data for ObjectConnectorInterfaceSpringDamper.
     
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
@@ -6341,8 +6341,8 @@ class VObjectConnectorInterfaceTie:
     def __repr__(self):
         return str(dict(self))
 
-class ObjectConnectorInterfaceTie:
-    """A penalty tie of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side ties the fields of the other to zero.
+class ObjectConnectorInterfaceSpringDamper:
+    """A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.
     
     Args:
         name: connector's unique name; type: str
@@ -6363,7 +6363,7 @@ class ObjectConnectorInterfaceTie:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector; type: bool
 
-        visualization: visualization data, see VObjectConnectorInterfaceTie
+        visualization: visualization data, see VObjectConnectorInterfaceSpringDamper
 
     Notes:
         Object has/provides the following types: ``Connector``
@@ -6381,10 +6381,10 @@ class ObjectConnectorInterfaceTie:
         self.rotationalDamping = rotationalDamping
         self.fieldDamping = fieldDamping
         self.activeConnector = activeConnector
-        self.visualization = _ItemVisualization(visualization, VObjectConnectorInterfaceTie)
+        self.visualization = _ItemVisualization(visualization, VObjectConnectorInterfaceSpringDamper)
 
     def __iter__(self):
-        yield 'objectType', 'ConnectorInterfaceTie'
+        yield 'objectType', 'ConnectorInterfaceSpringDamper'
         yield 'name', self.name
         yield 'markerNumbers', self.markerNumbers
         yield 'stiffness', self.stiffness
@@ -11957,7 +11957,7 @@ class VMarkerSuperElementInterface:
         return str(dict(self))
 
 class MarkerSuperElementInterface:
-    """An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation.
+    """An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation.
     
     The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
     

@@ -8873,16 +8873,16 @@ mbs.AddObject(RigidBodySpringDamper(markerNumbers = [mGround, mBody],
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++   ObjectConnectorInterfaceTie   +++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectConnectorInterfaceSpringDamper   +++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
-    className='ObjectConnectorInterfaceTie',
+    className='ObjectConnectorInterfaceSpringDamper',
     drawing=r'A sphere of diameter `drawSize` at each marker and a cylinder between them.',
     drawingSettings=['general.cylinderTiling', 'general.sphereTiling'],
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A penalty tie of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side ties the fields of the other to zero.',
+    overallDescription=r'A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.',
     classType=ClassTypeObject,
-    detailedDescription=r"""    #### The tie
+    detailedDescription=r"""    #### The forces
 
     With the positions $\pv_0$, $\pv_1$, the rotation matrices $\Rot_0$, $\Rot_1$ and the field amplitudes $\av_0$,
     $\av_1$ of the two markers - a marker without fields, e.g. a MarkerBodyRigid, has $\av = \Null$ -, the connector
@@ -8916,25 +8916,25 @@ definitions.append(ItemDefinition(
 
     Two ObjectFFRFreducedOrder of the parts of a body cut at an interface, each with the modes of
     `HCBstaticModeSelection.FlexibleIE` (or PolynomialIE) and the same interfaceFields at the cut, get a
-    MarkerSuperElementInterface at the cut each; the tie of the two markers joins the parts by their poses and the
+    MarkerSuperElementInterface at the cut each; the spring-damper of the two markers joins the parts by their poses and the
     amplitudes of their fields. With RBE3 modes and no fields it is a penalty rigid joint of the averaged interfaces.
 """,
     mainParentClass=MainParentClassMainObjectConnector,
-    miniExample=r"""    #two rigid bodies tied by their frames: a rigid marker has no fields
+    miniExample=r"""    #two rigid bodies joined at their frames: a rigid marker has no fields
     b0 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0, 0, 0], gravity=[0, -9.81, 0])
     b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
     oGround = mbs.CreateGround()
     mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
     m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
     m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
-    mbs.AddObject(ObjectConnectorInterfaceTie(markerNumbers=[m0, m1], stiffness=1e8, rotationalStiffness=1e6,
+    mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], stiffness=1e8, rotationalStiffness=1e6,
                                               damping=1e3, rotationalDamping=1e1))
     mbs.Assemble()
     simulationSettings = exu.SimulationSettings()
     simulationSettings.timeIntegration.numberOfSteps = 100
     simulationSettings.timeIntegration.endTime = 0.1
     mbs.SolveDynamic(simulationSettings)
-    #the tied body hangs at the first: its displacement is that of a rigid lever, small
+    #the joined body hangs at the first: its displacement is that of a rigid lever, small
     exu.sys['testResult'] = mbs.GetObjectOutputBody(b1, exu.OutputVariableType.Position, [0, 0, 0])[0]
     """,
     objectType=ObjectTypeConnector,
@@ -8942,8 +8942,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacementLocal, r"""$\Delta\pv$the relative displacement in the frame of marker 0"""),
         ItemOutputVariable(OVRotation, r"""$\Delta\ttheta$the rotation vector of the relative rotation, in the frame of marker 0"""),
         ItemOutputVariable(OVCoordinates, r"""$\Delta\av$the difference of the field amplitudes, marker 1 minus marker 0"""),
-        ItemOutputVariable(OVForceLocal, r"""$k \Delta\pv + d \Delta\vv$the tie force in the frame of marker 0"""),
-        ItemOutputVariable(OVTorqueLocal, r"""$k_r \Delta\ttheta + d_r \Delta\tomega$the tie torque in the frame of marker 0"""),
+        ItemOutputVariable(OVForceLocal, r"""$k \Delta\pv + d \Delta\vv$the force in the frame of marker 0"""),
+        ItemOutputVariable(OVTorqueLocal, r"""$k_r \Delta\ttheta + d_r \Delta\tomega$the torque in the frame of marker 0"""),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
     members=[
@@ -9002,12 +9002,12 @@ definitions.append(ItemDefinition(
             description=r'return object type (for node treatment in computation)'),
         ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
             pythonName='GetTypeName',
-            implementation='return "ConnectorInterfaceTie";',
+            implementation='return "ConnectorInterfaceSpringDamper";',
             description=r"Get type name of object (without keyword 'Object')"),
         ItemFunctionDef('IsActive',
             implementation='return parameters.activeConnector;'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputeTie',
+            pythonName='ComputeRelativeMotion',
             args='const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t',
             description=r'the relative displacement, rotation, velocity, angular velocity in the frame of marker 0 and the differences of the field amplitudes and of their rates'),
         ItemFunctionDef('CheckPreAssembleConsistency'),

@@ -8082,6 +8082,18 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg24-3-2"></a>
+### RG24.3.2 — the tie renamed ObjectConnectorInterfaceSpringDamper (2026-11-26, #3741)
+
+- Decided by the maintainer 2026-11-26 (surfaceMarkers.md section 7.7): the names of 7.2, the layer of Option B with
+  B1 as default, B2 and B3 as options, the linear law plus a traction user function per point, the coefficients of the
+  fields in the marker; ObjectJointInterface before 1.14; friction and the gap state per point not before 1.14.
+  RG24.3 reopened with the sub-steps RG24.3.2-RG24.3.5.
+- `ObjectConnectorInterfaceTie` is `ObjectConnectorInterfaceSpringDamper`, without deprecation (added after 1.13.6);
+  `CObjectConnectorInterfaceSpringDamper.cpp`, the mini example, and the test model `interfaceSpringDamperFFRFTest.py`
+  renamed with git mv, their references unchanged; ComputeTie is ComputeRelativeMotion; the manual section *Joining
+  reduced bodies at an interface* keeps its anchor `sec-theory-cms-interfacetie`.
+
 <a id="rg24-3-1"></a>
 ### RG24.3.1 — the interface marker on ObjectSolidFEM: a reduced body tied to a nonlinear solid (2026-11-25, #3734)
 

@@ -74,7 +74,7 @@
         "src/ImplObjects/CObjectConnectorDistance.cpp",
         "src/ImplObjects/CObjectConnectorGravity.cpp",
         "src/ImplObjects/CObjectConnectorHydraulicActuatorSimple.cpp",
-        "src/ImplObjects/CObjectConnectorInterfaceTie.cpp",
+        "src/ImplObjects/CObjectConnectorInterfaceSpringDamper.cpp",
         "src/ImplObjects/CObjectConnectorLinearSpringDamper.cpp",
         "src/ImplObjects/CObjectConnectorReevingSystemSprings.cpp",
         "src/ImplObjects/CObjectConnectorRigidBodySpringDamper.cpp",

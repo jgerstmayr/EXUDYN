@@ -6,12 +6,12 @@
 (sec-item-markersuperelementinterface)=
 # MarkerSuperElementInterface
 
-An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceTie, which ties two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
 
 ## Interface
 
 - Provides: `Position`, `Orientation`, `Coordinates`
-- Connectors, constraints and loads that can use it: [](#sec-item-objectconnectorspringdamper), [](#sec-item-objectconnectorcartesianspringdamper), [](#sec-item-objectconnectorrigidbodyspringdamper), [](#sec-item-objectconnectorinterfacetie), [](#sec-item-objectconnectorlinearspringdamper), [](#sec-item-objectconnectortorsionalspringdamper), [](#sec-item-objectconnectorgravity), [](#sec-item-objectconnectorhydraulicactuatorsimple), [](#sec-item-objectjointuser), [](#sec-item-objectconnectordistance), [](#sec-item-objectconnectorcoordinatevector), [](#sec-item-objectconnectorrollingdiscpenalty), [](#sec-item-objectcontactconvexroll), [](#sec-item-objectcontactspheresphere), [](#sec-item-objectcontactspheretorus), [](#sec-item-objectcontactspheretriangle), [](#sec-item-objectcontactspherecylinder), [](#sec-item-objectcontactcylindercylinder), [](#sec-item-objectcontactconecone), [](#sec-item-objectcontactconetriangle), [](#sec-item-objectcontactconvexconvex), [](#sec-item-objectcontactprimitiveconvex), [](#sec-item-objectcontactcylindertriangle), [](#sec-item-objectjournalbearing), [](#sec-item-objectcontactcurvecircles), [](#sec-item-objectjointgeneric), [](#sec-item-objectjointrevolutez), [](#sec-item-objectjointprismaticx), [](#sec-item-objectjointhelicalz), [](#sec-item-objectjointspherical), [](#sec-item-objectjointrollingdisc), [](#sec-item-objectjointrevolute2d), [](#sec-item-objectjointprismatic2d), [](#sec-item-loadforcevector), [](#sec-item-loadtorquevector)
+- Connectors, constraints and loads that can use it: [](#sec-item-objectconnectorspringdamper), [](#sec-item-objectconnectorcartesianspringdamper), [](#sec-item-objectconnectorrigidbodyspringdamper), [](#sec-item-objectconnectorinterfacespringdamper), [](#sec-item-objectconnectorlinearspringdamper), [](#sec-item-objectconnectortorsionalspringdamper), [](#sec-item-objectconnectorgravity), [](#sec-item-objectconnectorhydraulicactuatorsimple), [](#sec-item-objectjointuser), [](#sec-item-objectconnectordistance), [](#sec-item-objectconnectorcoordinatevector), [](#sec-item-objectconnectorrollingdiscpenalty), [](#sec-item-objectcontactconvexroll), [](#sec-item-objectcontactspheresphere), [](#sec-item-objectcontactspheretorus), [](#sec-item-objectcontactspheretriangle), [](#sec-item-objectcontactspherecylinder), [](#sec-item-objectcontactcylindercylinder), [](#sec-item-objectcontactconecone), [](#sec-item-objectcontactconetriangle), [](#sec-item-objectcontactconvexconvex), [](#sec-item-objectcontactprimitiveconvex), [](#sec-item-objectcontactcylindertriangle), [](#sec-item-objectjournalbearing), [](#sec-item-objectcontactcurvecircles), [](#sec-item-objectjointgeneric), [](#sec-item-objectjointrevolutez), [](#sec-item-objectjointprismaticx), [](#sec-item-objectjointhelicalz), [](#sec-item-objectjointspherical), [](#sec-item-objectjointrollingdisc), [](#sec-item-objectjointrevolute2d), [](#sec-item-objectjointprismatic2d), [](#sec-item-loadforcevector), [](#sec-item-loadtorquevector)
 
 ## Parameters
 
@@ -66,7 +66,7 @@ are the coordinates of the marker (OutputVariableType Coordinates, Coordinates_t
 
 ### What it is for
 
-ObjectConnectorInterfaceTie ties two such markers by their poses and their amplitudes, so that two reduced bodies
+ObjectConnectorInterfaceSpringDamper joins two such markers by their poses and their amplitudes, so that two reduced bodies
 cut at an interface deform as one body; the modes of `HCBstaticModeSelection.FlexibleIE` with the same fields carry
 the deformation of the interface. Any connector on a Position and Orientation marker takes it as a rigid marker,
 and ObjectConnectorCoordinateVector its amplitudes.
@@ -94,4 +94,4 @@ exu.sys['testResult'] = sum(abs(mbs.GetMarkerOutput(mTip, exu.OutputVariableType
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceTieFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceTieFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)

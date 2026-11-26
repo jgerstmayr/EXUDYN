@@ -360,30 +360,30 @@ RBE3, 1.019 and 1.004 with FlexibleIE of degree 2 and 3, and 0.73 with Polynomia
 to the one body with the degree, PolynomialIE stays on the stiff side.
 
 (sec-theory-cms-interfacetie)=
-### Tying reduced bodies at an interface
+### Joining reduced bodies at an interface
 
 Two `ObjectFFRFreducedOrder` of the parts of a body, each with the modes of FlexibleIE and the same fields at the cut,
-are joined by `ObjectConnectorInterfaceTie` on a `MarkerSuperElementInterface` at the cut of each: the marker gives the
+are joined by `ObjectConnectorInterfaceSpringDamper` on a `MarkerSuperElementInterface` at the cut of each: the marker gives the
 pose of a `MarkerSuperElementRigid` on the interface nodes plus the field amplitudes $\av = \Am \qv_m$, linear in the
-modal coordinates; the tie is a penalty on the relative displacement, the relative rotation and the difference of the
-amplitudes. Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
+modal coordinates; the spring-damper is a penalty on the relative displacement, the relative rotation and the
+difference of the amplitudes. Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
 
 ```python
 interfaceA = femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA), 3)
 mA = mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=oA, meshNodeNumbers=interfaceA['nodes'],
                    weightingFactors=interfaceA['weights'], interfaceFields=interfaceA['fields']))
 #mB in the same way on the other body
-mbs.AddObject(ObjectConnectorInterfaceTie(markerNumbers=[mA, mB], stiffness=k, rotationalStiffness=k*t**2,
-                                          fieldStiffness=k))
+mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mA, mB], stiffness=k, rotationalStiffness=k*t**2,
+                                                   fieldStiffness=k))
 ```
 
-With FlexibleIE of degree 3, the tied C profile twists as the one reduced body to 0.5 percent, statically in the linear
+With FlexibleIE of degree 3, the joined C profile twists as the one reduced body to 0.5 percent, statically in the linear
 range and at a twist of 0.3 rad against the geometrically nonlinear tetrahedra (`ObjectSolidFEM`), and its twist after
 a moment step follows the one body to 7 percent of the largest twist, against 36 percent with RBE3 and no fields
-(`TestModels/interfaceTieFFRFTest.py`).
+(`TestModels/interfaceSpringDamperFFRFTest.py`).
 
 On `ObjectSolidFEM`, which has no frame, `MarkerSuperElementInterface` with `rotationMode` BestFit gives the amplitudes
-of the displacements relative to the best-fit rigid motion of the interface, so that the tie joins a reduced body to the
+of the displacements relative to the best-fit rigid motion of the interface, so that the spring-damper joins a reduced body to the
 geometrically nonlinear part of a body: the C profile with its clamped half reduced and its loaded half as
 `ObjectSolidFEM` twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad.
 

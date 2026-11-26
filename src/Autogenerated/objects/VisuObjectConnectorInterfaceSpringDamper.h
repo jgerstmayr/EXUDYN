@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
-* @class        VisualizationObjectConnectorInterfaceTie
-* @brief        A penalty tie of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side ties the fields of the other to zero.
+* @class        VisualizationObjectConnectorInterfaceSpringDamper
+* @brief        A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-25  20:21:26 (last modified)
+* @date         2026-11-26  08:05:15 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -13,8 +13,8 @@
 
 ************************************************************************************************ */
 
-#ifndef VISUALIZATIONOBJECTCONNECTORINTERFACETIE__H
-#define VISUALIZATIONOBJECTCONNECTORINTERFACETIE__H
+#ifndef VISUALIZATIONOBJECTCONNECTORINTERFACESPRINGDAMPER__H
+#define VISUALIZATIONOBJECTCONNECTORINTERFACESPRINGDAMPER__H
 
 #include <ostream>
 
@@ -22,7 +22,7 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
-class VisualizationObjectConnectorInterfaceTie: public VisualizationObject // AUTO:
+class VisualizationObjectConnectorInterfaceSpringDamper: public VisualizationObject // AUTO:
 {
 protected: // AUTO:
     float drawSize;                               //!< AUTO: drawing size = diameter of the spheres; size == -1.f means that default connector size is used
@@ -30,7 +30,7 @@ protected: // AUTO:
 
 public: // AUTO:
     //! AUTO: default constructor with parameter initialization
-    VisualizationObjectConnectorInterfaceTie()
+    VisualizationObjectConnectorInterfaceSpringDamper()
     {
         show = true;
         drawSize = -1.f;

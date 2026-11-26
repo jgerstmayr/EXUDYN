@@ -528,13 +528,13 @@ bool MainObjectConnectorRigidBodySpringDamperIsRegistered = ClassFactoryItemsSys
 		return object;
 	});
 
-bool MainObjectConnectorInterfaceTieIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ConnectorInterfaceTie", [](CSystemData* cSystemData)
+bool MainObjectConnectorInterfaceSpringDamperIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ConnectorInterfaceSpringDamper", [](CSystemData* cSystemData)
 	{ //AUTO: 
-		CObject* cObject = new CObjectConnectorInterfaceTie();
+		CObject* cObject = new CObjectConnectorInterfaceSpringDamper();
 		cObject->SetCSystemData(cSystemData);
-		MainObject* object = new MainObjectConnectorInterfaceTie(); //new main object
+		MainObject* object = new MainObjectConnectorInterfaceSpringDamper(); //new main object
 		object->SetCObject(cObject);
-		VisualizationObjectConnectorInterfaceTie* vObject = new VisualizationObjectConnectorInterfaceTie();
+		VisualizationObjectConnectorInterfaceSpringDamper* vObject = new VisualizationObjectConnectorInterfaceSpringDamper();
 		object->SetVisualizationObject(vObject);
 		return object;
 	});

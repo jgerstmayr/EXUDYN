@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
-* @class        CObjectConnectorInterfaceTieParameters
-* @brief        Parameter class for CObjectConnectorInterfaceTie
+* @class        CObjectConnectorInterfaceSpringDamperParameters
+* @brief        Parameter class for CObjectConnectorInterfaceSpringDamper
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-25  20:21:26 (last modified)
+* @date         2026-11-26  08:05:15 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -13,8 +13,8 @@
 
 ************************************************************************************************ */
 
-#ifndef COBJECTCONNECTORINTERFACETIEPARAMETERS__H
-#define COBJECTCONNECTORINTERFACETIEPARAMETERS__H
+#ifndef COBJECTCONNECTORINTERFACESPRINGDAMPERPARAMETERS__H
+#define COBJECTCONNECTORINTERFACESPRINGDAMPERPARAMETERS__H
 
 #include <ostream>
 
@@ -23,8 +23,8 @@
 #include "System/ItemIndices.h"
 
 
-//! AUTO: Parameters for class CObjectConnectorInterfaceTieParameters
-class CObjectConnectorInterfaceTieParameters // AUTO:
+//! AUTO: Parameters for class CObjectConnectorInterfaceSpringDamperParameters
+class CObjectConnectorInterfaceSpringDamperParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: the two markers: MarkerSuperElementInterface, or a rigid marker on one side
@@ -36,7 +36,7 @@ public: // AUTO:
     Real fieldDamping;                            //!< AUTO: must be >= 0; the damping of the rates of the field amplitudes
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector
     //! AUTO: default constructor with parameter initialization
-    CObjectConnectorInterfaceTieParameters()
+    CObjectConnectorInterfaceSpringDamperParameters()
     {
         markerNumbers = ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex });
         stiffness = 0.;
@@ -51,8 +51,8 @@ public: // AUTO:
 
 
 /** ***********************************************************************************************
-* @class        CObjectConnectorInterfaceTie
-* @brief        A penalty tie of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side ties the fields of the other to zero.
+* @class        CObjectConnectorInterfaceSpringDamper
+* @brief        A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -70,19 +70,19 @@ public: // AUTO:
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
-//! AUTO: CObjectConnectorInterfaceTie
-class CObjectConnectorInterfaceTie: public CObjectConnector // AUTO:
+//! AUTO: CObjectConnectorInterfaceSpringDamper
+class CObjectConnectorInterfaceSpringDamper: public CObjectConnector // AUTO:
 {
 protected: // AUTO:
-    CObjectConnectorInterfaceTieParameters parameters; //! AUTO: contains all parameters for CObjectConnectorInterfaceTie
+    CObjectConnectorInterfaceSpringDamperParameters parameters; //! AUTO: contains all parameters for CObjectConnectorInterfaceSpringDamper
 
 public: // AUTO:
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
-    virtual CObjectConnectorInterfaceTieParameters& GetParameters() { return parameters; }
+    virtual CObjectConnectorInterfaceSpringDamperParameters& GetParameters() { return parameters; }
     //! AUTO: Read access to parameters
-    virtual const CObjectConnectorInterfaceTieParameters& GetParameters() const { return parameters; }
+    virtual const CObjectConnectorInterfaceSpringDamperParameters& GetParameters() const { return parameters; }
 
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override
@@ -133,7 +133,7 @@ public: // AUTO:
     }
 
     //! AUTO:  the relative displacement, rotation, velocity, angular velocity in the frame of marker 0 and the differences of the field amplitudes and of their rates
-    void ComputeTie(const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t) const;
+    void ComputeRelativeMotion(const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t) const;
 
     virtual OutputVariableType GetOutputVariableTypes() const override
     {
@@ -148,8 +148,8 @@ public: // AUTO:
 };
 
 
-//! AUTO: the member functions that the declarations of CObjectConnectorInterfaceTie require (#2866)
+//! AUTO: the member functions that the declarations of CObjectConnectorInterfaceSpringDamper require (#2866)
 #include <type_traits>
-static_assert(!std::is_same<decltype(&CObjectConnectorInterfaceTie::GetOutputVariableConnector), decltype(&CObjectConnector::GetOutputVariableConnector)>::value, "CObjectConnectorInterfaceTie declares output variables and must implement GetOutputVariableConnector; the default of CObjectConnector raises");
+static_assert(!std::is_same<decltype(&CObjectConnectorInterfaceSpringDamper::GetOutputVariableConnector), decltype(&CObjectConnector::GetOutputVariableConnector)>::value, "CObjectConnectorInterfaceSpringDamper declares output variables and must implement GetOutputVariableConnector; the default of CObjectConnector raises");
 
 #endif //#ifdef include once...

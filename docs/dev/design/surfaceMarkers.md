@@ -114,7 +114,7 @@ displacements, a constant projector $\mathbf{P}$ applied to the modes, precomput
 
 `MarkerSuperElementInterface`: on `ObjectFFRFreducedOrder` (later `ObjectSolidFEM`,
 `ObjectGenericODE2`), the pose of `MarkerSuperElementRigid` plus the vector $\mathbf{a}$ of the field amplitudes in the
-co-rotated frame, with Jacobians. `ObjectConnectorInterfaceTie`: equal poses (6 equations) and equal
+co-rotated frame, with Jacobians. `ObjectConnectorInterfaceSpringDamper` (the tie of this section, renamed in 7.7): equal poses (6 equations) and equal
 field amplitudes of the fields the two interfaces share (or a penalty on their difference); the two interfaces must
 have the same fields on the same parametrization, which the constructor in Python checks. A beam node on the pose with
 the fields free is RBE3-like, with the fields zero RBE2-like.
@@ -326,3 +326,12 @@ proposed.
 - Option B with B1, the linear law and the user function; B2, and the helper of B3; tested on the C profile (the
   twist of the layer against the resultant formula), and a bolted flange with a gap that opens;
 - friction and the gap state (question 4), if decided.
+
+### 7.7 Decisions (maintainer 2026-11-26)
+
+As recommended: the names `ObjectConnectorInterfaceSpringDamper` and `ObjectJointInterface` (7.2); the spring-damper
+as the distributed layer of Option B, with the interface nodes and weights (B1) as the default, points and weights of
+the user (B2) and the quadrature helper of a section (B3) as options; the linear normal and tangential law plus the
+per-point user function; the fields evaluated anywhere through their polynomial coefficients in the marker (7.1). The
+joint comes before 1.14. Friction and the gap state per point (question 4) are not planned before 1.14. The steps
+RG24.3.2-RG24.3.5.

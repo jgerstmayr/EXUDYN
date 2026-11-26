@@ -3,10 +3,10 @@
 \clearpage
 ```
 
-(sec-item-objectconnectorinterfacetie)=
-# ObjectConnectorInterfaceTie
+(sec-item-objectconnectorinterfacespringdamper)=
+# ObjectConnectorInterfaceSpringDamper
 
-A penalty tie of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side ties the fields of the other to zero.
+A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.
 
 ## Interface
 
@@ -14,7 +14,7 @@ A penalty tie of two interfaces: equal positions, equal rotations and equal ampl
 
 ## Parameters
 
-The parameters of the item; in a dictionary, its type is 'ConnectorInterfaceTie':
+The parameters of the item; in a dictionary, its type is 'ConnectorInterfaceSpringDamper':
 
 | name | type | size | default | description |
 |---|---|---|---|---|
@@ -27,11 +27,11 @@ The parameters of the item; in a dictionary, its type is 'ConnectorInterfaceTie'
 | **rotationalDamping** | UReal |  | 0. | (symbol: $d_r$) the damping of the relative angular velocity |
 | **fieldDamping** | UReal |  | 0. | (symbol: $d_a$) the damping of the rates of the field amplitudes |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector |
-| **visualization** | VObjectConnectorInterfaceTie |  |  | parameters for visualization of item |
+| **visualization** | VObjectConnectorInterfaceSpringDamper |  |  | parameters for visualization of item |
 
 ## Visualization parameters
 
-The parameters of `VObjectConnectorInterfaceTie`, given as `visualization`:
+The parameters of `VObjectConnectorInterfaceSpringDamper`, given as `visualization`:
 
 | name | type | size | default | description |
 |---|---|---|---|---|
@@ -57,13 +57,13 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | DisplacementLocal | $\Delta\pv$ | the relative displacement in the frame of marker 0 |
 | Rotation | $\Delta\ttheta$ | the rotation vector of the relative rotation, in the frame of marker 0 |
 | Coordinates | $\Delta\av$ | the difference of the field amplitudes, marker 1 minus marker 0 |
-| ForceLocal | $k \Delta\pv + d \Delta\vv$ | the tie force in the frame of marker 0 |
-| TorqueLocal | $k_r \Delta\ttheta + d_r \Delta\tomega$ | the tie torque in the frame of marker 0 |
+| ForceLocal | $k \Delta\pv + d \Delta\vv$ | the force in the frame of marker 0 |
+| TorqueLocal | $k_r \Delta\ttheta + d_r \Delta\tomega$ | the torque in the frame of marker 0 |
 
-(description-objectconnectorinterfacetie)=
+(description-objectconnectorinterfacespringdamper)=
 ## Detailed description
 
-### The tie
+### The forces
 
 With the positions $\pv_0$, $\pv_1$, the rotation matrices $\Rot_0$, $\Rot_1$ and the field amplitudes $\av_0$,
 $\av_1$ of the two markers - a marker without fields, e.g. a MarkerBodyRigid, has $\av = \Null$ -, the connector
@@ -97,31 +97,31 @@ the penalty joints; the Jacobian is computed numerically.
 
 Two ObjectFFRFreducedOrder of the parts of a body cut at an interface, each with the modes of
 `HCBstaticModeSelection.FlexibleIE` (or PolynomialIE) and the same interfaceFields at the cut, get a
-MarkerSuperElementInterface at the cut each; the tie of the two markers joins the parts by their poses and the
+MarkerSuperElementInterface at the cut each; the spring-damper of the two markers joins the parts by their poses and the
 amplitudes of their fields. With RBE3 modes and no fields it is a penalty rigid joint of the averaged interfaces.
 
-(miniexample-objectconnectorinterfacetie)=
+(miniexample-objectconnectorinterfacespringdamper)=
 ## Mini example
 
 
 ```python
-#two rigid bodies tied by their frames: a rigid marker has no fields
+#two rigid bodies joined at their frames: a rigid marker has no fields
 b0 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0, 0, 0], gravity=[0, -9.81, 0])
 b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
 oGround = mbs.CreateGround()
 mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
 m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
 m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
-mbs.AddObject(ObjectConnectorInterfaceTie(markerNumbers=[m0, m1], stiffness=1e8, rotationalStiffness=1e6,
+mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], stiffness=1e8, rotationalStiffness=1e6,
                                           damping=1e3, rotationalDamping=1e1))
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 100
 simulationSettings.timeIntegration.endTime = 0.1
 mbs.SolveDynamic(simulationSettings)
-#the tied body hangs at the first: its displacement is that of a rigid lever, small
+#the joined body hangs at the first: its displacement is that of a rigid lever, small
 exu.sys['testResult'] = mbs.GetObjectOutputBody(b1, exu.OutputVariableType.Position, [0, 0, 0])[0]
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceTieFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceTieFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)

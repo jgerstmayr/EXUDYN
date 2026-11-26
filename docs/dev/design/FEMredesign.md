@@ -438,7 +438,7 @@ interface nodes follow the rigid motions plus the fields exactly, one static mod
   nodal displacements relative to the best-fit rigid motion in the co-rotated frame, nonlinear through $\mathbf{R}$, with
   the Jacobian by the interface node coordinates only (as for the superelement markers, RG22.2.5).
 
-The same `interface` dict - nodes, weights, projector - goes to both markers. `ObjectConnectorInterfaceTie` (RG24.3)
+The same `interface` dict - nodes, weights, projector - goes to both markers. `ObjectConnectorInterfaceSpringDamper` (RG24.3)
 then ties a reduced body to a nonlinear solid: the nonlinear region of a part as `ObjectSolidFEM`, the rest as reduced
 bodies, with equal poses and equal amplitudes at the cut. The test of RG24.3 (two beam-like bodies with an open
 cross-section under torsion) gets a third variant: one reduced and one solid body, tied, against the one-body solid.

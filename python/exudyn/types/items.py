@@ -929,7 +929,7 @@ items = {
     },
     'deprecatedParameters': {'intrinsicFormulation': 'useIntrinsicFormulation'},
   },
-  'ObjectConnectorInterfaceTie': {
+  'ObjectConnectorInterfaceSpringDamper': {
     'kind': 'Object',
     'types': ['Connector'],
     'requestedMarkerTypes': ['Position', 'Orientation'],

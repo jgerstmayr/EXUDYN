@@ -1,0 +1,15 @@
+{
+  "number": 3741,
+  "title": "ObjectConnectorInterfaceTie renamed ObjectConnectorInterfaceSpringDamper",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The connector of two interface markers is a spring-damper, not a tie (in FE codes a tie is a kinematic constraint): ObjectConnectorInterfaceTie is renamed ObjectConnectorInterfaceSpringDamper, without deprecation, as it was not released. The constraint is ObjectJointInterface.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 08:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectConnectorInterfaceTie is renamed ObjectConnectorInterfaceSpringDamper: it is a spring-damper of two interfaces; the name of a tie belongs to a constraint. revision2026c step RG24.3.2",
+  "resolvedInVersion": "1.13.927"
+}

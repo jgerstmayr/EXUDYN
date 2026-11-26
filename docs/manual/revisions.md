@@ -251,11 +251,11 @@ names and defaults are unchanged.
 `Circular` section is drawn as a circle or an ellipse of its two radii instead of a line; both with
 `general.circleTiling` segments.
 
-**Reduced bodies tied at an interface** (#3733): `MarkerSuperElementInterface` gives the pose of an interface of an
-`ObjectFFRFreducedOrder` and the amplitudes of its fields, and `ObjectConnectorInterfaceTie` ties two such interfaces by
-their poses and amplitudes, so that the parts of a body, each reduced with the modes of `FlexibleIE`, deform as one body;
-on `ObjectSolidFEM` the marker takes the best-fit rigid motion of the interface, so that the tie joins a reduced part to a
-geometrically nonlinear one (#3734); see {ref}`sec-theory-cms-interfacetie`.
+**Reduced bodies joined at an interface** (#3733, #3741): `MarkerSuperElementInterface` gives the pose of an
+interface of an `ObjectFFRFreducedOrder` and the amplitudes of its fields, and `ObjectConnectorInterfaceSpringDamper`
+joins two such interfaces by their poses and amplitudes, so that the parts of a body, each reduced with the modes of
+`FlexibleIE`, deform as one body; on `ObjectSolidFEM` the marker takes the best-fit rigid motion of the interface, so that
+the spring-damper joins a reduced part to a geometrically nonlinear one (#3734); see {ref}`sec-theory-cms-interfacetie`.
 
 **Interface elements between RBE2 and RBE3** (#3732): `ComputeHurtyCraigBamptonModes` computes the static modes of
 `HCBstaticModeSelection.FlexibleIE` - RBE3 plus the weighted projections of the interface displacements on polynomial

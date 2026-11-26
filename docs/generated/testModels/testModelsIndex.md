@@ -189,7 +189,7 @@ initialAccelerationsTest
 initialConstraintsCheckTest
 inspectTest
 interfaceElementsTorsionTest
-interfaceTieFFRFTest
+interfaceSpringDamperFFRFTest
 itemParameterRenamesTest
 itemVisualizationArgumentTest
 jointArgsTest

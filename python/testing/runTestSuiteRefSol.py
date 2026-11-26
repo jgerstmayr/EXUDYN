@@ -223,7 +223,7 @@ def TestExamplesReferenceSolution():
         'beamSectionDataTest.py':-1.4880832001536726, #new 2026-11-25: sectionData of the cables, the 2D beams and the thin plate, the refused combinations, a cable cantilever on a section (#3737)
         'beamSectionClassesTest.py':-0.16604062028033326, #new 2026-11-25: BeamSection, BeamSectionGeometry and PlateSection with keyword arguments, dict, pickle, copy, repr; a cantilever on the section (#3736)
         'beamSectionTubeTest.py':432, #new 2026-11-25: Tube and Circular sections of BeamSectionGeometry drawn, the triangles and radii of the graphics data (#3735)
-        'interfaceTieFFRFTest.py':8.541129890422601, #2026-11-25: the reduced half tied to the solid half (#3734), before 6.531742818785108; new 2026-11-25: two ObjectFFRFreducedOrder tied by ObjectConnectorInterfaceTie on MarkerSuperElementInterface, a C profile against the one reduced body and the nonlinear ObjectSolidFEM, static and dynamic, its own tolerance 1e-8 (#3733)
+        'interfaceSpringDamperFFRFTest.py':8.541129890422601, #2026-11-25: the reduced half tied to the solid half (#3734), before 6.531742818785108; new 2026-11-25: two ObjectFFRFreducedOrder tied by ObjectConnectorInterfaceSpringDamper on MarkerSuperElementInterface, a C profile against the one reduced body and the nonlinear ObjectSolidFEM, static and dynamic, its own tolerance 1e-8 (#3733)
         'interfaceElementsTorsionTest.py':5.432865943164909, #new 2026-11-25: FlexibleIE and PolynomialIE on a C profile cut in two reduced bodies under torsion, its own tolerance 1e-9 (#3732)
         'FEMmaterialArgumentsTest.py':2.119092619221438, #new 2026-11-25: the material items in ImportMeshFromNGsolve, the postprocessing modes and CreateNonlinearFEMObjectGenericODE2NGsolve against the old arguments (#3731)
         'solidFEMInterfaceWeightsTest.py':1.00208162836355, #new 2026-11-25: the weights of Tet10 interfaces from the 6-node triangles, block mesh and NGsolve, a cantilever under an RBE3 moment (#3730)
@@ -804,7 +804,7 @@ def MiniExamplesReferenceSolution():
         'MarkerBodiesRelativeRotationCoordinate.py':2.0,
         'MarkerSuperElementRigid.py':0.49999999999999795,
         'MarkerSuperElementInterface.py':0., #new 2026-11-25 (#3733)
-        'ObjectConnectorInterfaceTie.py':0.20000000000197563, #new 2026-11-25 (#3733)
+        'ObjectConnectorInterfaceSpringDamper.py':0.20000000000197563, #new 2026-11-25 (#3733)
         'MarkerKinematicTreeRigid.py':0.24999999999999897,
         'MarkerRigidCurve.py':0.5,
         'MarkerObjectODE2Coordinates.py':0.49999999999999795,

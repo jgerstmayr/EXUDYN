@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 857 | 1.13.926 |
+| 1.13 | Newborn | 858 | 1.13.927 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.927** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorInterfaceTie renamed ObjectConnectorInterfaceSpringDamper (#3741)
+  - description: The connector of two interface markers is a spring-damper, not a tie (in FE codes a tie is a kinematic constraint): ObjectConnectorInterfaceTie is renamed ObjectConnectorInterfaceSpringDamper, without deprecation, as it was not released. The constraint is ObjectJointInterface.
+  - **notes:** ObjectConnectorInterfaceTie is renamed ObjectConnectorInterfaceSpringDamper: it is a spring-damper of two interfaces; the name of a tie belongs to a constraint. revision2026c step RG24.3.2
+  - date resolved: **2026-11-26 08:13**, date raised: 2026-11-26
 - **1.13.926** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.materials: BeamSectionFromMaterial and PlateSectionFromMaterial, the section geometries RectangularSection, CircularSection and TubeSection (#3740)
   - description: BeamSectionFromMaterial(material, sectionGeometry) computes a BeamSection from a linear elastic material (MaterialSolidBasic or its dict: density, Young's modulus, Poisson's ratio, the Rayleigh damping) and a BeamSectionGeometry (polygon, circle or ellipse, tube): area, second moments, torsion constant, the shear correction of the shape, the inertia per length, the damping matrix beta C. PlateSectionFromMaterial(material, thickness) gives the PlateSection of a homogeneous isotropic plate; ShellMesh uses the same plane-stress matrix. RectangularSection, CircularSection and TubeSection create the geometries.
   - **notes:** exudyn.materials: BeamSectionFromMaterial computes a BeamSection from a linear elastic material and a polygon, circle, ellipse or tube; PlateSectionFromMaterial the PlateSection of an isotropic plate; PlaneStressMatrix, RectangularSection, CircularSection, TubeSection. revision2026c step RG22.3.5.4
