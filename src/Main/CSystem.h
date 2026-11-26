@@ -223,6 +223,9 @@ public:
 	void AssembleObjectLTGLists(Index objectIndex, ArrayIndex& ltgListODE2, ArrayIndex& ltgListODE1, 
 		ArrayIndex& ltgListAE, ArrayIndex& ltgListData);
 
+	//! the lists of an object for the numerical differentiation from its ODE2 and ODE1 lists, each coordinate once
+	void ObjectNumDiffLTGList(const ArrayIndex& ltgList, ArrayIndex& ltgListNumDiff);
+
 	//! build ltg-coordinate lists for objects (used to build global ODE2LHS, MassMatrix, etc. vectors and matrices)
 	void AssembleLTGLists(const MainSystem& mainSystem);
 

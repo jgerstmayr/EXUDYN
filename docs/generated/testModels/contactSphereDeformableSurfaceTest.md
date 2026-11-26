@@ -20,7 +20,9 @@ You can view and download this file on Github: [contactSphereDeformableSurfaceTe
 #           (c) the same on the curved triangles of a stiff solid block, across many triangles;
 #           (d) a ball resting on a soft solid block: the deflection under the ball against that of the block under the
 #               weight of the ball as a point load on the nodes of the triangle;
-#           (e) a ball hitting a free reduced body: the momentum of ball and body, the rebound.
+#           (e) a ball hitting a free reduced body: the momentum of ball and body, the rebound;
+#           (f) as (b) with a heavy ball on a soft plate, dented by 4 cm: across the elements in a few Newton
+#               iterations per step.
 #           The result is the number of passed checks plus the travel of (b) in m.
 #
 # Author:   Johannes Gerstmayr
@@ -236,6 +238,23 @@ vBody = vCenter[2]
 momentum = 1.*vBall + massBody*vBody
 exu.Print('(e) after the impact on the reduced body: the ball', vBall, ', the body', vBody, ', the momentum', momentum, ', before', vBall0)
 checks += [abs(momentum - vBall0) < 1e-6, vBall > 0]
+
+#(f) as (b) on a soft plate with a heavy ball, which dents the plate by some centimeters: the contact takes the
+#    coordinates of each new element, also in its numerical Jacobian, so that Newton converges as fast across the
+#    elements as on the first one
+mbs, ground = NewSystem([0.5, 0.5, -0.02], 1.4)
+(ball, mBallF) = Ball(mbs, [x0, 0.45, 0.01 + rS], rS, 10., gravity)
+plate = Plate(mbs, ground, 2e7, 0.02)
+mSurface = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.01))
+(contactF, nDataF) = Contact(mbs, mBallF, mSurface, initialGap=-1e-10, sphereRadius=rS, contactStiffness=1e7, contactDamping=1e4)
+mbs.Assemble()
+stepsF = 600
+mbs.SolveDynamic(Settings(tEnd, stepsF))
+iterationsF = mbs.sys['dynamicSolver'].it.newtonStepsCount
+patchF = mbs.GetNodeOutput(nDataF, exu.OutputVariableType.Coordinates)[0]
+dentF = 0.01 + rS + 0.01 - mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[2]
+exu.Print('(f) the heavy ball on the soft plate: the dent', dentF, ', the patch at the end', patchF, ', Newton iterations per step', iterationsF/stepsF)
+checks += [patchF == 6, dentF > 0.02, iterationsF < 12*stepsF]
 
 if not testIsActive:
     for (SC, mbsv) in viewers:

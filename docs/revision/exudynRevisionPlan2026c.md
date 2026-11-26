@@ -7020,6 +7020,12 @@ docs/dev/design/surfaceMarkers.md section 4.3; the triangles of the tetrahedral 
 
 CLOSED 2026-11-26 (#3749): MarkerPlateSurface (elements of ObjectANCFThinPlate, an offset for the faces) and MarkerSuperElementSurface (triangles of 3 or 6 mesh nodes of a superelement: ObjectSolidFEM, ObjectFFRFreducedOrder); the contact takes the coordinates of its patch (GetSurfacePatch); contactSphereDeformableSurfaceTest.py against the same bodies under a point load, sliding across elements and triangles, an impact on a free reduced body. [log](exudynRevisionLog2026c.md#rg24-6)
 
+#### **CLOSED_RG24.6.1** The numerical Jacobian of a connector after a switch of its patch or segment
+
+#3757 (maintainer 2026-11-26: contactSphereDeformableSurfaceTest (b) fails with a softer plate and a heavier ball after the first patch).
+
+CLOSED 2026-11-26 (#3757): the lists of the numerical differentiation rebuilt with the other lists after UpdateLTGLists; contactSphereDeformableSurfaceTest.py (f). [log](exudynRevisionLog2026c.md#rg24-6-1)
+
 ### **OPEN_RG24.7** Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
 
 docs/dev/design/surfaceMarkers.md section 4.3.

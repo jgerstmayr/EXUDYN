@@ -787,7 +787,7 @@ void CSystem::AssembleLTGLists(const MainSystem& mainSystem)
 	ArrayIndex ltgListAE;
 	ArrayIndex ltgListData;
 
-	ArrayIndex ltgListODE2numDiff;
+	ArrayIndex ltgListNumDiff;
 
 	//compute localToGlobalODE2 coordinate indices
 	for (Index i = 0; i < cSystemData.GetCObjects().NumberOfItems(); i++)
@@ -801,26 +801,10 @@ void CSystem::AssembleLTGLists(const MainSystem& mainSystem)
 
 		//the lists for numerical differentiation contain each coordinate once, as an object may address a
 		//coordinate twice (two markers on the same node or object); AE does not use numDiff (#1424)
-		for (Index k = 0; k < 2; k++)
-		{
-			ArrayIndex& ltgList = (k == 0) ? ltgListODE2 : ltgListODE1;
-			ltgListODE2numDiff = ltgList;
-			EXUstd::QuickSort(ltgListODE2numDiff); //additional overhead, but should not be too time critical!
-			ltgList.SetNumberOfItems(0); //new list without duplicates
-
-			//first item always added
-			if (ltgListODE2numDiff.NumberOfItems() != 0) { ltgList.Append(ltgListODE2numDiff[0]); }
-
-			//add only non-duplicates:
-			for (Index j = 1; j < ltgListODE2numDiff.NumberOfItems(); j++)
-			{
-				if (ltgListODE2numDiff[j] != ltgListODE2numDiff[j - 1])
-				{
-					ltgList.Append(ltgListODE2numDiff[j]);
-				}
-			}
-			((k == 0) ? listODE2numDiff : listODE1numDiff).Append(ltgList);
-		}
+		ObjectNumDiffLTGList(ltgListODE2, ltgListNumDiff);
+		listODE2numDiff.Append(ltgListNumDiff);
+		ObjectNumDiffLTGList(ltgListODE1, ltgListNumDiff);
+		listODE1numDiff.Append(ltgListNumDiff);
 	}
 	//pout << "local to global ODE2 Indices:\n" << listODE2 << "\n\n";
 	//pout << "local to global ODE1 Indices:\n" << listODE1 << "\n\n";
@@ -831,6 +815,19 @@ void CSystem::AssembleLTGLists(const MainSystem& mainSystem)
 	InitLieGroupLists();
 }
 
+
+//! the list of an object for the numerical differentiation: the coordinates of ltgList sorted, each once
+void CSystem::ObjectNumDiffLTGList(const ArrayIndex& ltgList, ArrayIndex& ltgListNumDiff)
+{
+	ltgListNumDiff = ltgList;
+	EXUstd::QuickSort(ltgListNumDiff);
+	Index n = 0; //the number of distinct coordinates kept at the front
+	for (Index j = 0; j < ltgListNumDiff.NumberOfItems(); j++)
+	{
+		if (j == 0 || ltgListNumDiff[j] != ltgListNumDiff[n - 1]) { ltgListNumDiff[n++] = ltgListNumDiff[j]; }
+	}
+	ltgListNumDiff.SetNumberOfItems(n);
+}
 
 //! build ltg-coordinate lists for object with 'objectIndex' and set indices in ltg lists
 void CSystem::AssembleObjectLTGLists(Index objectIndex, ArrayIndex& ltgListODE2, ArrayIndex& ltgListODE1,

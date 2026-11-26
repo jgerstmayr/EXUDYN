@@ -255,6 +255,12 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
+**The Jacobian of a contact after a switch of the patch or segment** (#3757): a contact or joint that takes the
+coordinates of the new patch or curve segment of its marker - `ObjectContactSphereSurface` on plates and meshes, the
+curve contacts, `ObjectJointCurve` on beam and superelement curves, the sliding joints - also differentiates by them
+numerically; before, its Jacobian had the columns of the first patch, and Newton slowed down or failed once the body
+of the surface deformed, e.g. a heavy ball crossing the elements of a soft plate.
+
 **`ObjectANCFThinPlate` drawn with `deformationScaleFactor`** (#3756): the plates draw their displacements scaled by
 `visualizationSettings.bodies.deformationScaleFactor`, as the beams and the superelements: the mid surface and the
 slopes of the scaled displacements, the thickness along the normal of these slopes.

@@ -8082,6 +8082,27 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg24-6-1"></a>
+### RG24.6.1 — the numerical Jacobian after a switch of the patch (2026-11-26, #3757)
+
+- Maintainer 2026-11-26: case (b) of contactSphereDeformableSurfaceTest.py has severe problems with a softer plate and
+  a heavier ball, after some time, on another patch than the first; a smaller contact stiffness helps.
+- Measured: E = 2e9, a ball of 1 kg: Newton needs 2-8 iterations on the first element, then more and more after the
+  switch at t = 0.33 s, 25 at t = 0.5 s, contracting by about 0.5 per iteration with a full Newton too; the run took
+  more than 10 minutes. The solver Jacobian against central differences of the residual at t = 0.45 s: the row of the
+  ball had no entries in the columns of the nodes of the new element that the old one does not share.
+- The cause: `CSystem::PostNewtonStep` rebuilds the lists of a connector that flags UpdateLTGLists - ODE2, ODE1, AE,
+  data - but not `localToGlobalODE2numDiff` and `ODE1numDiff`, the columns of its numerical Jacobian; they stayed those
+  of the first patch. This concerns every connector that follows a patch or a segment (the surface contact, the curve
+  contacts, ObjectJointCurve on beam and superelement curves, ObjectJointSliding, the ALE joint) with a numerical
+  Jacobian; with a stiff body the missing couplings hardly matter, which is why (b) passed. The lists are rebuilt with
+  them now, by one function `CSystem::ObjectNumDiffLTGList`, which AssembleLTGLists uses as well.
+- After the fix the Jacobian agrees with the differences to 2e-9 relative; the case of E = 2e9 runs in 3.6 s, E = 2e8
+  with 10 kg in 4.4 s, E = 2e7 with 20 kg and contactStiffness 1e8 (a dent of 4 cm) in 9 s.
+- contactSphereDeformableSurfaceTest.py (f): a ball of 10 kg across a plate of E = 2e7, dented by 4 cm, 6.8 Newton
+  iterations per step. Of the other test models only contactBeamImpactTest.py changes, in the rebound velocity of the
+  tube contacts by 1e-6 (rounded result 8.700244 -> 8.700245).
+
 <a id="rg4-20-7"></a>
 ### RG4.20.7 — ObjectANCFThinPlate drawn with deformationScaleFactor (2026-11-26, #3756)
 

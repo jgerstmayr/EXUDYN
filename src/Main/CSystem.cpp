@@ -1212,6 +1212,9 @@ Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& rec
 				//now update specific ltg lists, if e.g. due to contact or switching the connectivity has changed
 				AssembleObjectLTGLists(i, cSystemData.GetLocalToGlobalODE2()[i], cSystemData.GetLocalToGlobalODE1()[i],
 					cSystemData.GetLocalToGlobalAE()[i], cSystemData.GetLocalToGlobalData()[i]);
+				//and the lists of the numerical differentiation: else the Jacobian keeps the columns of the old coordinates (#3757)
+				ObjectNumDiffLTGList(cSystemData.GetLocalToGlobalODE2()[i], cSystemData.GetLocalToGlobalODE2NumDiff()[i]);
+				ObjectNumDiffLTGList(cSystemData.GetLocalToGlobalODE1()[i], cSystemData.GetLocalToGlobalODE1NumDiff()[i]);
 			}
 		}
 
