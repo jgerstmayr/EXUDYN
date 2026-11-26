@@ -734,13 +734,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 
 [`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L295)
 
-- **class function description**: generate surface elements from volume elements stores the surface in self.surface only works for one element list and only for element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10'; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles of tetrahedra point outward, whichever their orientation (#3528)
+- **class function description**: generate surface elements from volume elements stores the surface in self.surface for the element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10', in one or several element lists: a face is on the surface if no other element has a face with its nodes; the triangles in the order of the elements and of their faces; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles of tetrahedra point outward, whichever their orientation (#3528)
 
 
 (sec-fem-feminterface-createtetrahedralblockmesh)=
 ### Class function: CreateTetrahedralBlockMesh
 
-[`CreateTetrahedralBlockMesh(self, size = (1,1,1), divisions = (2,2,2), meshOrder = 1, position = (0,0,0))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L446)
+[`CreateTetrahedralBlockMesh(self, size = (1,1,1), divisions = (2,2,2), meshOrder = 1, position = (0,0,0))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L391)
 
 - **class function description**: create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10 (meshOrder=2) in the node order of Abaqus C3D4 or C3D10, with its surface; for tests and examples of ObjectSolidFEM
 - **input**:
@@ -762,7 +762,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getsolidelements)=
 ### Class function: GetSolidElements
 
-[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L495)
+[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L440)
 
 - **class function description**: the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
 - **input**:
@@ -773,7 +773,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getsolidelementfaces)=
 ### Class function: GetSolidElementFaces
 
-[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L521)
+[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L466)
 
 - **class function description**: the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 - **input**:

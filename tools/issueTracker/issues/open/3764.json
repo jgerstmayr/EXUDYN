@@ -1,0 +1,11 @@
+{
+  "number": 3764,
+  "title": "Duplicated sections of the manual",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "solver.md repeats the derivative of the mass matrix and constraintReactionDerivative (sec-systemjacobian and the Newton section), the static multipliers twice in one section, and the linear solver advice of performanceErrors.md; symbolicSolvers.md repeats the output interpolation of solver.md; GUI.md repeats twice the raytracer use without a renderer of introductionAdvanced.md; solver.md describes diagnosticsBaseline.json of the test suite, which belongs to docs/dev; theorySolids.md names the developer documentation of the solid elements without a link; performanceErrors.md says exudynCPPfast is available only for some development versions, against gettingStartedFAQ.md.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25"
+}

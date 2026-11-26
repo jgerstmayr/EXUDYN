@@ -1,0 +1,12 @@
+{
+  "number": 3758,
+  "title": "The surface triangles of Hex8 and Hex20 elements point inward",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "FEMinterface.VolumeToSurfaceElements takes the faces of a hexahedron from one fixed list of its nodes. For a hexahedron in the node order of Abaqus C3D8 and C3D20 (the bottom face 0-1-2-3 counterclockwise seen from the top face 4-7, a positive volume) every triangle of the surface points inward, so that the renderer lights and the raytracer shades the back side. The tetrahedra decide the orientation per element by the sign of their volume (#3528); the hexahedra need the same.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "file": "python/exudyn/FEM/mesh.py"
+}

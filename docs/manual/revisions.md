@@ -261,6 +261,10 @@ curve contacts, `ObjectJointCurve` on beam and superelement curves, the sliding 
 numerically; before, its Jacobian had the columns of the first patch, and Newton slowed down or failed once the body
 of the surface deformed, e.g. a heavy ball crossing the elements of a soft plate.
 
+**`FEMinterface.VolumeToSurfaceElements` in linear time** (#3753): the faces are counted by their nodes, so that the
+surface of 24 000 Tet4 takes 0.05 s instead of 21 s; `CreateTetrahedralBlockMesh` and the mesh imports, which call it,
+are as much faster. The triangles, their order and orientation are the same; elements in several lists are allowed.
+
 **Joints on superelement markers along the Euler parameters** (#3215): `MarkerSuperElementRigid` and
 `MarkerSuperElementPosition` on a superelement with an Euler parameter reference frame (`ObjectFFRFreducedOrder`,
 `ObjectFFRF`) give the derivative along the Euler parameters, which the local Jacobians of the joints and connectors on

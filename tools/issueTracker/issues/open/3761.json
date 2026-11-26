@@ -1,0 +1,11 @@
+{
+  "number": 3761,
+  "title": "The design notes and the developer documents after 1.14",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "The review before 1.14 found: design notes whose content is served and which can be removed (solutionStorage.md, warnings.md), notes with served sections to trim (systemExport.md, advancedSolvers.md, FEMredesign.md, curveMarkers.md), and texts that contradict the code - FEMredesign.md (group RG25 proposed, FEM.py line references, a defect described as present), materials.md (CMaterial a stub), advancedSolvers.md (closed steps as open, the name Lobatto4), nonlinearFFRF.md (ComputeMassAndStiffnessMatrices a step to come), surfaceMarkers.md (ObjectConnectorInterfaceTie), src/Linalg/SymbolicTable.cpp:178 (a section of symbolicSystem.md that no longer exists). In docs/dev: the triplicated priority list (ARCHITECTURE.md, CODING_STYLE.md), regenerate.py described twice in WORKFLOW.md, the settled Known inconsistencies of WORKFLOW.md, the triage recipe of WORKFLOW.md with the old plan and priority names, D9 of DECISIONS.md stated as the opposite of what holds, materials missing as the sixth item kind in ARCHITECTURE.md and CODING_STYLE.md, the line counts of internals/solvers.md, the snapshot table of internals/userFunctions.md, the rows of internals/userItems.md that ObjectGenericDAE now covers, the howTo of the conda environments (the release group, the extras), definitions/README.md (fromSection, htListOf, the material definitions, the item-level deprecation).",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25"
+}

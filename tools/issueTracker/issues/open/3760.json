@@ -1,0 +1,11 @@
+{
+  "number": 3760,
+  "title": "Internals of the mechanisms added since 1.13",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "HIGH",
+  "description": "docs/dev/internals has no page or section on: the curve markers and curve contacts (cUtilities.Curve, MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve, ObjectJointCurve, ObjectContactSphereCurve, ObjectContactCurveCurve, ObjectContactCircleCurve, ObjectContactCurveTriangle); the surface markers and the surface contact (cUtilities.Surface, MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface, ObjectContactSphereSurface); the interface elements FlexibleIE and PolynomialIE with MarkerSuperElementInterface, ObjectJointInterface and ObjectConnectorInterfaceSpringDamper; the materials as an item category (CMaterial, MaterialIndex, materialEmitter.py); the beam and plate sections of exudyn.materials; the structure of the package exudyn.FEM; the C++ export of the symbolic system (SymbolicSystem.Export, CompiledSystem); exu.diagnostics; ObjectANCFBeam with 3 nodes and a curved reference. The design notes curveMarkers.md, surfaceMarkers.md and materials.md hold what is to be moved there; the source headers that cite sections of the design notes are re-pointed when a note goes.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25"
+}

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 876 | 1.13.945 |
+| 1.13 | Newborn | 877 | 1.13.946 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.946** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMinterface.VolumeToSurfaceElements grows faster than the number of elements (#3753)
+  - description: The surface of a TET4 block mesh of 24 000 elements takes 14 s (19 million set intersections over the elements of neighbouring nodes, the node-to-element lists copied per entry), 3000 elements 1.3 s; it is called by CreateTetrahedralBlockMesh and the mesh imports. The faces of all elements in a dictionary of their sorted node tuples - a face that occurs once is on the surface - is linear; the order and orientation of the triangles must stay as they are.
+  - **notes:** FEMinterface.VolumeToSurfaceElements counts the faces of the elements by their sorted nodes instead of comparing them with the faces of the neighbouring elements: the surface of 24000 Tet4 takes 0.05 s instead of 21 s, and CreateTetrahedralBlockMesh and the mesh imports are as much faster; the triangles, their order and orientation are unchanged; the elements may be given in several lists.
+  - date resolved: **2026-11-26 22:16**, date raised: 2026-11-26
 - **1.13.945** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Curve markers: the evaluation continued - continuity on flexible carriers, the marker kinds, exu.diagnostics (#3629)
   - description: docs/dev/design/curveMarkers.md converges before steps are planned: the continuity of curves on ANCF elements and meshes without stiffening them (quintic corrections with averaged nodal second derivatives on beams, displacement B-splines over embedded sample points on meshes), the marker kinds (rigid bodies; beams and plates; superelements and meshes), exu.diagnostics for the records of local iterations and the other counters, the screw splines as a later segment type, the literature to build on.
   - **notes:** The evaluation of the curve markers converged in docs/dev/design/curveMarkers.md (revision2026c step RG23.1): one beam curve marker over the chain of elements with the coordinate subset of the active segment, the three marker kinds, the displacement B-spline for the continuity on flexible carriers, the diagnostics moved to exu.diagnostics; the markers were built in RG23.2 to RG23.9.

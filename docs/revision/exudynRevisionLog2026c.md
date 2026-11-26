@@ -8082,6 +8082,21 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg22-1-27"></a>
+### RG22.1.27 — VolumeToSurfaceElements in linear time (2026-11-26, #3753)
+
+- Measured before: CreateTetrahedralBlockMesh of 20 x 20 x 10 cells, 24000 Tet4: 21.4 s in VolumeToSurfaceElements;
+  3000 Tet10: 2.3 s. For every face of every element the faces of all elements at its nodes were compared as sets.
+- Done: the faces of all elements as arrays of their nodes (numpy, the orientation of the tetrahedra by one triple
+  product per element), counted in a dictionary by their sorted nodes; a face counted once is on the surface, taken
+  in the order of the elements and of their faces. 0.054 s and 0.007 s; the triangles and the 6-node triangles of
+  four meshes (Tet4, Tet10, a small Tet4 and a Hex8 block) equal to those before, element by element. Several element
+  lists now work, as the neighbours are no longer looked up by an index into one list.
+- New test model femVolumeToSurfaceTest.py: the number of triangles, on the faces of the block and outward, the mid
+  nodes of the Tet10 triangles, two element lists, 24000 Tet4 in less than 3 s.
+- Found: the triangles of a Hex8 block in the node order of Abaqus C3D8 all point inward (also before) - raised as
+  #3758 (RG22.1.29).
+
 <a id="rg9-11-17-3"></a>
 ### RG9.11.17.3 — MarkerSuperElementRigid: the direction along the Euler parameters (2026-11-26, #3215)
 

@@ -295,14 +295,14 @@ class _MeshMixin:
     def VolumeToSurfaceElements(self, verbose=False):
         """generate surface elements from volume elements
         stores the surface in self.surface
-        only works for one element list and only for element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10';
+        for the element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10', in one or several element lists: a face is on the surface
+        if no other element has a face with its nodes; the triangles in the order of the elements and of their faces;
         a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF
         objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles of tetrahedra point outward, whichever their orientation (#3528)
         """
         if verbose: exu.Print("create surface from volume elements")
 #        self.elements = []              # [{'Name':'identifier', 'Tet4':[[n0,n1,n2,n3],...], 'Hex8':[[n0,...,n7],...],  },...]        #there may be several element sets
 #        self.surface = []               # [{'Name':'identifier', 'Trigs':[[n0,n1,n2],...], 'Quads':[[n0,...,n3],...],  },...]           #surface with faces
-        nNodes = self.NumberOfNodes()
         positions = self.GetNodePositionsAsArray()
         hex8QuadIndices = [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]
         hex20QuadIndices = [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]] #without midnodes, works for now
@@ -310,7 +310,7 @@ class _MeshMixin:
         tet10TrigIndices = [[0,1,2],[0,3,1],[1,3,2],[2,3,0]]
         #the mid nodes of the edges of a Tet10 (Abaqus C3D10): 4 on 0-1, 5 on 1-2, 6 on 2-0, 7 on 0-3, 8 on 1-3, 9 on 2-3 (#2709)
         tet10EdgeMid = {(0,1):4, (1,2):5, (0,2):6, (0,3):7, (1,3):8, (2,3):9}
-        
+
         elementTypes = ['Hex8','Hex20','Tet4','Tet10']
 
         element2IndexList = {'Hex8': hex8QuadIndices,
@@ -321,103 +321,48 @@ class _MeshMixin:
         surfaceListTrigs6 = [] #the 6-node triangles of the Tet10 faces, as long as all faces are Tet10 faces
         allTrigs6 = True
         surfaceListQuads = [] #list of surface quads, will be converted to trigs
-        nodes2elements = [[]]*nNodes #element to node list
 
-        #first store all elements linked to a certain node
-        #exu.Print("build nodes to elements...")
-        #exu.Print("nodes2elements=",nodes2elements)
-
-        #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        #preprocess and generate nodes2elements list
-        cnt = 0
+        #the faces of all elements as arrays of their nodes, per element list and type
+        elementFaces = [] #(elementType, elements, faces): faces[e, f] the nodes of face f of element e
         for elementDict in self.elements:
             for elementType in elementTypes:
-                if elementType in elementDict:   #only implemented for Hex8
-                    elementList = elementDict[elementType]
-                    for element in elementList:
-                        #exu.Print("  element",cnt,"=",element)
-                        for i in element:
-                            #exu.Print("    i=",i)
-                            #nodes2elements[int(i)].append(int(cnt))
-                            alist=list(nodes2elements[i])
-                            alist.append(cnt)
-                            nodes2elements[i] = alist
-                            #exu.Print("nodes2elements[",i,"]=",nodes2elements[i])
-                        cnt+=1
-
-        
-        #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        for elementDict in self.elements:
-            for elementType in elementTypes:
-                if elementType in elementDict:   #only implemented for Hex8
-                    elementList = elementDict[elementType]
-                    currentIndexList = element2IndexList[elementType]
-                    
-                    #run through all elements:
-                    nElements = len(elementList)
-                    elementCnt = 0
-                    cnt2=0
-                    #now run over all elements:
-                    for element in elementList:
-                        if verbose and elementCnt%10000 == 0 and elementCnt>0:
-                            exu.Print("process element ",elementCnt,"/",nElements)
+                if elementType in elementDict and len(elementDict[elementType]) != 0:
+                    elements = np.array(elementDict[elementType], dtype=int)
+                    faces = elements[:, np.array(element2IndexList[elementType])]
+                    if elementType in ('Tet4', 'Tet10'):
                         #the faces of the lists point outward of a negatively oriented tet, as NETGEN orients them;
                         #reversed for a positively oriented one, as Abaqus C3D4 and C3D10 and ImportMeshFromNGsolve (#3528)
-                        positive = False
-                        if elementType in ('Tet4', 'Tet10'):
-                            corners = positions[np.array(element[:4], dtype=int)]
-                            positive = np.dot(np.cross(corners[1] - corners[0], corners[2] - corners[0]), corners[3] - corners[0]) > 0
-                        for surface in currentIndexList:
-                            if positive:
-                                surface = [surface[0], surface[2], surface[1]]
-                            #test a surface with nodes
-                            actSurface = []
-                            for i in surface:
-                                actSurface += [element[i]]
-                            lenSurface = len(actSurface) #3 or 4 nodes at surface
-                            #exu.Print("  actsurface=",actSurface)
-                            #find all potential candidates, which could be opposite
-    
-                            testElements = []
-                            for nn in actSurface:
-                                for elNum in nodes2elements[nn]:
-                                    if elNum not in testElements:
-                                        testElements += [elNum]
-                            
-                            #exu.Print("  testElements=",testElements)
-                            foundNeighbor = False
-                            for el in testElements:
-                                if el != elementCnt: #do not compare with itself!!!
-                                    testElement = elementList[el]
-                                    #exu.Print("    testElement=",testElement)
-                                    for surface2 in currentIndexList:
-                                        cnt2+=1
-                                        #exu.Print("      surface2=",surface2)
-                                        #test a surface2 with nodes
-                                        testSurface = []
-                                        for j in surface2:
-                                            testSurface += [testElement[j]]
-                                        #exu.Print("      testSurface=",testSurface)
-                                        
-                                        if len(set(testSurface).intersection(actSurface)) == lenSurface:
-                                            #exu.Print("        found!")
-                                            foundNeighbor = True
-                                            break;
-                            
-                            if not foundNeighbor:
-                                #exu.Print("      not found!")
-                                if lenSurface == 4:
-                                    surfaceListQuads += [actSurface]
-                                    allTrigs6 = False
-                                else:
-                                    surfaceListTrigs += [actSurface]
-                                    if elementType == 'Tet10':
-                                        mids = [element[tet10EdgeMid[tuple(sorted((surface[a], surface[b])))]] for (a, b) in [(0, 1), (1, 2), (2, 0)]]
-                                        surfaceListTrigs6 += [actSurface + mids]
-                                    else:
-                                        allTrigs6 = False
-                        elementCnt += 1
-        
+                        corners = positions[elements[:, :4]]
+                        positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
+                                             corners[:, 3] - corners[:, 0]) > 0
+                        faces[positive] = faces[positive][:, :, [0, 2, 1]]
+                    elementFaces += [(elementType, elements, faces)]
+
+        #a face is on the surface if no other face has its nodes: the faces counted by their sorted nodes
+        faceCount = {}
+        for (elementType, elements, faces) in elementFaces:
+            for key in map(tuple, np.sort(faces.reshape(-1, faces.shape[2]), axis=1).tolist()):
+                faceCount[key] = faceCount.get(key, 0) + 1
+
+        for (elementType, elements, faces) in elementFaces:
+            if verbose: exu.Print("process", len(elements), elementType, "elements")
+            isSurface = np.array([faceCount[key] == 1 for key in
+                                  map(tuple, np.sort(faces.reshape(-1, faces.shape[2]), axis=1).tolist())]).reshape(faces.shape[:2])
+            for (e, f) in zip(*np.nonzero(isSurface)): #in the order of the elements and of their faces
+                actSurface = faces[e, f].tolist()
+                if len(actSurface) == 4:
+                    surfaceListQuads += [actSurface]
+                    allTrigs6 = False
+                else:
+                    surfaceListTrigs += [actSurface]
+                    if elementType == 'Tet10':
+                        element = elements[e]
+                        surface = [element.tolist().index(n) for n in actSurface] #the local corners of the face
+                        mids = [int(element[tet10EdgeMid[tuple(sorted((surface[a], surface[b])))]]) for (a, b) in [(0, 1), (1, 2), (2, 0)]]
+                        surfaceListTrigs6 += [actSurface + mids]
+                    else:
+                        allTrigs6 = False
+
         if verbose: exu.Print("surfaceListQuad length=",len(surfaceListQuads))
         for quad in surfaceListQuads:
             surfaceListTrigs += [[quad[0],quad[1],quad[2]]]
