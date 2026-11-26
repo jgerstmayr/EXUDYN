@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 871 | 1.13.940 |
+| 1.13 | Newborn | 872 | 1.13.941 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.941** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereSphere: Newton fails at the start of a stiff contact with a sphere joined to an ObjectSolidFEM (#3755)
+  - description: flexBodyDemoPlasticCantilever.py with contactStiffness=2e7 (the example uses 2e6): a ball of 0.88 kg at 8 m/s against a steel sphere joined rigidly (ObjectJointGeneric) to MarkerSuperElementRigid on the end face of an ObjectSolidFEM bar; the solver reduces the step size to its minimum at the first contact step (t = 0.0025 s, where the gap becomes zero at a step boundary), with modified and with full Newton, elastic or plastic, for h = 1e-4 and 2.5e-5. With a start gap that does not end at a step boundary it succeeds after many step reductions. The same two spheres without the bar (fixed or free) converge at 2e7. To find: the switching of the contact state in the discontinuous iteration, or the Jacobian through the joint and the RBE3 marker.
+  - **notes:** A contact that switches closer to the start of a step than timeIntegration.minimumStepSize - with the gap closing just after a step boundary, or after the step was reduced to reach the contact - no longer stops the implicit solver: a step of the minimum size is not rejected for a recommended smaller one, the contact state switches in it.
+  - date resolved: **2026-11-26 19:05**, date raised: 2026-11-26
 - **1.13.940** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FlexBodyDemo: three examples of the flexible-body features of 1.14, raytraced, with GIFs for the README (#3754)
   - description: Three short examples in python/Examples with SolutionViewer: an elasto-plastic ObjectSolidFEM cantilever with a tip sphere on MarkerSuperElementRigid hit by a ball (ObjectContactSphereSphere); a carriage sliding through a valley on two flexible ObjectFFRFreducedOrder rails (MarkerSuperElementCurve, ObjectJointCurve); a pendulum of two reduced pieces with FlexibleIE and a rubber ObjectSolidFEM end tied by ObjectJointInterface. Raytraced GIFs in docs/demo/screenshots for the README.
   - **notes:** Three examples of the flexible bodies: flexBodyDemoPlasticCantilever.py (an elasto-plastic ObjectSolidFEM bar hit by a ball), flexBodyDemoSlidingRails.py (a carriage on flexible reduced rails with ObjectJointCurve) and flexBodyDemoTiedBodies.py (reduced pieces with FlexibleIE and a rubber end tied by ObjectJointInterface), with raytraced GIFs.

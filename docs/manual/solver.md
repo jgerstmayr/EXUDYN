@@ -619,6 +619,8 @@ size relative to the optimal one in order to avoid frequent step rejections; $a_
 A step can also fail outside of the error control: the post-Newton step of contact or friction does not converge, or
 the Newton iteration of an implicit solver fails. The step is then repeated with the step size the items recommend,
 at most $0.75 h$, or else with $h$ times `timeIntegration.adaptiveStepDecrease`; the next step does not grow either.
+A step at $h_{min}$ is not reduced for a recommendation below it - a contact that switches closer to the start of the
+step than that: no smaller step reaches the switch, and the post-Newton iterations switch the state in this step.
 This controller - the PI rule, the rejection, the limits and the reduction - is one implementation
 (`src/Solver/StepSizeController.h`) for `ODE23`, `DOPRI5`, `TrapezoidalGGL` and the implicit Runge-Kutta solvers
 (#3245, #3394); `exudyn.symbolics.advancedSolvers` uses the same rule in Python.

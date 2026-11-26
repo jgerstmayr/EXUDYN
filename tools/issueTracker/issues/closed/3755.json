@@ -2,11 +2,15 @@
   "number": 3755,
   "title": "ObjectContactSphereSphere: Newton fails at the start of a stiff contact with a sphere joined to an ObjectSolidFEM",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "MEDIUM",
   "description": "flexBodyDemoPlasticCantilever.py with contactStiffness=2e7 (the example uses 2e6): a ball of 0.88 kg at 8 m/s against a steel sphere joined rigidly (ObjectJointGeneric) to MarkerSuperElementRigid on the end face of an ObjectSolidFEM bar; the solver reduces the step size to its minimum at the first contact step (t = 0.0025 s, where the gap becomes zero at a step boundary), with modified and with full Newton, elastic or plastic, for h = 1e-4 and 2.5e-5. With a start gap that does not end at a step boundary it succeeds after many step reductions. The same two spheres without the bar (fixed or free) converge at 2e7. To find: the switching of the contact state in the discontinuous iteration, or the Jacobian through the joint and the RBE3 marker.",
   "dateRaised": "2026-11-26",
   "deadline": "2027-05-25",
-  "file": "src/ImplObjects/CObjectContactSphereSphere.cpp"
+  "dateResolved": "2026-11-26 19:05",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactSphereSphere.cpp",
+  "releaseNotes": "A contact that switches closer to the start of a step than timeIntegration.minimumStepSize - with the gap closing just after a step boundary, or after the step was reduced to reach the contact - no longer stops the implicit solver: a step of the minimum size is not rejected for a recommended smaller one, the contact state switches in it.",
+  "resolvedInVersion": "1.13.941"
 }

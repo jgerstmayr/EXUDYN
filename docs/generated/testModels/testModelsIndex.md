@@ -81,6 +81,7 @@ contactPlasticityTest
 contactPrimitivesTableTest
 contactSphereCurveTest
 contactSphereDeformableSurfaceTest
+contactSphereSphereSwitchAtStepStartTest
 contactSphereSphereTest
 contactSphereSphereTestEAPM
 contactSphereSurfaceTest

@@ -255,6 +255,10 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
+**A contact switching at the start of a step** (#3755): a contact whose gap closes closer to the start of a step
+than `timeIntegration.minimumStepSize` - after the step was reduced to reach the contact, or with the contact at a
+step boundary - no longer stops the implicit solver: the state switches in a step of the minimum step size.
+
 **Examples of flexible bodies** (#3754): `flexBodyDemoPlasticCantilever.py` - an elasto-plastic `ObjectSolidFEM`
 bar with a sphere on `MarkerSuperElementRigid`, hit by a ball and bent for good -, `flexBodyDemoSlidingRails.py` - a
 carriage on two flexible `ObjectFFRFreducedOrder` rails with `MarkerSuperElementCurve` and `ObjectJointCurve` -, and

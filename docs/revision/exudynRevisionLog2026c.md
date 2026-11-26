@@ -8082,6 +8082,26 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg22-1-28"></a>
+### RG22.1.28 — a contact switching at the start of a step (2026-11-26, #3755)
+
+- Maintainer 2026-11-26: fix #3755.
+- The cause is in the solver, not in the contact: a contact that switches in a step recommends the time to the switch,
+  $|g_0 / \dot g|$ with the gap $g_0$ at the start of the step; a step that starts with a gap of 1e-11 m - the gap
+  closing just after a step boundary, or the remainder after the step was reduced to reach the switch - recommends
+  1e-12 s, the step is reduced to `minimumStepSize`, the recommendation is still below the step, the step is rejected
+  again and the solver stops at the minimum. In flexBodyDemoPlasticCantilever.py the sag of the bar under gravity left
+  such a gap at t = 0.0025 s; two rigid spheres closed it exactly at the boundary ($g_0 = 0$ gives no recommendation).
+- `CSolverBase::DiscontinuousIteration` no longer rejects a step of `minimumStepSize` for a recommendation: the
+  post-Newton iterations switch the state in it. My first version ignored every recommendation below the minimum step
+  size, also in larger steps: then the switch was no longer resolved by a step of the minimum size, and four test
+  models changed (contactSphereSphereTest 1.5e-2, contactBeamImpactTest, contactSphereTorusMomentumTest,
+  explicitSolversPostNewtonTest); with the rule at the minimum step only, every successful run is as before.
+- Test model `contactSphereSphereSwitchAtStepStartTest.py`: a ball at 8 m/s against a fixed sphere with contactStiffness
+  2e7, the gap closing 1e-11 m after a step boundary; the rebound velocity agrees with a solve of ten times more steps
+  to 6e-5. Without the fix the solve stops at the minimum step size (checked with the old solver).
+  flexBodyDemoPlasticCantilever.py uses contactStiffness 2e7 now: 14 step reductions at the impacts, 30 s.
+
 <a id="rg22-5"></a>
 ### RG22.5 — FlexBodyDemo: three examples of the flexible bodies, raytraced GIFs (2026-11-26, #3754)
 

@@ -1449,8 +1449,9 @@ bool CSolverBase::DiscontinuousIteration(CSystem& computationalSystem, const Sim
 					current.AECoords = computationalSystem.GetSystemData().GetCData().startOfStepState.AECoords;
 					data.aAlgorithmic = data.startOfStepStateAAlgorithmic; //for generalized-alpha
 
-					//check if some hints to reduce step size
-					if (it.recommendedStepSize != -1 &&
+					//check if some hints to reduce step size; at the minimum step size a smaller step cannot reach a switch
+					//recommended closer to the start of the step, the iteration of the states resolves it (#3755)
+					if (it.recommendedStepSize != -1 && it.currentStepSize > (1+1e-8)*it.minStepSize &&
 						it.recommendedStepSize < (1+1e-8)*it.currentStepSize) //allow some tolerance to avoid many switches for linear problems
 					{
 						conv.discontinuousIterationSuccessful = false;

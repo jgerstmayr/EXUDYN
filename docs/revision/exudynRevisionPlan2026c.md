@@ -105,7 +105,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
-  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (2 open sub-steps)
+  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (1 open sub-step)
   - RG22.3 Materials as items: the sixth item category, with groups by physics (1 open sub-step)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
@@ -136,7 +136,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 5 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 4 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 2 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 2 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | CLOSED | 0 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
@@ -6224,9 +6224,11 @@ CLOSED 2026-11-26 (#3752): meshes of 3087 coordinates (TET4 4320, TET10 540 elem
 
 #3753: the surface of 24 000 TET4 takes 14 s (CreateTetrahedralBlockMesh, the mesh imports); the faces in a dictionary of their sorted nodes, the order and orientation of the triangles kept.
 
-#### **OPEN_RG22.1.28** ObjectContactSphereSphere: Newton fails at the start of a stiff contact with a sphere joined to an ObjectSolidFEM
+#### **CLOSED_RG22.1.28** A contact switching closer to the start of a step than the minimum step size stopped the implicit solver
 
 #3755: found in RG22.5 (flexBodyDemoPlasticCantilever.py with contactStiffness 2e7); the two spheres alone converge.
+
+CLOSED 2026-11-26 (#3755): a step of minimumStepSize is not rejected for a recommendation below it, the post-Newton iterations switch the state there; contactSphereSphereSwitchAtStepStartTest.py; flexBodyDemoPlasticCantilever.py with contactStiffness 2e7. [log](exudynRevisionLog2026c.md#rg22-1-28)
 
 ### **CLOSED_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
 

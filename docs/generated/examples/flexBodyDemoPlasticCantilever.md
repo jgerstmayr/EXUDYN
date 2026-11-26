@@ -81,7 +81,7 @@ nContact = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordin
 mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=tipSphere)),
                                                        mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))],
                                         nodeNumber=nContact, spheresRadii=[tipRadius, ballRadius],
-                                        contactStiffness=2e6, contactDamping=2e3))
+                                        contactStiffness=2e7, contactDamping=2e3))
 
 sTip = mbs.AddSensor(SensorBody(bodyNumber=tipSphere, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
 sBall = mbs.AddSensor(SensorBody(bodyNumber=ball, outputVariableType=exu.OutputVariableType.Velocity, storeInternal=True))
