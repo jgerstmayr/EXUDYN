@@ -8082,6 +8082,45 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg24-3-5"></a>
+### RG24.3.5 — exudyn.FEM.InterfaceQuadrature (2026-11-26, #3744)
+
+- `InterfaceQuadrature(sectionGeometry, interface, order=2, subdivisions=1, normalize=True)` in FEM/CMS.py: a polygon
+  in triangles by ear clipping (any simple polygon, the C profile too), each split into subdivisions$^2$ triangles,
+  the centroid (order 1) or the three-point rule exact for quadratics (order 2); a circle, ellipse or tube with Gauss
+  points along the radius and $4 \cdot$order$\cdot$subdivisions points along the circumference; the section
+  coordinates along the in-plane axes of the interface over its length; the weights normalized to the sum 1 or areas.
+  Checked by hand: the area and second moments of a rectangle, a tube and a C polygon exact to 1e-15 from order 2.
+- `interfaceLayerTest.py`, the block now 0.2 x 0.1 (so that the axes of the interface are defined): the layer on the
+  section bends more under the transverse tip load than on the nodes (z 6.27e-4 against 4.85e-4), since the nodes of
+  the 3 x 2 grid all lie at the edges $z = \pm h/2$ and their weights have three times the second moment of the area.
+- RG24.3 is complete with it.
+
+<a id="rg24-3-4"></a>
+### RG24.3.4 — the spring-damper as a layer integrated over the interface (2026-11-26, #3743)
+
+- `MarkerSuperElementInterface`: `interfaceFieldCoefficients` (3k x m, the monomials $u^a v^{e-a}$ up to the degree),
+  `interfaceAxes`, `interfaceLength`; at PostAssemble the coordinates $(u, v)$ of its nodes from their weighted center;
+  `EvaluateFields(u, v)`. `GetInterface` returns 'coefficients', the weighted least-squares fit of the fields at the
+  nodes (degree of the fields, 2 for the named ones), exact for a plane interface (1.3e-15 on the block).
+- `ObjectConnectorInterfaceSpringDamper`: normalStiffness, tangentialStiffness, normalDamping, tangentialDamping,
+  integrationPoints (n x 2), integrationWeights, tractionUserFunction(mbs, t, itemNumber, pointIndex, u, v,
+  displacement, velocity) instead of the penalties on the poses and amplitudes (unreleased, no deprecation). Per point
+  $\mathbf{y}_s = \mathbf{X} + \boldsymbol{\Phi}_s(u, v)\mathbf{a}_s$ in the frame of each marker (the frames coincide in
+  the reference configuration, localHT of an interface marker the identity, two interfaces of the same axes and
+  length - checked), the relative displacement and velocity in the axes of the interface, the force through
+  $\mathbf{J}_{pos} + (\mathbf{R}\mathbf{y}) \times \mathbf{J}_{rot} + \mathbf{R}\boldsymbol{\Phi}\mathbf{J}_a$; the default points the
+  nodes of the interface marker with its weights (B1), points given (B2); the Jacobian numerical; between two rigid
+  markers the x-y plane of marker 0 with $\ell = 1$. The field buffers thread_local (a ResizableMatrix per call made
+  307838 allocations in the dynamic test, reported by the solver).
+- Found on the way: a marker on the ground leaves the rotation Jacobian of the MarkerData as another marker set it;
+  the layer skips a side without coordinates; an interface marker without fields (RBE3) is an interface too.
+- New test model `interfaceLayerTest.py`: two rigid bodies on four points against $k_n$, $k_t$, $2 k_t h^2$, $k_n h^2$
+  (1e-9), the resultant force the load; a bilinear user law (a tenth in tension) under a preload and a moment against
+  its closed form (4e-8); a reduced block joined to the ground at its interface, the nodes by default and given equal
+  to the last bit. The stiff layer at the nodes of the cut of the C profile: twist over the one body 1.00444 (the
+  penalties before 1.00447, the joint 1.00437), interfaceSpringDamperFFRFTest.py 8.539792 instead of 8.541130.
+
 <a id="rg24-3-3"></a>
 ### RG24.3.3 — ObjectJointInterface (2026-11-26, #3742)
 

@@ -1,0 +1,15 @@
+{
+  "number": 3743,
+  "title": "ObjectConnectorInterfaceSpringDamper as a layer integrated over the interface",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The spring-damper of two interfaces becomes a distributed layer: at integration points of the interface - the mesh nodes of the interface marker and their weights, or points and weights given - the relative displacement of the two sides, with the fields of MarkerSuperElementInterface evaluated at the points through their polynomial coefficients, gives a traction by a normal and a tangential stiffness and damping, or by a traction user function per point (nonlinear laws, gaps); the forces are applied through the Jacobians of the points. Replaces the penalty factors of the poses and amplitudes (unreleased). GetInterface returns the coefficients of the fields; the marker takes them with the axes and the length of the interface.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 09:16",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectConnectorInterfaceSpringDamper is an elastic layer over the interface: at the nodes of the interface marker, or at points given, a normal and a tangential stiffness and damping, or a tractionUserFunction per point for nonlinear laws and gaps; MarkerSuperElementInterface evaluates its fields anywhere through interfaceFieldCoefficients, interfaceAxes and interfaceLength, which FEMinterface.GetInterface returns. revision2026c step RG24.3.4",
+  "resolvedInVersion": "1.13.929"
+}

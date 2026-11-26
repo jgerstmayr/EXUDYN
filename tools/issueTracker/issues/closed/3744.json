@@ -1,0 +1,15 @@
+{
+  "number": 3744,
+  "title": "exudyn.FEM.InterfaceQuadrature: integration points of a simplified section for the interface layer",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "InterfaceQuadrature(sectionGeometry, interface, order, subdivisions, normalize) gives the integration points (u, v) and weights of a BeamSectionGeometry - a polygon in triangles by ear clipping, a circle, ellipse or tube in polar Gauss points - in the coordinates of an interface of FEMinterface.GetInterface, for ObjectConnectorInterfaceSpringDamper.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 09:16",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.FEM.InterfaceQuadrature gives the integration points and weights of a simplified section - polygon, circle, ellipse, tube - for the interface layer of ObjectConnectorInterfaceSpringDamper. revision2026c step RG24.3.5",
+  "resolvedInVersion": "1.13.930"
+}

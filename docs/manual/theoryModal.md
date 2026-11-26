@@ -365,16 +365,22 @@ to the one body with the degree, PolynomialIE stays on the stiff side.
 Two `ObjectFFRFreducedOrder` of the parts of a body, each with the modes of FlexibleIE and the same fields at the cut,
 are joined by `ObjectConnectorInterfaceSpringDamper` on a `MarkerSuperElementInterface` at the cut of each: the marker gives the
 pose of a `MarkerSuperElementRigid` on the interface nodes plus the field amplitudes $\av = \Am \qv_m$, linear in the
-modal coordinates; the spring-damper is a penalty on the relative displacement, the relative rotation and the
-difference of the amplitudes. Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
+modal coordinates. The spring-damper is a layer over the interface: at its nodes, or at points given, the relative
+displacement of the two sides - each point moved by the pose and by the fields, which the marker evaluates anywhere
+through their coefficients - gives a traction by a normal and a tangential stiffness, or by a user function per point
+(nonlinear laws, a gap that opens), and the forces follow from its integral; a stiff layer is a penalty joint.
+`InterfaceQuadrature(sectionGeometry, interface)` gives the points and weights of a simplified section - a rectangle,
+a polygon, a circle or a tube - in the coordinates of the interface, whose moments are those of the area, while the
+weights of the nodes follow the mesh (`TestModels/interfaceLayerTest.py`). Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
 
 ```python
 interfaceA = femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA), 3)
 mA = mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=oA, meshNodeNumbers=interfaceA['nodes'],
-                   weightingFactors=interfaceA['weights'], interfaceFields=interfaceA['fields']))
+                   weightingFactors=interfaceA['weights'], interfaceFields=interfaceA['fields'],
+                   interfaceFieldCoefficients=interfaceA['coefficients'], interfaceAxes=interfaceA['axes'],
+                   interfaceLength=interfaceA['length']))
 #mB in the same way on the other body
-mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mA, mB], stiffness=k, rotationalStiffness=k*t**2,
-                                                   fieldStiffness=k))
+mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mA, mB], normalStiffness=k, tangentialStiffness=k))
 ```
 
 With FlexibleIE of degree 3, the joined C profile twists as the one reduced body to 0.5 percent, statically in the linear

@@ -255,10 +255,13 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
-**Reduced bodies joined at an interface** (#3733, #3741): `MarkerSuperElementInterface` gives the pose of an
-interface of an `ObjectFFRFreducedOrder` and the amplitudes of its fields, and `ObjectConnectorInterfaceSpringDamper`
-joins two such interfaces by their poses and amplitudes, so that the parts of a body, each reduced with the modes of
-`FlexibleIE`, deform as one body; on `ObjectSolidFEM` the marker takes the best-fit rigid motion of the interface, so that
+**Reduced bodies joined at an interface** (#3733, #3741, #3743): `MarkerSuperElementInterface` gives the pose of an
+interface of an `ObjectFFRFreducedOrder` and the amplitudes of its fields, which it evaluates anywhere through their
+coefficients from `FEMinterface.GetInterface`, and `ObjectConnectorInterfaceSpringDamper` joins two such interfaces by
+an elastic layer - a normal and a tangential stiffness and damping at the nodes of the interface or at points given, or
+a `tractionUserFunction` per point for nonlinear laws and gaps; `exudyn.FEM.InterfaceQuadrature` gives the points of a
+simplified section (#3744) -, so that the parts of a body, each reduced with the
+modes of `FlexibleIE`, deform as one body; on `ObjectSolidFEM` the marker takes the best-fit rigid motion of the interface, so that
 the spring-damper joins a reduced part to a geometrically nonlinear one (#3734); see {ref}`sec-theory-cms-interfacetie`.
 
 **Interface elements between RBE2 and RBE3** (#3732): `ComputeHurtyCraigBamptonModes` computes the static modes of

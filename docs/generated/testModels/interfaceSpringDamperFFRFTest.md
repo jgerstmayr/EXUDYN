@@ -10,7 +10,8 @@ You can view and download this file on Github: [interfaceSpringDamperFFRFTest.py
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Two ObjectFFRFreducedOrder tied at a cut by ObjectConnectorInterfaceSpringDamper on MarkerSuperElementInterface: a
+# Details:  Two ObjectFFRFreducedOrder joined at a cut by ObjectConnectorInterfaceSpringDamper, a stiff layer at the
+#           nodes of the cut, on MarkerSuperElementInterface: a
 #           C profile of Tet10, clamped at x = 0 and twisted by an end moment, as one reduced body and cut at L/2 into
 #           two reduced bodies with the interface modes FlexibleIE (fields of degree 3) or RBE3, and as the clamped half
 #           reduced and tied to the loaded half as ObjectSolidFEM, against the mesh as geometrically nonlinear
@@ -149,10 +150,12 @@ def Reduced(moment, cut, mode=HCBstaticModeSelection.FlexibleIE, dynamic=False):
         for (fem, body, nodes) in [(femA, bodyA, cutA), (femB, bodyB, cutB)]:
             interface = fem.GetInterface(nodes, fem.GetNodeWeightsFromSurfaceAreas(nodes), interfaceFields)
             markers.append(mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=body['oFFRFreducedOrder'], meshNodeNumbers=interface['nodes'],
-                                                                     weightingFactors=interface['weights'], interfaceFields=interface['fields'])))
-        k = 1e3*material.youngsModulus*t
-        mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=markers, stiffness=k, rotationalStiffness=k*t**2, fieldStiffness=k,
-                                                  damping=1e-6*k, rotationalDamping=1e-6*k*t**2, fieldDamping=1e-6*k))
+                                                                     weightingFactors=interface['weights'], interfaceFields=interface['fields'],
+                                                                     interfaceFieldCoefficients=interface['coefficients'], interfaceAxes=interface['axes'],
+                                                                     interfaceLength=interface['length'])))
+        k = 1e3*material.youngsModulus*t #the layer at the nodes of the cut, stiff
+        mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=markers, normalStiffness=k, tangentialStiffness=k,
+                                                           normalDamping=1e-6*k, tangentialDamping=1e-6*k))
         (femEnd, bodyEnd) = (femB, bodyB)
     mEnd = EndMarker(mbs, bodyEnd['oFFRFreducedOrder'], femEnd, L)
     mbs.AddLoad(LoadTorqueVector(markerNumber=mEnd, loadVector=[moment, 0, 0]))
@@ -189,9 +192,11 @@ def ReducedAndSolid(moment):
                                              (femB, oSolid, cutB, exu.MarkerRotationMode.BestFit)]:
         interface = fem.GetInterface(nodes, fem.GetNodeWeightsFromSurfaceAreas(nodes), fields)
         markers.append(mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=body, meshNodeNumbers=interface['nodes'], rotationMode=rotationMode,
-                                                                 weightingFactors=interface['weights'], interfaceFields=interface['fields'])))
+                                                                 weightingFactors=interface['weights'], interfaceFields=interface['fields'],
+                                                                 interfaceFieldCoefficients=interface['coefficients'], interfaceAxes=interface['axes'],
+                                                                 interfaceLength=interface['length'])))
     k = 1e3*material.youngsModulus*t
-    mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=markers, stiffness=k, rotationalStiffness=k*t**2, fieldStiffness=k))
+    mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=markers, normalStiffness=k, tangentialStiffness=k))
     mEnd = EndMarker(mbs, oSolid, femB, L, exu.MarkerRotationMode.BestFit)
     mbs.AddLoad(LoadTorqueVector(markerNumber=mEnd, loadVector=[moment, 0, 0]))
     mbs.Assemble()

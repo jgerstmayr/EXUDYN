@@ -20,21 +20,23 @@ mbs = SC.AddSystem()
 oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
 
-#two rigid bodies joined at their frames: a rigid marker has no fields
+#two rigid bodies joined by a layer at four points of a square of 0.2 x 0.2 in the y-z plane: x of marker 0 is normal
 b0 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0, 0, 0], gravity=[0, -9.81, 0])
 b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
 oGround = mbs.CreateGround()
 mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
-m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
-m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
-mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], stiffness=1e8, rotationalStiffness=1e6,
-                                          damping=1e3, rotationalDamping=1e1))
+A = RotationMatrixY(0.5*pi) #the z axis of the markers, the normal of the layer, along x
+m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(rotation=A, translation=[0.1, 0, 0])))
+m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(rotation=A, translation=[-0.1, 0, 0])))
+mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], normalStiffness=1e8, tangentialStiffness=1e8,
+              normalDamping=1e4, tangentialDamping=1e4, integrationPoints=[[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]],
+              integrationWeights=[0.25]*4))
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 100
 simulationSettings.timeIntegration.endTime = 0.1
 mbs.SolveDynamic(simulationSettings)
-#the joined body hangs at the first: its displacement is that of a rigid lever, small
+#the joined body hangs at the first: its position, little below the reference
 exu.sys['testResult'] = mbs.GetObjectOutputBody(b1, exu.OutputVariableType.Position, [0, 0, 0])[0]
 
 exu.Print("example for ObjectConnectorInterfaceSpringDamper completed, test result =", exu.sys['testResult'])

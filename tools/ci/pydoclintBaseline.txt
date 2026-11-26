@@ -40,11 +40,11 @@ python/exudyn/FEM/CMS.py
     DOC101: Method `ObjectFFRFreducedOrderInterface.__init__`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ObjectFFRFreducedOrderInterface.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [rigidBodyNodeType: ].
     DOC202: Method `ObjectFFRFreducedOrderInterface.SaveToFile` has a return section in docstring, but there are no return statements or annotations
-    DOC104: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions`: Arguments are the same in the docstring and the function signature, but are in a different order.
-    DOC201: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions` does not have a return section in docstring
     DOC102: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`: Docstring contains more arguments than in function signature.
     DOC103: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [exu: ].
     DOC201: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` does not have a return section in docstring
+    DOC104: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC201: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions` does not have a return section in docstring
     DOC202: Method `_CMSMixin.ComputeEigenmodes` has a return section in docstring, but there are no return statements or annotations
     DOC202: Method `_CMSMixin.ComputeEigenModesWithBoundaryNodes` has a return section in docstring, but there are no return statements or annotations
     DOC202: Method `_CMSMixin.ComputeHurtyCraigBamptonModes` has a return section in docstring, but there are no return statements or annotations
@@ -81,8 +81,6 @@ python/exudyn/FEM/ngsolveInterface.py
     DOC101: Method `_NGsolveMixin.ComputePostProcessingModesNGsolve`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `_NGsolveMixin.ComputePostProcessingModesNGsolve`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [verbose: ].
     DOC202: Method `_NGsolveMixin.ComputePostProcessingModesNGsolve` has a return section in docstring, but there are no return statements or annotations
-    DOC101: Method `_NGsolveMixin.CreateNonlinearFEMObjectGenericODE2NGsolve`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `_NGsolveMixin.CreateNonlinearFEMObjectGenericODE2NGsolve`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [color: ].
 --------------------
 python/exudyn/graphics.py
     DOC101: Function `BrickXYZ`: Docstring contains fewer arguments than in function signature.
@@ -152,6 +150,7 @@ python/exudyn/itemInterface.py
     DOC108: Method `ObjectConnectorSpringDamper.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `ObjectConnectorCartesianSpringDamper.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `ObjectConnectorRigidBodySpringDamper.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
+    DOC108: Method `ObjectConnectorInterfaceSpringDamper.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `ObjectConnectorLinearSpringDamper.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `ObjectConnectorTorsionalSpringDamper.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `ObjectConnectorCoordinateSpringDamper.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature

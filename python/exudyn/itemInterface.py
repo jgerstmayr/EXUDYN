@@ -38,6 +38,7 @@ __all__ = [
     'ObjectConnectorCartesianSpringDamperSpringForceUserFunction',
     'ObjectConnectorRigidBodySpringDamperSpringForceTorqueUserFunction',
     'ObjectConnectorRigidBodySpringDamperPostNewtonStepUserFunction',
+    'ObjectConnectorInterfaceSpringDamperTractionUserFunction',
     'ObjectConnectorLinearSpringDamperSpringForceUserFunction',
     'ObjectConnectorTorsionalSpringDamperSpringTorqueUserFunction',
     'ObjectConnectorCoordinateSpringDamperSpringForceUserFunction',
@@ -326,6 +327,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'ObjectConnectorCartesianSpringDamper,springForceUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdVector3D'], ['mbs', 't', 'itemNumber', 'displacement', 'velocity', 'stiffness', 'damping', 'offset'], ['StdVector3D'], ['ObjectConnectorCartesianSpringDamperSpringForceUserFunction']],
         'ObjectConnectorRigidBodySpringDamper,springForceTorqueUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdMatrix6D', 'StdMatrix6D', 'StdMatrix3D', 'StdMatrix3D', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'displacement', 'rotation', 'velocity', 'angularVelocity', 'stiffness', 'damping', 'rotJ0', 'rotJ1', 'offset'], ['StdVector6D'], ['ObjectConnectorRigidBodySpringDamperSpringForceTorqueUserFunction']],
         'ObjectConnectorRigidBodySpringDamper,postNewtonStepUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdMatrix6D', 'StdMatrix6D', 'StdMatrix3D', 'StdMatrix3D', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'dataCoordinates', 'displacement', 'rotation', 'velocity', 'angularVelocity', 'stiffness', 'damping', 'rotJ0', 'rotJ1', 'offset'], ['StdVector'], ['ObjectConnectorRigidBodySpringDamperPostNewtonStepUserFunction']],
+        'ObjectConnectorInterfaceSpringDamper,tractionUserFunction': [['MainSystem', 'Real', 'Index', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D'], ['mbs', 't', 'itemNumber', 'pointIndex', 'u', 'v', 'displacement', 'velocity'], ['StdVector3D'], ['ObjectConnectorInterfaceSpringDamperTractionUserFunction']],
         'ObjectConnectorLinearSpringDamper,springForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'Real', 'Real', 'Real'], ['mbs', 't', 'itemNumber', 'displacement', 'velocity', 'stiffness', 'damping', 'offset'], ['Real'], ['ObjectConnectorLinearSpringDamperSpringForceUserFunction']],
         'ObjectConnectorTorsionalSpringDamper,springTorqueUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'Real', 'Real', 'Real'], ['mbs', 't', 'itemNumber', 'rotation', 'angularVelocity', 'stiffness', 'damping', 'offset'], ['Real'], ['ObjectConnectorTorsionalSpringDamperSpringTorqueUserFunction']],
         'ObjectConnectorCoordinateSpringDamper,springForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'Real', 'Real', 'Real'], ['mbs', 't', 'itemNumber', 'displacement', 'velocity', 'stiffness', 'damping', 'offset'], ['Real'], ['ObjectConnectorCoordinateSpringDamperSpringForceUserFunction']],
@@ -1341,6 +1343,35 @@ class ObjectConnectorRigidBodySpringDamperPostNewtonStepUserFunction(Protocol):
         np.ndarray: :math:`\left[\varepsilon_{PN},\; t_{recom},\; d_0^{k},\; d_1^{k}, ...\right]` where :math:`k` indicates the current step
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, dataCoordinates: np.ndarray, displacement: np.ndarray, rotation: np.ndarray, velocity: np.ndarray, angularVelocity: np.ndarray, stiffness: np.ndarray, damping: np.ndarray, rotJ0: np.ndarray, rotJ1: np.ndarray, offset: np.ndarray) -> np.ndarray: ...
+
+class ObjectConnectorInterfaceSpringDamperTractionUserFunction(Protocol):
+    r"""A user function, which computes the traction of the layer at one integration point, instead of the linear law.
+    
+    The relative displacement and velocity of the point are given in the axes of the interface - along :math:`u`, along :math:`v`,
+    normal -, and so is the traction it returns; the forces are its integral over the interface. With it, a law may be
+    nonlinear, a gap may open (no traction in the normal direction under tension), a layer may lose its stiffness.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number :math:`i_N` of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+
+        pointIndex (int): the index :math:`i` of the integration point
+
+        u (float): the coordinate :math:`u_i` of the point
+
+        v (float): the coordinate :math:`v_i` of the point
+
+        displacement (np.ndarray): :math:`\Delta\mathbf{u}_i`, the relative displacement of the point, side 1 minus side 0, in the axes of the interface
+
+        velocity (np.ndarray): :math:`\Delta\vv_i`, its rate
+
+    Returns:
+        np.ndarray: :math:`\mathbf{t}_i`, the traction of the layer on side 1 in the axes of the interface, against the displacement: for the linear law :math:`\mathbf{t}_i = \mathrm{diag}(k_t, k_t, k_n) \Delta\mathbf{u}_i + \mathrm{diag}(d_t, d_t, d_n) \Delta\vv_i`
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, pointIndex: int, u: float, v: float, displacement: np.ndarray, velocity: np.ndarray) -> np.ndarray: ...
 
 class ObjectConnectorLinearSpringDamperSpringForceUserFunction(Protocol):
     r"""A user function, which computes the scalar torque depending on mbs, time, local quantities.
@@ -6343,24 +6374,26 @@ class VObjectConnectorInterfaceSpringDamper:
         return str(dict(self))
 
 class ObjectConnectorInterfaceSpringDamper:
-    """A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.
+    """An elastic layer between two interfaces: the relative displacement of the two interfaces at integration points over the interface - the nodes of the interface, or points given -, with a normal and a tangential stiffness and damping per point, or a traction user function for nonlinear laws, gaps and contact; on MarkerSuperElementInterface, whose fields give the deformation of the interface at the points, or on a rigid marker on one side, so that two reduced bodies cut at an interface deform as one body.
     
     Args:
         name: connector's unique name; type: str
 
-        markerNumbers: the two markers: MarkerSuperElementInterface, or a rigid marker on one side; type: ArrayMarkerIndex
+        markerNumbers: the two markers: MarkerSuperElementInterface, or a rigid marker on one side or on both; type: ArrayMarkerIndex
 
-        stiffness: the penalty stiffness of the relative displacement; type: float
+        normalStiffness: the stiffness of the layer normal to the interface, of the whole layer for weights of the sum 1 [SI:N/m]; type: float
 
-        rotationalStiffness: the penalty stiffness of the relative rotation; type: float
+        tangentialStiffness: the stiffness of the layer in the plane of the interface [SI:N/m]; type: float
 
-        fieldStiffness: the penalty stiffness of the difference of the field amplitudes; type: float
+        normalDamping: the damping of the layer normal to the interface [SI:N/(m s)]; type: float
 
-        damping: the damping of the relative velocity; type: float
+        tangentialDamping: the damping of the layer in the plane of the interface [SI:N/(m s)]; type: float
 
-        rotationalDamping: the damping of the relative angular velocity; type: float
+        integrationPoints: the coordinates of the integration points, one row per point, e.g. the points of exudyn.FEM.InterfaceQuadrature; no rows: the mesh nodes of the interface marker; type: array_like
 
-        fieldDamping: the damping of the rates of the field amplitudes; type: float
+        integrationWeights: the weights of the integration points; empty with no integrationPoints: the weighting factors of the interface marker; type: array_like
+
+        tractionUserFunction: A Python function which computes the traction at an integration point instead of the linear law; see description below; type: ObjectConnectorInterfaceSpringDamperTractionUserFunction
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector; type: bool
 
@@ -6372,15 +6405,16 @@ class ObjectConnectorInterfaceSpringDamper:
         Requested Marker type: ``Position`` + ``Orientation``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], stiffness = 0., rotationalStiffness = 0., fieldStiffness = 0., damping = 0., rotationalDamping = 0., fieldDamping = 0., activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], normalStiffness = 0., tangentialStiffness = 0., normalDamping = 0., tangentialDamping = 0., integrationPoints = [], integrationWeights = [], tractionUserFunction: Union[ObjectConnectorInterfaceSpringDamperTractionUserFunction, int] = 0, activeConnector = True, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
-        self.stiffness = stiffness
-        self.rotationalStiffness = rotationalStiffness
-        self.fieldStiffness = fieldStiffness
-        self.damping = damping
-        self.rotationalDamping = rotationalDamping
-        self.fieldDamping = fieldDamping
+        self.normalStiffness = normalStiffness
+        self.tangentialStiffness = tangentialStiffness
+        self.normalDamping = normalDamping
+        self.tangentialDamping = tangentialDamping
+        self.integrationPoints = CheckForValidNumpyArray(integrationPoints)
+        self.integrationWeights = np.array(integrationWeights)
+        self.tractionUserFunction = tractionUserFunction
         self.activeConnector = activeConnector
         self.visualization = _ItemVisualization(visualization, VObjectConnectorInterfaceSpringDamper)
 
@@ -6388,12 +6422,13 @@ class ObjectConnectorInterfaceSpringDamper:
         yield 'objectType', 'ConnectorInterfaceSpringDamper'
         yield 'name', self.name
         yield 'markerNumbers', self.markerNumbers
-        yield 'stiffness', self.stiffness
-        yield 'rotationalStiffness', self.rotationalStiffness
-        yield 'fieldStiffness', self.fieldStiffness
-        yield 'damping', self.damping
-        yield 'rotationalDamping', self.rotationalDamping
-        yield 'fieldDamping', self.fieldDamping
+        yield 'normalStiffness', self.normalStiffness
+        yield 'tangentialStiffness', self.tangentialStiffness
+        yield 'normalDamping', self.normalDamping
+        yield 'tangentialDamping', self.tangentialDamping
+        yield 'integrationPoints', self.integrationPoints
+        yield 'integrationWeights', self.integrationWeights
+        yield 'tractionUserFunction', self.tractionUserFunction
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VdrawSize', dict(self.visualization)["drawSize"]
@@ -12020,7 +12055,7 @@ class VMarkerSuperElementInterface:
         return str(dict(self))
 
 class MarkerSuperElementInterface:
-    """An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation.
+    r"""An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation.
     
     The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
     
@@ -12035,6 +12070,12 @@ class MarkerSuperElementInterface:
 
         interfaceFields: the :math:`k` fields of the interface as columns, :math:`3 n_m` rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes; type: array_like
 
+        interfaceFieldCoefficients: the fields as polynomials in the coordinates :math:`(u, v)` of the interface, :math:`3k` rows - row :math:`3j + c` the component :math:`c` of field :math:`j` in the body frame - and a column per monomial :math:`u^a v^{e-a}`, :math:`e = 0, \ldots, d`, :math:`a = e, \ldots, 0`, e.g. interface['coefficients']; for ObjectConnectorInterfaceSpringDamper, which evaluates the fields between the nodes; type: array_like
+
+        interfaceAxes: the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface['axes']; type: array_like
+
+        interfaceLength: the length of the interface, the unit of :math:`u` and :math:`v`, e.g. interface['length']; 0: no coordinates :math:`(u, v)`, the marker cannot be evaluated between its nodes; type: float
+
         localHT: the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid; type: array_like (4x4) or exudyn.HT
 
         rotationMode: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM; type: MarkerRotationMode
@@ -12045,12 +12086,15 @@ class MarkerSuperElementInterface:
         Marker has/provides the following types: ``Object``, ``Body``, ``Position``, ``Orientation``, ``Coordinate``
 
     """
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumbers = [], weightingFactors = [], interfaceFields = [], localHT = None, rotationMode = exudyn.MarkerRotationMode.Alternative, visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumbers = [], weightingFactors = [], interfaceFields = [], interfaceFieldCoefficients = [], interfaceAxes = IIDiagMatrix(rowsColumns=3,value=1), interfaceLength = 0., localHT = None, rotationMode = exudyn.MarkerRotationMode.Alternative, visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.meshNodeNumbers = copy.copy(meshNodeNumbers)
         self.weightingFactors = np.array(weightingFactors)
         self.interfaceFields = CheckForValidNumpyArray(interfaceFields)
+        self.interfaceFieldCoefficients = CheckForValidNumpyArray(interfaceFieldCoefficients)
+        self.interfaceAxes = np.array(interfaceAxes)
+        self.interfaceLength = interfaceLength
         self.localHT = localHT
         self.rotationMode = rotationMode
         self.visualization = _ItemVisualization(visualization, VMarkerSuperElementInterface)
@@ -12062,6 +12106,9 @@ class MarkerSuperElementInterface:
         yield 'meshNodeNumbers', self.meshNodeNumbers
         yield 'weightingFactors', self.weightingFactors
         yield 'interfaceFields', self.interfaceFields
+        yield 'interfaceFieldCoefficients', self.interfaceFieldCoefficients
+        yield 'interfaceAxes', self.interfaceAxes
+        yield 'interfaceLength', self.interfaceLength
         yield 'localHT', self.localHT
         yield 'rotationMode', self.rotationMode
         yield 'Vshow', dict(self.visualization)["show"]

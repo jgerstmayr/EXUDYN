@@ -81,7 +81,9 @@ def FixFrame(mbs, item):
 def InterfaceMarker(mbs, body, fem, nodes, rotationMode=exu.MarkerRotationMode.Alternative):
     interface = fem.GetInterface(nodes, fem.GetNodeWeightsFromSurfaceAreas(nodes), fields)
     return (mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=body, meshNodeNumbers=interface['nodes'], rotationMode=rotationMode,
-                                                      weightingFactors=interface['weights'], interfaceFields=interface['fields'])), interface)
+                                                      weightingFactors=interface['weights'], interfaceFields=interface['fields'],
+                                                      interfaceFieldCoefficients=interface['coefficients'], interfaceAxes=interface['axes'],
+                                                      interfaceLength=interface['length'])), interface)
 
 def TwistAngle(mbs, marker):
     R = np.array(mbs.GetMarkerOutput(marker, exu.OutputVariableType.RotationMatrix)).reshape(3, 3)
@@ -142,8 +144,7 @@ def Model(moment, kind, dynamic=False):
             mEnd = EndMarker(mbs, bodyB['oFFRFreducedOrder'], femB, L)
         if kind == 'springDamper':
             k = 1e3*material.youngsModulus*t
-            mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mA, mB], stiffness=k, rotationalStiffness=k*t**2,
-                                                               fieldStiffness=k))
+            mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mA, mB], normalStiffness=k, tangentialStiffness=k))
         else:
             oJoint = mbs.AddObject(ObjectJointInterface(markerNumbers=[mA, mB]))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mEnd, loadVector=[moment, 0, 0]))

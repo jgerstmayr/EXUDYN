@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  08:27:50 (last modified)
+* @date         2026-11-26  08:44:12 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -36,6 +36,9 @@ public: // AUTO:
     ArrayIndex meshNodeNumbers;                   //!< AUTO: the \f$n_m\f$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface
     Vector weightingFactors;                      //!< AUTO: the weights of the mesh nodes, with the sum 1, e.g. interface['weights']
     Matrix interfaceFields;                       //!< AUTO: the \f$k\f$ fields of the interface as columns, \f$3 n_m\f$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes
+    Matrix interfaceFieldCoefficients;            //!< AUTO: the fields as polynomials in the coordinates \f$(u, v)\f$ of the interface, \f$3k\f$ rows - row \f$3j + c\f$ the component \f$c\f$ of field \f$j\f$ in the body frame - and a column per monomial \f$u^a v^{e-a}\f$, \f$e = 0, \ldots, d\f$, \f$a = e, \ldots, 0\f$, e.g. interface['coefficients']; for ObjectConnectorInterfaceSpringDamper, which evaluates the fields between the nodes
+    Matrix3D interfaceAxes;                       //!< AUTO: the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface['axes']
+    Real interfaceLength;                         //!< AUTO: must be >= 0; the length of the interface, the unit of \f$u\f$ and \f$v\f$, e.g. interface['length']; 0: no coordinates \f$(u, v)\f$, the marker cannot be evaluated between its nodes
     HomogeneousTransformation localHT;            //!< AUTO: the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid
     MarkerRotationMode rotationMode;              //!< AUTO: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM
     //! AUTO: default constructor with parameter initialization
@@ -45,6 +48,9 @@ public: // AUTO:
         meshNodeNumbers = ArrayIndex();
         weightingFactors = Vector();
         interfaceFields = Matrix();
+        interfaceFieldCoefficients = Matrix();
+        interfaceAxes = EXUmath::unitMatrix3D;
+        interfaceLength = 0.;
         localHT = HomogeneousTransformation();
         rotationMode = MarkerRotationMode::Alternative;
     };
@@ -77,6 +83,7 @@ class CMarkerSuperElementInterface: public CMarker // AUTO:
 protected: // AUTO:
     CMarkerSuperElementInterfaceParameters parameters; //! AUTO: contains all parameters for CMarkerSuperElementInterface
     mutable CMarkerSuperElementRigid rigidMarker; //!< AUTO: the MarkerSuperElementRigid of the pose, with the parameters of this marker
+    mutable ResizableMatrix nodeCoordinates;      //!< AUTO: the coordinates of the mesh nodes in the interface, \f$n_m\f$ x 2, computed at Assemble if interfaceLength > 0
     mutable ResizableMatrix fieldModes;           //!< AUTO: the amplitudes of the modes, k x (number of modes), computed at Assemble
 
 public: // AUTO:
@@ -84,6 +91,7 @@ public: // AUTO:
     CMarkerSuperElementInterface()
     {
         rigidMarker = CMarkerSuperElementRigid();
+        nodeCoordinates = ResizableMatrix();
         fieldModes = ResizableMatrix();
     };
 
@@ -99,6 +107,13 @@ public: // AUTO:
     const CMarkerSuperElementRigid& GetRigidMarker() const { return rigidMarker; }
     //! AUTO:  Read (Reference) access to:the MarkerSuperElementRigid of the pose, with the parameters of this marker
     CMarkerSuperElementRigid& GetRigidMarker() { return rigidMarker; }
+
+    //! AUTO:  Write (Reference) access to:\f$(u_i, v_i)\f$the coordinates of the mesh nodes in the interface, \f$n_m\f$ x 2, computed at Assemble if interfaceLength > 0
+    void SetNodeCoordinates(const ResizableMatrix& value) { nodeCoordinates = value; }
+    //! AUTO:  Read (Reference) access to:\f$(u_i, v_i)\f$the coordinates of the mesh nodes in the interface, \f$n_m\f$ x 2, computed at Assemble if interfaceLength > 0
+    const ResizableMatrix& GetNodeCoordinates() const { return nodeCoordinates; }
+    //! AUTO:  Read (Reference) access to:\f$(u_i, v_i)\f$the coordinates of the mesh nodes in the interface, \f$n_m\f$ x 2, computed at Assemble if interfaceLength > 0
+    ResizableMatrix& GetNodeCoordinates() { return nodeCoordinates; }
 
     //! AUTO:  Write (Reference) access to:\f$\Am\f$the amplitudes of the modes, k x (number of modes), computed at Assemble
     void SetFieldModes(const ResizableMatrix& value) { fieldModes = value; }
@@ -205,6 +220,9 @@ public: // AUTO:
 
     //! AUTO:  the parameters of this marker into the MarkerSuperElementRigid of the pose
     void SetRigidMarker();
+
+    //! AUTO:  the fields at (u, v) from interfaceFieldCoefficients, 3 x k, in the body frame
+    void EvaluateFields(Real u, Real v, ResizableMatrix& fields) const;
 
     //! AUTO:  the field amplitudes and their velocities
     void GetAmplitudes(const CSystemData& cSystemData, ResizableVector& amplitudes, ResizableVector& amplitudes_t, ConfigurationType configuration) const;

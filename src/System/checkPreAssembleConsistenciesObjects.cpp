@@ -3005,9 +3005,79 @@ static bool CheckInterfaceFields(const MainSystem& mainSystem, const ArrayIndex&
 	return true;
 }
 
+//! the fields as for the joint; an interface marker with fields has its coefficients and its length, its frame is that
+//! of the interface (localHT the identity), and two of them share their axes and length; the integration points, or
+//! an interface marker whose nodes are the points
 bool MainObjectConnectorInterfaceSpringDamper::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
-	return CheckInterfaceFields(mainSystem, GetCObjectConnectorInterfaceSpringDamper()->GetParameters().markerNumbers, "ObjectConnectorInterfaceSpringDamper", errorString);
+	const CObjectConnectorInterfaceSpringDamperParameters& parameters = GetCObjectConnectorInterfaceSpringDamper()->GetParameters();
+	const ArrayIndex& markerNumbers = parameters.markerNumbers;
+	if (!CheckInterfaceFields(mainSystem, markerNumbers, "ObjectConnectorInterfaceSpringDamper", errorString)) { return false; }
+	const CMarkerSuperElementInterfaceParameters* interfaces[2] = { nullptr, nullptr };
+	for (Index i = 0; i < 2; i++)
+	{
+		const MainMarker* mainMarker = mainSystem.GetMainSystemData().GetMainMarkers()[markerNumbers[i]];
+		if (STDstring(mainMarker->GetTypeName()) != "SuperElementInterface") { continue; }
+		const CMarkerSuperElementInterfaceParameters& p = ((const CMarkerSuperElementInterface*)mainMarker->GetCMarker())->GetParameters();
+		Index k = p.interfaceFields.NumberOfColumns();
+		STDstring name = "ObjectConnectorInterfaceSpringDamper: marker " + EXUstd::ToString(markerNumbers[i]);
+		if (k != 0 && (p.interfaceFieldCoefficients.NumberOfRows() != 3 * k || p.interfaceFieldCoefficients.NumberOfColumns() == 0))
+		{
+			errorString = name + " has " + EXUstd::ToString(k) + " fields, but interfaceFieldCoefficients has " + EXUstd::ToString(p.interfaceFieldCoefficients.NumberOfRows())
+				+ " rows instead of " + EXUstd::ToString(3 * k) + "; give the coefficients of the fields, interface['coefficients'] of FEMinterface.GetInterface";
+			return false;
+		}
+		if (p.interfaceLength <= 0.)
+		{
+			errorString = name + " has no interfaceLength; give the axes and the length of the interface, interface['axes'] and interface['length'] of FEMinterface.GetInterface";
+			return false;
+		}
+		Real offIdentity = p.localHT.GetTranslation().GetL2Norm();
+		for (Index r = 0; r < 3; r++)
+		{
+			for (Index c = 0; c < 3; c++) { offIdentity += std::fabs(p.localHT.GetRotation()(r, c) - (r == c ? 1. : 0.)); }
+		}
+		if (offIdentity != 0.)
+		{
+			errorString = name + ": the layer takes the frame of the interface, so localHT of the marker must be the identity";
+			return false;
+		}
+		interfaces[i] = &p;
+	}
+	if (interfaces[0] && interfaces[1])
+	{
+		Real difference = std::fabs(interfaces[0]->interfaceLength - interfaces[1]->interfaceLength);
+		for (Index r = 0; r < 3; r++)
+		{
+			for (Index c = 0; c < 3; c++) { difference += interfaces[0]->interfaceLength * std::fabs(interfaces[0]->interfaceAxes(r, c) - interfaces[1]->interfaceAxes(r, c)); }
+		}
+		if (difference > 1e-8 * interfaces[0]->interfaceLength)
+		{
+			errorString = "ObjectConnectorInterfaceSpringDamper: the two interfaces must have the same axes and length, as GetInterface gives them for the two sides of a cut";
+			return false;
+		}
+	}
+	if (parameters.integrationPoints.NumberOfRows() == 0)
+	{
+		if (!interfaces[0] && !interfaces[1])
+		{
+			errorString = "ObjectConnectorInterfaceSpringDamper: without an interface marker, integrationPoints and integrationWeights must be given";
+			return false;
+		}
+		if (parameters.integrationWeights.NumberOfItems() != 0)
+		{
+			errorString = "ObjectConnectorInterfaceSpringDamper: integrationWeights are given without integrationPoints; the nodes of the interface marker come with their weights";
+			return false;
+		}
+	}
+	else if (parameters.integrationPoints.NumberOfColumns() != 2 || parameters.integrationWeights.NumberOfItems() != parameters.integrationPoints.NumberOfRows())
+	{
+		errorString = "ObjectConnectorInterfaceSpringDamper: integrationPoints must have 2 columns (u, v) and integrationWeights one weight per point, but they have "
+			+ EXUstd::ToString(parameters.integrationPoints.NumberOfColumns()) + " columns, " + EXUstd::ToString(parameters.integrationPoints.NumberOfRows())
+			+ " points and " + EXUstd::ToString(parameters.integrationWeights.NumberOfItems()) + " weights";
+		return false;
+	}
+	return true;
 }
 
 bool MainObjectJointInterface::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const

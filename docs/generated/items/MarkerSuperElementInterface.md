@@ -24,6 +24,9 @@ The parameters of the item; in a dictionary, its type is 'SuperElementInterface'
 | **meshNodeNumbers** | ArrayIndex |  | [] | (symbol: $[k_0,\,\ldots,\,k_{n_m-1}]\tp$) the $n_m$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface |
 | **weightingFactors** | Vector |  | [] | (symbol: $[w_{0},\,\ldots,\,w_{n_m-1}]\tp$) the weights of the mesh nodes, with the sum 1, e.g. interface['weights'] |
 | **interfaceFields** | NumpyMatrix |  | [] | (symbol: $[\tPhi_0,\,\ldots,\,\tPhi_{k-1}]$) the $k$ fields of the interface as columns, $3 n_m$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes |
+| **interfaceFieldCoefficients** | NumpyMatrix |  | [] | the fields as polynomials in the coordinates $(u, v)$ of the interface, $3k$ rows - row $3j + c$ the component $c$ of field $j$ in the body frame - and a column per monomial $u^a v^{e-a}$, $e = 0, \ldots, d$, $a = e, \ldots, 0$, e.g. interface['coefficients']; for ObjectConnectorInterfaceSpringDamper, which evaluates the fields between the nodes |
+| **interfaceAxes** | Matrix3D | 9 | [[1,0,0], [0,1,0], [0,0,1]] | (symbol: $[\ev_1,\, \ev_2,\, \nv]$) the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface['axes'] |
+| **interfaceLength** | UReal |  | 0. | (symbol: $L_I$) the length of the interface, the unit of $u$ and $v$, e.g. interface['length']; 0: no coordinates $(u, v)$, the marker cannot be evaluated between its nodes |
 | **localHT** | HomogeneousTransformation |  | None (identity) | the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid |
 | **rotationMode** | MarkerRotationMode |  | MarkerRotationMode.Alternative | how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM |
 | **visualization** | VMarkerSuperElementInterface |  |  | parameters for visualization of item |
@@ -64,9 +67,19 @@ positions; the Jacobian is $w_i \tPhi_j^{(i)T} \Rot\tp$ in the columns of the me
 $\Rot$, which the fields, orthogonal to the rotations, do not see to first order. The amplitudes and their velocities
 are the coordinates of the marker (OutputVariableType Coordinates, Coordinates_t).
 
+### The fields between the nodes
+
+With `interfaceLength` $L_I > 0$, the marker knows the coordinates $(u, v)$ of the interface, along the in-plane
+axes $\ev_1$, $\ev_2$ of `interfaceAxes` from the weighted center of its nodes, over $L_I$; with
+`interfaceFieldCoefficients`, its fields are polynomials in them,
+$\tPhi_j(u, v) = \sum_{a + b \le d} \cv_{j,ab}\, u^a v^b$, which ObjectConnectorInterfaceSpringDamper evaluates
+at any integration point. FEMinterface.GetInterface gives the axes, the length and the coefficients, the
+least-squares fit of the fields at the nodes, exact for a plane interface.
+
 ### What it is for
 
-ObjectConnectorInterfaceSpringDamper joins two such markers by their poses and their amplitudes, so that two reduced bodies
+ObjectConnectorInterfaceSpringDamper joins two such markers by a layer over the interface, ObjectJointInterface by
+their poses and their amplitudes, so that two reduced bodies
 cut at an interface deform as one body; the modes of `HCBstaticModeSelection.FlexibleIE` with the same fields carry
 the deformation of the interface. Any connector on a Position and Orientation marker takes it as a rigid marker,
 and ObjectConnectorCoordinateVector its amplitudes.
@@ -94,4 +107,4 @@ exu.sys['testResult'] = sum(abs(mbs.GetMarkerOutput(mTip, exu.OutputVariableType
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)

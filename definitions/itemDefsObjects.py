@@ -8873,77 +8873,128 @@ mbs.AddObject(RigidBodySpringDamper(markerNumbers = [mGround, mBody],
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++   ObjectConnectorInterfaceSpringDamper   +++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectConnectorInterfaceSpringDamper   ++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+def ObjectConnectorInterfaceSpringDamper_tractionUserFunction(mbs: MainSystem, t: Real,
+                                                              itemNumber: Index,
+                                                              pointIndex: Index,
+                                                              u: Real, v: Real,
+                                                              displacement: Vector3D,
+                                                              velocity: Vector3D) -> Vector3D:
+    r"""A user function, which computes the traction of the layer at one integration point, instead of the linear law.
+
+    The relative displacement and velocity of the point are given in the axes of the interface - along $u$, along $v$,
+    normal -, and so is the traction it returns; the forces are its integral over the interface. With it, a law may be
+    nonlinear, a gap may open (no traction in the normal direction under tension), a layer may lose its stiffness.
+
+    Args:
+        mbs: provides MainSystem mbs in which underlying item is defined
+        t: current time in mbs
+        itemNumber: integer number $i_N$ of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+        pointIndex: the index $i$ of the integration point
+        u: the coordinate $u_i$ of the point
+        v: the coordinate $v_i$ of the point
+        displacement: $\Delta\uv_i$, the relative displacement of the point, side 1 minus side 0, in the axes of the interface
+        velocity: $\Delta\vv_i$, its rate
+
+    Returns:
+        $\tv_i$, the traction of the layer on side 1 in the axes of the interface, against the displacement: for the
+        linear law $\tv_i = \mathrm{diag}(k_t, k_t, k_n) \Delta\uv_i + \mathrm{diag}(d_t, d_t, d_n) \Delta\vv_i$
+    """
+    pass
+
+
 definitions.append(ItemDefinition(
     className='ObjectConnectorInterfaceSpringDamper',
     drawing=r'A sphere of diameter `drawSize` at each marker and a cylinder between them.',
     drawingSettings=['general.cylinderTiling', 'general.sphereTiling'],
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.',
+    overallDescription=r'An elastic layer between two interfaces: the relative displacement of the two interfaces at integration points over the interface - the nodes of the interface, or points given -, with a normal and a tangential stiffness and damping per point, or a traction user function for nonlinear laws, gaps and contact; on MarkerSuperElementInterface, whose fields give the deformation of the interface at the points, or on a rigid marker on one side, so that two reduced bodies cut at an interface deform as one body.',
     classType=ClassTypeObject,
-    detailedDescription=r"""    #### The forces
+    detailedDescription=r"""    #### The points of the interface
 
-    With the positions $\pv_0$, $\pv_1$, the rotation matrices $\Rot_0$, $\Rot_1$ and the field amplitudes $\av_0$,
-    $\av_1$ of the two markers - a marker without fields, e.g. a MarkerBodyRigid, has $\av = \Null$ -, the connector
-    measures in the frame of marker 0
-
-    $$
-    \Delta\pv = \Rot_0\tp (\pv_1 - \pv_0) , \quad \Delta\ttheta = \log(\Rot_0\tp \Rot_1) , \quad \Delta\av = \av_1 - \av_0 ,
-    $$
-
-    with the rotation vector $\Delta\ttheta$ of the relative rotation, and their rates $\Delta\vv$, $\Delta\tomega$
-    (the relative velocity and angular velocity in the frame of marker 0) and $\Delta\dot\av$. The forces are
+    The layer is evaluated at $n$ integration points with the coordinates $(u_i, v_i)$ of the interface and the
+    weights $w_i$. Without `integrationPoints`, these are the mesh nodes of the MarkerSuperElementInterface and its
+    weighting factors (with the sum 1); else the points and weights given - any quadrature, also on a part of the
+    interface. A point is, in the frame of the interface marker,
 
     $$
-    \fv = \Rot_0 (k \Delta\pv + d \Delta\vv) , \quad \mv = \Rot_0 (k_r \Delta\ttheta + d_r \Delta\tomega) , \quad
-    \fv_a = k_a \Delta\av + d_a \Delta\dot\av ,
+    \mathbf{X}_i = L_I\, (u_i\, \ev_1 + v_i\, \ev_2) ,
     $$
 
-    applied through the Jacobians of the markers, on marker 1 and with the opposite sign on marker 0,
+    with the in-plane axes $\ev_1$, $\ev_2$ and the length $L_I$ of the interface (`interfaceAxes`, `interfaceLength`
+    of the marker, from FEMinterface.GetInterface); between two rigid markers $\ev_1$, $\ev_2$ are the x and y axes of
+    marker 0 and $L_I = 1$. The two markers coincide in the reference configuration, as for the cut of a body. On
+    side $s$, with the position $\pv_s$, the rotation $\Rot_s$ and the field amplitudes $\av_s$ of its marker and the
+    fields $\tPhi_s(u, v)$, polynomials in $u$, $v$ (`interfaceFieldCoefficients` of the marker; none for a rigid
+    marker), the point is at
 
     $$
-    \fv_{gen,1} = \Jm_{pos,1}\tp \fv + \Jm_{rot,1}\tp \mv + \Jm_{a,1}\tp \fv_a , \quad
-    \fv_{gen,0} = -\Jm_{pos,0}\tp \fv - \Jm_{rot,0}\tp \mv - \Jm_{a,0}\tp \fv_a ,
+    \xv_{s,i} = \pv_s + \Rot_s\, \yv_{s,i} , \quad \yv_{s,i} = \mathbf{X}_i + \tPhi_s(u_i, v_i)\, \av_s ,
     $$
 
-    added to the left-hand side. Both markers with fields must have the same number of fields on the same
-    parametrization of the interface - FEMinterface.GetInterface gives the same frame and fields for the two sides of a
-    cut with the same nodes. The stiffnesses are penalty factors: large against the stiffness of the interface, as for
-    the penalty joints; the Jacobian is computed numerically.
+    so that the fields are evaluated between the nodes too, and the interface is taken as plane.
+
+    #### The forces
+
+    The relative displacement and velocity of a point in the axes $\Em = [\ev_1,\, \ev_2,\, \nv]$ of the interface,
+
+    $$
+    \Delta\uv_i = \Em\tp \Rot_0\tp (\xv_{1,i} - \xv_{0,i}) , \quad \Delta\vv_i = \Em\tp \Rot_0\tp (\dot\xv_{1,i} - \dot\xv_{0,i}) ,
+    $$
+
+    give the traction $\tv_i = \mathrm{diag}(k_t, k_t, k_n)\, \Delta\uv_i + \mathrm{diag}(d_t, d_t, d_n)\, \Delta\vv_i$, or
+    that of the `tractionUserFunction`, and the force $\fv_i = w_i \Rot_0 \Em\, \tv_i$ on side 1, $-\fv_i$ on side 0,
+    applied through the Jacobian of the point,
+
+    $$
+    \fv_{gen,s} = \pm \sum_i \left( \Jm_{pos,s}\tp \fv_i + \Jm_{rot,s}\tp (\Rot_s \yv_{s,i} \times \fv_i)
+      + \Jm_{a,s}\tp \tPhi_s(u_i, v_i)\tp \Rot_s\tp \fv_i \right) ,
+    $$
+
+    added to the left-hand side, + for side 1. With weights of the sum 1, $k_n$ and $k_t$ are the stiffnesses of the
+    whole layer [SI:N/m]; with areas as weights, stiffnesses per area [SI:N/m$^3$]. The resultants follow from the
+    moments of the weights: the axial stiffness $k_n \sum_i w_i$, the torsional stiffness $k_t \sum_i w_i (\mathbf{X}_i \cdot
+    \mathbf{X}_i)$, the bending stiffnesses $k_n \sum_i w_i (\mathbf{X}_i \cdot \ev_2)^2$ and $k_n \sum_i w_i (\mathbf{X}_i \cdot \ev_1)^2$,
+    and the fields are coupled to the rigid motion as the geometry says. The Jacobian is computed numerically.
 
     #### Use
 
     Two ObjectFFRFreducedOrder of the parts of a body cut at an interface, each with the modes of
     `HCBstaticModeSelection.FlexibleIE` (or PolynomialIE) and the same interfaceFields at the cut, get a
-    MarkerSuperElementInterface at the cut each; the spring-damper of the two markers joins the parts by their poses and the
-    amplitudes of their fields. With RBE3 modes and no fields it is a penalty rigid joint of the averaged interfaces.
+    MarkerSuperElementInterface at the cut each, with the coefficients, axes and length of GetInterface; the layer joins
+    the parts by the displacements of their interfaces. A stiff layer is a penalty joint, ObjectJointInterface the
+    same by Lagrange multipliers; a soft layer is an elastic interlayer, a bearing pad, a bolted flange (with a
+    user function that opens a gap).
 """,
     mainParentClass=MainParentClassMainObjectConnector,
-    miniExample=r"""    #two rigid bodies joined at their frames: a rigid marker has no fields
+    miniExample=r"""    #two rigid bodies joined by a layer at four points of a square of 0.2 x 0.2 in the y-z plane: x of marker 0 is normal
     b0 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0, 0, 0], gravity=[0, -9.81, 0])
     b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
     oGround = mbs.CreateGround()
     mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
-    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
-    m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
-    mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], stiffness=1e8, rotationalStiffness=1e6,
-                                              damping=1e3, rotationalDamping=1e1))
+    A = RotationMatrixY(0.5*pi) #the z axis of the markers, the normal of the layer, along x
+    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(rotation=A, translation=[0.1, 0, 0])))
+    m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(rotation=A, translation=[-0.1, 0, 0])))
+    mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], normalStiffness=1e8, tangentialStiffness=1e8,
+                  normalDamping=1e4, tangentialDamping=1e4, integrationPoints=[[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]],
+                  integrationWeights=[0.25]*4))
     mbs.Assemble()
     simulationSettings = exu.SimulationSettings()
     simulationSettings.timeIntegration.numberOfSteps = 100
     simulationSettings.timeIntegration.endTime = 0.1
     mbs.SolveDynamic(simulationSettings)
-    #the joined body hangs at the first: its displacement is that of a rigid lever, small
+    #the joined body hangs at the first: its position, little below the reference
     exu.sys['testResult'] = mbs.GetObjectOutputBody(b1, exu.OutputVariableType.Position, [0, 0, 0])[0]
     """,
     objectType=ObjectTypeConnector,
     outputVariables=[
-        ItemOutputVariable(OVDisplacementLocal, r"""$\Delta\pv$the relative displacement in the frame of marker 0"""),
-        ItemOutputVariable(OVRotation, r"""$\Delta\ttheta$the rotation vector of the relative rotation, in the frame of marker 0"""),
+        ItemOutputVariable(OVDisplacementLocal, r"""$\Delta\pv$the relative displacement of the marker frames, in the frame of marker 0"""),
+        ItemOutputVariable(OVRotation, r"""$\Delta\ttheta$the rotation vector of the relative rotation $\Rot_0\tp\Rot_1$, in the frame of marker 0"""),
         ItemOutputVariable(OVCoordinates, r"""$\Delta\av$the difference of the field amplitudes, marker 1 minus marker 0"""),
-        ItemOutputVariable(OVForceLocal, r"""$k \Delta\pv + d \Delta\vv$the force in the frame of marker 0"""),
-        ItemOutputVariable(OVTorqueLocal, r"""$k_r \Delta\ttheta + d_r \Delta\tomega$the torque in the frame of marker 0"""),
+        ItemOutputVariable(OVForceLocal, r"""$\sum_i w_i \Em\, \tv_i$the resultant force of the layer on side 1, in the frame of marker 0"""),
+        ItemOutputVariable(OVTorqueLocal, r"""$\sum_i w_i \yv_{0,i} \times \Em\, \tv_i$the resultant torque of the layer on side 1 about the origin of marker 0, in its frame"""),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
     members=[
@@ -8954,31 +9005,47 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemMarker), destination=DestComp+DestParam,
             pythonName='markerNumbers',
             defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
-            description=r'the two markers: MarkerSuperElementInterface, or a rigid marker on one side'),
+            description=r'the two markers: MarkerSuperElementInterface, or a rigid marker on one side or on both'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
-            pythonName='stiffness',
+            pythonName='normalStiffness',
             defaultValue=0.,
-            description=r'$k$the penalty stiffness of the relative displacement'),
+            description=r'$k_n$the stiffness of the layer normal to the interface, of the whole layer for weights of the sum 1 [SI:N/m]'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
-            pythonName='rotationalStiffness',
+            pythonName='tangentialStiffness',
             defaultValue=0.,
-            description=r'$k_r$the penalty stiffness of the relative rotation'),
+            description=r'$k_t$the stiffness of the layer in the plane of the interface [SI:N/m]'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
-            pythonName='fieldStiffness',
+            pythonName='normalDamping',
             defaultValue=0.,
-            description=r'$k_a$the penalty stiffness of the difference of the field amplitudes'),
+            description=r'$d_n$the damping of the layer normal to the interface [SI:N/(m s)]'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
-            pythonName='damping',
+            pythonName='tangentialDamping',
             defaultValue=0.,
-            description=r'$d$the damping of the relative velocity'),
-        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
-            pythonName='rotationalDamping',
-            defaultValue=0.,
-            description=r'$d_r$the damping of the relative angular velocity'),
-        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
-            pythonName='fieldDamping',
-            defaultValue=0.,
-            description=r'$d_a$the damping of the rates of the field amplitudes'),
+            description=r'$d_t$the damping of the layer in the plane of the interface [SI:N/(m s)]'),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='integrationPoints',
+            defaultValue='Matrix()',
+            description=r"""$[[u_0,\, v_0],\, \ldots]$the coordinates of the integration points, one row per point, e.g. the points of exudyn.FEM.InterfaceQuadrature; no rows: the mesh nodes of the interface marker"""),
+        ItemParameter(type=TVector, destination=DestComp+DestParam,
+            pythonName='integrationWeights',
+            defaultValue='Vector()',
+            description=r"""$[w_0,\, \ldots]\tp$the weights of the integration points; empty with no integrationPoints: the weighting factors of the interface marker"""),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='tractionUserFunction',
+            defaultValue=0,
+            description=r"""$\mathrm{UF} \in \Rcal^3$A Python function which computes the traction at an integration point instead of the linear law; see description below""",
+            userFunction=ObjectConnectorInterfaceSpringDamper_tractionUserFunction,
+            userFunctionExample=r'''
+#a layer that carries compression only: no traction when the gap opens (displacement[2] > 0, along the normal)
+def UFtraction(mbs, t, itemNumber, pointIndex, u, v, displacement, velocity):
+    (kn, kt) = (1e8, 1e8)
+    if displacement[2] > 0:
+        return [0, 0, 0]
+    return [kt*displacement[0], kt*displacement[1], kn*displacement[2]]
+
+mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], tractionUserFunction=UFtraction,
+              integrationPoints=[[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]], integrationWeights=[0.25]*4))
+'''),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -8989,6 +9056,8 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('GetMarkerNumbers',
             cFlags='',
             implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('HasUserFunction',
+            implementation='return (parameters.tractionUserFunction!=0);'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('ComputeODE2LHS'),
@@ -9010,9 +9079,11 @@ definitions.append(ItemDefinition(
             pythonName='NumberOfFields', args='Index side',
             description=r'the number of fields of marker 0 or 1, 0 for a marker other than MarkerSuperElementInterface'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='ComputeRelativeMotion',
-            args='const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t',
-            description=r'the relative displacement, rotation, velocity, angular velocity in the frame of marker 0 and the differences of the field amplitudes and of their rates'),
+            pythonName='ComputeLayer', args='const MarkerDataStructure& markerData, Real t, Vector* ode2Lhs, Vector3D& forceLocal, Vector3D& torqueLocal',
+            description=r'the tractions at the integration points, their generalized forces added to ode2Lhs (if not nullptr) and their resultants in the frame of marker 0'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateUserFunctionTraction', args='Vector3D& traction, const MainSystemBase& mainSystem, Real t, Index pointIndex, Real u, Real v, const Vector3D& displacement, const Vector3D& velocity',
+            description=r'call of tractionUserFunction; implemented in evaluateUserFunctions.cpp'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('UpdateGraphics'),
         ItemFunctionDef('IsConnector',

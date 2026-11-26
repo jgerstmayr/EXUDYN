@@ -1735,9 +1735,19 @@ definitions.append(ItemDefinition(
     $\Rot$, which the fields, orthogonal to the rotations, do not see to first order. The amplitudes and their velocities
     are the coordinates of the marker (OutputVariableType Coordinates, Coordinates_t).
 
+    #### The fields between the nodes
+
+    With `interfaceLength` $L_I > 0$, the marker knows the coordinates $(u, v)$ of the interface, along the in-plane
+    axes $\ev_1$, $\ev_2$ of `interfaceAxes` from the weighted center of its nodes, over $L_I$; with
+    `interfaceFieldCoefficients`, its fields are polynomials in them,
+    $\tPhi_j(u, v) = \sum_{a + b \le d} \cv_{j,ab}\, u^a v^b$, which ObjectConnectorInterfaceSpringDamper evaluates
+    at any integration point. FEMinterface.GetInterface gives the axes, the length and the coefficients, the
+    least-squares fit of the fields at the nodes, exact for a plane interface.
+
     #### What it is for
 
-    ObjectConnectorInterfaceSpringDamper joins two such markers by their poses and their amplitudes, so that two reduced bodies
+    ObjectConnectorInterfaceSpringDamper joins two such markers by a layer over the interface, ObjectJointInterface by
+    their poses and their amplitudes, so that two reduced bodies
     cut at an interface deform as one body; the modes of `HCBstaticModeSelection.FlexibleIE` with the same fields carry
     the deformation of the interface. Any connector on a Position and Orientation marker takes it as a rigid marker,
     and ObjectConnectorCoordinateVector its amplitudes.
@@ -1765,6 +1775,18 @@ definitions.append(ItemDefinition(
             pythonName='interfaceFields',
             defaultValue='Matrix()',
             description=r"""$[\tPhi_0,\,\ldots,\,\tPhi_{k-1}]$the $k$ fields of the interface as columns, $3 n_m$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes"""),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='interfaceFieldCoefficients',
+            defaultValue='Matrix()',
+            description=r"""the fields as polynomials in the coordinates $(u, v)$ of the interface, $3k$ rows - row $3j + c$ the component $c$ of field $j$ in the body frame - and a column per monomial $u^a v^{e-a}$, $e = 0, \ldots, d$, $a = e, \ldots, 0$, e.g. interface['coefficients']; for ObjectConnectorInterfaceSpringDamper, which evaluates the fields between the nodes"""),
+        ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
+            pythonName='interfaceAxes',
+            defaultValue='EXUmath::unitMatrix3D',
+            description=r"""$[\ev_1,\, \ev_2,\, \nv]$the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface['axes']"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='interfaceLength',
+            defaultValue=0.,
+            description=r"""$L_I$the length of the interface, the unit of $u$ and $v$, e.g. interface['length']; 0: no coordinates $(u, v)$, the marker cannot be evaluated between its nodes"""),
         ItemParameter(type=THomogeneousTransformation, destination=DestComp+DestParam,
             pythonName='localHT',
             defaultValue=CppValue('HomogeneousTransformation()', 'None', 'None (identity)'),
@@ -1777,6 +1799,10 @@ definitions.append(ItemDefinition(
             pythonName='rigidMarker',
             defaultValue='CMarkerSuperElementRigid()',
             description=r'the MarkerSuperElementRigid of the pose, with the parameters of this marker'),
+        ItemParameter(type=TResizableMatrix, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='nodeCoordinates',
+            defaultValue='ResizableMatrix()',
+            description=r'$(u_i, v_i)$the coordinates of the mesh nodes in the interface, $n_m$ x 2, computed at Assemble if interfaceLength > 0'),
         ItemParameter(type=TResizableMatrix, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='fieldModes',
             defaultValue='ResizableMatrix()',
@@ -1823,6 +1849,9 @@ definitions.append(ItemDefinition(
         ItemFunction(type=Tvoid, destination=DestComp, isVirtual=False,
             pythonName='SetRigidMarker', args='',
             description=r'the parameters of this marker into the MarkerSuperElementRigid of the pose'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateFields', args='Real u, Real v, ResizableMatrix& fields',
+            description=r'the fields at (u, v) from interfaceFieldCoefficients, 3 x k, in the body frame'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GetAmplitudes', args='const CSystemData& cSystemData, ResizableVector& amplitudes, ResizableVector& amplitudes_t, ConfigurationType configuration',
             description=r'the field amplitudes and their velocities'),

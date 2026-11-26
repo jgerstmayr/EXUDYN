@@ -26,7 +26,7 @@ from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreduce
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection',
+    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'InterfaceQuadrature',
     ]
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -737,9 +737,12 @@ class _CMSMixin:
             a dict with 'nodes', 'weights' (normalized), 'center' (the weighted mean of the nodes), 'axes' (3 x 3, the
             columns the in-plane principal axes of the weighted nodes, the larger second moment first, and the normal),
             'length' (the radius of gyration about the center, the unit of u and v), 'uv' (n x 2, the coordinates of the
-            nodes along the in-plane axes over length), 'fields' (3n x k, the k fields, x, y, z per node) and 'projector'
-            ((6 + k) x 3n: the weighted least-squares translation, rotation and field amplitudes of a displacement of the
-            interface nodes, the translation and rotation in global coordinates)
+            nodes along the in-plane axes over length), 'fields' (3n x k, the k fields, x, y, z per node), 'coefficients'
+            (3k x m: the fields as polynomials in (u, v), row 3 j + c the component c of field j, the columns the m
+            monomials u^a v^(e-a) of the degrees e = 0, ..., d in the order a = e, ..., 0, d the degree of the fields
+            (2 for the named ones); the weighted least-squares fit of the fields at the nodes, exact for a plane
+            interface) and 'projector' ((6 + k) x 3n: the weighted least-squares translation, rotation and field
+            amplitudes of a displacement of the interface nodes, the translation and rotation in global coordinates)
         """
         nodes = np.array(nodeList, dtype=int)
         n = len(nodes)
@@ -810,8 +813,14 @@ class _CMSMixin:
         W = np.sum([wi*(np.dot(ri, ri)*np.eye(3) - np.outer(ri, ri)) for (wi, ri) in zip(w, r)], axis=0)
         projector[3:6, :] = np.linalg.solve(W, np.hstack([wi*Skew(ri) for (wi, ri) in zip(w, r)])) #r x u, least squares
         projector[6:, :] = (fieldMatrix*np.repeat(w, 3)[:, None]).T
+        #the fields as polynomials in (u, v), for the evaluation between the nodes (MarkerSuperElementInterface)
+        degree = int(fields) if isinstance(fields, (int, np.integer)) else 2
+        monomials = np.column_stack([u**a*v**(e - a) for e in range(degree + 1) for a in range(e, -1, -1)])
+        sqrtW = np.sqrt(w)[:, None]
+        values = fieldMatrix.reshape(n, 3, len(kept)).transpose(0, 2, 1).reshape(n, 3*len(kept)) #row i: field j, component c at 3 j + c
+        coefficients = np.linalg.lstsq(sqrtW*monomials, sqrtW*values, rcond=None)[0].T   #3k x m
         return {'nodes': nodes, 'weights': w, 'center': center, 'axes': axes, 'length': length, 'uv': uv,
-                'fields': fieldMatrix, 'projector': projector}
+                'fields': fieldMatrix, 'coefficients': coefficients, 'projector': projector}
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeMassAndStiffnessMatrices(self, material, numberOfIntegrationPoints=0, lumpedMass=False):
@@ -1723,3 +1732,112 @@ class _CMSMixin:
                 plt.show()
 
         return [listFrequencies, campbellFrequencies]
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def _TrianglesOfPolygon(points):
+    """the triangles of a simple polygon by ear clipping, counterclockwise; a list of index triples"""
+    n = len(points)
+    def Cross(o, a, b):
+        return (a[0] - o[0])*(b[1] - o[1]) - (a[1] - o[1])*(b[0] - o[0])
+    area = sum(points[i][0]*points[(i + 1) % n][1] - points[(i + 1) % n][0]*points[i][1] for i in range(n))
+    indices = list(range(n)) if area > 0 else list(range(n - 1, -1, -1))
+    triangles = []
+    while len(indices) > 3:
+        for k in range(len(indices)):
+            (i0, i1, i2) = (indices[k - 1], indices[k], indices[(k + 1) % len(indices)])
+            (a, b, c) = (points[i0], points[i1], points[i2])
+            if Cross(a, b, c) <= 0: #a reflex or flat corner is no ear
+                continue
+            inside = False
+            for j in indices:
+                if j in (i0, i1, i2):
+                    continue
+                p = points[j]
+                if Cross(a, b, p) >= 0 and Cross(b, c, p) >= 0 and Cross(c, a, p) >= 0:
+                    inside = True
+                    break
+            if not inside:
+                triangles.append((i0, i1, i2))
+                indices.pop(k)
+                break
+        else:
+            raise ValueError('InterfaceQuadrature: the polygon cannot be triangulated; its points must form a simple polygon')
+    triangles.append(tuple(indices))
+    return triangles
+
+def InterfaceQuadrature(sectionGeometry, interface, order=2, subdivisions=1, normalize=True):
+    """the integration points and weights of a simplified section of an interface, for the layer of
+    ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane
+    axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2
+    triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and
+    equally spaced points along the circumference
+
+    Args:
+        sectionGeometry: an exudyn.BeamSectionGeometry, e.g. exudyn.materials.RectangularSection(...), CircularSection(...),
+            TubeSection(...), or one with polygonalPoints; its y and z along the in-plane axes of the interface
+        interface: the dict of FEMinterface.GetInterface, for its length, the unit of u and v
+        order: 1 for one point per triangle (its centroid), 2 for three (exact for quadratic polynomials); for a
+            circle or tube the number of Gauss points along the radius, with 4*order*subdivisions along the
+            circumference
+        subdivisions: the subdivisions of each triangle edge, or of the radius and the circumference
+        normalize: True: the weights have the sum 1, so that the stiffnesses of the layer are those of the whole layer;
+            False: the weights are areas
+
+    Returns:
+        a dict with 'integrationPoints' (n x 2, the coordinates (u, v)) and 'integrationWeights' (n), for
+        ObjectConnectorInterfaceSpringDamper(..., **InterfaceQuadrature(...))
+
+    Example:
+        from exudyn.materials import RectangularSection
+        interface = fem.GetInterface(nodes, fem.GetNodeWeightsFromSurfaceAreas(nodes), 2)
+        quadrature = InterfaceQuadrature(RectangularSection(0.2, 0.1), interface)
+        mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[m0, m1], normalStiffness=1e8,
+                                                           tangentialStiffness=1e8, **quadrature))
+    """
+    if order not in (1, 2):
+        raise ValueError('InterfaceQuadrature: order must be 1 or 2 for a polygon, but is ' + str(order))
+    if subdivisions < 1:
+        raise ValueError('InterfaceQuadrature: subdivisions must be at least 1')
+    length = interface['length']
+    kindName = str(sectionGeometry.crossSectionType).split('.')[-1]
+    (points, weights) = ([], [])
+    if kindName in ['Circular', 'Tube']:
+        rY = sectionGeometry.crossSectionRadiusY
+        rZ = rY if (kindName == 'Tube' or sectionGeometry.crossSectionRadiusZ == 0.) else sectionGeometry.crossSectionRadiusZ
+        rI = sectionGeometry.innerRadius if kindName == 'Tube' else 0.
+        if not (rY > 0 and 0 <= rI < rY):
+            raise ValueError('InterfaceQuadrature: the section needs a radius, and a tube an inner radius smaller than it')
+        (xi, w) = np.polynomial.legendre.leggauss(order*subdivisions)
+        nAngles = 4*order*subdivisions
+        for (s, ws) in zip(0.5*(1 + xi), 0.5*w): #s in (0, 1) from the inner to the outer boundary
+            rho = rI/rY + s*(1 - rI/rY)    #the radius over the outer one, for the ellipse scaled along y and z
+            for k in range(nAngles):
+                phi = 2*cMath.pi*(k + 0.5)/nAngles
+                points.append([rY*rho*cMath.cos(phi), rZ*rho*cMath.sin(phi)])
+                weights.append(ws*(1 - rI/rY)*rho*rY*rZ*2*cMath.pi/nAngles)
+    else:
+        polygon = [list(p) for p in sectionGeometry.polygonalPoints]
+        if len(polygon) < 3:
+            raise ValueError('InterfaceQuadrature: a polygonal section needs at least 3 polygonalPoints')
+        rule = [([1/3, 1/3, 1/3], 1.)] if order == 1 else [([2/3, 1/6, 1/6], 1/3), ([1/6, 2/3, 1/6], 1/3), ([1/6, 1/6, 2/3], 1/3)]
+        m = subdivisions
+        for (i0, i1, i2) in _TrianglesOfPolygon(polygon):
+            (a, b, c) = (np.array(polygon[i0]), np.array(polygon[i1]), np.array(polygon[i2]))
+            def Point(i, j): #the grid of the subdivided triangle
+                return a + (b - a)*i/m + (c - a)*j/m
+            small = []
+            for i in range(m):
+                for j in range(m - i):
+                    small.append((Point(i, j), Point(i + 1, j), Point(i, j + 1)))
+                    if i + j < m - 1:
+                        small.append((Point(i + 1, j), Point(i + 1, j + 1), Point(i, j + 1)))
+            for (p0, p1, p2) in small:
+                area = 0.5*abs((p1[0] - p0[0])*(p2[1] - p0[1]) - (p1[1] - p0[1])*(p2[0] - p0[0]))
+                for (barycentric, w) in rule:
+                    points.append(list(barycentric[0]*p0 + barycentric[1]*p1 + barycentric[2]*p2))
+                    weights.append(w*area)
+    weights = np.array(weights)
+    if normalize:
+        weights = weights/np.sum(weights)
+    return {'integrationPoints': np.array(points)/length, 'integrationWeights': weights}

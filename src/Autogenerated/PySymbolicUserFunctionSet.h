@@ -28,6 +28,7 @@ public:
     std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D)> objectConnectorCartesianSpringDamperSpringForceUserFunction;
     std::function<StdVector6D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdMatrix6D,StdMatrix6D,StdMatrix3D,StdMatrix3D,StdVector6D)> objectConnectorRigidBodySpringDamperSpringForceTorqueUserFunction;
     std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdMatrix6D,StdMatrix6D,StdMatrix3D,StdMatrix3D,StdVector6D)> objectConnectorRigidBodySpringDamperPostNewtonStepUserFunction;
+    std::function<StdVector3D(const MainSystem&,Real,Index,Index,Real,Real,StdVector3D,StdVector3D)> objectConnectorInterfaceSpringDamperTractionUserFunction;
     std::function<Real(const MainSystem&,Real,Index,Real,Real,Real,Real,Real,Real,Real,Real,Real,Real,Real)> objectConnectorCoordinateSpringDamperExtSpringForceUserFunction;
     std::function<StdVector(const MainSystem&,Real,Index,const HomogeneousTransformation&,const Twist&,const HomogeneousTransformation&,const Twist&,const StdVector&,const StdVector&)> objectConnectorUserForceUserFunction;
     std::function<void(const MainSystem&,Real,Index,py::object,const StdVector&,const StdVector&)> objectConnectorUserMarkerAccessUserFunction;
@@ -315,6 +316,13 @@ public:
             objectConnectorRigidBodySpringDamperPostNewtonStepUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, const StdVector& arg2, StdVector3D arg3, StdVector3D arg4, StdVector3D arg5, StdVector3D arg6, StdMatrix6D arg7, StdMatrix6D arg8, StdMatrix3D arg9, StdMatrix3D arg10, StdVector6D arg11)
                 {
                     return this->EvaluateStdVector(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11);
+                };
+        }
+        else if (itemTypeName == "ObjectConnectorInterfaceSpringDamper" && userFunctionName == "tractionUserFunction")
+        {            //define the user function as lambda function of this
+            objectConnectorInterfaceSpringDamperTractionUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, Index arg2, Real arg3, Real arg4, StdVector3D arg5, StdVector3D arg6)
+                {
+                    return this->EvaluateStdVector3D(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
                 };
         }
         else if (itemTypeName == "ObjectConnectorLinearSpringDamper" && userFunctionName == "springForceUserFunction")
@@ -713,6 +721,10 @@ public:
         else if constexpr (std::is_same_v<UFT, std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdMatrix6D,StdMatrix6D,StdMatrix3D,StdMatrix3D,StdVector6D)>>)
 		{
 			return objectConnectorRigidBodySpringDamperPostNewtonStepUserFunction;
+		}
+        else if constexpr (std::is_same_v<UFT, std::function<StdVector3D(const MainSystem&,Real,Index,Index,Real,Real,StdVector3D,StdVector3D)>>)
+		{
+			return objectConnectorInterfaceSpringDamperTractionUserFunction;
 		}
         else if constexpr (std::is_same_v<UFT, std::function<Real(const MainSystem&,Real,Index,Real,Real,Real,Real,Real,Real,Real,Real,Real,Real,Real)>>)
 		{

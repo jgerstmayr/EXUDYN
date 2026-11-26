@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  08:27:50 (last modified)
+* @date         2026-11-26  08:44:12 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,29 +22,34 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
+#include <functional> //! AUTO: needed for std::function
+#include "Pymodules/PythonUserFunctions.h" //! AUTO: needed for user functions, without pybind11
+namespace py = pybind11;            //! AUTO: "py" used throughout in code
 
 //! AUTO: Parameters for class CObjectConnectorInterfaceSpringDamperParameters
 class CObjectConnectorInterfaceSpringDamperParameters // AUTO:
 {
 public: // AUTO:
-    ArrayIndex markerNumbers;                     //!< AUTO: the two markers: MarkerSuperElementInterface, or a rigid marker on one side
-    Real stiffness;                               //!< AUTO: must be >= 0; the penalty stiffness of the relative displacement
-    Real rotationalStiffness;                     //!< AUTO: must be >= 0; the penalty stiffness of the relative rotation
-    Real fieldStiffness;                          //!< AUTO: must be >= 0; the penalty stiffness of the difference of the field amplitudes
-    Real damping;                                 //!< AUTO: must be >= 0; the damping of the relative velocity
-    Real rotationalDamping;                       //!< AUTO: must be >= 0; the damping of the relative angular velocity
-    Real fieldDamping;                            //!< AUTO: must be >= 0; the damping of the rates of the field amplitudes
+    ArrayIndex markerNumbers;                     //!< AUTO: the two markers: MarkerSuperElementInterface, or a rigid marker on one side or on both
+    Real normalStiffness;                         //!< AUTO: must be >= 0; the stiffness of the layer normal to the interface, of the whole layer for weights of the sum 1 [SI:N/m]
+    Real tangentialStiffness;                     //!< AUTO: must be >= 0; the stiffness of the layer in the plane of the interface [SI:N/m]
+    Real normalDamping;                           //!< AUTO: must be >= 0; the damping of the layer normal to the interface [SI:N/(m s)]
+    Real tangentialDamping;                       //!< AUTO: must be >= 0; the damping of the layer in the plane of the interface [SI:N/(m s)]
+    Matrix integrationPoints;                     //!< AUTO: the coordinates of the integration points, one row per point, e.g. the points of exudyn.FEM.InterfaceQuadrature; no rows: the mesh nodes of the interface marker
+    Vector integrationWeights;                    //!< AUTO: the weights of the integration points; empty with no integrationPoints: the weighting factors of the interface marker
+    PythonUserFunctionBase< std::function<StdVector3D(const MainSystem&,Real,Index,Index,Real,Real,StdVector3D,StdVector3D)> > tractionUserFunction;//!< AUTO: A Python function which computes the traction at an integration point instead of the linear law; see description below
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector
     //! AUTO: default constructor with parameter initialization
     CObjectConnectorInterfaceSpringDamperParameters()
     {
         markerNumbers = ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex });
-        stiffness = 0.;
-        rotationalStiffness = 0.;
-        fieldStiffness = 0.;
-        damping = 0.;
-        rotationalDamping = 0.;
-        fieldDamping = 0.;
+        normalStiffness = 0.;
+        tangentialStiffness = 0.;
+        normalDamping = 0.;
+        tangentialDamping = 0.;
+        integrationPoints = Matrix();
+        integrationWeights = Vector();
+        tractionUserFunction = 0;
         activeConnector = true;
     };
 };
@@ -52,7 +57,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectConnectorInterfaceSpringDamper
-* @brief        A penalty spring-damper between two interfaces, for equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, so that two reduced bodies cut at an interface deform as one body; a rigid marker on one side pulls the fields of the other to zero.
+* @brief        An elastic layer between two interfaces: the relative displacement of the two interfaces at integration points over the interface - the nodes of the interface, or points given -, with a normal and a tangential stiffness and damping per point, or a traction user function for nonlinear laws, gaps and contact; on MarkerSuperElementInterface, whose fields give the deformation of the interface at the points, or on a rigid marker on one side, so that two reduced bodies cut at an interface deform as one body.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -84,6 +89,12 @@ public: // AUTO:
     //! AUTO: Read access to parameters
     virtual const CObjectConnectorInterfaceSpringDamperParameters& GetParameters() const { return parameters; }
 
+    //! AUTO: the user functions of the item, for the parallel computation (#2978)
+    virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override
+    {
+        list.Append(&parameters.tractionUserFunction);
+    }
+
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override
     {
@@ -94,6 +105,12 @@ public: // AUTO:
     virtual ArrayIndex& GetMarkerNumbers() override
     {
         return parameters.markerNumbers;
+    }
+
+    //! AUTO:  return true, if object has a computation user function
+    virtual bool HasUserFunction() const override
+    {
+        return (parameters.tractionUserFunction!=0);
     }
 
     //! AUTO:  true if the connector uses a penalty formulation; false if the constraint uses Lagrange multipliers
@@ -135,8 +152,11 @@ public: // AUTO:
     //! AUTO:  the number of fields of marker 0 or 1, 0 for a marker other than MarkerSuperElementInterface
     Index NumberOfFields(Index side) const;
 
-    //! AUTO:  the relative displacement, rotation, velocity, angular velocity in the frame of marker 0 and the differences of the field amplitudes and of their rates
-    void ComputeRelativeMotion(const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t) const;
+    //! AUTO:  the tractions at the integration points, their generalized forces added to ode2Lhs (if not nullptr) and their resultants in the frame of marker 0
+    void ComputeLayer(const MarkerDataStructure& markerData, Real t, Vector* ode2Lhs, Vector3D& forceLocal, Vector3D& torqueLocal) const;
+
+    //! AUTO:  call of tractionUserFunction; implemented in evaluateUserFunctions.cpp
+    void EvaluateUserFunctionTraction(Vector3D& traction, const MainSystemBase& mainSystem, Real t, Index pointIndex, Real u, Real v, const Vector3D& displacement, const Vector3D& velocity) const;
 
     virtual OutputVariableType GetOutputVariableTypes() const override
     {

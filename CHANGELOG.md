@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 859 | 1.13.928 |
+| 1.13 | Newborn | 861 | 1.13.930 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.930** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM.InterfaceQuadrature: integration points of a simplified section for the interface layer (#3744)
+  - description: InterfaceQuadrature(sectionGeometry, interface, order, subdivisions, normalize) gives the integration points (u, v) and weights of a BeamSectionGeometry - a polygon in triangles by ear clipping, a circle, ellipse or tube in polar Gauss points - in the coordinates of an interface of FEMinterface.GetInterface, for ObjectConnectorInterfaceSpringDamper.
+  - **notes:** exudyn.FEM.InterfaceQuadrature gives the integration points and weights of a simplified section - polygon, circle, ellipse, tube - for the interface layer of ObjectConnectorInterfaceSpringDamper. revision2026c step RG24.3.5
+  - date resolved: **2026-11-26 09:16**, date raised: 2026-11-26
+- **1.13.929** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorInterfaceSpringDamper as a layer integrated over the interface (#3743)
+  - description: The spring-damper of two interfaces becomes a distributed layer: at integration points of the interface - the mesh nodes of the interface marker and their weights, or points and weights given - the relative displacement of the two sides, with the fields of MarkerSuperElementInterface evaluated at the points through their polynomial coefficients, gives a traction by a normal and a tangential stiffness and damping, or by a traction user function per point (nonlinear laws, gaps); the forces are applied through the Jacobians of the points. Replaces the penalty factors of the poses and amplitudes (unreleased). GetInterface returns the coefficients of the fields; the marker takes them with the axes and the length of the interface.
+  - **notes:** ObjectConnectorInterfaceSpringDamper is an elastic layer over the interface: at the nodes of the interface marker, or at points given, a normal and a tangential stiffness and damping, or a tractionUserFunction per point for nonlinear laws and gaps; MarkerSuperElementInterface evaluates its fields anywhere through interfaceFieldCoefficients, interfaceAxes and interfaceLength, which FEMinterface.GetInterface returns. revision2026c step RG24.3.4
+  - date resolved: **2026-11-26 09:16**, date raised: 2026-11-26
 - **1.13.928** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJointInterface: two interfaces joined by Lagrange multipliers (#3742)
   - description: ObjectJointInterface joins two MarkerSuperElementInterface (or an interface and a rigid marker) by algebraic equations: equal positions, the skew-symmetric part of the relative rotation zero, equal field amplitudes; 6 + k Lagrange multipliers, the force, the torque and the generalized forces of the fields. The constraint counterpart of ObjectConnectorInterfaceSpringDamper, for reduced bodies cut at an interface.
   - **notes:** ObjectJointInterface joins two MarkerSuperElementInterface, or an interface and a rigid marker, by Lagrange multipliers: equal positions, rotations and field amplitudes, the constraint counterpart of ObjectConnectorInterfaceSpringDamper; a rigid marker on one side of ObjectConnectorInterfaceSpringDamper no longer reads the amplitudes of another marker. revision2026c step RG24.3.3

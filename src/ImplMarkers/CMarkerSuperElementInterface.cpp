@@ -67,6 +67,31 @@ void CMarkerSuperElementInterface::PostAssemble(const CSystemData& cSystemData)
 	rigidMarker.AssembleCoordinates(cSystemData);
 	rigidMarker.PostAssemble(cSystemData);
 
+	//the coordinates (u, v) of the mesh nodes, from their weighted center along the in-plane axes
+	const CObjectSuperElement& cSuperElement = (const CObjectSuperElement&)(*cSystemData.GetCObjects()[parameters.bodyNumber]);
+	Index nNodes = parameters.meshNodeNumbers.NumberOfItems();
+	nodeCoordinates.SetNumberOfRowsAndColumns(0, 2);
+	if (parameters.interfaceLength > 0.)
+	{
+		Vector3D center(0.);
+		Real sumWeights = 0.;
+		for (Index i = 0; i < nNodes; i++)
+		{
+			center += parameters.weightingFactors[i] * cSuperElement.GetMeshNodeLocalPosition(parameters.meshNodeNumbers[i], ConfigurationType::Reference);
+			sumWeights += parameters.weightingFactors[i];
+		}
+		center *= 1. / sumWeights;
+		nodeCoordinates.SetNumberOfRowsAndColumns(nNodes, 2);
+		for (Index i = 0; i < nNodes; i++)
+		{
+			Vector3D r = cSuperElement.GetMeshNodeLocalPosition(parameters.meshNodeNumbers[i], ConfigurationType::Reference) - center;
+			for (Index c = 0; c < 2; c++)
+			{
+				nodeCoordinates(i, c) = (parameters.interfaceAxes.GetColumnVector<3>(c) * r) / parameters.interfaceLength;
+			}
+		}
+	}
+
 	const Matrix& fields = parameters.interfaceFields;
 	Index nFields = fields.NumberOfColumns();
 	if (!IsReducedOrder(cSystemData, parameters.bodyNumber))
@@ -94,6 +119,30 @@ void CMarkerSuperElementInterface::PostAssemble(const CSystemData& cSystemData)
 					fieldModes(j, m) += wPhi * modeBasis(3 * meshNode + c, m);
 				}
 			}
+		}
+	}
+}
+
+//! the fields at (u, v): sum over the monomials u^a v^(e-a), e = 0, ..., d, a = e, ..., 0, of the coefficients
+void CMarkerSuperElementInterface::EvaluateFields(Real u, Real v, ResizableMatrix& fields) const
+{
+	const Matrix& coefficients = parameters.interfaceFieldCoefficients;
+	Index nFields = coefficients.NumberOfRows() / 3;
+	fields.SetNumberOfRowsAndColumns(3, nFields);
+	fields.SetAll(0.);
+	Index column = 0;
+	for (Index e = 0; column < coefficients.NumberOfColumns(); e++)
+	{
+		for (Index a = e; a >= 0 && column < coefficients.NumberOfColumns(); a--)
+		{
+			Real monomial = 1.;
+			for (Index p = 0; p < a; p++) { monomial *= u; }
+			for (Index p = 0; p < e - a; p++) { monomial *= v; }
+			for (Index j = 0; j < nFields; j++)
+			{
+				for (Index c = 0; c < 3; c++) { fields(c, j) += coefficients(3 * j + c, column) * monomial; }
+			}
+			column++;
 		}
 	}
 }
