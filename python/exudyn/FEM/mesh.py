@@ -298,7 +298,7 @@ class _MeshMixin:
         for the element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10', in one or several element lists: a face is on the surface
         if no other element has a face with its nodes; the triangles in the order of the elements and of their faces;
         a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF
-        objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles of tetrahedra point outward, whichever their orientation (#3528)
+        objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles point outward, whichever the orientation of the elements
         """
         if verbose: exu.Print("create surface from volume elements")
 #        self.elements = []              # [{'Name':'identifier', 'Tet4':[[n0,n1,n2,n3],...], 'Hex8':[[n0,...,n7],...],  },...]        #there may be several element sets
@@ -336,6 +336,13 @@ class _MeshMixin:
                         positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
                                              corners[:, 3] - corners[:, 0]) > 0
                         faces[positive] = faces[positive][:, :, [0, 2, 1]]
+                    else:
+                        #the quads point inward of a hexahedron of positive volume, as Abaqus C3D8 and C3D20 number it:
+                        #reversed for it, kept for a negatively oriented one
+                        corners = positions[elements[:, [0, 1, 3, 4]]]
+                        positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
+                                             corners[:, 3] - corners[:, 0]) > 0
+                        faces[positive] = faces[positive][:, :, [0, 3, 2, 1]]
                     elementFaces += [(elementType, elements, faces)]
 
         #a face is on the surface if no other face has its nodes: the faces counted by their sorted nodes

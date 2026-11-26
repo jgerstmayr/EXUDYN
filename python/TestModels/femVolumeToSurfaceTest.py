@@ -2,8 +2,8 @@
 # This is an EXUDYN example
 #
 # Details:  FEMinterface.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements -
-#           their number, on the faces of the block and pointing outward, the 6-node triangles of Tet10 with the mid
-#           nodes of their edges -, the same surface from the elements in two lists as from one, and a block of 24000
+#           their number, on the faces of the block and pointing outward, also for hexahedra of negative volume, the
+#           6-node triangles of Tet10 with the mid nodes of their edges -, the same surface from the elements in two lists as from one, and a block of 24000
 #           Tet4 in less than 3 s (the time grows linearly with the number of elements).
 #           The result is the number of passed checks plus 1e-4 times the number of surface triangles.
 #
@@ -96,7 +96,10 @@ fem = FEMinterface()
 fem.nodes = {'Position': np.array(positions)}
 fem.elements = [{'Name': 'hexes', 'Hex8': np.array(hexes)}]
 fem.VolumeToSurfaceElements()
-CheckBlockSurface('Hex8', fem, size, (nx, ny, nz), checkOutward=False)
+CheckBlockSurface('Hex8', fem, size, (nx, ny, nz))
+fem.elements = [{'Name': 'hexes', 'Hex8': np.array(hexes)[:, [4, 5, 6, 7, 0, 1, 2, 3]]}] #negatively oriented: top and bottom swapped
+fem.VolumeToSurfaceElements()
+CheckBlockSurface('Hex8 negative', fem, size, (nx, ny, nz))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #a large block: the faces are counted by their nodes, the time grows linearly

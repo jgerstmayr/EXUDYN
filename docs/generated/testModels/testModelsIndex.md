@@ -136,6 +136,7 @@ explicitSolversPostNewton2Test
 explicitSolversPostNewtonTest
 explicitStepSizeControlTest
 FEMmaterialArgumentsTest
+femVolumeToSurfaceTest
 fileHeaderThreadsTest
 flexiblePendulumBeamComparison
 flyballGovernorLieGroupTest

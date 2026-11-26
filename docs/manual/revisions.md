@@ -261,6 +261,10 @@ curve contacts, `ObjectJointCurve` on beam and superelement curves, the sliding 
 numerically; before, its Jacobian had the columns of the first patch, and Newton slowed down or failed once the body
 of the surface deformed, e.g. a heavy ball crossing the elements of a soft plate.
 
+**The surface of hexahedra points outward** (#3758): `FEMinterface.VolumeToSurfaceElements` orients the triangles of
+`Hex8` and `Hex20` elements by the sign of the volume of each element, as for the tetrahedra; before, all triangles of
+a hexahedral mesh in the node order of Abaqus C3D8 and C3D20 pointed inward, and the renderer lit their back side.
+
 **`FEMinterface.VolumeToSurfaceElements` in linear time** (#3753): the faces are counted by their nodes, so that the
 surface of 24 000 Tet4 takes 0.05 s instead of 21 s; `CreateTetrahedralBlockMesh` and the mesh imports, which call it,
 are as much faster. The triangles, their order and orientation are the same; elements in several lists are allowed.

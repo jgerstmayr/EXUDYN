@@ -105,7 +105,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
-  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (1 open sub-step)
+  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra
   - RG22.3 Materials as items: the sixth item category, with groups by physics (1 open sub-step)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
@@ -136,7 +136,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 4 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 3 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 2 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 2 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | CLOSED | 0 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
@@ -6295,9 +6295,11 @@ CLOSED 2026-11-26 (#3753): the faces counted in a dictionary by their sorted nod
 
 CLOSED 2026-11-26 (#3755): a step of minimumStepSize is not rejected for a recommendation below it, the post-Newton iterations switch the state there; contactSphereSphereSwitchAtStepStartTest.py; flexBodyDemoPlasticCantilever.py with contactStiffness 2e7. [log](exudynRevisionLog2026c.md#rg22-1-28)
 
-#### **OPEN_RG22.1.29** The surface triangles of Hex8 and Hex20 elements point outward
+#### **CLOSED_RG22.1.29** The surface triangles of Hex8 and Hex20 elements point outward
 
 #3758: found in RG22.1.27; the orientation per element by the sign of its volume, as for the tetrahedra (#3528).
+
+CLOSED 2026-11-26 (#3758): the quads of a hexahedron reversed for a positive volume, as the triangles of the tetrahedra; femVolumeToSurfaceTest.py with both orientations. [log](exudynRevisionLog2026c.md#rg22-1-29)
 
 ### **CLOSED_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
 

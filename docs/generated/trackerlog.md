@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.946.dev1
+- Exudyn version = 1.13.947.dev1
 - last change = 2026-11-26
 - Number of issues = 3765
-- Number of resolved issues = 3723 (946 in current version)
+- Number of resolved issues = 3724 (947 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9192,6 +9192,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The surface triangles of Hex8 and Hex20 elements point inward (#3758)
-  - description: FEMinterface.VolumeToSurfaceElements takes the faces of a hexahedron from one fixed list of its nodes. For a hexahedron in the node order of Abaqus C3D8 and C3D20 (the bottom face 0-1-2-3 counterclockwise seen from the top face 4-7, a positive volume) every triangle of the surface points inward, so that the renderer lights and the raytracer shades the back side. The tetrahedra decide the orientation per element by the sign of their volume (\#3528); the hexahedra need the same.
-  - date raised: 2026-11-26

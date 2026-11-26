@@ -8082,6 +8082,15 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg22-1-29"></a>
+### RG22.1.29 — the surface triangles of hexahedra outward (2026-11-26, #3758)
+
+- Found in RG22.1.27: the six quads of the face lists point inward of a hexahedron of positive volume (the node order
+  of Abaqus C3D8 and C3D20); all 104 triangles of a block of 4 x 3 x 2 Hex8 pointed inward.
+- Done: the sign of the volume by the triple product of the edges 0-1, 0-3, 0-4 per element, the quads reversed for a
+  positive one, as the triangles of the tetrahedra (#3528). femVolumeToSurfaceTest.py checks the Hex8 block outward,
+  also with top and bottom swapped (negative volume).
+
 <a id="rg22-1-27"></a>
 ### RG22.1.27 — VolumeToSurfaceElements in linear time (2026-11-26, #3753)
 
