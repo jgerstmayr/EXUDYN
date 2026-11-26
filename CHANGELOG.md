@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 875 | 1.13.944 |
+| 1.13 | Newborn | 876 | 1.13.945 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.945** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Curve markers: the evaluation continued - continuity on flexible carriers, the marker kinds, exu.diagnostics (#3629)
+  - description: docs/dev/design/curveMarkers.md converges before steps are planned: the continuity of curves on ANCF elements and meshes without stiffening them (quintic corrections with averaged nodal second derivatives on beams, displacement B-splines over embedded sample points on meshes), the marker kinds (rigid bodies; beams and plates; superelements and meshes), exu.diagnostics for the records of local iterations and the other counters, the screw splines as a later segment type, the literature to build on.
+  - **notes:** The evaluation of the curve markers converged in docs/dev/design/curveMarkers.md (revision2026c step RG23.1): one beam curve marker over the chain of elements with the coordinate subset of the active segment, the three marker kinds, the displacement B-spline for the continuity on flexible carriers, the diagnostics moved to exu.diagnostics; the markers were built in RG23.2 to RG23.9.
+  - date resolved: **2026-11-26 22:07**, date raised: 2026-11-21
 - **1.13.944** `IMPROVEMENT` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: dv/dq and the direction along the Euler parameters (#3215)
   - description: MarkerSuperElementRigid provides neither GetVelocity\_q nor GetRadialKinematics, so connectors on it fall back to CSystem or miss the direction along the Euler parameters of the reference node. Decided: deferred until the super element markers are revised.
   - **notes:** MarkerSuperElementRigid and MarkerSuperElementPosition on a superelement with an Euler parameter reference frame give the derivative along the Euler parameters (GetRadialKinematics), so that the local Jacobians of the joints and connectors on them are the derivatives of their equations also off the unit sphere; dv/dq of these markers is not provided, it needs the mesh node kinematics at other coordinates than those of the system (\#2746): a connector that requests it is differentiated numerically by the system.

@@ -2,10 +2,14 @@
   "number": 3629,
   "title": "Curve markers: the evaluation continued - continuity on flexible carriers, the marker kinds, exu.diagnostics",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "MEDIUM",
   "description": "docs/dev/design/curveMarkers.md converges before steps are planned: the continuity of curves on ANCF elements and meshes without stiffening them (quintic corrections with averaged nodal second derivatives on beams, displacement B-splines over embedded sample points on meshes), the marker kinds (rigid bodies; beams and plates; superelements and meshes), exu.diagnostics for the records of local iterations and the other counters, the screw splines as a later segment type, the literature to build on.",
   "dateRaised": "2026-11-21",
-  "deadline": "2027-05-20"
+  "deadline": "2027-05-20",
+  "dateResolved": "2026-11-26 22:07",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The evaluation of the curve markers converged in docs/dev/design/curveMarkers.md (revision2026c step RG23.1): one beam curve marker over the chain of elements with the coordinate subset of the active segment, the three marker kinds, the displacement B-spline for the continuity on flexible carriers, the diagnostics moved to exu.diagnostics; the markers were built in RG23.2 to RG23.9.",
+  "resolvedInVersion": "1.13.945"
 }
