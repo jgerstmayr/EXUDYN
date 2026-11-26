@@ -15756,6 +15756,1376 @@
    }
   },
   {
+   "version": "1.13.936.dev1",
+   "module": "regular",
+   "machine": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+   "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (32 threads)",
+   "system": "win32",
+   "python": "3.13",
+   "date": "2026-11-26 16:54:59",
+   "source": "json",
+   "timers": true,
+   "cpuLoadBefore": 4.73125,
+   "files": {
+    "perfRigidPendulum.py": 4.673934459686279,
+    "perfSpringDamperExplicit.py": 5.3807053565979,
+    "perfSpringDamperUserFunction.py": 2.0385935306549072,
+    "perfUserFunctions.py": 5.023594856262207,
+    "generalContactSpheresPerf.py": 8.918377161026001,
+    "perf3DRigidBodies.py": 1.011916160583496,
+    "perfObjectFFRFreducedOrder.py": 1.1131603717803955,
+    "perfLargeMassSpringChain.py": 9.151293754577637,
+    "perfConnectorInterface.py": 1.0083932876586914,
+    "perfAccessFunctionsAD.py": 0.9079728126525879,
+    "perfSolidFEM.py": 3.169044256210327
+   },
+   "runs": {
+    "perfRigidPendulum.py": {
+     "time": 4.6724003000000005,
+     "timers": {
+      "factorization": 0.017065299999980965,
+      "newtonIncrement": 0.1692754000007799,
+      "integrationFormula": 0.21975449999996055,
+      "ODE2RHS": 0.8484474999997769,
+      "ODE1RHS": 0.14544420000029312,
+      "AERHS": 0.9351341999992311,
+      "totalJacobian": 0.037701200000054946,
+      "jacobianODE2": 0.0020921999999909957,
+      "jacobianODE1": 0.0017202999999961222,
+      "jacobianAE": 0.020683299999908478,
+      "massMatrix": 0.002307299999925405,
+      "reactionForces": 1.043896300000318,
+      "overhead": 0.025441000000024694,
+      "python": 0.001482500000058451,
+      "visualization": 0.02139640000006704
+     }
+    },
+    "perfSpringDamperExplicit.py": {
+     "time": 3.3542820000000004,
+     "timers": {
+      "newtonIncrement": 0.17210199999820297,
+      "integrationFormula": 0.3343491999999628,
+      "ODE2RHS": 0.7985450000011483,
+      "overhead": 0.1779470000003709,
+      "visualization": 0.13049209999996414
+     }
+    },
+    "perfSpringDamperUserFunction.py": {
+     "time": 2.0370083999999995,
+     "timers": {
+      "factorization": 6.99999999298484e-07,
+      "newtonIncrement": 0.022416500000232986,
+      "integrationFormula": 0.05162879999971359,
+      "ODE2RHS": 1.5180372000003164,
+      "ODE1RHS": 0.029752800000236945,
+      "AERHS": 0.03233090000031957,
+      "totalJacobian": 1.0700000000696264e-05,
+      "jacobianODE2": 9.600000000276054e-06,
+      "jacobianODE1": 4.999999987376214e-07,
+      "massMatrix": 1.999999987845058e-07,
+      "reactionForces": 0.0336839000001774,
+      "writeSolution": 0.027820100000079506,
+      "overhead": 0.012137700000053542,
+      "userFunctions": 1.260757399999605,
+      "visualization": 0.010072799999841564
+     }
+    },
+    "perfUserFunctions:spring-python": {
+     "time": 0.12004400000000004,
+     "timers": {
+      "newtonIncrement": 0.005552499999955884,
+      "integrationFormula": 0.006938500000041259,
+      "ODE2RHS": 0.08120970000005912,
+      "overhead": 0.0011291999999389901,
+      "userFunctions": 0.059701699999907376,
+      "visualization": 0.000814699999979851
+     }
+    },
+    "perfUserFunctions:spring-symbolic": {
+     "time": 0.07764009999999999,
+     "timers": {
+      "newtonIncrement": 0.005457399999970747,
+      "integrationFormula": 0.006524599999929492,
+      "ODE2RHS": 0.04122720000034619,
+      "overhead": 0.00110499999994218,
+      "userFunctions": 0.022177399999726788,
+      "visualization": 0.0008551000001286724
+     }
+    },
+    "perfUserFunctions:cartesian-python": {
+     "time": 0.5400183999999992,
+     "timers": {
+      "newtonIncrement": 0.005339400000240246,
+      "integrationFormula": 0.007105400000080309,
+      "ODE2RHS": 0.498857499999259,
+      "overhead": 0.001091500000004686,
+      "userFunctions": 0.448636700000268,
+      "visualization": 0.000801800000131081
+     }
+    },
+    "perfUserFunctions:cartesian-symbolic": {
+     "time": 0.11281579999999991,
+     "timers": {
+      "newtonIncrement": 0.005282999999847604,
+      "integrationFormula": 0.006499300000161412,
+      "ODE2RHS": 0.0772724000001741,
+      "overhead": 0.0010856999999173667,
+      "userFunctions": 0.03963790000020673,
+      "visualization": 0.0007916000000065537
+     }
+    },
+    "perfUserFunctions:load-python": {
+     "time": 0.27754720000000077,
+     "timers": {
+      "newtonIncrement": 0.005407100000414999,
+      "integrationFormula": 0.006997299999811801,
+      "ODE2RHS": 0.23701079999942465,
+      "overhead": 0.00111350000003263,
+      "userFunctions": 0.18384539999969007,
+      "visualization": 0.0008001999999223131
+     }
+    },
+    "perfUserFunctions:load-symbolic": {
+     "time": 0.09903989999999929,
+     "timers": {
+      "newtonIncrement": 0.00523970000040741,
+      "integrationFormula": 0.0063641999993997445,
+      "ODE2RHS": 0.06329430000017844,
+      "overhead": 0.0010783999999848248,
+      "userFunctions": 0.01854980000052997,
+      "visualization": 0.0008389999998623665
+     }
+    },
+    "perfUserFunctions:generic6-python": {
+     "time": 0.3758095000000008,
+     "timers": {
+      "newtonIncrement": 0.006272600000068351,
+      "integrationFormula": 0.006610900000111997,
+      "ODE2RHS": 0.33300120000001776,
+      "overhead": 0.0011201999998817769,
+      "userFunctions": 0.31009770000015635,
+      "visualization": 0.0007989999999953312
+     }
+    },
+    "perfUserFunctions:generic6-symbolic": {
+     "time": 0.07262600000000141,
+     "timers": {
+      "newtonIncrement": 0.006129100000139331,
+      "integrationFormula": 0.006512999999831237,
+      "ODE2RHS": 0.03550869999986617,
+      "overhead": 0.0011306999999884937,
+      "userFunctions": 0.01703429999944639,
+      "visualization": 0.0008031000000450206
+     }
+    },
+    "perfUserFunctions:generic10-python": {
+     "time": 0.38983279999999887,
+     "timers": {
+      "newtonIncrement": 0.010645799999835504,
+      "integrationFormula": 0.007659300000065983,
+      "ODE2RHS": 0.3416682999998226,
+      "overhead": 0.0011784999999129298,
+      "userFunctions": 0.3158480000000079,
+      "visualization": 0.0007950000000498392
+     }
+    },
+    "perfUserFunctions:generic10-symbolic": {
+     "time": 0.07872659999999954,
+     "timers": {
+      "newtonIncrement": 0.00764259999991701,
+      "integrationFormula": 0.007056199999993851,
+      "ODE2RHS": 0.03874479999973701,
+      "overhead": 0.0011861999999922546,
+      "userFunctions": 0.01882499999978826,
+      "visualization": 0.0007975000000506327
+     }
+    },
+    "perfUserFunctions:generic100-python": {
+     "time": 0.21075280000000163,
+     "timers": {
+      "newtonIncrement": 0.09751780000001276,
+      "integrationFormula": 0.0055384000000007205,
+      "ODE2RHS": 0.09690519999987224,
+      "overhead": 0.0006012999999622792,
+      "userFunctions": 0.08262889999970291,
+      "visualization": 0.0002164999999862971
+     }
+    },
+    "perfUserFunctions:generic100-symbolic": {
+     "time": 0.1390110999999994,
+     "timers": {
+      "newtonIncrement": 0.09891510000009696,
+      "integrationFormula": 0.005558800000063258,
+      "ODE2RHS": 0.02473259999992372,
+      "overhead": 0.000575600000102483,
+      "userFunctions": 0.011851799999801571,
+      "visualization": 0.00031199999997610917
+     }
+    },
+    "perfUserFunctions:rigid6-python": {
+     "time": 0.9721767000000021,
+     "timers": {
+      "factorization": 0.03219650000081131,
+      "newtonIncrement": 0.006396599999252572,
+      "integrationFormula": 0.0069264000005340165,
+      "ODE2RHS": 0.8499229999991247,
+      "massMatrix": 0.03686470000067743,
+      "overhead": 0.001171599999839401,
+      "userFunctions": 0.7588614000003506,
+      "visualization": 0.0008153999999862549
+     }
+    },
+    "perfUserFunctions:rigid6-symbolic": {
+     "time": 0.24826090000000178,
+     "timers": {
+      "factorization": 0.030052299999727694,
+      "newtonIncrement": 0.006397099999549738,
+      "integrationFormula": 0.006903900000068575,
+      "ODE2RHS": 0.13489699999948357,
+      "massMatrix": 0.03485780000016092,
+      "overhead": 0.001143699999822445,
+      "userFunctions": 0.05848600000030757,
+      "visualization": 0.0008207000001014819
+     }
+    },
+    "perfUserFunctions:ode1x6-python": {
+     "time": 0.21530610000000294,
+     "timers": {
+      "newtonIncrement": 0.00487099999984153,
+      "integrationFormula": 0.006485100000691801,
+      "ODE2RHS": 0.0060241000003316,
+      "ODE1RHS": 0.16861230000015226,
+      "overhead": 0.0010694000001052473,
+      "userFunctions": 0.15112850000038236,
+      "visualization": 0.0008217999999082792
+     }
+    },
+    "perfUserFunctions:ode1x6-symbolic": {
+     "time": 0.0793670000000013,
+     "timers": {
+      "newtonIncrement": 0.00498910000021624,
+      "integrationFormula": 0.00680899999938589,
+      "ODE2RHS": 0.006473299999921522,
+      "ODE1RHS": 0.03158400000025097,
+      "overhead": 0.0012012999999129192,
+      "userFunctions": 0.013941799999891202,
+      "visualization": 0.0008577000000222768
+     }
+    },
+    "perfUserFunctions:mass6-python": {
+     "time": 0.5988389000000005,
+     "timers": {
+      "factorization": 0.02766589999985314,
+      "newtonIncrement": 0.006366900000212894,
+      "integrationFormula": 0.007461599999338375,
+      "ODE2RHS": 0.023146499999285197,
+      "massMatrix": 0.49543740000057923,
+      "overhead": 0.0011486000002243202,
+      "userFunctions": 0.4688591000007776,
+      "visualization": 0.0008476999999835755
+     }
+    },
+    "perfUserFunctions:mass6-symbolic": {
+     "time": 0.13567700000000116,
+     "timers": {
+      "factorization": 0.02356409999990916,
+      "newtonIncrement": 0.0060197999990734274,
+      "integrationFormula": 0.006639600000017509,
+      "ODE2RHS": 0.01809050000114354,
+      "massMatrix": 0.04789969999918853,
+      "overhead": 0.0011347999999422598,
+      "userFunctions": 0.03242729999928429,
+      "visualization": 0.000825699999804641
+     }
+    },
+    "perfUserFunctions:preStep-python": {
+     "time": 0.13663380000000203,
+     "timers": {
+      "newtonIncrement": 0.011640200000833545,
+      "integrationFormula": 0.015306000000929743,
+      "ODE2RHS": 0.03208919999933002,
+      "overhead": 0.002598199999543027,
+      "python": 0.018472000000429034,
+      "userFunctions": 0.014315100000182213,
+      "visualization": 0.0019792999998173855
+     }
+    },
+    "perfUserFunctions:preStep-symbolic": {
+     "time": 0.13136670000000095,
+     "timers": {
+      "newtonIncrement": 0.01202070000024591,
+      "integrationFormula": 0.015283700000924938,
+      "ODE2RHS": 0.03545519999957136,
+      "overhead": 0.002681800000381429,
+      "python": 0.007448700000047381,
+      "userFunctions": 0.00322579999956929,
+      "visualization": 0.0021389999998717713
+     }
+    },
+    "generalContactSpheresPerf:nt1": {
+     "time": 5.256215000000001,
+     "timers": {
+      "newtonIncrement": 0.014703199999974714,
+      "integrationFormula": 0.009863299999999242,
+      "ODE2RHS": 5.171622300000006,
+      "overhead": 0.010955599999999066,
+      "visualization": 2.770000001461881e-05
+     }
+    },
+    "generalContactSpheresPerf:nt4": {
+     "time": 1.5323199999999986,
+     "timers": {
+      "newtonIncrement": 0.015091600000001648,
+      "integrationFormula": 0.003192499999986609,
+      "ODE2RHS": 1.4762552000000007,
+      "overhead": 0.0049822000000041555,
+      "visualization": 2.600000000185787e-05
+     }
+    },
+    "generalContactSpheresPerf:nt8": {
+     "time": 0.8339938000000018,
+     "timers": {
+      "newtonIncrement": 0.01529459999999716,
+      "integrationFormula": 0.001531899999967834,
+      "ODE2RHS": 0.7840088999999963,
+      "overhead": 0.003504800000015962,
+      "visualization": 2.179999999896154e-05
+     }
+    },
+    "perf3DRigidBodies.py": {
+     "time": 0.9375897000000002,
+     "timers": {
+      "factorization": 0.20007250000000454,
+      "newtonIncrement": 0.24570419999993476,
+      "integrationFormula": 0.01697479999992524,
+      "ODE2RHS": 0.41408270000006553,
+      "ODE1RHS": 0.00011120000002051711,
+      "AERHS": 0.0055273000001179184,
+      "totalJacobian": 0.010129000000006272,
+      "jacobianODE2": 0.001605500000007254,
+      "jacobianODE1": 1.1000000004202093e-05,
+      "jacobianAE": 0.0073154000000030805,
+      "massMatrix": 0.0011674999999975455,
+      "reactionForces": 0.01719309999981533,
+      "overhead": 0.0002593999999724872,
+      "python": 1.8000000068241206e-06,
+      "visualization": 2.0499999994427753e-05
+     }
+    },
+    "perfObjectFFRFreducedOrder.py": {
+     "time": 0.9428112999999989,
+     "timers": {
+      "factorization": 0.011277299999992607,
+      "newtonIncrement": 0.011419300000532928,
+      "integrationFormula": 0.008335899999629248,
+      "ODE2RHS": 0.6385295000006046,
+      "ODE1RHS": 0.003987700000013916,
+      "AERHS": 0.007586499999746366,
+      "totalJacobian": 0.21305449999994863,
+      "jacobianODE2": 0.20254869999984493,
+      "jacobianODE1": 0.00014760000000890727,
+      "jacobianAE": 0.0005403999999664677,
+      "massMatrix": 0.008957200000001109,
+      "reactionForces": 0.010610999999247639,
+      "writeSolution": 0.0005006999997618777,
+      "overhead": 0.0005459999999821719,
+      "python": 0.00011630000003037821,
+      "visualization": 0.00041859999997484465
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n1000-explicit": {
+     "time": 1.0167649999999995,
+     "timers": {
+      "newtonIncrement": 0.007304199999978778,
+      "integrationFormula": 0.003198600000047236,
+      "ODE2RHS": 0.6761317999999541,
+      "massMatrix": 0.3171809999999873,
+      "overhead": 0.0032132999999205936,
+      "visualization": 2.8099999980213397e-05
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n1000-implicit": {
+     "time": 0.42930020000000013,
+     "timers": {
+      "factorization": 0.001581300000001562,
+      "newtonIncrement": 0.02387130000001747,
+      "integrationFormula": 0.004358799999973684,
+      "ODE2RHS": 0.387027499999963,
+      "ODE1RHS": 1.9100000034910636e-05,
+      "AERHS": 2.7499999987412593e-05,
+      "totalJacobian": 0.006038199999998994,
+      "jacobianODE2": 0.005918399999998769,
+      "jacobianODE1": 5.00000002290335e-07,
+      "jacobianAE": 1.999999987845058e-07,
+      "massMatrix": 0.0001183000000004597,
+      "reactionForces": 2.519999998185085e-05,
+      "overhead": 9.480000002071165e-05,
+      "python": 1.0000000116860974e-07,
+      "visualization": 1.2099999974424236e-05
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n5000-explicit": {
+     "time": 1.0223176999999986,
+     "timers": {
+      "newtonIncrement": 0.007203100000019447,
+      "integrationFormula": 0.0031035000000230184,
+      "ODE2RHS": 0.6787316999999362,
+      "massMatrix": 0.3205058000000207,
+      "overhead": 0.00319760000003555,
+      "visualization": 9.199999993825259e-06
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n5000-implicit": {
+     "time": 0.35486350000000044,
+     "timers": {
+      "factorization": 0.009175399999996614,
+      "newtonIncrement": 0.017316799999967714,
+      "integrationFormula": 0.0031890000000061036,
+      "ODE2RHS": 0.2902007999999654,
+      "ODE1RHS": 4.000000011217253e-06,
+      "AERHS": 8.000000015329078e-06,
+      "totalJacobian": 0.030395099999999786,
+      "jacobianODE2": 0.02982889999999827,
+      "jacobianODE1": 8.99999996306633e-07,
+      "jacobianAE": 7.000000010748408e-07,
+      "massMatrix": 0.0005615999999974974,
+      "reactionForces": 8.400000005792663e-06,
+      "overhead": 2.0799999973064587e-05,
+      "visualization": 2.300000005561742e-06
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n20000-explicit": {
+     "time": 1.1366955000000019,
+     "timers": {
+      "newtonIncrement": 0.005811400000013123,
+      "integrationFormula": 0.0021299000000638557,
+      "ODE2RHS": 0.8311148000000159,
+      "massMatrix": 0.28550320000002927,
+      "overhead": 0.003190599999982169,
+      "visualization": 6.599999984757687e-06
+     }
+    },
+    "perfConnectorInterface:spring-n200-implicit": {
+     "time": 0.0976823999999965,
+     "timers": {
+      "factorization": 0.002331300000008696,
+      "newtonIncrement": 0.0117503999998263,
+      "integrationFormula": 0.0010313999999453927,
+      "ODE2RHS": 0.0723838000000896,
+      "ODE1RHS": 1.769999997236482e-05,
+      "AERHS": 0.0027664000000200417,
+      "totalJacobian": 0.001465099999990116,
+      "jacobianODE2": 0.001363999999995258,
+      "jacobianODE1": 1.2000000069178896e-06,
+      "jacobianAE": 2.1500000002561137e-05,
+      "massMatrix": 7.740000000211467e-05,
+      "reactionForces": 0.004176700000044775,
+      "overhead": 1.620000002588995e-05,
+      "python": 1.0000000116860974e-07,
+      "visualization": 2.4000000067303517e-06
+     }
+    },
+    "perfConnectorInterface:spring-n200-explicit": {
+     "time": 0.20150189999999668,
+     "timers": {
+      "newtonIncrement": 0.00457050000023429,
+      "integrationFormula": 0.026435699999971973,
+      "ODE2RHS": 0.16861219999981358,
+      "overhead": 0.0003357000000292487,
+      "visualization": 1.0700000011354405e-05
+     }
+    },
+    "perfConnectorInterface:gravity-n200-implicit": {
+     "time": 0.1130332999999979,
+     "timers": {
+      "factorization": 0.00016949999999837928,
+      "newtonIncrement": 0.008490200000139225,
+      "integrationFormula": 0.0017319999998974822,
+      "ODE2RHS": 0.10001949999995219,
+      "ODE1RHS": 5.3599999922937513e-05,
+      "AERHS": 5.900000001446415e-05,
+      "totalJacobian": 0.0001162000000007879,
+      "jacobianODE2": 0.00011449999999513238,
+      "jacobianODE1": 3.0000000350582923e-07,
+      "jacobianAE": 2.9999999640040187e-07,
+      "massMatrix": 7.000000010748408e-07,
+      "reactionForces": 5.910000006537075e-05,
+      "overhead": 3.0500000050892595e-05,
+      "visualization": 1.579999996437209e-05
+     }
+    },
+    "perfConnectorInterface:coordinate-n1000-explicit": {
+     "time": 0.3498250999999968,
+     "timers": {
+      "newtonIncrement": 0.011805499999844926,
+      "integrationFormula": 0.005240100000222014,
+      "ODE2RHS": 0.3261952999999309,
+      "overhead": 0.0006806000000594281,
+      "visualization": 3.5300000071458726e-05
+     }
+    },
+    "perfConnectorInterface:rigid-n100-implicit": {
+     "time": 0.022095299999996598,
+     "timers": {
+      "factorization": 0.0006453999999962434,
+      "newtonIncrement": 0.003062200000080395,
+      "integrationFormula": 0.00034819999997637296,
+      "ODE2RHS": 0.014796599999975513,
+      "ODE1RHS": 1.2099999935344385e-05,
+      "AERHS": 0.0008253000001445798,
+      "totalJacobian": 0.0005327000000008297,
+      "jacobianODE2": 0.000507399999996494,
+      "jacobianODE1": 5.999999999062311e-07,
+      "jacobianAE": 9.200000000930686e-06,
+      "massMatrix": 1.4999999997655777e-05,
+      "reactionForces": 0.0012980999999783194,
+      "overhead": 1.539999998811936e-05,
+      "python": 1.0000000116860974e-07,
+      "visualization": 1.9999999949504854e-06
+     }
+    },
+    "perfConnectorInterface:rigid-n100-explicit": {
+     "time": 0.16679020000000122,
+     "timers": {
+      "newtonIncrement": 0.0051504999999636425,
+      "integrationFormula": 0.030402199999883806,
+      "ODE2RHS": 0.1288052000000235,
+      "overhead": 0.0003045999999073956,
+      "visualization": 2.0900000002654906e-05
+     }
+    },
+    "perfAccessFunctionsAD:rigidEP-n100-implicit": {
+     "time": 0.020873899999998002,
+     "timers": {
+      "factorization": 0.0005495999999993728,
+      "newtonIncrement": 0.003015999999966823,
+      "integrationFormula": 0.00033819999993056626,
+      "ODE2RHS": 0.013965900000037834,
+      "ODE1RHS": 1.1900000039588576e-05,
+      "AERHS": 0.0007722999999089097,
+      "totalJacobian": 0.0004808999999994512,
+      "jacobianODE2": 0.0004595000000051641,
+      "jacobianODE1": 2.9999999640040187e-07,
+      "jacobianAE": 4.799999999249849e-06,
+      "massMatrix": 1.5900000001067838e-05,
+      "reactionForces": 0.001197399999959714,
+      "overhead": 3.370000001723383e-05,
+      "visualization": 2.199999997287705e-06
+     }
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-implicit": {
+     "time": 0.04699049999999971,
+     "timers": {
+      "factorization": 0.005629300000009607,
+      "newtonIncrement": 0.004841299999959858,
+      "integrationFormula": 0.00044469999983220987,
+      "ODE2RHS": 0.031155900000143788,
+      "ODE1RHS": 1.5600000025983718e-05,
+      "AERHS": 1.9799999947167635e-05,
+      "totalJacobian": 0.004069200000003548,
+      "jacobianODE2": 0.003926799999995012,
+      "jacobianODE1": 7.000000081802682e-07,
+      "jacobianAE": 3.999999975690116e-07,
+      "massMatrix": 0.0001390000000043301,
+      "reactionForces": 2.050000004771846e-05,
+      "overhead": 1.2500000018178525e-05,
+      "python": 1.9999998812636477e-07,
+      "visualization": 2.099999989013668e-06
+     }
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-explicit": {
+     "time": 0.33049419999999685,
+     "timers": {
+      "factorization": 0.19066769999981403,
+      "newtonIncrement": 0.0036880000001033864,
+      "integrationFormula": 0.001577499999868337,
+      "ODE2RHS": 0.10047360000020689,
+      "massMatrix": 0.03184809999989113,
+      "overhead": 0.00019880000014182997,
+      "visualization": 2.0500000054823886e-05
+     }
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-implicit": {
+     "time": 0.05234300000000047,
+     "timers": {
+      "factorization": 0.00022879999999503298,
+      "newtonIncrement": 0.0034098000000710726,
+      "integrationFormula": 0.0005036000000302465,
+      "ODE2RHS": 0.04722049999990929,
+      "ODE1RHS": 1.649999999386864e-05,
+      "AERHS": 2.049999999087504e-05,
+      "totalJacobian": 0.0001466000000007739,
+      "jacobianODE2": 0.000144999999996287,
+      "jacobianODE1": 3.0000000350582923e-07,
+      "jacobianAE": 3.999999975690116e-07,
+      "massMatrix": 7.000000010748408e-07,
+      "reactionForces": 2.019999998736921e-05,
+      "overhead": 1.579999997147752e-05,
+      "visualization": 4.799999999249849e-06
+     }
+    },
+    "perfAccessFunctionsAD:cable-n200-implicit": {
+     "time": 0.09169370000000043,
+     "timers": {
+      "factorization": 0.00042780000000419705,
+      "newtonIncrement": 0.004832200000002729,
+      "integrationFormula": 0.0006274999999575925,
+      "ODE2RHS": 0.08389820000002146,
+      "ODE1RHS": 1.6299999906266294e-05,
+      "AERHS": 1.660000002345896e-05,
+      "totalJacobian": 0.0009649999999936654,
+      "jacobianODE2": 0.0009585000000029709,
+      "jacobianODE1": 2.9999999640040187e-07,
+      "jacobianAE": 2.0000000233721948e-07,
+      "massMatrix": 5.600000001493299e-06,
+      "reactionForces": 1.930000001237886e-05,
+      "overhead": 1.460000001429762e-05,
+      "visualization": 4.800000020566131e-06
+     }
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-explicit": {
+     "time": 0.32760909999999654,
+     "timers": {
+      "newtonIncrement": 0.0060293999997753644,
+      "integrationFormula": 0.002638999999994951,
+      "ODE2RHS": 0.3155511000000928,
+      "overhead": 0.00034930000011712536,
+      "visualization": 2.390000003060777e-05
+     }
+    },
+    "perfSolidFEM:tet4-threads1": {
+     "time": 0.292113999999998,
+     "timers": {
+      "factorization": 0.03717120000000307,
+      "newtonIncrement": 0.02357760000001008,
+      "integrationFormula": 0.00044330000000059044,
+      "ODE2RHS": 0.21490320000000196,
+      "ODE1RHS": 3.6999999792897142e-06,
+      "AERHS": 0.0005295999999859191,
+      "totalJacobian": 0.013352500000003431,
+      "jacobianODE2": 0.013152200000000391,
+      "jacobianODE1": 7.000000010748408e-07,
+      "jacobianAE": 4.230000000404743e-05,
+      "massMatrix": 0.00015590000000287318,
+      "reactionForces": 0.001544299999984844,
+      "overhead": 2.1999999987087904e-05,
+      "python": 1.0000000116860974e-07,
+      "visualization": 1.799999992613266e-06
+     }
+    },
+    "perfSolidFEM:tet4-threads8": {
+     "time": 0.12079489999999993,
+     "timers": {
+      "factorization": 0.03792620000000113,
+      "newtonIncrement": 0.023667200000048183,
+      "integrationFormula": 0.0004639000000139504,
+      "ODE2RHS": 0.051097500000011564,
+      "ODE1RHS": 3.499999984057922e-06,
+      "AERHS": 2.900000002625802e-05,
+      "totalJacobian": 0.006982700000001785,
+      "jacobianODE2": 0.006776000000002114,
+      "jacobianODE1": 8.000000022434506e-07,
+      "jacobianAE": 4.100000000306636e-05,
+      "massMatrix": 0.00016319999999581114,
+      "reactionForces": 5.449999998319299e-05,
+      "overhead": 2.2599999994099562e-05,
+      "python": 9.999999406318238e-08,
+      "visualization": 1.9999999949504854e-06
+     }
+    },
+    "perfSolidFEM:tet10-threads1": {
+     "time": 0.1664996999999957,
+     "timers": {
+      "factorization": 0.02732930000000522,
+      "newtonIncrement": 0.026995200000030195,
+      "integrationFormula": 0.0004387000000036778,
+      "ODE2RHS": 0.09713569999997418,
+      "ODE1RHS": 2.7999999829830813e-06,
+      "AERHS": 0.0005248999999807324,
+      "totalJacobian": 0.012005999999999517,
+      "jacobianODE2": 0.011822999999999695,
+      "jacobianODE1": 1.00000000458067e-06,
+      "jacobianAE": 5.180000000137852e-05,
+      "massMatrix": 0.00012860000000358696,
+      "reactionForces": 0.0015152999999727967,
+      "overhead": 1.9700000024158726e-05,
+      "python": 1.0000000116860974e-07,
+      "visualization": 1.9999999949504854e-06
+     }
+    },
+    "perfSolidFEM:tet10-threads8": {
+     "time": 0.17191540000000316,
+     "timers": {
+      "factorization": 0.02831989999999962,
+      "newtonIncrement": 0.027485699999999724,
+      "integrationFormula": 0.00047430000000048267,
+      "ODE2RHS": 0.10237039999991282,
+      "ODE1RHS": 3.300000010142412e-06,
+      "AERHS": 3.190000009567484e-05,
+      "totalJacobian": 0.012584300000000326,
+      "jacobianODE2": 0.012406900000001997,
+      "jacobianODE1": 1.1999999998124622e-06,
+      "jacobianAE": 4.919999999941638e-05,
+      "massMatrix": 0.00012549999999578176,
+      "reactionForces": 6.78000000107204e-05,
+      "overhead": 4.680000001400231e-05,
+      "python": 1.0000000116860974e-07,
+      "visualization": 1.4999999820020093e-06
+     }
+    }
+   },
+   "totals": {
+    "small": 17.116828203201294,
+    "large": 25.280157804489136,
+    "total": 42.39698600769043
+   }
+  },
+  {
+   "version": "1.13.600.dev1",
+   "module": "fast",
+   "machine": "x86_64",
+   "cpu": "x86_64 (32 threads)",
+   "system": "linux",
+   "python": "3.13",
+   "date": "2026-11-12 19:43:20",
+   "source": "json",
+   "timers": false,
+   "cpuLoadBefore": null,
+   "files": {
+    "perfRigidPendulum.py": 2.2017910480499268,
+    "perfSpringDamperExplicit.py": 2.1054320335388184,
+    "perfSpringDamperUserFunction.py": 1.1757757663726807,
+    "perfUserFunctions.py": 3.0626425743103027,
+    "generalContactSpheresPerf.py": 4.705104112625122,
+    "perf3DRigidBodies.py": 0.9481422901153564,
+    "perfLargeMassSpringChain.py": 6.886687994003296,
+    "perfConnectorInterface.py": 0.73905348777771,
+    "perfAccessFunctionsAD.py": 0.7177062034606934
+   },
+   "runs": {
+    "perfRigidPendulum.py": {
+     "time": 2.199038528,
+     "timers": {}
+    },
+    "perfSpringDamperExplicit.py": {
+     "time": 1.0511361850000003,
+     "timers": {}
+    },
+    "perfSpringDamperUserFunction.py": {
+     "time": 1.1643764509999999,
+     "timers": {}
+    },
+    "perfUserFunctions:spring-python": {
+     "time": 0.04325293199999969,
+     "timers": {}
+    },
+    "perfUserFunctions:spring-symbolic": {
+     "time": 0.029835419000000307,
+     "timers": {}
+    },
+    "perfUserFunctions:cartesian-python": {
+     "time": 0.36208548799999996,
+     "timers": {}
+    },
+    "perfUserFunctions:cartesian-symbolic": {
+     "time": 0.050190293,
+     "timers": {}
+    },
+    "perfUserFunctions:load-python": {
+     "time": 0.17137650699999973,
+     "timers": {}
+    },
+    "perfUserFunctions:load-symbolic": {
+     "time": 0.03940464400000021,
+     "timers": {}
+    },
+    "perfUserFunctions:generic6-python": {
+     "time": 0.2559142799999998,
+     "timers": {}
+    },
+    "perfUserFunctions:generic6-symbolic": {
+     "time": 0.02783102699999951,
+     "timers": {}
+    },
+    "perfUserFunctions:generic10-python": {
+     "time": 0.2641872909999998,
+     "timers": {}
+    },
+    "perfUserFunctions:generic10-symbolic": {
+     "time": 0.03131976500000011,
+     "timers": {}
+    },
+    "perfUserFunctions:generic100-python": {
+     "time": 0.16824791300000008,
+     "timers": {}
+    },
+    "perfUserFunctions:generic100-symbolic": {
+     "time": 0.10926886399999969,
+     "timers": {}
+    },
+    "perfUserFunctions:rigid6-python": {
+     "time": 0.6511080310000006,
+     "timers": {}
+    },
+    "perfUserFunctions:rigid6-symbolic": {
+     "time": 0.1415635470000005,
+     "timers": {}
+    },
+    "perfUserFunctions:ode1x6-python": {
+     "time": 0.13139903700000044,
+     "timers": {}
+    },
+    "perfUserFunctions:ode1x6-symbolic": {
+     "time": 0.020905701999998527,
+     "timers": {}
+    },
+    "perfUserFunctions:mass6-python": {
+     "time": 0.417852946,
+     "timers": {}
+    },
+    "perfUserFunctions:mass6-symbolic": {
+     "time": 0.05988268299999966,
+     "timers": {}
+    },
+    "perfUserFunctions:preStep-python": {
+     "time": 0.04046514300000048,
+     "timers": {}
+    },
+    "perfUserFunctions:preStep-symbolic": {
+     "time": 0.03484796299999893,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt1": {
+     "time": 2.479252836999999,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt4": {
+     "time": 0.8244992920000005,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt8": {
+     "time": 0.5620574210000004,
+     "timers": {}
+    },
+    "perf3DRigidBodies.py": {
+     "time": 0.8887978360000002,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n1000-explicit": {
+     "time": 0.8363499309999991,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n1000-implicit": {
+     "time": 0.40429808500000064,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n5000-explicit": {
+     "time": 0.8551754739999993,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n5000-implicit": {
+     "time": 0.33198816199999825,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n20000-explicit": {
+     "time": 0.9009868999999995,
+     "timers": {}
+    },
+    "perfConnectorInterface:spring-n200-implicit": {
+     "time": 0.06866285200000277,
+     "timers": {}
+    },
+    "perfConnectorInterface:spring-n200-explicit": {
+     "time": 0.1597768340000023,
+     "timers": {}
+    },
+    "perfConnectorInterface:gravity-n200-implicit": {
+     "time": 0.05998087599999735,
+     "timers": {}
+    },
+    "perfConnectorInterface:coordinate-n1000-explicit": {
+     "time": 0.25257481899999945,
+     "timers": {}
+    },
+    "perfConnectorInterface:rigid-n100-implicit": {
+     "time": 0.01771381700000063,
+     "timers": {}
+    },
+    "perfConnectorInterface:rigid-n100-explicit": {
+     "time": 0.13228376900000072,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidEP-n100-implicit": {
+     "time": 0.018167610999999084,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-implicit": {
+     "time": 0.04488744299999681,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-explicit": {
+     "time": 0.284719293000002,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-implicit": {
+     "time": 0.04020837699999902,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:cable-n200-implicit": {
+     "time": 0.05913517599999807,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-explicit": {
+     "time": 0.23835074199999795,
+     "timers": {}
+    }
+   },
+   "totals": {
+    "small": 8.545641422271729,
+    "large": 14.013150930404663,
+    "total": 22.55879235267639
+   }
+  },
+  {
+   "version": "1.13.629.dev1",
+   "module": "fast",
+   "machine": "x86_64",
+   "cpu": "x86_64 (32 threads)",
+   "system": "linux",
+   "python": "3.13",
+   "date": "2026-11-13 10:59:13",
+   "source": "json",
+   "timers": false,
+   "cpuLoadBefore": null,
+   "files": {
+    "perfRigidPendulum.py": 2.2343597412109375,
+    "perfSpringDamperExplicit.py": 2.0886831283569336,
+    "perfSpringDamperUserFunction.py": 1.2044944763183594,
+    "perfUserFunctions.py": 3.1249492168426514,
+    "generalContactSpheresPerf.py": 4.855622291564941,
+    "perf3DRigidBodies.py": 0.9738757610321045,
+    "perfObjectFFRFreducedOrder.py": 0.8753612041473389,
+    "perfLargeMassSpringChain.py": 7.199923753738403,
+    "perfConnectorInterface.py": 0.7455923557281494,
+    "perfAccessFunctionsAD.py": 0.7183454036712646
+   },
+   "runs": {
+    "perfRigidPendulum.py": {
+     "time": 2.231354757,
+     "timers": {}
+    },
+    "perfSpringDamperExplicit.py": {
+     "time": 1.0422651859999998,
+     "timers": {}
+    },
+    "perfSpringDamperUserFunction.py": {
+     "time": 1.1984705810000005,
+     "timers": {}
+    },
+    "perfUserFunctions:spring-python": {
+     "time": 0.04126535500000017,
+     "timers": {}
+    },
+    "perfUserFunctions:spring-symbolic": {
+     "time": 0.032012353000000715,
+     "timers": {}
+    },
+    "perfUserFunctions:cartesian-python": {
+     "time": 0.37349295199999943,
+     "timers": {}
+    },
+    "perfUserFunctions:cartesian-symbolic": {
+     "time": 0.05247839799999987,
+     "timers": {}
+    },
+    "perfUserFunctions:load-python": {
+     "time": 0.17090499900000022,
+     "timers": {}
+    },
+    "perfUserFunctions:load-symbolic": {
+     "time": 0.04293076899999981,
+     "timers": {}
+    },
+    "perfUserFunctions:generic6-python": {
+     "time": 0.26125506099999996,
+     "timers": {}
+    },
+    "perfUserFunctions:generic6-symbolic": {
+     "time": 0.02532203900000063,
+     "timers": {}
+    },
+    "perfUserFunctions:generic10-python": {
+     "time": 0.2670034569999995,
+     "timers": {}
+    },
+    "perfUserFunctions:generic10-symbolic": {
+     "time": 0.028487500000000665,
+     "timers": {}
+    },
+    "perfUserFunctions:generic100-python": {
+     "time": 0.16853567400000014,
+     "timers": {}
+    },
+    "perfUserFunctions:generic100-symbolic": {
+     "time": 0.10941512200000059,
+     "timers": {}
+    },
+    "perfUserFunctions:rigid6-python": {
+     "time": 0.6745258829999994,
+     "timers": {}
+    },
+    "perfUserFunctions:rigid6-symbolic": {
+     "time": 0.14348602200000027,
+     "timers": {}
+    },
+    "perfUserFunctions:ode1x6-python": {
+     "time": 0.1363563980000002,
+     "timers": {}
+    },
+    "perfUserFunctions:ode1x6-symbolic": {
+     "time": 0.020533150000000333,
+     "timers": {}
+    },
+    "perfUserFunctions:mass6-python": {
+     "time": 0.42548329600000123,
+     "timers": {}
+    },
+    "perfUserFunctions:mass6-symbolic": {
+     "time": 0.06289019299999943,
+     "timers": {}
+    },
+    "perfUserFunctions:preStep-python": {
+     "time": 0.04194188600000004,
+     "timers": {}
+    },
+    "perfUserFunctions:preStep-symbolic": {
+     "time": 0.03506592099999928,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt1": {
+     "time": 2.4823020220000007,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt4": {
+     "time": 0.8444829580000004,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt8": {
+     "time": 0.6054358339999997,
+     "timers": {}
+    },
+    "perf3DRigidBodies.py": {
+     "time": 0.9124886080000003,
+     "timers": {}
+    },
+    "perfObjectFFRFreducedOrder.py": {
+     "time": 0.6410578560000015,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n1000-explicit": {
+     "time": 0.8772685659999979,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n1000-implicit": {
+     "time": 0.4208480690000016,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n5000-explicit": {
+     "time": 0.8728261250000031,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n5000-implicit": {
+     "time": 0.34396264299999757,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n20000-explicit": {
+     "time": 0.9787691139999986,
+     "timers": {}
+    },
+    "perfConnectorInterface:spring-n200-implicit": {
+     "time": 0.0762861980000018,
+     "timers": {}
+    },
+    "perfConnectorInterface:spring-n200-explicit": {
+     "time": 0.16101668099999955,
+     "timers": {}
+    },
+    "perfConnectorInterface:gravity-n200-implicit": {
+     "time": 0.058758766000000406,
+     "timers": {}
+    },
+    "perfConnectorInterface:coordinate-n1000-explicit": {
+     "time": 0.2523271360000017,
+     "timers": {}
+    },
+    "perfConnectorInterface:rigid-n100-implicit": {
+     "time": 0.01919196200000073,
+     "timers": {}
+    },
+    "perfConnectorInterface:rigid-n100-explicit": {
+     "time": 0.12936503599999938,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidEP-n100-implicit": {
+     "time": 0.01878434200000001,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-implicit": {
+     "time": 0.04571401600000158,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-explicit": {
+     "time": 0.28059027400000147,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-implicit": {
+     "time": 0.04136687200000111,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:cable-n200-implicit": {
+     "time": 0.06009628300000003,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-explicit": {
+     "time": 0.24135475099999937,
+     "timers": {}
+    }
+   },
+   "totals": {
+    "small": 8.652486562728882,
+    "large": 15.368720769882202,
+    "total": 24.021207332611084
+   }
+  },
+  {
+   "version": "1.13.933.dev1",
+   "module": "fast",
+   "machine": "x86_64",
+   "cpu": "x86_64 (32 threads)",
+   "system": "linux",
+   "python": "3.13",
+   "date": "2026-11-26 16:58:42",
+   "source": "json",
+   "timers": false,
+   "cpuLoadBefore": 0.0,
+   "files": {
+    "perfRigidPendulum.py": 2.395245313644409,
+    "perfSpringDamperExplicit.py": 2.4923272132873535,
+    "perfSpringDamperUserFunction.py": 1.641831636428833,
+    "perfUserFunctions.py": 3.2136337757110596,
+    "generalContactSpheresPerf.py": 4.746643304824829,
+    "perf3DRigidBodies.py": 0.8597042560577393,
+    "perfObjectFFRFreducedOrder.py": 0.7293684482574463,
+    "perfLargeMassSpringChain.py": 7.153963565826416,
+    "perfConnectorInterface.py": 0.723759651184082,
+    "perfAccessFunctionsAD.py": 0.7110648155212402,
+    "perfSolidFEM.py": 2.2195544242858887
+   },
+   "runs": {
+    "perfRigidPendulum.py": {
+     "time": 2.391922492,
+     "timers": {}
+    },
+    "perfSpringDamperExplicit.py": {
+     "time": 1.2452263810000002,
+     "timers": {}
+    },
+    "perfSpringDamperUserFunction.py": {
+     "time": 1.635830898,
+     "timers": {}
+    },
+    "perfUserFunctions:spring-python": {
+     "time": 0.04872100999999951,
+     "timers": {}
+    },
+    "perfUserFunctions:spring-symbolic": {
+     "time": 0.03461490100000031,
+     "timers": {}
+    },
+    "perfUserFunctions:cartesian-python": {
+     "time": 0.3753811220000012,
+     "timers": {}
+    },
+    "perfUserFunctions:cartesian-symbolic": {
+     "time": 0.05504585699999964,
+     "timers": {}
+    },
+    "perfUserFunctions:load-python": {
+     "time": 0.17877177299999936,
+     "timers": {}
+    },
+    "perfUserFunctions:load-symbolic": {
+     "time": 0.04246807500000038,
+     "timers": {}
+    },
+    "perfUserFunctions:generic6-python": {
+     "time": 0.26448788300000103,
+     "timers": {}
+    },
+    "perfUserFunctions:generic6-symbolic": {
+     "time": 0.028467834000000636,
+     "timers": {}
+    },
+    "perfUserFunctions:generic10-python": {
+     "time": 0.27349710000000016,
+     "timers": {}
+    },
+    "perfUserFunctions:generic10-symbolic": {
+     "time": 0.030630448000000143,
+     "timers": {}
+    },
+    "perfUserFunctions:generic100-python": {
+     "time": 0.16811328900000078,
+     "timers": {}
+    },
+    "perfUserFunctions:generic100-symbolic": {
+     "time": 0.10945193699999933,
+     "timers": {}
+    },
+    "perfUserFunctions:rigid6-python": {
+     "time": 0.7019523329999995,
+     "timers": {}
+    },
+    "perfUserFunctions:rigid6-symbolic": {
+     "time": 0.15360383300000002,
+     "timers": {}
+    },
+    "perfUserFunctions:ode1x6-python": {
+     "time": 0.1373654000000002,
+     "timers": {}
+    },
+    "perfUserFunctions:ode1x6-symbolic": {
+     "time": 0.022720898999999406,
+     "timers": {}
+    },
+    "perfUserFunctions:mass6-python": {
+     "time": 0.42738312499999864,
+     "timers": {}
+    },
+    "perfUserFunctions:mass6-symbolic": {
+     "time": 0.06565010799999982,
+     "timers": {}
+    },
+    "perfUserFunctions:preStep-python": {
+     "time": 0.04563287099999869,
+     "timers": {}
+    },
+    "perfUserFunctions:preStep-symbolic": {
+     "time": 0.03739016199999945,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt1": {
+     "time": 2.4533912010000005,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt4": {
+     "time": 0.8149513880000008,
+     "timers": {}
+    },
+    "generalContactSpheresPerf:nt8": {
+     "time": 0.5490465800000006,
+     "timers": {}
+    },
+    "perf3DRigidBodies.py": {
+     "time": 0.794695067000001,
+     "timers": {}
+    },
+    "perfObjectFFRFreducedOrder.py": {
+     "time": 0.6373273029999993,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n1000-explicit": {
+     "time": 0.9150507590000032,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n1000-implicit": {
+     "time": 0.4033314830000023,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n5000-explicit": {
+     "time": 0.9168771429999971,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n5000-implicit": {
+     "time": 0.346029675999997,
+     "timers": {}
+    },
+    "perfLargeMassSpringChain:rigid-n20000-explicit": {
+     "time": 0.9617760090000012,
+     "timers": {}
+    },
+    "perfConnectorInterface:spring-n200-implicit": {
+     "time": 0.06264767700000107,
+     "timers": {}
+    },
+    "perfConnectorInterface:spring-n200-explicit": {
+     "time": 0.1608845929999987,
+     "timers": {}
+    },
+    "perfConnectorInterface:gravity-n200-implicit": {
+     "time": 0.058835604999998736,
+     "timers": {}
+    },
+    "perfConnectorInterface:coordinate-n1000-explicit": {
+     "time": 0.2464337400000005,
+     "timers": {}
+    },
+    "perfConnectorInterface:rigid-n100-implicit": {
+     "time": 0.015456195999998812,
+     "timers": {}
+    },
+    "perfConnectorInterface:rigid-n100-explicit": {
+     "time": 0.13102418900000146,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidEP-n100-implicit": {
+     "time": 0.016000754000000228,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-implicit": {
+     "time": 0.0435031689999974,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-explicit": {
+     "time": 0.28365575400000154,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-implicit": {
+     "time": 0.041259302000000275,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:cable-n200-implicit": {
+     "time": 0.060381377999998875,
+     "timers": {}
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-explicit": {
+     "time": 0.23507708400000027,
+     "timers": {}
+    },
+    "perfSolidFEM:tet4-threads1": {
+     "time": 0.16957423399999882,
+     "timers": {}
+    },
+    "perfSolidFEM:tet4-threads8": {
+     "time": 0.09180645400000031,
+     "timers": {}
+    },
+    "perfSolidFEM:tet10-threads1": {
+     "time": 0.11890350599999877,
+     "timers": {}
+    },
+    "perfSolidFEM:tet10-threads8": {
+     "time": 0.11085667300000068,
+     "timers": {}
+    }
+   },
+   "totals": {
+    "small": 9.743037939071655,
+    "large": 17.14405846595764,
+    "total": 26.887096405029297
+   }
+  },
+  {
    "version": "1.10.0",
    "module": "regular",
    "machine": "x86_64",
@@ -15801,6 +17171,738 @@
    "runs": {},
    "totals": {
     "total": 20.118202686309814
+   }
+  },
+  {
+   "version": "1.13.933.dev1",
+   "module": "regular",
+   "machine": "x86_64",
+   "cpu": "x86_64 (32 threads)",
+   "system": "linux",
+   "python": "3.13",
+   "date": "2026-11-26 16:37:45",
+   "source": "json",
+   "timers": true,
+   "cpuLoadBefore": 0.0,
+   "files": {
+    "perfRigidPendulum.py": 4.002962827682495,
+    "perfSpringDamperExplicit.py": 3.9671778678894043,
+    "perfSpringDamperUserFunction.py": 2.012225866317749,
+    "perfUserFunctions.py": 3.9139864444732666,
+    "generalContactSpheresPerf.py": 5.175224542617798,
+    "perf3DRigidBodies.py": 0.9585127830505371,
+    "perfObjectFFRFreducedOrder.py": 1.0259826183319092,
+    "perfLargeMassSpringChain.py": 7.178690671920776,
+    "perfConnectorInterface.py": 0.8067567348480225,
+    "perfAccessFunctionsAD.py": 0.7617003917694092,
+    "perfSolidFEM.py": 26.74438786506653
+   },
+   "runs": {
+    "perfRigidPendulum.py": {
+     "time": 3.999415359,
+     "timers": {
+      "factorization": 0.015960318999993284,
+      "newtonIncrement": 0.14821581500091696,
+      "integrationFormula": 0.2597400609995173,
+      "ODE2RHS": 0.748893065999944,
+      "ODE1RHS": 0.13195873500033706,
+      "AERHS": 0.7157063440013065,
+      "totalJacobian": 0.03416544900003249,
+      "jacobianODE2": 0.0021843490000046373,
+      "jacobianODE1": 0.001626810000072254,
+      "jacobianAE": 0.017978612999962174,
+      "massMatrix": 0.002351324999963822,
+      "reactionForces": 0.8663211669997191,
+      "overhead": 0.02276863600008472,
+      "python": 0.0013854480000290437,
+      "visualization": 0.020608416999873036
+     }
+    },
+    "perfSpringDamperExplicit.py": {
+     "time": 2.625948341,
+     "timers": {
+      "newtonIncrement": 0.14497873199882427,
+      "integrationFormula": 0.2892854319984792,
+      "ODE2RHS": 0.6270590350031835,
+      "overhead": 0.1367486660008037,
+      "visualization": 0.12339856699965601
+     }
+    },
+    "perfSpringDamperUserFunction.py": {
+     "time": 2.001083587,
+     "timers": {
+      "factorization": 6.16000001230077e-07,
+      "newtonIncrement": 0.020324380000140252,
+      "integrationFormula": 0.04726051700081868,
+      "ODE2RHS": 1.5287002279999022,
+      "ODE1RHS": 0.02777394200013461,
+      "AERHS": 0.029682767000339894,
+      "totalJacobian": 9.37499999942304e-06,
+      "jacobianODE2": 7.64199999991888e-06,
+      "jacobianODE1": 3.3799999954453597e-07,
+      "jacobianAE": 4.310000001339631e-07,
+      "massMatrix": 1.950000001471608e-07,
+      "reactionForces": 0.03146865199961546,
+      "writeSolution": 0.03856655000026166,
+      "overhead": 0.010511587999591399,
+      "python": 5.09999988906884e-08,
+      "userFunctions": 1.2990198099992263,
+      "visualization": 0.009753578999974977
+     }
+    },
+    "perfUserFunctions:spring-python": {
+     "time": 0.07989953499999913,
+     "timers": {
+      "newtonIncrement": 0.004691537999804041,
+      "integrationFormula": 0.006172070999930668,
+      "ODE2RHS": 0.049449284000086635,
+      "overhead": 0.0008588589999352081,
+      "userFunctions": 0.03294858200037076,
+      "visualization": 0.0007627860001342412
+     }
+    },
+    "perfUserFunctions:spring-symbolic": {
+     "time": 0.06388940999999981,
+     "timers": {
+      "newtonIncrement": 0.004473368000329714,
+      "integrationFormula": 0.005778042999931898,
+      "ODE2RHS": 0.0350612209996406,
+      "overhead": 0.0008377479999275295,
+      "userFunctions": 0.020709506000628153,
+      "visualization": 0.0008043079999335845
+     }
+    },
+    "perfUserFunctions:cartesian-python": {
+     "time": 0.4004204729999987,
+     "timers": {
+      "newtonIncrement": 0.004778660999591011,
+      "integrationFormula": 0.006681277999794233,
+      "ODE2RHS": 0.3678696830002366,
+      "overhead": 0.0008659889998998693,
+      "userFunctions": 0.3409527449997043,
+      "visualization": 0.000810332000090952
+     }
+    },
+    "perfUserFunctions:cartesian-symbolic": {
+     "time": 0.08141714500000141,
+     "timers": {
+      "newtonIncrement": 0.004737433999972396,
+      "integrationFormula": 0.0058816860001940086,
+      "ODE2RHS": 0.05176635099961935,
+      "overhead": 0.0008458719998714059,
+      "userFunctions": 0.029802368000448,
+      "visualization": 0.0007633999998368779
+     }
+    },
+    "perfUserFunctions:load-python": {
+     "time": 0.20385472499999935,
+     "timers": {
+      "newtonIncrement": 0.0047513759996000715,
+      "integrationFormula": 0.006554185000073431,
+      "ODE2RHS": 0.17265419400013648,
+      "overhead": 0.0008780710000042546,
+      "userFunctions": 0.13827089299963014,
+      "visualization": 0.0007852679999782453
+     }
+    },
+    "perfUserFunctions:load-symbolic": {
+     "time": 0.07189326600000001,
+     "timers": {
+      "newtonIncrement": 0.0047445139997712715,
+      "integrationFormula": 0.005952630000411574,
+      "ODE2RHS": 0.04198367900002964,
+      "overhead": 0.0008807140000826053,
+      "userFunctions": 0.014648898000215738,
+      "visualization": 0.000762468000019112
+     }
+    },
+    "perfUserFunctions:generic6-python": {
+     "time": 0.29197295400000023,
+     "timers": {
+      "newtonIncrement": 0.005611597999317652,
+      "integrationFormula": 0.007352059000229616,
+      "ODE2RHS": 0.258567491000381,
+      "overhead": 0.0008991929999826453,
+      "userFunctions": 0.2405094619997854,
+      "visualization": 0.0007782239999372109
+     }
+    },
+    "perfUserFunctions:generic6-symbolic": {
+     "time": 0.05777643899999951,
+     "timers": {
+      "newtonIncrement": 0.005245017000339303,
+      "integrationFormula": 0.006165136999864984,
+      "ODE2RHS": 0.027821110000328275,
+      "overhead": 0.0008587489999900555,
+      "userFunctions": 0.013533336000076446,
+      "visualization": 0.0007607289999889133
+     }
+    },
+    "perfUserFunctions:generic10-python": {
+     "time": 0.29785730000000044,
+     "timers": {
+      "newtonIncrement": 0.007791272000083893,
+      "integrationFormula": 0.007314417000007012,
+      "ODE2RHS": 0.26204890599975883,
+      "overhead": 0.0008960029998963392,
+      "userFunctions": 0.24199899399981462,
+      "visualization": 0.0007867860000647653
+     }
+    },
+    "perfUserFunctions:generic10-symbolic": {
+     "time": 0.061258648000000804,
+     "timers": {
+      "newtonIncrement": 0.00666589299956577,
+      "integrationFormula": 0.006504374999932949,
+      "ODE2RHS": 0.029276733000253685,
+      "overhead": 0.0008777470001124499,
+      "userFunctions": 0.014203292999729555,
+      "visualization": 0.0007706920001506745
+     }
+    },
+    "perfUserFunctions:generic100-python": {
+     "time": 0.1858100570000012,
+     "timers": {
+      "newtonIncrement": 0.09937253499983534,
+      "integrationFormula": 0.003806707999917336,
+      "ODE2RHS": 0.07492355500018455,
+      "overhead": 0.00040929900004549324,
+      "userFunctions": 0.06288143599976515,
+      "visualization": 0.00021288600007984826
+     }
+    },
+    "perfUserFunctions:generic100-symbolic": {
+     "time": 0.12658920099999982,
+     "timers": {
+      "newtonIncrement": 0.09940342699998972,
+      "integrationFormula": 0.0034192320000236975,
+      "ODE2RHS": 0.01679773199977852,
+      "overhead": 0.0003941660001594016,
+      "userFunctions": 0.0065572800001483245,
+      "visualization": 0.000196982999987938
+     }
+    },
+    "perfUserFunctions:rigid6-python": {
+     "time": 0.7630481759999999,
+     "timers": {
+      "factorization": 0.027000048999850534,
+      "newtonIncrement": 0.005761043000704902,
+      "integrationFormula": 0.007633188999871976,
+      "ODE2RHS": 0.6620166560002918,
+      "massMatrix": 0.028164844999549743,
+      "overhead": 0.0009084380001169734,
+      "userFunctions": 0.5919485139990925,
+      "visualization": 0.000828265000011541
+     }
+    },
+    "perfUserFunctions:rigid6-symbolic": {
+     "time": 0.20299380600000028,
+     "timers": {
+      "factorization": 0.02595339000018626,
+      "newtonIncrement": 0.005651066999885046,
+      "integrationFormula": 0.0068040239995266205,
+      "ODE2RHS": 0.10900914599958433,
+      "massMatrix": 0.027700634000229485,
+      "overhead": 0.0008999889999685706,
+      "userFunctions": 0.048120419999701625,
+      "visualization": 0.0008145439998870074
+     }
+    },
+    "perfUserFunctions:ode1x6-python": {
+     "time": 0.17063086099999936,
+     "timers": {
+      "newtonIncrement": 0.004343777000123339,
+      "integrationFormula": 0.00634412799974271,
+      "ODE2RHS": 0.005332225999547191,
+      "ODE1RHS": 0.1313239470004568,
+      "overhead": 0.0008547750000129639,
+      "userFunctions": 0.11643438800001604,
+      "visualization": 0.0007695770000637481
+     }
+    },
+    "perfUserFunctions:ode1x6-symbolic": {
+     "time": 0.05915875800000059,
+     "timers": {
+      "newtonIncrement": 0.004035793999992876,
+      "integrationFormula": 0.005777409999566885,
+      "ODE2RHS": 0.004920093999821518,
+      "ODE1RHS": 0.02256161900012721,
+      "overhead": 0.0008274739998412883,
+      "userFunctions": 0.01027217700000449,
+      "visualization": 0.0007861660001200477
+     }
+    },
+    "perfUserFunctions:mass6-python": {
+     "time": 0.4644984259999987,
+     "timers": {
+      "factorization": 0.023251757000036122,
+      "newtonIncrement": 0.005468227999919861,
+      "integrationFormula": 0.006962003000278827,
+      "ODE2RHS": 0.01802456899994631,
+      "massMatrix": 0.3824779480004885,
+      "overhead": 0.0008808179999792998,
+      "userFunctions": 0.3633138719997717,
+      "visualization": 0.0008519049998412243
+     }
+    },
+    "perfUserFunctions:mass6-symbolic": {
+     "time": 0.10918025500000006,
+     "timers": {
+      "factorization": 0.016932869000530815,
+      "newtonIncrement": 0.005200245999796849,
+      "integrationFormula": 0.006352387000051252,
+      "ODE2RHS": 0.01379850000004268,
+      "massMatrix": 0.040203886000064415,
+      "overhead": 0.0008615649999104136,
+      "userFunctions": 0.028067883999971954,
+      "visualization": 0.0007728000001865354
+     }
+    },
+    "perfUserFunctions:preStep-python": {
+     "time": 0.10782108299999926,
+     "timers": {
+      "newtonIncrement": 0.010219086999644134,
+      "integrationFormula": 0.013551595000107497,
+      "ODE2RHS": 0.023877379999937887,
+      "overhead": 0.0021851179999128334,
+      "python": 0.01265920500000206,
+      "userFunctions": 0.008844130999788646,
+      "visualization": 0.0019056299998343462
+     }
+    },
+    "perfUserFunctions:preStep-symbolic": {
+     "time": 0.101111371,
+     "timers": {
+      "newtonIncrement": 0.010365934999908788,
+      "integrationFormula": 0.013332378000464828,
+      "ODE2RHS": 0.02311274099962901,
+      "overhead": 0.0022372980000202602,
+      "python": 0.00672329699989227,
+      "userFunctions": 0.0028679289999349322,
+      "visualization": 0.0019248929999324815
+     }
+    },
+    "generalContactSpheresPerf:nt1": {
+     "time": 2.5985124749999997,
+     "timers": {
+      "newtonIncrement": 0.013247172000006913,
+      "integrationFormula": 0.005550386000024332,
+      "ODE2RHS": 2.535442492000005,
+      "overhead": 0.008028973999994804,
+      "visualization": 9.182399999474455e-05
+     }
+    },
+    "generalContactSpheresPerf:nt4": {
+     "time": 0.9628029079999969,
+     "timers": {
+      "newtonIncrement": 0.013829016000006078,
+      "integrationFormula": 0.0032354659999924706,
+      "ODE2RHS": 0.9130550300000095,
+      "overhead": 0.0026949769999973228,
+      "visualization": 8.712600000038151e-05
+     }
+    },
+    "generalContactSpheresPerf:nt8": {
+     "time": 0.6492044190000001,
+     "timers": {
+      "newtonIncrement": 0.014425513999977824,
+      "integrationFormula": 0.0020906360000090274,
+      "ODE2RHS": 0.5991775399999675,
+      "overhead": 0.002419565000014501,
+      "visualization": 8.627900001556554e-05
+     }
+    },
+    "perf3DRigidBodies.py": {
+     "time": 0.8686857250000024,
+     "timers": {
+      "factorization": 0.18391324599999237,
+      "newtonIncrement": 0.24798314900011675,
+      "integrationFormula": 0.01272360200005096,
+      "ODE2RHS": 0.34018561099992795,
+      "ODE1RHS": 0.0001234520000643613,
+      "AERHS": 0.005337170999901275,
+      "totalJacobian": 0.009430869999999203,
+      "jacobianODE2": 0.0018259620000016241,
+      "jacobianODE1": 7.2780000124339495e-06,
+      "jacobianAE": 0.006206772999991728,
+      "massMatrix": 0.0013658369999909326,
+      "reactionForces": 0.01487936999992101,
+      "overhead": 0.00025593699996662167,
+      "python": 1.4150000140489283e-06,
+      "visualization": 7.170399997491472e-05
+     }
+    },
+    "perfObjectFFRFreducedOrder.py": {
+     "time": 0.8210682069999997,
+     "timers": {
+      "factorization": 0.011695619999986917,
+      "newtonIncrement": 0.010782177000503879,
+      "integrationFormula": 0.008159973999006809,
+      "ODE2RHS": 0.5678546169988827,
+      "ODE1RHS": 0.0036531749999682006,
+      "AERHS": 0.00681543099928561,
+      "totalJacobian": 0.16976858100010261,
+      "jacobianODE2": 0.16005873899997525,
+      "jacobianODE1": 0.0001668019997609349,
+      "jacobianAE": 0.0006036619998148751,
+      "massMatrix": 0.008083398999897184,
+      "reactionForces": 0.007239598000033709,
+      "writeSolution": 0.00045223899967794523,
+      "overhead": 0.0005022909994885083,
+      "python": 0.00010716299982505006,
+      "visualization": 0.0004554199999766695
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n1000-explicit": {
+     "time": 0.9601316410000003,
+     "timers": {
+      "newtonIncrement": 0.005675185999969301,
+      "integrationFormula": 0.0017354039999801785,
+      "ODE2RHS": 0.6609048649999956,
+      "massMatrix": 0.2832161699999638,
+      "overhead": 0.0013043399999546068,
+      "visualization": 9.792500000571636e-05
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n1000-implicit": {
+     "time": 0.40940469799999946,
+     "timers": {
+      "factorization": 0.0010713709999983223,
+      "newtonIncrement": 0.023919708000001094,
+      "integrationFormula": 0.0024075589999910108,
+      "ODE2RHS": 0.37057312800002506,
+      "ODE1RHS": 3.369499998484571e-05,
+      "AERHS": 5.9225999930134776e-05,
+      "totalJacobian": 0.005336872000000881,
+      "jacobianODE2": 0.00520751199999836,
+      "jacobianODE1": 2.2500000085301508e-07,
+      "jacobianAE": 2.669999972226833e-07,
+      "massMatrix": 0.00012813000000022612,
+      "reactionForces": 5.296800004828128e-05,
+      "overhead": 4.6762999925675786e-05,
+      "python": 2.0999998184834112e-08,
+      "visualization": 4.0966999996783215e-05
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n5000-explicit": {
+     "time": 0.9365642720000018,
+     "timers": {
+      "newtonIncrement": 0.005349760999980191,
+      "integrationFormula": 0.0015841880000166952,
+      "ODE2RHS": 0.6465858450000148,
+      "massMatrix": 0.2752220329999808,
+      "overhead": 0.001232213000005089,
+      "visualization": 3.7368999983300455e-05
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n5000-implicit": {
+     "time": 0.331684034000002,
+     "timers": {
+      "factorization": 0.006380755999998655,
+      "newtonIncrement": 0.01737015800000208,
+      "integrationFormula": 0.001755274999990064,
+      "ODE2RHS": 0.27507731000003943,
+      "ODE1RHS": 7.370000027151491e-06,
+      "AERHS": 1.5051000019639105e-05,
+      "totalJacobian": 0.026960280000000836,
+      "jacobianODE2": 0.026444343000001425,
+      "jacobianODE1": 4.520000018715109e-07,
+      "jacobianAE": 3.5900000128208376e-07,
+      "massMatrix": 0.0005123150000017063,
+      "reactionForces": 1.3369999997792092e-05,
+      "overhead": 4.188000001192904e-05,
+      "python": 9.200000050668677e-08,
+      "visualization": 1.350700001623295e-05
+     }
+    },
+    "perfLargeMassSpringChain:rigid-n20000-explicit": {
+     "time": 1.1176387029999972,
+     "timers": {
+      "newtonIncrement": 0.005908459000036004,
+      "integrationFormula": 0.0012946519999950112,
+      "ODE2RHS": 0.8307312110000069,
+      "massMatrix": 0.2684809580000085,
+      "overhead": 0.0029300389999953325,
+      "visualization": 2.9373000003829475e-05
+     }
+    },
+    "perfConnectorInterface:spring-n200-implicit": {
+     "time": 0.08520147499999808,
+     "timers": {
+      "factorization": 0.0015018669999982137,
+      "newtonIncrement": 0.011788519999907265,
+      "integrationFormula": 0.0005638919999988445,
+      "ODE2RHS": 0.061996697000083145,
+      "ODE1RHS": 1.8738000019169476e-05,
+      "AERHS": 0.0022748050000025444,
+      "totalJacobian": 0.0009869280000032177,
+      "jacobianODE2": 0.000895466999999428,
+      "jacobianODE1": 4.6100000261617424e-07,
+      "jacobianAE": 1.8675999996276005e-05,
+      "massMatrix": 7.153300000339868e-05,
+      "reactionForces": 0.0027836780000036754,
+      "overhead": 2.0482000010701995e-05,
+      "python": 5.1999997197071934e-08,
+      "visualization": 8.379000004055115e-06
+     }
+    },
+    "perfConnectorInterface:spring-n200-explicit": {
+     "time": 0.17597530600000155,
+     "timers": {
+      "newtonIncrement": 0.003850215999943174,
+      "integrationFormula": 0.022521126999969,
+      "ODE2RHS": 0.14829025499997428,
+      "overhead": 0.00012962200001709334,
+      "visualization": 1.8726999989837623e-05
+     }
+    },
+    "perfConnectorInterface:gravity-n200-implicit": {
+     "time": 0.06075009200000281,
+     "timers": {
+      "factorization": 0.00012146899999976313,
+      "newtonIncrement": 0.008725268000006281,
+      "integrationFormula": 0.0010553599999987284,
+      "ODE2RHS": 0.047593392000035095,
+      "ODE1RHS": 4.919900000288635e-05,
+      "AERHS": 5.460299990645012e-05,
+      "totalJacobian": 0.00010153200000218021,
+      "jacobianODE2": 9.894700000145917e-05,
+      "jacobianODE1": 1.019999977813768e-07,
+      "jacobianAE": 2.559999998652529e-07,
+      "massMatrix": 5.750000013904355e-07,
+      "reactionForces": 5.7092999995234095e-05,
+      "overhead": 3.292899995699372e-05,
+      "python": 3.099999901223782e-08,
+      "visualization": 1.9923999950322013e-05
+     }
+    },
+    "perfConnectorInterface:coordinate-n1000-explicit": {
+     "time": 0.2874162889999994,
+     "timers": {
+      "newtonIncrement": 0.010384649000069857,
+      "integrationFormula": 0.002707964000151719,
+      "ODE2RHS": 0.26993499700016343,
+      "overhead": 0.00033667499997491745,
+      "visualization": 5.963999996438929e-05
+     }
+    },
+    "perfConnectorInterface:rigid-n100-implicit": {
+     "time": 0.017437320999999173,
+     "timers": {
+      "factorization": 0.0004075929999984851,
+      "newtonIncrement": 0.0030175070000169057,
+      "integrationFormula": 0.000204229999997807,
+      "ODE2RHS": 0.011094409000008909,
+      "ODE1RHS": 9.651999960169633e-06,
+      "AERHS": 0.0006334089999953108,
+      "totalJacobian": 0.0004021579999999858,
+      "jacobianODE2": 0.0003811430000020266,
+      "jacobianODE1": 2.770000016028007e-07,
+      "jacobianAE": 4.286999999436603e-06,
+      "massMatrix": 1.584500000006983e-05,
+      "reactionForces": 0.0008174849999988965,
+      "overhead": 1.1328999971027542e-05,
+      "python": 2.999999892949745e-08,
+      "visualization": 3.4059999975966093e-06
+     }
+    },
+    "perfConnectorInterface:rigid-n100-explicit": {
+     "time": 0.1328675660000016,
+     "timers": {
+      "newtonIncrement": 0.004615028000021226,
+      "integrationFormula": 0.025914048999879924,
+      "ODE2RHS": 0.100537508000059,
+      "overhead": 0.0001730639999912853,
+      "visualization": 2.775500004048581e-05
+     }
+    },
+    "perfAccessFunctionsAD:rigidEP-n100-implicit": {
+     "time": 0.017598417999998617,
+     "timers": {
+      "factorization": 0.0004131410000027813,
+      "newtonIncrement": 0.0030303199999934805,
+      "integrationFormula": 0.00019653899997251756,
+      "ODE2RHS": 0.01120490999999646,
+      "ODE1RHS": 9.660000021227688e-06,
+      "AERHS": 0.0006345070000115527,
+      "totalJacobian": 0.00040463999999929,
+      "jacobianODE2": 0.0003822309999996776,
+      "jacobianODE1": 2.4699999912058956e-07,
+      "jacobianAE": 4.820999997434683e-06,
+      "massMatrix": 1.6840000000684086e-05,
+      "reactionForces": 0.0008411499999496641,
+      "overhead": 0.0003969520000310922,
+      "python": 3.000000248221113e-08,
+      "visualization": 3.3129999934544685e-06
+     }
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-implicit": {
+     "time": 0.044084104999999596,
+     "timers": {
+      "factorization": 0.004512958999995931,
+      "newtonIncrement": 0.005039425999981972,
+      "integrationFormula": 0.00027348800005100316,
+      "ODE2RHS": 0.029022322999981753,
+      "ODE1RHS": 1.735100000033185e-05,
+      "AERHS": 2.052499999294355e-05,
+      "totalJacobian": 0.0037695959999943796,
+      "jacobianODE2": 0.0036404840000017202,
+      "jacobianODE1": 1.2610000013069111e-06,
+      "jacobianAE": 1.0770000002935376e-06,
+      "massMatrix": 0.0001229560000020058,
+      "reactionForces": 2.087700000430459e-05,
+      "overhead": 1.224900000451612e-05,
+      "python": 2.860000059001777e-07,
+      "visualization": 4.947000004307256e-06
+     }
+    },
+    "perfAccessFunctionsAD:rigidRxyz-n100-explicit": {
+     "time": 0.29751607100000044,
+     "timers": {
+      "factorization": 0.16835477700011836,
+      "newtonIncrement": 0.003412777000114886,
+      "integrationFormula": 0.0009518069999927548,
+      "ODE2RHS": 0.09502808500002757,
+      "massMatrix": 0.027944566000027038,
+      "overhead": 0.0001377449999715452,
+      "visualization": 3.572700000376017e-05
+     }
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-implicit": {
+     "time": 0.043853977000001265,
+     "timers": {
+      "factorization": 0.0001596510000005935,
+      "newtonIncrement": 0.003403496999933253,
+      "integrationFormula": 0.0002952099999795621,
+      "ODE2RHS": 0.03864384400002763,
+      "ODE1RHS": 1.6940000097775965e-05,
+      "AERHS": 1.9930000025425443e-05,
+      "totalJacobian": 0.00013037000000082344,
+      "jacobianODE2": 0.00012904799999802208,
+      "jacobianODE1": 1.8500000109611392e-07,
+      "jacobianAE": 1.4300000117373202e-07,
+      "massMatrix": 5.849999986651255e-07,
+      "reactionForces": 2.0495000075726466e-05,
+      "overhead": 1.8874000009105885e-05,
+      "python": 2.0999998184834112e-08,
+      "visualization": 6.8070000089903715e-06
+     }
+    },
+    "perfAccessFunctionsAD:cable-n200-implicit": {
+     "time": 0.07361143400000003,
+     "timers": {
+      "factorization": 0.0003114049999979329,
+      "newtonIncrement": 0.004897841999962793,
+      "integrationFormula": 0.00036089600000011046,
+      "ODE2RHS": 0.06593484499998326,
+      "ODE1RHS": 1.6539999997178256e-05,
+      "AERHS": 2.8893000049379225e-05,
+      "totalJacobian": 0.000653124999999477,
+      "jacobianODE2": 0.0006476689999992402,
+      "jacobianODE1": 2.0499999919820766e-07,
+      "jacobianAE": 2.559999998652529e-07,
+      "massMatrix": 4.595000000051641e-06,
+      "reactionForces": 2.1820999990040946e-05,
+      "overhead": 2.8205999971220308e-05,
+      "python": 3.099999901223782e-08,
+      "visualization": 9.538000000475222e-06
+     }
+    },
+    "perfAccessFunctionsAD:rigid2D-n200-explicit": {
+     "time": 0.2537789789999998,
+     "timers": {
+      "newtonIncrement": 0.005249512000091272,
+      "integrationFormula": 0.0014247679999925822,
+      "ODE2RHS": 0.24478675099994618,
+      "overhead": 0.00019757699999445322,
+      "visualization": 3.601799994257249e-05
+     }
+    },
+    "perfSolidFEM:tet4-threads1": {
+     "time": 1.5634028340000015,
+     "timers": {
+      "factorization": 0.9676390139999995,
+      "newtonIncrement": 0.21358891900000287,
+      "integrationFormula": 0.00039277900000200816,
+      "ODE2RHS": 0.18692502499997943,
+      "ODE1RHS": 2.7299999842966827e-06,
+      "AERHS": 0.0002955339999886064,
+      "totalJacobian": 0.190939960999998,
+      "jacobianODE2": 0.1893587930000038,
+      "jacobianODE1": 7.289999999215979e-07,
+      "jacobianAE": 0.00020395399999983965,
+      "massMatrix": 0.0013734779999978741,
+      "reactionForces": 0.0025983129999929133,
+      "overhead": 2.418499997958179e-05,
+      "python": 2.0999998184834112e-08,
+      "visualization": 1.042399999562349e-05
+     }
+    },
+    "perfSolidFEM:tet4-threads8": {
+     "time": 1.2495978739999956,
+     "timers": {
+      "factorization": 0.9157235210000039,
+      "newtonIncrement": 0.21129143900000003,
+      "integrationFormula": 0.0004518179999948302,
+      "ODE2RHS": 0.056836998000015626,
+      "ODE1RHS": 4.614000005176422e-06,
+      "AERHS": 3.239600002302723e-05,
+      "totalJacobian": 0.06414416599999839,
+      "jacobianODE2": 0.06257727999999929,
+      "jacobianODE1": 6.049999967672193e-07,
+      "jacobianAE": 0.00018247999999942977,
+      "massMatrix": 0.001380732999997747,
+      "reactionForces": 6.954999998498579e-05,
+      "overhead": 2.423900000536605e-05,
+      "python": 1.0300000496954453e-07,
+      "visualization": 1.0934000002293942e-05
+     }
+    },
+    "perfSolidFEM:tet10-threads1": {
+     "time": 1.2128202600000009,
+     "timers": {
+      "factorization": 0.7441692339999975,
+      "newtonIncrement": 0.20666370100001785,
+      "integrationFormula": 0.0003855570000013131,
+      "ODE2RHS": 0.09798581100000803,
+      "ODE1RHS": 2.2590000057221005e-06,
+      "AERHS": 0.0003093300000145405,
+      "totalJacobian": 0.16006277299999994,
+      "jacobianODE2": 0.1587160549999993,
+      "jacobianODE1": 9.950000006142545e-07,
+      "jacobianAE": 0.0002088689999979465,
+      "massMatrix": 0.0011336539999931006,
+      "reactionForces": 0.002245480000006239,
+      "overhead": 2.5684000007686336e-05,
+      "python": 9.300000414214082e-08,
+      "visualization": 1.0517000013976485e-05
+     }
+    },
+    "perfSolidFEM:tet10-threads8": {
+     "time": 1.0039524100000037,
+     "timers": {
+      "factorization": 0.7149204530000048,
+      "newtonIncrement": 0.20338769500000353,
+      "integrationFormula": 0.0004210389999883546,
+      "ODE2RHS": 0.03716202700001503,
+      "ODE1RHS": 3.2780000012166965e-06,
+      "AERHS": 2.4494000051333842e-05,
+      "totalJacobian": 0.04698819800000109,
+      "jacobianODE2": 0.0456546710000012,
+      "jacobianODE1": 4.520000018715109e-07,
+      "jacobianAE": 0.00018826000000160548,
+      "massMatrix": 0.00114161500000165,
+      "reactionForces": 5.071799996159143e-05,
+      "overhead": 0.0008399850000131437,
+      "python": 1.0200000133409048e-07,
+      "visualization": 1.0453000008681101e-05
+     }
+    }
+   },
+   "totals": {
+    "small": 13.896353006362915,
+    "large": 42.65125560760498,
+    "total": 56.547608613967896
    }
   }
  ]
