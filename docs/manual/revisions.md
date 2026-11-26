@@ -261,6 +261,12 @@ curve contacts, `ObjectJointCurve` on beam and superelement curves, the sliding 
 numerically; before, its Jacobian had the columns of the first patch, and Newton slowed down or failed once the body
 of the surface deformed, e.g. a heavy ball crossing the elements of a soft plate.
 
+**Joints on superelement markers along the Euler parameters** (#3215): `MarkerSuperElementRigid` and
+`MarkerSuperElementPosition` on a superelement with an Euler parameter reference frame (`ObjectFFRFreducedOrder`,
+`ObjectFFRF`) give the derivative along the Euler parameters, which the local Jacobians of the joints and connectors on
+them lacked; their constraint Jacobian is now the derivative of the equations also off the unit sphere, where the
+predictor of a time step puts the parameters.
+
 **`ObjectANCFThinPlate` drawn with `deformationScaleFactor`** (#3756): the plates draw their displacements scaled by
 `visualizationSettings.bodies.deformationScaleFactor`, as the beams and the superelements: the mid surface and the
 slopes of the scaled displacements, the thickness along the normal of these slopes.

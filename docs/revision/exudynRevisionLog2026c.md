@@ -8082,6 +8082,26 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg9-11-17-3"></a>
+### RG9.11.17.3 — MarkerSuperElementRigid: the direction along the Euler parameters (2026-11-26, #3215)
+
+- Maintainer 2026-11-26: the marker was revised since (RG22.2: the rotation modes, the coordinate subset, localHT),
+  so #3215 should be completed; check and do it.
+- Found: the revision did not add GetRadialKinematics or GetVelocity_q; joints and connectors on the marker over an
+  Euler parameter frame missed the derivative along e. A generic joint and a spherical joint on an
+  ObjectFFRFreducedOrder: C_q of the local Jacobian against finite differences of the equations differed by 0.59 of
+  1.96 in the columns of the Euler parameters.
+- Done: `CObjectSuperElement::GetMarkerRadialKinematics` - the frame node's `RigidBodyNodeRadialKinematics` at the
+  point of the marker in the frame, its row placed at the columns of the frame node (first in a coordinate subset,
+  else at the node's place in the object); MarkerSuperElementRigid (any rotation mode: the marker is the frame times
+  the relative rotation R_rel and the point local position + R_rel t, both independent of e) and
+  MarkerSuperElementPosition use it. The case 'SuperElement' of test_connectorInterface.py: C_q to 1e-6 of the
+  differences, and the reaction forces without C_q. Of the suite, modelLibraryTest (3e-11) and
+  markerSuperElementRigidBeamTest (7e-11) changed by the Newton iterations.
+- Not done: dv/dq. It needs the mesh node kinematics at other coordinates than those of the system (#2746) or a
+  derivation per rotation mode, the best fit included; a connector that requests it (friction, rolling) on these
+  markers keeps the numerical differentiation by CSystem, which is correct. Recorded in internals/systemJacobians.md.
+
 <a id="rg24-6-1"></a>
 ### RG24.6.1 — the numerical Jacobian after a switch of the patch (2026-11-26, #3757)
 

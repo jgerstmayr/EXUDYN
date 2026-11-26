@@ -335,6 +335,27 @@ void CMarkerSuperElementRigid::AddGeneralizedForceTorque(const CSystemData& cSys
 	EXUmath::MultMatrixTransposedVectorAdd(temp.rotationJacobian, torque, ode2Lhs);
 }
 
+//! the derivative along the Euler parameters of the reference frame: the marker is the frame times what the mesh nodes
+//! give in it, the point local position + R_rel t and the rotation R_rel R_localHT (R_rel the interface in the frame)
+bool CMarkerSuperElementRigid::GetRadialKinematics(const CSystemData& cSystemData, Vector3D& position_r, Matrix3D& rotation_r, Vector& radial_q) const
+{
+	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber()));
+	Index frameNode;
+	if (!cObject.HasReferenceFrame(frameNode)) { return false; }
+	SuperElementMarkerInterface temp;
+	const SuperElementMarkerInterface& markerInterfaceValid = ValidMarkerInterface(cObject, temp);
+	const Matrix3D relativeRotation = InterfaceRotation(*this, cSystemData, EXUmath::unitMatrix3D, ConfigurationType::Current);
+	Vector3D localVector = cObject.GetMarkerLocalPosition(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors,
+		ConfigurationType::Current);
+	if (HasLocalTranslation(parameters)) { localVector += relativeRotation * parameters.localHT.GetTranslation(); }
+
+	Matrix3D frameRotation_r;
+	if (!cObject.GetMarkerRadialKinematics(markerInterfaceValid, localVector, position_r, frameRotation_r, radial_q)) { return false; }
+	rotation_r = frameRotation_r * relativeRotation;
+	ApplyMarkerLocalRotation(parameters.localHT, rotation_r);
+	return true;
+}
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -244,6 +244,37 @@ checks the prefixed numbers against its own steps)
 - The closed steps go to the log (RG1.7); revision2026c becomes a record. `CLAUDE.md`, `docs/dev/WORKFLOW.md`,
   `planManager.py` and the citations "revision2026c step" of open steps follow ("revision1.15 step").
 
+**The triage of the open issues without a step** (2026-11-26, for the maintainer's decision): the issues raised before
+2026 and kept open as ideas (triage 2026-10-07, revision2026b group RG18), and those of 2026 without a step. *Close*:
+done by later work; *abandon*: CLOSED as not to be done, the reason in it (D13); *1.15 group n*: moved into the plan 1.15
+as a step (or a remark) of that group; *with RGx*: goes along with the open step that carries it.
+
+| issue | what | suggestion | why |
+|---|---|---|---|
+| #0194 | unique names of the rotation Jacobians of nodes and bodies | abandon | the Jacobians were revised in RG9.11 (CNodeODE2::GetRotationJacobian, the access functions of the bodies); a renaming alone gains nothing |
+| #0608 | recommendedStepSize of ObjectContactCoordinate | close | ObjectContactCoordinate::PostNewtonStep recommends the step to the switch |
+| #0737 | ObjectContactCoordinate: a switch close to the start of a step | close | the solver keeps a step at the minimum step size for such a recommendation (#3755); the rest is the switching of the discontinuous iteration as it is |
+| #1032 | ObjectConnectorCoordinateVector: cleanup, user function, Jacobian against the theory | 1.15 group 4 | a check of one item, small; its Jacobian against the numerical one as in test_connectorInterface |
+| #1087 | ANCFBeam3D: all functions (rigid marker, ...) | close | ObjectANCFBeam has the rigid markers, the curve markers (MarkerBeamCurve) and the mass-proportional loads; what is missing would be a new issue |
+| #1139 | C++ user items: which functions are needed | with RG8.9 | |
+| #1140 | C++ user items: automatic registration | with RG8.1 | |
+| #1751, #1767, #1768, #1769 | C++ user functions: injection, registration, a container, PythonUserFunctionBase | with RG8.10, the three later ones closed as parts of #1751 | four notes of one feature |
+| #1415 | CoordinateSpringDamperExt: a flag for the step size recommendation | 1.15 group 4 | small; with the recommendations of the other switching items as in #3755 |
+| #1675 | MainSystem* in the item indices | abandon | the indices stay plain typed numbers; the access goes through mbs, the validated dicts are the interface (CLAUDE.md, What the project is) |
+| #1676 | __getattr__/__setattr__ on the item indices | abandon | as #1675; mbs.GetObject/ModifyObject and the item dicts do it |
+| #1776 | ComputeLinearizedSystem: the paper of Agundez et al. 2024, a bicycle | 1.15 group 13 | an evaluation for the advanced solvers |
+| #1821 | a kinematic solver | 1.15 group 13 | an idea; the inverse kinematics of exudyn.robotics covers the robots |
+| #1822 | inverse dynamics of constrained systems | 1.15 group 13 | an idea; needs the Lagrange multipliers apart from the AE coordinates |
+| #1904 | links to internal data for faster user functions | abandon | the symbolic user functions (exudyn.symbolic) and the C++ user functions (RG8.10) remove the Python calls |
+| #1989 | a force sensor of bodies | 1.15 group 9 | an extension of SensorBody, with the loads as GeneralContact collects them |
+| #2110 | an implicit solver in the local frame | 1.15 group 13 | the Lie group integrators of the solvers are near it; an evaluation first |
+| #2238 | explicit solver: step refinement at divergence | close | with automatic step size a step with infinite coordinates is rejected and repeated with a tenth of the step (#3640, #3641) |
+| #2511 | the ROS examples, untested since 2023 | abandon | each file carries the STATUS note; a port to ROS2 only with somebody who has ROS |
+| #2746 | objects compute from coordinates passed in | 1.15 group 5 | the measured performance step of RG11.7; also what dv/dq of the superelement markers needs (#3215) |
+| #2980 | general markers instead of the Cable2D markers | with RG9.7, to 1.15 group 17 | |
+| #3168 | sparse matrices in the symbolic table of operations | 1.15 group 12 | an idea, after #3176 |
+| #3180 | a sample-and-hold sensor | 1.15 group 9 | kept as an idea without a step, as decided |
+
 ## **CLOSED_RG2** Testing and verification
 
 What the test suite, the examples and pytest do not cover. Open without a step: #2511 (the ROS examples, last run 2023).
@@ -3101,6 +3132,8 @@ CLOSED 2026-11-02 (#3217 resolved, #3201 stays open): dv/dq of the markers and t
 #3215 (maintainer 2026-11-02: MarkerSuperElementRigid will be revised in future, not touched now).
 
 CLOSED 2026-11-02 as a step, not done: #3215 stays open for the revision of MarkerSuperElementRigid.
+
+Done 2026-11-26 (#3215 resolved): GetRadialKinematics of MarkerSuperElementRigid and MarkerSuperElementPosition through the Euler parameter frame (CObjectSuperElement::GetMarkerRadialKinematics); dv/dq not, it needs the evaluation at other coordinates (#2746), the connectors that request it stay numerical; test_connectorInterface.py case SuperElement. [log](exudynRevisionLog2026c.md#rg9-11-17-3)
 
 #### **CLOSED_RG9.11.18** Evaluate the derivatives of M(q) q_tt and of C_q^T lambda by q as options of the Newton Jacobian
 

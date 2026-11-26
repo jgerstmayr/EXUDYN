@@ -320,6 +320,30 @@ def BuildConstraintModel(kind):
             mbs.AddObject(ObjectJointRevolute2D(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyPosition(bodyNumber=b, localPosition=[-0.1, 0, 0]))]))
             mPrevious = mbs.AddMarker(MarkerBodyPosition(bodyNumber=b, localPosition=[0.1, 0, 0]))
             mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=b)), loadVector=[0, -9.81, 0]))
+    elif kind == 'SuperElement': #ObjectFFRFreducedOrder on Euler parameters, held at its faces by a generic joint on
+        #MarkerSuperElementRigid, with a turned and shifted localHT, and a spherical joint on MarkerSuperElementPosition:
+        #C_q along the Euler parameters of the reference frame
+        import os
+        from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface
+        from exudyn.utilities import MarkerSuperElementRigid, MarkerSuperElementPosition, HomogeneousTransformation
+        fem = FEMinterface()
+        fem.LoadFromFile(os.path.join(os.path.dirname(__file__), '../TestModels/testData/netgenTestMesh'), mode='NPZ')
+        xRight = np.max(fem.GetNodePositionsAsArray()[:, 0])
+        faces = [fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0]), fem.GetNodesInPlane([xRight, 0, 0], [1, 0, 0])]
+        weights = [fem.GetNodeWeightsFromSurfaceAreas(nodes) for nodes in faces]
+        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=faces[:1], nEigenModes=4, useSparseSolver=False,
+                                          boundaryNodesWeights=weights[:1])
+        cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=exu.NodeType.RotationEulerParameters)
+        ffrf = cms.AddObjectFFRFreducedOrder(mbs, positionRef=[0.1, 0.2, 0], rotationMatrixRef=RotXYZ2RotationMatrix([0.2, 0.1, 0.3]),
+                                             gravity=[0, -9.81, 0])
+        body = ffrf['oFFRFreducedOrder']
+        mRigid = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=body, meshNodeNumbers=np.array(faces[0]), weightingFactors=weights[0],
+                                                       localHT=HomogeneousTransformation(RotXYZ2RotationMatrix([0.3, -0.2, 0.1]), [0.02, 0.01, -0.03])))
+        mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.1, 0.2, 0])), mRigid],
+                                         constrainedAxes=[1, 1, 1, 1, 0, 1]))
+        mPosition = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=body, meshNodeNumbers=np.array(faces[1]), weightingFactors=weights[1]))
+        mbs.AddObject(ObjectJointSpherical(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=[0.1 + xRight, 0.2, 0])),
+                                                          mPosition], constrainedAxes=[0, 1, 1]))
     else:
         #consistent initial positions: the distance constraint gets a gap of 0.05 between its markers
         inertia = InertiaCuboid(density=1000, sideLengths=[0.2, 0.05, 0.05])
@@ -341,7 +365,8 @@ def BuildConstraintModel(kind):
     return mbs
 
 
-constraintKinds = ['Spherical', 'Distance', 'Revolute2D', 'Coordinate', 'RevoluteZ', 'PrismaticX', 'Prismatic2D', 'Generic', 'GenericSlopes']
+constraintKinds = ['Spherical', 'Distance', 'Revolute2D', 'Coordinate', 'RevoluteZ', 'PrismaticX', 'Prismatic2D', 'Generic', 'GenericSlopes',
+                   'SuperElement']
 
 
 def PerturbedCoordinates(mbs):

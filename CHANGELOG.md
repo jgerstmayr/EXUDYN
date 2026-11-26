@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 874 | 1.13.943 |
+| 1.13 | Newborn | 875 | 1.13.944 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.944** `IMPROVEMENT` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: dv/dq and the direction along the Euler parameters (#3215)
+  - description: MarkerSuperElementRigid provides neither GetVelocity\_q nor GetRadialKinematics, so connectors on it fall back to CSystem or miss the direction along the Euler parameters of the reference node. Decided: deferred until the super element markers are revised.
+  - **notes:** MarkerSuperElementRigid and MarkerSuperElementPosition on a superelement with an Euler parameter reference frame give the derivative along the Euler parameters (GetRadialKinematics), so that the local Jacobians of the joints and connectors on them are the derivatives of their equations also off the unit sphere; dv/dq of these markers is not provided, it needs the mesh node kinematics at other coordinates than those of the system (\#2746): a connector that requests it is differentiated numerically by the system.
+  - date resolved: **2026-11-26 22:06**, date raised: 2026-11-02
 - **1.13.943** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The numerical Jacobian of a connector keeps the coordinates of its old patch or segment after a switch (#3757)
   - description: A connector whose coordinates follow the patch or segment of its marker (ObjectContactSphereSurface on MarkerPlateSurface and MarkerSuperElementSurface, the curve contacts and ObjectJointCurve on beam and superelement curves, the sliding joints) flags UpdateLTGLists after a switch; CSystem::PostNewtonStep then rebuilt the ODE2, ODE1, AE and data lists of the connector, but not the lists of the numerical differentiation (localToGlobalODE2numDiff, ODE1numDiff), so that the numerical Jacobian of the connector had the columns of the coordinates of the first patch. Found with contactSphereDeformableSurfaceTest (b) on a softer plate with a heavier ball: after the switch to the next element Newton contracted only by about 0.5 per iteration (the couplings to the new nodes were missing), the iterations grew with the deformation until the step size was reduced again and again.
   - **notes:** A connector that takes the coordinates of the new patch or segment of its marker after a switch - ObjectContactSphereSurface on plates and meshes, the curve contacts, ObjectJointCurve, the sliding joints - also has them in its numerical Jacobian; before, the Jacobian kept the columns of the first patch, and Newton slowed down or failed on deforming surfaces.

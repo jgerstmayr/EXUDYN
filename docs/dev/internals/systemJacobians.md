@@ -50,7 +50,11 @@ is computed by `ComputeJacobianODE2Connector` in parallel, as it does not touch 
   `dA/de e = 2 (A - I)`, while the marker Jacobians have no such direction (`G e = 0`). The predictor of every time
   step leaves the unit sphere, so the first Newton increment has a part along e: without it rollingCoinPenaltyTest
   needed 12036 instead of 9654 iterations. `CMarker::GetRadialKinematics` gives the derivatives of position and rotation
-  along e and the row `e^T/(e^T e)`; the chains add one force evaluation per Euler parameter marker. For constraints the
+  along e and the row `e^T/(e^T e)`; the chains add one force evaluation per Euler parameter marker. The superelement
+  markers (MarkerSuperElementRigid, MarkerSuperElementPosition) give it through the reference frame
+  (`CObjectSuperElement::GetMarkerRadialKinematics`): the marker is the frame times what the mesh nodes give in it.
+  They have no dv/dq: it needs the kinematics of the mesh nodes at other coordinates than those of the system, and a
+  connector that requests it is differentiated by CSystem. For constraints the
   part goes into the rows of the equations only (`temp.localJacobianAE_ODE2radial`): the reaction forces have none,
   and with it restartFileTest and userJointTest did not converge.
 - **Constraints on rigid markers** (#2884): `ConstraintEquationsDerivativesRigid` (CObjectConnector.cpp) gives the

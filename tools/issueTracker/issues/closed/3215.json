@@ -1,0 +1,16 @@
+{
+  "number": 3215,
+  "title": "MarkerSuperElementRigid: dv/dq and the direction along the Euler parameters",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "priority": "LOW",
+  "effort": "MEDIUM",
+  "description": "MarkerSuperElementRigid provides neither GetVelocity_q nor GetRadialKinematics, so connectors on it fall back to CSystem or miss the direction along the Euler parameters of the reference node. Decided: deferred until the super element markers are revised.",
+  "dateRaised": "2026-11-02",
+  "deadline": "2027-05-01",
+  "dateResolved": "2026-11-26 22:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementRigid and MarkerSuperElementPosition on a superelement with an Euler parameter reference frame give the derivative along the Euler parameters (GetRadialKinematics), so that the local Jacobians of the joints and connectors on them are the derivatives of their equations also off the unit sphere; dv/dq of these markers is not provided, it needs the mesh node kinematics at other coordinates than those of the system (#2746): a connector that requests it is differentiated numerically by the system.",
+  "resolvedInVersion": "1.13.944"
+}

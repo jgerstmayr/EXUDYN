@@ -123,6 +123,22 @@ void CMarkerSuperElementPosition::AddGeneralizedForce(const CSystemData& cSystem
 	EXUmath::MultMatrixTransposedVectorAdd(temp.positionJacobian, force, ode2Lhs);
 }
 
+//! the derivative along the Euler parameters of the reference frame at the weighted position of the mesh nodes; the
+//! marker has no orientation
+bool CMarkerSuperElementPosition::GetRadialKinematics(const CSystemData& cSystemData, Vector3D& position_r, Matrix3D& rotation_r, Vector& radial_q) const
+{
+	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(GetObjectNumber()));
+	Index frameNode;
+	if (!cObject.HasReferenceFrame(frameNode)) { return false; }
+	SuperElementMarkerInterface temp;
+	const SuperElementMarkerInterface& markerInterfaceValid = ValidMarkerInterface(cObject, temp);
+	const Vector3D localVector = cObject.GetMarkerLocalPosition(markerInterfaceValid, parameters.meshNodeNumbers, parameters.weightingFactors,
+		ConfigurationType::Current);
+	if (!cObject.GetMarkerRadialKinematics(markerInterfaceValid, localVector, position_r, rotation_r, radial_q)) { return false; }
+	rotation_r.SetAll(0.);
+	return true;
+}
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

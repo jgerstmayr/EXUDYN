@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.943.dev1
+- Exudyn version = 1.13.944.dev1
 - last change = 2026-11-26
 - Number of issues = 3758
-- Number of resolved issues = 3720 (943 in current version)
+- Number of resolved issues = 3721 (944 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9058,9 +9058,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: jointLoadUserFunctionList and createJointTorqueLoads are tested by serialRobotTest.py and movingGroundRobotTest.py. Decided: when the deprecation period ends they are removed and the two test models move to SetControl.
   - **remarks:** deferred until 2027-01-01 (Claude-JG, 2026-11-09): the arguments are deprecated with a warning by \#3386, one release before 2027 contains both, then they are removed
   - date raised: 2026-11-08
-- `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` MarkerSuperElementRigid: dv/dq and the direction along the Euler parameters (#3215)
-  - description: MarkerSuperElementRigid provides neither GetVelocity\_q nor GetRadialKinematics, so connectors on it fall back to CSystem or miss the direction along the Euler parameters of the reference node. Decided: deferred until the super element markers are revised.
-  - date raised: 2026-11-02
 - `EXTENSION` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests (#3200)
   - description: For the advanced tests of the uniform evaluation on the GPU (revision2026c group RG14): user items of exudyn.symbolics.userItems that reproduce ObjectJointGeneric (free axes, so equations lambda = 0), ObjectConnectorHydraulicActuatorSimple (ODE1 pressures coupled with the ODE2 coordinates), ObjectConnectorReevingSystemSprings (a rope over several sheaves of rigid markers) and ObjectFFRFreducedOrder (modal coordinates, a large constant mass matrix and the quadratic velocity vector), each checked against the built-in item. Decided: low priority, after the symbolic core features; not a next step.
   - **remarks:** revision2026c step RG14.6.1 (2026-11-11): the evaluation of the user items, extended to the contact primitives sphere-triangle, cylinder-triangle, cylinder-cylinder and cylinder-sphere, the 3D geometrically exact beam, the kinematic tree and ObjectConnectorRollingDiscPenalty, in docs/dev/design/userItems2.md: per item the user item kind, the needed interface extension, effort and order.

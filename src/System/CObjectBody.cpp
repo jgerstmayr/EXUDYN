@@ -277,6 +277,32 @@ void CObjectSuperElement::GetReferenceFrame(Vector3D& framePosition, Matrix3D& f
 	}
 }
 
+//! the frame node's derivative along its Euler parameters as RigidBodyNodeRadialKinematics, its row radial_q placed at
+//! the columns of the frame node in the marker's Jacobians: first in a coordinate subset, else at the node's place among
+//! the coordinates of the object; no allocation once radial_q has its size
+bool CObjectSuperElement::GetMarkerRadialKinematics(const SuperElementMarkerInterface& markerInterface, const Vector3D& localVector,
+	Vector3D& position_r, Matrix3D& frameRotation_r, Vector& radial_q) const
+{
+	Index frameNode;
+	if (!HasReferenceFrame(frameNode)) { return false; }
+	if (!(GetCNode(frameNode)->GetType() & Node::RotationEulerParameters)) { return false; }
+	const CNodeRigidBody& node = *(const CNodeRigidBody*)GetCNode(frameNode);
+	frameRotation_r = 2. * (node.GetRotationMatrix() - EXUmath::unitMatrix3D);
+	position_r = frameRotation_r * localVector;
+
+	Index offset = node.GetNumberOfDisplacementCoordinates();
+	if (!markerInterface.HasCoordinateSubset())
+	{
+		for (Index i = 0; i < frameNode; i++) { offset += GetCNode(i)->GetNumberOfODE2Coordinates(); }
+	}
+	radial_q.SetNumberOfItems(markerInterface.HasCoordinateSubset() ? markerInterface.globalODE2Coordinates.NumberOfItems() : GetODE2Size());
+	radial_q.SetAll(0.);
+	const CSVector4D e = node.GetRotationParameters();
+	const Real ee = e * e;
+	for (Index k = 0; k < e.NumberOfItems(); k++) { radial_q[offset + k] = e[k] / ee; }
+	return true;
+}
+
 void CObjectSuperElement::InitializeMarkerInterface(const ArrayIndex& meshNodeNumbers, const Vector& weightingFactors, bool computeRotation,
 	Index rotationApproach, SuperElementMarkerInterface& markerInterface) const
 {

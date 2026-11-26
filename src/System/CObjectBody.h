@@ -342,6 +342,12 @@ public:
 	void GetReferenceFrame(Vector3D& framePosition, Matrix3D& frameRotationMatrix, Vector3D& frameVelocity,
 		Vector3D& frameAngularVelocityLocal, ConfigurationType configuration) const;
 
+	//! the derivative along the Euler parameters of a reference frame on an Euler parameter node, for a marker on the
+	//! mesh nodes (CMarker::GetRadialKinematics): of the point frame position + A localVector and of the frame rotation A,
+	//! dA/de e = 2 (A - I); radial_q in the columns of the marker's Jacobians; false without such a frame
+	bool GetMarkerRadialKinematics(const SuperElementMarkerInterface& markerInterface, const Vector3D& localVector,
+		Vector3D& position_r, Matrix3D& frameRotation_r, Vector& radial_q) const;
+
 	//! get extended output variable types for multi-nodal objects with mesh nodes
 	virtual OutputVariableType GetOutputVariableTypesSuperElement(Index meshNodeNumber) const
 	{ CHECKandTHROWstring("ERROR: illegal call to CObjectSuperElement::GetOutputVariableTypesSuperElement"); return OutputVariableType::_None;}
