@@ -9,7 +9,7 @@ be taken outside Exudyn:
 - **symbolic user functions**: a Python user function recorded once and then computed in C++;
 - **user items**: bodies, nodes, markers, connectors and joints whose behaviour is written in Python, with the same
   interface to the system as the built-in items;
-- the **symbolic solvers**: the explicit and the generalized-alpha solver of Exudyn written in Python, for the
+- the **symbolic solvers**: the explicit and the generalized-alpha solver of Exudyn written in Python and the advanced solvers (`SolveTrapezoidalGGL`, `SolveImplicitRungeKutta`), for the
   symbolic system.
 
 ```{toctree}

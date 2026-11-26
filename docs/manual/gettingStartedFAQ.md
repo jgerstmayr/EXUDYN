@@ -41,7 +41,7 @@ is what most answers need to start from, see {ref}`sec-commandline`.
 
   - ... and similar messages with: ModuleNotFoundError, Warning, with AVX2, without AVX2
   - A known reason is that your CPU **does not support AVX2**, while Exudyn is compiled with the AVX2 option (modern Intel Core-i3, Core-i5 and Core-i7 processors as well as AMD processors, especially Zen and Zen-2 architectures should have no problems with AVX2; however, low-cost Celeron, Pentium and older AMD processors do **not** support AVX2, e.g.,  Intel Celeron G3900, Intel core 2 quad q6600, Intel Pentium Gold G5400T; check the system settings of your computer to find out the processor type; typical CPU manufacturer pages or Wikipedia provide information on this).
-  - **solution**: since Exudyn 1.12 there is nothing to do: the regular module `exudynCPP` is compiled for the baseline instruction set on every platform and runs on a CPU without AVX2. Only the optional `exudynCPPfast` module, which you get by setting `sys.exudynFast = True` before importing Exudyn, uses AVX2; that request is silently ignored on a CPU which does not support it. The separate `exudynCPPnoAVX` module and the `sys.exudynCPUhasAVX2` switch no longer exist.
+  - **solution**: there is nothing to do: the regular module `exudynCPP` is compiled for the baseline instruction set on every platform and runs on a CPU without AVX2. Only the optional `exudynCPPfast` module, which you get by setting `sys.exudynFast = True` before importing Exudyn, uses AVX2; that request is silently ignored on a CPU which does not support it.
   - you can also compile for your specific Python version without AVX if you adjust the `setup.py` file in the `main` folder.
   - The `ModuleNotFoundError` may also happen if something went wrong during installation (paths, problems with Anaconda, ..) $\ra$ very often a new installation of Anaconda and Exudyn helps.
 
@@ -81,7 +81,7 @@ is what most answers need to start from, see {ref}`sec-commandline`.
 
  **Typical solver errors**:
 
-- A failed `SolveDynamic` or `SolveStatic` raises an exception that carries the whole message (#1977):
+- A failed `SolveDynamic` or `SolveStatic` raises an exception that carries the whole message:
 
   - if the solver stops by itself - the Newton iteration does not converge, the step size reached its minimum - it
     raises `exudyn.SolverError` with what the solver reports, e.g.
@@ -218,8 +218,7 @@ is what most answers need to start from, see {ref}`sec-commandline`.
 
 6. Why does **type auto completion** / intellisense not work for mbs (MainSystem)?
 
-  - in earlier versions of Exudyn type completion did not work properly for more complex structures
-  - since version 1.6.103 type completion works for most functions, types and structures: tested in Spyder 5.2.2 and Visual Studio Code 1.78.1); with an added stub file (.pyi) the standard type completion fetches information about structures or functions; this even works for example with `SC.visualizationSettings.bodies.kinematicTree.showJointFrames`. If you still have problems, try to restart your environment / computer or switch to a different version, and create an issue on GitHub.
+  - type completion works for most functions, types and structures: tested in Spyder 5.2.2 and Visual Studio Code 1.78.1); with an added stub file (.pyi) the standard type completion fetches information about structures or functions; this even works for example with `SC.visualizationSettings.bodies.kinematicTree.showJointFrames`. If you still have problems, try to restart your environment / computer or switch to a different version, and create an issue on GitHub.
 
 7. How to add graphics?
 

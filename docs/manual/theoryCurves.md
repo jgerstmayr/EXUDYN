@@ -141,7 +141,7 @@ coordinates of the neighbouring elements as well. `FEMinterface.CurveSamples` em
 should be about as far apart as the elements are large, as a curve through denser samples follows the kinks of the
 element field.
 
-`ObjectANCFBeam`, `ObjectBeamGeometricallyExact` and the plates have no curve marker.
+The plates have no curve marker.
 
 ## The segment as a state of the user
 

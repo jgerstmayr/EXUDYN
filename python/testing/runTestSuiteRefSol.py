@@ -499,24 +499,6 @@ def TestExamplesReferenceSolution():
         'velocityVerletTest.py':4.365184132226787,                  #2024-10-07
         }
 
-    #++++++++++++++++++++
-    #special solutions for 32bit:
-    import platform
-    if platform.architecture()[0] != '64bit':
-        #refSol['ACNFslidingAndALEjointTest.py']=-4.426403043824947 #works now with original value: 22-09-2021
-        refSol['genericODE2test.py']=0.0360454634988472, #before 2021-12-02: 0.036045463499109365
-        refSol['heavyTop.py']=33.42312575172905, #before 2021-12-02: 33.42312575176021
-        #refSol['objectFFRFreducedOrderTest.py']=0.026776166340291847 #changes due to eigenvalue solver
-        #refSol['scissorPrismaticRevolute2D.py']=27.202556489044472 #not needed with updated 64bit solution
-        #refSol['serialRobotTest.py']=0.7712176106962295 #works now with original value: 22-09-2021
-        refSol['connectorRigidBodySpringDamperTest.py']=0.18276224743611413, #before 2021-12-02: 0.1827622474328367
-
-
-    #add new reference values here (only uses new solver):
-    refSol['sensorUserFunctionTest.py'] = 45
-
-
-
     return refSol
 
 

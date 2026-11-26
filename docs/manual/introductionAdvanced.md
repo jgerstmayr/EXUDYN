@@ -190,7 +190,7 @@ All graphics objects are defined by a `GraphicsData` structure.
 Note that currently the visualization is based on a very simple and ancient OpenGL implementation, as there is currently no simple platform independent alternative. However, most of the heavy load triangle-based operations are implemented in C++ and are realized by very efficient OpenGL commands. However, note that the number of triangles to represent the object should be kept in a feasible range ($<1000000$) in order to obtain a fast response of the renderer.
 
 Many objects include a `GraphicsData` dictionary structure for definition of attached visualization of the object.
-Note that objects expect a list of `GraphicsData`, which can be produced with `exudyn.graphics. ...` functions (until Exudyn 1.8.33 with `GraphicsData...(...)`, which are now deprecated).
+Note that objects expect a list of `GraphicsData`, which can be produced with `exudyn.graphics. ...` functions.
 Note that if reading out the `GraphicsData` from the object again, it usually has a different structure sorted by types of `GraphicsData`.
 Typically, you can use primitives (cube, sphere, ...) or {ref}`STL <STL>` data to define the objects appearance.
 `GraphicsData` dictionaries can be created with functions provided in the utility module `exudyn.graphics`, see {ref}`sec-module-graphics`.
@@ -284,8 +284,8 @@ GraphicsData `'type' = 'TriangleList'` draws a mesh with flat triangles for give
 | edges | array | [] | the edges drawn on the triangle mesh as rows of 2 point indices, $n_{lines} \times 2$ |
 | edges3 | array | [] | quadratic (curved) edges, rows [p0, p1, m01] of three point indices: the end points, then the mid point - the order of `triangles6`; for feature edges on a surface of 6-node triangles, such as the rim of a cylinder; drawn as the quadratic lines of `Lines`, in `edgeColor` |
 | edgeColor | list | [0,0,0,1] | list of 4 floats to define RGB-color and transparency of edges |
-| texture | str | none | the name of a texture added before with `SC.renderer.AddTexture(...)`; the triangles are drawn with it, multiplied with the colors of their points unless the texture has `exu.TextureFlags.Replace`; 6-node triangles with a texture are drawn as the four flat triangles on their nodes (#3030) |
-| textureCoordinates | array | mandatory with texture | the coordinates (u, v) of each point in the texture as rows, $n \times 2$; (0, 0) is the bottom left and (1, 1) the top right corner of the image, values outside repeat the image unless it has `exu.TextureFlags.Clamp`; a point with nan has none, and its triangles are drawn without the texture, as `graphics.MergeTriangleLists` gives the points of a list without texture (#3031) |
+| texture | str | none | the name of a texture added before with `SC.renderer.AddTexture(...)`; the triangles are drawn with it, multiplied with the colors of their points unless the texture has `exu.TextureFlags.Replace`; 6-node triangles with a texture are drawn as the four flat triangles on their nodes |
+| textureCoordinates | array | mandatory with texture | the coordinates (u, v) of each point in the texture as rows, $n \times 2$; (0, 0) is the bottom left and (1, 1) the top right corner of the image, values outside repeat the image unless it has `exu.TextureFlags.Clamp`; a point with nan has none, and its triangles are drawn without the texture, as `graphics.MergeTriangleLists` gives the points of a list without texture |
 
 (sec-graphicsdata-example)=
 ### GraphicsData: an example of all types
@@ -447,7 +447,6 @@ To finally check if the GLFW renderer also runs via julia, just use:
 
 For the full range of possibilities, see [github.com/JuliaPy/PyCall.jl](https://github.com/JuliaPy/PyCall.jl).
 
-(sec-overview-advanced-interactwithcodes)=
 (sec-advanced-cppcore)=
 ## The C++ core
 
@@ -472,6 +471,7 @@ generators that write parts of them, and the history that says why something is 
 
 Building Exudyn from source is {ref}`sec-install-installinstructions`.
 
+(sec-overview-advanced-interactwithcodes)=
 ## Interaction with other codes
 
 Interaction with other codes and computers (E.g., MATLAB or other C++ codes, or other Python versions)

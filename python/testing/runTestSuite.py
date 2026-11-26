@@ -418,12 +418,6 @@ if TSScope.runTestExamples:
             #special factor for some examples which make problems, e.g., due to sparse
             #eigenvalue solver; maintained as data in runTestSuiteRefSol.py
             TSScope.testTolFact = TSScope.testTolFactors.get(TSScope.file, 1)
-
-            if platform.architecture()[0] != '64bit': #32 bits makes problems
-                if TSScope.file == 'serialRobotTest.py':
-                    TSScope.testTolFact = 1e7 #error=1e-7
-                elif TSScope.file == 'ACNFslidingAndALEjointTest.py':
-                    TSScope.testTolFact = 50
     
     
             #compute error from reference solution

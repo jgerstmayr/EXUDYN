@@ -134,8 +134,8 @@ Items whose behaviour is written in user functions - a body, a node, a connector
   as an expression, which C++ evaluates without calling Python - at about the cost of the built-in force laws, and in
   the threads of the parallel loops; how to write and check one is {ref}`sec-symbolicuserfunctions`.
 
-`exudyn.special.deprecations.userFunctionListArguments = True` gives the vector and matrix arguments as lists, as before
-version 1.13.104, for scripts that change them or add lists to them; it is deprecated and removed in 2031 (#3008).
+`exudyn.special.deprecations.userFunctionListArguments = True` gives the vector and matrix arguments as lists,
+for scripts that change them or add lists to them; it is deprecated and removed in 2031.
 
 (sec-overview-basics-seeingthemodel)=
 ## Seeing the model

@@ -30,7 +30,7 @@ Thanks for your contribution!
 <!-- the toctree stands here, at the top level of the page: a toctree places its entries
      where the directive is, and at the end of the document that is INSIDE the last
      section - which is how the installation instructions ended up under "Further
-     notes" in the sidebar (#2646) -->
+     notes" in the sidebar -->
 ```{toctree}
 :maxdepth: 2
 

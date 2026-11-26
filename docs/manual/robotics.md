@@ -19,7 +19,7 @@ without and with blending at the corners; raytraced, from the example staubliTX2
 | module | what it has |
 |---|---|
 | `exudyn.robotics` (roboticsCore) | `Robot` with `RobotLink`, `RobotBase`, `RobotTool`: the description of a robot, its models, its control, its sensors, saving and loading; `StdDH2HT`, `ModDHKK2HT` |
-| `exudyn.robotics.models` | the Puma560, UR5, Franka Emika Panda, Stäubli TX2-90L and a 3R manipulator as dictionaries, with masses, inertias, joint limits, named configurations and, where known, friction; `LinkDict2Robot` |
+| `exudyn.robotics.models` | the Puma560, UR5, UR10, Franka Emika Panda, KUKA LBR iiwa 14, Stäubli TX2-90L, a 3R manipulator and the quadruped ANYmal B as dictionaries, with masses, inertias, joint limits, named configurations and, where known, friction; `LinkDict2Robot` |
 | `exudyn.robotics.motion` | `Trajectory` and its profiles: point-to-point motions in joint space (constant acceleration, synchronized with limits, polynomials), and paths of the tool (linear, circular, screw, splines), blended |
 | `exudyn.robotics.navigation` | path planning among known obstacles: RRT-Connect for serial robots, an occupancy grid with A\* and pure pursuit for mobile robots, see {ref}`sec-robotics-planning` |
 | `exudyn.robotics.urdfImport` | robots and their meshes from URDF files, through the Robotics Toolbox for Python, and the meshes alone without it |
@@ -122,13 +122,13 @@ packagePath)` for a URDF or xacro file of a ROS package, and `GetURDFrobotData` 
 links of fixed joints are added to the joint link above them, and a flipped joint keeps its coordinate in a link
 frame turned by `flipHT`. The visuals are the meshes and the boxes, cylinders and spheres of the URDF; `baseLinkNames`
 names the links fixed to the base; the links are taken with each parent before its children, whatever their order in
-the file (#3393). The import gives the kinematics of the toolbox for the robots of its data and of the robot
+the file. The import gives the kinematics of the toolbox for the robots of its data and of the robot
 data sets tried (KUKA, Stäubli, ANYmal, Spot, a Mars rover). Many URDF files have no masses or inertias, which a
 dynamic model needs: every link reports the problems of its mass and inertia, `densityForInertiaEstimation` gives a link without inertial data those of the solid of its meshes, with one overall density of about 1000 kg/m^3 as a mesh tells nothing of the interior, and `CompleteInertiasFromMeshes` completes partly given data as an estimate and makes it physical. Textured meshes (.dae, .obj) are drawn with
 their texture. The models of `robotics.models` run without the toolbox and without files: `ManipulatorUR5`, `ManipulatorFrankaEmikaPanda`, `ManipulatorUR10`,
-`ManipulatorKukaLBRiiwa14`, `ManipulatorStaubliTX2_90L` and `QuadrupedANYmalB` hold the values of their URDF in its joint frames, the first two with `useDH=True` also the DH parameters; `RobotModelDictFromData` writes such a list of links from the imported data. The UR5, the Panda and the TX2-90L have simple collision shapes, one or two capsules per link in `'collisionShapes'`, by `FitCapsulesToMesh` (#3373, #3374, #3375, #3382). `Robot.GetCollisionModel(obstacles)` gives the collision check of the robot in C++, from the shapes of its links, for path planning (#3380). `Robot.CreateKinematicTree(mbs, floatingBase=inertia)` puts the tree on a free rigid body, the base of legged and mobile robots, as in `python/Examples/robotics/quadrupedsFloatingBase.py` (#3359). With `userItemCreator=UserItemCreator(mbs)` the robot is the user kinematic tree of {ref}`sec-useritemcreator`, also on a floating base (on Euler parameters): recorded by `creator.Record()`, taken by the {ref}`symbolic system <sec-symbolicsystem>`, and with `PreStepControl` and `AddSensors` as for `ObjectKinematicTree` (#3519). `ReduceURDFrobotData` leaves out joints and links in these data, such as the fingers of a gripper: a locked joint merges its link into the link above with its mass and inertia, a removed link goes with all below it (#3372). `RobotFromURDFdata` creates the `Robot` from these data, with the joint limits, the tool frame of the
+`ManipulatorKukaLBRiiwa14`, `ManipulatorStaubliTX2_90L` and `QuadrupedANYmalB` hold the values of their URDF in its joint frames, the first two with `useDH=True` also the DH parameters; `RobotModelDictFromData` writes such a list of links from the imported data. The UR5, the Panda and the TX2-90L have simple collision shapes, one or two capsules per link in `'collisionShapes'`, by `FitCapsulesToMesh`. `Robot.GetCollisionModel(obstacles)` gives the collision check of the robot in C++, from the shapes of its links, for path planning. `Robot.CreateKinematicTree(mbs, floatingBase=inertia)` puts the tree on a free rigid body, the base of legged and mobile robots, as in `python/Examples/robotics/quadrupedsFloatingBase.py`. With `userItemCreator=UserItemCreator(mbs)` the robot is the user kinematic tree of {ref}`sec-useritemcreator`, also on a floating base (on Euler parameters): recorded by `creator.Record()`, taken by the {ref}`symbolic system <sec-symbolicsystem>`, and with `PreStepControl` and `AddSensors` as for `ObjectKinematicTree`. `ReduceURDFrobotData` leaves out joints and links in these data, such as the fingers of a gripper: a locked joint merges its link into the link above with its mass and inertia, a removed link goes with all below it. `RobotFromURDFdata` creates the `Robot` from these data, with the joint limits, the tool frame of the
 link named by `toolLinkName` and, from the URDF file, the friction of its joints. The example serialRobotURDF.py builds
-robots this way. With `collision=True`, `GetURDFrobotData` also reads the `<collision>` elements (box, cylinder, sphere, mesh), and `RobotFromURDFdata` makes them the collision shapes of the links and of the base (#3382): a mesh is turned into up to two capsules by `FitCapsulesToMesh`, or into its convex hull. `robot.SaveToHDF5` keeps all of this, so that the robot loads without the toolbox; the test model urdfRobotHDF5Test.py loads a small robot of a URDF
+robots this way. With `collision=True`, `GetURDFrobotData` also reads the `<collision>` elements (box, cylinder, sphere, mesh), and `RobotFromURDFdata` makes them the collision shapes of the links and of the base: a mesh is turned into up to two capsules by `FitCapsulesToMesh`, or into its convex hull. `robot.SaveToHDF5` keeps all of this, so that the robot loads without the toolbox; the test model urdfRobotHDF5Test.py loads a small robot of a URDF
 file read with `densityForInertiaEstimation` and `CompleteInertiasFromMeshes` this way.
 
 (sec-robotics-planning)=
@@ -162,14 +162,14 @@ construction: `excludeCollidingAt=q` leaves out the pairs that overlap at a free
   velocity along the path is the largest one that the velocity and acceleration limits of the joints allow - slower in
   the curves, without stopping at the waypoints (a time-optimal parametrization of the path). The rounded path leaves
   the checked edges, so it is checked again, and the rounding is made smaller where it would come closer than the
-  margin (#3397). `Trajectory.FromWaypoints` instead blends point-to-point motions, which accelerate and decelerate
+  margin. `Trajectory.FromWaypoints` instead blends point-to-point motions, which accelerate and decelerate
   on each edge.
 
 The straight lines in joint space are curves of the tool. The example `pathPlanningUR5.py` plans one UR5 past a wall,
 out of a shelf into another compartment, or through a window, and a second one beside it from a pocket in front of it,
 beneath a plate, onto a column behind it; its obstacles are boxes, a cylinder, a capsule, a sphere, a cone and the
 convex hull of points - every `ConvexShape` can be an obstacle. The configurations of pick and place come from the
-analytic inverse kinematics, the free one nearest to a reference (#3408).
+analytic inverse kinematics, the free one nearest to a reference.
 
 ```{figure} /docs/figures/robotPathPlanningUR5.png
 :width: 500px

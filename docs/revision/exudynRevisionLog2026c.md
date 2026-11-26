@@ -8082,6 +8082,33 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg1-5"></a>
+### RG1.5 — the cleanup review before the release (2026-11-26)
+
+- The review in four parts, read against the code: docs/dev and its internals; the design notes, docs/howTo, CLAUDE.md
+  and definitions/README.md; the manual pages changed since 1.13; the tests, the tools and the deprecations.
+- Fixed: 112 plain issue citations removed from 15 manual pages (kept: the limitations in solver.md and
+  symbolicUserFunctions.md); theoryModal.md (ComputeEigenmodes instead of the non-existing ComputeEigenFrequencies, the
+  RBE3 placeholder replaced by the RBE3 interface, ObjectJointGeneric, excludeRigidBodyModes and
+  excludeRigidBodyMotion), theoryCurves.md (the 3D beams have curve markers), solver.md (ObjectKinematicTree has the
+  mass matrix derivative, ObjectJointSliding left out of the list, a placeholder, time-relative wording), the history
+  phrases of GUI.md, gettingStartedFAQ.md, introductionAdvanced.md, introductionBasics.md, performanceErrors.md,
+  symbolicUserFunctions.md; the robot models of robotics.md; the advanced solvers in symbolic.md; a wrong reference in
+  theory.md and a misplaced label in introductionAdvanced.md. In docs/dev: the counts and class names of
+  ARCHITECTURE.md, a dozen stale or historical places of WORKFLOW.md (the environments, the issue paths, the counting
+  of the version, the generators, the test command, the commit template), the docmeta path in CODING_STYLE.md, D6
+  marked superseded; CLAUDE.md (the groups, the tracker verbs, venvP315); condaEnvironments.md (--py all);
+  definitions/README.md (the pybind files). The test suite: the dead 32-bit references and tolerances, a duplicate
+  reference.
+- Raised, as sub-steps RG1.5.1 to RG1.5.6: the issue numbers of the item and structure descriptions (#3759), the
+  internals of the mechanisms since 1.13 (#3760), the design notes and the rest of the developer documents (#3761; the
+  served notes solutionStorage.md and warnings.md are removed only with the maintainer's approval), the AVX2
+  references and the lists of the suite (#3762), the undeclared C++ deprecations (#3763), the duplicated sections of
+  the manual (#3764).
+- No deprecation is due before 2027. The slowest test models (serial, V1.13.943): interfaceSpringDamperFFRFTest 85 s,
+  contactSphereDeformableSurfaceTest 62 s, interfaceJointFFRFTest 33 s, the others below 15 s. 754 untracked logs in
+  python/logs (1.13.3 to 1.13.943) wait to be archived after the release, as those of 1.11 and 1.12.
+
 <a id="rg22-1-29"></a>
 ### RG22.1.29 — the surface triangles of hexahedra outward (2026-11-26, #3758)
 

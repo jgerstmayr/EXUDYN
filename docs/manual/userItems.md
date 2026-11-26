@@ -66,7 +66,7 @@ built-in force, a symbolic one 0.06 µs.
 
 - **Equations of motion** $\Mm\, \ddot\qv = \fv + \fv_{loads}$ from `massMatrixUserFunction` and `forceUserFunction`;
   with `constantMassMatrix=True` the mass matrix is computed once and kept. The Jacobian is computed numerically. A
-  static problem needs no `massMatrixUserFunction`; without it, a dynamic solver and the kinetic energy raise (#3104).
+  static problem needs no `massMatrixUserFunction`; without it, a dynamic solver and the kinetic energy raise.
 - **The body interface** from `positionUserFunction` and `positionJacobianUserFunction` - and for rigid markers
   `rotationMatrixUserFunction` and `rotationJacobianUserFunction`: MarkerBodyPosition, MarkerBodyRigid, SensorBody, the
   loads on them and every connector work on the body.
@@ -81,7 +81,7 @@ built-in force, a symbolic one 0.06 µs.
 
 With more than one thread (`simulationSettings.parallel.numberOfThreads`), a user item whose user functions are all
 symbolic is computed in the threads of the parallel loops, as are the connectors and loads on it; a user item with a
-Python user function, and what depends on it, is computed in the main thread (#2978). The renderer draws the user
+Python user function, and what depends on it, is computed in the main thread. The renderer draws the user
 items and what depends on them in the main thread.
 
 ## A user connector and its markers
@@ -89,14 +89,14 @@ items and what depends on them in the main thread.
 The forceUserFunction of ObjectConnectorUser gets the frame and the twist of each of its two markers, `(mbs, t,
 itemNumber, HT0, twist0, HT1, twist1, dataCoordinates, parameters)`: `HT0.translation` is the global position of marker
 0, `HT0.rotation` its rotation matrix, `twist0.velocity` and `twist0.angularVelocity` its global velocities, an
-{ref}`exudyn.HT <sec-ht>` and an {ref}`exudyn.Twist <sec-twist>` (#3183). It returns the global forces on them,
+{ref}`exudyn.HT <sec-ht>` and an {ref}`exudyn.Twist <sec-twist>`. It returns the global forces on them,
 `[f0, f1]`, or with `exu.MarkerType.Orientation` in `requestedMarkerType` also the torques, `[f0, m0, f1, m1]`; the
 connector applies them through the marker Jacobians. It is the form for spring-dampers, bushings and contacts of two
-points, and it can be recorded as symbolic user function (#3119): the recording passes a `kinematics.HT` and a
+points, and it can be recorded as symbolic user function: the recording passes a `kinematics.HT` and a
 `kinematics.Twist` with the same methods, `HT0.Relative(HT1)` the frame of marker 1 seen from marker 0,
 `kinematics.RelativeTwist(HT0, twist0, HT1, twist1)` its velocity; `twist1 - twist0` is the difference of the
 velocities and of the angular velocities, and `kinematics.LocalTwist(HT0, twist1 - twist0)` that difference in the
-frame of marker 0, as the built-in connectors take the relative velocity (#3235).
+frame of marker 0, as the built-in connectors take the relative velocity.
 
 For forces at points that the function computes itself, the markerAccessUserFunction of ObjectConnectorUser gets
 `markers`, one {ref}`ConnectorMarker <sec-connectormarker>` per marker of `markerNumbers`, of any number and type. It
@@ -107,43 +107,43 @@ A contact can so search the closest point on a flexible body and act there; user
 ANCF cable this way. A ConnectorMarker is valid during the call only, and this function cannot be recorded, as it
 returns no result. `requestedMarkerType`, e.g.
 `exu.MarkerType.Position | exu.MarkerType.Orientation`, makes Assemble refuse markers that do not provide these types
-(#3105). ObjectJointUser needs no such parameter: it always takes two rigid markers.
+. ObjectJointUser needs no such parameter: it always takes two rigid markers.
 
 With a NodeGenericData as `nodeNumber`, the user functions get its `dataCoordinates`, the state of a contact or of
 friction, and a `postNewtonStepUserFunction(mbs, t, itemNumber, markers, dataCoordinates, dataCoordinatesStartOfStep,
 parameters)` updates them after each Newton iteration: it returns `(dataCoordinates, discontinuousError)` or, with a
-step size the solver shall reduce to, `(dataCoordinates, discontinuousError, recommendedStepSize)` (#3102).
+step size the solver shall reduce to, `(dataCoordinates, discontinuousError, recommendedStepSize)`.
 userConnectorContactTest.py writes the contact of ObjectContactSphereSphere this way.
 
 ## A user joint and a user marker
 
 ObjectJointUser constrains two rigid markers by `constraintUserFunction(mbs, t, itemNumber, HT0, HT1, parameters)`, the
-frames of the markers as `exudyn.HT` (#3183), which returns `numberOfConstraints` equations; their derivative by the
+frames of the markers as `exudyn.HT`, which returns `numberOfConstraints` equations; their derivative by the
 translations and rotation increments of the markers is given by `jacobianUserFunction`, which an active joint needs -
-a constraint Jacobian approximated numerically gives artifacts (#3101) -, and the Lagrange multipliers are the reaction
-forces (#2976). userJointTest.py writes a screw joint over several turns: the coupling of angle and translation is
+a constraint Jacobian approximated numerically gives artifacts -, and the Lagrange multipliers are the reaction
+forces. userJointTest.py writes a screw joint over several turns: the coupling of angle and translation is
 written periodic, as $\sin(\varphi - x/h) = 0$, because an angle computed by `atan2` jumps by $2\pi$ at half a turn and
-gives no continuous constraint beyond it (#3100). `JointJacobianUserFunction(constraintUserFunction)` of
+gives no continuous constraint beyond it. `JointJacobianUserFunction(constraintUserFunction)` of
 `exudyn.symbolics.userItems` gives the jacobianUserFunction from the constraint function, the derivative of the
 constraints of the varied frames, `A -> (I + skew(theta)) A` and `p -> p + dp`, at zero
 variation, by `esym.Jacobian`; it computes numbers and is recorded, if the constraint function computes with both, as
-with `exudyn.symbolics.kinematics` (#3235). symbolicJointJacobianTest.py writes the screw joint so.
+with `exudyn.symbolics.kinematics`. symbolicJointJacobianTest.py writes the screw joint so.
 
 MarkerBodyUser is a marker on any number of bodies: its `positionUserFunction(mbs, t, itemNumber, qRef, qTotal, q_t,
 parameters)` gets the coordinates of the nodes of these bodies, body by body, and every built-in connector, joint, load
-and sensor acts at that point (#3065). `providedMarkerType` says what it provides: `exu.MarkerType.Position`, the
+and sensor acts at that point. `providedMarkerType` says what it provides: `exu.MarkerType.Position`, the
 default, or `exu.MarkerType.Position | exu.MarkerType.Orientation` with a `rotationMatrixUserFunction` for a rigid
-marker; Assemble refuses a rotation function without Orientation and Orientation without it (#3103). The Jacobian
+marker; Assemble refuses a rotation function without Orientation and Orientation without it. The Jacobian
 functions of MarkerBodyUser, NodeUser and ObjectUserBody are required where a connector or joint is on the item, through
 a marker - the rotation Jacobian if it requests the orientation -, and Assemble refuses it without them; they are not
-approximated, and a user item without connectors, a user beam with markers on its nodes, needs none (#3107).
+approximated, and a user item without connectors, a user beam with markers on its nodes, needs none.
 
 MarkerNodeUser is a coordinate marker on any number of nodes: its `coordinateUserFunction(mbs, t, itemNumber, qRef,
 qTotal, q_t, parameters)` gets the ODE2 coordinates of these nodes, node by node, and returns a scalar, e.g. the distance
 of two points; `coordinateJacobianUserFunction` returns its derivative by these coordinates, a vector. CoordinateConstraint,
 CoordinateSpringDamper and LoadCoordinate act on it as on MarkerNodeCoordinate; a connector on it without the Jacobian
 function is refused at Assemble. The derivative of the Jacobian is not given, so a nonlinear coordinate in a
-CoordinateConstraint converges more slowly in Newton (#3236).
+CoordinateConstraint converges more slowly in Newton.
 
 (sec-useritemcreator)=
 ## User items with the interfaces of the built-in items
@@ -162,32 +162,32 @@ written with `creator = mbs` builds the same system of user items with `creator 
   and which the {ref}`symbolic system <sec-symbolicsystem>` takes;
 - an argument a user item does not support raises, naming it; a parameter may be a named `exudyn.symbolic.Real`.
 
-`CreateKinematicTree` creates a kinematic tree as one user body on the node of its joint coordinates (#3508): its mass
+`CreateKinematicTree` creates a kinematic tree as one user body on the node of its joint coordinates: its mass
 matrix by composite rigid bodies and its forces by the recursive Newton-Euler algorithm - gravity,
 joint forces, P and D control -, as `ObjectKinematicTree` computes them. The joint types and the parents of the links
 are constants of the user functions, so there is one recording per topology; the link data, the gravity, the joint
 forces, gains and offsets and the forces and torques per link (`linkForces`, `linkTorques`) are the parameters of the
 body. The links are drawn by a `graphicsDataUserFunction`. A `forceUserFunction` is refused, as a Python function
 cannot be recorded with the tree; forces on the joints over time are loads on the coordinates of its node.
-With `baseNodeNumber`, a `NodeRigidBodyEP`, the base floats as in `ObjectKinematicTree` (#3511): the root links sit in
+With `baseNodeNumber`, a `NodeRigidBodyEP`, the base floats as in `ObjectKinematicTree`: the root links sit in
 the frame of the node, shifted by `baseOffset`, and the body adds the rows of the node's seven coordinates; the mass of
 the base is a rigid body of its own on the node. The Euler-parameter constraint of the node is handled by the solvers,
 the implicit ones as algebraic equation and the explicit ones as described in
 {ref}`sec-explicitsolver-eulerparameters`.
 `creator.AddKinematicTreeMarker(tree, linkNumber, localPosition, localRotation)` puts a rigid marker on a link, as
-`MarkerKinematicTreeRigid` on `ObjectKinematicTree` (#3513): a `MarkerBodyUser` on the tree with the frame of the link,
-turned by `localRotation` (#3517), at the local position and its Jacobians, recorded by `Record()` with one recording per
+`MarkerKinematicTreeRigid` on `ObjectKinematicTree`: a `MarkerBodyUser` on the tree with the frame of the link,
+turned by `localRotation`, at the local position and its Jacobians, recorded by `Record()` with one recording per
 link and topology. Joints,
 connectors, loads, sensors and the spheres of `GeneralContact` act on the links through it. It has a copy of the
 parameters of the tree; `creator.SetKinematicTreeParameter(tree, name, value)`, with the names of `ObjectKinematicTree`
 for `mbs.SetObjectParameter` - the gravity, the joint forces, gains and offsets, the link forces and torques -, sets a
-parameter in the tree and in its markers, e.g. for the control of the joints in a `preStepUserFunction` (#3518);
+parameter in the tree and in its markers, e.g. for the control of the joints in a `preStepUserFunction`;
 `GetKinematicTreeParameter` reads it. `Robot.CreateKinematicTree(mbs, userItemCreator=creator)` of `exudyn.robotics`
-creates a robot as such a tree (#3519). The
+creates a robot as such a tree. The
 {ref}`symbolic system <sec-symbolicsystem>` takes the tree, its markers and the connectors, distance constraints and
-loads on them (#3515). The joints of the creator - `CreateRevoluteJoint`, `CreatePrismaticJoint`,
+loads on them. The joints of the creator - `CreateRevoluteJoint`, `CreatePrismaticJoint`,
 `CreateSphericalJoint` and `CreateDistanceConstraint` - take such a marker in `itemNumbers` as those of `mbs` take a
-marker: it sets the position of the joint, and a joint with a frame takes a copy of it turned into that frame (#3517).
+marker: it sets the position of the joint, and a joint with a frame takes a copy of it turned into that frame.
 
 The functions are described in {ref}`sec-module-symbolics.useritems`.
 

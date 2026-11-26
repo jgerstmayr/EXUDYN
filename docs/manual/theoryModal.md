@@ -11,7 +11,6 @@ A recent formulation for {ref}`FFRF <FFRF>` [ZwoelferGerstmayr2021] showed that 
 - nodal reference positions (given in `FEMinterface` member variable `nodes['Position']`)
 - stiffness matrix (given in `FEMinterface` member variable `stiffnessMatrix`)
 - mass matrix (given in `FEMinterface` member variable `massMatrix`)
-- (given in `FEMinterface` member variable `nodes['Position']`)
 
 In addition, the following data may be needed:
 
@@ -27,13 +26,13 @@ or imported from ABAQUS with `FEMinterface` functions
 
 - `ReadMassMatrixFromAbaqus(...)`,
 - `ReadStiffnessMatrixFromAbaqus(...)`,
-- `ImportFromAbaqusInputFile(...)` )
+- `ImportFromAbaqusInputFile(...)`
 
 and similar functionality exists for ANSYS.
 Importing data may be time consuming, which is why all FEMinterface data, including computed modes, can be saved and loaded via
 `SaveToFile` and `LoadFromFile`.
 
-It is assumed that there exists an underlying solid finite element mesh, given by e.g., tetrahedral or hexahedral finite elements. However, this mesh is not needed for computations. If the surface or any part of the flexible body shall be visualized, surface elements (triangles or quads) need to be provided with indices of the mesh nodes. The computation of surface elements is done by `FEMinterface` function ` VolumeToSurfaceElements`, making use of solid finite elements stored in `FEMinterface.elements`.
+It is assumed that there exists an underlying solid finite element mesh, given by e.g., tetrahedral or hexahedral finite elements. However, this mesh is not needed for computations. If the surface or any part of the flexible body shall be visualized, surface elements (triangles or quads) need to be provided with indices of the mesh nodes. The computation of surface elements is done by `FEMinterface` function `VolumeToSurfaceElements`, making use of solid finite elements stored in `FEMinterface.elements`.
 
 A major advantage of the `FEMinterface` data is that it is widely independent of underlying finite element technologies, specifically finite element order, reduced integration, etc., however, stress or strain can not be computed as well.
 A conventional way is to store computed body deformations and perform post processing in the original finite element code, which gives highest quality of stress, strain, and other quantities.
@@ -69,10 +68,10 @@ Test model and mesh for hinge created with Netgen (linear tetrahedral elements).
 
 As an example, we consider a part denoted as 'hinge' in the following, see {numref}`fig-hingepartmesh`. The test example can be found in `Examples/NGsolveCMStutorial.py` with lots of additional features.
 
-After import of mass and stiffness matrix, eigenmodes and eigenfrequencies can be computed using `fem.ComputeEigenFrequencies(...)`,
+After import of mass and stiffness matrix, eigenmodes and eigenfrequencies can be computed using `fem.ComputeEigenmodes(...)`,
 which computes the quantities `fem.modeBasis` and `fem.eigenValues`.
 The eigenvalues in Hz can be retrieved with `fem.GetEigenFrequenciesHz()`.
-The function `fem.ComputeEigenFrequencies(...)` is available for dense and sparse matrices, and uses `scipy.linalg` to compute eigenvalues of the linear, undamped mechanical system
+The function `fem.ComputeEigenmodes(...)` is available for dense and sparse matrices, and uses `scipy.linalg` to compute eigenvalues of the linear, undamped mechanical system
 
 $$
   \Mm \ddot \qv(t) + \Km \qv(t) = \fv(t) \, .
@@ -118,7 +117,7 @@ Lowest 8 free-free modes for hinge finite element model, contour plot for $xx$-s
 
 Clearly, if there are no supports included in the stiffness matrix, the resulting eigenmodes will contain 6 rigid body modes and we will also call this case for the computation of eigenmodes the free-free case, in analogy to a simply supported beam.
 This rigid body modes, which are usually not needed (=unwanted) in the succeeding computation, can be excluded with an according option in
-`fem.ComputeEigenFrequencies(excludeRigidBodyModes = ...)`
+`fem.ComputeEigenmodes(excludeRigidBodyModes = ...)`
 
 For our test example, 8 eigenmodes are shown in {numref}`fig-hingepartfreefreemodes`, where the 6 rigid body modes have been excluded (so in total, 14 eigenvectors were computed).
 The 8 eigenfrequencies for the chosen coarse mesh with mesh size $h=0.01$ and 1216 nodes result as
@@ -329,7 +328,10 @@ Eigenmodes for fixed-fixed case, resulting from Hurty-Craig-Bampton method; cont
 
 ### Computation of Hurty-Craig-Bampton modes with RBE3 interfaces
 
-we are currently finishing a paper, after which this section will be completed!
+With `computationMode = HCBstaticModeSelection.RBE3` and `boundaryNodesWeights`, the six static modes of an
+interface follow the weighted mean motion of its nodes (RBE3) instead of a rigid motion of all of them (RBE2): the
+interface deforms, and the weights - usually the surface areas of the nodes, `FEMinterface.GetNodeWeightsFromSurfaceAreas` -
+distribute the forces of a joint on it.
 
 (sec-theory-cms-interfaceelements)=
 ### Interface elements between RBE2 and RBE3
@@ -551,7 +553,7 @@ The study `tools/benchmarks/markerSuperElementRigidInterfaceStudy.py` (the test 
 `markerSuperElementRigidBeamTest.py` runs three of its setups, short and coarse in the test suite, in full when run
 directly) builds structures of two parts, each an `ObjectFFRFreducedOrder` with Hurty-Craig-Bampton modes - the static
 modes of its interfaces with RBE3 or RBE2 conditions, and 8 eigen modes. The first part is clamped at one interface, the
-parts are connected by a `GenericJoint` between `MarkerSuperElementRigid` markers of their interfaces, and the load acts
+parts are connected by an `ObjectJointGeneric` between `MarkerSuperElementRigid` markers of their interfaces, and the load acts
 on the free end of the second part.
 
 | setup | parts | interfaces; joint | reference nodes |
@@ -563,7 +565,7 @@ on the free end of the second part.
 
 The interfaces have RBE3 modes; beamRBE2 and hingeRBE2 are the beam and the hinge with RBE2 modes. All parts have $E = 10^7$, $\nu = 0.3$, $\rho = 1000$; the boxes are meshed by blocks of cells 0.1, the tubes and the
 plates by NGsolve. The second leg of the L shape runs along $y$, with the joint on the side face of the first leg. The
-plates of the hinges are lapped and have an eye each; their revolute joint is a `GenericJoint` with the rotation about
+plates of the hinges are lapped and have an eye each; their revolute joint is an `ObjectJointGeneric` with the rotation about
 the axis of the eyes free, and a torsional spring.
 
 - **The reference** is the same two parts as meshes of nonlinear tetrahedra (`ObjectSolidFEM`, TET10) with the same
@@ -662,7 +664,7 @@ In the `ObjectFFRF`, a `ObjectConnectorCoordinateVector` needs to be used to def
 
 In the `ObjectFFRFreducedOrder`, there are in general two approaches:
 
-- The computed modes do not include rigid body motions, by using the appropriate flag `excludeRigidBodyModes = True` for most of such functions; in this case, the reference conditions are defined such that the reference node positions of the mesh are rigidly attached to the reference frame. In case of Hurty-Craig-Bampton modes, one boundary set (the first one) is attached to the reference frame.
-- Alternatively, `excludeRigidBodyModes` can be set False, or arbitrary modes can be imported from elsewhere. In this case, rigid body motion must be excluded by appropriate constraints, e.g., a `ObjectConnectorCoordinateVector` applied to the `NodeGenericODE2` of `ObjectFFRFreducedOrder`. This task is completely left to the user.
+- The computed modes do not include rigid body motions, by `excludeRigidBodyModes = 6` of `ComputeEigenmodes` or `excludeRigidBodyMotion = True` of `ComputeHurtyCraigBamptonModes`; in this case, the reference conditions are defined such that the reference node positions of the mesh are rigidly attached to the reference frame. In case of Hurty-Craig-Bampton modes, one boundary set (the first one) is attached to the reference frame.
+- Alternatively, the rigid body modes can be kept, or arbitrary modes can be imported from elsewhere. In this case, rigid body motion must be excluded by appropriate constraints, e.g., a `ObjectConnectorCoordinateVector` applied to the `NodeGenericODE2` of `ObjectFFRFreducedOrder`. This task is completely left to the user.
 
 It should be noted that regarding efficiency or highest accuracy, better reference conditions may exists, which are not fully supported in the current code and may only be applied with user functions.

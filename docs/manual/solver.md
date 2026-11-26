@@ -134,7 +134,7 @@ $\Jm_{\AE\FO} = \Cm_{\yv}$.
 the item:
 
 - most bodies and finite elements compute it analytically or by automatic differentiation; ObjectKinematicTree by
-  differences of its inverse dynamics, with the derivative of $\Mm(\qv)\ddot\qv$ (#3211); ObjectGenericODE2,
+  differences of its inverse dynamics, with the derivative of $\Mm(\qv)\ddot\qv$; ObjectGenericODE2,
   ObjectGenericODE1 and ObjectGenericDAE by their matrices, and by the jacobianUserFunction or the derivative of their
   symbolic user functions;
 - **connectors** differentiate their force by the kinematics of their markers - by automatic differentiation, or by a
@@ -144,7 +144,7 @@ the item:
   of the system coordinates leaves the system state untouched, so that connectors are computed in parallel;
 - **constraints** differentiate their equations by the kinematics of their markers, see
   {ref}`sec-constraintjacobian`; the pressure equations of ConnectorHydraulicActuatorSimple have their Jacobian
-  analytically (#3214);
+  analytically;
 - the other items are **differentiated numerically by the system**, by their own coordinates - the rotation
   coordinates of the Lie group nodes by the composition of the rotation -: ObjectFFRF, ObjectFFRFreducedOrder with a
   forceUserFunction, on Lie group nodes or with `numericalJacobian`, ObjectKinematicTree with a floating base or a
@@ -175,12 +175,13 @@ derivatives by the coordinates, 2 also by the ODE2 velocities. A load is differe
 of its marker and by those declared with `mbs.systemData.AddODE2LoadDependencies` and `AddODE1LoadDependencies`, as
 for a load whose user function reads other coordinates, e.g. a controller.
 
-**Not in the Jacobian**: the derivative of $\Mm(\qv)\ddot\qv$ by $\qv$, also not in the system-wide numerical one;
-it is zero for bodies with a constant mass matrix and changes the Newton iterations, not the solution. The derivative
+**Not in the Jacobian**: the derivative of $\Mm(\qv)\ddot\qv$ by $\qv$, also not in the system-wide numerical one,
+except for `ObjectKinematicTree` (`jacobianMassMatrixDerivative`); it is zero for bodies with a constant mass matrix and
+changes the Newton iterations, not the solution. The derivative
 of the reaction forces $\Cm_{\qv}\tp\tlambda$ by $\qv$ and $\dot\qv$ is added with
 `newton.numericalDifferentiation.constraintReactionDerivative = True`, by a numerical differentiation of the reaction
 forces of each constraint by its own coordinates, serially; it is off by default, as it seldom saves iterations and
-costs one evaluation of the constraint Jacobian per coordinate (#3230).
+costs one evaluation of the constraint Jacobian per coordinate.
 
 For rigid bodies on Euler parameters, the Jacobians of the connectors and joints contain the derivative along the
 Euler parameters on which the unnormalized rotation matrix depends, as the predictor of a time step leaves the unit
@@ -194,7 +195,7 @@ The Python interface of the solvers gives the Jacobian and its parts, e.g. `Comp
 
 A constraint on two markers writes its equations $\gv$ as a function of the kinematics of the markers: the positions
 $\pv_0$, $\pv_1$ and, for rigid markers, the rotation matrices $\Am_0$, $\Am_1$. Its Jacobian is the derivative of
-$\gv$ by this kinematics, chained with the Jacobians of the markers (#845),
+$\gv$ by this kinematics, chained with the Jacobians of the markers,
 
 $$
   \Cm_{\qv} = \sum_{k=0}^{1} \left( \frac{\partial \gv}{\partial \pv_k}\,\Jm_{pos,k}
@@ -207,7 +208,7 @@ torque $(\partial\gv/\partial\ttheta_k)\tp\tlambda$, which the marker projects a
 $\Cm_{\qv}$. On Euler parameters, the derivative along the parameters is added to the rows of the equations.
 
 **The 3D joints** `ObjectJointGeneric`, `ObjectJointRevoluteZ` and `ObjectJointPrismaticX` constrain components of the
-relative frame of their joint frames J1 in J0 (#2884), and their derivatives are analytic. With the axes
+relative frame of their joint frames J1 in J0, and their derivatives are analytic. With the axes
 $\tv_{i0}$ of J0 (the columns of $\Am_0$), $\tv_{j1}$ of J1, and $\dv = \pv_1 - \pv_0$:
 
 - a translation constrained in J0, $g = \tv_{i0}\tp \dv$: $\delta g = \tv_{i0}\tp(\delta\pv_1 - \delta\pv_0)
@@ -228,7 +229,7 @@ $$
 **The other constraints** on the connector interface - `ObjectJointSpherical`, `ObjectConnectorDistance`,
 `ObjectJointRevolute2D`, `ObjectJointPrismatic2D`, `ObjectConnectorCoordinate` - write their equations once, as a
 template, and their derivatives come from automatic differentiation of it; `ObjectJointUser` takes them from its
-`jacobianUserFunction`. `ObjectJointSliding`, `ObjectJointSliding2D`, `ObjectJointALEMoving2D`,
+`jacobianUserFunction`. `ObjectJointSliding2D`, `ObjectJointALEMoving2D`,
 `ObjectJointRollingDisc`, `ObjectConnectorCoordinateVector` and `ObjectGenericDAE` compute their Jacobians themselves,
 from the data of their markers. `mbs.ComputeItem(object, exu.ComputeItemType.ConstraintJacobian)` gives the Jacobian
 of a constraint, and `exudyn.systemUtilities.NumericalJacobian` its numerical derivative to compare with.
@@ -249,14 +250,14 @@ then $\partial\gv/\partial\pv_0 = -\Im$, and $\fv_0 = \tlambda$: the multipliers
 gets $-\tlambda$. The reaction outputs of the constraints follow this: `Force` and `ForceLocal` are the force on marker 0,
 global or in the joint frame $J0$. A constraint whose equations are not a difference of positions - the rotations of the
 3D joints, which are scalar products of axes - gives the torque on marker 0, about its point and in $J0$, from the rows of
-all its equations (#3581),
+all its equations,
 
 $$
   \LU{J0}{\ttau}_0 = -\Am_{J0}\tp \sum_i \left(\frac{\partial g_i}{\partial \ttheta_0}\right)\tp \lambda_i ,
 $$
 
 which is exact at any state and includes, for `ObjectJointHelicalZ`, the torque of its thread. The static solver solves
-{eq}`eq-system-eom` with zero accelerations and gives the same multipliers (#3552); the explicit solvers compute none.
+{eq}`eq-system-eom` with zero accelerations and gives the same multipliers; the explicit solvers compute none.
 What each constraint gives is listed in [](#sec-constraint-reactionforces).
 
 ## General solver structure
@@ -265,7 +266,7 @@ The description of solvers in this section follows the nomenclature given in {re
 Both in the static as well as in the dynamic case, the solvers run in a loop to solve a nonlinear system of (differential and/or algebraic) equations over a given time or load interval. Explicit solvers only perform a factorization of the mass matrix, but the `Newton` loop, see {numref}`fig-solver-newton-iteration`, is replaced by an explicit computation of the time step according to a given Runge-Kutta tableau.
 
 In case of an implicit time integration, {numref}`fig-solver-time-integration` shows the basic loops for the solution process. The inner loops are shown in {numref}`fig-solver-solve-steps` and {numref}`fig-solver-discontinuous-iteration`.
-The static solver behaves very similar, while no velocities or accelerations need to be solved and time is replaced by load steps. It solves {eq}`eq-system-eom` with the accelerations set to zero, so that its Lagrange multipliers - and the reaction forces of the constraints - have the same meaning and sign as those of the dynamic solvers (#3552).
+The static solver behaves very similar, while no velocities or accelerations need to be solved and time is replaced by load steps. It solves {eq}`eq-system-eom` with the accelerations set to zero, so that its Lagrange multipliers - and the reaction forces of the constraints - have the same meaning and sign as those of the dynamic solvers.
 
 Settings for the solver substructures, like timer, output, iterations, etc., are described in Sections {ref}`sec-csolvertimer` -- {ref}`sec-solveroutputdata`.
 The description of interfaces for solvers starts in {ref}`sec-mainsolverstatic`.
@@ -340,7 +341,7 @@ and the round-off criterion is not applied.
 (sec-solver-newton-iteration)=
 ### The Newton iteration of a step
 
-{numref}`fig-solver-newton-iteration` shows the iteration as a chart; `CSolverBase::Newton` runs it for the static
+{numref}`fig-solver-newton-iteration` shows the iteration as a chart; it runs for the static
 solver and for the implicit time integration, with the settings `newton` of `staticSolver` or `timeIntegration`:
 
 1. **Start.** The coordinates of the step are predicted from the start of the step (the accelerations of the start of
@@ -388,7 +389,7 @@ modified method saves the factorizations, which are the main cost of large syste
 
 The dynamic solvers write the solution file and the sensors at the multiples of their write periods,
 `solution.file.writePeriod` and `solution.sensors.writePeriod`, and at the end time, independently of the step size
-(#3286). A write time that falls within a step $[t_0, t_0 + h]$ takes the state interpolated between the start and
+. A write time that falls within a step $[t_0, t_0 + h]$ takes the state interpolated between the start and
 the end of the step, with $\tau = (t - t_0)/h$:
 
 - the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities at both ends,
@@ -400,7 +401,7 @@ the end of the step, with $\tau = (t - t_0)/h$:
   
   and the velocities by its derivative; the interpolation is of order 4 in the coordinates, so it does not reduce the
   accuracy of the methods of order up to 4;
-- in the solvers below, by their own interpolation (#3379): `DOPRI5` by its dense output of order 4 [Shampine1986]; `RK67`, `Radau3`, `Radau5`, `LobattoIIIA4`
+- in the solvers below, by their own interpolation: `DOPRI5` by its dense output of order 4 [Shampine1986]; `RK67`, `Radau3`, `Radau5`, `LobattoIIIA4`
   and `LobattoIIIC4GGL` by the quintic Hermite polynomial of the coordinates, velocities and accelerations at both ends, with the velocities and accelerations by
   its derivatives, and in the collocation solvers `Radau3`, `Radau5` and `LobattoIIIA4` the ODE1 coordinates by the collocation polynomial. The interpolated
   output then has the order of the method, also for `Radau5`, where the collocation polynomial would only reach order 4; a measurement of this is in
@@ -408,7 +409,7 @@ the end of the step, with $\tau = (t - t_0)/h$:
 - else the accelerations, the ODE1 coordinates and their derivatives; and in all solvers the algebraic coordinates linearly;
 - the rotation of Lie group nodes (rotation vectors updated by composition, whose angular velocities are not the derivatives of their
   coordinates) as $\Rot_0 \exp(\tilde{\tpsi})$, with $\tpsi$ the cubic Hermite polynomial of the rotation relative to the start of the step,
-  by the angular velocities at both ends; their displacements as all other ODE2 coordinates (#3389);
+  by the angular velocities at both ends; their displacements as all other ODE2 coordinates;
 - the data coordinates (contact states, friction, plasticity) as at the end of the step.
 
 The sensors and the solution file are evaluated in the interpolated state, so a sensor of a position, a force or an
@@ -419,7 +420,7 @@ A write period that is a multiple of the step gives the steps as rows, as withou
 than the step gives a row per period rather than per step, and with automatic step size (ODE23, DOPRI5, the implicit
 Runge-Kutta solvers) the rows are at the multiples of the period, not at the varying steps. A period of 0 writes every
 step. The static solver writes at its load steps, without interpolation. The solvers of `exudyn.symbolics` follow the
-same rule (#3241), see {ref}`sec-symbolicsolvers`.
+same rule, see {ref}`sec-symbolicsolvers`.
 
 (sec-solver-storeinternal)=
 #### The solution in memory
@@ -623,7 +624,7 @@ A step at $h_{min}$ is not reduced for a recommendation below it - a contact tha
 step than that: no smaller step reaches the switch, and the post-Newton iterations switch the state in this step.
 This controller - the PI rule, the rejection, the limits and the reduction - is one implementation
 (`src/Solver/StepSizeController.h`) for `ODE23`, `DOPRI5`, `TrapezoidalGGL` and the implicit Runge-Kutta solvers
-(#3245, #3394); `exudyn.symbolics.advancedSolvers` uses the same rule in Python.
+; `exudyn.symbolics.advancedSolvers` uses the same rule in Python.
 For more details, see Hairer et al. [Hairer1987].
 
 ### Stability limit
@@ -698,7 +699,7 @@ solvers. The stages of a step evaluate the items with the state of the last post
 
 The explicit solvers integrate rigid bodies on `NodeRigidBodyEP` - `ObjectRigidBody`, the floating base of
 `ObjectKinematicTree`, the FFRF objects - with the constraint of the node, `addConstraintEquation = True`
-(the default), without a Lie group method (#3507). The constraint $\ttheta\tp\ttheta - 1 = 0$ of the Euler parameters
+(the default), without a Lie group method. The constraint $\ttheta\tp\ttheta - 1 = 0$ of the Euler parameters
 $\ttheta$ is used on the acceleration level,
 
 $$
@@ -731,7 +732,7 @@ solvers with generalized-alpha, for a rigid body and a kinematic tree with a flo
 
 This solver represents a class of solvers, which are -- in the undamped case -- based on the implicit trapezoidal rule (in the view of Runge-Kutta methods). The interpolation of the quantities for one step includes the start and the end value of the time step, thus being called trapezoidal integration rule. In some special cases in Newmark's method [Newmark1959], the interpolation might only depend on the start value or the end value.
 
-For now, all implemented solvers can be viewed as a generalization of Newmark's method, but there are called differently in the solver interfaces
+All implemented solvers can be viewed as a generalization of Newmark's method, but they are called differently in the solver interfaces
 
 - **Implicit trapezoidal rule** (Newmark with $\beta = \frac 1 4$ and $\gamma = \frac 1 2$)
 - **Newmark's method** [Newmark1959]
@@ -760,7 +761,7 @@ Hereafter, the system equations are solved at the end of the time step ($T$) for
 - For consistency reasons, one may set $\gamma_\FO = \gamma$, but **currently we use** $\gamma_T = \frac 1 2$, leading to no numerical damping for {ref}`ODE1 <ODE1>` variables $\yv$.
 - In the extension to the so-called generalized-$\alpha$ method [Chung1993], algorithmic accelerations $\aalg$ are used in {eq}`eq-newmark-interpolation`.
 - Algorithmic accelerations are no longer equivalent to the time derivatives of displacements, $\aalg \neq \ddot \qv$; thus, both sets of variables are used independently. In case of Newmark or the implicit trapezoidal rule just use $\aalg = \ddot \qv$.
-- Implicit solvers are also available with Lie groups, if according rigid body nodes (`NodeRigidBodyRotVecLG`) are used, for theory see Holzinger et al. [HolzingerArnoldGerst2023]. The implicit Runge-Kutta solvers (`TrapezoidalGGL`, `LobattoIIIA4`, `LobattoIIIC4GGL`, `Radau3`) compose the rotation of stage $i$ with the increment $\Delta_i = h \sum_j a_{ij} \Tm^{-1}(\Delta_j) \tomega_j$ of Runge-Kutta-Munthe-Kaas, $\tomega_j$ the angular velocities of stage $j$ and $\Tm$ the tangent operator, by a fixed-point iteration; with $\Tm = \Im$ the order would be 2 (#3290).
+- Implicit solvers are also available with Lie groups, if according rigid body nodes (`NodeRigidBodyRotVecLG`) are used, for theory see Holzinger et al. [HolzingerArnoldGerst2023]. The implicit Runge-Kutta solvers (`TrapezoidalGGL`, `LobattoIIIA4`, `LobattoIIIC4GGL`, `Radau3`) compose the rotation of stage $i$ with the increment $\Delta_i = h \sum_j a_{ij} \Tm^{-1}(\Delta_j) \tomega_j$ of Runge-Kutta-Munthe-Kaas, $\tomega_j$ the angular velocities of stage $j$ and $\Tm$ the tangent operator, by a fixed-point iteration; with $\Tm = \Im$ the order would be 2.
 
 For generalized-$\alpha$, the algorithmic accelerations $\aalg$ are computed from the recurrence relation
 
@@ -882,7 +883,7 @@ $$
 \end{aligned}
 $$
 Note that the derivative of the mass matrix term in $\Jm_{\SO\SO}$ is **neglected** - except in the Jacobian of
-ObjectKinematicTree (`jacobianMassMatrixDerivative`, #3211) -, and the derivative of the constraint Jacobian term unless `constraintReactionDerivative` is set; both are usually of minor influence. The first is zero for a constant mass matrix; three rigid bodies on Tait-Bryan angles spinning fast take 614 instead of 417 Newton iterations in 200 steps with full Newton, the same solution (test model `symbolicMassMatrixDerivativeTest.py`, #3228). Jacobians of state-dependent loads are included with `computeLoadsJacobian` in static or time integration solvers, see {ref}`sec-systemjacobian`.
+ObjectKinematicTree (`jacobianMassMatrixDerivative`) -, and the derivative of the constraint Jacobian term unless `constraintReactionDerivative` is set; both are usually of minor influence. The first is zero for a constant mass matrix; three rigid bodies on Tait-Bryan angles spinning fast take 614 instead of 417 Newton iterations in 200 steps with full Newton, the same solution (test model `symbolicMassMatrixDerivativeTest.py`, #3228). Jacobians of state-dependent loads are included with `computeLoadsJacobian` in static or time integration solvers, see {ref}`sec-systemjacobian`.
 
 Once an update $\qv^\mathrm{Newton}_{k+1}$ has been computed, the interpolation formulas {eq}`eq-newmark-interpolation` need to be evaluated before the next residual and Jacobian can be computed.
 
@@ -890,8 +891,7 @@ Once an update $\qv^\mathrm{Newton}_{k+1}$ has been computed, the interpolation 
 
 This approach is similar to the previous approach and follows exactly the algorithm given by Arnold and Brüls [Arnold2007], however, extended for {ref}`ODE1 <ODE1>` variables, which are integrated by the (undamped) trapezoidal rule. The trapezoidal rule starts from the derivatives
 of the ODE1 coordinates at the initial state, their right-hand side minus the reaction terms of the initial algebraic
-coordinates, which keeps the ODE1 coordinates at order 2 (#3258).
-Documentation will be added lateron.
+coordinates, which keeps the ODE1 coordinates at order 2.
 
 **The linear solver** of the Newton iteration is `simulationSettings.linearSolver.solverType`: `EXUdense` (the default)
 for small systems, `EigenSparse` from about 50 coordinates; `PardisoMKL` (experimental, needs `pip install mkl`) may pay
@@ -913,7 +913,7 @@ $$
   \frac{\partial \gv}{\partial t} = 0 \, .
 $$ (eq-initialaccelerationsvel)
 
-Currently, we assume $\frac{\partial \gv}{\partial \tlambda} = 0$ for all further derivations on initial accelerations.
+It is assumed that $\frac{\partial \gv}{\partial \tlambda} = 0$ for all further derivations on initial accelerations.
 For velocity level constraints, {eq}`eq-initialaccelerationsvel` is used to extract initial accelerations $\ddot \qv_0$,
 
 $$
@@ -934,7 +934,7 @@ $$
         {-\frac{\partial \gv}{\partial \qv} \dot \qv_0-\frac{\partial \gv}{\partial \yv} \dot \yv_0 - \frac{\partial \gv}{\partial t}}  \, ,
 $$ (eq-initialaccelerationsvelb)
 
-The {ref}`ODE1 <ODE1>` term $\frac{\partial \gv}{\partial \yv} = 0$ is not used yet in constraints.
+The {ref}`ODE1 <ODE1>` term $\frac{\partial \gv}{\partial \yv}$ is not used in constraints.
 
 For position level constraints, we assume $\frac{\partial \gv}{\partial \dot \qv} = 0$ and $\frac{\partial \gv}{\partial \yv} = 0$ in {eq}`eq-initialaccelerationsvel` and perform a second derivation w.r.t. time,
 
@@ -975,13 +975,13 @@ The term $\frac{\partial^2 \gv}{\partial \qv^2} \dot \qv_0^2$ is the second deri
 motion with constant velocities: a central difference of fourth order of $\frac{\partial \gv}{\partial \qv} \dot \qv_0$
 at the positions moved by $\pm \varepsilon \dot \qv_0$ and $\pm 2 \varepsilon \dot \qv_0$. The rotation of a Lie group
 node is moved by the composition with its angular velocity, and the constraint Jacobian of Euler parameters includes
-its part along the parameters (#3289).
+its part along the parameters.
 
 The other terms come from the residuals of the constraints along the motion and in time,
 $\mathbf{G}(\sigma, \tau) = \gv(\qv_0 + \sigma \dot \qv_0, \dot \qv_0, t_0 + \tau)$, by central differences of fourth order:
 at velocity level $\frac{\partial \gv}{\partial \qv} \dot \qv_0 + \frac{\partial \gv}{\partial t} = \mathbf{G}_\sigma + \mathbf{G}_\tau$,
 at position level $2 \frac{\partial^2 \gv}{\partial \qv \partial t} \dot \qv_0 + \frac{\partial^2 \gv}{\partial t^2} =
-2 \mathbf{G}_{\sigma\tau} + \mathbf{G}_{\tau\tau}$ (#303, #574). The step in $\tau$ is $10^{-3}$ of the simulated time, at most $10^{-3}$;
+2 \mathbf{G}_{\sigma\tau} + \mathbf{G}_{\tau\tau}$. The step in $\tau$ is $10^{-3}$ of the simulated time, at most $10^{-3}$;
 the user functions of the constraints, such as an `offsetUserFunction`, are therefore also evaluated up to two such steps
 before the start time. A constraint that does not depend on the time gives the same residuals at every $\tau$, and its
 terms by the time are zero.
@@ -1068,7 +1068,7 @@ mbs.Assemble()
 
 The solvers `TrapezoidalGGL`, `LobattoIIIA4`, `LobattoIIIC4GGL`, `Radau3` and `Radau5` are implicit Runge-Kutta methods for
 the constrained equations of motion {eq}`eq-system-eom`, in one solver class with the method given by its tableau
-(#3261). They share the Newton iteration over all stages, the error estimates and the step size controller of
+. They share the Newton iteration over all stages, the error estimates and the step size controller of
 {ref}`sec-explicitsolver`.
 
 ### Stage equations
@@ -1093,7 +1093,7 @@ are updated by the post-Newton step as in the other solvers. The tableaus:
 - `Radau3`: Radau IIA with $c = (\frac 1 3, 1)$, two implicit stages; order 3, L-stable, it also damps the slow motion
   slightly.
 - `Radau5`: Radau IIA with $c = (\frac{4 - \sqrt 6}{10}, \frac{4 + \sqrt 6}{10}, 1)$, three implicit stages; order 5,
-  L-stable (#3318).
+  L-stable.
 - `TrapezoidalGGL`: the trapezoidal rule, $\dot \qv_1 = \dot \qv_0 + \frac h 2 (\ddot \qv_0 + \ddot \qv_1)$ and
   $\qv_1 = \qv_0 + \frac h 2 (\dot \qv_0 + \dot \qv_1) - \Cm_q\tp \tmu$; order 2 in all quantities, no damping.
 
@@ -1118,7 +1118,7 @@ $\Cm_q \dot \qv + \gv_t$, with $\gv_t$ the derivative of a constraint by the tim
 rolling disc, a `CoordinateConstraint` with `velocityLevel = True` - enters with its own equation at the implicit
 stages. The unknowns per step are $2 n + 2 m$ for `LobattoIIIA4` and `Radau3`, $3 n + 3 m$ for `Radau5`, $3 n + 6 m$ for `LobattoIIIC4GGL`,
 $n$ coordinates and $m$ constraints. Lie group nodes are treated as in {ref}`sec-implicittrapezoidalsolver`, the
-rotations of the stages by Runge-Kutta-Munthe-Kaas (#3290).
+rotations of the stages by Runge-Kutta-Munthe-Kaas.
 
 The unknowns are the stage accelerations, and a position constraint changes with $h^2$ times them; its equation is
 therefore divided by $h^2$ in the Newton iteration. A position constraint is evaluated only to the rounding of the
@@ -1126,7 +1126,7 @@ coordinates, which this turns into increments of the accelerations of about $\va
 iteration; with the Jacobian of the end of the step at all stages they leave a residual of the equations of motion
 that grows as the step shrinks. A residual of a position constraint below $16 \varepsilon \max_j |q_{\mathrm{ref},j} +
 q_j|$, $\varepsilon$ the machine precision, therefore counts as zero, and the Newton iteration reaches tolerances of
-$10^{-12}$ also with steps of $10^{-5}$ (#3307).
+$10^{-12}$ also with steps of $10^{-5}$.
 
 (sec-solver-stagetimes)=
 ### Prescribed values and the stage times
@@ -1153,14 +1153,14 @@ is evaluated there: at each stage of the explicit and the implicit Runge-Kutta s
 generalized-alpha, the trapezoidal and the static solvers, and at the end of each step. A load or a target set there
 follows the stage times, and the solvers keep their order. It is called several times per step and per Newton
 iteration, so it should only compute the values from $t$. A constraint offset set there has still no time
-derivative; a prescribed constraint keeps `offsetUserFunction` with `offsetUserFunction_t` (#3535).
+derivative; a prescribed constraint keeps `offsetUserFunction` with `offsetUserFunction_t`.
 
 ### Error estimates and automatic step size
 
 With `timeIntegration.automaticStepSize = True` the step size follows the controller of {ref}`sec-explicitsolver`,
 with the tolerances `absoluteTolerance` and `relativeTolerance` and the error norm of the explicit solvers. The
 error of a step comes from the converged stages, without a further solve; `timeIntegration.errorEstimate` selects it
-(#3287):
+:
 
 - `'oneStep'`: the trapezoidal rule of the first and the last stage against the solution of the method,
   $\ev_q = \qv_1 - (\qv_0 + \frac h 2 (\mathbf{V}_1 + \mathbf{V}_s))$, and the same for the velocities with the stage
@@ -1192,7 +1192,7 @@ mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.LobattoIII
 ## Convergence and efficiency of the dynamic solvers
 
 The figures of this section are computed by `python/testing/solverConvergenceFigures.py` on the small models of
-`python/TestModels/modelLibrary.py` (#3305). To repeat the study, run this script in a checkout of the repository; the
+`python/TestModels/modelLibrary.py`. To repeat the study, run this script in a checkout of the repository; the
 option `--replot` draws the figures again from the stored results `solverStudy.json`. Each solver runs with the steps $2 h_0, h_0, \ldots, h_0/16$, where
 $h_0$ is the step of the model's fast run; the spatial slider-crank, whose errors reach the floor early, also with
 $4 h_0, \ldots, 32 h_0$ in its own figure (option `--coarse`). The error is taken at the end time per group of coordinates - the ODE2
@@ -1202,7 +1202,7 @@ difference to a reference solution, divided by the L2 norm of the group in the r
 computed from the positions and velocities at the end, by the equations at acceleration level
 $\Mm \ddot \qv + \Cm_q\tp \tlambda = \fv$, $\Cm_q \ddot \qv = -(\Cm_q \dot \qv)_q \dot \qv - \ldots$, with
 $(\Cm_q \dot \qv)_q$ by numerical differentiation, the solve of the initial accelerations; these multipliers agree to
-about $10^{-12}$ whichever solver gave the end state (#3314). The Newton tolerances are
+about $10^{-12}$ whichever solver gave the end state. The Newton tolerances are
 `relativeTolerance` $10^{-10}$ and `absoluteTolerance` $10^{-10}$, which set the floor of about $10^{-12}$ that the
 methods of order 4 reach. The CPU time is that of `SolveDynamic` on one core, the smallest of three runs; for models
 this small it includes a share of fixed costs.

@@ -17,7 +17,7 @@ The window itself, and everything that is operated in it. For the raytracer, whi
 
 A 3D renderer is attached to the simulation. Visualization is started with  `SC.renderer.Start()`, see the examples and tutorials.
 In order to show your model in the render window, you have to provide 3D graphics data to the bodies. Flexible bodies (e.g., FFRF-like) can visualize their meshes. Further items (nodes, markers, ...) can be visualized with default settings, however, often you have to turn on drawing or enlarge default sizes to make items visible. Item number can also be shown.
-Finally, since version 1.6.188, sensor traces (trajectories) can be shown in the render window, see the `VisualizationSettings` in  {ref}`sec-visualizationsettingsmain`.
+Finally, sensor traces (trajectories) can be shown in the render window, see the `VisualizationSettings` in  {ref}`sec-visualizationsettingsmain`.
 
 The renderer uses an OpenGL window of a library called GLFW, which is platform-independent.
 The renderer is set up in a minimalistic way, just to ensure that you can check that the modeling is correct.
@@ -144,7 +144,7 @@ bar stays after the mouse left it.
 ### Scopes
 
 A scope plots stored sensor values in a region of the render window, faster than matplotlib and as part of the
-saved images, so that an animation of the solution viewer shows the plots with the model (#3237). Each view has three
+saved images, so that an animation of the solution viewer shows the plots with the model. Each view has three
 scopes, `visualizationSettings.view0.window.scope0`, `scope1` and `scope2` (`view1`, ... for the other views), shown
 with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytracer draw them alike.
 
@@ -155,21 +155,21 @@ with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytr
   console and the window say once that it is not shown.
 - **The legend** writes the name of the sensor and, for a sensor of more than one component, the component:
   `m0.Pos-X`, and `m0.Pos-Y over m0.Pos-X` for a line over another sensor; a sensor name that says what it measures
-  makes the legend (#3248).
+  makes the legend.
 - **Without any sensor list** in the three scopes of the view, they show the first three sensors of mbs 0 that store
   their values, one per scope, with all their components - a look at the results without a setting.
 - **The values** are those up to the visualization time, as the sensor traces show them; `timeHistory` limits them
   to the last seconds, and a plot over time then scrolls. `minMaxX` and `minMaxY` fix the ranges, both 0 fits them
   to the values. Over time, `xResolution` values are drawn per pixel of the width (1 by default); more are reduced
   to the minimum and the maximum of each pixel column, so that peaks stay. Over another sensor every stored value is
-  drawn, and with `xResolution` below 1 every (1/`xResolution`)-th, e.g. every 5th for 0.2 (#3252).
+  drawn, and with `xResolution` below 1 every (1/`xResolution`)-th, e.g. every 5th for 0.2.
 - **The place and the axes** of each scope: `location`, `[[xmin, ymin], [xmax, ymax]]` relative to the window from
   its top left corner (the defaults are the right third of the width, a third of the height each, so that the three
   scopes fill the height), `useGrid`
   (0, 1 at the ticks, 2 also at the sub-ticks), `xLabel`, `yLabel` and `showLegend`. The label of the vertical axis is
   drawn upwards left of the tick labels: `yLabel`, or if it is empty the output variable that all lines of the scope
   show, such as `Position` or `Velocity Y`; lines of different variables, loads and user function sensors get none.
-- **The look of all scopes** is in `visualizationSettings.sensors.scopes` (#3251): `backgroundColor`, `frameColor`,
+- **The look of all scopes** is in `visualizationSettings.sensors.scopes`: `backgroundColor`, `frameColor`,
   `axesColor`, `lineWidth` and `fontSizeFactor`, the font size relative to `window.globalFontSize` of the view. The
   lines take 16 colors, the first seven those of `PlotSensor`, and are dotted beyond 16 lines and dashed beyond 32.
 
@@ -197,7 +197,7 @@ SC.renderer.scopes.SetGraphics([
 and the paths of the masses with the circle of the first mass and the reach of the second as static lines - and
 shows the same plots in the solution viewer afterwards.
 
-**Zoom and move a scope** (#3401): while the simulation is idle - paused with SPACE, finished, or the solution viewer
+**Zoom and move a scope**: while the simulation is idle - paused with SPACE, finished, or the solution viewer
 stopped, so that no new state arrives -, the mouse wheel over the plot of a scope zooms it about the mouse, with SHIFT
 only the horizontal axis and with CTRL only the vertical one, and dragging with the left mouse button moves its lines.
 The tick labels follow. A double click on the scope, a new state of the simulation, or a change of the `location`,
@@ -209,7 +209,7 @@ model as before.
 ### Buttons and sliders
 
 Buttons and sliders drawn in the render window, as the icon bar, let a model be changed while it is simulated,
-without a separate dialog (#3400). `SC.renderer.AddButton` and `SC.renderer.AddSlider` add one and return its ID:
+without a separate dialog. `SC.renderer.AddButton` and `SC.renderer.AddSlider` add one and return its ID:
 
 - **location** `[[x0, y0], [x1, y1]]`, its corners relative to the window from its top left corner, so that it
   scales with the window; the **text** is centered, in **fontSize** points as `window.globalFontSize`, scaled with the
@@ -235,7 +235,7 @@ images and into `RedrawAndGetImage`; the scopes have their own switch, `window.s
 
 `exudyn.interactive.WindowControls` gives each element its own Python function and places the elements without a
 location in a column at the left side of the window, below the texts of the renderer; its argument `top` sets the
-upper edge of the column, relative to the window height (#3402):
+upper edge of the column, relative to the window height:
 
 ```python
 from exudyn.interactive import WindowControls
@@ -435,8 +435,8 @@ changes - the model in front of a fixed camera, or a camera inside the model:
 The camera-centric view is the view of a driver or of a camera inside a model - a vehicle, a robot cell, a building -,
 mostly with perspective; for everything else the model-centric view is the simpler one. `nearFarPlaneOffset` overrides
 the computed near and far planes in both views, its third value 1 switching them on. With `trackMarkerOrientation`
-set, the view also turns with the marker, in both views. The raytracer uses the same projection as OpenGL (#3000), and
-the shadows stay correct where the camera-centric view clips them at the near or far plane (#2308).
+set, the view also turns with the marker, in both views. The raytracer uses the same projection as OpenGL, and
+the shadows stay correct where the camera-centric view clips them at the near or far plane.
 
 A camera that moves with a vehicle (marker `mVehicle`), 2 behind and 0.5 above it; where it looks is turned by the
 mouse or set by `SC.renderer.SetModelView(rotationVector=...)`:
@@ -477,7 +477,7 @@ A simple way is to reload the stored render state (model view) after simulating 
 ---
 
 Whenever `SC.renderer.Start()` is called, the renderState is reset (because it is assumed that the model has been changed and the previous view is invalid). However, you always can store and restore the renderstate manually.
-Since version 1.10.98, the `ZoomAll` and `SetModelView` also work without starting the renderer (using only the raytracer). However, note that `ZoomAll` and `SetModelView` have to be called before the raytracer call RedrawAndGetImage(True) or after renderer.Start() using regular OpenGL.
+The `ZoomAll` and `SetModelView` also work without starting the renderer (using only the raytracer). However, note that `ZoomAll` and `SetModelView` have to be called before the raytracer call RedrawAndGetImage(True) or after renderer.Start() using regular OpenGL.
 
 If you wish to include all details of your view, like to rotation, you can obtain the current model view from the console after a simulation, e.g.,
 

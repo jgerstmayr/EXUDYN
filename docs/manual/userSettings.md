@@ -110,7 +110,7 @@ have just made without switching `storeDialogPositions` on.
 ## Stored configurations CFG0 to CFG3
 
 Besides the settings every run starts with, the file keeps four **configurations** CFG0 to CFG3,
-which you switch between while the renderer runs (#3043, #3045). Each has two parts: the
+which you switch between while the renderer runs. Each has two parts: the
 `visualizationSettings`, as their difference to the defaults, and the **model view** - zoom, center
 point, rotation center point and rotation, as `SC.renderer.GetState()` gives them. They are stored under
 `storedSettings`, a list of four dictionaries `{"visualizationSettings": {...}, "modelView": {...}}`;

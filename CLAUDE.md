@@ -52,7 +52,7 @@ Every developer keeps their own; it is never committed.
 
 | read | when |
 |---|---|
-| [exudynRevisionPlan2026c.md](docs/revision/exudynRevisionPlan2026c.md) | **at the start**: its rules (*how to*) and *Next steps* - the plan of the open work, by group RG1-RG22. The plan is long: show one step with `python docs/revision/planManager.py show RG4.21`, list them with `... list` |
+| [exudynRevisionPlan2026c.md](docs/revision/exudynRevisionPlan2026c.md) | **at the start**: its rules (*how to*) and *Next steps* - the plan of the open work, by groups. The plan is long: show one step with `python docs/revision/planManager.py show RG4.21`, list them with `... list` |
 | [docs/dev/CODING_STYLE.md](docs/dev/CODING_STYLE.md) | **before a change**: the working principles, naming, headers, errors from C++ (§10) |
 | [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md) | **before a change**: the issue tracker, versions, tests, the four gates, committing |
 | [docs/dev/ARCHITECTURE.md](docs/dev/ARCHITECTURE.md), [docs/dev/internals/](docs/dev/internals/) | before working on the C++ or on a mechanism - how it works inside |
@@ -105,13 +105,13 @@ index.md, README.rst, CHANGELOG.md     the table of contents and landing page (h
    `tools/issueTracker/trackerlog.html` and the version line of `README.rst` are written by the tracker. The micro
    version is derived from the count of resolved issues.
 3. **Go through the tracker, not through the files.** Use `exudev issue <verb>` (`raise`, `extend`, `remark`,
-   `resolve`, `close`, `show`, `list`, `triage`, `serve`; `-n` shows what a verb would do) and pass `--author <name>`
+   `resolve`, `close`, `defer`, `propose`, `apply-proposed`, `show`, `list`, `triage`, `serve`; `-n` shows what a verb would do) and pass `--author <name>`
    (from `CLAUDE.local.md`) to both the raising and the closing call. `workingRemarks` are the notes of an open issue
    and are cleared when it closes; `releaseNotes` are published. `CLOSED` is everything except `RESOLVED`, with the kind
    in its reason. Resolve several issues in ascending order.
 4. **Never `git push`. Never commit without approval** - prepare the commit, show the overview, wait. **Never touch the
    network without saying so first**: announce the command and the reason before running it.
-5. **The environments**: `venvExuP313` for generators, docs and tests, `venvP310`-`venvP314` for the version matrix
+5. **The environments**: `venvExuP313` for generators, docs and tests, `venvP310`-`venvP315` for the version matrix
    (WORKFLOW.md §1, `docs/howTo/condaEnvironments.md`). The plain `python` is not on the path.
 6. **Keep the project small.** numpy is the only mandatory runtime dependency; optional ones (scipy, networkx, Gym,
    stable-baselines, NGsolve) fail clearly at the point of use. Dev-only tools are fine. No heavy C++ dependencies.

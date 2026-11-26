@@ -15,7 +15,7 @@ renderer, the sensors, the solution file and the output functions read it.
 
 **What works**: mass points and rigid bodies (on Tait-Bryan angles) as user bodies; the kinematic tree of
 `CreateKinematicTree`, with a fixed or a floating base, with the markers of `AddKinematicTreeMarker` - a
-`MarkerBodyUser` with symbolic user functions - and the connectors, distance constraints and loads on them (#3515); spring-dampers, torsional,
+`MarkerBodyUser` with symbolic user functions - and the connectors, distance constraints and loads on them; spring-dampers, torsional,
 Cartesian and rigid-body spring-dampers and the sphere-sphere contact with friction as user connectors; revolute,
 prismatic and spherical joints and distance constraints as user joints; coordinate constraints, ObjectGenericODE2,
 ObjectGenericODE1 and ObjectGenericDAE; the force, torque, mass-proportional and coordinate loads. This is a small part
@@ -47,7 +47,7 @@ system = SymbolicSystem(mbs)
   `SymbolicSystem(mbs, parameters=creator.parameterBindings)`, for derivatives by them. The evaluation takes the values
   of the parameters as an input: `SetParameterValues({'k': 650.})` sets new values without recording anything again,
   and `ODE2RHSParameterJacobian` and `MassMatrixParameterJacobian` give the derivatives of the forces and of the mass
-  matrix by the parameters, in the order of `parameterNames` (#3159, #3208). Every parameter of a user item may be such
+  matrix by the parameters, in the order of `parameterNames`. Every parameter of a user item may be such
   an expression - the stiffness of a spring-damper, the radii of a contact, the matrices of a rigid-body spring-damper,
   a distance -, and the inertia of a rigid body: `RigidBodyInertia` and its shapes take symbolic values,
   `InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1])`. `creator.parameterBindings[item]` gives the parameters of
@@ -80,7 +80,7 @@ The following notebook builds two mass points on spring-dampers, shows their equ
 ## Export of the equations
 
 `system.Export(directory, name='Model')` writes the equations of the system as files that run without Exudyn, and
-`exudyn.symbolics.systemExport` compiles and loads them (#3520). The use cases are fast simulations of a fixed model -
+`exudyn.symbolics.systemExport` compiles and loads them. The use cases are fast simulations of a fixed model -
 parameter studies, control, many runs - and the equations of a robot or vehicle in another program.
 
 **The files.** `language='C++'` (the default) writes, of the standard library only:

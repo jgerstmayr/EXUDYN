@@ -174,6 +174,8 @@ commit, before the README (RG1.6) and the closing of the plan. What is found is 
 - The tools: dead options of `exudev`, the generators and `planManager.py`; the untracked logs archived.
 - The deprecations with a removal date up to the release done (`git grep` the dates).
 
+Reviewed 2026-11-26: what was found is fixed or raised as RG1.5.1 to RG1.5.6 (#3759-#3764); the step stays open with them. [log](exudynRevisionLog2026c.md#rg1-5)
+
 #### **OPEN_RG1.5.1** Issue numbers out of the item and structure descriptions
 
 #3759.

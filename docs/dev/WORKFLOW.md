@@ -10,7 +10,7 @@ Python is **not** on `PATH` under a plain shell. Use the named conda environment
 | purpose | interpreter |
 |---|---|
 | **default — generators, docs and tests** | `%USERPROFILE%\Anaconda\envs\venvExuP313\python.exe` |
-| **per-version test matrix** | `...\envs\venvP31x\python.exe`, x in 0–4 |
+| **per-version test matrix** | `...\envs\venvP31x\python.exe`, x in 0–5 |
 
 `venvExuP313` covers regeneration, the docs build, the docstring check and the test suite. Its
 packages are the dependency groups in `pyproject.toml` (`pip install --group dev`, pip >= 25.1) plus
@@ -65,8 +65,7 @@ pushing the working branch to the public repository.
 
 `tools/issueTracker/issueTracker.py` is both the issue tracker **and the source of truth for the
 version number**; `exudev issue <verb>` is its command line. The issues live in
-`tools/issueTracker/issues/` as JSON (2,568 issues, 270 open as of
-1.11.225):
+`tools/issueTracker/issues/` as JSON:
 
 ```
 issues/open/2567.json        one file per OPEN issue
@@ -202,7 +201,7 @@ because they explain why something silently did the wrong thing:
 packaging or CI defect, documentation drift, a feature unavailable in some mode. These are
 visibly failing with the cause in the message, so a user never mistakes one for correct output.
 
-Why it matters mechanically: `ConvertToLatex`/`ConvertToHTML` select on `type == 'BUG'` to build
+Why it matters mechanically: `ConvertToMarkdown`/`ConvertToHTML` select on `type == 'BUG'` to build
 the open-bug list and the "resolved BUG" lines of the release notes. Anything typed `BUG` is
 therefore published to users. Mistyping a build defect as `BUG` costs them attention for
 something that could never have affected their results; mistyping a wrong-result defect as `FIX`
@@ -217,7 +216,7 @@ the version, because the micro version is the count of closed issues.
 
 | file | written by | in git |
 |---|---|---|
-| `tools/issueTracker/issues/<n>.json` | the verb itself | yes |
+| `tools/issueTracker/issues/open\|closed/<n>.json` | the verb itself | yes |
 | `tools/issueTracker/issues/meta.json` | every verb (date and version of the last change) | yes |
 | `tools/issueTracker/trackerlog.html` | every verb (`ConvertToHTML`) | **no** — a local overview |
 | `docs/generated/trackerlog.md` | every verb (`ConvertToMarkdown`) | yes — the published issue list, every release **before** the current one, in full |
@@ -271,8 +270,8 @@ $env:USERPROFILE/Anaconda/envs/venvP312/python.exe -c "import issueTracker as it
 
 ## 3. Versioning
 
-**The micro version is derived, not written.** `GetMajorMinorMicroVersion()` counts `RESOLVED`
-issues and subtracts the baseline for the current minor version, so **resolving an issue *is* the
+**The micro version is derived, not written.** `GetMajorMinorMicroVersion()` counts the closed
+issues (resolved or closed) and subtracts the baseline for the current minor version, so **resolving an issue *is* the
 version bump**. `ResolveIssue()` then rewrites, in one pass:
 
 ```
@@ -406,7 +405,7 @@ need pytest's parametrization, fixtures or `pytest.raises` over internals a user
 ### What a test model looks like
 
 A test model is an ordinary Exudyn script that says **one** thing about itself and reports **one**
-number. Since #2632 that is three lines, and nothing is imported from
+number. That is three lines, and nothing is imported from
 `python/testing/`:
 
 ```python
@@ -427,8 +426,6 @@ exu.sys['testResult'] = testResult
 
 - **`exu.sys` is the channel.** It is a dictionary the C++ side owns and Python can read, it lives
   as long as the interpreter, and it is reserved for the system, so no model can collide with
-  another. Before RG10.6 a model imported `exudynTestGlobals` from the test suite inside a
-  `try/except`, nine lines of it, which is why a model could not be run from anywhere else.
 - **The renderer calls stay behind `if not testIsActive:`.** The runners suppress windows anyway
   (`exu.special.userInterface.SuppressAll(True)`), but a test is worth running **with** graphics
   by hand, and the branch is what makes that possible.
@@ -502,9 +499,8 @@ inside their tolerance). Use `--parallel` while developing, and the serial run f
 ### Reproducible vs sensitive tests
 
 **All three runners take `--exit-code`** and return non-zero when something fails - CI depends on
-it, and without it CI cannot fail at all. `runTestExamples.py` and `runPerformanceTests.py` got
-theirs in #2504; until then they always returned 0 and a caller had
-to read the summary out of the log. The `exudev` driver passes the flag always, with no way to
+it, and without it CI cannot fail at all. `runTestExamples.py` and `runPerformanceTests.py` have
+it too. The `exudev` driver passes the flag always, with no way to
 turn it off, and so do the CI jobs: `.gitlab-ci.yml` through `tools/ci/buildManylinux.sh`, the GitHub
 wheels through the `test-command` of `[tool.cibuildwheel]` in `pyproject.toml` (#2907).
 
@@ -644,7 +640,7 @@ Use the tool:
 python tools/regenerate.py --check
 ```
 
-It runs the six generators from their required working directory and classifies every difference
+It runs the generators of `tools/generators/generate.py` from their required working directory and classifies every difference
 against HEAD: **Tier 1** (the API surface) fails with exit 1, **Tier 2** (documentation, and the
 scripts of the notebooks in `python/Examples/notebooks`) warns,
 anything outside both tiers is reported as an unexpected gap in the manifest. `--no-run` checks
@@ -715,19 +711,16 @@ still has to be kept in sync with the C++ `#ifdef`s by hand.
 
 Regenerate with `python tools/regenerate.py` (add `--check` to fail on Tier 1 drift). It validates
 `definitions/`, runs every generator and emitter in the required order from any directory, and
-reports Tier 1 and Tier 2 differences (its lists `tier1Paths`, `tier2Paths`). The order lives in one place, its
-`generatorScripts` list — do not run the scripts by hand: the order in that list is
-the one that works.
-`makeAllBinariesScripts.py` is not part of it; it writes only a volatile build date.
+reports Tier 1 and Tier 2 differences (its lists `tier1Paths`, `tier2Paths`). The order lives in one place, the
+stages of `tools/generators/generate.py` — do not run the scripts by hand: the order there is the one that works.
 
 ### 3. The full test suite passes
 
 ```bash
-cd python/TestModels
-$env:USERPROFILE/Anaconda/envs/venvP312/python.exe runTestSuite.py -quiet
+python tools/exudev --no-conda test --env venvExuP313
 ```
 
-About 22 s serially — far shorter than the compile — so it runs **in full, before every commit,
+`exudev test` runs `python/testing/runTestSuite.py`, serially, in a few minutes; it runs **in full, before every commit,
 never as a subset**. Record the failed-test count and compare it against the run before the change.
 
 Two things that will otherwise look like breakage:
@@ -742,7 +735,7 @@ Two things that will otherwise look like breakage:
 
 **Committed logs are protected — the runner diverts rather than overwriting.** All three runners
 (`runTestSuite.py`, `runTestExamples.py`, `runPerformanceTests.py`) write a release-named log into a
-tracked directory, truncating it at startup *before any test runs*. Since 2026-09-10 they check
+tracked directory, truncating it at startup *before any test runs*. They check
 first:
 
 - target does not exist → written normally (the release flow: the version was just bumped)
@@ -861,7 +854,7 @@ language:
 
 <why, and anything the diff does not make obvious>
 
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: <the model and its address, as the session gives them>
 ```
 
 Example: `BUG #2107: fix 32-byte alignment of VectorBase under AVX2`
