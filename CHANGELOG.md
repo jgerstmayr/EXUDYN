@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 866 | 1.13.935 |
+| 1.13 | Newborn | 867 | 1.13.936 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.936** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` perfSolidFEM.py takes half of the performance run (#3752)
+  - description: The model built two TET4 meshes of 24 000 elements (14 s each, the surface generation of the mesh) and solved each mesh in its own system, 36 s of the run. Smaller meshes of 3087 coordinates (TET4 4320 elements, TET10 540 elements), one system per mesh solved on 1 and on 8 threads, 40 steps; new references.
+  - **notes:** perfSolidFEM.py uses meshes of 3087 coordinates, each solved on 1 and on 8 threads in one system, 40 steps: about a ninth of its former time in the performance run.
+  - date resolved: **2026-11-26 16:47**, date raised: 2026-11-26
 - **1.13.935** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerPlateSurface and MarkerSuperElementSurface: contacts on the surfaces of plates and meshes (#3749)
   - description: The element shape as surface for ObjectContactSphereSurface: MarkerPlateSurface on elements of ObjectANCFThinPlate (each element a patch, the midsurface or the face at an offset along the normal) and MarkerSuperElementSurface on triangles of 3 or 6 mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ...), the square collapsed to the triangle; the normal, its rotation and the Jacobians of a deformable patch (DeformableSurface.h); the closest point iteration generic on the patch (EGeometry::ClosestPointOnPatch). A patch depends on the coordinates of its element: connectors take the coordinates of their patch (CObjectConnector::GetSurfacePatch, CMarker::SurfaceCoordinatesDependOnPatch) and update them after a switch; an initial patch -1 is found with the reference positions at Assemble. Tested against the same bodies under a point load, sliding across elements and triangles, and the momentum of an impact on a free reduced body.
   - **notes:** MarkerPlateSurface and MarkerSuperElementSurface: ObjectContactSphereSurface works on the elements of ObjectANCFThinPlate (the midsurface or a face) and on triangles of 3 or 6 mesh nodes of ObjectSolidFEM, ObjectFFRFreducedOrder and the other superelements; the contact takes the coordinates of its active patch only and switches them with the patch; manual page Surfaces in space; test model contactSphereDeformableSurfaceTest.py.

@@ -878,7 +878,7 @@ def PerformanceTestsReferenceSolution():
         'perfConnectorInterface.py':1.887176681522813, #2026-11-06: the composition of rotation vectors (#3288); before 1.8871766817354405; new 2026-10-01 (#2745)
         'perfAccessFunctionsAD.py':439.41627874357835, #new 2026-10-02 (#2744)
         'perfLargeMassSpringChain.py':0.01426191722384829, #2026-09-16: rigid body chain, last run n=20000; before (mass points): 0.03136079550415616
-        'perfSolidFEM.py':4.906261501164709e-06, #new 2026-11-16: ObjectSolidFEM, TET4 and TET10 on 1 and 8 threads (#3531)
+        'perfSolidFEM.py':0.00010510777711939568, #2026-11-26: meshes of 3087 coordinates, 40 steps (#3752); before 4.906261501164709e-06; new 2026-11-16: ObjectSolidFEM, TET4 and TET10 on 1 and 8 threads (#3531)
         'perfUserFunctions.py':0.6945286696349366, #new 2026-10-16: typical user functions, Python and symbolic (#2996); 2026-10-18: rigid6, ode1x6, mass6, preStep (#2982)
 
         #the single runs of the models that solve several sizes or thread counts. Measured
@@ -931,11 +931,11 @@ def PerformanceTestsReferenceSolution():
         'perfAccessFunctionsAD:cable-n200-implicit':             0.14313283378374353, #2026-11-10: a cable of 10 m with a smooth initial velocity, which modified and full Newton give alike (#2914); before: 0.004663297110155585
         'perfAccessFunctionsAD:rigid2D-n200-explicit':           439.41627874357835,
         #the mesh of nonlinear tetrahedra on 1 and 8 threads, its tasks in the parallel loops (#3531) - measured
-        #2026-11-16 on Windows cp313; the threads with load balancing sum in another order
-        'perfSolidFEM:tet4-threads1':                    4.906084463685795e-06,
-        'perfSolidFEM:tet4-threads8':                    4.9060844636800815e-06,
-        'perfSolidFEM:tet10-threads1':                   4.9062615011601866e-06,
-        'perfSolidFEM:tet10-threads8':                   4.906261501164709e-06,
+        #2026-11-26 on Windows cp313, meshes of 3087 coordinates (#3752); the threads with load balancing sum in another order
+        'perfSolidFEM:tet4-threads1':                    0.00010326556325437952,
+        'perfSolidFEM:tet4-threads8':                    0.00010326556325430441,
+        'perfSolidFEM:tet10-threads1':                   0.00010510777711939568,
+        'perfSolidFEM:tet10-threads8':                   0.00010510777711939568,
         }
 
     return refSol

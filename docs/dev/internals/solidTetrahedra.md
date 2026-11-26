@@ -136,7 +136,8 @@ Jacobian and the mass matrix are appended as element triplets (900 per TET10), n
 factorization costs 60-80 percent of a step and the Jacobian 2-7 percent, so a pattern did not pay. Single elements
 are items of the loops as they are.
 
-`perfSolidFEM.py`, 10 steps of the generalized-alpha method, EigenSparse, Ryzen 9 9950X:
+The block of `perfSolidFEM.py` with finer meshes, 10 steps of the generalized-alpha method, EigenSparse, Ryzen 9
+9950X:
 
 | | 1 thread | 8 threads |
 |---|---:|---:|

@@ -107,6 +107,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
+  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (1 open sub-step)
   - RG22.3 Materials as items: the sixth item category, with groups by physics (1 open sub-step)
   - RG22.5 FlexBodyDemo: examples of the new flexible-body features - an elasto-plastic ObjectSolidFEM cantilever with an RBE3 tip sphere hit by a sphere, a body sliding on U-shaped reduced rails, tied reduced bodies with FlexibleIE - raytraced, GIFs for the README
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
@@ -138,7 +139,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG19 | CLOSED | 0 | Revision of the robotics submodule |
 | RG20 | OPEN | 2 | Advanced solvers |
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
-| RG22 | OPEN | 3 | Nonlinear finite elements: tetrahedra |
+| RG22 | OPEN | 5 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 2 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
 | RG24 | OPEN | 2 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | CLOSED | 0 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
@@ -5966,7 +5967,7 @@ CLOSED 2026-11-20 (#3610): the checks of FitCapsuleToPoints and ConvexHullOfMesh
 
 Maintainer 2026-11-12: nonlinear tetrahedra in Exudyn, so that the reduced-order and FFRF bodies can be compared with fully nonlinear solutions; #3451 waits on them. Also the very large sparse systems for which PARDISO is expected to pay (RG5.9).
 
-### **CLOSED_RG22.1** Geometrically nonlinear 4- and 10-node tetrahedra
+### **OPEN_RG22.1** Geometrically nonlinear 4- and 10-node tetrahedra
 
 #3453. Linear and quadratic tetrahedra on NodePoint coordinates, total Lagrangian, with the mass matrix, the internal forces and an analytic Jacobian, for meshes imported through FEMinterface (NGsolve, Abaqus).
 
@@ -6211,6 +6212,16 @@ CLOSED 2026-11-19 (#3598): SolidTetrahedron::StrainOrStressAt - with plastic his
 #3599 (maintainer 2026-11-18: do the ObjectSolidFEM surface pressure). pressureFaces as rows [element, face] - the faces of ObjectSolidTetrahedron and of the surfaces of an Abaqus input file -, pressures, followerPressure; computed with the element in its task, the face kernel of #3559 shared; FEMinterface.GetSolidElementFaces.
 
 CLOSED 2026-11-19 (#3599): pressureFaces, pressures, followerPressure of ObjectSolidFEM in the tasks of the elements, the face kernel AddFacePressure shared with ObjectSolidTetrahedron; FEMinterface.GetSolidElementFaces; solidFEMPressureTest.py, the thick-walled cylinder 0.2 percent from Lame. [log](exudynRevisionLog2026c.md#rg22-1-25)
+
+#### **CLOSED_RG22.1.26** perfSolidFEM.py: smaller meshes, one system per mesh on 1 and 8 threads
+
+#3752 (maintainer 2026-11-26: the model took half of the performance run, reduce it by a factor of 6).
+
+CLOSED 2026-11-26 (#3752): meshes of 3087 coordinates (TET4 4320, TET10 540 elements), each solved on 1 and 8 threads, 40 steps; 36 s -> 3.9 s of wall time; the mesh build of the large TET4 meshes was most of it (#3753). [log](exudynRevisionLog2026c.md#rg22-1-26)
+
+#### **OPEN_RG22.1.27** FEMinterface.VolumeToSurfaceElements linear in the number of elements
+
+#3753: the surface of 24 000 TET4 takes 14 s (CreateTetrahedralBlockMesh, the mesh imports); the faces in a dictionary of their sorted nodes, the order and orientation of the triangles kept.
 
 ### **CLOSED_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
 

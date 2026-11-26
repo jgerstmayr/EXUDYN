@@ -1,0 +1,16 @@
+{
+  "number": 3752,
+  "title": "perfSolidFEM.py takes half of the performance run",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "The model built two TET4 meshes of 24 000 elements (14 s each, the surface generation of the mesh) and solved each mesh in its own system, 36 s of the run. Smaller meshes of 3087 coordinates (TET4 4320 elements, TET10 540 elements), one system per mesh solved on 1 and on 8 threads, 40 steps; new references.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 16:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/PerformanceModels/perfSolidFEM.py",
+  "releaseNotes": "perfSolidFEM.py uses meshes of 3087 coordinates, each solved on 1 and on 8 threads in one system, 40 steps: about a ninth of its former time in the performance run.",
+  "resolvedInVersion": "1.13.936"
+}

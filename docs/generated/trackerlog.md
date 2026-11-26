@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.935.dev1
+- Exudyn version = 1.13.936.dev1
 - last change = 2026-11-26
-- Number of issues = 3752
-- Number of resolved issues = 3712 (935 in current version)
+- Number of issues = 3754
+- Number of resolved issues = 3713 (936 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` FEMinterface.VolumeToSurfaceElements grows faster than the number of elements (#3753)
+  - description: The surface of a TET4 block mesh of 24 000 elements takes 14 s (19 million set intersections over the elements of neighbouring nodes, the node-to-element lists copied per entry), 3000 elements 1.3 s; it is called by CreateTetrahedralBlockMesh and the mesh imports. The faces of all elements in a dictionary of their sorted node tuples - a face that occurs once is on the surface - is linear; the order and orientation of the triangles must stay as they are.
+  - date raised: 2026-11-26
 - `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ObjectANCFThinPlate allocates two matrices per element in every residual (#3751)
   - description: exu.special.InfoStat counts 32 new matrices per residual evaluation of a plate of 16 elements (2 per element), with or without other items; the dynamic solver then warns of memory allocations (solver.memoryAllocations) once a contact makes the Newton iterations frequent, as in contactSphereDeformableSurfaceTest.py (b).
   - date raised: 2026-11-26

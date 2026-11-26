@@ -8082,6 +8082,17 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg22-1-26"></a>
+### RG22.1.26 — perfSolidFEM.py one sixth of its time (2026-11-26, #3752)
+
+- Maintainer 2026-11-26: the model took about half of the performance run, to be reduced by a factor of 6.
+- Measured: 36 s of wall time, of which the solver 5 s and the two TET4 block meshes of 24 000 elements 13.7 s each -
+  `FEMinterface.VolumeToSurfaceElements` grows faster than the elements (3000 TET4 1.3 s), raised as #3753.
+- Now meshes of 3087 coordinates (TET4 [20, 6, 6], 4320 elements; TET10 [10, 3, 3], 540 elements), each built once and
+  solved on 1 and on 8 threads (each solve starts from the initial state; checked on the old meshes, where the first
+  solve gave the bits of a fresh system), 40 steps of 1e-4 s instead of 10: 3.9 s of wall time, the solver 0.8 s; new references.
+  Solver times 1 / 8 threads: TET4 0.30 / 0.13 s, TET10 0.17 / 0.17 s - at this size the factorization dominates.
+
 <a id="rg24-6"></a>
 ### RG24.6 — the element shape as surface: MarkerPlateSurface, MarkerSuperElementSurface (2026-11-26, #3749)
 
