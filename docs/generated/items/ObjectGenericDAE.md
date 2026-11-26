@@ -22,8 +22,8 @@ The parameters of the item; in a dictionary, its type is 'GenericDAE':
 | **nodeNumbersODE2** | ArrayNodeIndex |  | [] | the nodes of the {ref}`ODE2 <ODE2>` coordinates $\qv$, any nodes with {ref}`ODE2 <ODE2>` coordinates |
 | **nodeNumbersODE1** | ArrayNodeIndex |  | [] | the NodeGenericODE1 of the {ref}`ODE1 <ODE1>` coordinates $\yv$ |
 | **nodeNumbersAE** | ArrayNodeIndex |  | [] | the NodeGenericAE of the algebraic coordinates $\tlambda$; their number of coordinates is the number of algebraic equations |
-| **nodeNumbersData** | ArrayNodeIndex |  | [] | the NodeGenericData of the data coordinates $\xv$, which the user functions get and the postNewtonStepUserFunction updates (#3195) |
-| **massMatrix** | NumpyMatrix |  | [] | (symbol: $\Mm \in \Rcal^{n_2 \times n_2}$) the mass matrix; empty: zero, for an object that constrains the coordinates of other items (#3193) |
+| **nodeNumbersData** | ArrayNodeIndex |  | [] | the NodeGenericData of the data coordinates $\xv$, which the user functions get and the postNewtonStepUserFunction updates |
+| **massMatrix** | NumpyMatrix |  | [] | (symbol: $\Mm \in \Rcal^{n_2 \times n_2}$) the mass matrix; empty: zero, for an object that constrains the coordinates of other items |
 | **dampingMatrix** | NumpyMatrix |  | [] | (symbol: $\Dm \in \Rcal^{n_2 \times n_2}$) the damping matrix |
 | **stiffnessMatrix** | NumpyMatrix |  | [] | (symbol: $\Km \in \Rcal^{n_2 \times n_2}$) the stiffness matrix |
 | **forceVector** | NumpyVector |  | [] | (symbol: $\fv_0 \in \Rcal^{n_2}$) the constant generalized forces |
@@ -38,10 +38,10 @@ The parameters of the item; in a dictionary, its type is 'GenericDAE':
 | **parameters** | NumpyVector |  | [] | (symbol: $\pv_{par} \in \Rcal^{n_p}$) the parameters of the object, passed to every user function; see exudyn.advancedUtilities.ParameterLayout; empty by default |
 | **forceUserFunction** | ObjectGenericDAEForceUserFunction |  | 0 | (symbol: $\fv_u \in \Rcal^{n_2}$) A Python user function which computes the nonlinear generalized forces of the {ref}`ODE2 <ODE2>` equations |
 | **rhsUserFunction** | ObjectGenericDAERhsUserFunction |  | 0 | (symbol: $\gv_u \in \Rcal^{n_1}$) A Python user function which computes the nonlinear term of the right-hand side of the {ref}`ODE1 <ODE1>` equations |
-| **massMatrixUserFunction** | ObjectGenericDAEMassMatrixUserFunction |  | 0 | (symbol: $\Mm \in \Rcal^{n_2 \times n_2}$) A Python user function which computes the mass matrix instead of the constant massMatrix (#3191) |
-| **constraintUserFunction** | ObjectGenericDAEConstraintUserFunction |  | 0 | (symbol: $\cv_u \in \Rcal^{n_a}$) A Python user function which computes the nonlinear term of the algebraic equations (#3191) |
-| **jacobianUserFunction** | ObjectGenericDAEJacobianUserFunction |  | 0 | (symbol: $\Jm_u \in \Rcal^{n \times n}$) A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below (#3191) |
-| **postNewtonStepUserFunction** | ObjectGenericDAEPostNewtonStepUserFunction |  | 0 | (symbol: $\xv^{k}$) A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData (#3195) |
+| **massMatrixUserFunction** | ObjectGenericDAEMassMatrixUserFunction |  | 0 | (symbol: $\Mm \in \Rcal^{n_2 \times n_2}$) A Python user function which computes the mass matrix instead of the constant massMatrix |
+| **constraintUserFunction** | ObjectGenericDAEConstraintUserFunction |  | 0 | (symbol: $\cv_u \in \Rcal^{n_a}$) A Python user function which computes the nonlinear term of the algebraic equations |
+| **jacobianUserFunction** | ObjectGenericDAEJacobianUserFunction |  | 0 | (symbol: $\Jm_u \in \Rcal^{n \times n}$) A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below |
+| **postNewtonStepUserFunction** | ObjectGenericDAEPostNewtonStepUserFunction |  | 0 | (symbol: $\xv^{k}$) A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData |
 | **tempCoordinates** | NumpyVector |  | [] | (symbol: $\qv_{temp}$) the {ref}`ODE2 <ODE2>` coordinates, kept between the calls |
 | **tempCoordinates_t** | NumpyVector |  | [] | (symbol: $\dot\qv_{temp}$) the {ref}`ODE2 <ODE2>` velocities, kept between the calls |
 | **tempCoordinatesODE1** | NumpyVector |  | [] | (symbol: $\yv_{temp}$) the {ref}`ODE1 <ODE1>` coordinates, kept between the calls |
@@ -99,8 +99,8 @@ equations are $\Cm_{\qv}\dot\qv + \Cm_{\yv}\dot\yv + \cv_u = \Null$, $\cv_u$ of 
 `velocityLevel=True`.
 $\Cm^{*}_{\qv} = \Cm_{\qv} + \partial\cv_u/\partial\qv$ and $\Cm^{*}_{\yv} = \Cm_{\yv} + \partial\cv_u/\partial\yv$ are
 the Jacobians of the algebraic equations, equal to $\Cm_{\qv}$ and $\Cm_{\yv}$ without a constraintUserFunction; the
-solver adds the terms $\Cm^{*}_{\qv}\tp\tlambda$ and $\Cm^{*}_{\yv}\tp\tlambda$ from them, as for every constraint
-(#3227). CoordinateLoads are added on the right-hand side of the respective coordinate.
+solver adds the terms $\Cm^{*}_{\qv}\tp\tlambda$ and $\Cm^{*}_{\yv}\tp\tlambda$ from them, as for every constraint.
+CoordinateLoads are added on the right-hand side of the respective coordinate.
 
 ### Data coordinates and the post-Newton step
 
@@ -109,7 +109,7 @@ during the Newton iterations of a step. After each iteration, the solver calls t
 `postNewtonStepUserFunction(mbs, t, itemNumber, q, q_t, y, z, x, x0, parameters)`, $\xv^0$ the data coordinates at
 the start of the step; it returns $[\varepsilon_{PN},\, \Delta t_{recom},\, \xv^{k}]$, the new data coordinates are
 stored and the step is iterated again while the error is above `discontinuous.iterationTolerance`, as for the
-contacts (#3195). A held control value - computed at the sampling instants, constant in between - returns the
+contacts. A held control value - computed at the sampling instants, constant in between - returns the
 error 0, so that it acts from the next step.
 
 ### Jacobians
@@ -126,7 +126,7 @@ $$ (eq-objectgenericdae-jac)
 
 with $-\fv_u$ as the term of the left-hand side of the {ref}`ODE2 <ODE2>` equations,
 $\gv_u$ of the right-hand side of the {ref}`ODE1 <ODE1>` equations; the object calls it with the factors of each block it
-needs. Without it, a symbolic user function gives its derivatives in one pass over the recording (#3189); a Python
+needs. Without it, a symbolic user function gives its derivatives in one pass over the recording; a Python
 forceUserFunction or rhsUserFunction is differentiated numerically, a Python constraintUserFunction needs the
 jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically (#3191). The
 derivative of $\Mm$ is not part of the Jacobian, as for the other bodies.

@@ -32,21 +32,21 @@ The parameters of the item; in a dictionary, its type is 'ContactSphereTriangle'
 | **infinitePlane** | Bool |  | False | if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored (#3323) |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
-| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$ (#2131) |
+| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$ |
 | **rollingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{\rho v}$) viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} r_S^2 f_n \tomega_\rho$ |
 | **drillingFriction** | UReal |  | 0. | (symbol: $\mu_{dr}$) dry drilling resistance coefficient [SI:1], the torque $\mu_{dr} a f_n$ about the normal; needs drillingRadius |
 | **drillingRadius** | UReal |  | 0. | (symbol: $a$) the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about $\sqrt{r_S \delta}$ with the penetration $\delta$ |
 | **drillingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{dv}$) viscous drilling resistance [SI:s/m], the torque $\mu_{dv} a^2 f_n \omega_d$; needs drillingRadius |
-| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#2097) |
+| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates |
 | **frictionDamping** | UReal |  | 0. | (symbol: $d_t$) the damping of the bristle in stick [SI:N s/m] |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
 | **restitutionCoefficient** | PReal |  | 1. | (symbol: $e_\mathrm{res}$) coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems) |
 | **minimumImpactVelocity** | UReal |  | 0. | (symbol: $\dot\delta_\mathrm{-,min}$) minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact) |
-| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327) |
+| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
-| **contactForceUserFunction** | ObjectContactSphereTriangleContactForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below (#3324) |
+| **contactForceUserFunction** | ObjectContactSphereTriangleContactForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below |
 | **visualization** | VObjectContactSphereTriangle |  |  | parameters for visualization of item |
 
 
@@ -63,7 +63,7 @@ The parameters of `VObjectContactSphereTriangle`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).
+Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
 Settings beyond those of all contacts: [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.color.triangles`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.spheres`](#sec-vsettingscontactshow), [`contact.show.triangles`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
 
@@ -162,7 +162,7 @@ So 4 data coordinates without the bristle and 8 with it; rolling and drilling ne
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
 contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+the contact state. It is called only in contact, as the data node of the last post Newton step says.
 The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
 penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives $-f_N\, \nv$; a
 friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of

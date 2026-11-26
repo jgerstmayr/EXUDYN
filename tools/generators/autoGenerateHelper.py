@@ -476,8 +476,8 @@ class DeclarationWriter:
         self.DefFinishTable()
         self.sMarkdown += '\n'
 
-    #one data member of a class
-    def DefDataAccess(self, name, description, dataType = '', isTopLevel = False, readOnly = False):
+    #one data member of a class; deprecated=Deprecated(since, expires, advice=...) is read by deprecationModel.py
+    def DefDataAccess(self, name, description, dataType = '', isTopLevel = False, readOnly = False, deprecated = None):
         self.sMarkdown += self.MarkdownEntry(name, description)
 
         if dataType != '':

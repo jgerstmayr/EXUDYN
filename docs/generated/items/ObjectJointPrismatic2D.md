@@ -56,10 +56,10 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Velocity | $\LU{0}{\vv}_{m0}$ | current global velocity of position marker $m0$ |
 | DisplacementLocal | $\LU{J0}{\Delta\pv} = \Am_0\tp(\pv_1-\pv_0)$ | relative position of marker m1 in the frame of marker m0, which is the joint frame $J0$; its component along $\tv_0$ is Distance times $\vert \tv_0\vert $ |
 | ForceLocal | $\LU{J0}{\fv} = \Am_0\tp \nv_1 \lambda_0$ | the joint force on marker m0 normal to the axis, in the joint frame $J0$; marker m1 gets the negative |
-| Torque | $\LU{0}{\ttau} = -(\tv_0 \times \nv_1)\, \lambda_1$ | the joint torque on marker m0, global, about $z$ in the plane; zero with constrainRotation=False (#3583) |
+| Torque | $\LU{0}{\ttau} = -(\tv_0 \times \nv_1)\, \lambda_1$ | the joint torque on marker m0, global, about $z$ in the plane; zero with constrainRotation=False |
 | HomogeneousTransformation | $\LU{0}{\Hm}_{J0}$ | the joint frame $J0$ as homogeneous transformation: its rotation matrix and the position of marker $m0$, as 4x4 matrix $[\LU{0}{\Rot}_{J0}\;\LU{0}{\pv}_{m0};\;\Null\tp\;1]$; the Get...Output functions return it as exu.HT, a sensor stores its 16 values row by row |
 | HomogeneousTransformationLocal | $\LU{J0}{\Hm}_{J1} = \LU{0}{\Hm}_{J0}^{-1}\,\LU{0}{\Hm}_{J1}$ | the joint frame $J1$ relative to the joint frame $J0$: the relative rotation matrix $\LU{0}{\Rot}_{J0}\tp\LU{0}{\Rot}_{J1}$ and the relative position $\LU{0}{\Rot}_{J0}\tp(\LU{0}{\pv}_{m1}-\LU{0}{\pv}_{m0})$; for a joint the identity up to its free axes and its drift; returned and stored as HomogeneousTransformation |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointprismatic2d)=
 ## Detailed description

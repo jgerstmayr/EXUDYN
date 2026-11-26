@@ -198,7 +198,7 @@ class SystemData:
         ...
     @overload
     def NumberOfMaterials(self) -> int: 
-        """Return number of materials in system (#3522).
+        """Return number of materials in system.
         
         Examples:
             print(mbs.systemData.NumberOfMaterials())
@@ -283,7 +283,7 @@ class SystemData:
         ...
     @overload
     def AddODE1LoadDependencies(self, loadNumber: float, globalODE1coordinates: List[int]) -> None: 
-        """Advanced function for adding special dependencies of loads onto ODE1 coordinates, taking a list / numpy array of global ODE1 coordinates, as AddODE2LoadDependencies does for ODE2 coordinates; it needs to be called after Assemble(); only affects implicit or static solvers if timeIntegration.computeLoadsJacobian or staticSolver.computeLoadsJacobian is set to 1 or 2; the Jacobian of a load on ODE1 coordinates includes the ODE1 coordinates of its node without it (#1548).
+        """Advanced function for adding special dependencies of loads onto ODE1 coordinates, taking a list / numpy array of global ODE1 coordinates, as AddODE2LoadDependencies does for ODE2 coordinates; it needs to be called after Assemble(); only affects implicit or static solvers if timeIntegration.computeLoadsJacobian or staticSolver.computeLoadsJacobian is set to 1 or 2; the Jacobian of a load on ODE1 coordinates includes the ODE1 coordinates of its node without it.
         
         Examples:
             nodeLTG1 = mbs.systemData.GetNodeLTGODE1(2)
@@ -580,7 +580,7 @@ class MainSystem:
     def SetPreStepUserFunction(self, value: Callable[["MainSystem", float],bool]) -> None: 
         """Sets a user function PreStepUserFunction(mbs, t) executed at beginning of every computation step; in normal case return True; return False to stop simulation after current step; set to 0 (integer) in order to erase user function.
         
-        Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators. A value set here is constant during the step: the multi-stage solvers (Runge-Kutta, explicit and implicit) evaluate the system at stage times and lose their order, and a constraint offset set here may not converge; prescribe values that change with time by time user functions of the items or set them in the PreStageUserFunction, see the section Prescribed values and the stage times of the solver chapter (#3535). The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators with generalized-alpha and the trapezoidal solvers
+        Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators. A value set here is constant during the step: the multi-stage solvers (Runge-Kutta, explicit and implicit) evaluate the system at stage times and lose their order, and a constraint offset set here may not converge; prescribe values that change with time by time user functions of the items or set them in the PreStageUserFunction, see the section Prescribed values and the stage times of the solver chapter. The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators with generalized-alpha and the trapezoidal solvers
         
         Examples:
             def PreStepUserFunction(mbs, t):
@@ -634,7 +634,7 @@ class MainSystem:
         ...
     @overload
     def SetPreNewtonResidualUserFunction(self, value: Callable[["MainSystem", float, int, int],None]) -> None: 
-        """Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers; in the implicit Runge-Kutta solvers once per residual of all stages, with the time of the end of the step (#3535).
+        """Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers; in the implicit Runge-Kutta solvers once per residual of all stages, with the time of the end of the step.
         
         This function returns nothing. The arguments newtonIt and discontinuousIt may be used to distinguish if the call is done at the beginning of a discontinuous iteration (newtonIt=0) or during Newton iterations (newtonIt>0). The typical use case would be to modify objects or loads in every iteration. Note that this user function is not called during Jacobian computation. If needed, the jacobian can be modified with the user function set by SetSystemJacobianUserFunction.
         
@@ -652,7 +652,7 @@ class MainSystem:
     def SetPreStageUserFunction(self, value: Callable[["MainSystem", float],None]) -> None: 
         """Sets a user function PreStageUserFunction(mbs, t) executed at the time t of each stage, before the system is evaluated there: at each stage of the explicit and implicit Runge-Kutta solvers, before each residual of generalized-alpha, the trapezoidal and the static solvers, and at the end of each step; it returns nothing; set to 0 (integer) in order to erase the user function.
         
-        Values set here (loads, parameters of objects, control targets) follow the stage times, so the multi-stage solvers keep their order; it is called several times per step and per Newton iteration, so it shall be cheap and depend only on t and the system state. A constraint whose offset is set here sees no velocity of the offset; use offsetUserFunction with offsetUserFunction_t for prescribed constraints. See the section Prescribed values and the stage times of the solver chapter (#3535).
+        Values set here (loads, parameters of objects, control targets) follow the stage times, so the multi-stage solvers keep their order; it is called several times per step and per Newton iteration, so it shall be cheap and depend only on t and the system state. A constraint whose offset is set here sees no velocity of the offset; use offsetUserFunction with offsetUserFunction_t for prescribed constraints. See the section Prescribed values and the stage times of the solver chapter.
         
         Examples:
             def PreStageUserFunction(mbs, t):
@@ -720,7 +720,7 @@ class MainSystem:
     """this dictionary may be used by the user to store model-specific data, in order to avoid global Python variables in complex models; mbs.variables['myvar'] = 42  (``returns a reference``)."""
     @property
     def symbolicVariables(self) -> exudyn.symbolic.VariableSet:
-        """the scope of the named symbolic variables of the model, an exudyn.symbolic.VariableSet: esym.Real(name, value, scope=mbs) creates one there, or takes the one of that name and sets its value; the symbolic user functions of the model read only these named variables and their arguments, and SymbolicSystem takes its parameters from them; mbs.Reset() empties it, and it is part of the dictionary and the pickle of the system (#3208)."""
+        """the scope of the named symbolic variables of the model, an exudyn.symbolic.VariableSet: esym.Real(name, value, scope=mbs) creates one there, or takes the one of that name and sets its value; the symbolic user functions of the model read only these named variables and their arguments, and SymbolicSystem takes its parameters from them; mbs.Reset() empties it, and it is part of the dictionary and the pickle of the system."""
         ...
     sys:dict
     """this dictionary is used by exudyn Python libraries, e.g., solvers, to avoid global Python variables  (``returns a reference``)."""
@@ -892,7 +892,7 @@ class MainSystem:
         ...
     @overload
     def Inspect(self, itemIndex: Any, what: InspectType=None) -> Any: 
-        """What an item provides and requests (#2203): for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do.
+        """What an item provides and requests: for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do.
         
         Examples:
             mbs.Inspect(oMassPoint, exu.InspectType.OutputVariables)
@@ -901,7 +901,7 @@ class MainSystem:
         ...
     @overload
     def ComputeItem(self, itemIndex: Any, what: ComputeItemType=None, localPosition: Vector3D=[0.,0.,0.], vector: Any=None) -> Any: 
-        """Compute a function of an item at the current state of the system (#2779) - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.systemUtilities.NumericalJacobian gives the numerical derivative to compare with.
+        """Compute a function of an item at the current state of the system - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.systemUtilities.NumericalJacobian gives the numerical derivative to compare with.
         
         Examples:
             mbs.ComputeItem(oBody, exu.ComputeItemType.PositionJacobian, localPosition=[0.1,0,0])
@@ -926,7 +926,7 @@ class MainSystem:
         ...
     @overload
     def GetObjectOutputIntegrationPoints(self, objectNumber: ObjectIndex, variableType: OutputVariableType, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt), call after mbs.Assemble() (#3597).
+        """Get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt), call after mbs.Assemble().
         
         Examples:
             S = mbs.GetObjectOutputIntegrationPoints(objectNumber = 1, variableType = exu.OutputVariableType.StressLocal)
@@ -1319,7 +1319,7 @@ class Renderer:
         ...
     @overload
     def ZoomToItem(self, itemIndex: NodeIndex | ObjectIndex | MarkerIndex | LoadIndex | SensorIndex, mbsNumber: int=0, viewID: int=0) -> bool: 
-        """Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene (#3027); itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected with the left mouse button.
+        """Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene; itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected with the left mouse button.
         
         Examples:
             SC.renderer.ZoomToItem(oBody)
@@ -1354,7 +1354,7 @@ class Renderer:
     def GetGraphicsData(self, flatShapes=False) -> dict: 
         """The drawing elements of the scene as a dictionary of numpy arrays: what the renderer would draw, as data.
         
-        It is built without a window, the way `RedrawAndGetImage(True)` builds it, so it works with `EXUDYN_SUPPRESS_UI_WINDOW_OPEN` set and needs no OpenGL; zoom, model view and window size are not part of it. It is the current state, or a state written into the Visualization configuration, as for `RedrawAndGetImage(True)`. The keys `lines`, `spheres`, `circles`, `texts` and `triangles` each hold a dictionary whose `items` is an int array of shape (n,3) - the system number, the `exudyn.ItemType` value and the index of the item that drew the element, or `[-1, 0, code]` for a static element of the scene; then `points` and `colors` (RGBA, per vertex for lines and triangles), and per kind `radius` and `resolution` (spheres), `radius` and `numberOfSegments` (circles), `fontSize`, `offset` and the list `text` (texts), `normals` (triangles). The curved shapes are kept as they are under `triangles6` (6-node triangles: `points`, `normals` and `colors` of shape (n,6,3) / (n,6,4), nodes as in the key `triangles6` of a TriangleList; the normals given, else those of the geometry) and `lines3` (quadratic lines: `points` (n,3,3) and `colors` (n,3,4), the end points and then the mid node); `texturedTriangles` holds the triangles with a texture as `triangles` does, and `textureCoordinates` (n,3,2) and the list `texture` of the names of their textures (#3030); with`flatShapes=True` these two are empty and their shapes are among `triangles` and `lines` instead, refined once - 4 triangles on the 6 nodes, 2 lines on the 3 nodes - independently of the tiling settings, which only the renderers apply. `formatVersion` is 1. It is the oracle of the graphics tests: the number of elements per item is exact, coordinates are floats and are compared with a tolerance
+        It is built without a window, the way `RedrawAndGetImage(True)` builds it, so it works with `EXUDYN_SUPPRESS_UI_WINDOW_OPEN` set and needs no OpenGL; zoom, model view and window size are not part of it. It is the current state, or a state written into the Visualization configuration, as for `RedrawAndGetImage(True)`. The keys `lines`, `spheres`, `circles`, `texts` and `triangles` each hold a dictionary whose `items` is an int array of shape (n,3) - the system number, the `exudyn.ItemType` value and the index of the item that drew the element, or `[-1, 0, code]` for a static element of the scene; then `points` and `colors` (RGBA, per vertex for lines and triangles), and per kind `radius` and `resolution` (spheres), `radius` and `numberOfSegments` (circles), `fontSize`, `offset` and the list `text` (texts), `normals` (triangles). The curved shapes are kept as they are under `triangles6` (6-node triangles: `points`, `normals` and `colors` of shape (n,6,3) / (n,6,4), nodes as in the key `triangles6` of a TriangleList; the normals given, else those of the geometry) and `lines3` (quadratic lines: `points` (n,3,3) and `colors` (n,3,4), the end points and then the mid node); `texturedTriangles` holds the triangles with a texture as `triangles` does, and `textureCoordinates` (n,3,2) and the list `texture` of the names of their textures; with`flatShapes=True` these two are empty and their shapes are among `triangles` and `lines` instead, refined once - 4 triangles on the 6 nodes, 2 lines on the 3 nodes - independently of the tiling settings, which only the renderers apply. `formatVersion` is 1. It is the oracle of the graphics tests: the number of elements per item is exact, coordinates are floats and are compared with a tolerance
         
         Examples:
             data = SC.renderer.GetGraphicsData()
@@ -1373,7 +1373,7 @@ class Renderer:
         ...
     @overload
     def GetDictionary(self) -> dict: 
-        """What the renderer holds besides visualizationSettings, as a dictionary (#2075): 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons and sliders as GetControls gives them (#3400), 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them (#3268).
+        """What the renderer holds besides visualizationSettings, as a dictionary: 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons and sliders as GetControls gives them, 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them.
         
         Examples:
             rendererData = SC.renderer.GetDictionary()
@@ -1425,7 +1425,7 @@ class Renderer:
         ...
     @overload
     def AddTexture(self, name: str, image: ArrayLike, interpretation: TextureInterpretation=TextureInterpretation.RGBA, flags: TextureFlags | int=0) -> None: 
-        """Add a texture by its name, or replace the image of a name, for the triangle lists that refer to it with the key 'texture' (#3029); the textures are shared by all SystemContainers and are added before the graphics data that uses them; image is a numpy array of shape (height, width) or (height, width, channels) with 1, 3 or 4 channels, of uint8 or of floats in [0, 1]; its first row is the top of the image, at the texture coordinate v=1; interpretation is a TextureInterpretation, which says how the channels are drawn; flags are TextureFlags combined with |, e.g. exu.TextureFlags.Nearest | exu.TextureFlags.Clamp, or 0 for none; names starting with 'exudyn.' are reserved.
+        """Add a texture by its name, or replace the image of a name, for the triangle lists that refer to it with the key 'texture'; the textures are shared by all SystemContainers and are added before the graphics data that uses them; image is a numpy array of shape (height, width) or (height, width, channels) with 1, 3 or 4 channels, of uint8 or of floats in [0, 1]; its first row is the top of the image, at the texture coordinate v=1; interpretation is a TextureInterpretation, which says how the channels are drawn; flags are TextureFlags combined with |, e.g. exu.TextureFlags.Nearest | exu.TextureFlags.Clamp, or 0 for none; names starting with 'exudyn.' are reserved.
         
         Examples:
             import numpy as np
@@ -1440,7 +1440,7 @@ class Renderer:
         ...
     @overload
     def GetTexture(self, name: str) -> dict: 
-        """A texture as a dict (#3268): 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g.
+        """A texture as a dict: 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g.
         
         with SaveDictToHDF5; raises for an unknown name
         
@@ -1455,7 +1455,7 @@ class Renderer:
         ...
     @overload
     def AddButton(self, text: str, location: list[list[float]] | None=None, toggle: bool=False, state: float=0., fontSize: float=12., color: list[float] | None=None, backgroundColor: list[float] | None=None, view: int=0) -> int: 
-        """Add a button to the render window; a push button (toggle=False) has the state 0 and sends 1 to the user function when it is released over the button, a toggle button switches its state between 0 and 1 when released and sends the new state; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True (#3400).
+        """Add a button to the render window; a push button (toggle=False) has the state 0 and sends 1 to the user function when it is released over the button, a toggle button switches its state between 0 and 1 when released and sends the new state; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True.
         
         Examples:
             bStart = SC.renderer.AddButton('start', location=[[0.02, 0.02], [0.15, 0.08]])
@@ -1464,7 +1464,7 @@ class Renderer:
         ...
     @overload
     def AddSlider(self, text: str, location: list[list[float]] | None=None, minMax: list[float] | None=None, value: float | None=None, format: str="{:.3g}", fontSize: float=12., color: list[float] | None=None, backgroundColor: list[float] | None=None, view: int=0) -> int: 
-        """Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the range per step, with CTRL 1/1000); it sends each new value to the user function; value is its initial value (None: min); format is the value in its label after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. 'q1 = {:.2f}', or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True (#3400).
+        """Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the range per step, with CTRL 1/1000); it sends each new value to the user function; value is its initial value (None: min); format is the value in its label after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. 'q1 = {:.2f}', or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True.
         
         Examples:
             sQ1 = SC.renderer.AddSlider('q1', location=[[0.7, 0.9], [0.98, 0.97]], minMax=[-3.14, 3.14], value=0., format='= {:.2f} rad')
@@ -1472,7 +1472,7 @@ class Renderer:
         ...
     @overload
     def SetControlUserFunction(self, function: Callable[[int, list[float]], None] | None) -> None: 
-        """Set the one user function of the buttons and sliders, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it (#3400).
+        """Set the one user function of the buttons and sliders, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it.
         
         Examples:
             def UFcontrols(controlID, data):
@@ -1482,7 +1482,7 @@ class Renderer:
         ...
     @overload
     def SetControlState(self, controlID: int, data: float | list[float], callUserFunction: bool=False) -> None: 
-        """Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it (#3400).
+        """Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it.
         
         Examples:
             SC.renderer.SetControlState(sQ1, 0.5)
@@ -1490,7 +1490,7 @@ class Renderer:
         ...
     @overload
     def GetControlState(self, controlID: int) -> list[float]: 
-        """The state of a button or slider as [state, 0, 0], as the user function receives it (#3400).
+        """The state of a button or slider as [state, 0, 0], as the user function receives it.
         
         Examples:
             q1 = SC.renderer.GetControlState(sQ1)[0]
@@ -1498,24 +1498,24 @@ class Renderer:
         ...
     @overload
     def GetControls(self) -> list[dict]: 
-        """The buttons and sliders as a list of dicts with all their keys: 'id', 'type' ('Button' or 'Slider'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', 'state', and 'toggle' of a button, 'minMax' and 'format' of a slider (#3400)."""
+        """The buttons and sliders as a list of dicts with all their keys: 'id', 'type' ('Button' or 'Slider'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', 'state', and 'toggle' of a button, 'minMax' and 'format' of a slider."""
         ...
     @overload
     def DeleteControl(self, controlID: int) -> None: 
-        """Remove a button or slider by its ID (#3400)."""
+        """Remove a button or slider by its ID."""
         ...
     @overload
     def ClearControls(self) -> None: 
-        """Remove all buttons and sliders; the user function stays (#3400)."""
+        """Remove all buttons and sliders; the user function stays."""
         ...
     materials:GraphicsMaterialList
     """GraphicsMaterialList used for raytracer (possibly for OpenGL in future); list can be accessed with [] operator, reset and extended. Note that after Reset() there are at least 10 materials available, which are copied from visualizationSettings.raytracer.materials which are synced continuously (``returns a reference``)."""
     scopes:RendererScopes
-    """RendererScopes: lines, texts and points drawn in the scopes of the views, in the coordinates of their graphs (#3237) (``returns a reference``)."""
+    """RendererScopes: lines, texts and points drawn in the scopes of the views, in the coordinates of their graphs (``returns a reference``)."""
 
 #stub information for class RendererScopes functions
 class RendererScopes:
-    """The static graphics of the scopes, ``SC.renderer.scopes`` (#3237): lines, texts and points in the coordinates of the graph of a scope - time or the values of the x-sensor, and the y-values -, such as a threshold, an analytic reference or a marked value.
+    """The static graphics of the scopes, ``SC.renderer.scopes``: lines, texts and points in the coordinates of the graph of a scope - time or the values of the x-sensor, and the y-values -, such as a threshold, an analytic reference or a marked value.
 
     They are one list of dicts, each with the view and the scope it is drawn in; they are clipped to the plot area, do not change the automatic range of the axes, and are drawn by OpenGL and the raytracer and in saved images, also by the solution viewer
     They are not settings: they are neither stored in ``config.json`` nor in the settings dialog, and stay until cleared or ``SC.Reset()``
@@ -1562,7 +1562,7 @@ class SystemContainer:
     """
     @overload
     def __init__(self, attachToRenderer: bool=True) -> None: 
-        """Create a SystemContainer; with attachToRenderer=False it is not attached to the renderer and leaves the render window with the container it is attached to - for a container used only to compute, such as the one of InverseKinematics; SC.renderer.Attach() attaches it later (#2259).
+        """Create a SystemContainer; with attachToRenderer=False it is not attached to the renderer and leaves the render window with the container it is attached to - for a container used only to compute, such as the one of InverseKinematics; SC.renderer.Attach() attaches it later.
         
         Examples:
             SCcompute = exu.SystemContainer(attachToRenderer=False)
@@ -1580,7 +1580,7 @@ class SystemContainer:
     def AppendSystem(self, mainSystem: MainSystem) -> int: 
         """Append an existing MainSystem - a copy, or the system of another container - to the system container; returns its index in the container.
         
-        The container keeps the system alive but does not own it: SC.Reset() and the end of the container leave it to its owner, and the system of another container gets that container back (#2842) (`returns a reference`)
+        The container keeps the system alive but does not own it: SC.Reset() and the end of the container leave it to its owner, and the system of another container gets that container back (`returns a reference`)
         """
         ...
     @overload
@@ -1589,7 +1589,7 @@ class SystemContainer:
         ...
     @overload
     def GetSystem(self, systemNumber: int) -> MainSystem: 
-        """Obtain multibody systems with index from system container; the returned MainSystem keeps the system container alive (#2851)."""
+        """Obtain multibody systems with index from system container; the returned MainSystem keeps the system container alive."""
         ...
     visualizationSettings:VisualizationSettings
     """this structure is read/writeable and contains visualization settings, which are immediately applied to the rendering window. EXAMPLE: ``SC = exu.SystemContainer(); SC.visualizationSettings.autoFitScene=False``."""
@@ -1941,7 +1941,7 @@ class Special:
         ...
     @overload
     def RunLinalgBenchmark(self, minimumTime=0.05, numberOfThreads=1) -> List[dict]: 
-        """The linear algebra micro-benchmark of this build (#3410): the time per call in ns of the operations of the computation functions of objects, markers and connectors and of the assembly, with Eigen as the reference: vector add, scale and MultAdd over sizes 3 to 500 and across the threading limit (group vector), Matrix3D, 6 x 6 and transformations (small), J^T f and J^T K J of a 3 x n Jacobian (jacobian), matrix times vector and the dense factorization and solve (dense), local Jacobians into the sparse triplets (assembly), AutoDiff<12> (autodiff), and a matrix of compile-time size as prototype; returns a list of dictionaries with group, library, operation, size, threads, nsPerCall and checkSum; each operation runs for at least minimumTime seconds; numberOfThreads > 1 adds the multithreaded vectors above the threading limit; tools/benchmarks/avx2Benchmark.py is the counterpart on the level of the solvers."""
+        """The linear algebra micro-benchmark of this build: the time per call in ns of the operations of the computation functions of objects, markers and connectors and of the assembly, with Eigen as the reference: vector add, scale and MultAdd over sizes 3 to 500 and across the threading limit (group vector), Matrix3D, 6 x 6 and transformations (small), J^T f and J^T K J of a 3 x n Jacobian (jacobian), matrix times vector and the dense factorization and solve (dense), local Jacobians into the sparse triplets (assembly), AutoDiff<12> (autodiff), and a matrix of compile-time size as prototype; returns a list of dictionaries with group, library, operation, size, threads, nsPerCall and checkSum; each operation runs for at least minimumTime seconds; numberOfThreads > 1 adds the multithreaded vectors above the threading limit; tools/benchmarks/avx2Benchmark.py is the counterpart on the level of the solvers."""
         ...
     @property
     def currentRendererSystemContainer(self) -> Any:
@@ -2009,7 +2009,7 @@ class Experimental:
     """if nonzero (default), MarkerSuperElementRigid uses the additional tangent operator TexpSO3 of the rotation parameters."""
     @overload
     def EvaluateMathFunction(self, name: str, x: ArrayLike, y: ArrayLike=[], implementation: str='std', repetitions: int=1) -> Tuple[ArrayLike, float]: 
-        """Evaluate a function of the math library the way the C++ code of Exudyn calls it, to compare the platforms (#2947): name is one of sin, cos, tan, asin, acos, atan, atan2, exp, log, pow, sinh, cosh, tanh, cbrt, fmod, sqrt; y is the second argument of atan2, pow and fmod, of the size of x; implementation is std (the C++ library, one call per value), stdLoop (in a loop the compiler may vectorize), portable (the functions of musl libc compiled into Exudyn, the same bits on every platform, #2948), exudyn (EM::Sin, ..., what the C++ code of Exudyn calls: the library, or portable with the switch EXUDYN_PORTABLE_MATH) or, on Windows x64, stdNoFMA3 (the UCRT without its FMA3 code path); the evaluation is repeated repetitions times for a timing.
+        """Evaluate a function of the math library the way the C++ code of Exudyn calls it, to compare the platforms: name is one of sin, cos, tan, asin, acos, atan, atan2, exp, log, pow, sinh, cosh, tanh, cbrt, fmod, sqrt; y is the second argument of atan2, pow and fmod, of the size of x; implementation is std (the C++ library, one call per value), stdLoop (in a loop the compiler may vectorize), portable (the functions of musl libc compiled into Exudyn, the same bits on every platform), exudyn (EM::Sin, ..., what the C++ code of Exudyn calls: the library, or portable with the switch EXUDYN_PORTABLE_MATH) or, on Windows x64, stdNoFMA3 (the UCRT without its FMA3 code path); the evaluation is repeated repetitions times for a timing.
         
         Returns the values as numpy array and the time per evaluation in seconds. python/testing/mathFunctionsPlatform.py compares the platforms with it
         """

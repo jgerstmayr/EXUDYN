@@ -31,7 +31,7 @@ The parameters of the item; in a dictionary, its type is 'RigidBody':
 | **inertia** | Vector6D | 6 | [0.,0.,0., 0.,0.,0.] | (symbol: $\LU{b}{\jv_6}$) inertia components [SI:kgm$^2$]: $[J_{xx}, J_{yy}, J_{zz}, J_{yz}, J_{xz}, J_{xy}]$ in body-fixed coordinate system and w.r.t. to the reference point of the body, NOT necessarily w.r.t. to {ref}`COM <COM>`; use the class RigidBodyInertia of exudynRigidBodyUtilities.py to handle inertia, {ref}`COM <COM>` and mass |
 | **centerOfMass** | Vector3D | 3 | [0.,0.,0.] | (symbol: $\LU{b}{\bv_{COM}}$) local position of {ref}`COM <COM>` relative to the body's reference point; if the vector of the {ref}`COM <COM>` is [0,0,0], the computation will not consider additional terms for the {ref}`COM <COM>` and it is faster |
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n0$) node number (type NodeIndex) for rigid body node |
-| **activeBody** | Bool |  | True | flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527) |
+| **activeBody** | Bool |  | True | flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node |
 | **visualization** | VObjectRigidBody |  |  | parameters for visualization of item |
 
 

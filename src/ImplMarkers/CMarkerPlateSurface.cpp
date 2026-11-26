@@ -2,7 +2,7 @@
 * @brief        implementation of MarkerPlateSurface: the surface of elements of ObjectANCFThinPlate
 * @details      Details:
 *               - each element is a patch, (xi, eta) = (2u - 1, 2v - 1); the midsurface or the surface at offset along
-*                 its normal (DeformableSurface.h, surfaceMarkers.md section 4.3)
+*                 its normal (DeformableSurface.h, internals/surfaces.md section 4)
 *               - the coordinates of a patch are those of the four nodes of its element
 *
 * @author       Gerstmayr Johannes

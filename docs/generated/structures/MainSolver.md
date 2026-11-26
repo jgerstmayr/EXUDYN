@@ -39,7 +39,7 @@ MainSolverStatic has the following items:
 | `GetAEsize()` | Index |  | number of algebraic equations in solver |
 | `GetDataSize()` | Index |  | number of data (history) variables in solver |
 | `GetErrorString()` | std::string |  | return error string if solver has not been successful |
-| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers (#3542) |
+| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers |
 | `GetNewtonSolution()` | NumpyVector |  | get locally stored / last computed solution (=increment) of Newton |
 | `GetODE1size()` | Index |  | number of {ref}`ODE1 <ODE1>` equations in solver (not yet implemented) |
 | `GetODE2size()` | Index |  | number of {ref}`ODE2 <ODE2>` equations in solver |
@@ -71,7 +71,7 @@ MainSolverStatic has the following items:
 | `UpdateCurrentTime(...)` | void | mainSystem, simulationSettings | update currentTime (and load factor); MUST be overwritten in special solver class |
 | `VerboseWrite(...)` | void | level, str | write to console and/or file in case of level |
 | `WriteCoordinatesToFile(...)` | void | mainSystem, simulationSettings | write unique coordinates solution file |
-| `WriteSensorsToFile(...)` | void | mainSystem, simulationSettings | write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step (#3241) |
+| `WriteSensorsToFile(...)` | void | mainSystem, simulationSettings | write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step |
 | `WriteSolutionFileHeader(...)` | void | mainSystem, simulationSettings | write unique file header, depending on static/ dynamic simulation |
 
 
@@ -120,7 +120,7 @@ MainSolverImplicitSecondOrder has the following items:
 | `GetAEsize()` | Index |  | number of algebraic equations in solver |
 | `GetDataSize()` | Index |  | number of data (history) variables in solver |
 | `GetErrorString()` | std::string |  | return error string if solver has not been successful |
-| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers (#3542) |
+| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers |
 | `GetNewtonSolution()` | NumpyVector |  | get locally stored / last computed solution (=increment) of Newton |
 | `GetODE1size()` | Index |  | number of {ref}`ODE1 <ODE1>` equations in solver (not yet implemented) |
 | `GetODE2size()` | Index |  | number of {ref}`ODE2 <ODE2>` equations in solver |
@@ -165,7 +165,7 @@ MainSolverImplicitSecondOrder has the following items:
 | `UpdateCurrentTime(...)` | void | mainSystem, simulationSettings | update currentTime (and load factor); MUST be overwritten in special solver class |
 | `VerboseWrite(...)` | void | level, str | write to console and/or file in case of level |
 | `WriteCoordinatesToFile(...)` | void | mainSystem, simulationSettings | write unique coordinates solution file |
-| `WriteSensorsToFile(...)` | void | mainSystem, simulationSettings | write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step (#3241) |
+| `WriteSensorsToFile(...)` | void | mainSystem, simulationSettings | write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step |
 | `WriteSolutionFileHeader(...)` | void | mainSystem, simulationSettings | write unique file header, depending on static/ dynamic simulation |
 
 
@@ -204,7 +204,7 @@ MainSolverExplicit has the following items:
 | `GetAEsize()` | Index |  | number of algebraic equations in solver |
 | `GetDataSize()` | Index |  | number of data (history) variables in solver |
 | `GetErrorString()` | std::string |  | return error string if solver has not been successful |
-| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers (#3542) |
+| `GetLinearSolverInfo()` | PyObject |  | the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers |
 | `GetMethodOrder()` | Index |  | return order of method (higher value in methods with automatic step size, e.g., DOPRI5=5) |
 | `GetNumberOfStages()` | Index |  | return number of stages in current method |
 | `GetODE1size()` | Index |  | number of {ref}`ODE1 <ODE1>` equations in solver (not yet implemented) |
@@ -234,5 +234,5 @@ MainSolverExplicit has the following items:
 | `UpdateCurrentTime(...)` | void | mainSystem, simulationSettings | update currentTime (and load factor); MUST be overwritten in special solver class |
 | `VerboseWrite(...)` | void | level, str | write to console and/or file in case of level |
 | `WriteCoordinatesToFile(...)` | void | mainSystem, simulationSettings | write unique coordinates solution file |
-| `WriteSensorsToFile(...)` | void | mainSystem, simulationSettings | write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step (#3241) |
+| `WriteSensorsToFile(...)` | void | mainSystem, simulationSettings | write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step |
 | `WriteSolutionFileHeader(...)` | void | mainSystem, simulationSettings | write unique file header, depending on static/ dynamic simulation |

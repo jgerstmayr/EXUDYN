@@ -116,8 +116,8 @@ The class **ComputeItemType** has the following **functions and structures**:
 - **`CoordinateJacobian`**: the Jacobian of a coordinate marker by the coordinates it acts on
 - **`JacobianODE2`**: the analytic Jacobian d(ODE2LHS)/dq of a body or connector, where it has one - the one the solver uses; for the others, NumericalJacobian of ODE2LHS
 - **`JacobianODE2_t`**: the analytic Jacobian d(ODE2LHS)/dq_t of a body or connector, where it has one
-- **`AlgebraicEquations_t`**: the algebraic equations at velocity level, as with useIndex2Constraints: the time derivative of a position-level constraint, the equations of a velocity-level constraint; of a constraint, a body or a node with algebraic equations (#565)
-- **`ConstraintDrift`**: the drift of the position-level constraints: AlgebraicEquations, zero for the equations of a velocity-level constraint (rolling disc, velocityLevel=True), as the solver checks it with checkConstraintDrift (#565)
+- **`AlgebraicEquations_t`**: the algebraic equations at velocity level, as with useIndex2Constraints: the time derivative of a position-level constraint, the equations of a velocity-level constraint; of a constraint, a body or a node with algebraic equations
+- **`ConstraintDrift`**: the drift of the position-level constraints: AlgebraicEquations, zero for the equations of a velocity-level constraint (rolling disc, velocityLevel=True), as the solver checks it with checkConstraintDrift
 
 
 (sec-configurationtype)=
@@ -284,11 +284,11 @@ The class **DynamicSolverType** has the following **functions and structures**:
 - **`DOPRI5`**: an explicit Runge Kutta method with automatic step size selection with 5th order of accuracy and 4th order error estimation, see  Dormand and Prince, 'A Family of Embedded Runge-Kutta Formulae.', J. Comp. Appl. Math. 6, 1980
 - **`DVERK6`**: [NOT IMPLEMENTED YET] an explicit Runge Kutta solver of 6th order with 5th order error estimation; includes adaptive step selection
 - **`VelocityVerlet`**: a special explicit time integration scheme, the 'velocity Verlet' method (similar to leap frog method), with second order accuracy for conservative second order differential equations and first order if forces depend on velocities (damping, gyroscopic terms), often used for particle dynamics and contact; implementation uses Explicit Euler for ODE1 equations
-- **`TrapezoidalGGL`**: an implicit solver for index 3 problems: the trapezoidal rule with the constraints and the velocity constraints at the end of the step, the positions moved onto the constraints by a second multiplier (GGL stabilization); order 2, without numerical damping; automatic step size by the error of the embedded trapezoidal solution (#3261)
-- **`LobattoIIIA4`**: an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIA with three stages (start, middle, end of the step), the constraints and the velocity constraints at the end of the step; order 4 in positions and velocities, without numerical damping; automatic step size by an error estimate of the order of the method (#3261)
-- **`LobattoIIIC4GGL`**: an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIC with three implicit stages, the constraints and velocity constraints at each stage with the GGL stabilization; order 4 in positions and velocities, L-stable (damps fast modes); automatic step size as LobattoIIIA4 (#3261)
-- **`Radau3`**: an implicit Runge-Kutta solver for index 3 problems: Radau IIA with the stages at 1/3 and the end of the step, the constraints as LobattoIIIA4; order 3, L-stable; automatic step size as LobattoIIIA4 (#3261)
-- **`Radau5`**: an implicit Runge-Kutta solver for index 3 problems: Radau IIA with three stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as LobattoIIIA4; order 5 in positions and velocities, L-stable; automatic step size as LobattoIIIA4 (#3318)
+- **`TrapezoidalGGL`**: an implicit solver for index 3 problems: the trapezoidal rule with the constraints and the velocity constraints at the end of the step, the positions moved onto the constraints by a second multiplier (GGL stabilization); order 2, without numerical damping; automatic step size by the error of the embedded trapezoidal solution
+- **`LobattoIIIA4`**: an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIA with three stages (start, middle, end of the step), the constraints and the velocity constraints at the end of the step; order 4 in positions and velocities, without numerical damping; automatic step size by an error estimate of the order of the method
+- **`LobattoIIIC4GGL`**: an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIC with three implicit stages, the constraints and velocity constraints at each stage with the GGL stabilization; order 4 in positions and velocities, L-stable (damps fast modes); automatic step size as LobattoIIIA4
+- **`Radau3`**: an implicit Runge-Kutta solver for index 3 problems: Radau IIA with the stages at 1/3 and the end of the step, the constraints as LobattoIIIA4; order 3, L-stable; automatic step size as LobattoIIIA4
+- **`Radau5`**: an implicit Runge-Kutta solver for index 3 problems: Radau IIA with three stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as LobattoIIIA4; order 5 in positions and velocities, L-stable; automatic step size as LobattoIIIA4
 
 
 (sec-crosssectiontype)=
@@ -351,7 +351,7 @@ The class **LinearSolverType** has the following **functions and structures**:
 (sec-textureinterpretation)=
 ## TextureInterpretation
 
-The enumeration type TextureInterpretation says how SC.renderer.AddTexture interprets an image and how the renderers draw it (#3029); the channels of the image are converted to those of the interpretation: a grey image gives equal R, G and B, an image without alpha gets A=1; an image with colors cannot be interpreted as Grey.
+The enumeration type TextureInterpretation says how SC.renderer.AddTexture interprets an image and how the renderers draw it; the channels of the image are converted to those of the interpretation: a grey image gives equal R, G and B, an image without alpha gets A=1; an image with colors cannot be interpreted as Grey.
 
 
 The class **TextureInterpretation** has the following **functions and structures**:
@@ -365,7 +365,7 @@ The class **TextureInterpretation** has the following **functions and structures
 (sec-textureflags)=
 ## TextureFlags
 
-The enumeration type TextureFlags lists the options of a texture, passed to SC.renderer.AddTexture (#3029, #3037); with none, a texture is filtered linearly, repeated outside the texture coordinates 0 to 1, and multiplied with the color of the triangle, as OpenGL does by default. The values are bits; | and & combine them into an int, as in C++.
+The enumeration type TextureFlags lists the options of a texture, passed to SC.renderer.AddTexture; with none, a texture is filtered linearly, repeated outside the texture coordinates 0 to 1, and multiplied with the color of the triangle, as OpenGL does by default. The values are bits; | and & combine them into an int, as in C++.
 
 
 The class **TextureFlags** has the following **functions and structures**:
@@ -392,7 +392,7 @@ The class **ContactTypeIndex** has the following **functions and structures**:
 (sec-contactimpactmodel)=
 ## ContactImpactModel
 
-The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, ...), the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well. In all models the linear contactDamping is added, if it is not zero (#3327).
+The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, ...), the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well. In all models the linear contactDamping is added, if it is not zero.
 
 
 The class **ContactImpactModel** has the following **functions and structures**:
@@ -405,7 +405,7 @@ The class **ContactImpactModel** has the following **functions and structures**:
 (sec-journalbearingmodel)=
 ## JournalBearingModel
 
-The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well (#3335).
+The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well.
 
 
 The class **JournalBearingModel** has the following **functions and structures**:
@@ -417,7 +417,7 @@ The class **JournalBearingModel** has the following **functions and structures**
 (sec-contactprimitivetype)=
 ## ContactPrimitiveType
 
-The enumeration type ContactPrimitiveType selects the shape of marker 0 of ObjectContactPrimitiveConvex, the parameter primitiveType; the integers 0 to 3 are accepted for it as well (#3364).
+The enumeration type ContactPrimitiveType selects the shape of marker 0 of ObjectContactPrimitiveConvex, the parameter primitiveType; the integers 0 to 3 are accepted for it as well.
 
 
 The class **ContactPrimitiveType** has the following **functions and structures**:
@@ -431,7 +431,7 @@ The class **ContactPrimitiveType** has the following **functions and structures*
 (sec-distributedloadtype)=
 ## DistributedLoadType
 
-The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well (#3600).
+The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well.
 
 
 The class **DistributedLoadType** has the following **functions and structures**:
@@ -444,7 +444,7 @@ The class **DistributedLoadType** has the following **functions and structures**
 (sec-markerrotationmode)=
 ## MarkerRotationMode
 
-The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well (#3613).
+The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well.
 
 
 The class **MarkerRotationMode** has the following **functions and structures**:

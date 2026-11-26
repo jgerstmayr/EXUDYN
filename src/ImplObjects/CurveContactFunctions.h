@@ -6,7 +6,7 @@
 *               - ClosestPointsOfCurves: the closest points of two curves
 *               - ClosestCurvePointToCircle: the point of a curve closest to a circle
 *               on the given segment (continued beyond its ends), or on the segment that contains the parameter in
-*               each iteration (curveMarkers.md sections 4.3, 4.4)
+*               each iteration (internals/curves.md section 6)
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-23

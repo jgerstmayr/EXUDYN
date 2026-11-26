@@ -16,7 +16,7 @@ Developer-facing notes. Users start at [`README.rst`](https://github.com/jgerstm
 | [../../tools/generators/README.md](../../tools/generators/README.md) | the generator code and how to re-emit the definitions |
 | [../../tools/exudev/README.md](../../tools/exudev/README.md) | the commands of the driver `exudev` |
 | [../../CONTRIBUTING.md](../../CONTRIBUTING.md) | how to contribute from outside |
-| [internals/README.md](internals/README.md) | how parts of Exudyn work inside: exudyn.symbolic, the symbolic system, the user functions and user items, the system utilities, the symmetric basis, the system Jacobians, the scopes of the render window |
+| [internals/README.md](internals/README.md) | how parts of Exudyn work inside - the mechanisms of the core, the solvers, the elements, the symbolic and user-function layers, the graphics -, one page each, listed there |
 | `docs/dev/design/` | the design notes of the steps that are open - analyses, options, decisions, measurements, written while planning a step; not published. When the step closes, what it built goes into the manual and into internals/, and the note leaves the repository (WORKFLOW.md §8.4) |
 | [DECISIONS.md](DECISIONS.md) | the decisions of the maintainer that set the course of the project, D1, D2, ..., with their reasons |
 | [exudynRevisionPlan2026c.md](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026c.md) | **the plan that is open**, by group; checked and partly written by `docs/revision/planManager.py` |

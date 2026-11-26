@@ -21,7 +21,7 @@ The parameters of the item; in a dictionary, its type is 'NodeCoordinates':
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
 | **nodeNumber** | NodeIndex |  | invalid (-1) | node number to which marker is attached to |
-| **includeReferenceCoordinates** | bool |  | True | if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases (#990) |
+| **includeReferenceCoordinates** | bool |  | True | if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases |
 | **visualization** | VMarkerNodeCoordinates |  |  | parameters for visualization of item |
 
 ## Visualization parameters

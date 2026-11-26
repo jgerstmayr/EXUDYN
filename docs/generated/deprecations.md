@@ -85,14 +85,14 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (81)
+## Item parameters (82)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
 | `MarkerBodyBeamShape` | 1.13.870 | 2027 | removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve | definitions (MarkerBodyBeamShape) |
 | `ObjectJointSliding` | 1.13.870 | 2027 | removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements | definitions (ObjectJointSliding) |
 | `MarkerSuperElementRigid.offset` | 1.13.802 | 2031 | use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface | definitions (MarkerSuperElementRigid) |
-| `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613) | definitions (MarkerSuperElementRigid) |
+| `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.useAlternativeApproach` | 1.13.796 | 2031 | rotationMode | definitions (MarkerSuperElementRigid) |
 | `ObjectALEANCFCable2D.physicsAddALEvariation` | 1.12.258 | 2031 | addALEvariation | definitions (ObjectALEANCFCable2D) |
 | `ObjectALEANCFCable2D.physicsAxialDamping` | 1.12.258 | 2031 | axialDamping | definitions (ObjectALEANCFCable2D) |
@@ -147,6 +147,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectConnectorRollingDiscPenalty.rollingFrictionViscous` | 1.12.258 | 2031 | rollingViscousFriction | definitions (ObjectConnectorRollingDiscPenalty) |
 | `ObjectConnectorTorsionalSpringDamper.rotationMarker0` | 1.12.244 | 2031 | give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectConnectorTorsionalSpringDamper) |
 | `ObjectConnectorTorsionalSpringDamper.rotationMarker1` | 1.12.244 | 2031 | give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectConnectorTorsionalSpringDamper) |
+| `ObjectContactCurveCircles.contactModel = 0` | 1.13.815 | 2031 | contactModel = 1, the integral model, as which 0 is computed, or 2, the point model | definitions (ObjectContactCurveCircles) |
 | `ObjectContactSphereTorus.radiusSphere` | 1.12.258 | 2031 | sphereRadius | definitions (ObjectContactSphereTorus) |
 | `ObjectContactSphereTriangle.radiusSphere` | 1.12.258 | 2031 | sphereRadius | definitions (ObjectContactSphereTriangle) |
 | `ObjectFFRFreducedOrder.physicsCenterOfMass` | 1.12.258 | 2031 | centerOfMass | definitions (ObjectFFRFreducedOrder) |
@@ -171,10 +172,11 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectRigidBody2D.physicsMass` | 1.12.258 | 2031 | mass | definitions (ObjectRigidBody2D) |
 | `ObjectRotationalMass1D.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectRotationalMass1D) |
 
-## Settings (160)
+## Settings (163)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
+| `exudyn.special.deprecations.symbolicStarProduct` | 1.13.115 | 2029 | dot() or @ for the products, multiply() for the product of the components | definitions/pybindModule.py |
 | `VSettingsContour.colorBarPrecision` | 1.10.80 | 2030 | contour.advanced.colorBarPrecision | definitions (VSettingsContour) |
 | `VSettingsContour.colorBarTiling` | 1.10.80 | 2030 | contour.advanced.colorBarTiling | definitions (VSettingsContour) |
 | `VSettingsContour.showColorBar` | 1.10.80 | 2030 | contour.advanced.showColorBar | definitions (VSettingsContour) |
@@ -334,4 +336,6 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `VSettingsContact.showTriangles` | 1.13.454 | 2031 | contact.show.triangles | definitions (VSettingsContact) |
 | `VSettingsGeneral.linuxDisplayScaleFactor` | 1.12.445 | 2031 | displayScaleFactor | definitions (VSettingsGeneral) |
 | `VSettingsGeneral.useWindowsDisplayScaleFactor` | 1.12.445 | 2031 | (no effect) | definitions (VSettingsGeneral) |
+| `exudyn.special.deprecations.userFunctionListArguments` | 1.13.104 | 2031 | the read-only numpy arrays of the arguments; copy one to change it | definitions/pybindModule.py |
+| `exudyn.special.solver.multiThreadingLoadBalancing` | 1.13.812 | 2031 | simulationSettings.parallel.useLoadBalancing | definitions/pybindModule.py |
 | `VSettingsDialogs.fontScalingMacOS` | 1.12.15 | 2032 | dialogs.fontScaling | definitions (VSettingsDialogs) |

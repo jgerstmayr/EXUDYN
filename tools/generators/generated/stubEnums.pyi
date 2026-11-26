@@ -148,9 +148,9 @@ class ComputeItemType(Enum):
     JacobianODE2_t = int
     """the analytic Jacobian d(ODE2LHS)/dq_t of a body or connector, where it has one"""
     AlgebraicEquations_t = int
-    """the algebraic equations at velocity level, as with useIndex2Constraints: the time derivative of a position-level constraint, the equations of a velocity-level constraint; of a constraint, a body or a node with algebraic equations (#565)"""
+    """the algebraic equations at velocity level, as with useIndex2Constraints: the time derivative of a position-level constraint, the equations of a velocity-level constraint; of a constraint, a body or a node with algebraic equations"""
     ConstraintDrift = int
-    """the drift of the position-level constraints: AlgebraicEquations, zero for the equations of a velocity-level constraint (rolling disc, velocityLevel=True), as the solver checks it with checkConstraintDrift (#565)"""
+    """the drift of the position-level constraints: AlgebraicEquations, zero for the equations of a velocity-level constraint (rolling disc, velocityLevel=True), as the solver checks it with checkConstraintDrift"""
 
 class ConfigurationType(Enum):
     """The enumeration type  ConfigurationType is used for selecting a configuration for reading or writing information to the module.
@@ -385,15 +385,15 @@ class DynamicSolverType(Enum):
     VelocityVerlet = int
     """a special explicit time integration scheme, the 'velocity Verlet' method (similar to leap frog method), with second order accuracy for conservative second order differential equations and first order if forces depend on velocities (damping, gyroscopic terms), often used for particle dynamics and contact; implementation uses Explicit Euler for ODE1 equations"""
     TrapezoidalGGL = int
-    """an implicit solver for index 3 problems: the trapezoidal rule with the constraints and the velocity constraints at the end of the step, the positions moved onto the constraints by a second multiplier (GGL stabilization); order 2, without numerical damping; automatic step size by the error of the embedded trapezoidal solution (#3261)"""
+    """an implicit solver for index 3 problems: the trapezoidal rule with the constraints and the velocity constraints at the end of the step, the positions moved onto the constraints by a second multiplier (GGL stabilization); order 2, without numerical damping; automatic step size by the error of the embedded trapezoidal solution"""
     LobattoIIIA4 = int
-    """an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIA with three stages (start, middle, end of the step), the constraints and the velocity constraints at the end of the step; order 4 in positions and velocities, without numerical damping; automatic step size by an error estimate of the order of the method (#3261)"""
+    """an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIA with three stages (start, middle, end of the step), the constraints and the velocity constraints at the end of the step; order 4 in positions and velocities, without numerical damping; automatic step size by an error estimate of the order of the method"""
     LobattoIIIC4GGL = int
-    """an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIC with three implicit stages, the constraints and velocity constraints at each stage with the GGL stabilization; order 4 in positions and velocities, L-stable (damps fast modes); automatic step size as LobattoIIIA4 (#3261)"""
+    """an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIC with three implicit stages, the constraints and velocity constraints at each stage with the GGL stabilization; order 4 in positions and velocities, L-stable (damps fast modes); automatic step size as LobattoIIIA4"""
     Radau3 = int
-    """an implicit Runge-Kutta solver for index 3 problems: Radau IIA with the stages at 1/3 and the end of the step, the constraints as LobattoIIIA4; order 3, L-stable; automatic step size as LobattoIIIA4 (#3261)"""
+    """an implicit Runge-Kutta solver for index 3 problems: Radau IIA with the stages at 1/3 and the end of the step, the constraints as LobattoIIIA4; order 3, L-stable; automatic step size as LobattoIIIA4"""
     Radau5 = int
-    """an implicit Runge-Kutta solver for index 3 problems: Radau IIA with three stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as LobattoIIIA4; order 5 in positions and velocities, L-stable; automatic step size as LobattoIIIA4 (#3318)"""
+    """an implicit Runge-Kutta solver for index 3 problems: Radau IIA with three stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as LobattoIIIA4; order 5 in positions and velocities, L-stable; automatic step size as LobattoIIIA4"""
 
 class CrossSectionType(Enum):
     """The enumeration type  CrossSectionType is used for defining beam cross section types.
@@ -473,7 +473,7 @@ class LinearSolverType(Enum):
     """use sparse matrices as EigenSparse, factorized and solved by Intel MKL PARDISO, which the user installs into the Python environment (pip install mkl, or conda install mkl; x86-64 only) and which Exudyn loads at run time; faster than EigenSparse for frequent factorizations of large systems (full Newton, contact), slower in the back-substitution; the residual is checked after the first factorization of a pattern and periodically, and a failure falls back to SparseLU with a warning; exudyn.special.solver.PardisoInfo() tells whether MKL is found, and exudyn.special.solver holds the settings; EXPERIMENTAL"""
 
 class TextureInterpretation(Enum):
-    """The enumeration type TextureInterpretation says how SC.renderer.AddTexture interprets an image and how the renderers draw it (#3029); the channels of the image are converted to those of the interpretation: a grey image gives equal R, G and B, an image without alpha gets A=1; an image with colors cannot be interpreted as Grey."""
+    """The enumeration type TextureInterpretation says how SC.renderer.AddTexture interprets an image and how the renderers draw it; the channels of the image are converted to those of the interpretation: a grey image gives equal R, G and B, an image without alpha gets A=1; an image with colors cannot be interpreted as Grey."""
     Grey = int
     """one channel, the brightness; multiplied with the color of the triangle it shades a colored surface"""
     RGB = int
@@ -484,7 +484,7 @@ class TextureInterpretation(Enum):
     """four channels, the color and A a mask: a pixel with A < 0.5 is not drawn, the others are opaque; for cut-out shapes without the sorting that transparency needs"""
 
 class TextureFlags(Enum):
-    """The enumeration type TextureFlags lists the options of a texture, passed to SC.renderer.AddTexture (#3029, #3037); with none, a texture is filtered linearly, repeated outside the texture coordinates 0 to 1, and multiplied with the color of the triangle, as OpenGL does by default.
+    """The enumeration type TextureFlags lists the options of a texture, passed to SC.renderer.AddTexture; with none, a texture is filtered linearly, repeated outside the texture coordinates 0 to 1, and multiplied with the color of the triangle, as OpenGL does by default.
 
     The values are bits; | and & combine them into an int, as in C++.
     """
@@ -513,7 +513,7 @@ class ContactTypeIndex(Enum):
 class ContactImpactModel(Enum):
     """The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, ...), the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well.
 
-    In all models the linear contactDamping is added, if it is not zero (#3327).
+    In all models the linear contactDamping is added, if it is not zero.
     """
     Linear = int
     """the linear model: the contact stiffness and only the linear contactDamping"""
@@ -523,14 +523,14 @@ class ContactImpactModel(Enum):
     """the mixed model of Gonthier et al. and Carvalho and Martins, much more accurate for the coefficient of restitution in the full range (0, 1]"""
 
 class JournalBearingModel(Enum):
-    """The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well (#3335)."""
+    """The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well."""
     Short = int
     """the infinitely short bearing of Ocvirk, for a length/diameter ratio below about 0.5"""
     Long = int
     """the infinitely long bearing of Sommerfeld, with the half-film (Guembel) condition"""
 
 class ContactPrimitiveType(Enum):
-    """The enumeration type ContactPrimitiveType selects the shape of marker 0 of ObjectContactPrimitiveConvex, the parameter primitiveType; the integers 0 to 3 are accepted for it as well (#3364)."""
+    """The enumeration type ContactPrimitiveType selects the shape of marker 0 of ObjectContactPrimitiveConvex, the parameter primitiveType; the integers 0 to 3 are accepted for it as well."""
     Sphere = int
     """a sphere of the radius"""
     Capsule = int
@@ -541,7 +541,7 @@ class ContactPrimitiveType(Enum):
     """a truncated cone with the length, the radius at -length/2 and radius1 at +length/2"""
 
 class DistributedLoadType(Enum):
-    """The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well (#3600)."""
+    """The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well."""
     Acceleration = int
     """a constant acceleration, the force density rho a; parameters = [ax, ay, az]"""
     Centrifugal = int
@@ -550,7 +550,7 @@ class DistributedLoadType(Enum):
     """the field of loadUserFunction"""
 
 class MarkerRotationMode(Enum):
-    """The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well (#3613)."""
+    """The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well."""
     Standard = int
     """deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face"""
     Alternative = int
@@ -614,7 +614,7 @@ class HT:
     Examples:
     """
     rotation:ArrayLike
-    """the 3x3 rotation matrix as read-only numpy view of the HT, without a copy: it follows later changes of the HT, np.array(H.rotation) copies it (#3184); setting it keeps the translation."""
+    """the 3x3 rotation matrix as read-only numpy view of the HT, without a copy: it follows later changes of the HT, np.array(H.rotation) copies it; setting it keeps the translation."""
     translation:ArrayLike
     """the translation as read-only numpy view of the HT, as rotation; setting it keeps the rotation."""
     @overload
@@ -775,7 +775,7 @@ class Twist:
     The forceUserFunction of ObjectConnectorUser gets the HT and the Twist of each marker.
     """
     velocity:ArrayLike
-    """the velocity of the origin of the frame, global components, as read-only numpy view of the Twist, without a copy: it follows later changes of the Twist, np.array(twist.velocity) copies it (#3184)."""
+    """the velocity of the origin of the frame, global components, as read-only numpy view of the Twist, without a copy: it follows later changes of the Twist, np.array(twist.velocity) copies it."""
     angularVelocity:ArrayLike
     """the angular velocity of the frame, global components, as read-only numpy view of the Twist, as velocity."""
     @overload
@@ -784,11 +784,11 @@ class Twist:
         ...
     @overload
     def __add__(self, other: Twist) -> Twist: 
-        """Twist0 + twist1, the sum of the velocities and of the angular velocities, a Twist (#3235)."""
+        """Twist0 + twist1, the sum of the velocities and of the angular velocities, a Twist."""
         ...
     @overload
     def __sub__(self, other: Twist) -> Twist: 
-        """Twist1 - twist0, the difference of the velocities and of the angular velocities, a Twist: LocalTwist(HT0, twist1 - twist0) gives [A0^T (v1 - v0), A0^T (omega1 - omega0)] (#3235)."""
+        """Twist1 - twist0, the difference of the velocities and of the angular velocities, a Twist: LocalTwist(HT0, twist1 - twist0) gives [A0^T (v1 - v0), A0^T (omega1 - omega0)]."""
         ...
     @overload
     def __copy__(self) -> Twist: 

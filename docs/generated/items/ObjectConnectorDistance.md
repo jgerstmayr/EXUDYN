@@ -59,8 +59,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Displacement | $\LU{0}{\Delta\pv}$ | relative displacement in global coordinates |
 | Velocity | $\LU{0}{\Delta\vv}$ | relative translational velocity in global coordinates |
 | Distance | $\vert \LU{0}{\Delta\pv}\vert $ | distance between markers (should stay constant; shows constraint deviation) |
-| Force | $\lambda_0$ | the tension of the constraint, the Lagrange multiplier: the force on marker m0 is $\lambda_0 \ev$, on marker m1 $-\lambda_0 \ev$, $\ev$ the unit vector from marker m0 to marker m1; independent of the order of the markers (#3554) |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| Force | $\lambda_0$ | the tension of the constraint, the Lagrange multiplier: the force on marker m0 is $\lambda_0 \ev$, on marker m1 $-\lambda_0 \ev$, $\ev$ the unit vector from marker m0 to marker m1; independent of the order of the markers |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectconnectordistance)=
 ## Detailed description

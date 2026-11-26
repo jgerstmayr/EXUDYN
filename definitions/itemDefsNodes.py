@@ -383,7 +383,7 @@ definitions.append(ItemDefinition(
 
     The explicit solvers use the constraint on the acceleration level, $\ttheta\tp \ddot\ttheta = -\dot\ttheta\tp\dot\ttheta$,
     as a term of rank one in the mass matrix, and project the Euler parameters onto the unit norm after each step; the
-    multiplier stays zero there, see [](#sec-explicitsolver-eulerparameters) (#3507).
+    multiplier stays zero there, see [](#sec-explicitsolver-eulerparameters).
 
     For creating a `NodeRigidBodyEP` together with a rigid body, use `CreateRigidBody`, see
     [](#sec-mainsystemextensions-createrigidbody).
@@ -1421,7 +1421,7 @@ definitions.append(ItemDefinition(
     $(\hat\uv \pm \hat\vv)/\sqrt 2$ with $\hat\uv$, $\hat\vv$ the normalized sum and difference of $\hat\av$ and $\hat\bv$ - at
     45 degrees to their bisector, the first as close to $\hat\av$ as the second to $\hat\bv$ -, and the third axis is their
     cross product. The frame is symmetric in the two slopes, independent of their lengths, and the rotation of the polar
-    decomposition of $[\hat\av, \hat\bv]$ (#2228).
+    decomposition of $[\hat\av, \hat\bv]$.
     Its first two axes are the $x$- and $y$-axis, the third - the normal of the surface - the $z$-axis.
     The angular velocity $\tomega$, the rotation Jacobian $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ (in
     closed form) and the derivative of $\Jm_{rot}\tp\vv$ with respect to the coordinates (by automatic
@@ -1587,7 +1587,7 @@ definitions.append(ItemDefinition(
     $(\hat\uv \pm \hat\vv)/\sqrt 2$ with $\hat\uv$, $\hat\vv$ the normalized sum and difference of $\hat\av$ and $\hat\bv$ - at
     45 degrees to their bisector, the first as close to $\hat\av$ as the second to $\hat\bv$ -, and the third axis is their
     cross product. The frame is symmetric in the two slopes, independent of their lengths, and the rotation of the polar
-    decomposition of $[\hat\av, \hat\bv]$ (#2228).
+    decomposition of $[\hat\av, \hat\bv]$.
     Its first two axes are the $y$- and $z$-axis, the third the $x$-axis. The angular velocity $\tomega$ and the
     rotation Jacobian $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame, so joints
     and torques act consistently with it.
@@ -2167,14 +2167,14 @@ definitions.append(ItemDefinition(
     $n$ = `numberOfODE2Coordinates` ABRV:ODE2 coordinates; their meaning is defined by the user functions and the
     object that uses the node. The user functions get the reference coordinates $\qv\cRef$ (`qRef`), the total
     coordinates $\qv_{tot} = \qv\cRef + \qv \in \Rcal^n$ (`qTotal`), the velocities $\dot\qv$ (`q_t`) and the
-    `parameters` of the node, as read-only numpy arrays, as the user functions of ObjectUserBody do (#3056, #3062).
+    `parameters` of the node, as read-only numpy arrays, as the user functions of ObjectUserBody do.
 
     #### Interface of the node
 
     | function | gives | needed for |
     |---|---|---|
     | `positionUserFunction` | $\LU{0}{\pv}(\qv)$ | positions of markers, sensors and the drawing; must be given |
-    | `positionJacobianUserFunction` | $\Jm_{pos}(\qv) = \partial \LU{0}{\pv} / \partial \qv$ | the velocity; forces on MarkerNodePosition, MarkerNodeRigid; required at Assemble if a connector or joint is on the node (#3107) |
+    | `positionJacobianUserFunction` | $\Jm_{pos}(\qv) = \partial \LU{0}{\pv} / \partial \qv$ | the velocity; forces on MarkerNodePosition, MarkerNodeRigid; required at Assemble if a connector or joint is on the node |
     | `rotationMatrixUserFunction` | $\LU{0n}{\Rot}(\qv)$ | MarkerNodeRigid, optional |
     | `rotationJacobianUserFunction` | $\Jm_{rot}(\qv) = \partial \LU{0}{\tomega} / \partial \dot\qv$ | the angular velocity; torques on MarkerNodeRigid; required at Assemble if a connector or joint on the node requests the orientation |
 

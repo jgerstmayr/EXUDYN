@@ -292,4 +292,5 @@ data node, the temperatures and the initial stress of their element.
 - St. Venant-Kirchhoff loses stability in large compression (the force of a uniaxial compression has its largest
   magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
 - Nearly incompressible materials lock without `meanDilatation`.
-- The test models that verify the theory are listed in the developer documentation of the solid elements.
+- The test models that verify the theory are listed in the developer documentation of the solid elements,
+  {doc}`/docs/dev/internals/solidTetrahedra`.

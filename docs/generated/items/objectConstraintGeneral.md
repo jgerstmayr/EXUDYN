@@ -32,7 +32,7 @@ the same value and sign after `SolveStatic` and `SolveDynamic`. The explicit int
 multipliers: a coordinate constraint to the ground, which they eliminate, reports 0. The derivation is in
 [](#sec-constraintreactionforces).
 
-What the reaction outputs give, by item (#3587):
+What the reaction outputs give, by item:
 
 | item | output | what it is | frame |
 |---|---|---|---|
@@ -50,7 +50,7 @@ What the reaction outputs give, by item (#3587):
 The spring-dampers report their forces by the same convention: in comparable situations
 `ObjectConnectorSpringDamper` (`ForceLocal`, the tension) and `ObjectConnectorDistance`,
 `ObjectConnectorCartesianSpringDamper` and `ObjectJointSpherical`, `ObjectConnectorRigidBodySpringDamper` and
-`ObjectJointGeneric` give the same sign (#3588).
+`ObjectJointGeneric` give the same sign.
 
 ## Index 3 and index 2
 

@@ -1,0 +1,126 @@
+# The package exudyn.FEM inside
+
+How `python/exudyn/FEM/` is organized: its modules, the class `FEMinterface` composed of mixins, the rules of the
+dependencies, the material arguments, the matrices from `ObjectSolidFEM`, the weights of the interface nodes and the
+two ways to add a reduced body. For whoever adds a function to the package; the user side is the manual,
+{ref}`sec-theory-cms`, and the generated page of `exudyn.FEM`. The C++ items it feeds are in
+[superElements.md](superElements.md) (ObjectFFRF, ObjectFFRFreducedOrder, the superelement markers) and
+[solidTetrahedra.md](solidTetrahedra.md) (ObjectSolidFEM).
+
+## 1. The modules
+
+| file | contents |
+|---|---|
+| `__init__.py` | the check of SciPy, the star imports of the topic files, `__all__` as a literal (for the type checkers), `nonlinear` as a submodule |
+| `FEMcore.py` | `FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary`, `SaveToFile`/`LoadFromFile`, `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
+| `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInCube`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces`; `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs` |
+| `misc.py` | `SparseTripletsToScipySparseCSR`, `CompressedRowSparseToDenseMatrix`, the private sparse and file-mode helpers; numpy, SciPy and exudyn only |
+| `importers.py` | `_ImportMixin` (Abaqus `.inp` and matrices, Ansys exports) and the low-level Ansys readers |
+| `ngsolveInterface.py` | `_NGsolveMixin` (`ImportMeshFromNGsolve`, the NGsolve eigenmodes, HCB and postprocessing modes, boundary node sets, `CreateNonlinearFEMObjectGenericODE2NGsolve`), `KirchhoffMaterial`, the conversion of the material arguments; the only module that imports `ngsolve`/`netgen`, inside its functions |
+| `CMS.py` | `_CMSMixin`: `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE), `GetInterface`, `ComputeMassAndStiffnessMatrices`, `ComputePostProcessingModes`, `CurveSamples`, `GetGyroscopicMatrix`, `ComputeCampbellDiagram`; the classes `ObjectFFRFreducedOrderInterface`, `HCBstaticModeSelection`, `CMSObjectComputeNorm`, `InterfaceQuadrature` |
+| `FFRF.py` | `ObjectFFRFinterface` (the full ObjectFFRF), the user-function path of the reduced-order FFRF (section 5) |
+| `nonlinear.py` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction`: the solid elements on a mesh; not in the star import, imported as `exudyn.FEM.nonlinear`, so that its interface can mature before it is promoted |
+
+**`FEMinterface` is one class over several files.** The mixins are private classes of the topic files with methods
+only - no `__init__`; the data members are defined in `FEMinterface.__init__`, the one place that documents them.
+`SaveToFile` writes dicts and arrays, not the class, so the layout of the classes does not reach the stored files.
+
+**The rules of the dependencies.**
+
+- `FEMcore.py` imports the mixins and composes the class; a mixin file never imports `FEMcore`. A module function that
+  needs a `FEMinterface` takes it as an argument.
+- `misc.py` depends only on numpy, SciPy and exudyn; every other file may use it.
+- Only `ngsolveInterface.py` reaches NGsolve, inside its functions, so `import exudyn.FEM` never needs it.
+- `nonlinear.py` reads a `FEMinterface` and uses `mesh.py`; `CMS.py` calls `nonlinear.py` inside a method, never the
+  other way round.
+- C++ is reached through items and `exudyn.cUtilities`; no pybind code in the package.
+- SciPy is required: the mass and stiffness matrices are None or SciPy CSR matrices, `__init__.py` raises an
+  ImportError naming SciPy and `pip install scipy` without it. Exudyn imports `exudyn.FEM` only inside the functions
+  that need it (`mbs.CreateFFRFReducedOrderObject`), so the rest keeps numpy as its only mandatory dependency.
+
+**The tooling that knows the package.** `setup.py` lists `exudyn.FEM` among the packages; the documentation generator
+parses `'FEM/'` as one page of all its files and puts the methods of the mixins under `FEMinterface`
+(`utilityDocsModel.py`, `_ParseDocstrings` with `mixins`), so the anchors `sec-fem-...` that item descriptions cite stay;
+`tools/checkAll.py` checks the `__all__` of each file; `python/testing/test_femPublicInterface.py` checks the names
+and method signatures against the interface of the release 1.13.6 (`femInterface1136.json`): new parameters come last
+with a default, the names removed on purpose are listed with their replacement in `docs/manual/revisions.md`.
+
+## 2. The matrices from ObjectSolidFEM
+
+`FEMinterface.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)` (#3729) builds a
+temporary `SystemContainer`, adds `nonlinear.CreateSolidFEM` per element set on shared nodes with
+`linearKinematics=True`, and takes `ComputeLinearizedSystem(useSparseMatrices=True)`: SciPy CSR matrices without dense
+intermediates, $\Km = -\partial \fv/\partial\qv$ as for the other bodies, nothing else in the system. `CreateSolidFEM`
+adds one `NodePoint` per mesh node in the order of `nodes['Position']`, so the coordinates of the system are the rows
+of the matrices. `material` is a material item, its dict or `{elementSet: material}`, not a material number (no `mbs`
+is given); the same material is then given to `CreateSolidFEM` for the full model, so that the reduced and the full
+model come from one material.
+
+After it every computation on `massMatrix`/`stiffnessMatrix` runs without NGsolve: the eigenmodes, Hurty-Craig-Bampton
+(RBE2, RBE3, the interface elements), `GetGyroscopicMatrix`, `GetRigidBodyInertia`, `ComputeCampbellDiagram`. For
+straight-edged elements the matrices equal those of NGsolve on the same mesh: the TET10 stiffness is exact with the
+4-point rule, the mass with the mass rule (`solidFEMMassStiffnessTest.py`; `solidFEMTest.py` checks the tangent against
+the Abaqus stiffness of C3D4/C3D10 to 1e-15).
+
+## 3. The weights of the interface nodes
+
+`GetNodeWeightsFromSurfaceAreas` gives each 3-node surface triangle's area $A$ by a third to its corners. A quadratic
+mesh has its 6-node faces in `surface[0]['Trigs6']` for every source - the NGsolve import, `CreateTetrahedralBlockMesh`,
+the Abaqus import through `VolumeToSurfaceElements` - and a 6-node face gives $A/19$ to each corner and $16A/57$ to each
+mid node (#3730): the lumped (HRZ) mass of the face, its diagonal scaled to the area. The consistent integral of the
+quadratic shape functions - 0 at the corners, $A/3$ at the mid nodes - would leave the corners without weight, and the
+corner triangles alone the mid nodes. Measured: a TET10 beam under an end moment with RBE3 (Poisson's ratio 0, so that
+pure bending is exact in TET10) gives the end rotation to 0.2 %, the corner triangles alone to 5 %
+(`solidFEMInterfaceWeightsTest.py`). The same weights go to `MarkerSuperElementRigid` (`weightingFactors`), to the
+RBE3 modes and to `GetInterface` (#3732), whose interfaces the interface elements FlexibleIE and PolynomialIE and
+their markers take ([superElements.md](superElements.md)).
+
+`VolumeToSurfaceElements` finds the faces of one element only by counting the faces by their sorted nodes, in linear
+time, and orients them outward whatever the orientation of the elements (#3753, #3758); `_SolidElementsSurface` gives the
+surface of `CreateSolidFEM` in the same way.
+
+## 4. Materials
+
+Every function that takes a material accepts a material item (`MaterialSolidBasic(...)`), its dict, or
+`{elementSetName: material}` for several regions, and a material number where it knows the `mbs` (M11 of
+[materials.md](materials.md)): `ImportMeshFromNGsolve(..., material=None)`, `ComputePostProcessingModes(material=...)`,
+`ComputePostProcessingModesNGsolve(fes, material=...)`, `ComputeMassAndStiffnessMatrices(material)`,
+`CreateNonlinearFEMObjectGenericODE2NGsolve(..., material=None)`, `nonlinear.CreateSolidFEM(mbs, fem, material)`. The
+`material` argument is the last parameter, so that the signatures of 1.13.6 stay valid; the old arguments (`density`,
+`youngsModulus`, `poissonsRatio`, the dict `materials`) default to None, exactly one way is given (#3731).
+
+Inside, `ngsolveInterface._KirchhoffMaterialOf` turns any of these into a `KirchhoffMaterial`: the data carrier of the
+NGsolve workflow - one linear elastic material, or with `materials=` and `fes=` the NGsolve coefficient functions of
+several regions, which also takes material items -, with `Strain2Stress`, `StrainVector2StressVector`,
+`LameParameters`; it is not a material item and is not converted to one.
+
+## 5. Two ways to add a reduced body
+
+`ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` creates `ObjectFFRFreducedOrder` with `computeFFRFterms=True`,
+the C++ path. The user-function path - the mass matrix and the forces of the reduced body as Python user functions, the
+simple way to extend the reduced body, which the community uses - is the function
+`FFRF._AddObjectFFRFreducedOrderWithUserFunctions(interface, exu, mbs, ...)` with `_UFmassFFRFreducedOrder` and
+`_UFforceFFRFreducedOrder`, which read the data of the interface; the class keeps the methods
+`AddObjectFFRFreducedOrderWithUserFunctions`, `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder`, which call them
+(#3726). `mbs.CreateFFRFReducedOrderObject` is the recommended function and imports the package when it is called.
+
+## 6. Decisions
+
+| # | decision |
+|---|---|
+| D1 | `importers.py` (`import` is a keyword); an `exporters.py` only with a VTU export. |
+| D2 | `misc.py`, imported relatively inside the package, so it does not clash with `exudyn.misc`. |
+| D3 | `CreateSolidFEM(mbs, fem, material, ...)` a function of `nonlinear.py`, `mbs` first as in the `mbs.Create...` functions. |
+| D4 | The internal names of 1.13.6 dropped or made private at the move, not forwarded; `revisions.md` names the replacements. |
+| D5 | `KirchhoffMaterial` keeps its name and lives in `ngsolveInterface.py`; every function also takes material items. |
+| D6 | The user-function path of the reduced-order FFRF and `CreateNonlinearFEMObjectGenericODE2NGsolve` are kept: the latter is the starting point of NGsolve-based implementations, `ObjectSolidFEM` the C++ way. |
+| D7 | No dependency added for the importers: the formats are read by parsers of the package; no `meshio`, `gmsh` or `pypardiso`. |
+| D8 | No `rotordynamics.py`: the gyroscopic matrix and the Campbell diagram stay in `CMS.py`. |
+| D9 | No computational homogenization; the unification meant is that of the implementation and its interface. |
+| D10 | A VTU export is an option, not planned; it first needs the decision what is exported. |
+| D11 | NumPy 2 is the standard: no NPY file mode, NPZ only. |
+| D12 | SciPy is required by `exudyn.FEM`, imported at the top with a clear ImportError; the old CSR format of before 1.8.69 and its helpers are removed. |
+
+`ngsolveInterface.py` rather than `NGsolve.py`, which on case-insensitive file systems is too close to `ngsolve`;
+`CMS.py` and `FFRF.py` as abbreviations the coding style allows; mixins rather than wrapper methods (two places per
+function) or module functions (100+ call sites changed).

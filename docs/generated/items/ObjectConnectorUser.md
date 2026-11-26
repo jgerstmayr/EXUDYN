@@ -20,13 +20,13 @@ The parameters of the item; in a dictionary, its type is 'ConnectorUser':
 |---|---|---|---|---|
 | **name** | String |  | '' | connector's unique name |
 | **markerNumbers** | ArrayMarkerIndex |  | [] | (symbol: $[m_0,\,m_1,\,\ldots]\tp$) the markers: two Position markers for the forceUserFunction; at least one of any type for the markerAccessUserFunction; the user functions get them in this order |
-| **requestedMarkerType** | MarkerType |  | MarkerType._None | the types every marker must provide, checked at Assemble, e.g. exu.MarkerType.Position, or exu.MarkerType.Position \| exu.MarkerType.Orientation for torques; exu.MarkerType._None: markers of any type (#3105) |
-| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData, whose data coordinates the user functions get, e.g. the state of a contact; optional, needed for a postNewtonStepUserFunction (#3102) |
+| **requestedMarkerType** | MarkerType |  | MarkerType._None | the types every marker must provide, checked at Assemble, e.g. exu.MarkerType.Position, or exu.MarkerType.Position \| exu.MarkerType.Orientation for torques; exu.MarkerType._None: markers of any type |
+| **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData, whose data coordinates the user functions get, e.g. the state of a contact; optional, needed for a postNewtonStepUserFunction |
 | **parameters** | NumpyVector |  | [] | (symbol: $\pv_{par} \in \Rcal^{n_p}$) the parameters of the connector, of any length, passed to the user function; see exudyn.advancedUtilities.ParameterLayout |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector |
-| **forceUserFunction** | ObjectConnectorUserForceUserFunction |  | 0 | A Python or symbolic user function which returns the forces (and torques) on the two markers from their states (#3119); without it and without markerAccessUserFunction, the connector applies no forces |
+| **forceUserFunction** | ObjectConnectorUserForceUserFunction |  | 0 | A Python or symbolic user function which returns the forces (and torques) on the two markers from their states; without it and without markerAccessUserFunction, the connector applies no forces |
 | **markerAccessUserFunction** | ObjectConnectorUserMarkerAccessUserFunction |  | 0 | A Python user function which reads the markers and applies forces through them, also at points of their bodies it computes, e.g. for a contact on a flexible body; instead of forceUserFunction, not recordable (#2975) |
-| **postNewtonStepUserFunction** | ObjectConnectorUserPostNewtonStepUserFunction |  | 0 | A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber (#3102, #3194) |
+| **postNewtonStepUserFunction** | ObjectConnectorUserPostNewtonStepUserFunction |  | 0 | A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber |
 | **visualization** | VObjectConnectorUser |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -36,7 +36,7 @@ The parameters of `VObjectConnectorUser`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **graphicsDataUserFunction** | ObjectConnectorUserGraphicsDataUserFunction |  | 0 | A Python function which returns a list of graphics data in global coordinates, drawn for the connector, e.g. a spring as a line (#3119); it is called in the main thread and may slow down the visualization |
+| **graphicsDataUserFunction** | ObjectConnectorUserGraphicsDataUserFunction |  | 0 | A Python function which returns a list of graphics data in global coordinates, drawn for the connector, e.g. a spring as a line; it is called in the main thread and may slow down the visualization |
 
 ## Drawing
 
@@ -48,11 +48,11 @@ Drawn as [all connectors](#sec-drawing-objectsconnector); the graphics of the gr
 
 `forceUserFunction(mbs, t, itemNumber, HT0, twist0, HT1, twist1, dataCoordinates, parameters)` gets the frame
 `HTi`, an `exudyn.HT` of the global position and the rotation matrix, and the twist `twisti`, an `exudyn.Twist` of
-the global velocity and angular velocity, of each marker of `markerNumbers` (#3183), and returns the global forces
+the global velocity and angular velocity, of each marker of `markerNumbers`, and returns the global forces
 $\fv_i$ acting on them, $[\fv_0,\, \fv_1]$; with `exu.MarkerType.Orientation` in `requestedMarkerType`, the frames
 have the rotations of the markers and the twists their angular velocities, and it returns also the torques $\mv_i$,
-$[\fv_0,\, \mv_0,\, \fv_1,\, \mv_1]$; without, the rotations are unit matrices and the angular velocities zero
-(#3119). `HT1.translation - HT0.translation` is the distance of the markers, `HT0.Relative(HT1)` the frame of marker
+$[\fv_0,\, \mv_0,\, \fv_1,\, \mv_1]$; without, the rotations are unit matrices and the angular velocities zero.
+`HT1.translation - HT0.translation` is the distance of the markers, `HT0.Relative(HT1)` the frame of marker
 1 seen from marker 0, `exudyn.symbolics.kinematics.RelativeTwist` its velocity. The connector applies them through the Jacobians of the markers,
 
 $$
@@ -69,7 +69,7 @@ connectors of a kind with their own `parameters`.
 ### Access to the markers
 
 `markerAccessUserFunction(mbs, t, itemNumber, markers, dataCoordinates, parameters)` gets `markers`, a list with one
-`exudyn.ConnectorMarker` per entry of `markerNumbers`, in their order, for the configuration of the call (#2975); it
+`exudyn.ConnectorMarker` per entry of `markerNumbers`, in their order, for the configuration of the call; it
 is for forces at points of a body that the function computes itself, e.g. the closest point of a contact on a
 flexible body, which the forces of the marker states cannot express; it cannot be recorded, as the forces are
 applied by calls of the markers and not returned. A ConnectorMarker gives what its marker provides:
@@ -94,18 +94,18 @@ and applies forces, each added to what the function applied before in the same c
 A force and a torque act as a load does: on the marker, in global coordinates. A function that the marker does not
 provide raises a ValueError naming the marker. The ConnectorMarker is valid during the call only; kept and used
 later, it raises. With `requestedMarkerType`, e.g. `exu.MarkerType.Position | exu.MarkerType.Orientation`,
-Assemble refuses a marker that does not provide all of these types, so that the user function can rely on them
-(#3105); the default `exu.MarkerType._None` takes markers of any type.
+Assemble refuses a marker that does not provide all of these types, so that the user function can rely on them;
+the default `exu.MarkerType._None` takes markers of any type.
 
 ### Data coordinates and the post-Newton step
 
 With `nodeNumber`, a NodeGenericData, the user functions get its data coordinates $\dv$ - the state of a contact,
-of friction or of any switch (#3102); without it, `dataCoordinates` is empty. During the Newton iterations of a step,
+of friction or of any switch; without it, `dataCoordinates` is empty. During the Newton iterations of a step,
 $\dv$ is constant. After each iteration, the solver calls
 `postNewtonStepUserFunction(mbs, t, itemNumber, HT0, twist0, HT1, twist1, dataCoordinates,
 dataCoordinatesStartOfStep, parameters)`, with the frames and twists of the markers as the forceUserFunction; it
 returns the vector $[\varepsilon_{PN},\, \Delta t_{recom},\, \dv^{k}]$ of the error of the switch, the recommended
-step size and the new data coordinates, so that it can be recorded as symbolic user function (#3194). The new
+step size and the new data coordinates, so that it can be recorded as symbolic user function. The new
 $\dv$ is stored, and the step is iterated again while the error is above `discontinuous.iterationTolerance`; a
 recommended step size $\geq 0$ makes the solver reduce the step to it, as for the built-in contacts. A state that may not change during the iterations, such
 as the velocity at impact, is set back to `dataCoordinatesStartOfStep`.

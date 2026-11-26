@@ -70,7 +70,7 @@ def DefaultDocument(member):
 
 
 def ActiveText(definition):
-    """the rule when the solid law or the law is active (materials.md, M8)"""
+    """the rule when the solid law or the law is active (docs/dev/internals/materials.md, M8)"""
     (rule, names) = definition['active']
     what = 'The solid law is active' if definition['classType'] == definitionTypes.ClassTypeMaterial else 'The law is active'
     spelled = ['`' + name + '`' for name in names]

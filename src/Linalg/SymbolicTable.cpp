@@ -175,7 +175,7 @@ const char* OperationName(const FlatNode& node)
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//the rules of the forward derivative in one pass (#3116, design docs/dev/design/symbolicSystem.md section 11 S2)
+//the rules of the forward derivative in one pass (#3116, design docs/dev/design/symbolicSystem.md section 5, option C)
 
 static const char* FlatNameOf(const FlatNode& node)
 {

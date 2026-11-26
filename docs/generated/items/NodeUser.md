@@ -77,14 +77,14 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 $n$ = `numberOfODE2Coordinates` {ref}`ODE2 <ODE2>` coordinates; their meaning is defined by the user functions and the
 object that uses the node. The user functions get the reference coordinates $\qv\cRef$ (`qRef`), the total
 coordinates $\qv_{tot} = \qv\cRef + \qv \in \Rcal^n$ (`qTotal`), the velocities $\dot\qv$ (`q_t`) and the
-`parameters` of the node, as read-only numpy arrays, as the user functions of ObjectUserBody do (#3056, #3062).
+`parameters` of the node, as read-only numpy arrays, as the user functions of ObjectUserBody do.
 
 ### Interface of the node
 
 | function | gives | needed for |
 |---|---|---|
 | `positionUserFunction` | $\LU{0}{\pv}(\qv)$ | positions of markers, sensors and the drawing; must be given |
-| `positionJacobianUserFunction` | $\Jm_{pos}(\qv) = \partial \LU{0}{\pv} / \partial \qv$ | the velocity; forces on MarkerNodePosition, MarkerNodeRigid; required at Assemble if a connector or joint is on the node (#3107) |
+| `positionJacobianUserFunction` | $\Jm_{pos}(\qv) = \partial \LU{0}{\pv} / \partial \qv$ | the velocity; forces on MarkerNodePosition, MarkerNodeRigid; required at Assemble if a connector or joint is on the node |
 | `rotationMatrixUserFunction` | $\LU{0n}{\Rot}(\qv)$ | MarkerNodeRigid, optional |
 | `rotationJacobianUserFunction` | $\Jm_{rot}(\qv) = \partial \LU{0}{\tomega} / \partial \dot\qv$ | the angular velocity; torques on MarkerNodeRigid; required at Assemble if a connector or joint on the node requests the orientation |
 

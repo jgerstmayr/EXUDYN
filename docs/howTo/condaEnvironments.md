@@ -49,11 +49,12 @@ pip install --pre --find-links=dist "exudyn[tests]"   #the local wheel plus what
 |---|---|---|
 | `docs` | sphinx and its theme and extensions | `sphinx-build`, the CI `docs` jobs, readthedocs |
 | `pdf` | nothing from pip; the flow charts are committed as PDF and SVG | `exudev docs --pdf`, which needs a LaTeX installation; `exudev figures`, which compiles a changed flow chart, too |
-| `lint` | `pydoclint` (pinned; the baseline holds its messages) | CI `check_docstrings` |
+| `lint` | `pydoclint`, `ruff`, `mypy` (pinned; the baselines in `tools/ci/` hold their messages) | CI `check_docstrings`; `tools/checkPython.py` (ruff, and mypy's `stubtest` with `--stubs`) |
 | `build` | `setuptools>=77`, `wheel`, `pybind11<3.0`, `tomli`, `cibuildwheel` | a direct `python setup.py bdist_wheel`, which has no build isolation; a local CI-identical wheel |
 | `test` | `pytest`, `pytest-xdist`, `quickjs` | `pytest -n 8`; the suite itself runs without them |
 | `ide` | `spyder-kernels`, `ipykernel`, `ipywidgets` | Spyder and Jupyter |
-| `dev` | all of the above, plus `scipy==1.15.2` (any scipy on macOS and Python 3.14+), `jinja2`, `griffe` | the development environment |
+| `release` | `twine>=6.1`, `pkginfo>=1.12`, which read the metadata of the wheels | the upload to PyPI, [RELEASE.md](../dev/RELEASE.md) |
+| `dev` | all of the above except `release`, plus `scipy==1.15.2` (any scipy on macOS and Python 3.14+), `jinja2`, `griffe` | the development environment |
 
 Groups are never published with the wheel, unlike the extras (`exudyn[tests]` etc.) below, which
 users see. A single group can be installed alone, e.g. `pip install --group docs`.
@@ -99,8 +100,8 @@ instead of being listed by hand:
 | command | installs |
 |---|---|
 | `pip install exudyn[basic]` | what most models need: scipy (eigenvalues, sparse matrices, FEM) and matplotlib (plots, `PlotSensor`) - **recommended to start with** |
-| `pip install exudyn[tests]` | the above plus exactly what `TestModels/` needs: h5py, networkx, psutil, ngsolve |
-| `pip install exudyn[common]` | the above plus what frequently used features need: tqdm (optimization progress), ffmpeg-python (video export; the program itself: `conda install ffmpeg`) - **to use most features** |
+| `pip install exudyn[tests]` | the above plus exactly what `TestModels/` needs: h5py, networkx, psutil, ngsolve, sympy (code export), setuptools (its compiler finder, for the C++ of the code export) |
+| `pip install exudyn[common]` | the above plus what frequently used features need: tqdm (optimization progress), ffmpeg-python (video export; the program itself: `conda install ffmpeg`), pillow (`graphics.ImageFromFile`) - **to use most features** |
 | `pip install exudyn[all]` | the above plus everything else the package and the Examples refer to: numpy-stl (the optional STL reader of `useNumpySTL=True`), pymeshlab, roboticstoolbox-python, spatialmath-python, numba, dispy, mpi4py |
 | `pip install exudyn[rl]` | reinforcement learning: torch, stable-baselines3, gymnasium, gym, tensorboard |
 

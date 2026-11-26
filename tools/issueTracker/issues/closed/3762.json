@@ -2,10 +2,14 @@
   "number": 3762,
   "title": "The AVX2 references and the lists of the test suite",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "AVX2ReferenceSolutionUpdate of runTestSuiteRefSol.py has about 20 entries whose stated drift no longer matches the regular reference (e.g. createSphereTriangleContact 1.9e-9 stated, 1.3e-3 now): they are recorded again from a fast-module log (tools/recordAVX2References.py). SlowTests does not list the slowest models of today (interfaceSpringDamperFFRFTest 85 s, contactSphereDeformableSurfaceTest 62 s, interfaceJointFFRFTest 33 s) and gives a total of 22 s; the comments of DeliberatelyNotRun and UnresolvedOnMacOS give counts and line numbers that no longer hold.",
   "dateRaised": "2026-11-26",
-  "deadline": "2027-05-25"
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 23:42",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The AVX2 references recorded again from a fast-module run, all test models within their tolerance; SlowTests lists the slowest models of today.",
+  "resolvedInVersion": "1.13.965"
 }

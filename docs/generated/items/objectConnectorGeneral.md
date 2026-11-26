@@ -40,7 +40,7 @@ the frame of the connector, or a scalar force; `Distance`, `Displacement` and `V
 kinematic quantities the force law uses. The page of each connector says which it has and in which
 frame.
 
-The joints and the connectors of two points name the same quantity the same way (#2870): `Position`
+The joints and the connectors of two points name the same quantity the same way: `Position`
 and `Velocity` are those of marker 0; `Displacement` is the global vector from marker 0 to marker 1;
 `DisplacementLocal` is that vector in the joint frame $J0$ - for a joint its drift -, and it exists
 only where the markers have a frame; `HomogeneousTransformation` is the joint frame $J0$ of the

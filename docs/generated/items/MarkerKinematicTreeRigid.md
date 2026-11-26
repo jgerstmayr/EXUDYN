@@ -23,7 +23,7 @@ The parameters of the item; in a dictionary, its type is 'KinematicTreeRigid':
 | **name** | String |  | '' | marker's unique name |
 | **objectNumber** | ObjectIndex |  | invalid (-1) | (symbol: $n_b$) body number to which marker is attached to |
 | **linkNumber** | UInt |  | invalid (-1) | (symbol: $n_l$) number of link in KinematicTree to which marker is attached to; **must be given**: the default is only a placeholder |
-| **localPosition** | Vector3D | 3 | None (zero) | (symbol: $\LU{l}{\bv}$) local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame (#3179) |
+| **localPosition** | Vector3D | 3 | None (zero) | (symbol: $\LU{l}{\bv}$) local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame |
 | **localHT** | HomogeneousTransformation |  | None (identity) | (symbol: $\LU{l}{\Hm}_{m}$) the frame of the marker in the link frame, as homogeneous transformation: its translation is localPosition, its rotation turns the marker frame against the link; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with localPosition, both must agree |
 | **visualization** | VMarkerKinematicTreeRigid |  |  | parameters for visualization of item |
 
@@ -56,7 +56,7 @@ transformations of `ObjectKinematicTree`, evaluated from the base to the link.
 
 With a floating base, the marker velocity is $\Jm_{pos}\dot\qv$, with the columns of the base coordinates in
 $\Jm_{pos}$; it equals the velocity of the table while the Euler parameters of the base have unit norm, and stays
-consistent with the Jacobian when they do not, as in the stages of an explicit solver (#3514).
+consistent with the Jacobian when they do not, as in the stages of an explicit solver.
 
 ### Jacobians
 
@@ -78,7 +78,7 @@ the chain: a revolute joint $k$ above $j$ turns the columns of $j$ about $\av_k$
 them; a joint $k$ at or below $j$ moves the marker position by its column, which changes $\Jm_{pos,j}$ of a
 revolute joint $j$. They give $\partial(\Jm_{pos}\tp \LU{0}{\fv} + \Jm_{rot}\tp \LU{0}{\ttau})/\partial\qv$
 and the derivatives of the marker velocity and angular velocity by $\qv$, so that connectors on the marker
-have their local Jacobian (#3216).
+have their local Jacobian.
 
 With a floating base (`baseNodeNumber` of the tree), the link frames are in the frame of the base node, and the
 Jacobians have the columns of its coordinates after those of the joints: the translation $\Im$ and, for

@@ -42,7 +42,7 @@ The parameters of the item; in a dictionary, its type is 'ContactSphereSphere':
 | **adhesionExponent** | UReal |  | 1. | (symbol: $n_\mathrm{adh}$) exponent for adhesion coefficient [SI:1]; Edinburgh Adhesive Elasto-Plastic Model |
 | **restitutionCoefficient** | PReal |  | 1. | (symbol: $e_\mathrm{res}$) coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems) |
 | **minimumImpactVelocity** | UReal |  | 0. | (symbol: $\dot\delta_\mathrm{-,min}$) minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact) |
-| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327) |
+| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **visualization** | VObjectContactSphereSphere |  |  | parameters for visualization of item |
 
@@ -57,7 +57,7 @@ The parameters of `VObjectContactSphereSphere`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).
+Drawn as [all contacts](#sec-drawing-objectscontact); the two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
 Settings beyond those of all contacts: [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.spheres`](#sec-vsettingscontactshow), [`contact.tilingSpheres`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 

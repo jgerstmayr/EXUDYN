@@ -73,7 +73,7 @@ Note that the user function $\fv_{user}(mbs, t, i_N, \qv)$ may be empty (=0), an
 CoordinateLoads are added for the respective {ref}`ODE1 <ODE1>` coordinate on the RHS of the latter equation.
 
 The implicit solvers take the Jacobian of the right-hand side from the object, its system matrix, if no
-rhsUserFunction is given; with a rhsUserFunction it is computed by numerical differentiation (#3167).
+rhsUserFunction is given; with a rhsUserFunction it is computed by numerical differentiation.
 
 ### Marker interfaces
 

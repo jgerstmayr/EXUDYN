@@ -2,7 +2,7 @@
 * @brief		A surface in 3D of rectangular patches: position, its derivatives to the second order, the unit normal
 *				and its derivatives, boxes, the closest point
 * @details		Details:
-*				- design: docs/dev/design/surfaceMarkers.md, sections 4.3 and 5
+*				- internals: docs/dev/internals/surfaces.md, section 2
 *				- each patch is a map of (u, v) in [0, 1]^2; a surface is given by a matrix with one row per patch,
 *				  [type, data...], padded with zeros:
 *				  type 1, plane: the corner p0 (3) and the edges a, b (3 each), r = p0 + u a + v b;

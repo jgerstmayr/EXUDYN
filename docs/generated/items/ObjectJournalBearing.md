@@ -31,7 +31,7 @@ The parameters of the item; in a dictionary, its type is 'JournalBearing':
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m] |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)] |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
-| **forceUserFunction** | ObjectJournalBearingForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below (#3335) |
+| **forceUserFunction** | ObjectJournalBearingForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below |
 | **visualization** | VObjectJournalBearing |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -45,7 +45,7 @@ The parameters of `VObjectJournalBearing`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the bearing as a tube and the journal as a cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).
+Drawn as [all contacts](#sec-drawing-objectscontact); the bearing as a tube and the journal as a cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
 Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
@@ -104,7 +104,7 @@ $$
 
 The film lies in the gap converging in the direction of rotation, on either side: the first term of $F_r$, which
 pulls the journal towards the center, takes $|\omega - 2\dot\gamma|$, and $F_t$ changes its sign with
-$\omega - 2\dot\gamma$; a journal turning the other way floats at the mirrored eccentricity (#3345).
+$\omega - 2\dot\gamma$; a journal turning the other way floats at the mirrored eccentricity.
 
 For a steady load ($\dot\varepsilon = \dot\gamma = 0$) the short bearing carries
 $W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2}$
@@ -118,7 +118,7 @@ replaces the force of the model and of the contact.
 **Userfunction**: `forceUserFunction(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis)`
 A user function which replaces the force of the bearing model and of the contact: it computes the force of the
 film on the journal from the eccentricity, its rate and the angular velocity, while the item computes the
-kinematics (#3335). The force is the one on marker 0, the journal, the convention of the output variable Force;
+kinematics. The force is the one on marker 0, the journal, the convention of the output variable Force;
 marker 1 gets its negative on the same line of action.
 
 | arguments / return | type or size | description |

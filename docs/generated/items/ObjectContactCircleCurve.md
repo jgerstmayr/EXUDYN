@@ -127,7 +127,7 @@ contact point by the coordinates; with a contactForceUserFunction it is computed
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
 contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+the contact state. It is called only in contact, as the data node of the last post Newton step says.
 The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
 penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives $-f_N\, \nv$; a
 friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of

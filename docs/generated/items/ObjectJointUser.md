@@ -34,7 +34,7 @@ The parameters of `VObjectJointUser`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **graphicsDataUserFunction** | ObjectJointUserGraphicsDataUserFunction |  | 0 | A Python function which returns a list of graphics data in global coordinates, drawn for the joint, e.g. a cylinder along the axis of a revolute joint (#3147); it is called in the main thread and may slow down the visualization |
+| **graphicsDataUserFunction** | ObjectJointUserGraphicsDataUserFunction |  | 0 | A Python function which returns a list of graphics data in global coordinates, drawn for the joint, e.g. a cylinder along the axis of a revolute joint; it is called in the main thread and may slow down the visualization |
 
 ## Drawing
 
@@ -52,7 +52,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Position | $\LU{0}{\pv}_{m0}$ | current global position of marker 0 |
 | Displacement | $\LU{0}{\pv}_{m1} - \LU{0}{\pv}_{m0}$ | the position of marker 1 relative to marker 0, global |
 | Force | $\tlambda$ | the Lagrange multipliers of the constraint equations; the generalized forces on the markers are $-\Cm_{m0}\tp\tlambda$ and $-\Cm_{m1}\tp\tlambda$, so for equations of marker m1 minus marker m0 the force on marker m0 |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointuser)=
 ## Detailed description
@@ -61,7 +61,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 The `constraintUserFunction(mbs, t, itemNumber, HT0, HT1, parameters)` gets the frames of the two markers as
 `exudyn.HT` - the global position $\LU{0}{\pv}_{mi}$ its translation, the rotation matrix $\LU{0,mi}{\Rot}$ its
-rotation (#3183) - and returns the $n_c$ = `numberOfConstraints` equations at position level (#2976),
+rotation - and returns the $n_c$ = `numberOfConstraints` equations at position level,
 
 $$
 \cv(\LU{0}{\pv}_{m0},\, \LU{0,m0}{\Rot},\, \LU{0}{\pv}_{m1},\, \LU{0,m1}{\Rot},\, t) = \Null .

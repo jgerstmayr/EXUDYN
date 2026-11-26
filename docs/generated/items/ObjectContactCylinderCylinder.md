@@ -28,27 +28,27 @@ The parameters of the item; in a dictionary, its type is 'ContactCylinderCylinde
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData with numberOfDataCoordinates = 12 (24 with isHollowCylinder1), needed for the discontinuous iteration (friction and contact): a block of 3 for each of the up to 4 (8) contact points $i$ holds the values of the last PostNewton iteration: data[3i] the gap, data[3i+1] the norm of the tangential velocity (stick or slip), data[3i+2] the impact velocity; with contactPlasticityRatio > 0 a block of 4, the fourth the plastic overlap; with frictionStiffness 4 more per block, the bristle; see the table of the data coordinates |
 | **cylindersRadii** | Vector2D | 2 | [0.,0.] | (symbol: $[r_0,r_1]\tp$) the radii of cylinder 0 and cylinder 1, both > 0 [SI:m] |
 | **cylindersLengths** | Vector2D | 2 | [0.,0.] | (symbol: $[L_0,L_1]\tp$) the lengths of cylinder 0 and cylinder 1 along the local z axes of their markers, from $-L_i/2$ to $L_i/2$, both > 0 [SI:m] |
-| **isHollowCylinder1** | Bool |  | False | if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1 (#3334); then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1 |
+| **isHollowCylinder1** | Bool |  | False | if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1; then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1 |
 | **isCapsule0** | Bool |  | False | if True, shape 0 is a capsule: cylindersLengths[0] is the length between the centers of its half spheres, so that its total length is cylindersLengths[0] + 2 cylindersRadii[0]; not together with isHollowCylinder1 |
 | **isCapsule1** | Bool |  | False | if True, shape 1 is a capsule, as isCapsule0; not together with isHollowCylinder1 |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
-| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is $\mu_\rho r^*$ with the effective radius $r^*$ (#3548) |
+| **rollingFriction** | UReal |  | 0. | (symbol: $\mu_\rho$) dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is $\mu_\rho r^*$ with the effective radius $r^*$ |
 | **rollingViscousFriction** | UReal |  | 0. | (symbol: $\mu_{\rho v}$) viscous rolling resistance [SI:s/m], the torque $\mu_{\rho v} {r^*}^2 f_n \tomega_\rho$ |
-| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3548) |
+| **frictionStiffness** | UReal |  | 0. | (symbol: $k_t$) the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point |
 | **frictionDamping** | UReal |  | 0. | (symbol: $d_t$) the damping of the bristle in stick [SI:N s/m] |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
-| **contactPlasticityRatio** | UReal |  | 0. | (symbol: $\lambda_\mathrm{P}$) ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336) |
+| **contactPlasticityRatio** | UReal |  | 0. | (symbol: $\lambda_\mathrm{P}$) ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap |
 | **adhesionCoefficient** | UReal |  | 0. | (symbol: $k_\mathrm{adh}$) coefficient for adhesion [SI:N/m] (units in case that $n_\mathrm{adh}=1$) of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0 |
 | **adhesionExponent** | UReal |  | 1. | (symbol: $n_\mathrm{adh}$) exponent for adhesion coefficient [SI:1] of the Edinburgh adhesive elasto-plastic model |
 | **constantPullOffForce** | UReal |  | 0. | (symbol: $f_\mathrm{adh}$) constant adhesion force [SI:N] of each contact point in contact, of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0 |
 | **restitutionCoefficient** | PReal |  | 1. | (symbol: $e_\mathrm{res}$) coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems) |
 | **minimumImpactVelocity** | UReal |  | 0. | (symbol: $\dot\delta_\mathrm{-,min}$) minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact) |
-| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327) |
+| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
-| **contactForceUserFunction** | ObjectContactCylinderCylinderContactForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324) |
+| **contactForceUserFunction** | ObjectContactCylinderCylinderContactForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below |
 | **visualization** | VObjectContactCylinderCylinder |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -62,7 +62,7 @@ The parameters of `VObjectContactCylinderCylinder`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); both cylinders with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).
+Drawn as [all contacts](#sec-drawing-objectscontact); both cylinders with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
 Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
@@ -122,7 +122,7 @@ that of the body of marker 1 relative to that of marker 0,
 $\LU{0}{\vv}_{m1} + \LU{0}{\tomega}_{m1} \times (\LU{0}{\pv}_{c,k} - \LU{0}{\pv}_{m1}) - \LU{0}{\vv}_{m0} -
 \LU{0}{\tomega}_{m0} \times (\LU{0}{\pv}_{c,k} - \LU{0}{\pv}_{m0})$.
 
-With `isCapsule0 = True` or `isCapsule1 = True`, shape $i$ is a capsule (#3365): the segment of the length $L_i$ along the
+With `isCapsule0 = True` or `isCapsule1 = True`, shape $i$ is a capsule: the segment of the length $L_i$ along the
 axis, between the centers of two half spheres of the radius $r_i$, its total length $L_i + 2 r_i$, with the
 marker at its middle. Two capsules are held by the closed form of the distance of their segments, minus $r_0 + r_1$:
 their sides by the points of the side on side case, clipped to the segments, so parallel capsules on two points and
@@ -188,7 +188,7 @@ the node of the right size, and Assemble refuses a node of another size.
 **Userfunction**: `contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)`
 A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
 contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+the contact state. It is called for each contact point in contact, as its block of the data node from the
 last post Newton step says, and returns the force of that point.
 The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
 its negative. A penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives

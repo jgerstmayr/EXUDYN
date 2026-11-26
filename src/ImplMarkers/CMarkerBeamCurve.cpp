@@ -3,7 +3,7 @@
 * @details      Details:
 *               - the cubic B-spline with knots at the nodes, whose control points are the local quasi-interpolant of
 *                 the nodal positions (or displacements), one segment per pair of neighboring nodes, built as a
-*                 polynomial segment of EGeometry::Curve at each evaluation (curveMarkers.md sections 4.5, 4.6)
+*                 polynomial segment of EGeometry::Curve at each evaluation (internals/curves.md section 4)
 *               - the carriers: ANCF cables and ObjectBeamGeometricallyExact2D (the frame from a constant director),
 *                 ObjectANCFBeam with 2 or 3 nodes and ObjectBeamGeometricallyExact (the frame from the B-spline of the
 *                 y-axes of the cross sections, and a point of the cross section as the curve)

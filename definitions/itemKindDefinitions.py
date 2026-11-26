@@ -329,7 +329,7 @@ definitions.append(ItemKindDefinition(
     kinematic quantities the force law uses. The page of each connector says which it has and in which
     frame.
 
-    The joints and the connectors of two points name the same quantity the same way (#2870): `Position`
+    The joints and the connectors of two points name the same quantity the same way: `Position`
     and `Velocity` are those of marker 0; `Displacement` is the global vector from marker 0 to marker 1;
     `DisplacementLocal` is that vector in the joint frame $J0$ - for a joint its drift -, and it exists
     only where the markers have a frame; `HomogeneousTransformation` is the joint frame $J0$ of the
@@ -374,7 +374,7 @@ definitions.append(ItemKindDefinition(
     `GonthierCarvalhoMartins` (parameter `impactModel`) have a damping that vanishes with the penetration, see
     [ContactImpactModel](#sec-contactimpactmodel). `ObjectContactCurveCircles` switches its contact regions by the
     geometry as well, after each Newton iteration; GeneralContact switches its sphere-sphere and sphere-triangle contacts
-    by a pressing force instead, unless `keepContactWhilePenetrating` is True (#904).
+    by a pressing force instead, unless `keepContactWhilePenetrating` is True.
 
     ## The data node and the active set
 
@@ -383,7 +383,7 @@ definitions.append(ItemKindDefinition(
     and the impact velocity, for each contact point. During the Newton iterations of a step, contact and friction
     regime are those of the data node; the post Newton step updates them, and the solver repeats the step where they
     changed (active set strategy), with a new Jacobian for the modified Newton method
-    (`discontinuous.updateJacobianAfterSwitch`, #3574).
+    (`discontinuous.updateJacobianAfterSwitch`).
 
     (sec-contact-friction)=
     ## Sliding friction, bristle, rolling and drilling resistance
@@ -479,7 +479,7 @@ definitions.append(ItemKindDefinition(
     multipliers: a coordinate constraint to the ground, which they eliminate, reports 0. The derivation is in
     [](#sec-constraintreactionforces).
 
-    What the reaction outputs give, by item (#3587):
+    What the reaction outputs give, by item:
 
     | item | output | what it is | frame |
     |---|---|---|---|
@@ -497,7 +497,7 @@ definitions.append(ItemKindDefinition(
     The spring-dampers report their forces by the same convention: in comparable situations
     `ObjectConnectorSpringDamper` (`ForceLocal`, the tension) and `ObjectConnectorDistance`,
     `ObjectConnectorCartesianSpringDamper` and `ObjectJointSpherical`, `ObjectConnectorRigidBodySpringDamper` and
-    `ObjectJointGeneric` give the same sign (#3588).
+    `ObjectJointGeneric` give the same sign.
 
     ## Index 3 and index 2
 

@@ -271,7 +271,7 @@ public: //
 	//! the marker has no such direction
 	virtual bool GetRadialKinematics(const CSystemData& cSystemData, Vector3D& position_r, Matrix3D& rotation_r, Vector& radial_q) const { return false; }
 
-	//! the curve of a curve marker (type Curve) at segment and s, curveMarkers.md section 4.5; the Jacobians only for
+	//! the curve of a curve marker (type Curve) at segment and s, internals/curves.md section 3; the Jacobians only for
 	//! the current configuration
 	virtual void ComputeCurveData(const CSystemData& cSystemData, Index segment, Real s, bool computeJacobian, CurveMarkerData& curveData,
 		ConfigurationType configuration) const {
@@ -302,7 +302,7 @@ public: //
 	virtual bool ComputeCurveJacobianDerivative(const CSystemData& cSystemData, Index segment, Real s, const Vector3D& force,
 		ResizableMatrix& forceJacobian_q, ResizableMatrix& velocity_q) const { return false; }
 
-	//! the surface of a surface marker (type Surface) at patch and (u, v), surfaceMarkers.md section 2; the Jacobians only
+	//! the surface of a surface marker (type Surface) at patch and (u, v), internals/surfaces.md section 3; the Jacobians only
 	//! for the current configuration
 	virtual void ComputeSurfaceData(const CSystemData& cSystemData, Index patch, Real u, Real v, bool computeJacobian,
 		SurfaceMarkerData& surfaceData, ConfigurationType configuration) const {

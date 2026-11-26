@@ -4,7 +4,7 @@
 * @details      Details:
 *               - s is the start-of-step value of data coordinate 1 plus the change in the step, an algebraic
 *                 coordinate of the joint; the active segment is a member of the joint, set at Assemble and switched
-*                 only in PostNewtonStep (curveMarkers.md sections 4.4, 4.5)
+*                 only in PostNewtonStep (internals/curves.md section 5)
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-24

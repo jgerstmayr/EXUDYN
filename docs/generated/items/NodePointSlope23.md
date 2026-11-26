@@ -107,7 +107,7 @@ two slopes: with the unit slopes $\hat\av$, $\hat\bv$, the two in-plane axes are
 $(\hat\uv \pm \hat\vv)/\sqrt 2$ with $\hat\uv$, $\hat\vv$ the normalized sum and difference of $\hat\av$ and $\hat\bv$ - at
 45 degrees to their bisector, the first as close to $\hat\av$ as the second to $\hat\bv$ -, and the third axis is their
 cross product. The frame is symmetric in the two slopes, independent of their lengths, and the rotation of the polar
-decomposition of $[\hat\av, \hat\bv]$ (#2228).
+decomposition of $[\hat\av, \hat\bv]$.
 Its first two axes are the $y$- and $z$-axis, the third the $x$-axis. The angular velocity $\tomega$ and the
 rotation Jacobian $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame, so joints
 and torques act consistently with it.

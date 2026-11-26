@@ -56,7 +56,8 @@ limit.
 ## 3. Materials and history
 
 The object takes one material item (`materialNumber`) with a solid law, refused at `Assemble` otherwise; a mesh of
-several materials is several objects on shared nodes (`elementSet` of `CreateSolidFEM`).
+several materials is several objects on shared nodes (`elementSet` of `CreateSolidFEM`). The material items
+themselves - the category, the active groups, the change counter - are in [materials.md](materials.md).
 
 - **Thermal expansion**: nodal `temperature`, interpolated at the points; $\Fm = \vartheta\Fm_e$ with
   $\vartheta = 1 + \alpha_T(T - T_0)$, $\Sm = \vartheta\,\Sm(\Fm_e)$, $\mathbb{D} = \mathbb{D}(\Fm_e)/\vartheta$, the energy
@@ -64,7 +65,7 @@ several materials is several objects on shared nodes (`elementSet` of `CreateSol
   strains. A changed temperature recomputes the reference data (#3533).
 - **Mean dilatation** (`meanDilatation`, #3544): the volumetric energy $U = \frac{K}{2}(\theta - 1)^2$ with the element
   volume ratio $\theta = v/V$, the isochoric part at the points; needs `MaterialSolidMooneyRivlin`, whose parts are apart.
-- **History** (D6, D18): one `NodeGenericData` per element (`dataNodeNumber`, `dataNodeNumbers` aligned with the rows
+- **History**: one `NodeGenericData` per element (`dataNodeNumber`, `dataNodeNumbers` aligned with the rows
   of `elementNodes`), nPoints x nHistory data coordinates, the size from the material and checked at `Assemble`. The
   residual reads the history of the start of the step and performs the local update, so that it stays a function of
   the coordinates, safe in the threads; `PostNewtonStepBody` repeats the update with the converged coordinates and
@@ -120,7 +121,7 @@ $d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\math
 adds one face into the element vector and matrix. The mesh sorts its faces by element at `PreCompute`, so that the
 faces run in the task of their element. The static solver's load factor scales the pressures.
 
-Why not a load item (`MarkerBodySurface` and `LoadSurfacePressure`, decision D8 of the design): the system
+Why not a load item (`MarkerBodySurface` and `LoadSurfacePressure`): the system
 differentiates every load numerically by the coordinates of its marker (`CSystem::JacobianODE2Loads`), one evaluation of
 the whole face list per coordinate, and evaluates loads in a serial loop; as parameters the faces are parallel and
 analytic without a new system interface. Plates and beams carry a surface or line load already as follower forces at
@@ -129,7 +130,7 @@ the final directions to 1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExac
 
 ## 6. The mesh in the parallel loops
 
-One mesh of $10^5$ elements is one item; it gives the system several tasks instead (D15, #3530):
+One mesh of $10^5$ elements is one item; it gives the system several tasks instead (#3530):
 `CObject::NumberOfTasks`, `ComputeODE2LHSTask`, `ComputeJacobianODE2Task`, `CObjectBody::ComputeMassMatrixTask`, one
 task per `elementsPerTask` elements (default 64), put into the task lists of {doc}`parallelRegions` like items. The
 Jacobian and the mass matrix are appended as element triplets (900 per TET10), not summed into a fixed pattern: the
@@ -151,8 +152,17 @@ nodes only, so a load or a connector on it is differentiated by them, not by all
 
 As a body the mesh has the position and velocity of its center of mass; `MarkerBodyMass` and `LoadMassProportional`
 act with the mass integrals of the mesh nodes; `MarkerBodyPosition` and `MarkerBodyRigid` are refused (a view gives a
-point inside an element); `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes through the
-base-class sums of {doc}`superElements`.
+point inside an element); the superelement markers act on the mesh nodes through the base-class sums of
+{doc}`superElements`, on the coordinates of their mesh nodes only:
+
+- `MarkerSuperElementPosition` and `MarkerSuperElementRigid`: a weighted mean of mesh nodes, its position and its
+  rotation;
+- `MarkerSuperElementInterface`: the pose of a `MarkerSuperElementRigid` plus the amplitudes of the polynomial fields
+  of an interface (`FEMinterface.GetInterface`), for `ObjectConnectorInterfaceSpringDamper`;
+- `MarkerSuperElementSurface`: a surface of the faces of the tetrahedra, flat on Tet4 and curved on Tet10, evaluated
+  at the parameters of a patch, for contact and joints on the surface;
+- `MarkerSuperElementCurve`: a curvature-continuous curve through samples, each a weighted mean of mesh nodes, as
+  `MarkerBeamCurve` along a beam.
 
 `LoadDistributed` on `MarkerBodyMass` (#3600): `CSystem::ComputeODE2SingleLoad` hands the body a `DistributedLoadField`
 (`src/System/CLoad.h`: the load, the system, the time, the load number) and `ComputeDistributedLoad` of the solids

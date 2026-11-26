@@ -12,7 +12,8 @@ on the pages of [exudyn.curves](../../generated/pythonUtilities/curves.md) and
   `ArcSegment`, `HelixSegment`, `ScrewSegment`), exact in position, frame, curvature and torsion, and polynomial segments
   (`PolynomialSegment`, `HermiteSegment`, `TransitionSegment`) with a position and a director in Bernstein form; column 1
   of a row is the length of the segment. `cUtilities.Curve` evaluates it (`Evaluate`, `FindSegment`, `Length`); the
-  curve markers (`MarkerRigidCurve`, `MarkerBeamCurve` as `referenceSegments`) take it directly.
+  curve markers (`MarkerRigidCurve`, `MarkerBeamCurve` as `referenceSegments`) take it directly. The curve in C++ and
+  the markers are in [curves.md](curves.md).
 - **The builder** `CurveBuilder` (`python/exudyn/curves.py`) makes that matrix piece by piece; it knows no items.
 - **The elements** `GenerateBeamElementsAlongCurve` (`python/exudyn/beams.py`) put the nodes of a chain of beam elements on
   the curve.

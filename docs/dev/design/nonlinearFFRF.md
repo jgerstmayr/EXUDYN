@@ -1,9 +1,10 @@
 # Nonlinear reduced FFRF bodies and rotors
 
 A design note for 1.14.x, without a plan step in revision2026c (maintainer 2026-11-25): it is planned in a later
-revision plan. The companion [FEMredesign.md](FEMredesign.md) fixes what is done before 1.14 - the package
-`exudyn.FEM`, the mass and stiffness matrices from `ObjectSolidFEM` (its Section 6, the first half of A1 below) and the
-interfaces (its Section 7). The note started from an external draft (2026-11-18), checked against the code of 1.13.901;
+revision plan. The package `exudyn.FEM`, the mass and stiffness matrices from `ObjectSolidFEM` (the first half of A1
+below) and the decisions D1-D12 on the package are in [internals/femPackage.md](../internals/femPackage.md), the
+interfaces of reduced and solid bodies in internals/superElements.md; the open FEM work of 1.14.x in the companion
+[FEMredesign.md](FEMredesign.md). The note started from an external draft (2026-11-18), checked against the code of 1.13.901;
 Section 0.1 lists what changed since the draft was written.
 
 ### 0.1 Fit with the plan and the code (checked 2026-11-25)
@@ -17,14 +18,15 @@ Section 0.1 lists what changed since the draft was written.
 - **Part of B-a exists**: `LoadDistributed` with `DistributedLoadType.Centrifugal` on `MarkerBodyMass` of
   `ObjectSolidFEM`, with its analytic Jacobian (#3600). Missing are the Euler force of an angular acceleration and the
   Coriolis force of a moving frame (internals/solidTetrahedra.md section 7).
-- **A1 is half done**: the chain `CreateSolidFEM`, `ComputeLinearizedSystem(useSparseMatrices=True)`,
-  `ComputeHurtyCraigBamptonModes` is used by `markerSuperElementRigidBeamTest.py` and `markerSuperElementCurveTest.py`,
-  and `solidFEMTest.py` checks the tangent against the Abaqus stiffness of C3D4/C3D10 to 1e-15. The method of
-  FEMredesign.md Section 6 is a step before 1.14.
-- **A4 changes** with D7 of FEMredesign.md: no `meshio` or `gmsh` dependency; the importers are parsers of the module.
+- **A1 is half done**: `FEMinterface.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0,
+  lumpedMass=False)` exists (`python/exudyn/FEM/CMS.py`, #3729; internals/femPackage.md section 2): the chain
+  `nonlinear.CreateSolidFEM`, `ComputeLinearizedSystem(useSparseMatrices=True)` on a temporary system, with several
+  element sets and materials; `solidFEMTest.py` checks the tangent against the Abaqus stiffness of C3D4/C3D10 to
+  1e-15. What remains of A1 is `prestressState`.
+- **A4 changes** with D7 of internals/femPackage.md: no `meshio` or `gmsh` dependency; the importers are parsers of the module.
 - **A2 and question 6**: no `pypardiso`; a factorization of Exudyn's own sparse solvers exposed to Python if the timing
-  asks for it (FEMredesign.md Section 8.2, with RG5.9).
-- **B-d and the Campbell diagram** stay in `CMS.py` (D8 of FEMredesign.md: no `rotordynamics.py`); A5, C1 and C2 go to
+  asks for it (FEMredesign.md section 8, with RG5.9).
+- **B-d and the Campbell diagram** stay in `CMS.py` (D8 of internals/femPackage.md: no `rotordynamics.py`); A5, C1 and C2 go to
   `exudyn.FEM.nonlinear`.
 - The mesh evaluator A5, the inertial loads B-a, the stiffening B1/B2 and the reduced nonlinear force C1-C3 are not in
   the plan of revision2026c.
@@ -102,7 +104,7 @@ reduced nonlinear force item) -> optional C4/C5 (exact SVK tensors as a referenc
 |---|---|---|
 | `ObjectFFRFreducedOrder` | `definitions/itemDefsObjects.py`, `src/ImplObjects/CObjectFFRFreducedOrder.cpp` | rigid body node (Euler parameters or Tait-Bryan) + `NodeGenericODE2` with $m$ modal coordinates; constant `massMatrixReduced`, `stiffnessMatrixReduced` (applied as $\mathbf{K}_r\boldsymbol{\zeta}$, dense, line 257), `dampingMatrixReduced`; seven inertia invariants (`mPsiTildePsi`, ...); `forceUserFunction` and `massMatrixUserFunction`; analytic ODE2 Jacobian without user function (#3212); markers `MarkerSuperElementPosition/Rigid` via rows of $\boldsymbol{\Psi}$ |
 | `ObjectFFRF` (full) | same files | full mesh coordinates in the floating frame, sparse mass (#3449), analytic Jacobian (#3447); "research only" (maintainer 2026-11-02) |
-| `FEMinterface` | `python/exudyn/FEM.py` (`exudyn.FEM` after FEMredesign.md) | mesh import (NGsolve `ImportMeshFromNGsolve` with Tet10 in C3D10 order #3528, Abaqus, Ansys); $\mathbf{M}$, $\mathbf{K}$ *only* from these imports; `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3; the first interface defines the frame and is removed, `excludeRigidBodyMotion`), NGsolve variants (faster), `ComputePostProcessingModes` (Python, slow) and the NGsolve variant, `GetGyroscopicMatrix`, `ComputeCampbellDiagram` (dense), `CreateTetrahedralBlockMesh`, `CreateSolidFEM` |
+| `FEMinterface` | the package `python/exudyn/FEM/` (internals/femPackage.md) | mesh import (NGsolve `ImportMeshFromNGsolve` with Tet10 in C3D10 order #3528, Abaqus, Ansys); $\mathbf{M}$, $\mathbf{K}$ from these imports or from `ObjectSolidFEM` (`ComputeMassAndStiffnessMatrices`); `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3; the first interface defines the frame and is removed, `excludeRigidBodyMotion`), NGsolve variants (faster), `ComputePostProcessingModes` (Python, slow) and the NGsolve variant, `GetGyroscopicMatrix`, `ComputeCampbellDiagram` (dense), `CreateTetrahedralBlockMesh`, `CreateSolidFEM` |
 | `ObjectSolidTetrahedron`, `ObjectSolidFEM` | itemDefsObjects.py; `SolidTetrahedronKernel.h` | TET4/TET10, total Lagrangian; `MaterialSolidBasic` (SVK), `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin`, J2 plasticity, Maxwell viscoelasticity, thermal expansion, mean dilatation, follower pressure; analytic tangent; consistent or lumped mass, mass = nodal mass $\otimes\,\mathbf{I}_3$; parallel element tasks; `linearKinematics`; superelement markers; the kernel functions are stateless (material, reference gradients, weights, element displacements in, forces and tangent out) |
 | linearization | `exudyn.solver.ComputeLinearizedSystem(..., useSparseMatrices=True)` | sparse $\mathbf{M}$, $\mathbf{K}$, $\mathbf{D}$ of the ODE2 part *at the initial state of the system* - so a prestressed tangent is available by setting a static solution as initial state |
 | initial stress | RG22.1.9.2 (closed) | `initialStress` of the solid elements, a stress-free configuration different from the mesh |
@@ -216,10 +218,10 @@ derivatives, element-wise forces for ECSW) come from the same code and the same 
 
 ### 3.2  What already works
 
-(The method `FEMinterface.ComputeMassAndStiffnessMatrices` that wraps this chain is a step before 1.14,
-FEMredesign.md Section 6; the tangent equals the Abaqus stiffness to 1e-15, `solidFEMTest.py`.)
+(The method `FEMinterface.ComputeMassAndStiffnessMatrices` wraps this chain, internals/femPackage.md section 2; the
+tangent equals the Abaqus stiffness to 1e-15, `solidFEMTest.py`.)
 
-* `fem.CreateSolidFEM(mbs, material)` adds the mesh in the node order of the `FEMinterface` (one `NodePoint` per mesh
+* `nonlinear.CreateSolidFEM(mbs, fem, material)` adds the mesh in the node order of the `FEMinterface` (one `NodePoint` per mesh
   node, coordinates $x,y,z$ per node - the order of `fem.massMatrix`/`stiffnessMatrix`).
 * `ComputeLinearizedSystem(mbs, useSparseMatrices=True)` returns sparse $\mathbf{M}$, $\mathbf{K}$ (and $\mathbf{D}$) of the
   ODE2 part. With `linearKinematics=True`, or at the undeformed state, $\mathbf{K} = \mathbf{K}_0$; at a static solution
@@ -233,21 +235,19 @@ FEMredesign.md Section 6; the tangent equals the Abaqus stiffness to 1e-15, `sol
 
 ### 3.3  What is missing (work packages A1-A5)
 
-**A1 - matrices into the `FEMinterface`** (Python, small; before 1.14 without `prestressState`, FEMredesign.md
-Section 6). `FEMinterface.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)`,
-`material` an item, its dict or `{elementSetName: material}`: builds a temporary `SystemContainer` with
-`CreateSolidFEM` per element set (several materials = several objects on shared nodes), `linearKinematics=True`,
-calls `ComputeLinearizedSystem(..., useSparseMatrices=True)`, stores $\mathbf{M}$, $\mathbf{K}$ in the existing sparse
-format (`SparseRowColumnValue`). Parameter `prestressState` (optional displacement vector or a static solution) for
-Part B. The material per element set replaces the material dictionary of `ImportMeshFromNGsolve`.
-*Check:* the solver must not add anything (no constraints, no gravity); the Jacobian sign convention of
-`ComputeLinearizedSystem` (K = -dRHS/dq) as for the other bodies.
+**A1 - matrices into the `FEMinterface`** (Python, small). Exists without `prestressState`:
+`FEMinterface.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)`, `material`
+an item, its dict or `{elementSetName: material}` - a temporary `SystemContainer` with `nonlinear.CreateSolidFEM` per
+element set on shared nodes, `linearKinematics=True`, `ComputeLinearizedSystem(..., useSparseMatrices=True)`, the
+matrices stored as SciPy CSR in `fem.massMatrix`, `fem.stiffnessMatrix` (#3729, internals/femPackage.md section 2).
+Missing: the parameter `prestressState` (optional displacement vector or a static solution) for Part B - the
+linearization at that state instead of `linearKinematics=True`.
 
 **A2 - modes for large meshes** (measure first). `ComputeHurtyCraigBamptonModes` (scipy) factorizes $\mathbf{K}_{ii}$ with
 SuperLU and computes eigenmodes with ARPACK shift-invert; the NGsolve variant is "usually much faster" (docstring). For
 $10^5$-$10^6$ DOF a faster factorization is needed: either (i) the optional `pypardiso` package, (ii) Exudyn's own
 sparse solvers (Eigen SparseLU, PARDISO loaded at run time - RG5.9) exposed as a small Python class
-(recommended in FEMredesign.md Section 8.2; option (i) is not taken: no new dependency) with `Solve(B)` for many right-hand sides, used by the static modes and as the operator of
+(recommended in FEMredesign.md section 8; option (i) is not taken: no new dependency) with `Solve(B)` for many right-hand sides, used by the static modes and as the operator of
 `eigsh` (`LinearOperator`), or (iii) a LOBPCG/subspace iteration with that factorization. Step 1 is a timing table
 (50k, 200k, 500k DOF; SuperLU vs NGsolve vs PARDISO). The static modes (RBE2) need $6\,n_\mathrm{interfaces}$
 solves, the modal derivatives of Part C many more - the factorization is the central cost and should be reused.
@@ -263,7 +263,7 @@ setting system states $m$ times. The result goes to `fem.postProcessingModes` in
 per node, the order of `StressLocal`). This also gives the stress modes of TET10 mid nodes.
 
 **A4 - meshes without NGsolve** (optional, small). `CreateTetrahedralBlockMesh` exists; the Abaqus importer and a gmsh
-`.msh` parser of the module (FEMredesign.md Section 11, no `meshio` dependency) for C3D4/C3D10 with node sets from
+`.msh` parser of the package (FEMredesign.md section 10, no `meshio` dependency) for C3D4/C3D10 with node sets from
 physical groups make the whole chain NGsolve-free. Node sets for interfaces: `GetNodesOnCylinder`, `GetNodesInPlane`, ... exist and work on any mesh.
 
 **A5 - a stateless mesh evaluator** (C++, medium; the enabler of Parts B and C). Functions on an `ObjectSolidFEM`
@@ -649,7 +649,7 @@ documentation. Every package ends with a test model in `python/TestModels` and, 
 
 | WP | content | depends on | effort | output |
 |---|---|---|---|---|
-| **A1** | `FEMinterface.ComputeMassAndStiffnessMatrices(...)` from `ObjectSolidFEM` (temporary system, `ComputeLinearizedSystem` sparse), several element sets/materials | - | S | test: SolidFEM vs NGsolve matrices, eigenfrequencies, HCB modes |
+| **A1** | `prestressState` of `FEMinterface.ComputeMassAndStiffnessMatrices(...)` (the method exists, #3729): the linearization at a given or static state | - | S | test: the tangent at a static state against the system Jacobian; frequencies of a prestressed plate |
 | **A2** | timing study of mode computation; reusable sparse factorization (`pypardiso` optional or Exudyn's sparse solver exposed) for static modes, eigenmodes, MDs | A1 | M | timing table in the design doc; faster `ComputeHurtyCraigBamptonModes` |
 | **A3** | C++ batch nodal outputs of `ObjectSolidFEM` for a matrix of displacement fields; `FEMinterface.ComputePostProcessingModesSolidFEM` | A1 | S-M | test vs `ComputePostProcessingModesNGsolve`; TET10 mid nodes |
 | A4 | gmsh `.msh` parser of the module, C3D4/C3D10 with node sets (no new dependency) | - | S | NGsolve-free example |
@@ -664,7 +664,7 @@ documentation. Every package ends with a test model in `python/TestModels` and, 
 | C4 | exact SVK tensors $\mathbf{K}^{(2)}, \mathbf{K}^{(3)}$ for $m\le 30$ as reference | A5 | M | separates ECSW error from basis error |
 | C5 | quadratic manifold FFRF (new object with configuration-dependent inertia) | C1-C3 evaluated | L+ | research |
 
-Suggested sequence (A1 without `prestressState` is done before 1.14): A1 -> A5 -> A3 -> B-a -> B1 (first visible result: spin-up beam, rotor stiffening) -> C1 -> C2 ->
+Suggested sequence (A1 without `prestressState` exists): A1 -> A5 -> A3 -> B-a -> B1 (first visible result: spin-up beam, rotor stiffening) -> C1 -> C2 ->
 C3 -> C0 (the range of BestFit, once the link tests reach large relative rotations) -> B2, C4 as needed. A prototype of the whole Part C
 chain in Python (A5 functions through the system Jacobian/residual, `forceUserFunction`, `scipy.optimize.nnls`) on a
 small mesh is worth doing before C3, to fix the basis and training strategy on measured errors.
@@ -683,7 +683,7 @@ small mesh is worth doing before C3, to fix the basis and training strategy on m
    previous step; or only $\boldsymbol{\omega}$ in a first version.
 5. **Scope of materials in the reduced force:** SVK and the hyperelastic laws first; plasticity/viscoelasticity with
    history at sampled elements later (basis questions dominate there).
-6. **Fast factorization:** decided by D7 of FEMredesign.md: no `pypardiso`; Exudyn's sparse solvers exposed to
+6. **Fast factorization:** decided by D7 of internals/femPackage.md: no `pypardiso`; Exudyn's sparse solvers exposed to
    Python if the timing of A2 asks for it (RG5.9).
 7. **Naming:** e.g. `ObjectReducedSolidForces` / `ObjectFFRFnonlinearForces`; `FEMinterface` function names.
 

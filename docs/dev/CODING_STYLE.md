@@ -69,12 +69,16 @@ These hold for every change, and they are what keeps a growing code readable for
   the persistent threads or the tests of the linear algebra. A setting that is put into `exudyn.special` for another
   reason says why in its description (#3446).
 
-Stated priorities, in order: developer-friendliness, error minimization, user-friendliness,
-efficiency.
+The code follows four principles, in this order of priority (what follows from it for the C++ side:
+[ARCHITECTURE.md](ARCHITECTURE.md), *Why it looks like this*):
+
+1. **developer-friendly** — first, because a formulation that cannot be implemented without a
+   fight does not get implemented correctly;
+2. **error minimization**;
+3. **user-friendliness**;
+4. **efficiency**.
 
 ## 2. Notation conventions
-
-The source states these with *"no exceptions"*.
 
 | kind | case | examples |
 |---|---|---|
@@ -132,8 +136,6 @@ The permitted exceptions, in full: `ODE`, `ODE2`, `ODE1`, `AE` (as in `AEcoordin
 `C[...]` for *Computational* (`CNode` = ComputationalNode), `mbs`, `min`, `max`, `abs`, `rel`,
 `trig`, `quad`, `RHS`, `LHS`, `EP`, `Rxyz`, `coeffs`, `pos`, `T66`.
 
-Historical note: `ODE2` corresponds to `SOS2` / `EvalF2` in HOTINT, `ODE1` to `ES` / `EvalF`.
-
 ## 5. Abbreviations used in the documentation and code
 
 The list is {ref}`sec-listofabbreviations`, generated from the dictionary `abbreviations` in
@@ -141,9 +143,10 @@ The list is {ref}`sec-listofabbreviations`, generated from the dictionary `abbre
 
 ## 6. Item and dimensionality conventions
 
-- An **item** is a node, object, marker, load or sensor — the five registered kinds.
+- An **item** is a node, object, marker, load, sensor or material — the six kinds of
+  [ARCHITECTURE.md](ARCHITECTURE.md#items-the-central-abstraction).
 - Each item has up to three halves: `CObject` (computational), `MainObject` (Python interface),
-  `VObject` (visualization).
+  `VObject` (visualization); a material has the first two, one class each for all material types.
 - **All indices start at 0**, in Python *and* in C++. Ranges are usually written `range(0,3)`,
   where 3 is the index after the last valid component.
 - Quantities are **3D by default**. Planar items carry the suffix `2D`; 3D items carry no suffix.
@@ -236,9 +239,12 @@ Do not enforce them retroactively, and do not introduce them into files that lac
 **The operative rule when editing an existing file: follow that file's local style.** A consistent
 file beats a globally consistent repository during a migration.
 
-## 9. Adding a new item (node, object, marker, load, sensor)
+## 9. Adding a new item
 
-[NEW_ITEM.md](NEW_ITEM.md): the definition, what the generator writes, the C++ to write, what to run.
+[NEW_ITEM.md](NEW_ITEM.md): a node, object, marker, load or sensor - the definition, what the generator writes, the
+C++ to write, what to run. A material type is a `MaterialDefinition` in `definitions/itemDefsMaterials.py`
+([definitions/README.md](../../definitions/README.md)), and its law goes into the hand-written `CMaterial` and
+`MainMaterial` (`src/System/`).
 
 ## 10. Reporting an error from C++
 
@@ -371,11 +377,8 @@ removed then - and for one said in a text but not declared; the list of all of t
 ### 10.6 Writing the message
 
 - Say what is wrong and what to change, not that something is wrong.
-- Put the information **into the exception**, which is
-  the **only** thing the console shows: `PyError` and `SysError` write their block to the log
-  file and never to the console, because the exception already carries the same message and the
-  same location, and because a *caught* exception must not flood the terminal of a GUI or a
-  parameter variation that handles its own errors. So `str(exception)` has to be worth reading.
+- Put the information **into the exception**, which is the **only** thing the console shows
+  (§10.7). So `str(exception)` has to be worth reading.
 - The location in both is the outermost frame outside the `exudyn` package, so a solver-time
   error names the user's own line and not `solver.py`.
 - Name the function: `MainSystem::GetObject: access to invalid object number 7`.
@@ -393,9 +396,9 @@ them.
 | **warning** — `PyWarning` | `writeToConsole` | `writeToFile` | only where the call passes the file |
 | **solver progress** — `VerboseWrite` | `verboseMode` | `writeToFile` | `verboseModeFile` |
 
-**An error never goes to the console**, because the exception already carries the same message
-and the same location, and a *caught* exception would otherwise flood the terminal of a GUI or a
-parameter variation that handles its own errors (§10.6).
+**An error never goes to the console**: `PyError` and `SysError` write their block to the log files only, because
+the exception already carries the same message and the same location, and a *caught* exception would otherwise flood
+the terminal of a GUI or a parameter variation that handles its own errors.
 
 **An error always reaches every open log file, and you do not write it.** `PyError` and
 `SysError` take no file. The solver file is written by

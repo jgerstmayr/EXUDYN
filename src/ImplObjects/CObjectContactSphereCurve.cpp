@@ -3,7 +3,7 @@
 * @details      Details:
 *               - the closest point of the curve to the center of the sphere by a local Newton iteration in s, on the
 *                 active segment of the data node during the Newton iteration of a step, across the segments after
-*                 it (curveMarkers.md sections 4.3, 4.4)
+*                 it (internals/curves.md sections 6, 7)
 *               - the contact law of the primitive contacts (ContactPrimitiveForce.h); the Jacobian numerically
 *
 * @author       Gerstmayr Johannes

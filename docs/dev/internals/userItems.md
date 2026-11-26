@@ -110,9 +110,9 @@ layout is not an item parameter: it belongs to the kind of user element, not to 
 | a constant mass matrix | `constantMassMatrix`: computed once and stored (#3058) | - |
 | mass integral access, MarkerBodyMass, LoadMassProportional | `massIntegralUserFunction` for `∫ρ J_pos dV`, and `centerOfMass` (#3063) | - |
 | an analytic Jacobian | numerical only | an optional jacobianUserFunction, or from the recording |
-| algebraic equations, data coordinates, ODE1 | none | through MainSystem functions, later also for symbolic functions |
+| algebraic equations, data coordinates, ODE1 | not in ObjectUserBody; ObjectGenericDAE gives ODE2, ODE1 and algebraic equations by its user functions, also symbolic ones, and data coordinates with NodeGenericData and its postNewtonStepUserFunction | - |
 | drawing with contour colors and tiling | no | the C++ of the item colors the mapped points by its output variables |
-| cable markers, GeneralContact on cables | refused: they name the C++ classes | a general shape marker for curves, surfaces and volumes (#2980) |
+| cable markers, GeneralContact on cables | refused: they name the C++ classes | the shape markers MarkerBeamCurve, MarkerSuperElementCurve and MarkerPlateSurface give curves and surfaces on beams, superelements and plates; one on the access functions of a user body is open (#2980) |
 | node types | NodeUser is always Position and Orientation | the type from the given user functions, the user types |
 
 ## 6. The cost
@@ -272,7 +272,7 @@ assembled by `SymbolicSystem` (userKinematicTree*Test.py).
 | `qRef, qTotal` instead of displacements (2026-10-22, #3062) | nearly every user body needed the total coordinates; the C++ may move to total coordinates where they give a performance gain (#1910) |
 | `parameters` a vector, its names in a ParameterLayout of the kind (#3056) | one recording serves every item of a kind |
 | no visualization argument; graphics data mapped by the positionUserFunction (2026-10-22, #3064) | the graphics function reaches its item through `mbs`; a symbolic body is drawn without Python |
-| algebraic equations, data coordinates, ODE1 not now (2026-10-22) | later through MainSystem functions |
+| no algebraic equations, data coordinates or ODE1 in ObjectUserBody (2026-10-22) | ObjectGenericDAE gives them, with its own user functions; CreateCoordinateConstraint of the creator uses it |
 | the Create functions on a creator object with the signatures of mbs, no classes per item (2026-10-26) | one script for the built-in and the user items |
 | connectors by the forceUserFunction of ObjectConnectorUser, drawn by a Python graphicsDataUserFunction (2026-10-26) | the connector stays a connector; returning the forces is the form of the symbolic user items |
 | a C++ item with numerical and symbolic parameters, a symbolic item without user functions, not planned (2026-10-28) | the user items are symbolic by their recordings; the parameters as variables (#3152) and the system variables (#3151) would allow it later |

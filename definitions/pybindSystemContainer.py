@@ -43,7 +43,7 @@ pb.DefStartTable(pyClassStr)
 #GENERAL FUNCTIONS
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='__init__', cName='', 
-                        description="create a SystemContainer; with attachToRenderer=False it is not attached to the renderer and leaves the render window with the container it is attached to - for a container used only to compute, such as the one of InverseKinematics; SC.renderer.Attach() attaches it later (#2259)",
+                        description="create a SystemContainer; with attachToRenderer=False it is not attached to the renderer and leaves the render window with the container it is attached to - for a container used only to compute, such as the one of InverseKinematics; SC.renderer.Attach() attaches it later",
                         argList=['attachToRenderer'],
                         defaultArgs=['True'],
                         argTypes=['bool'],
@@ -63,7 +63,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='AddSystem', cName='AddMainSystem
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AppendSystem', cName='AppendMainSystem', 
-                        description="append an existing MainSystem - a copy, or the system of another container - to the system container; returns its index in the container. The container keeps the system alive but does not own it: SC.Reset() and the end of the container leave it to its owner, and the system of another container gets that container back (#2842)", options='py::return_value_policy::reference',
+                        description="append an existing MainSystem - a copy, or the system of another container - to the system container; returns its index in the container. The container keeps the system alive but does not own it: SC.Reset() and the end of the container leave it to its owner, and the system of another container gets that container back", options='py::return_value_policy::reference',
                         argList=['mainSystem'],
                         argTypes=['MainSystem'],
                         returnType='int',
@@ -75,7 +75,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='NumberOfSystems', cName='NumberO
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSystem', cName='GetMainSystem', 
-                        description="obtain multibody systems with index from system container; the returned MainSystem keeps the system container alive (#2851)",
+                        description="obtain multibody systems with index from system container; the returned MainSystem keeps the system container alive",
                         argList=['systemNumber'],
                         argTypes=['int'],
                         returnType='MainSystem',

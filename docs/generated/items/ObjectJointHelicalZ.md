@@ -61,10 +61,10 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Rotation | $\LU{J0}{\ttheta}= [\theta_0,\theta_1,\tilde\varphi]\tp$ | relative rotation parameters (Tait Bryan Rxyz) for the components 0 and 1, the constraint drift; the $z$ component is the continuous angle $\tilde\varphi$ for $h \neq 0$, which counts the turns, and the angle in $(-\pi, \pi]$ for $h = 0$ |
 | AngularVelocityLocal | $\LU{J0}{\Delta\tomega}$ | relative angular velocity in joint J0 coordinates |
 | ForceLocal | $\LU{J0}{\fv} = [\lambda_0,\,\lambda_1,\,\lambda_2]\tp$ | the joint force on marker m0, in the joint frame $J0$; the $z$ component is the axial force; marker m1 gets the negative |
-| TorqueLocal | $\LU{J0}{\ttau}$ | the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative; its $z$ component, $-h\lambda_2$, is the torque the axial force transmits by the thread (#3581) |
+| TorqueLocal | $\LU{J0}{\ttau}$ | the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative; its $z$ component, $-h\lambda_2$, is the torque the axial force transmits by the thread |
 | HomogeneousTransformation | $\LU{0}{\Hm}_{J0}$ | the joint frame $J0$ as homogeneous transformation: its rotation matrix and the position of marker $m0$, as 4x4 matrix $[\LU{0}{\Rot}_{J0}\;\LU{0}{\pv}_{m0};\;\Null\tp\;1]$; the Get...Output functions return it as exu.HT, a sensor stores its 16 values row by row |
 | HomogeneousTransformationLocal | $\LU{J0}{\Hm}_{J1} = \LU{0}{\Hm}_{J0}^{-1}\,\LU{0}{\Hm}_{J1}$ | the joint frame $J1$ relative to the joint frame $J0$: the relative rotation matrix $\LU{0}{\Rot}_{J0}\tp\LU{0}{\Rot}_{J1}$ and the relative position $\LU{0}{\Rot}_{J0}\tp(\LU{0}{\pv}_{m1}-\LU{0}{\pv}_{m0})$; for a joint the identity up to its free axes and its drift; returned and stored as HomogeneousTransformation |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointhelicalz)=
 ## Detailed description

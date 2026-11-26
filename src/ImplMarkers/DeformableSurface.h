@@ -4,7 +4,7 @@
 *               along the normal; the closest point over the patches
 * @details      Details:
 *               - used by MarkerPlateSurface (the elements of ObjectANCFThinPlate) and MarkerSuperElementSurface (the
-*                 triangles of a mesh), surfaceMarkers.md section 4.3
+*                 triangles of a mesh), internals/surfaces.md section 4
 *               - the patch is r(xi, eta), its natural coordinates a map of (u, v) in [0, 1]^2: the plate xi = 2u - 1,
 *                 eta = 2v - 1; a triangle the collapsed square xi = u (1 - v), eta = v, whose edge v = 1 is the corner 2
 *               - the normal n = a/|a| of a = r_xi x r_eta, also at the collapsed edge; with the offset c the surface is

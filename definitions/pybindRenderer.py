@@ -115,7 +115,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='ZoomAll', cName='ZoomAll',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ZoomToItem', cName='ZoomToItem',
-                        description="Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene (#3027); itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected with the left mouse button",
+                        description="Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene; itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected with the left mouse button",
                         example = r"""SC.renderer.ZoomToItem(oBody)""",
                         argList=['itemIndex', 'mbsNumber', 'viewID'],
                         argTypes=['NodeIndex | ObjectIndex | MarkerIndex | LoadIndex | SensorIndex', 'int', 'int'],
@@ -150,7 +150,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='RedrawAndGetImage', cName='Redra
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetGraphicsData', cName='GetGraphicsData',
-                        description=r"""the drawing elements of the scene as a dictionary of numpy arrays: what the renderer would draw, as data. It is built without a window, the way `RedrawAndGetImage(True)` builds it, so it works with `EXUDYN_SUPPRESS_UI_WINDOW_OPEN` set and needs no OpenGL; zoom, model view and window size are not part of it. It is the current state, or a state written into the Visualization configuration, as for `RedrawAndGetImage(True)`. The keys `lines`, `spheres`, `circles`, `texts` and `triangles` each hold a dictionary whose `items` is an int array of shape (n,3) - the system number, the `exudyn.ItemType` value and the index of the item that drew the element, or `[-1, 0, code]` for a static element of the scene; then `points` and `colors` (RGBA, per vertex for lines and triangles), and per kind `radius` and `resolution` (spheres), `radius` and `numberOfSegments` (circles), `fontSize`, `offset` and the list `text` (texts), `normals` (triangles). The curved shapes are kept as they are under `triangles6` (6-node triangles: `points`, `normals` and `colors` of shape (n,6,3) / (n,6,4), nodes as in the key `triangles6` of a TriangleList; the normals given, else those of the geometry) and `lines3` (quadratic lines: `points` (n,3,3) and `colors` (n,3,4), the end points and then the mid node); `texturedTriangles` holds the triangles with a texture as `triangles` does, and `textureCoordinates` (n,3,2) and the list `texture` of the names of their textures (#3030); with`flatShapes=True` these two are empty and their shapes are among `triangles` and `lines` instead, refined once - 4 triangles on the 6 nodes, 2 lines on the 3 nodes - independently of the tiling settings, which only the renderers apply. `formatVersion` is 1. It is the oracle of the graphics tests: the number of elements per item is exact, coordinates are floats and are compared with a tolerance""",
+                        description=r"""the drawing elements of the scene as a dictionary of numpy arrays: what the renderer would draw, as data. It is built without a window, the way `RedrawAndGetImage(True)` builds it, so it works with `EXUDYN_SUPPRESS_UI_WINDOW_OPEN` set and needs no OpenGL; zoom, model view and window size are not part of it. It is the current state, or a state written into the Visualization configuration, as for `RedrawAndGetImage(True)`. The keys `lines`, `spheres`, `circles`, `texts` and `triangles` each hold a dictionary whose `items` is an int array of shape (n,3) - the system number, the `exudyn.ItemType` value and the index of the item that drew the element, or `[-1, 0, code]` for a static element of the scene; then `points` and `colors` (RGBA, per vertex for lines and triangles), and per kind `radius` and `resolution` (spheres), `radius` and `numberOfSegments` (circles), `fontSize`, `offset` and the list `text` (texts), `normals` (triangles). The curved shapes are kept as they are under `triangles6` (6-node triangles: `points`, `normals` and `colors` of shape (n,6,3) / (n,6,4), nodes as in the key `triangles6` of a TriangleList; the normals given, else those of the geometry) and `lines3` (quadratic lines: `points` (n,3,3) and `colors` (n,3,4), the end points and then the mid node); `texturedTriangles` holds the triangles with a texture as `triangles` does, and `textureCoordinates` (n,3,2) and the list `texture` of the names of their textures; with`flatShapes=True` these two are empty and their shapes are among `triangles` and `lines` instead, refined once - 4 triangles on the 6 nodes, 2 lines on the 3 nodes - independently of the tiling settings, which only the renderers apply. `formatVersion` is 1. It is the oracle of the graphics tests: the number of elements per item is exact, coordinates are floats and are compared with a tolerance""",
                         example = r"""data = SC.renderer.GetGraphicsData()\\print(len(data['triangles']['items']), 'triangles')""",
                         argList=['flatShapes'],
                         defaultArgs=['False'],
@@ -167,7 +167,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetState', cName='GetState',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetDictionary', cName='GetDictionary',
-                        description="what the renderer holds besides visualizationSettings, as a dictionary (#2075): 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons and sliders as GetControls gives them (#3400), 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them (#3268)",
+                        description="what the renderer holds besides visualizationSettings, as a dictionary: 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons and sliders as GetControls gives them, 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them",
                         example = r"""rendererData = SC.renderer.GetDictionary()\\SC.renderer.SetDictionary(rendererData)""",
                         returnType='dict',
                         )
@@ -230,7 +230,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetRenderCount', cName='GetRedra
 
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddTexture', cName='AddTexture',
-                        description="Add a texture by its name, or replace the image of a name, for the triangle lists that refer to it with the key 'texture' (#3029); the textures are shared by all SystemContainers and are added before the graphics data that uses them; image is a numpy array of shape (height, width) or (height, width, channels) with 1, 3 or 4 channels, of uint8 or of floats in [0, 1]; its first row is the top of the image, at the texture coordinate v=1; interpretation is a TextureInterpretation, which says how the channels are drawn; flags are TextureFlags combined with |, e.g. exu.TextureFlags.Nearest | exu.TextureFlags.Clamp, or 0 for none; names starting with 'exudyn.' are reserved",
+                        description="Add a texture by its name, or replace the image of a name, for the triangle lists that refer to it with the key 'texture'; the textures are shared by all SystemContainers and are added before the graphics data that uses them; image is a numpy array of shape (height, width) or (height, width, channels) with 1, 3 or 4 channels, of uint8 or of floats in [0, 1]; its first row is the top of the image, at the texture coordinate v=1; interpretation is a TextureInterpretation, which says how the channels are drawn; flags are TextureFlags combined with |, e.g. exu.TextureFlags.Nearest | exu.TextureFlags.Clamp, or 0 for none; names starting with 'exudyn.' are reserved",
                         example = r"""import numpy as np\\image = np.zeros((64,64,3), dtype=np.uint8)\\image[:32,:,0] = 255 #upper half red\\SC.renderer.AddTexture('redTop', image, interpretation=exu.TextureInterpretation.RGB, flags=exu.TextureFlags.Nearest)""",
                         argList=['name', 'image', 'interpretation', 'flags'],
                         argTypes=['str', 'ArrayLike', 'TextureInterpretation', 'TextureFlags | int'],
@@ -246,7 +246,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='RemoveTexture', cName='RemoveTex
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetTexture', cName='GetTexture',
-                        description="A texture as a dict (#3268): 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g. with SaveDictToHDF5; raises for an unknown name",
+                        description="A texture as a dict: 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g. with SaveDictToHDF5; raises for an unknown name",
                         example = r"""texture = SC.renderer.GetTexture('redTop')\\print(texture['image'].shape, texture['interpretation'])""",
                         argList=['name'],
                         argTypes=['str'],
@@ -261,7 +261,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetTextureNames', cName='GetText
 #+++++++++++++++++++++++++++++++++
 #the buttons and sliders of the render window (#3400)
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddButton', cName='AddButton',
-                        description="Add a button to the render window; a push button (toggle=False) has the state 0 and sends 1 to the user function when it is released over the button, a toggle button switches its state between 0 and 1 when released and sends the new state; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True (#3400)",
+                        description="Add a button to the render window; a push button (toggle=False) has the state 0 and sends 1 to the user function when it is released over the button, a toggle button switches its state between 0 and 1 when released and sends the new state; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True",
                         example = r"""bStart = SC.renderer.AddButton('start', location=[[0.02, 0.02], [0.15, 0.08]])\\bLight = SC.renderer.AddButton('light', location=[[0.02, 0.1], [0.15, 0.16]], toggle=True)""",
                         argList=['text', 'location', 'toggle', 'state', 'fontSize', 'color', 'backgroundColor', 'view'],
                         argTypes=['str', 'list[list[float]] | None', 'bool', 'float', 'float', 'list[float] | None', 'list[float] | None', 'int'],
@@ -270,7 +270,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='AddButton', cName='AddButton',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddSlider', cName='AddSlider',
-                        description="Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the range per step, with CTRL 1/1000); it sends each new value to the user function; value is its initial value (None: min); format is the value in its label after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. 'q1 = {:.2f}', or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True (#3400)",
+                        description="Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the range per step, with CTRL 1/1000); it sends each new value to the user function; value is its initial value (None: min); format is the value in its label after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. 'q1 = {:.2f}', or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True",
                         example = r"""sQ1 = SC.renderer.AddSlider('q1', location=[[0.7, 0.9], [0.98, 0.97]], minMax=[-3.14, 3.14], value=0., format='= {:.2f} rad')""",
                         argList=['text', 'location', 'minMax', 'value', 'format', 'fontSize', 'color', 'backgroundColor', 'view'],
                         argTypes=['str', 'list[list[float]] | None', 'list[float] | None', 'float | None', 'str', 'float', 'list[float] | None', 'list[float] | None', 'int'],
@@ -279,7 +279,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='AddSlider', cName='AddSlider',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetControlUserFunction', cName='SetControlUserFunction',
-                        description="Set the one user function of the buttons and sliders, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it (#3400)",
+                        description="Set the one user function of the buttons and sliders, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it",
                         example = r"""def UFcontrols(controlID, data):\\    print('element', controlID, 'state', data[0])\\SC.renderer.SetControlUserFunction(UFcontrols)""",
                         argList=['function'],
                         argTypes=['Callable[[int, list[float]], None] | None'],
@@ -287,7 +287,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetControlUserFunction', cName='
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetControlState', cName='SetControlState',
-                        description="Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it (#3400)",
+                        description="Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it",
                         example = r"""SC.renderer.SetControlState(sQ1, 0.5)""",
                         argList=['controlID', 'data', 'callUserFunction'],
                         argTypes=['int', 'float | list[float]', 'bool'],
@@ -296,7 +296,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetControlState', cName='SetCont
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetControlState', cName='GetControlState',
-                        description="The state of a button or slider as [state, 0, 0], as the user function receives it (#3400)",
+                        description="The state of a button or slider as [state, 0, 0], as the user function receives it",
                         example = r"""q1 = SC.renderer.GetControlState(sQ1)[0]""",
                         argList=['controlID'],
                         argTypes=['int'],
@@ -304,19 +304,19 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetControlState', cName='GetCont
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetControls', cName='GetControls',
-                        description="The buttons and sliders as a list of dicts with all their keys: 'id', 'type' ('Button' or 'Slider'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', 'state', and 'toggle' of a button, 'minMax' and 'format' of a slider (#3400)",
+                        description="The buttons and sliders as a list of dicts with all their keys: 'id', 'type' ('Button' or 'Slider'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', 'state', and 'toggle' of a button, 'minMax' and 'format' of a slider",
                         returnType='list[dict]',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='DeleteControl', cName='DeleteControl',
-                        description="Remove a button or slider by its ID (#3400)",
+                        description="Remove a button or slider by its ID",
                         argList=['controlID'],
                         argTypes=['int'],
                         returnType='None',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ClearControls', cName='ClearControls',
-                        description="Remove all buttons and sliders; the user function stays (#3400)",
+                        description="Remove all buttons and sliders; the user function stays",
                         returnType='None',
                         )
 
@@ -327,7 +327,7 @@ pb.DefDataAccess('materials','GraphicsMaterialList used for raytracer (possibly 
 
 pb.CppCode('        .def_readwrite("scopes", &MainRenderer::scopes, py::return_value_policy::reference)\n')
 
-pb.DefDataAccess('scopes','RendererScopes: lines, texts and points drawn in the scopes of the views, in the coordinates of their graphs (#3237)',
+pb.DefDataAccess('scopes','RendererScopes: lines, texts and points drawn in the scopes of the views, in the coordinates of their graphs',
                         dataType='RendererScopes', isTopLevel = False)
 
 pb.DefPyFinishClass('Renderer')
@@ -338,7 +338,7 @@ pyClassStr = 'RendererScopes'
 classStr = 'Main'+pyClassStr
 
 pb.DefPyStartClass(classStr, pyClassStr,
-                    "The static graphics of the scopes, `SC.renderer.scopes` (#3237): lines, texts and points in the coordinates of the graph of a scope - "+
+                    "The static graphics of the scopes, `SC.renderer.scopes`: lines, texts and points in the coordinates of the graph of a scope - "+
                     "time or the values of the x-sensor, and the y-values -, such as a threshold, an analytic reference or a marked value. "+
                     "They are one list of dicts, each with the view and the scope it is drawn in; they are clipped to the plot area, do not change the "+
                     "automatic range of the axes, and are drawn by OpenGL and the raytracer and in saved images, also by the solution viewer. "+

@@ -43,6 +43,7 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | `linearSolver.pardiso.maximumFallbacks` | 10 | matrices that may fall back to SparseLU before the simulation stays with SparseLU |
 | `linearSolver.pardiso.fallback` | True | False: an error instead of the fallback |
 | `linearSolver.pardiso.parameters` | `{}` | expert: `{index: value}` written into `iparm` after Exudyn's defaults |
+| `parallel.suspendWorkersDuringFactorization` | False | the workers sleep during a factorization of at least `suspendWorkersMinimumSize` (1000) unknowns |
 
 The four general settings of `linearSolver` are read only by PardisoMKL so far; their names leave them open for the
 other sparse solvers.
@@ -50,7 +51,6 @@ other sparse solvers.
 The counters of one simulation, per system matrix (`LinearSolverStatistics` of `GeneralMatrix`, reset by
 `SetLinearSolverType`), are returned by `solver.GetLinearSolverInfo()` as a dict; the mass matrix under `massMatrix`
 where it was factorized (#3542).
-| `parallel.suspendWorkersDuringFactorization` | False | the workers sleep during a factorization of at least `suspendWorkersMinimumSize` (1000) unknowns |
 
 Tests in `python/TestModels`:
 `pardisoSolverTest.py`, `parallelSubstitutionTest.py`, `persistentThreadsTest.py`.

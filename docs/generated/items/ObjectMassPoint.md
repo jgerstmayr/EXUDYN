@@ -29,7 +29,7 @@ The parameters of the item; in a dictionary, its type is 'MassPoint':
 | **name** | String |  | '' | objects's unique name |
 | **mass** | UReal |  | 0. | (symbol: $m$) mass [SI:kg] of mass point |
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n0$) node number (type NodeIndex) for mass point |
-| **activeBody** | Bool |  | True | flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527) |
+| **activeBody** | Bool |  | True | flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node |
 | **visualization** | VObjectMassPoint |  |  | parameters for visualization of item |
 
 

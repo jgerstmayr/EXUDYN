@@ -138,7 +138,7 @@ pb.CppCode('        .def(py::init<const py::object&, const py::object&, const py
 pb.AddDocuList(['HT(rotation=None, translation=None, eulerParameters=None, Rxyz=None, rotationVector=None): the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, the translation, each None for the unit rotation or zero; or HT(H44) from a 4x4 matrix or its 16 values row by row'])
 
 pb.CppCode('        .def_property("rotation", [](const py::object& self) { return PyHT::RotationView(self); }, &PyHT::SetRotationPy)\n')
-pb.DefDataAccess('rotation', 'the 3x3 rotation matrix as read-only numpy view of the HT, without a copy: it follows later changes of the HT, np.array(H.rotation) copies it (#3184); setting it keeps the translation', dataType='ArrayLike')
+pb.DefDataAccess('rotation', 'the 3x3 rotation matrix as read-only numpy view of the HT, without a copy: it follows later changes of the HT, np.array(H.rotation) copies it; setting it keeps the translation', dataType='ArrayLike')
 pb.CppCode('        .def_property("translation", [](const py::object& self) { return PyHT::TranslationView(self); }, &PyHT::SetTranslationPy)\n')
 pb.DefDataAccess('translation', 'the translation as read-only numpy view of the HT, as rotation; setting it keeps the rotation', dataType='ArrayLike')
 
@@ -356,7 +356,7 @@ pb.CppCode('        .def(py::init<const py::object&, const py::object&>(), py::a
 pb.AddDocuList(['Twist(velocity=None, angularVelocity=None): the velocity of the origin and the angular velocity of the frame, global components, each None for zero; or Twist(twist), a copy'])
 
 pb.CppCode('        .def_property("velocity", [](const py::object& self) { return PyTwist::VectorView(self, false); }, &PyTwist::SetVelocityPy)\n')
-pb.DefDataAccess('velocity', 'the velocity of the origin of the frame, global components, as read-only numpy view of the Twist, without a copy: it follows later changes of the Twist, np.array(twist.velocity) copies it (#3184)', dataType='ArrayLike')
+pb.DefDataAccess('velocity', 'the velocity of the origin of the frame, global components, as read-only numpy view of the Twist, without a copy: it follows later changes of the Twist, np.array(twist.velocity) copies it', dataType='ArrayLike')
 pb.CppCode('        .def_property("angularVelocity", [](const py::object& self) { return PyTwist::VectorView(self, true); }, &PyTwist::SetAngularVelocityPy)\n')
 pb.DefDataAccess('angularVelocity', 'the angular velocity of the frame, global components, as read-only numpy view of the Twist, as velocity', dataType='ArrayLike')
 
@@ -370,7 +370,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='__eq__',
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='__add__',
                        cName='[](const PyTwist &item, const py::object &other) -> py::object {\n            if (!py::isinstance<PyTwist>(other)) { return py::reinterpret_borrow<py::object>(Py_NotImplemented); }\n            return py::cast(PyTwist((const Twist&)item + (const Twist&)py::cast<const PyTwist&>(other))); }',
-                       description="twist0 + twist1, the sum of the velocities and of the angular velocities, a Twist (#3235)",
+                       description="twist0 + twist1, the sum of the velocities and of the angular velocities, a Twist",
                        argList=['other'], argTypes=['Twist'],
                        returnType='Twist',
                        isLambdaFunction = True,
@@ -378,7 +378,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='__add__',
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='__sub__',
                        cName='[](const PyTwist &item, const py::object &other) -> py::object {\n            if (!py::isinstance<PyTwist>(other)) { return py::reinterpret_borrow<py::object>(Py_NotImplemented); }\n            return py::cast(PyTwist((const Twist&)item - (const Twist&)py::cast<const PyTwist&>(other))); }',
-                       description="twist1 - twist0, the difference of the velocities and of the angular velocities, a Twist: LocalTwist(HT0, twist1 - twist0) gives [A0^T (v1 - v0), A0^T (omega1 - omega0)] (#3235)",
+                       description="twist1 - twist0, the difference of the velocities and of the angular velocities, a Twist: LocalTwist(HT0, twist1 - twist0) gives [A0^T (v1 - v0), A0^T (omega1 - omega0)]",
                        argList=['other'], argTypes=['Twist'],
                        returnType='Twist',
                        isLambdaFunction = True,

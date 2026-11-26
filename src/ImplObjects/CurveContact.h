@@ -5,7 +5,7 @@
 *               - CurveContactPair: the closest points, the gap, the crossing angle and the forces of the point and
 *                 the line contact of two tubes
 *               - ClosestCurvePoint, ClosestPointsOfCurves: local Newton iterations on the curves of curve markers
-*                 (curveMarkers.md sections 4.3, 4.4)
+*                 (internals/curves.md sections 6, 7)
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-23

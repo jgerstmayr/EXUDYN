@@ -53,8 +53,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Displacement | $\LU{0}{\pv}_{m1} - \LU{0}{\pv}_{m0}$ | global vector from marker m0 to marker m1, zero up to the drift of the position on the velocity level |
 | Position | $\LU{0}{\pv}_{m0}$ | current global position of position marker $m0$ |
 | Velocity | $\LU{0}{\vv}_{m0}$ | current global velocity of position marker $m0$ |
-| Force | $\LU{0}{\fv} = [\lambda_0,\,\lambda_1,\,0]\tp$ | the joint force on marker m0, global; marker m1 gets the negative (#3554) |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| Force | $\LU{0}{\fv} = [\lambda_0,\,\lambda_1,\,0]\tp$ | the joint force on marker m0, global; marker m1 gets the negative |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointrevolute2d)=
 ## Detailed description

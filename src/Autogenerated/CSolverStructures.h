@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-22 (last modfied)
+* @date         AUTO: 2026-11-26 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -145,7 +145,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-22 (last modfied)
+* @date         AUTO: 2026-11-26 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -267,7 +267,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-22 (last modfied)
+* @date         AUTO: 2026-11-26 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -374,7 +374,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-22 (last modfied)
+* @date         AUTO: 2026-11-26 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -463,7 +463,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-22 (last modfied)
+* @date         AUTO: 2026-11-26 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -475,16 +475,16 @@ class SolverOutputData // AUTO:
 {
 public: // AUTO: 
   std::string constraintDriftItem;                //!< AUTO: the item of constraintDriftMaximum, as object 5 or node 3
-  Real constraintDriftMaximum;                    //!< AUTO: the largest drift of the position-level constraints found by timeIntegration.generalizedAlpha.checkConstraintDrift in this run; -1 if not checked (#565)
+  Real constraintDriftMaximum;                    //!< AUTO: the largest drift of the position-level constraints found by timeIntegration.generalizedAlpha.checkConstraintDrift in this run; -1 if not checked
   Real constraintDriftTime;                       //!< AUTO: the time of constraintDriftMaximum
   Real cpuLastTimePrinted;                        //!< AUTO: CPU time when output has been printed last time
   Real cpuSolverStartTime;                        //!< AUTO: CPU start time of main solver (not including initial conditions); cpuSolverStartTime-cpuStartTime gives time for initialization
   Real cpuStartTime;                              //!< AUTO: CPU start time of computation (starts counting at computation of initial conditions)
   bool finishedSuccessfully;                      //!< AUTO: flag is false until solver functions SolveSteps)...) or SolveSystem(...) finished successfully (can be used as external trigger)
-  Real initialConstraintsResidualPosition;        //!< AUTO: the largest absolute residual of the constraints with the initial positions, computed at the start of the time integration if timeIntegration.generalizedAlpha.checkInitialConstraints is True; -1 if not computed (#2234)
-  Real initialConstraintsResidualVelocity;        //!< AUTO: the largest absolute residual of the velocity-level constraints with the initial velocities, after their projection if timeIntegration.generalizedAlpha.projectInitialVelocities is True; -1 if not computed (#2234)
+  Real initialConstraintsResidualPosition;        //!< AUTO: the largest absolute residual of the constraints with the initial positions, computed at the start of the time integration if timeIntegration.generalizedAlpha.checkInitialConstraints is True; -1 if not computed
+  Real initialConstraintsResidualVelocity;        //!< AUTO: the largest absolute residual of the velocity-level constraints with the initial velocities, after their projection if timeIntegration.generalizedAlpha.projectInitialVelocities is True; -1 if not computed
   bool initializationSuccessful;                  //!< AUTO: flag is set during call to InitializeSolver(...); reasons for failure are multiple, either inconsistent solver settings are used, files cannot be written (file locked), or initial conditions could not be computed 
-  bool initialVelocitiesProjected;                //!< AUTO: True if the initial velocities have been projected onto the constraints (timeIntegration.generalizedAlpha.projectInitialVelocities) (#2234)
+  bool initialVelocitiesProjected;                //!< AUTO: True if the initial velocities have been projected onto the constraints (timeIntegration.generalizedAlpha.projectInitialVelocities)
   Index lastDiscontinuousIterationsCount;         //!< AUTO: discontinuous iterations count when written to console (or file) last time
   Real lastImageRecorded;                         //!< AUTO: simulation time when last image has been recorded
   Index lastNewtonJacobiCount;                    //!< AUTO: jacobian update count when written to console (or file) last time
@@ -606,7 +606,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-22 (last modfied)
+* @date         AUTO: 2026-11-26 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

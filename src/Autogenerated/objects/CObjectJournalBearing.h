@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-26  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -40,7 +40,7 @@ public: // AUTO:
     Real contactStiffness;                        //!< AUTO: must be >= 0; stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]
     Real contactDamping;                          //!< AUTO: must be >= 0; damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
-    PythonUserFunctionBase< std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,Real,StdVector3D)> > forceUserFunction;//!< AUTO: A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below (#3335)
+    PythonUserFunctionBase< std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,Real,StdVector3D)> > forceUserFunction;//!< AUTO: A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below
     //! AUTO: default constructor with parameter initialization
     CObjectJournalBearingParameters()
     {

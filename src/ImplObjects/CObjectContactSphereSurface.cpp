@@ -3,7 +3,7 @@
 * @details      Details:
 *               - the closest point of the surface to the center of the sphere by a Newton iteration in (u, v) on the
 *                 active patch of the data node during the Newton iteration of a step, over the patches in reach after
-*                 it (surfaceMarkers.md section 4.4)
+*                 it (internals/surfaces.md section 5)
 *               - the contact law of the primitive contacts (ContactPrimitiveForce.h); the Jacobian numerically
 *
 * @author       Gerstmayr Johannes

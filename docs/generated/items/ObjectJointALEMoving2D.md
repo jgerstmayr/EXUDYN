@@ -58,8 +58,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | SlidingCoordinate | $s_g = q_{ALE} + s_\mathrm{off}$ | current value of the global sliding ALE coordinate, including offset; note that reference coordinate of $q_{ALE}$ is ignored! |
 | Coordinates | $[x_{data0},\,q_{ALE}]\tp$ | provides two values: [0] = current sliding marker index, [1] = ALE sliding coordinate |
 | Coordinates_t | $[\dot q_{ALE}]\tp$ | provides ALE sliding velocity |
-| Force | $\LU{0}{\fv} = \tlambda$ | the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556) |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| Force | $\LU{0}{\fv} = \tlambda$ | the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointalemoving2d)=
 ## Detailed description

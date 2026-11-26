@@ -58,7 +58,7 @@ public:
 	ResizableMatrix& GetHelperMatrix() { return jacobianDerivative; }
 };
 
-//! the data of a curve marker at a curve parameter s, all global (curveMarkers.md section 4.5): the position r and its
+//! the data of a curve marker at a curve parameter s, all global (internals/curves.md section 3): the position r and its
 //! derivatives by s, the frame [t, n, b] and the curvature vector with its derivative, the velocity and the angular
 //! velocity of the curve point at fixed s, and with the Jacobians their derivatives by the velocity coordinates of the
 //! marker and the derivative of the position Jacobian by s; a user that moves along the curve adds r' s_t
@@ -78,7 +78,7 @@ public:
 	ResizableMatrix curvatureJacobian;	//!< the derivative of the curvature vector by the coordinates, at fixed s
 };
 
-//! the data of a surface marker at the parameters (u, v) of a patch, all global (surfaceMarkers.md section 2): the
+//! the data of a surface marker at the parameters (u, v) of a patch, all global (internals/surfaces.md section 3): the
 //! position r, its derivatives by u and v to the second order, the unit normal and its derivatives, the velocity and
 //! the angular velocity of the surface point at fixed (u, v), and with the Jacobians their derivatives by the velocity
 //! coordinates of the marker

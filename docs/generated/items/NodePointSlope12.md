@@ -105,7 +105,7 @@ two slopes: with the unit slopes $\hat\av$, $\hat\bv$, the two in-plane axes are
 $(\hat\uv \pm \hat\vv)/\sqrt 2$ with $\hat\uv$, $\hat\vv$ the normalized sum and difference of $\hat\av$ and $\hat\bv$ - at
 45 degrees to their bisector, the first as close to $\hat\av$ as the second to $\hat\bv$ -, and the third axis is their
 cross product. The frame is symmetric in the two slopes, independent of their lengths, and the rotation of the polar
-decomposition of $[\hat\av, \hat\bv]$ (#2228).
+decomposition of $[\hat\av, \hat\bv]$.
 Its first two axes are the $x$- and $y$-axis, the third - the normal of the surface - the $z$-axis.
 The angular velocity $\tomega$, the rotation Jacobian $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ (in
 closed form) and the derivative of $\Jm_{rot}\tp\vv$ with respect to the coordinates (by automatic

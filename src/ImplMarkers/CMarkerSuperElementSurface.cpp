@@ -2,7 +2,7 @@
 * @brief        implementation of MarkerSuperElementSurface: triangles on the mesh nodes of a superelement
 * @details      Details:
 *               - each face is a patch, flat (3 mesh nodes) or curved (6 mesh nodes), the square (u, v) collapsed to
-*                 the triangle (DeformableSurface.h, surfaceMarkers.md section 4.3)
+*                 the triangle (DeformableSurface.h, internals/surfaces.md section 4)
 *               - the positions and velocities of the mesh nodes are those of the superelement; the Jacobian of a mesh
 *                 node is that of MarkerSuperElementPosition on it
 *               - the coordinates of a face are those of the frame and of its mesh nodes where the mesh nodes are nodes,

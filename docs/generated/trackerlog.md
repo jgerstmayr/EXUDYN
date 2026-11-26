@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.961.dev1
+- Exudyn version = 1.13.967.dev1
 - last change = 2026-11-26
-- Number of issues = 3765
-- Number of resolved issues = 3738 (961 in current version)
+- Number of issues = 3768
+- Number of resolved issues = 3744 (967 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,23 +9039,14 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `DOCU` `LOW EFF` `raised by: Claude-JG` Duplicated sections of the manual (#3764)
-  - description: solver.md repeats the derivative of the mass matrix and constraintReactionDerivative (sec-systemjacobian and the Newton section), the static multipliers twice in one section, and the linear solver advice of performanceErrors.md; symbolicSolvers.md repeats the output interpolation of solver.md; GUI.md repeats twice the raytracer use without a renderer of introductionAdvanced.md; solver.md describes diagnosticsBaseline.json of the test suite, which belongs to docs/dev; theorySolids.md names the developer documentation of the solid elements without a link; performanceErrors.md says exudynCPPfast is available only for some development versions, against gettingStartedFAQ.md.
+- `FIX` `LOW EFF` `raised by: Claude-JG` mbs.DeleteMaterial refuses no material that an object uses (#3767)
+  - description: mbs.DeleteMaterial deletes a material that an object still references; the object fails only at the next Assemble, with a message about an invalid material number. Deleting it should be refused with the objects that use it.
   - date raised: 2026-11-26
-- `CHECK` `LOW EFF` `raised by: Claude-JG` Deprecations warned in C++ that are not declared (#3763)
-  - description: Four deprecations are warned in C++ but not declared, so docs/generated/deprecations.md and checkDeprecations miss them: contactModel 0 of ObjectContactCurveCircles (checkPreAssembleConsistenciesObjects.cpp), special.deprecations.userFunctionListArguments and special.deprecations.symbolicStarProduct (Symbolic.cpp), special.solver.multiThreadingLoadBalancing (Pybind\_manual\_classes.cpp); each needs its version and removal date declared, and the check should find such warnings.
+- `CHECK` `LOW EFF` `raised by: Claude-JG` Two helpers for the elastic parameters of a material (#3766)
+  - description: FEM/ngsolveInterface.\_ElasticParameters and materials.\_MaterialValues compute nearly the same from a material or from Young's modulus and Poisson's ratio; one of them should remain.
   - date raised: 2026-11-26
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The AVX2 references and the lists of the test suite (#3762)
-  - description: AVX2ReferenceSolutionUpdate of runTestSuiteRefSol.py has about 20 entries whose stated drift no longer matches the regular reference (e.g. createSphereTriangleContact 1.9e-9 stated, 1.3e-3 now): they are recorded again from a fast-module log (tools/recordAVX2References.py). SlowTests does not list the slowest models of today (interfaceSpringDamperFFRFTest 85 s, contactSphereDeformableSurfaceTest 62 s, interfaceJointFFRFTest 33 s) and gives a total of 22 s; the comments of DeliberatelyNotRun and UnresolvedOnMacOS give counts and line numbers that no longer hold.
-  - date raised: 2026-11-26
-- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The design notes and the developer documents after 1.14 (#3761)
-  - description: The review before 1.14 found: design notes whose content is served and which can be removed (solutionStorage.md, warnings.md), notes with served sections to trim (systemExport.md, advancedSolvers.md, FEMredesign.md, curveMarkers.md), and texts that contradict the code - FEMredesign.md (group RG25 proposed, FEM.py line references, a defect described as present), materials.md (CMaterial a stub), advancedSolvers.md (closed steps as open, the name Lobatto4), nonlinearFFRF.md (ComputeMassAndStiffnessMatrices a step to come), surfaceMarkers.md (ObjectConnectorInterfaceTie), src/Linalg/SymbolicTable.cpp:178 (a section of symbolicSystem.md that no longer exists). In docs/dev: the triplicated priority list (ARCHITECTURE.md, CODING\_STYLE.md), regenerate.py described twice in WORKFLOW.md, the settled Known inconsistencies of WORKFLOW.md, the triage recipe of WORKFLOW.md with the old plan and priority names, D9 of DECISIONS.md stated as the opposite of what holds, materials missing as the sixth item kind in ARCHITECTURE.md and CODING\_STYLE.md, the line counts of internals/solvers.md, the snapshot table of internals/userFunctions.md, the rows of internals/userItems.md that ObjectGenericDAE now covers, the howTo of the conda environments (the release group, the extras), definitions/README.md (fromSection, htListOf, the material definitions, the item-level deprecation).
-  - date raised: 2026-11-26
-- `DOCU` `HIGH EFF` `raised by: Claude-JG` Internals of the mechanisms added since 1.13 (#3760)
-  - description: docs/dev/internals has no page or section on: the curve markers and curve contacts (cUtilities.Curve, MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve, ObjectJointCurve, ObjectContactSphereCurve, ObjectContactCurveCurve, ObjectContactCircleCurve, ObjectContactCurveTriangle); the surface markers and the surface contact (cUtilities.Surface, MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface, ObjectContactSphereSurface); the interface elements FlexibleIE and PolynomialIE with MarkerSuperElementInterface, ObjectJointInterface and ObjectConnectorInterfaceSpringDamper; the materials as an item category (CMaterial, MaterialIndex, materialEmitter.py); the beam and plate sections of exudyn.materials; the structure of the package exudyn.FEM; the C++ export of the symbolic system (SymbolicSystem.Export, CompiledSystem); exu.diagnostics; ObjectANCFBeam with 3 nodes and a curved reference. The design notes curveMarkers.md, surfaceMarkers.md and materials.md hold what is to be moved there; the source headers that cite sections of the design notes are re-pointed when a note goes.
-  - date raised: 2026-11-26
-- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Issue numbers in the descriptions of items and structures (#3759)
-  - description: The descriptions of parameters and items in definitions/\*.py cite issues as plain references, e.g. rotationMode of MarkerSuperElementRigid (\#3613) or errorEstimate of the simulation settings (\#3287); about 400 description lines, which reach 58 generated item pages. Documentation cites an issue only for a limitation, an open problem or a special case (CLAUDE.md rule 7). A pass over the descriptions removes the plain citations and keeps the limitations; the C++ function descriptions, which are comments, are not concerned.
+- `FIX` `LOW EFF` `raised by: Claude-JG` The Lobatto IIIC method of order 4 has two names (#3765)
+  - description: The same method is called LobattoIIIC4-GGL in Python (exudyn.symbolics advancedSolvers.implicitRungeKuttaMethods) and LobattoIIIC4GGL in C++; one name for both, the other accepted with a deprecation.
   - date raised: 2026-11-26
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.

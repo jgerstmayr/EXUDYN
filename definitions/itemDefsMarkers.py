@@ -275,7 +275,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='localPosition',
             defaultValue=CppValue('Vector3D({0.,0.,0.})', 'None', 'None (zero)'),
-            description=r"""$\pLocB$local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame (#3179)""",
+            description=r"""$\pLocB$local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame""",
             partOfHT='localHT'),
         ItemParameter(type=THomogeneousTransformation, destination=DestComp+DestParam,
             pythonName='localHT',
@@ -575,7 +575,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=Tbool, destination=DestComp+DestParam,
             pythonName='includeReferenceCoordinate',
             defaultValue=False,
-            description=r'if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases (#990)'),
+            description=r'if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases'),
         ItemFunctionDef('GetNodeNumber',
             implementation='return parameters.nodeNumber;'),
         ItemFunctionDef('SetNodeNumber',
@@ -664,7 +664,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=Tbool, destination=DestComp+DestParam,
             pythonName='includeReferenceCoordinates',
             defaultValue=True,
-            description=r'if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases (#990)'),
+            description=r'if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases'),
         ItemFunctionDef('GetNodeNumber',
             implementation='return parameters.nodeNumber;'),
         ItemFunctionDef('SetNodeNumber',
@@ -741,7 +741,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=Tbool, destination=DestComp+DestParam,
             pythonName='includeReferenceCoordinate',
             defaultValue=False,
-            description=r'if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases (#990)'),
+            description=r'if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases'),
         ItemFunctionDef('GetNodeNumber',
             implementation='return parameters.nodeNumber;'),
         ItemFunctionDef('SetNodeNumber',
@@ -1344,12 +1344,12 @@ definitions.append(ItemDefinition(
     rotation vector of the standard or the alternative approach, and its angular velocity is the rate of it,
     $\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m})\tp \LU{r}{\dot \ttheta}_{m}$ in the frame $r$ and
     $\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m}) \LU{r}{\dot \ttheta}_{m}$ in the frame of the marker, with the tangent
-    operator $\mathbf{T}_{\exp}$ of the exponential map; the rotation Jacobian is the one of this angular velocity
-    (#3451, #3613). In the formulas below, $\LU{r}{\tomega}_{m}$ is the rate $\LU{r}{\dot \ttheta}_{m}$ of the
+    operator $\mathbf{T}_{\exp}$ of the exponential map; the rotation Jacobian is the one of this angular velocity.
+    In the formulas below, $\LU{r}{\tomega}_{m}$ is the rate $\LU{r}{\dot \ttheta}_{m}$ of the
     rotation vector, which $\mathbf{T}_{\exp}\tp$ turns into the angular velocity. The best fit (`rotationMode =
     BestFit`) gives the rotation matrix directly.
 
-    Which mode fits (#3611, #3613): on bodies with a reference frame (`ObjectFFRFreducedOrder`, `ObjectFFRF`), where the
+    Which mode fits: on bodies with a reference frame (`ObjectFFRFreducedOrder`, `ObjectFFRF`), where the
     interface turns little relative to the frame, the alternative approach (the default) is the most accurate and
     stable one; on superelements without a reference frame (`ObjectSolidFEM`, `ObjectGenericODE2`), where the marker
     carries the whole rotation of the interface, the best fit, since the rotation vector of the alternative approach is
@@ -1555,10 +1555,10 @@ definitions.append(ItemDefinition(
 
     and the Jacobian is the one of the alternative approach with $\Wm$ replaced by
     $\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp$ and $\LU{r}{\pv_{ref}^{(i)}}$ by $\Rm \LU{r}{\pv_{ref}^{(i)}}$. In the
-    reference configuration it equals the alternative approach (#3606). On `ObjectFFRFreducedOrder` with
+    reference configuration it equals the alternative approach. On `ObjectFFRFreducedOrder` with
     `precomputeMarkerModes = True`, $\Hm$ is linear in the modal coordinates $\qv_m$, $\Hm = \Hm_0 + \sum_k q_{m,k} \Hm_k$,
     with the $3 \times 3$ matrices $\Hm_k$ of the modes computed at Assemble; the angular velocity and the Jacobian
-    follow from $\Rm \Hm_k\tp$, so that the cost grows with the number of modes only (#3612).
+    follow from $\Rm \Hm_k\tp$, so that the cost grows with the number of modes only.
 
 
 
@@ -1603,7 +1603,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TMarkerRotationMode, destination=DestComp+DestParam,
             pythonName='rotationMode',
             defaultValue='MarkerRotationMode::Alternative',
-            description=r'how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well (#3613)'),
+            description=r'how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well'),
         ItemParameter(type=TMarkerRotationMode, destination=DestComp+DestParam,
             pythonName='useAlternativeApproach',
             deprecated=Deprecated('1.13.796', 2031),
@@ -1612,7 +1612,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex, destination=DestComp+DestParam,
             pythonName='rotationsExponentialMap',
             defaultValue=2,
-            deprecated=Deprecated('1.13.796', 2031, advice='leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613)'),
+            deprecated=Deprecated('1.13.796', 2031, advice='leave it out: the rotation is the exponential map and its angular velocity the rate of it'),
             description=r'deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613)'),
         ItemParameter(type=TSuperElementMarkerInterface, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='markerInterface',
@@ -1911,7 +1911,7 @@ definitions.append(ItemDefinition(
 
     With a floating base, the marker velocity is $\Jm_{pos}\dot\qv$, with the columns of the base coordinates in
     $\Jm_{pos}$; it equals the velocity of the table while the Euler parameters of the base have unit norm, and stays
-    consistent with the Jacobian when they do not, as in the stages of an explicit solver (#3514).
+    consistent with the Jacobian when they do not, as in the stages of an explicit solver.
 
     #### Jacobians
 
@@ -1933,7 +1933,7 @@ definitions.append(ItemDefinition(
     them; a joint $k$ at or below $j$ moves the marker position by its column, which changes $\Jm_{pos,j}$ of a
     revolute joint $j$. They give $\partial(\Jm_{pos}\tp \LU{0}{\fv} + \Jm_{rot}\tp \LU{0}{\ttau})/\partial\qv$
     and the derivatives of the marker velocity and angular velocity by $\qv$, so that connectors on the marker
-    have their local Jacobian (#3216).
+    have their local Jacobian.
 
     With a floating base (`baseNodeNumber` of the tree), the link frames are in the frame of the base node, and the
     Jacobians have the columns of its coordinates after those of the joints: the translation $\Im$ and, for
@@ -1959,7 +1959,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='localPosition',
             defaultValue=CppValue('Vector3D({0.,0.,0.})', 'None', 'None (zero)'),
-            description=r"""$\LU{l}{\bv}$local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame (#3179)""",
+            description=r"""$\LU{l}{\bv}$local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame""",
             partOfHT='localHT'),
         ItemParameter(type=THomogeneousTransformation, destination=DestComp+DestParam,
             pythonName='localHT',
@@ -2412,7 +2412,7 @@ definitions.append(ItemDefinition(
         Matrix& value, Real t, const Vector& qRef, const Vector& coordinates, const Vector& coordinates_t) const;
 """,
     cParentClass=ParentClassCMarker,
-    overallDescription=r"""A marker on any number of bodies whose position, and with providedMarkerType Position | Orientation its rotation, are computed by Python user functions from the coordinates of the nodes of these bodies, e.g. a point between several bodies or nodes, or a point of a mesh. Loads, connectors, joints and sensors use it as a position or rigid marker; a connector or joint on it needs its Jacobian functions (#3107).""",
+    overallDescription=r"""A marker on any number of bodies whose position, and with providedMarkerType Position | Orientation its rotation, are computed by Python user functions from the coordinates of the nodes of these bodies, e.g. a point between several bodies or nodes, or a point of a mesh. Loads, connectors, joints and sensors use it as a position or rigid marker; a connector or joint on it needs its Jacobian functions.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a marker at the midpoint of two mass points, held by a spring to the ground
     nA = mbs.AddNode(NodePoint(referenceCoordinates=[-0.5,0,0], initialCoordinates=[0,0.1,0]))
@@ -2439,14 +2439,14 @@ definitions.append(ItemDefinition(
     detailedDescription=r"""    #### Coordinates and user functions
 
     The marker acts on the coordinates of the nodes of its bodies, body by body in the order of `bodyNumbers`, and for
-    each body in the order of its nodes - $\qv \in \Rcal^n$, as a connector on the marker gets them (#3065). The user
+    each body in the order of its nodes - $\qv \in \Rcal^n$, as a connector on the marker gets them. The user
     functions get the reference coordinates `qRef`, the total coordinates `qTotal` (reference plus displacement), the
     velocities `q_t` and the `parameters`, as those of NodeUser and ObjectUserBody do.
 
     | user function | gives | needed for |
     |---|---|---|
     | `positionUserFunction` | $\LU{0}{\pv}(\qv)$ | always |
-    | `positionJacobianUserFunction` | $\Jm_{pos} = \partial \LU{0}{\pv} / \partial \qv \in \Rcal^{3 \times n}$ | the velocity, forces; required at Assemble if a connector or joint is on the marker (#3107) |
+    | `positionJacobianUserFunction` | $\Jm_{pos} = \partial \LU{0}{\pv} / \partial \qv \in \Rcal^{3 \times n}$ | the velocity, forces; required at Assemble if a connector or joint is on the marker |
     | `rotationMatrixUserFunction` | $\LU{0m}{\Rot}(\qv)$ | providedMarkerType Position \| Orientation: joints, torques |
     | `rotationJacobianUserFunction` | $\Jm_{rot} = \partial \LU{0}{\tomega} / \partial \dot\qv \in \Rcal^{3 \times n}$ | the angular velocity, torques; required at Assemble if a connector or joint on the marker requests the orientation |
 
@@ -2455,7 +2455,7 @@ definitions.append(ItemDefinition(
 
     #### Marker type
 
-    `providedMarkerType` says what the marker provides, besides Body and Object (#3103): `exu.MarkerType.Position`, the
+    `providedMarkerType` says what the marker provides, besides Body and Object: `exu.MarkerType.Position`, the
     default, or `exu.MarkerType.Position | exu.MarkerType.Orientation` for a rigid marker. Position | Orientation needs
     the rotationMatrixUserFunction, and a rotation function given with Position alone is refused at Assemble; a joint
     or a torque on a marker of type Position is refused as on any position marker. The user functions

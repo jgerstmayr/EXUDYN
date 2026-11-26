@@ -43,7 +43,7 @@ class SolutionFileSettings:
     writeInitialValues: bool
     """flag (true/false); if true, initial values are exported for the start time; applies to the solution file and the sensor files; this may not be wanted in the append file mode if the initial values are identical to the final values of a previous computation."""
     writePeriod: float
-    """time span (period), determines how often the solution file is written during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step by the state interpolated between its start and its end (#3286): the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities, the velocities by its derivative, the others linear, the data coordinates of the end of the step; 0 writes every step."""
+    """time span (period), determines how often the solution file is written during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step by the state interpolated between its start and its end: the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities, the velocities by its derivative, the others linear, the data coordinates of the end of the step; 0 writes every step."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
@@ -59,7 +59,7 @@ class SolutionSensorsSettings:
     writeHeader: bool
     """flag (true/false); if true, file header is written for sensor output (turn off, e.g. for multiple runs of time integration)."""
     writePeriod: float
-    """time span (period), determines how often the sensor output is written to file or internal storage during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step from the state interpolated as for solution.file.writePeriod (#3286); 0 writes every step."""
+    """time span (period), determines how often the sensor output is written to file or internal storage during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step from the state interpolated as for solution.file.writePeriod; 0 writes every step."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
@@ -113,9 +113,9 @@ class NumericalDifferentiationSettings:
     addReferenceCoordinatesToEpsilon: bool
     """True: for the size estimation of the differentiation parameter, the reference coordinate :math:`q^{Ref}_i` is added to ODE2 coordinates --> see; False: only the current coordinate is used for size estimation of the differentiation parameter."""
     constraintReactionDerivative: bool
-    r"""True: the derivative of the reaction forces :math:`\Cm_{\qv}\tp \tlambda` of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint (#3201)."""
+    r"""True: the derivative of the reaction forces :math:`\Cm_{\qv}\tp \tlambda` of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint."""
     doSystemWideDifferentiation: bool
-    """True: the whole Jacobian by numerical differentiation - the ODE2, ODE1 and algebraic equations by all coordinates -, for comparison and for dependencies outside the coordinates of the items, such as a user function reading a sensor; slow for larger systems; False: the Jacobian of each object, analytic, by automatic differentiation or numerical by its own coordinates (#3205)."""
+    """True: the whole Jacobian by numerical differentiation - the ODE2, ODE1 and algebraic equations by all coordinates -, for comparison and for dependencies outside the coordinates of the items, such as a user function reading a sensor; slow for larger systems; False: the Jacobian of each object, analytic, by automatic differentiation or numerical by its own coordinates."""
     jacobianConnectorDerivative: bool
     """True: for analytic Jacobians of connectors, the Jacobian derivative is computed, causing additional CPU costs and not beeing available for all connectors or markers (thus switching to numerical differentiation); False: Jacobian derivative is neglected in analytic Jacobians (but included in numerical Jacobians), which often has only minor influence on convergence."""
     minimumCoordinateSize: float
@@ -135,7 +135,7 @@ class DiscontinuousSettings:
     maxIterations: int
     """maximum number of discontinuous (post Newton) iterations."""
     updateJacobianAfterSwitch: bool
-    """if True, the modified Newton method updates the Jacobian for the next discontinuous iteration when an object - a contact, friction, a switching connector - reports that its state switched; False keeps the Jacobian of the previous state, which may need more iterations (#3574)."""
+    """if True, the modified Newton method updates the Jacobian for the next discontinuous iteration when an object - a contact, friction, a switching connector - reports that its state switched; False keeps the Jacobian of the previous state, which may need more iterations."""
     useRecommendedStepSize: bool
     """some objects (contact-related) provide a recommendedStepSize; if True, this recommendation is used, but may lead to very small step sizes and solver could fail if restrictions are too hard; set to False to ignore this recommendation."""
     def GetDictionary(self) -> dict: ...
@@ -183,9 +183,9 @@ class NewtonSettings:
 class GeneralizedAlphaSettings:
     """Settings for generalized-alpha, implicit trapezoidal or Newmark time integration methods."""
     checkConstraintDrift: bool
-    """True: every constraintDriftCheckPeriod steps, the solver evaluates the position-level constraints - their drift, which grows with velocity-level (index 2) constraints, useIndex2Constraints and the solver TrapezoidalIndex2; a warning names the item once the drift exceeds 0.001 constraintDriftTolerance, the solver stops with an exception above constraintDriftTolerance, the largest drift is in the output of the solver; SolveDynamic switches it on for the solver TrapezoidalIndex2 (its argument index2CheckConstraints); see sec-solver-constraintdrift (#565)."""
+    """True: every constraintDriftCheckPeriod steps, the solver evaluates the position-level constraints - their drift, which grows with velocity-level (index 2) constraints, useIndex2Constraints and the solver TrapezoidalIndex2; a warning names the item once the drift exceeds 0.001 constraintDriftTolerance, the solver stops with an exception above constraintDriftTolerance, the largest drift is in the output of the solver; SolveDynamic switches it on for the solver TrapezoidalIndex2 (its argument index2CheckConstraints); see sec-solver-constraintdrift."""
     checkInitialConstraints: bool
-    """True: at the start of the time integration, the constraints are evaluated with the initial positions and with the initial velocities; if the largest residual exceeds initialConstraintsTolerance, a warning names the item - inconsistent initial conditions give large constraint forces and oscillations in the first steps; the residuals are in the output of the solver; False: no check and no warning; see sec-solver-initialconstraints (#2234)."""
+    """True: at the start of the time integration, the constraints are evaluated with the initial positions and with the initial velocities; if the largest residual exceeds initialConstraintsTolerance, a warning names the item - inconsistent initial conditions give large constraint forces and oscillations in the first steps; the residuals are in the output of the solver; False: no check and no warning; see sec-solver-initialconstraints."""
     computeInitialAccelerations: bool
     """True: compute initial accelerations from system EOM in acceleration form, with the derivatives of the constraints by the time, e.g. of their user functions; False: use zero accelerations."""
     constraintDriftCheckPeriod: int
@@ -203,7 +203,7 @@ class GeneralizedAlphaSettings:
     newmarkGamma: float
     r"""value gamma for Newmark method; default value gamma = :math:`\frac 1 2` corresponds to (undamped) trapezoidal rule."""
     projectInitialVelocities: bool
-    r"""True: initial velocities that do not fulfill the constraints are projected onto them, :math:`\dot \qv_0 \leftarrow \dot \qv_0 + \Delta \dot \qv` with :math:`\Mm \Delta \dot \qv + \Cm_q\tp \tmu = \Null`, :math:`\Cm_q \Delta \dot \qv = -\gv_v`, the change of least kinetic energy that makes the velocity-level constraints :math:`\gv_v` zero; the initial positions are not changed (#2234)."""
+    r"""True: initial velocities that do not fulfill the constraints are projected onto them, :math:`\dot \qv_0 \leftarrow \dot \qv_0 + \Delta \dot \qv` with :math:`\Mm \Delta \dot \qv + \Cm_q\tp \tmu = \Null`, :math:`\Cm_q \Delta \dot \qv = -\gv_v`, the change of least kinetic energy that makes the velocity-level constraints :math:`\gv_v` zero; the initial positions are not changed."""
     resetAccelerations: bool
     """this flag only affects if computeInitialAccelerations=False: if resetAccelerations=True, accelerations are set zero in the solver function InitializeSolverInitialConditions; this may be unwanted in case of repeatedly called SolveSteps() and in cases where solutions shall be prolonged from previous computations."""
     spectralRadius: float
@@ -225,7 +225,7 @@ class ExplicitIntegrationSettings:
     computeMassMatrixInversePerBody: bool
     """If true, the solver assumes the bodies to be independent and computes the inverse of the mass matrix for all bodies independently; this may lead to WRONG RESULTS, if bodies share nodes, e.g., two MassPoint objects put on the same node or a beam with a mass point attached at a shared node; however, it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2) (#2400)."""
     eliminateConstraints: bool
-    """True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models): the coordinate is set to the value of the constraint equation in every stage and step (#3240). False: incompatible constraints are ignored (BE CAREFUL)!"""
+    """True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models): the coordinate is set to the value of the constraint equation in every stage and step. False: incompatible constraints are ignored (BE CAREFUL)!"""
     useLieGroupIntegration: bool
     """True: use Lie group integration for rigid body nodes; must be turned on for Lie group nodes (without data coordinates) to work properly; does not work for nodes with data coordinates!"""
     def GetDictionary(self) -> dict: ...
@@ -281,7 +281,7 @@ class TimeIntegrationSettings:
     endTime: float
     """: end time of time integration."""
     errorEstimate: str
-    """the error estimate of the automatic step size of the implicit Runge-Kutta solvers (TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3, Radau5): 'oneStep', against the trapezoidal rule of the first and the last stage, of order 3; 'twoSteps', the quadrature of the method against the polynomial through the stage velocities of the previous and this step, of the order of the method; 'default', twoSteps for the Runge-Kutta methods and oneStep for TrapezoidalGGL (#3287); the argument errorEstimate of the solvers of exudyn.symbolics.advancedSolvers."""
+    """the error estimate of the automatic step size of the implicit Runge-Kutta solvers (TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3, Radau5): 'oneStep', against the trapezoidal rule of the first and the last stage, of order 3; 'twoSteps', the quadrature of the method against the polynomial through the stage velocities of the previous and this step, of the order of the method; 'default', twoSteps for the Runge-Kutta methods and oneStep for TrapezoidalGGL; the argument errorEstimate of the solvers of exudyn.symbolics.advancedSolvers."""
     initialStepSize: float
     """: if automaticStepSize=True, initial step size; if initialStepSize==0, max. stepSize, which is (endTime-startTime)/numberOfSteps, is used as initial guess; a good choice of initialStepSize may help the solver to start up faster."""
     minimumStepSize: float
@@ -409,7 +409,7 @@ class Parallel:
     multithreadedLowerLimitMassMatrices: int
     """compute bodies mass matrices multi-threaded; this is the limit number of bodies from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...)."""
     multithreadedLowerLimitResiduals: int
-    """compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads (#3494); flag is copied into MainSystem internal flag at InitializeSolverData(...)."""
+    """compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads; flag is copied into MainSystem internal flag at InitializeSolverData(...)."""
     numberOfThreads: int
     """number of threads used for parallel computation (1 == scalar processing); do not use more threads than available threads (in most cases it is good to restrict to the number of cores); currently, only one solver can be started with multithreading; if you use several mbs in parallel (co-simulation), you should use serial computing."""
     suspendWorkersDuringFactorization: bool
@@ -487,15 +487,15 @@ class VSettingsGeneral:
     graphicsUpdateInterval: float
     """interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed."""
     iconBarAndControlsInImages: bool
-    """True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes (#3400)."""
+    """True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes."""
     iconBarFoldDistance: float
-    """distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in (#3026)."""
+    """distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in."""
     iconBarScaling: float
-    """size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar (#3026)."""
+    """size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar."""
     iconBarStartTime: int
-    """time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True (#3396)."""
+    """time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True."""
     iconBarTimeout: int
-    """time in milliseconds the icon bar stays after the mouse left it, before it folds out (#3026)."""
+    """time in milliseconds the icon bar stays after the mouse left it, before it folds out."""
     limitWindowToScreenSize: bool
     """True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize."""
     minSceneSize: float
@@ -697,7 +697,7 @@ class VSettingsBodies:
     defaultSize: Tuple[float,float,float]
     """global body size of xyz-cube."""
     deformationScaleFactor: float
-    """global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it (#1813); and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions."""
+    """global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions."""
     show: bool
     """flag to decide, whether the bodies are shown."""
     showNumbers: bool
@@ -823,7 +823,7 @@ class VSettingsTraces:
 
 #information for VSettingsScopes
 class VSettingsScopes:
-    """The look of all scopes of all views, see VSettingsScope (#3237, #3251): their colors, line width and font size."""
+    """The look of all scopes of all views, see VSettingsScope: their colors, line width and font size."""
     axesColor: Tuple[float,float,float,float]
     """RGBA color of the axes, ticks, grid, labels and legend."""
     backgroundColor: Tuple[float,float,float,float]
@@ -841,7 +841,7 @@ class VSettingsScopes:
 class VSettingsSensors:
     """Visualization settings for sensors."""
     scopes: VSettingsScopes
-    """the look of all scopes: colors, line width and font size; what each scope plots and where is in ``view0.window.scope0``, ... (#3251)."""
+    """the look of all scopes: colors, line width and font size; what each scope plots and where is in ``view0.window.scope0``, ..."""
     traces: VSettingsTraces
     """settings for showing (position/triad) sensor traces and vector plots in the render window."""
     defaultColor: Tuple[float,float,float,float]
@@ -859,7 +859,7 @@ class VSettingsSensors:
 
 #information for VSettingsContactShow
 class VSettingsContactShow:
-    """Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True (#3340)."""
+    """Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True."""
     cones: bool
     """show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True."""
     cylinders: bool
@@ -875,7 +875,7 @@ class VSettingsContactShow:
 
 #information for VSettingsContactColor
 class VSettingsContactColor:
-    """The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible (#3340)."""
+    """The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible."""
     cones: Tuple[float,float,float,float]
     """RGBA color of the contact cones, see show.cones."""
     cylinders: Tuple[float,float,float,float]
@@ -893,9 +893,9 @@ class VSettingsContactColor:
 class VSettingsContact:
     """Global visualization settings for GeneralContact. This allows to easily switch on/off during visualization; also used for contact objects, such as ObjectContactSphereSphere or ObjectContactSphereTriangle."""
     color: VSettingsContactColor
-    """the colors of the shapes of the contacts (#3340)."""
+    """the colors of the shapes of the contacts."""
     show: VSettingsContactShow
-    """which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones (#3340)."""
+    """which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones."""
     colorBoundingBoxes: Tuple[float,float,float,float]
     """RGBA color for boudnding boxes, see showBoundingBoxes."""
     colorSearchTree: Tuple[float,float,float,float]
@@ -903,7 +903,7 @@ class VSettingsContact:
     contactForcesFactor: float
     """factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N]."""
     contactForcesRadius: float
-    """radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow (#3339)."""
+    """radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow."""
     contactPointsDefaultSize: float
     """global contact points size; if -1.f, connector size is relative to maxSceneSize; used for some contacts, e.g., in ContactFrictionCircle."""
     showBoundingBoxes: bool
@@ -961,7 +961,7 @@ class VSettingsScene:
     facesTransparent: bool
     """True: show faces transparent independent of transparency (A)-value in color of objects; allow to show otherwise hidden node/marker/object numbers."""
     hideMbs: List[int]
-    """the numbers of the systems (as in SC.GetSystem(i), in the order of SC.AddSystem) whose graphics this view does not show: their faces, edges, lines, texts and shadows, the sensor traces of traces.sensorsMbsNumber, the zoom of this view and the raytracer image of this view leave them out; numbers without a system are ignored; e.g. [1] to show only mbs 0 in a view (#3442)."""
+    """the numbers of the systems (as in SC.GetSystem(i), in the order of SC.AddSystem) whose graphics this view does not show: their faces, edges, lines, texts and shadows, the sensor traces of traces.sensorsMbsNumber, the zoom of this view and the raytracer image of this view leave them out; numbers without a system are ignored; e.g. [1] to show only mbs 0 in a view."""
     showFaceEdges: bool
     """True: show edges of triangles; using the options showFaces=false and showFaceEdges=true gives are wire frame representation."""
     showFaces: bool
@@ -979,7 +979,7 @@ class VSettingsScene:
 
 #information for VSettingsScope
 class VSettingsScope:
-    """A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with ``window.showScopes`` (#3237). The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with ``storeInternal=True`` have them. Colors, line width and font size are common to all scopes, in ``sensors.scopes`` (#3251)."""
+    """A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with ``window.showScopes``. The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with ``storeInternal=True`` have them. Colors, line width and font size are common to all scopes, in ``sensors.scopes``."""
     location: ArrayLike
     """where the scope is in the window, ``[[xmin, ymin], [xmax, ymax]]``, its top left and its bottom right corner relative to the width and the height of the window, measured from its top left corner; e.g. ``[[0.5, 0.], [1., 0.5]]`` is the top right quarter."""
     minMaxX: Tuple[float,float]
@@ -1027,15 +1027,15 @@ class VSettingsWindow:
     showComputationInfo: bool
     """true = show (hide) all computation information including Exudyn and version."""
     showIconBar: bool
-    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout (#3026)."""
+    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout."""
     showMouseCoordinates: bool
     """True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections."""
     showRenderStateInfo: bool
     """True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with 'CTRL-F3'."""
     showRuler: bool
-    """True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5' (#2244)."""
+    """True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5'."""
     showScopes: bool
-    """True: show the scopes ``scope0``, ``scope1`` and ``scope2`` of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar (#3237)."""
+    """True: show the scopes ``scope0``, ``scope1`` and ``scope2`` of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar."""
     showWindow: bool
     """True: render window of respective view is shown when created; False: window will be iconified when created (e.g. if you are starting multiple computations automatically)."""
     storeRenderWindowGeometry: bool
@@ -1115,7 +1115,7 @@ class VSettingsRaytracerAdvanced:
     adaptiveShadowSamples: int
     """if lightRadiusVariations is larger, this number of the samples of a light is traced first for each hit, the innermost and the outermost ones of its disk; if they agree (fully lit or fully in shadow), the other samples take their value without being traced, which saves most of the cost of soft shadows away from their edges; 0 traces all samples; details of a shadow smaller than the spacing of these samples may be missed; range=0..256."""
     backFaceColor: Tuple[float,float,float,float]
-    """if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark (#3275); 0: drawn as the front."""
+    """if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front."""
     backgroundColorReflections: Tuple[float,float,float,float]
     """RGBA color of the background seen in reflections and through the last transparent face, also when maxReflectionDepth is reached; the background of the image (general.backgroundColor) is often black or white, which would make reflective objects black or very light, as the scenes are usually not inside a closed room."""
     minimumShadowWeight: float
@@ -1177,7 +1177,7 @@ class VSettingsRaytracer:
     multiSampling: int
     """anti-aliasing: each pixel is the mean of multiSampling x multiSampling rays, which smooths edges, lines and text, and the grain of soft shadows and blurred reflections; the cost grows with its square (3: 9 times); range=1..4; this is the setting of the raytracer, not openGL.multiSampling."""
     numberOfThreads: int
-    """Number of CPU-threads (max: 256) used by the raytracer; 0: the number of logical processors of the computer, which is the fastest choice in general (#3445); the threads belong to the raytracer alone, so it renders in parallel also while a solver runs and from the renderer thread (#3438)."""
+    """Number of CPU-threads (max: 256) used by the raytracer; 0: the number of logical processors of the computer, which is the fastest choice in general; the threads belong to the raytracer alone, so it renders in parallel also while a solver runs and from the renderer thread."""
     reflectionSamples: int
     """the number of reflected rays per pixel on a surface whose material has a roughness > 0, spread over its cone for blurred reflections (only for the faces seen directly; a reflection in a reflection is sharp); 1 turns the blur off and gives sharp reflections at the cost of one ray; fewer rays are faster in proportion but grainy: 2 to 3 suffice for a roughness up to about 0.02, or with multiSampling = 2; range=1..256."""
     verbose: int
@@ -1293,7 +1293,7 @@ class VSettingsOpenGL:
     multiSampling: int
     """NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (<=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings!"""
     showTextures: bool
-    """True: the triangles of a TriangleList with a texture are drawn with it, by OpenGL and by the raytracer; False: with the colors of their points (#3032)."""
+    """True: the triangles of a TriangleList with a texture are drawn with it, by OpenGL and by the raytracer; False: with the colors of their points."""
     zMaxSceneFactor: float
     """factor multiplied with maxSceneSize to avoid clipping of modelview; larger values reduce clipping of near or far objects, but may lead to artifacts (so-called Z-fighting)."""
     def GetDictionary(self) -> dict: ...
@@ -1569,7 +1569,7 @@ class SolverOutputData:
     constraintDriftItem: str
     """the item of constraintDriftMaximum, as object 5 or node 3."""
     constraintDriftMaximum: float
-    """the largest drift of the position-level constraints found by timeIntegration.generalizedAlpha.checkConstraintDrift in this run; -1 if not checked (#565)."""
+    """the largest drift of the position-level constraints found by timeIntegration.generalizedAlpha.checkConstraintDrift in this run; -1 if not checked."""
     constraintDriftTime: float
     """the time of constraintDriftMaximum."""
     cpuLastTimePrinted: float
@@ -1581,15 +1581,15 @@ class SolverOutputData:
     finishedSuccessfully: bool
     """flag is false until solver functions SolveSteps)...) or SolveSystem(...) finished successfully (can be used as external trigger)."""
     initialConstraintsResidualPosition: float
-    """the largest absolute residual of the constraints with the initial positions, computed at the start of the time integration if timeIntegration.generalizedAlpha.checkInitialConstraints is True; -1 if not computed (#2234)."""
+    """the largest absolute residual of the constraints with the initial positions, computed at the start of the time integration if timeIntegration.generalizedAlpha.checkInitialConstraints is True; -1 if not computed."""
     initialConstraintsResidualVelocity: float
-    """the largest absolute residual of the velocity-level constraints with the initial velocities, after their projection if timeIntegration.generalizedAlpha.projectInitialVelocities is True; -1 if not computed (#2234)."""
+    """the largest absolute residual of the velocity-level constraints with the initial velocities, after their projection if timeIntegration.generalizedAlpha.projectInitialVelocities is True; -1 if not computed."""
     initializationSuccessful: bool
     """flag is set during call to InitializeSolver(...); reasons for failure are multiple, either inconsistent solver settings are used, files cannot be written (file locked), or initial conditions could not be computed."""
     @overload
     def InitializeData() -> None: ...
     initialVelocitiesProjected: bool
-    """True if the initial velocities have been projected onto the constraints (timeIntegration.generalizedAlpha.projectInitialVelocities) (#2234)."""
+    """True if the initial velocities have been projected onto the constraints (timeIntegration.generalizedAlpha.projectInitialVelocities)."""
     lastDiscontinuousIterationsCount: int
     """discontinuous iterations count when written to console (or file) last time."""
     lastImageRecorded: float

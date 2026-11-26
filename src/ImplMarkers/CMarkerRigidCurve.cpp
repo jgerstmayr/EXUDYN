@@ -3,7 +3,7 @@
 * @details      Details:
 *               - the curve (EGeometry::Curve) is built from the parameter segments when the parameters change
 *               - ComputeCurveData evaluates it at a segment and s and moves it with the marker underneath, whose
-*                 position, rotation, velocities and Jacobians it takes (curveMarkers.md section 4.5)
+*                 position, rotation, velocities and Jacobians it takes (internals/curves.md section 4)
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-22

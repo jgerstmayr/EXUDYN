@@ -6,7 +6,7 @@
 (sec-item-markerbodyuser)=
 # MarkerBodyUser
 
-A marker on any number of bodies whose position, and with providedMarkerType Position | Orientation its rotation, are computed by Python user functions from the coordinates of the nodes of these bodies, e.g. a point between several bodies or nodes, or a point of a mesh. Loads, connectors, joints and sensors use it as a position or rigid marker; a connector or joint on it needs its Jacobian functions (#3107).
+A marker on any number of bodies whose position, and with providedMarkerType Position | Orientation its rotation, are computed by Python user functions from the coordinates of the nodes of these bodies, e.g. a point between several bodies or nodes, or a point of a mesh. Loads, connectors, joints and sensors use it as a position or rigid marker; a connector or joint on it needs its Jacobian functions.
 
 ## Interface
 
@@ -47,14 +47,14 @@ Drawn as [all markers](#sec-drawing-markers).
 ### Coordinates and user functions
 
 The marker acts on the coordinates of the nodes of its bodies, body by body in the order of `bodyNumbers`, and for
-each body in the order of its nodes - $\qv \in \Rcal^n$, as a connector on the marker gets them (#3065). The user
+each body in the order of its nodes - $\qv \in \Rcal^n$, as a connector on the marker gets them. The user
 functions get the reference coordinates `qRef`, the total coordinates `qTotal` (reference plus displacement), the
 velocities `q_t` and the `parameters`, as those of NodeUser and ObjectUserBody do.
 
 | user function | gives | needed for |
 |---|---|---|
 | `positionUserFunction` | $\LU{0}{\pv}(\qv)$ | always |
-| `positionJacobianUserFunction` | $\Jm_{pos} = \partial \LU{0}{\pv} / \partial \qv \in \Rcal^{3 \times n}$ | the velocity, forces; required at Assemble if a connector or joint is on the marker (#3107) |
+| `positionJacobianUserFunction` | $\Jm_{pos} = \partial \LU{0}{\pv} / \partial \qv \in \Rcal^{3 \times n}$ | the velocity, forces; required at Assemble if a connector or joint is on the marker |
 | `rotationMatrixUserFunction` | $\LU{0m}{\Rot}(\qv)$ | providedMarkerType Position \| Orientation: joints, torques |
 | `rotationJacobianUserFunction` | $\Jm_{rot} = \partial \LU{0}{\tomega} / \partial \dot\qv \in \Rcal^{3 \times n}$ | the angular velocity, torques; required at Assemble if a connector or joint on the marker requests the orientation |
 
@@ -63,7 +63,7 @@ the generalized forces $\Jm_{pos}\tp \fv$, a torque $\Jm_{rot}\tp \mv$.
 
 ### Marker type
 
-`providedMarkerType` says what the marker provides, besides Body and Object (#3103): `exu.MarkerType.Position`, the
+`providedMarkerType` says what the marker provides, besides Body and Object: `exu.MarkerType.Position`, the
 default, or `exu.MarkerType.Position | exu.MarkerType.Orientation` for a rigid marker. Position | Orientation needs
 the rotationMatrixUserFunction, and a rotation function given with Position alone is refused at Assemble; a joint
 or a torque on a marker of type Position is refused as on any position marker. The user functions

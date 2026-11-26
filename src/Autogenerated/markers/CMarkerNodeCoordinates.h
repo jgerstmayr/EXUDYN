@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-14  01:47:45 (last modified)
+* @date         2026-11-26  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -28,7 +28,7 @@ class CMarkerNodeCoordinatesParameters // AUTO:
 {
 public: // AUTO:
     Index nodeNumber;                             //!< AUTO: node number to which marker is attached to
-    bool includeReferenceCoordinates;             //!< AUTO: if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases (#990)
+    bool includeReferenceCoordinates;             //!< AUTO: if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases
     //! AUTO: default constructor with parameter initialization
     CMarkerNodeCoordinatesParameters()
     {

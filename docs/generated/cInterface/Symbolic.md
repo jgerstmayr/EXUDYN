@@ -2,22 +2,22 @@
 (sec-cinterface-symbolic)=
 # Symbolic
 
-The sub-module `exudyn.symbolic` (abbreviated `esym`) records mathematical expressions that are written in Python as expression graphs, which C++ evaluates. Its main use are **symbolic user functions**: a Python user function is recorded once, and from then on each call is computed in C++ without calling Python - for the representative user functions of the items 5 to 44 times faster than the Python function, at about the cost of the built-in force laws (#2982). A symbolic user function needs no Python interpreter at the time it is called, so it is drawn by the render thread as well, and it can be written out as code.
+The sub-module `exudyn.symbolic` (abbreviated `esym`) records mathematical expressions that are written in Python as expression graphs, which C++ evaluates. Its main use are **symbolic user functions**: a Python user function is recorded once, and from then on each call is computed in C++ without calling Python - for the representative user functions of the items 5 to 44 times faster than the Python function, at about the cost of the built-in force laws. A symbolic user function needs no Python interpreter at the time it is called, so it is drawn by the render thread as well, and it can be written out as code.
 
-**What is recorded.** The types are `esym.Real`, `esym.Vector` and `esym.Matrix`. Each is a number (or a vector or matrix of numbers), a named variable - `esym.Real('x', 1.)`, whose value may be changed later with `SetValue` - or an expression of them. While recording is on (the default, `esym.SetRecording`), every operator and function of a symbolic value creates a node that points to its operands, so that a value used several times is one node; an operation of numbers only is computed at once. The operators and numpy's functions mean what they mean for numpy arrays, `@` for the products of vectors and matrices, `np.multiply` for the product of the components, so that one Python function computes with numbers and records with symbolic values; what numpy defines differently, and `math.sin` or `float()` of a symbolic value, raise a `TypeError` instead of recording a wrong expression (#3015, #3017). The mathematical functions are those of Python's math module, computed as in `exudyn.cMath` with the same bits on every platform (#3074). `exudyn.symbolics.kinematics` has the rotation matrices and their conversions for symbolic values, [](#sec-module-symbolics.kinematics).
+**What is recorded.** The types are `esym.Real`, `esym.Vector` and `esym.Matrix`. Each is a number (or a vector or matrix of numbers), a named variable - `esym.Real('x', 1.)`, whose value may be changed later with `SetValue` - or an expression of them. While recording is on (the default, `esym.SetRecording`), every operator and function of a symbolic value creates a node that points to its operands, so that a value used several times is one node; an operation of numbers only is computed at once. The operators and numpy's functions mean what they mean for numpy arrays, `@` for the products of vectors and matrices, `np.multiply` for the product of the components, so that one Python function computes with numbers and records with symbolic values; what numpy defines differently, and `math.sin` or `float()` of a symbolic value, raise a `TypeError` instead of recording a wrong expression (#3015, #3017). The mathematical functions are those of Python's math module, computed as in `exudyn.cMath` with the same bits on every platform. `exudyn.symbolics.kinematics` has the rotation matrices and their conversions for symbolic values, [](#sec-module-symbolics.kinematics).
 
 **Symbolic user functions.** `CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex)`, [](#sec-advancedutilities-createsymbolicuserfunction), calls the Python function once with symbolic arguments named after its parameters and keeps the result as an `esym.UserFunction`, which is given to the item instead of the Python function; the object must be kept alive in a variable as long as the item uses it. Vectors and matrices as arguments and as the result, a sparse matrix result and the parameters of the user items are supported; most user functions of the items have a symbolic version, and the user bodies and nodes, `ObjectUserBody` and `NodeUser`, are written with them, see [](#sec-useritems).
 
-**How a recording is evaluated.** After the recording, the graph is sorted into a list of operations, the flat program, which computes every node once per call, in this order; nothing is kept from one call to the next. Before that, `CreateSymbolicUserFunction` applies `esym.Optimize`: an expression written twice - `esym.cos(q[2])` in two places - becomes one node, and `1*x`, `x+0` and operations of numbers are removed, with the same results bit for bit (#3085). The list is evaluated by the table of operations: a scalar operation of numbers - `+`, `*`, `sin`, `pow`, a comparison, `IfThenElse` - is computed by its row of the table, without a call of its node, and a vector or matrix operation by its node (#3157). `UserFunction.GetFlatProgram()` shows the list, `flatEvaluation = False` evaluates the graph as a tree instead, and `UserFunction.Evaluate(...)` calls the function from Python, to compare it with the Python function. `Diff` gives the derivative of an expression with respect to a named variable at the present values, a number, not an expression, by the one-pass derivative of the table, as `EvaluateJacobian` (#3171); `esym.Jacobian` gives the derivative as expressions (#3163); `mod`, `min` and `max` have no derivative and raise where the variable enters them.
+**How a recording is evaluated.** After the recording, the graph is sorted into a list of operations, the flat program, which computes every node once per call, in this order; nothing is kept from one call to the next. Before that, `CreateSymbolicUserFunction` applies `esym.Optimize`: an expression written twice - `esym.cos(q[2])` in two places - becomes one node, and `1*x`, `x+0` and operations of numbers are removed, with the same results bit for bit. The list is evaluated by the table of operations: a scalar operation of numbers - `+`, `*`, `sin`, `pow`, a comparison, `IfThenElse` - is computed by its row of the table, without a call of its node, and a vector or matrix operation by its node. `UserFunction.GetFlatProgram()` shows the list, `flatEvaluation = False` evaluates the graph as a tree instead, and `UserFunction.Evaluate(...)` calls the function from Python, to compare it with the Python function. `Diff` gives the derivative of an expression with respect to a named variable at the present values, a number, not an expression, by the one-pass derivative of the table, as `EvaluateJacobian`; `esym.Jacobian` gives the derivative as expressions; `mod`, `min` and `max` have no derivative and raise where the variable enters them.
 
-**A recording as code.** `GetFlatProgram(format=...)` of a user function or of expressions and `ToString(format=...)` of an expression write it as Python of numpy, of `exudyn.symbolic` or of sympy, which computes what Exudyn computes; sympy writes C, C++, Fortran, Matlab or LaTeX from it and computes derivatives as expressions (#3087, #3088), see [](#sec-module-symbolics.codeexport).
+**A recording as code.** `GetFlatProgram(format=...)` of a user function or of expressions and `ToString(format=...)` of an expression write it as Python of numpy, of `exudyn.symbolic` or of sympy, which computes what Exudyn computes; sympy writes C, C++, Fortran, Matlab or LaTeX from it and computes derivatives as expressions, see [](#sec-module-symbolics.codeexport).
 
 **What to know.**
 
 - A Python `if`, `and`, `or` or `not` on a symbolic value raises a `TypeError` while recording, as it would take one branch for every call (#3096): a decision of each call is written with `esym.IfThenElse(condition, a, b)`, which computes both branches, a decision at recording with `x.Evaluate()`. An `if` on a Python value - a setting of the script - is decided at recording, as any Python code of the function. A loop is recorded as often as it runs, so its count cannot depend on a symbolic value.
 - Only `exudyn.symbolic`, its types and numpy's functions of them are recorded: a call into another library is a constant of the recording. The outputs of items - `mbs.GetNodeOutput`, `GetObjectOutput`, `GetObjectOutputBody`, `GetMarkerOutput`, `GetSensorValues` - are read by C++ at every call; every other attribute of the `mbs` raises while recording (#2984), [](#sec-symbolicuserfunctions).
 - With `simulationSettings.parallel.numberOfThreads` > 1, an item whose user functions are all symbolic is computed in the threads of the parallel loops, as the items without user functions: each thread evaluates its own copy of the recording, with the same results. An item with a Python user function, and an item that reads it - a connector on its marker, a body on its node -, is computed in the main thread (#2978).
-- A recording is linear in its size at any depth - a sum of many terms in a loop, a chain of 200000 operations -: the value of a new expression is computed from the values its operands had when they were recorded, and recording, deleting, `str()`, the flat program and Optimize do not recurse (#3090). `Evaluate()` of an expression evaluates the tree, which recurses: deeper than 10000 operations (`esym.GetDepth`) it raises a `ValueError`, and so does `flatEvaluation = False`; `Diff()` works at any depth; a symbolic user function of any depth is evaluated by its flat program. The recordings of the test models are at most 44 deep.
+- A recording is linear in its size at any depth - a sum of many terms in a loop, a chain of 200000 operations -: the value of a new expression is computed from the values its operands had when they were recorded, and recording, deleting, `str()`, the flat program and Optimize do not recurse. `Evaluate()` of an expression evaluates the tree, which recurses: deeper than 10000 operations (`esym.GetDepth`) it raises a `ValueError`, and so does `flatEvaluation = False`; `Diff()` works at any depth; a symbolic user function of any depth is evaluated by its flat program. The recordings of the test models are at most 44 deep.
 - **Always verify a symbolic user function** against its Python function, with `UserFunction.Evaluate` or a short simulation of both.
 
 ## symbolic.Real
@@ -81,7 +81,7 @@ To create a symbolic Real, use `aa=symbolic.Real(1.23)` to build a Python object
 The class **symbolic.Real** has the following **functions and structures**:
 
 - **`__init__(value)`**: Construct symbolic.Real from float.
-- **`__init__(name, value, scope = None)`**: Construct a named symbolic.Real, a variable of a scope: the variable of that name in the scope - a new one, or the one there, with its value set; one of another kind of that name is replaced. scope None is exudyn.symbolic.variables, a MainSystem its scope mbs.symbolicVariables, the only named variables its symbolic user functions read, or an esym.VariableSet. While a user function is recorded, a named variable cannot be created. Without recording (SetRecording(False)) it is a number, as before (#3208)
+- **`__init__(name, value, scope = None)`**: Construct a named symbolic.Real, a variable of a scope: the variable of that name in the scope - a new one, or the one there, with its value set; one of another kind of that name is replaced. scope None is exudyn.symbolic.variables, a MainSystem its scope mbs.symbolicVariables, the only named variables its symbolic user functions read, or an esym.VariableSet. While a user function is recorded, a named variable cannot be created. Without recording (SetRecording(False)) it is a number, as before
 
   *Example*:
 
@@ -99,7 +99,7 @@ The class **symbolic.Real** has the following **functions and structures**:
   #b.SetValue(a+3.) #not possible!
   ```
 
-- **`ToString(format = 'Python')`**: the expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport (#3088)
+- **`ToString(format = 'Python')`**: the expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport
 
   *Example*:
 
@@ -110,7 +110,7 @@ The class **symbolic.Real** has the following **functions and structures**:
   ```
 
 - **`Evaluate()`**: return evaluated expression (prioritized) or stored Real value.
-- **`Diff(var)`**: return the derivative of the stored expression with respect to the given named variable, at the current values; the variable may be changed hereafter with SetValue(...) only; Diff(vectorVariable, component) differentiates by a component of a named symbolic.Vector (#3115). round, ceil, floor, mod, min, max, isfinite, Not and the comparisons have no derivative and raise an error
+- **`Diff(var)`**: return the derivative of the stored expression with respect to the given named variable, at the current values; the variable may be changed hereafter with SetValue(...) only; Diff(vectorVariable, component) differentiates by a component of a named symbolic.Vector. round, ceil, floor, mod, min, max, isfinite, Not and the comparisons have no derivative and raise an error
 
   *Example*:
 
@@ -120,7 +120,7 @@ The class **symbolic.Real** has the following **functions and structures**:
   f.Diff(x) #evaluate derivative w.r.t. x
   ```
 
-- **`GetStatistics(detailed = False)`**: the counts of the nodes of the expression, as esym.GetStatistics (#3142)
+- **`GetStatistics(detailed = False)`**: the counts of the nodes of the expression, as esym.GetStatistics
 - **`value`**: access to internal float value, which is used in case that symbolic.Real has been built from a float (but without a name and without symbolic expression)
 - **`operator __float__()`**: conversion of symbolic.Real to Python float; while recording, an expression or a named variable raises a TypeError, as math.sin(x) or float(x) would record a constant - use Evaluate() for the value (#3017)
 - **`operator __bool__()`**: symbolic.Real as a condition (if, and, or, not), its value not zero; while recording, an expression or a named variable raises a TypeError, as one branch would be taken for every call - use esym.IfThenElse(condition, a, b), or Evaluate() for a decision with the value at recording (#3096)
@@ -174,7 +174,7 @@ The class **symbolic** has the following **functions and structures**:
 - **`mod(x, y)`**: return floating-point remainder of the division operation x / y. For example, mod(5.1, 3) gives 2.1 as a remainder.
 - **`atan2(y, x)`**: return the angle of the point (x, y) in $[-\pi, \pi]$, as math.atan2; y is the first argument.
 - **`pow(x, y)`**: return $x^y$.
-- **`IfThenElse(condition, ifTrue, ifFalse)`**: Symbolic function for conditional evaluation. If the condition evaluates to True, the expression ifTrue is evaluated, while otherwise expression ifFalse is evaluated; the condition and the branches may be symbolic or numbers (#3072)
+- **`IfThenElse(condition, ifTrue, ifFalse)`**: Symbolic function for conditional evaluation. If the condition evaluates to True, the expression ifTrue is evaluated, while otherwise expression ifFalse is evaluated; the condition and the branches may be symbolic or numbers
 
   *Example*:
 
@@ -184,7 +184,7 @@ The class **symbolic** has the following **functions and structures**:
   a=esym.IfThenElse(x<0, y+1, y-1)
   ```
 
-- **`cross(a, b)`**: the cross product of two vectors of 3 components, symbolic or one of them a list or numpy array, as numpy.cross (#3070)
+- **`cross(a, b)`**: the cross product of two vectors of 3 components, symbolic or one of them a list or numpy array, as numpy.cross
 
   *Example*:
 
@@ -194,7 +194,7 @@ The class **symbolic** has the following **functions and structures**:
   c = esym.cross(a, b) #gives [0,0,1]
   ```
 
-- **`pi`**: the float closest to pi, the same as math.pi, so that a function written with functions.pi works with exudyn.symbolic (#3071)
+- **`pi`**: the float closest to pi, the same as math.pi, so that a function written with functions.pi works with exudyn.symbolic
 - **`SetRecording(flag)`**: Set current (global / module-wide) status of expression recording. By default, recording is on.
 
   *Example*:
@@ -203,7 +203,7 @@ The class **symbolic** has the following **functions and structures**:
   esym.SetRecording(True)
   ```
 
-- **`Optimize(expressions, level = 1, mergeDuplicates = True)`**: new expressions, built from one esym.Real, Vector or Matrix or a list of them, which share with them what does not change: mergeDuplicates=True makes equal subexpressions and leaves one node - the same class and the same operands, a number with the same bits, the same named variable - so that a value written twice is computed once; level=1 applies the rules that keep the result bit for bit (1*x, x/1, x+0, x**1, x**0 -> 1, -(-x), operations of numbers, IfThenElse of a number, a component of a vector or matrix of components), level=2 also 0*x, 0/x, x-x, x/x (which lose a nan or inf of x) and the combination of numbers, 2*(3*x) -> 6*x (which changes the rounding); level=0 merges only. CreateSymbolicUserFunction optimizes with level=1 by default (#3085)
+- **`Optimize(expressions, level = 1, mergeDuplicates = True)`**: new expressions, built from one esym.Real, Vector or Matrix or a list of them, which share with them what does not change: mergeDuplicates=True makes equal subexpressions and leaves one node - the same class and the same operands, a number with the same bits, the same named variable - so that a value written twice is computed once; level=1 applies the rules that keep the result bit for bit (1*x, x/1, x+0, x**1, x**0 -> 1, -(-x), operations of numbers, IfThenElse of a number, a component of a vector or matrix of components), level=2 also 0*x, 0/x, x-x, x/x (which lose a nan or inf of x) and the combination of numbers, 2*(3*x) -> 6*x (which changes the rounding); level=0 merges only. CreateSymbolicUserFunction optimizes with level=1 by default
 
   *Example*:
 
@@ -212,7 +212,7 @@ The class **symbolic** has the following **functions and structures**:
   e=esym.Optimize(1*x + 0 + esym.sin(x)*esym.sin(x)) #(x + (sin(x) * sin(x))), sin(x) one node
   ```
 
-- **`GetFlatProgramData(expressions, arguments = None, resultNames = None)`**: the flat program of expressions as a Python structure, a dict of arguments, operations and results: entry k of operations is node k of the recording, the tK of GetFlatProgram(), its operands given by their numbers, which are smaller than k; arguments are the named variables, in the order given or of their first appearance, results named by resultNames, else result or result[i] (#3087)
+- **`GetFlatProgramData(expressions, arguments = None, resultNames = None)`**: the flat program of expressions as a Python structure, a dict of arguments, operations and results: entry k of operations is node k of the recording, the tK of GetFlatProgram(), its operands given by their numbers, which are smaller than k; arguments are the named variables, in the order given or of their first appearance, results named by resultNames, else result or result[i]
 
   *Example*:
 
@@ -222,7 +222,7 @@ The class **symbolic** has the following **functions and structures**:
   data=esym.GetFlatProgramData([x**2+y, esym.cos(x)*y])
   ```
 
-- **`GetFlatProgram(expressions, arguments = None, resultNames = None, format = 'Python', flatten = True, name = 'F')`**: the flat program of one expression or of a list of them as text; format 'Python': one line tK = ... per operation, each node computed once, then the results, as UserFunction.GetFlatProgram(); 'symbolic', 'numpy', 'sympy': a Python function name(arguments) of that module, written by exudyn.symbolics.codeExport, which computes what Exudyn computes (#3088); 'C++': the scalar form, a function template and a function of double (#3523); flatten=False: each result as one expression; arguments and resultNames as in GetFlatProgramData (#3087)
+- **`GetFlatProgram(expressions, arguments = None, resultNames = None, format = 'Python', flatten = True, name = 'F')`**: the flat program of one expression or of a list of them as text; format 'Python': one line tK = ... per operation, each node computed once, then the results, as UserFunction.GetFlatProgram(); 'symbolic', 'numpy', 'sympy': a Python function name(arguments) of that module, written by exudyn.symbolics.codeExport, which computes what Exudyn computes; 'C++': the scalar form, a function template and a function of double; flatten=False: each result as one expression; arguments and resultNames as in GetFlatProgramData
 
   *Example*:
 
@@ -241,7 +241,7 @@ The class **symbolic** has the following **functions and structures**:
   esym.GetDepth([x, esym.sin(x*x + 1)]) #[0, 3]
   ```
 
-- **`Function(result, inputs, name = 'Function')`**: a recording of one esym.Real, Vector or Matrix in declared inputs, without an item (#3149): inputs is a list of named variables or a VariableSet, whose variables are the inputs in their order; the result is an esym.UserFunction whose Evaluate(*inputs), EvaluateJacobian(inputName, *inputs), GetFlatProgram and GetStatistics work as for a recorded user function, without MainSystem; the expressions may read variables of esym.variables, every other named variable must be an input
+- **`Function(result, inputs, name = 'Function')`**: a recording of one esym.Real, Vector or Matrix in declared inputs, without an item: inputs is a list of named variables or a VariableSet, whose variables are the inputs in their order; the result is an esym.UserFunction whose Evaluate(*inputs), EvaluateJacobian(inputName, *inputs), GetFlatProgram and GetStatistics work as for a recorded user function, without MainSystem; the expressions may read variables of esym.variables, every other named variable must be an input
 
   *Example*:
 
@@ -264,7 +264,7 @@ The class **symbolic** has the following **functions and structures**:
   H = esym.Jacobian(esym.Jacobian(x[0]**2*x[1], x), x) #the Hessian
   ```
 
-- **`GetStatistics(expressions, detailed = False)`**: the counts of the nodes of one esym.Real, Vector or Matrix, or of a list of them together, by one traversal of the graph, a dict: nodes (the distinct nodes of the graph), operations, leaves (numbers, variables, item outputs), shared (the nodes used by more than one operation), depth (as GetDepth), treeSize (the nodes counted once per path, as str() of a tree and the tree Diff walk them; a float), flatOperations (the operations the flat program writes, as GetFlatProgram() counts them), tableOperations (those of them computed by the table of operations, the scalar ones and those of vectors and matrices, #3160, #3176); detailed=True also byOperation (the count per operation of the flat program, '+', 'sin', 'number', 'variable', 'itemOutput', ...) and byKind (per Real, Vector and Matrix) (#3142)
+- **`GetStatistics(expressions, detailed = False)`**: the counts of the nodes of one esym.Real, Vector or Matrix, or of a list of them together, by one traversal of the graph, a dict: nodes (the distinct nodes of the graph), operations, leaves (numbers, variables, item outputs), shared (the nodes used by more than one operation), depth (as GetDepth), treeSize (the nodes counted once per path, as str() of a tree and the tree Diff walk them; a float), flatOperations (the operations the flat program writes, as GetFlatProgram() counts them), tableOperations (those of them computed by the table of operations, the scalar ones and those of vectors and matrices); detailed=True also byOperation (the count per operation of the flat program, '+', 'sin', 'number', 'variable', 'itemOutput', ...) and byKind (per Real, Vector and Matrix)
 
   *Example*:
 
@@ -331,13 +331,13 @@ v1@v2:  ([1,3,2] @ [a, 42, (a - 39)]) = 174.0
 v1[2]:  [1,3,2][2] = 2.0
 ```
 
-To create a symbolic Vector, use `aa=symbolic.Vector([3,4.2,5]` to build a Python object aa with values [3,4.2,5]. In order to use a named vector, use `v=symbolic.Vector('myVec',[3,4.2,5])`. Vectors can be also created from mixed symbolic expressions and numbers, such as `v=symbolic.Vector([x,x**2,3.14])`, however, this cannot become a named vector as it contains expressions. The operators and functions mean what they mean for numpy arrays, so that one user function computes with numpy arrays and records with symbolic vectors: `a @ b` and `a.dot(b)` give the scalar product, `a.multiply(b)` or `np.multiply(a, b)` the product of the components, `a / s` the division by a scalar; numpy's functions (`np.multiply`, `np.dot`, `np.sin`, ...) and a numpy array plus, times or @ a symbolic vector record the expression (#3015). What numpy defines differently is refused with a TypeError: `a * b` of two vectors (numpy multiplies the components; `exudyn.special.deprecations.symbolicStarProduct` gives the scalar product for the transition, #3016) and `a == b` (numpy compares the components). A symbolic vector is a sequence, with `len(a)`, `a[-1]` and `sum(a)`; a vector argument of run-time size that CreateSymbolicUserFunction cannot size has no size while it is recorded, so that `len()` and loops over it raise a TypeError. Note thatin the following, we use the abbreviation `SymVector=exudyn.symbolic.Vector`, and the examples `esym=exudyn.symbolic`. Note that only functions are able to be recorded. Member functions of `SymVector` are:
+To create a symbolic Vector, use `aa=symbolic.Vector([3,4.2,5]` to build a Python object aa with values [3,4.2,5]. In order to use a named vector, use `v=symbolic.Vector('myVec',[3,4.2,5])`. Vectors can be also created from mixed symbolic expressions and numbers, such as `v=symbolic.Vector([x,x**2,3.14])`, however, this cannot become a named vector as it contains expressions. The operators and functions mean what they mean for numpy arrays, so that one user function computes with numpy arrays and records with symbolic vectors: `a @ b` and `a.dot(b)` give the scalar product, `a.multiply(b)` or `np.multiply(a, b)` the product of the components, `a / s` the division by a scalar; numpy's functions (`np.multiply`, `np.dot`, `np.sin`, ...) and a numpy array plus, times or @ a symbolic vector record the expression. What numpy defines differently is refused with a TypeError: `a * b` of two vectors (numpy multiplies the components; `exudyn.special.deprecations.symbolicStarProduct` gives the scalar product for the transition, #3016) and `a == b` (numpy compares the components). A symbolic vector is a sequence, with `len(a)`, `a[-1]` and `sum(a)`; a vector argument of run-time size that CreateSymbolicUserFunction cannot size has no size while it is recorded, so that `len()` and loops over it raise a TypeError. Note thatin the following, we use the abbreviation `SymVector=exudyn.symbolic.Vector`, and the examples `esym=exudyn.symbolic`. Note that only functions are able to be recorded. Member functions of `SymVector` are:
 
 The class **symbolic.Vector** has the following **functions and structures**:
 
 - **`__init__(vector)`**: Construct symbolic.Vector from vector represented as numpy array or list (which may contain symbolic expressions).
-- **`__init__(name, vector, scope = None)`**: Construct a named symbolic.Vector from name and a list or 1D numpy array of numbers, a variable of a scope as a named symbolic.Real: scope None is exudyn.symbolic.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced (#3208)
-- **`ToString(format = 'Python')`**: the expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport (#3088)
+- **`__init__(name, vector, scope = None)`**: Construct a named symbolic.Vector from name and a list or 1D numpy array of numbers, a variable of a scope as a named symbolic.Real: scope None is exudyn.symbolic.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced
+- **`ToString(format = 'Python')`**: the expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport
 
   *Example*:
 
@@ -348,7 +348,7 @@ The class **symbolic.Vector** has the following **functions and structures**:
   ```
 
 - **`Evaluate()`**: Return evaluated expression (prioritized) or stored vector value. (not recorded)
-- **`Diff(var)`**: the derivative of the vector expression by a named symbolic.Real, or by a component of a named symbolic.Vector with Diff(vectorVariable, component), at the current values, as numpy array (#3115); a comparison and an output of an item have no derivative and raise
+- **`Diff(var)`**: the derivative of the vector expression by a named symbolic.Real, or by a component of a named symbolic.Vector with Diff(vectorVariable, component), at the current values, as numpy array; a comparison and an output of an item have no derivative and raise
 
   *Example*:
 
@@ -358,7 +358,7 @@ The class **symbolic.Vector** has the following **functions and structures**:
   v.Diff(q, 0) #derivative by q[0]
   ```
 
-- **`GetStatistics(detailed = False)`**: the counts of the nodes of the expression, as esym.GetStatistics (#3142)
+- **`GetStatistics(detailed = False)`**: the counts of the nodes of the expression, as esym.GetStatistics
 - **`SetVector(vector)`**: Set stored vector or named vector expression to new given (non-symbolic) vector. Only works, if SymVector contains no expression. (may lead to inconsistencies in recording)
 - **`NumberOfItems()`**: Get size of Vector (may require to evaluate expression; not recording)
 - **`operator __setitem__(index)`**: bracket [] operator for setting a component of the vector. Only works, if SymVector contains no expression. (may lead to inconsistencies in recording)
@@ -381,7 +381,7 @@ The class **symbolic.Vector** has the following **functions and structures**:
   v3 = v1.MultComponents(v2)
   ```
 
-- **`multiply(other)`**: the product of the components with another vector, symbolic or a list or numpy array, as numpy's multiply and the operator * of numpy arrays (#3015)
+- **`multiply(other)`**: the product of the components with another vector, symbolic or a list or numpy array, as numpy's multiply and the operator * of numpy arrays
 
   *Example*:
 
@@ -389,7 +389,7 @@ The class **symbolic.Vector** has the following **functions and structures**:
   v1 = esym.Vector([1,2,4])\v2 = esym.Vector([1,0.5,0.25])\v3 = v1.multiply(v2) #gives [1,1,1]
   ```
 
-- **`dot(other)`**: the scalar product with another vector, symbolic or a list or numpy array, as numpy's dot (#3011)
+- **`dot(other)`**: the scalar product with another vector, symbolic or a list or numpy array, as numpy's dot
 
   *Example*:
 
@@ -397,12 +397,12 @@ The class **symbolic.Vector** has the following **functions and structures**:
   v1 = esym.Vector([1,2,4])\v2 = esym.Vector([1,0.5,0.25])\s = v1.dot(v2) #gives 3.
   ```
 
-- **`operator __matmul__(other)`**: the operator @: with a vector the scalar product, with a matrix the product vector times matrix, as for numpy arrays (#3011)
-- **`operator __rmatmul__(other)`**: the operator @ with a numpy array on the left: a constant matrix times this vector, or the scalar product with a constant vector (#3011)
-- **`operator __mul__(other)`**: the operator *: with a scalar the vector times the scalar; of two vectors a TypeError, as numpy multiplies their components - use @, dot() or multiply() (#3015)
-- **`operator __add__(other)`**: the operator +: with a vector, a list or a numpy array the sum, with a scalar the scalar added to each component, as numpy (#3018); - alike
-- **`operator __truediv__(other)`**: the operator /: the vector divided by a scalar, a float or a symbolic.Real (#3015)
-- **`operator __getitem__(index)`**: bracket [] operator to return (symbolic) component of vector, allowing read-access; a negative index counts from the end and an index outside raises IndexError, as for lists (#3015); a slice v[a:b] gives a vector of the components (#3018). Index may also evaluate from an expression.
+- **`operator __matmul__(other)`**: the operator @: with a vector the scalar product, with a matrix the product vector times matrix, as for numpy arrays
+- **`operator __rmatmul__(other)`**: the operator @ with a numpy array on the left: a constant matrix times this vector, or the scalar product with a constant vector
+- **`operator __mul__(other)`**: the operator *: with a scalar the vector times the scalar; of two vectors a TypeError, as numpy multiplies their components - use @, dot() or multiply()
+- **`operator __add__(other)`**: the operator +: with a vector, a list or a numpy array the sum, with a scalar the scalar added to each component, as numpy; - alike
+- **`operator __truediv__(other)`**: the operator /: the vector divided by a scalar, a float or a symbolic.Real
+- **`operator __getitem__(index)`**: bracket [] operator to return (symbolic) component of vector, allowing read-access; a negative index counts from the end and an index outside raises IndexError, as for lists; a slice v[a:b] gives a vector of the components. Index may also evaluate from an expression.
 - **`operator __str__()`**: conversion of SymVector to string
 - **`operator __repr__()`**: representation of SymVector in Python
 
@@ -466,13 +466,13 @@ m1:  ((3 * ([[1,3,2],[4,5,6]] + [[a, 39, 2], [4, 5, 6]])) - (3 * [[a, 39, 2], [4
 m2:  [[0,1,1],[1,0,1],[1,1,0]]
 ```
 
-To create a symbolic Matrix, use `aa=symbolic.Matrix([[3,4.2],[3.3,1.2]]` to build a Python object aa. In order to use a named matrix, use `v=symbolic.Matrix('myMat',[3,4.2,5])`. Matrixs can be also created from mixed symbolic expressions and numbers, such as `v=symbolic.Matrix([x,x**2,3.14])`, however, this cannot become a named matrix as it contains expressions. The products are those of numpy: `A @ B`, `A @ v`, `v @ A` and `A.dot(B)` are the matrix products, and `A * B`, `A * v` and `v * A` raise a TypeError, as numpy multiplies the components (#3015). As the result of a symbolic user function, a matrix built from components keeps only the components that are not the constant 0, which go into the sparse system matrix (#3022). Note thatin the following, we use the abbreviation `SymMatrix=exudyn.symbolic.Matrix`, and the examples `esym=exudyn.symbolic`. Member functions of `SymMatrix` are:
+To create a symbolic Matrix, use `aa=symbolic.Matrix([[3,4.2],[3.3,1.2]]` to build a Python object aa. In order to use a named matrix, use `v=symbolic.Matrix('myMat',[3,4.2,5])`. Matrixs can be also created from mixed symbolic expressions and numbers, such as `v=symbolic.Matrix([x,x**2,3.14])`, however, this cannot become a named matrix as it contains expressions. The products are those of numpy: `A @ B`, `A @ v`, `v @ A` and `A.dot(B)` are the matrix products, and `A * B`, `A * v` and `v * A` raise a TypeError, as numpy multiplies the components. As the result of a symbolic user function, a matrix built from components keeps only the components that are not the constant 0, which go into the sparse system matrix. Note thatin the following, we use the abbreviation `SymMatrix=exudyn.symbolic.Matrix`, and the examples `esym=exudyn.symbolic`. Member functions of `SymMatrix` are:
 
 The class **symbolic.Matrix** has the following **functions and structures**:
 
 - **`__init__(matrix)`**: Construct symbolic.Matrix from vector represented as numpy array or list of lists (which may contain symbolic expressions).
-- **`__init__(name, matrix, scope = None)`**: Construct a named symbolic.Matrix from name and a list of lists or 2D numpy array of numbers, a variable of a scope as a named symbolic.Real: scope None is exudyn.symbolic.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced (#3208)
-- **`ToString(format = 'Python')`**: the expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport (#3088)
+- **`__init__(name, matrix, scope = None)`**: Construct a named symbolic.Matrix from name and a list of lists or 2D numpy array of numbers, a variable of a scope as a named symbolic.Real: scope None is exudyn.symbolic.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced
+- **`ToString(format = 'Python')`**: the expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport
 
   *Example*:
 
@@ -483,13 +483,13 @@ The class **symbolic.Matrix** has the following **functions and structures**:
   ```
 
 - **`Evaluate()`**: Return evaluated expression (prioritized) or stored Matrix value. (not recorded)
-- **`Diff(var)`**: the derivative of the matrix expression by a named symbolic.Real, or by a component of a named symbolic.Vector with Diff(vectorVariable, component), at the current values, as numpy array (#3115)
-- **`GetStatistics(detailed = False)`**: the counts of the nodes of the expression, as esym.GetStatistics (#3142)
+- **`Diff(var)`**: the derivative of the matrix expression by a named symbolic.Real, or by a component of a named symbolic.Vector with Diff(vectorVariable, component), at the current values, as numpy array
+- **`GetStatistics(detailed = False)`**: the counts of the nodes of the expression, as esym.GetStatistics
 - **`SetMatrix(matrix)`**: Set stored Matrix or named Matrix expression to new given (non-symbolic) Matrix. Only works, if SymMatrix contains no expression. (may lead to inconsistencies in recording)
 - **`NumberOfRows()`**: Get number of rows (may require to evaluate expression; not recording)
 - **`NumberOfColumns()`**: Get number of columns (may require to evaluate expression; not recording)
 - **`operator __setitem__(row, column)`**: bracket [] operator for (symbolic) component of Matrix (write-access). Only works, if SymMatrix contains no expression. (may lead to inconsistencies in recording)
-- **`dot(other)`**: the product with a vector or a matrix, as numpy's dot (#3011)
+- **`dot(other)`**: the product with a vector or a matrix, as numpy's dot
 
   *Example*:
 
@@ -497,9 +497,9 @@ The class **symbolic.Matrix** has the following **functions and structures**:
   m = esym.Matrix([[1,2],[3,4]])\v = esym.Vector([1,0])\w = m.dot(v) #gives [1,3]
   ```
 
-- **`operator __matmul__(other)`**: the operator @: the product with a vector or a matrix, as for numpy arrays (#3011)
-- **`operator __rmatmul__(other)`**: the operator @ with a numpy array on the left: a constant matrix times this matrix, or a constant vector times it (#3011)
-- **`transpose()`**: the transposed matrix, recorded; the property T gives the same, as for numpy arrays (#3018)
+- **`operator __matmul__(other)`**: the operator @: the product with a vector or a matrix, as for numpy arrays
+- **`operator __rmatmul__(other)`**: the operator @ with a numpy array on the left: a constant matrix times this matrix, or a constant vector times it
+- **`transpose()`**: the transposed matrix, recorded; the property T gives the same, as for numpy arrays
 
   *Example*:
 
@@ -507,7 +507,7 @@ The class **symbolic.Matrix** has the following **functions and structures**:
   m = esym.Matrix([[1,2],[3,4]])\mT = m.T #gives [[1,3],[2,4]]
   ```
 
-- **`operator __getitem__(row, column)`**: bracket [] operator for (symbolic) component of Matrix (read-access), A[i, j]; A[i] gives row i as symbolic.Vector, as numpy (#3018). Row and column may also evaluate from an expression.
+- **`operator __getitem__(row, column)`**: bracket [] operator for (symbolic) component of Matrix (read-access), A[i, j]; A[i] gives row i as symbolic.Vector, as numpy. Row and column may also evaluate from an expression.
 - **`operator __str__()`**: conversion of SymMatrix to string
 - **`operator __repr__()`**: representation of SymMatrix in Python
 
@@ -543,7 +543,7 @@ m1 *= 3.14
 
 
 
-A container for symbolic variables, in particular for exchange between user functions and the model, and the scope of the names of its variables: named Reals, Vectors and Matrices, a name unique in its set, in the order they were added - the inputs of esym.Function (#3149). A named variable is created in a set by esym.Real(name, value, scope) or VariableSet.Add: exudyn.symbolic.variables is the global set, the scope of named variables created without a scope, which esym.Function reads; mbs.symbolicVariables is the set of a model, whose variables its symbolic user functions read at every call (#3208). For details, see the following example:
+A container for symbolic variables, in particular for exchange between user functions and the model, and the scope of the names of its variables: named Reals, Vectors and Matrices, a name unique in its set, in the order they were added - the inputs of esym.Function. A named variable is created in a set by esym.Real(name, value, scope) or VariableSet.Add: exudyn.symbolic.variables is the global set, the scope of named variables created without a scope, which esym.Function reads; mbs.symbolicVariables is the set of a model, whose variables its symbolic user functions read at every call. For details, see the following example:
 
 ```python
 import exudyn as exu
@@ -597,7 +597,7 @@ x: a = 3.33
 
 The class **symbolic.VariableSet** has the following **functions and structures**:
 
-- **`Add(name, value)`**: Add a variable with name and value, which may not exist, and return it: a number gives a named symbolic.Real, a list or 1D array a named symbolic.Vector, a 2D array a named symbolic.Matrix (#3149)
+- **`Add(name, value)`**: Add a variable with name and value, which may not exist, and return it: a number gives a named symbolic.Real, a list or 1D array a named symbolic.Vector, a 2D array a named symbolic.Matrix
 
   *Example*:
 
@@ -673,11 +673,11 @@ load user function:  10.0
 The class **symbolic.UserFunction** has the following **functions and structures**:
 
 - **`Evaluate()`**: Evaluate symbolic function with test values; requires exactly same args as Python user functions; this is slow and only intended for testing
-- **`EvaluateJacobian(argumentName)`**: the Jacobian of the result by the argument named argumentName - e.g. 'qTotal' -, at the arguments given after it as for Evaluate, by Diff of the recording, one column per component of the argument: a vector for a scalar result, a matrix (result x argument) for a vector result, an array (rows x columns x argument) for a matrix result; slow, as Evaluate (#3115)
+- **`EvaluateJacobian(argumentName)`**: the Jacobian of the result by the argument named argumentName - e.g. 'qTotal' -, at the arguments given after it as for Evaluate, by Diff of the recording, one column per component of the argument: a vector for a scalar result, a matrix (result x argument) for a vector result, an array (rows x columns x argument) for a matrix result; slow, as Evaluate
 - **`SetUserFunctionFromDict(mainSystem, fcnDict, itemIndex, userFunctionName)`**: Create C++ std::function (as requested in C++ item) with symbolic user function as recorded in given dictionary, as created with ConvertFunctionToSymbolic(...).
-- **`GetFlatProgram(format = 'Python', flatten = True)`**: the list of operations by which the result is evaluated, as text: one operation tK = ... per line, then the result; each number, vector or matrix that the recorded function uses several times is computed once per call (#3053, #3054); format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function, written by exudyn.symbolics.codeExport, the variables of exudyn.symbolic.variables read from there (symbolic) or as keyword arguments (#3088); 'C++': the scalar form, a function template and a function of double (#3523); flatten=False: the result as one expression (#3087)
-- **`GetFlatProgramData()`**: the flat program as a Python structure, a dict: name, arguments (of the Python signature, with type and size), variables (of exudyn.symbolic.variables that the recording reads), operations (entry k is node k, its operands by number) and results; exudyn.symbolics.codeExport writes it as code (#3087)
-- **`GetStatistics(detailed = False)`**: the counts of the nodes of the recorded result, as esym.GetStatistics (#3142)
-- **`flatEvaluation`**: True (default): the result is evaluated by the list of operations of GetFlatProgram(); False: as a tree, with the same results, for comparison (#3053, #3054)
+- **`GetFlatProgram(format = 'Python', flatten = True)`**: the list of operations by which the result is evaluated, as text: one operation tK = ... per line, then the result; each number, vector or matrix that the recorded function uses several times is computed once per call; format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function, written by exudyn.symbolics.codeExport, the variables of exudyn.symbolic.variables read from there (symbolic) or as keyword arguments; 'C++': the scalar form, a function template and a function of double; flatten=False: the result as one expression
+- **`GetFlatProgramData()`**: the flat program as a Python structure, a dict: name, arguments (of the Python signature, with type and size), variables (of exudyn.symbolic.variables that the recording reads), operations (entry k is node k, its operands by number) and results; exudyn.symbolics.codeExport writes it as code
+- **`GetStatistics(detailed = False)`**: the counts of the nodes of the recorded result, as esym.GetStatistics
+- **`flatEvaluation`**: True (default): the result is evaluated by the list of operations of GetFlatProgram(); False: as a tree, with the same results, for comparison
 - **`operator __repr__()`**: Representation of Symbolic function
 - **`operator __str__()`**: Convert stored symbolic function to string

@@ -2,10 +2,14 @@
   "number": 3759,
   "title": "Issue numbers in the descriptions of items and structures",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "MEDIUM",
   "description": "The descriptions of parameters and items in definitions/*.py cite issues as plain references, e.g. rotationMode of MarkerSuperElementRigid (#3613) or errorEstimate of the simulation settings (#3287); about 400 description lines, which reach 58 generated item pages. Documentation cites an issue only for a limitation, an open problem or a special case (CLAUDE.md rule 7). A pass over the descriptions removes the plain citations and keeps the limitations; the C++ function descriptions, which are comments, are not concerned.",
   "dateRaised": "2026-11-26",
-  "deadline": "2027-05-25"
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 23:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The descriptions of the items, structures, enums and pybind functions cite an issue only for a limitation, an open problem or a special case; 344 plain citations removed.",
+  "resolvedInVersion": "1.13.962"
 }

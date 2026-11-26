@@ -4,7 +4,7 @@
 * @details      Details:
 *               - the point of the curve closest to the circle by a local Newton iteration in s, with the point of the
 *                 circle closest to the curve point, on the active segment of the data node during the Newton
-*                 iteration of a step, across the segments after it (curveMarkers.md sections 4.3, 4.4)
+*                 iteration of a step, across the segments after it (internals/curves.md sections 6, 7)
 *               - the contact law of the primitive contacts (ContactPrimitiveForce.h), or a user function; the
 *                 Jacobian analytic, numerically with a user function (#3698)
 *

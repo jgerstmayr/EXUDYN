@@ -1774,7 +1774,7 @@ class ObjectContactSphereTriangleContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    the contact state. It is called only in contact, as the data node of the last post Newton step says.
     The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
     penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
     friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
@@ -1807,7 +1807,7 @@ class ObjectContactSphereCylinderContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    the contact state. It is called only in contact, as the data node of the last post Newton step says.
     The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
     penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
     friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
@@ -1840,7 +1840,7 @@ class ObjectContactSphereCurveContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    the contact state. It is called only in contact, as the data node of the last post Newton step says.
     The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
     penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
     friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
@@ -1873,7 +1873,7 @@ class ObjectContactSphereSurfaceContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    the contact state. It is called only in contact, as the data node of the last post Newton step says.
     The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
     penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
     friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
@@ -1906,7 +1906,7 @@ class ObjectContactCircleCurveContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    the contact state. It is called only in contact, as the data node of the last post Newton step says.
     The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
     penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives :math:`-f_N\, \nv`; a
     friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
@@ -1971,7 +1971,7 @@ class ObjectContactCylinderCylinderContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives
@@ -2003,7 +2003,7 @@ class ObjectContactConeConeContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives
@@ -2035,7 +2035,7 @@ class ObjectContactConeTriangleContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0, the cone, at the contact point, the convention of the output variable Force;
     marker 1 gets its negative. A penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force
@@ -2067,7 +2067,7 @@ class ObjectContactConvexConvexContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives
@@ -2099,7 +2099,7 @@ class ObjectContactPrimitiveConvexContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force :math:`f_N > 0` gives
@@ -2131,7 +2131,7 @@ class ObjectContactCylinderTriangleContactForceUserFunction(Protocol):
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the.
     
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0, the cylinder, at the contact point, the convention of the output variable Force;
     marker 1 gets its negative. A penetration :math:`\delta = -g` pushes marker 0 against the normal: the normal force
@@ -2163,7 +2163,7 @@ class ObjectJournalBearingForceUserFunction(Protocol):
     r"""A user function which replaces the force of the bearing model and of the contact: it computes the force of the.
     
     film on the journal from the eccentricity, its rate and the angular velocity, while the item computes the
-    kinematics (#3335). The force is the one on marker 0, the journal, the convention of the output variable Force;
+    kinematics. The force is the one on marker 0, the journal, the convention of the output variable Force;
     marker 1 gets its negative on the same line of action.
     
     Args:
@@ -3734,7 +3734,7 @@ class ObjectMassPoint:
 
         nodeNumber: node number (type NodeIndex) for mass point
 
-        activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527); type: bool
+        activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node; type: bool
 
         physicsMass: deprecated since 1.12.258, removed in 2031: use mass
 
@@ -4022,7 +4022,7 @@ class ObjectRigidBody:
 
         nodeNumber: node number (type NodeIndex) for rigid body node
 
-        activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527); type: bool
+        activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node; type: bool
 
         physicsMass: deprecated since 1.12.258, removed in 2031: use mass
 
@@ -4340,9 +4340,9 @@ class ObjectGenericDAE:
 
         nodeNumbersAE: the NodeGenericAE of the algebraic coordinates :math:`\tlambda`; their number of coordinates is the number of algebraic equations; type: ArrayNodeIndex
 
-        nodeNumbersData: the NodeGenericData of the data coordinates :math:`\xv`, which the user functions get and the postNewtonStepUserFunction updates (#3195); type: ArrayNodeIndex
+        nodeNumbersData: the NodeGenericData of the data coordinates :math:`\xv`, which the user functions get and the postNewtonStepUserFunction updates; type: ArrayNodeIndex
 
-        massMatrix: the mass matrix; empty: zero, for an object that constrains the coordinates of other items (#3193); type: array_like
+        massMatrix: the mass matrix; empty: zero, for an object that constrains the coordinates of other items; type: array_like
 
         dampingMatrix: the damping matrix; type: array_like
 
@@ -4372,13 +4372,13 @@ class ObjectGenericDAE:
 
         rhsUserFunction: A Python user function which computes the nonlinear term of the right-hand side of the ODE1 equations; type: ObjectGenericDAERhsUserFunction
 
-        massMatrixUserFunction: A Python user function which computes the mass matrix instead of the constant massMatrix (#3191); type: ObjectGenericDAEMassMatrixUserFunction
+        massMatrixUserFunction: A Python user function which computes the mass matrix instead of the constant massMatrix; type: ObjectGenericDAEMassMatrixUserFunction
 
-        constraintUserFunction: A Python user function which computes the nonlinear term of the algebraic equations (#3191); type: ObjectGenericDAEConstraintUserFunction
+        constraintUserFunction: A Python user function which computes the nonlinear term of the algebraic equations; type: ObjectGenericDAEConstraintUserFunction
 
-        jacobianUserFunction: A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below (#3191); type: ObjectGenericDAEJacobianUserFunction
+        jacobianUserFunction: A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below; type: ObjectGenericDAEJacobianUserFunction
 
-        postNewtonStepUserFunction: A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData (#3195); type: ObjectGenericDAEPostNewtonStepUserFunction
+        postNewtonStepUserFunction: A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData; type: ObjectGenericDAEPostNewtonStepUserFunction
 
         visualization: visualization data, see VObjectGenericDAE
 
@@ -4450,7 +4450,7 @@ class VObjectUserBody:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        graphicsData: graphics data in the local coordinates of the body - the coordinates of localPosition -, drawn with every point mapped by positionUserFunction in the visualization configuration (#3064); type: BodyGraphicsData
+        graphicsData: graphics data in the local coordinates of the body - the coordinates of localPosition -, drawn with every point mapped by positionUserFunction in the visualization configuration; type: BodyGraphicsData
 
         graphicsDataUserFunction: A Python function which returns a list of graphics data in global coordinates, from the coordinates of the visualization configuration; the only drawing of the body; type: ObjectUserBodyGraphicsDataUserFunction
 
@@ -4482,7 +4482,7 @@ class ObjectUserBody:
 
         constantMassMatrix: True: the mass matrix does not depend on the coordinates and the time; massMatrixUserFunction is called once, its result is kept and reused - computed again after a change of a parameter of the body or Assemble -, and the solvers treat the mass matrix as constant; type: bool
 
-        massMatrixUserFunction: A Python user function which computes the mass matrix; it is needed by a dynamic solver and the kinetic energy, not for a static problem (#3104); type: ObjectUserBodyMassMatrixUserFunction
+        massMatrixUserFunction: A Python user function which computes the mass matrix; it is needed by a dynamic solver and the kinetic energy, not for a static problem; type: ObjectUserBodyMassMatrixUserFunction
 
         massIntegralUserFunction: A Python user function which computes the mass integral of the position Jacobian; needed for MarkerBodyMass and the loads on it, such as LoadMassProportional (gravity); type: ObjectUserBodyMassIntegralUserFunction
 
@@ -4590,9 +4590,9 @@ class ObjectKinematicTree:
 
         baseOffset: offset vector for base, in global coordinates; with a floating base in the coordinates of the base node; type: [float,float,float]
 
-        jacobianMassMatrixDerivative: True: the ODE2 Jacobian of the tree contains the derivative of :math:`\Mm(\qv)\,\ddot\qv` by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items (#3211); type: bool
+        jacobianMassMatrixDerivative: True: the ODE2 Jacobian of the tree contains the derivative of :math:`\Mm(\qv)\,\ddot\qv` by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items; type: bool
 
-        baseNodeNumber: node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame (#1549)
+        baseNodeNumber: node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame
 
         jointTypes: joint types of kinematic Tree joints, using exu.JointType, like exu.JointType.RevoluteZ; must be always set; type: JointTypeList
 
@@ -4847,7 +4847,7 @@ class ObjectFFRFreducedOrder:
 
         numericalJacobian: False: the object computes its ODE2 Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles (#3212); type: bool
 
-        precomputeMarkerModes: True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well (#3612); type: bool
+        precomputeMarkerModes: True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well; type: bool
 
         modeBasis: mode basis, which transforms reduced coordinates to (full) nodal coordinates, written as a single vector :math:`[u_{x,n_0},\,u_{y,n_0},\,u_{z,n_0},\,\ldots,\,u_{x,n_n},\,u_{y,n_n},\,u_{z,n_n}]\tp`; type: array_like
 
@@ -6047,7 +6047,7 @@ class ObjectSolidFEM:
 
         followerPressure: True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces; type: bool
 
-        elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530); type: int
+        elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task; type: int
 
         dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; type: ArrayNodeIndex
 
@@ -6228,7 +6228,7 @@ class ObjectConnectorCartesianSpringDamper:
 
         offset: offset between two springs; type: [float,float,float]
 
-        velocityOffset: velocity offset of the dampers, subtracted from the relative velocity, e.g. to drive a damper with a velocity instead of a user function (#1631); type: [float,float,float]
+        velocityOffset: velocity offset of the dampers, subtracted from the relative velocity, e.g. to drive a damper with a velocity instead of a user function; type: [float,float,float]
 
         springForceUserFunction: A Python function which computes the 3D force vector between the two marker points, if activeConnector=True; see description below; type: ObjectConnectorCartesianSpringDamperSpringForceUserFunction
 
@@ -6314,13 +6314,13 @@ class ObjectConnectorRigidBodySpringDamper:
 
         damping: damping [SI:N/(m/s) or Nm/(rad/s)] of translational, torsional and coupled dampers; very similar to stiffness, however, the rotational velocity is computed from the angular velocity vector; type: array_like
 
-        rotationMarker0: local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
-        rotationMarker1: local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
         offset: translational and rotational offset considered in the spring force calculation; type: array_like
 
-        velocityOffset: translational and angular velocity offset in joint 0 coordinates, subtracted from the relative velocities in the damper force; e.g. to drive a damper with a velocity instead of a user function (#1631); type: array_like
+        velocityOffset: translational and angular velocity offset in joint 0 coordinates, subtracted from the relative velocities in the damper force; e.g. to drive a damper with a velocity instead of a user function; type: array_like
 
         useIntrinsicFormulation: if True, the joint uses the intrinsic formulation, which is independent on order of markers, using a mid-point and mid-rotation for evaluation and application of connector forces and torques; this uses a Lie group formulation; in this case, the force/torque vector is computed from the stiffness matrix times the 6-vector of the SE3 matrix logarithm between the two marker positions/rotations, see the equations; type: bool
 
@@ -6676,9 +6676,9 @@ class ObjectConnectorTorsionalSpringDamper:
 
         damping: torsional damping [SI:Nm/(rad/s)]; type: float
 
-        rotationMarker0: local rotation matrix for marker 0; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: local rotation matrix for marker 0; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
-        rotationMarker1: local rotation matrix for marker 1; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: local rotation matrix for marker 1; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
         offset: rotational offset considered in the spring torque calculation (this can be used as rotation control input!); type: float
 
@@ -6780,7 +6780,7 @@ class ObjectConnectorCoordinateSpringDamper:
 
         offset: offset between two coordinates (reference length of springs), see equation; type: float
 
-        velocityOffset: velocity offset of the damper, subtracted from the relative velocity, see equation; e.g. to drive a damper with a velocity instead of a user function (#829); type: float
+        velocityOffset: velocity offset of the damper, subtracted from the relative velocity, see equation; e.g. to drive a damper with a velocity instead of a user function; type: float
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -7241,7 +7241,7 @@ class VObjectConnectorUser:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        graphicsDataUserFunction: A Python function which returns a list of graphics data in global coordinates, drawn for the connector, e.g. a spring as a line (#3119); it is called in the main thread and may slow down the visualization; type: ObjectConnectorUserGraphicsDataUserFunction
+        graphicsDataUserFunction: A Python function which returns a list of graphics data in global coordinates, drawn for the connector, e.g. a spring as a line; it is called in the main thread and may slow down the visualization; type: ObjectConnectorUserGraphicsDataUserFunction
 
     """
     def __init__(self, show = True, graphicsDataUserFunction: Union[ObjectConnectorUserGraphicsDataUserFunction, int] = 0):
@@ -7265,19 +7265,19 @@ class ObjectConnectorUser:
 
         markerNumbers: the markers: two Position markers for the forceUserFunction; at least one of any type for the markerAccessUserFunction; the user functions get them in this order; type: ArrayMarkerIndex
 
-        requestedMarkerType: the types every marker must provide, checked at Assemble, e.g. exu.MarkerType.Position, or exu.MarkerType.Position | exu.MarkerType.Orientation for torques; exu.MarkerType._None: markers of any type (#3105)
+        requestedMarkerType: the types every marker must provide, checked at Assemble, e.g. exu.MarkerType.Position, or exu.MarkerType.Position | exu.MarkerType.Orientation for torques; exu.MarkerType._None: markers of any type
 
-        nodeNumber: node number of a NodeGenericData, whose data coordinates the user functions get, e.g. the state of a contact; optional, needed for a postNewtonStepUserFunction (#3102); type: NodeIndex
+        nodeNumber: node number of a NodeGenericData, whose data coordinates the user functions get, e.g. the state of a contact; optional, needed for a postNewtonStepUserFunction; type: NodeIndex
 
         parameters: the parameters of the connector, of any length, passed to the user function; see exudyn.advancedUtilities.ParameterLayout; type: array_like
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector; type: bool
 
-        forceUserFunction: A Python or symbolic user function which returns the forces (and torques) on the two markers from their states (#3119); without it and without markerAccessUserFunction, the connector applies no forces; type: ObjectConnectorUserForceUserFunction
+        forceUserFunction: A Python or symbolic user function which returns the forces (and torques) on the two markers from their states; without it and without markerAccessUserFunction, the connector applies no forces; type: ObjectConnectorUserForceUserFunction
 
         markerAccessUserFunction: A Python user function which reads the markers and applies forces through them, also at points of their bodies it computes, e.g. for a contact on a flexible body; instead of forceUserFunction, not recordable (#2975); type: ObjectConnectorUserMarkerAccessUserFunction
 
-        postNewtonStepUserFunction: A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber (#3102, #3194); type: ObjectConnectorUserPostNewtonStepUserFunction
+        postNewtonStepUserFunction: A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber; type: ObjectConnectorUserPostNewtonStepUserFunction
 
         visualization: visualization data, see VObjectConnectorUser
 
@@ -7324,7 +7324,7 @@ class VObjectJointUser:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        graphicsDataUserFunction: A Python function which returns a list of graphics data in global coordinates, drawn for the joint, e.g. a cylinder along the axis of a revolute joint (#3147); it is called in the main thread and may slow down the visualization; type: ObjectJointUserGraphicsDataUserFunction
+        graphicsDataUserFunction: A Python function which returns a list of graphics data in global coordinates, drawn for the joint, e.g. a cylinder along the axis of a revolute joint; it is called in the main thread and may slow down the visualization; type: ObjectJointUserGraphicsDataUserFunction
 
     """
     def __init__(self, show = True, graphicsDataUserFunction: Union[ObjectJointUserGraphicsDataUserFunction, int] = 0):
@@ -8002,7 +8002,7 @@ class ObjectContactCoordinate:
 
         minimumImpactVelocity: lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact; type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         offset: offset [SI:m] of contact; type: float
 
@@ -8308,7 +8308,7 @@ class ObjectContactSphereSphere:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -8413,7 +8413,7 @@ class ObjectContactSphereTorus:
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
 
-        rollingFriction: dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is :math:`\mu_\rho r_S` (#3547); type: float
+        rollingFriction: dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is :math:`\mu_\rho r_S`; type: float
 
         rollingViscousFriction: viscous rolling resistance [SI:s/m], the torque :math:`\mu_{\rho v} r_S^2 f_n \tomega_\rho`; type: float
 
@@ -8423,7 +8423,7 @@ class ObjectContactSphereTorus:
 
         drillingViscousFriction: viscous drilling resistance [SI:s/m], the torque :math:`\mu_{dv} a^2 f_n \omega_d`; needs drillingRadius; type: float
 
-        frictionStiffness: the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#3547); type: float
+        frictionStiffness: the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates; type: float
 
         frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
@@ -8437,7 +8437,7 @@ class ObjectContactSphereTorus:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -8557,7 +8557,7 @@ class ObjectContactSphereTriangle:
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
 
-        rollingFriction: dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is :math:`\mu_\rho r_S` (#2131); type: float
+        rollingFriction: dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is :math:`\mu_\rho r_S`; type: float
 
         rollingViscousFriction: viscous rolling resistance [SI:s/m], the torque :math:`\mu_{\rho v} r_S^2 f_n \tomega_\rho`; type: float
 
@@ -8567,7 +8567,7 @@ class ObjectContactSphereTriangle:
 
         drillingViscousFriction: viscous drilling resistance [SI:s/m], the torque :math:`\mu_{dv} a^2 f_n \omega_d`; needs drillingRadius; type: float
 
-        frictionStiffness: the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#2097); type: float
+        frictionStiffness: the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates; type: float
 
         frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
@@ -8581,11 +8581,11 @@ class ObjectContactSphereTriangle:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below (#3324); type: ObjectContactSphereTriangleContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below; type: ObjectContactSphereTriangleContactForceUserFunction
 
         radiusSphere: deprecated since 1.12.258, removed in 2031: use sphereRadius
 
@@ -8713,11 +8713,11 @@ class ObjectContactSphereCylinder:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below (#3324); type: ObjectContactSphereCylinderContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below; type: ObjectContactSphereCylinderContactForceUserFunction
 
         visualization: visualization data, see VObjectContactSphereCylinder
 
@@ -9399,7 +9399,7 @@ class ObjectContactCylinderCylinder:
 
         cylindersLengths: the lengths of cylinder 0 and cylinder 1 along the local z axes of their markers, from :math:`-L_i/2` to :math:`L_i/2`, both > 0 [SI:m]; type: [float,float]
 
-        isHollowCylinder1: if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1 (#3334); then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1; type: bool
+        isHollowCylinder1: if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1; then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1; type: bool
 
         isCapsule0: if True, shape 0 is a capsule: cylindersLengths[0] is the length between the centers of its half spheres, so that its total length is cylindersLengths[0] + 2 cylindersRadii[0]; not together with isHollowCylinder1; type: bool
 
@@ -9409,11 +9409,11 @@ class ObjectContactCylinderCylinder:
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
 
-        rollingFriction: dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is :math:`\mu_\rho r^*` with the effective radius :math:`r^*` (#3548); type: float
+        rollingFriction: dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is :math:`\mu_\rho r^*` with the effective radius :math:`r^*`; type: float
 
         rollingViscousFriction: viscous rolling resistance [SI:s/m], the torque :math:`\mu_{\rho v} {r^*}^2 f_n \tomega_\rho`; type: float
 
-        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3548); type: float
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point; type: float
 
         frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
@@ -9423,7 +9423,7 @@ class ObjectContactCylinderCylinder:
 
         contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
 
-        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336); type: float
+        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap; type: float
 
         adhesionCoefficient: coefficient for adhesion [SI:N/m] (units in case that :math:`n_\mathrm{adh}=1`) of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0; type: float
 
@@ -9435,11 +9435,11 @@ class ObjectContactCylinderCylinder:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324); type: ObjectContactCylinderCylinderContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below; type: ObjectContactCylinderCylinderContactForceUserFunction
 
         visualization: visualization data, see VObjectContactCylinderCylinder
 
@@ -9552,7 +9552,7 @@ class ObjectContactConeCone:
 
         conesLengths: the lengths of cone 0 and cone 1 along the local z axes of their markers, both > 0 [SI:m]; type: [float,float]
 
-        isHollowCone1: if True, cone 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cone 0 is inside it: the contact is with the inner wall of cone 1 (#3334); then the data node needs 24 coordinates; checked at Assemble: the radius of cone 0 not larger than that of cone 1; type: bool
+        isHollowCone1: if True, cone 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cone 0 is inside it: the contact is with the inner wall of cone 1; then the data node needs 24 coordinates; checked at Assemble: the radius of cone 0 not larger than that of cone 1; type: bool
 
         dynamicFriction: dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
 
@@ -9564,7 +9564,7 @@ class ObjectContactConeCone:
 
         contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
 
-        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336); type: float
+        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap; type: float
 
         adhesionCoefficient: coefficient for adhesion [SI:N/m] (units in case that :math:`n_\mathrm{adh}=1`) of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0; type: float
 
@@ -9576,11 +9576,11 @@ class ObjectContactConeCone:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324); type: ObjectContactConeConeContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below; type: ObjectContactConeConeContactForceUserFunction
 
         visualization: visualization data, see VObjectContactConeCone
 
@@ -9695,7 +9695,7 @@ class ObjectContactConeTriangle:
 
         contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
 
-        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336); type: float
+        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap; type: float
 
         adhesionCoefficient: coefficient for adhesion [SI:N/m] (units in case that :math:`n_\mathrm{adh}=1`) of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0; type: float
 
@@ -9707,11 +9707,11 @@ class ObjectContactConeTriangle:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324); type: ObjectContactConeTriangleContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below; type: ObjectContactConeTriangleContactForceUserFunction
 
         visualization: visualization data, see VObjectContactConeTriangle
 
@@ -9820,7 +9820,7 @@ class ObjectContactConvexConvex:
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
 
-        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3549); type: float
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point; type: float
 
         frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
@@ -9830,7 +9830,7 @@ class ObjectContactConvexConvex:
 
         contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
 
-        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336); type: float
+        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap; type: float
 
         adhesionCoefficient: coefficient for adhesion [SI:N/m] (units in case that :math:`n_\mathrm{adh}=1`) of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0; type: float
 
@@ -9842,11 +9842,11 @@ class ObjectContactConvexConvex:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324); type: ObjectContactConvexConvexContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below; type: ObjectContactConvexConvexContactForceUserFunction
 
         visualization: visualization data, see VObjectContactConvexConvex
 
@@ -9969,7 +9969,7 @@ class ObjectContactPrimitiveConvex:
 
         contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
 
-        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336); type: float
+        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap; type: float
 
         adhesionCoefficient: coefficient for adhesion [SI:N/m] (units in case that :math:`n_\mathrm{adh}=1`) of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0; type: float
 
@@ -9981,11 +9981,11 @@ class ObjectContactPrimitiveConvex:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324); type: ObjectContactPrimitiveConvexContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below; type: ObjectContactPrimitiveConvexContactForceUserFunction
 
         visualization: visualization data, see VObjectContactPrimitiveConvex
 
@@ -10098,11 +10098,11 @@ class ObjectContactCylinderTriangle:
 
         frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
 
-        rollingFriction: dry rolling resistance coefficient [SI:1] about the axis of the cylinder; the lever arm of the rolling resistance is :math:`\mu_\rho r` (#3546); type: float
+        rollingFriction: dry rolling resistance coefficient [SI:1] about the axis of the cylinder; the lever arm of the rolling resistance is :math:`\mu_\rho r`; type: float
 
         rollingViscousFriction: viscous rolling resistance [SI:s/m], the torque :math:`\mu_{\rho v} r^2 f_n \tomega_\rho`; type: float
 
-        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3546); type: float
+        frictionStiffness: the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point; type: float
 
         frictionDamping: the damping of the bristle in stick [SI:N s/m]; type: float
 
@@ -10112,7 +10112,7 @@ class ObjectContactCylinderTriangle:
 
         contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
 
-        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336); type: float
+        contactPlasticityRatio: ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with :math:`K_2 = k_c/(1-\lambda_\mathrm{P})` from the plastic overlap :math:`\lambda_\mathrm{P}\,\delta_{max}` of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap; type: float
 
         adhesionCoefficient: coefficient for adhesion [SI:N/m] (units in case that :math:`n_\mathrm{adh}=1`) of the Edinburgh adhesive elasto-plastic model; used with contactPlasticityRatio > 0; type: float
 
@@ -10124,11 +10124,11 @@ class ObjectContactCylinderTriangle:
 
         minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact); type: float
 
-        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324); type: ObjectContactCylinderTriangleContactForceUserFunction
+        contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below; type: ObjectContactCylinderTriangleContactForceUserFunction
 
         visualization: visualization data, see VObjectContactCylinderTriangle
 
@@ -10247,7 +10247,7 @@ class ObjectJournalBearing:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        forceUserFunction: A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below (#3335); type: ObjectJournalBearingForceUserFunction
+        forceUserFunction: A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below; type: ObjectJournalBearingForceUserFunction
 
         visualization: visualization data, see VObjectJournalBearing
 
@@ -10439,9 +10439,9 @@ class ObjectJointGeneric:
 
         constrainedAxes: flag, which determines which translation (0,1,2) and rotation (3,4,5) axes are constrained; for :math:`j_i`, two values are possible: 0=free axis, 1=constrained axis; type: array_like
 
-        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
-        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -10536,9 +10536,9 @@ class ObjectJointRevoluteZ:
 
         markerNumbers: list of markers used in connector; type: ArrayMarkerIndex
 
-        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
-        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -10615,9 +10615,9 @@ class ObjectJointPrismaticX:
 
         markerNumbers: list of markers used in connector; type: ArrayMarkerIndex
 
-        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
-        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179); type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -11602,7 +11602,7 @@ class MarkerBodyRigid:
 
         bodyNumber: body number to which marker is attached to; type: ObjectIndex
 
-        localPosition: local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame (#3179); type: [float,float,float]
+        localPosition: local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame; type: [float,float,float]
 
         localHT: the frame of the marker in the body frame, as homogeneous transformation: its translation is localPosition, its rotation :math:`{}^{bm}{\Rot}` turns the marker frame against the body; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with localPosition, both must agree; type: array_like (4x4) or exudyn.HT
 
@@ -11747,7 +11747,7 @@ class MarkerNodeCoordinate:
 
         coordinate: coordinate of node to which marker is attached to; type: int
 
-        includeReferenceCoordinate: if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases (#990); type: bool
+        includeReferenceCoordinate: if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases; type: bool
 
         visualization: visualization data, see VMarkerNodeCoordinate
 
@@ -11793,7 +11793,7 @@ class MarkerNodeCoordinates:
 
         nodeNumber: node number to which marker is attached to; type: NodeIndex
 
-        includeReferenceCoordinates: if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases (#990); type: bool
+        includeReferenceCoordinates: if True (default), the values of the marker are the coordinates plus their reference values, e.g. the absolute position of a NodePoint; if False, the coordinates alone, as the displacement of a NodePoint, as for MarkerNodeCoordinate; the velocities and the Jacobian are the same in both cases; type: bool
 
         visualization: visualization data, see VMarkerNodeCoordinates
 
@@ -11837,7 +11837,7 @@ class MarkerNodeODE1Coordinate:
 
         coordinate: coordinate of node to which marker is attached to; type: int
 
-        includeReferenceCoordinate: if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases (#990); type: bool
+        includeReferenceCoordinate: if True, the value of the marker is the coordinate plus its reference value, e.g. the absolute position of a NodePoint coordinate, as for the coordinate of a NodePointGround; if False, the coordinate alone, as the displacement of a NodePoint; the velocity and the Jacobian are the same in both cases; type: bool
 
         visualization: visualization data, see VMarkerNodeODE1Coordinate
 
@@ -12137,9 +12137,9 @@ class MarkerSuperElementRigid:
 
         weightingFactors: a list of :math:`n_m` weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces; type: array_like
 
-        rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well (#3613)
+        rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well
 
-        rotationsExponentialMap: deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613); type: int; deprecated since 1.13.796, removed in 2031: leave it out: the rotation is the exponential map and its angular velocity the rate of it (#3613)
+        rotationsExponentialMap: deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613); type: int; deprecated since 1.13.796, removed in 2031: leave it out: the rotation is the exponential map and its angular velocity the rate of it
 
         useAlternativeApproach: deprecated since 1.13.796, removed in 2031: use rotationMode
 
@@ -12285,7 +12285,7 @@ class MarkerKinematicTreeRigid:
 
         linkNumber: number of link in KinematicTree to which marker is attached to; type: int
 
-        localPosition: local (link-fixed) position of marker at link :math:`n_l`, using the link (:math:`n_l`) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame (#3179); type: [float,float,float]
+        localPosition: local (link-fixed) position of marker at link :math:`n_l`, using the link (:math:`n_l`) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame; type: [float,float,float]
 
         localHT: the frame of the marker in the link frame, as homogeneous transformation: its translation is localPosition, its rotation turns the marker frame against the link; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with localPosition, both must agree; type: array_like (4x4) or exudyn.HT
 
@@ -12516,7 +12516,7 @@ class VMarkerBodyUser:
 class MarkerBodyUser:
     """A marker on any number of bodies whose position, and with providedMarkerType Position | Orientation its rotation, are computed by Python user functions from the coordinates of the nodes of these bodies, e.g. a point between several bodies or nodes, or a point of a mesh.
     
-    Loads, connectors, joints and sensors use it as a position or rigid marker; a connector or joint on it needs its Jacobian functions (#3107).
+    Loads, connectors, joints and sensors use it as a position or rigid marker; a connector or joint on it needs its Jacobian functions.
     
     Args:
         name: marker's unique name; type: str

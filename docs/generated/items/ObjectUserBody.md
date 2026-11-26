@@ -23,7 +23,7 @@ The parameters of the item; in a dictionary, its type is 'UserBody':
 | **nodeNumbers** | ArrayNodeIndex |  | [] | (symbol: $\mathbf{n}_n = [n_0,\,\ldots,\,n_n]\tp$) the nodes whose {ref}`ODE2 <ODE2>` coordinates are the coordinates of the body, in this order |
 | **parameters** | NumpyVector |  | [] | (symbol: $\pv_{par} \in \Rcal^{n_p}$) the parameters of the body - masses, lengths, stiffnesses -, passed to every user function; their meaning is defined by the user functions, see exudyn.advancedUtilities.ParameterLayout; empty by default |
 | **constantMassMatrix** | Bool |  | False | True: the mass matrix does not depend on the coordinates and the time; massMatrixUserFunction is called once, its result is kept and reused - computed again after a change of a parameter of the body or Assemble -, and the solvers treat the mass matrix as constant |
-| **massMatrixUserFunction** | ObjectUserBodyMassMatrixUserFunction |  | 0 | (symbol: $\Mm(\qv) \in \Rcal^{n\times n}$) A Python user function which computes the mass matrix; it is needed by a dynamic solver and the kinetic energy, not for a static problem (#3104) |
+| **massMatrixUserFunction** | ObjectUserBodyMassMatrixUserFunction |  | 0 | (symbol: $\Mm(\qv) \in \Rcal^{n\times n}$) A Python user function which computes the mass matrix; it is needed by a dynamic solver and the kinetic energy, not for a static problem |
 | **massIntegralUserFunction** | ObjectUserBodyMassIntegralUserFunction |  | 0 | (symbol: $\Jm_m = \int_V \rho\, \Jm_{pos}\, dV \in \Rcal^{3\times n}$) A Python user function which computes the mass integral of the position Jacobian; needed for MarkerBodyMass and the loads on it, such as LoadMassProportional (gravity) |
 | **centerOfMass** | Vector3D | 3 | [0.,0.,0.] | (symbol: $\pLocB_{COM}$) the local position of the center of mass; where MarkerBodyMass and the loads on it are drawn |
 | **forceUserFunction** | ObjectUserBodyForceUserFunction |  | 0 | (symbol: $\fv \in \Rcal^{n}$) A Python user function which computes the generalized forces on the right-hand side; zero if not given |
@@ -41,7 +41,7 @@ The parameters of `VObjectUserBody`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **graphicsData** | BodyGraphicsData |  |  | graphics data in the local coordinates of the body - the coordinates of localPosition -, drawn with every point mapped by positionUserFunction in the visualization configuration (#3064) |
+| **graphicsData** | BodyGraphicsData |  |  | graphics data in the local coordinates of the body - the coordinates of localPosition -, drawn with every point mapped by positionUserFunction in the visualization configuration |
 | **graphicsDataUserFunction** | ObjectUserBodyGraphicsDataUserFunction |  | 0 | A Python function which returns a list of graphics data in global coordinates, from the coordinates of the visualization configuration; the only drawing of the body |
 
 ## Drawing
@@ -97,7 +97,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 The object coordinates $\qv \in \Rcal^n$ are the {ref}`ODE2 <ODE2>` coordinates of its nodes, in the order of
 `nodeNumbers`. Every user function gets the reference coordinates $\qv\cRef$ (`qRef`), the total coordinates
 $\qv_{tot} = \qv\cRef + \qv$ (`qTotal`, reference plus displacement coordinates) and the velocities $\dot\qv$
-(`q_t`) of the configuration asked for, and the parameters $\pv_{par}$ of the body (#3056, #3062): a rigid body
+(`q_t`) of the configuration asked for, and the parameters $\pv_{par}$ of the body: a rigid body
 computes with $\qv_{tot}$, a finite element with the displacements $\qv_{tot} - \qv\cRef$ and its reference
 geometry from $\qv\cRef$; a function may write `q = qTotal` to keep its expressions short. All of them are
 read-only numpy arrays, the local position as well.
@@ -118,16 +118,16 @@ $$
 \Mm(\qv)\, \ddot\qv = \fv(t, \qv, \dot\qv) + \fv_{loads} \, ,
 $$
 
-with $\Mm$ from `massMatrixUserFunction` - called once and kept with `constantMassMatrix` (#3058) - and $\fv$ from `forceUserFunction` (zero without it). A static
-problem needs no mass matrix (#3104); with `timeIntegration.explicit.computeMassMatrixInversePerBody`, the
-explicit solvers take the inverse of the local mass matrix (#3120). The Jacobian of the left-hand side is computed numerically, as for every item
+with $\Mm$ from `massMatrixUserFunction` - called once and kept with `constantMassMatrix` - and $\fv$ from `forceUserFunction` (zero without it). A static
+problem needs no mass matrix; with `timeIntegration.explicit.computeMassMatrixInversePerBody`, the
+explicit solvers take the inverse of the local mass matrix. The Jacobian of the left-hand side is computed numerically, as for every item
 without an analytic one.
 
 ### Mass-proportional loads
 
 With `massIntegralUserFunction`, the body provides the mass integral of the position Jacobian,
 $\Jm_m = \int_V \rho\, \Jm_{pos}\, dV$, so that MarkerBodyMass works on it and LoadMassProportional applies the
-generalized force $\Jm_m\tp \bv$ of a load per unit mass $\bv$ (#3063); the marker and the load are drawn at
+generalized force $\Jm_m\tp \bv$ of a load per unit mass $\bv$; the marker and the load are drawn at
 `centerOfMass`. For a rigid body with mass $m$ and center of mass $\pLocB_{COM}$ it is $m$ times the position
 Jacobian at $\pLocB_{COM}$, for a finite element the integral of the shape functions times $\rho$.
 
@@ -144,7 +144,7 @@ The velocity is $\LU{0}{\vv} = \Jm_{pos} \dot\qv$, the global angular velocity
 $\LU{0}{\tomega} = \Jm_{rot} \dot\qv$ and the local one $\LU{b}{\tomega} = \LU{b0}{\Rot}\LU{0}{\tomega}$; the derivative
 of $\Jm_{pos}\tp \fv + \Jm_{rot}\tp \mv$ with respect to $\qv$, which the Jacobians of connectors need, is computed
 by central differences of the Jacobian user functions. A connector or joint on a marker of the body needs the
-position Jacobian function, and with the orientation the rotation Jacobian function, at Assemble (#3107); other
+position Jacobian function, and with the orientation the rotation Jacobian function, at Assemble; other
 markers that need a function the body is not given raise when it is evaluated, so a body with markers only on its
 nodes needs none.
 
@@ -155,13 +155,13 @@ for a rigid body its body-fixed frame, for a finite element its element coordina
 corners of the triangles, the end points of lines, the centers of spheres, circles and texts - is mapped with
 `positionUserFunction` in the visualization configuration, also by a nonlinear map, so that a deformable body is
 drawn deformed; the normals of the triangles are computed from the mapped corners, the radii of spheres and circles
-are kept (#3064). A symbolic positionUserFunction draws without calling Python. `graphicsDataUserFunction` returns
+are kept. A symbolic positionUserFunction draws without calling Python. `graphicsDataUserFunction` returns
 graphics data in global coordinates for anything else; both are drawn, and `show` switches the body off.
 
 ### User output variables
 
 With `outputVariableUserFunction`, the body provides at a local position every output variable it does not compute
-itself (#3057): the strains, curvatures, stresses, forces and torques of a user element, its potential energy,
+itself: the strains, curvatures, stresses, forces and torques of a user element, its potential energy,
 accelerations - the function gets `q_tt` -, directors, and the user types `UserType0` to `UserType3`; the list is
 that of the output variables below. The function returns an empty list for a type it does not provide, which
 raises when the type is asked for. A symbolic function distinguishes the types with

@@ -59,8 +59,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Position | $\LU{0}{\pv}_{m0}$ | current global position of position marker $m0$ |
 | Velocity | $\LU{0}{\vv}_{m0}$ | current global velocity of position marker $m0$ |
 | Displacement | $\LU{0}{\Delta\pv}=\LU{0}{\pv}_{m1} - \LU{0}{\pv}_{m0}$ | constraint drift or relative motion, if not all axes fixed |
-| Force | $\LU{0}{\fv}$ | the joint force on marker m0, in global coordinates; marker m1 gets the negative; with the ground as marker m0 the force that holds the body is $-\LU{0}{\fv}$ (#3554) |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| Force | $\LU{0}{\fv}$ | the joint force on marker m0, in global coordinates; marker m1 gets the negative; with the ground as marker m0 the force that holds the body is $-\LU{0}{\fv}$ |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointspherical)=
 ## Detailed description

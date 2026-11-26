@@ -1085,7 +1085,7 @@ def MaterialParameter(pythonName, type, defaultValue, description, group='', use
 
 def MaterialDefinition(className, members, overallDescription, active, detailedDescription='', group=''):
     """a material type or a law (#3522); active = ('any' or 'all', [parameter names]): the rule when the solid law of
-    a material type, or the law, is active - any or all of these parameters non-zero (materials.md, M8); group: the
+    a material type, or the law, is active - any or all of these parameters non-zero (docs/dev/internals/materials.md, M8); group: the
     group a law belongs to, empty for a material type"""
     for (prefix, classType) in [('Material', ClassTypeMaterial), ('Law', ClassTypeLaw)]:
         if className.startswith(prefix):

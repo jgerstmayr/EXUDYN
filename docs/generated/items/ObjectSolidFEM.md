@@ -33,7 +33,7 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **pressureFaces** | NumpyMatrixI |  | [] | the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure |
 | **pressures** | NumpyVector |  | [] | [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver |
 | **followerPressure** | Bool |  | True | True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces |
-| **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530) |
+| **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task |
 | **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law |
 | **visualization** | VObjectSolidFEM |  |  | parameters for visualization of item |
 

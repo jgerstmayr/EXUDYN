@@ -1,0 +1,11 @@
+{
+  "number": 3766,
+  "title": "Two helpers for the elastic parameters of a material",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "FEM/ngsolveInterface._ElasticParameters and materials._MaterialValues compute nearly the same from a material or from Young's modulus and Poisson's ratio; one of them should remain.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25"
+}

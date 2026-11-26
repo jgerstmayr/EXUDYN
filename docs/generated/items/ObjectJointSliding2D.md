@@ -62,9 +62,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Position |  | position vector of joint given by marker0 |
 | Velocity |  | velocity vector of joint given by marker0 |
 | SlidingCoordinate |  | global sliding coordinate along all elements; the maximum sliding coordinate is equivalent to the reference lengths of all sliding elements |
-| Force | $\LU{0}{\fv}$ | the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556); $[\lambda_0,\,\lambda_1,\,0]\tp$ with useClassicalFormulation, otherwise $\lambda_1 [-r^\prime_y,\, r^\prime_x,\, 0]\tp$ with the slope $\mathbf{r}^\prime$ of the cable, the multiplier of the normal equation times its normal (#3603) |
+| Force | $\LU{0}{\fv}$ | the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position; $[\lambda_0,\,\lambda_1,\,0]\tp$ with useClassicalFormulation, otherwise $\lambda_1 [-r^\prime_y,\, r^\prime_x,\, 0]\tp$ with the slope $\mathbf{r}^\prime$ of the cable, the multiplier of the normal equation times its normal |
 | DisplacementLocal | $[\Delta\pv\tp\tv,\;\Delta\pv\tp\nv,\;0]\tp$ | position of the sliding point on the cable relative to marker m0, $\Delta\pv$, along the unit tangent $\tv$ and the unit normal $\nv$ of the cable there: the drift of the joint |
-| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift (#565) |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointsliding2d)=
 ## Detailed description

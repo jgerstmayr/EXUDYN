@@ -1,0 +1,11 @@
+{
+  "number": 3767,
+  "title": "mbs.DeleteMaterial refuses no material that an object uses",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "mbs.DeleteMaterial deletes a material that an object still references; the object fails only at the next Assemble, with a message about an invalid material number. Deleting it should be refused with the objects that use it.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25"
+}

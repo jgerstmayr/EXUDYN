@@ -89,16 +89,16 @@ thread_local` in the functions that use them.
 ## 4. The interfaces
 
 `tools/benchmarks/userFunctionInterfaces.py` reads the signatures from the definitions (`--all` lists every user
-function); the classes say what crosses the boundary beyond `mbs`, `t` and the item number. As of 1.13.213:
+function) and prints, per signature class, the number of user functions, of those with a symbolic version and of
+distinct signatures. The classes say what crosses the boundary beyond `mbs`, `t` and the item number:
 
-| signature class | user functions | with a symbolic version | distinct signatures |
-|---|---:|---:|---:|
-| run-time vectors in, matrix out | 17 | 17 | 7 |
-| run-time vectors | 16 | 13 | 12 |
-| scalars | 12 | 12 | 6 |
-| fixed-size vectors and matrices | 8 | 8 | 5 |
-| graphics | 5 | 0 | 2 |
-| **all** | 58 | 50 | 32 |
+| signature class | what crosses |
+|---|---|
+| run-time vectors in, matrix out | a matrix of run-time size as the result |
+| run-time vectors | a `Vector` of run-time size as an argument or the result |
+| fixed-size vectors and matrices | `Vector3D`, `Matrix3D`, `Vector6D`, ... as arguments or the result |
+| scalars | scalars only |
+| graphics | a list of graphics data as the result |
 
 Without a symbolic version: the five `graphicsDataUserFunction`s, whose result is a Python dict of graphics data,
 `ObjectConnectorUser.forceUserFunction` and `postNewtonStepUserFunction`, which get Python objects of its markers, and

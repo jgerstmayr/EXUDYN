@@ -5,13 +5,13 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | document | contents |
 |---|---|
 | [symbolic.md](symbolic.md) | exudyn.symbolic inside: the recording, symbolic user functions, the flat program, the copies for the threads, Optimize, the export, exudyn.symbolics.kinematics |
-| [symbolicSystem.md](symbolicSystem.md) | the symbolic system inside: the representation, what is assembled, the composed system, the Jacobians, the interface of the solvers, the solvers |
+| [symbolicSystem.md](symbolicSystem.md) | the symbolic system inside: the representation, what is assembled, the composed system, the Jacobians, the interface of the solvers, the solvers, the export (ExportSystem, CompileExport, CompiledSystem) |
 | [userFunctions.md](userFunctions.md) | the C++/Python boundary of the user functions: the stored function, the path of a call, the threads, the cost |
 | [userItems.md](userItems.md) | what each kind of item gives the solver, how the user items are built, the rules for built-in items as recorded user items |
 | [systemUtilities.md](systemUtilities.md) | exudyn.systemUtilities: SystemQuantity, the energy, the constraint drift, the system graph |
 | [symmetricBasis.md](symmetricBasis.md) | the frame of two slope vectors, its rotation Jacobian and the variants measured |
 | [systemJacobians.md](systemJacobians.md) | the system Jacobians: the local Jacobians of the items, the connector interface, the parallel assembly, the checks, the arrays of the connector interface (FlatArray) |
-| [solvers.md](solvers.md) | the C++ solvers: the files, the classes, the step loop, the step size control, the output, the Python layer, the implicit Runge-Kutta solvers |
+| [solvers.md](solvers.md) | the C++ solvers: the files, the classes, the step loop, the step size control, the output, the solution in memory (SolutionStorage), the Python layer, the implicit Runge-Kutta solvers, the Python solvers on the symbolic system |
 | [contactPrimitives.md](contactPrimitives.md) | the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing |
 | [robotics.md](robotics.md) | exudyn.robotics inside: the files, Robot and its two models, the control, the kinematic chain in C++ and Python, the inverse kinematics, the trajectories, the URDF import and the inertias, the models and their data |
 | [robotPlanning.md](robotPlanning.md) | path planning and navigation of robots: the collision shapes and the check in C++, RRT-Connect, the trajectory along a path, the occupancy grid |
@@ -26,6 +26,13 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [contactFriction.md](contactFriction.md) | rolling and drilling resistance and the bristle stiffness of the contact objects: which objects, the laws, the data coordinates, the decisions, the tests |
 | [constraintForces.md](constraintForces.md) | the reaction forces of the constraints and joints: from the Lagrange multipliers, the marker, the frame, the sign, static and dynamic solvers |
 | [raytracer.md](raytracer.md) | the raytracer: one image, the grid and its traversal, one ray, shadows (samples, adaptive probes, transmission, the shadow map), threads, the settings it reads, measurements, decisions |
+| [curves.md](curves.md) | the curve markers inside: EGeometry::Curve and its segments, the marker interface with the coordinates of a segment, MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve, the segment as a state of the user, ObjectJointCurve, the closest points, the tube contacts, the decisions, the tests |
+| [surfaces.md](surfaces.md) | the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the decisions, the tests |
+| [interfaceElements.md](interfaceElements.md) | the interface elements inside: GetInterface and the polynomial fields, the FlexibleIE and PolynomialIE modes, MarkerSuperElementInterface, ObjectJointInterface, ObjectConnectorInterfaceSpringDamper as a layer, InterfaceQuadrature, the decisions, the tests |
+| [materials.md](materials.md) | the material items inside: CMaterial and MainMaterial, the dictionary interface, the generated classes and pages, active groups and the change counter, the beam and plate sections, the section helpers and standard materials of exudyn.materials, the decisions |
+| [femPackage.md](femPackage.md) | the package exudyn.FEM inside: the modules, FEMinterface of mixins, the dependency rules, the matrices from ObjectSolidFEM, the TET10 interface weights, the material arguments, the two ways to add a reduced body, the decisions |
+| [ancfBeam.md](ancfBeam.md) | ObjectANCFBeam inside: the kernel for 2 or 3 nodes, the deformations of the slopes, the Jacobian by nested AD, the integration rules, the stress-free reference, the tests |
+| [diagnostics.md](diagnostics.md) | exudyn.diagnostics inside: the categories, counts and records, events from threads, PyWarning and diagnostics.Warn as one path, the deprecations, the suppression, the baseline of the test runners |
 | [scope.md](scope.md) | the scopes of the render window: the settings, one list of primitives for OpenGL and the raytracer, the static graphics, the locks |
 
 ```{toctree}
@@ -55,4 +62,11 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/contactFriction
 /docs/dev/internals/constraintForces
 /docs/dev/internals/raytracer
+/docs/dev/internals/curves
+/docs/dev/internals/surfaces
+/docs/dev/internals/interfaceElements
+/docs/dev/internals/materials
+/docs/dev/internals/femPackage
+/docs/dev/internals/ancfBeam
+/docs/dev/internals/diagnostics
 ```

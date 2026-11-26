@@ -364,7 +364,7 @@ def _OutputShape(expression):
 
 def _StepCode(name, functionName, results, withP, eulerParameterNodes):
     """the C++ of the explicit steps: the accelerations, the projection of the Euler parameters, a step of explicit
-    Euler and of RK4, and a simulation of steps (#3520, D7 of the design)"""
+    Euler and of RK4, and a simulation of steps (#3520, docs/dev/internals/symbolicSystem.md section 7)"""
     ltgEP = [i for node in eulerParameterNodes for i in node['ltg']]
     resultArguments = 'f.data(), values.data()' if results[0] == 'ODE2RHS' else 'values.data(), f.data()'
     return '''

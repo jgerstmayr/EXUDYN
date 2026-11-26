@@ -118,7 +118,7 @@ but with all parameters):
 - a user law in C++ or symbolic, evaluated per contact point (vectorized over all points of a kind).
 
 The material table gives the parameters per pair; defaults from the two materials (e.g. the effective modulus).
-Materials as items (`materials.md`, RG22.3) may give the elastic constants.
+Materials as items (`docs/dev/internals/materials.md`) may give the elastic constants.
 
 ## 7. Time integration
 

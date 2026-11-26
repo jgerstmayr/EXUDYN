@@ -25,7 +25,7 @@ force is based on the coefficient of restitution: the impact models `ContactImpa
 `GonthierCarvalhoMartins` (parameter `impactModel`) have a damping that vanishes with the penetration, see
 [ContactImpactModel](#sec-contactimpactmodel). `ObjectContactCurveCircles` switches its contact regions by the
 geometry as well, after each Newton iteration; GeneralContact switches its sphere-sphere and sphere-triangle contacts
-by a pressing force instead, unless `keepContactWhilePenetrating` is True (#904).
+by a pressing force instead, unless `keepContactWhilePenetrating` is True.
 
 ## The data node and the active set
 
@@ -34,7 +34,7 @@ The contact state is discontinuous. A contact - except `ObjectJournalBearing`, w
 and the impact velocity, for each contact point. During the Newton iterations of a step, contact and friction
 regime are those of the data node; the post Newton step updates them, and the solver repeats the step where they
 changed (active set strategy), with a new Jacobian for the modified Newton method
-(`discontinuous.updateJacobianAfterSwitch`, #3574).
+(`discontinuous.updateJacobianAfterSwitch`).
 
 (sec-contact-friction)=
 ## Sliding friction, bristle, rolling and drilling resistance

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-16  00:52:40 (last modified)
+* @date         2026-11-26  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -29,7 +29,7 @@ class CObjectMassPointParameters // AUTO:
 public: // AUTO:
     Real mass;                                    //!< AUTO: must be >= 0; mass [SI:kg] of mass point
     Index nodeNumber;                             //!< AUTO: node number (type NodeIndex) for mass point
-    bool activeBody;                              //!< AUTO: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527)
+    bool activeBody;                              //!< AUTO: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node
     //! AUTO: default constructor with parameter initialization
     CObjectMassPointParameters()
     {

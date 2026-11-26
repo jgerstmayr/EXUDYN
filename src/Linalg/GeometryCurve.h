@@ -2,7 +2,7 @@
 * @brief		A curve in 3D of polynomial and screw segments: position, frame and their derivatives by the curve
 *				parameter, boxes, the closest point, the switch of the active segment
 * @details		Details:
-*				- design: docs/dev/design/curveMarkers.md, sections 4.1 to 4.3 and 4.5
+*				- internals: docs/dev/internals/curves.md, sections 2 and 3
 *				- a curve is a sequence of segments, segment i on the parameter range [sStart_i, sStart_i + length_i],
 *				  starting at s = 0; given by a matrix with one row per segment, [type, length, data...]:
 *				  type 3 or 5: a cubic or quintic polynomial in Bernstein form, the n+1 control points of the position
@@ -16,7 +16,7 @@
 *				- a segment is evaluated at any s, also beyond its ends: the polynomial and the screw are continued;
 *				  the director must not be parallel to the tangent
 *				- the user (a joint, a contact) keeps the segment as a state and switches it after the Newton iteration
-*				  with SwitchSegment, never inside it (curveMarkers.md section 4.5)
+*				  with SwitchSegment, never inside it (internals/curves.md section 5)
 *
 * @author		Gerstmayr Johannes
 * @date			2026-11-22

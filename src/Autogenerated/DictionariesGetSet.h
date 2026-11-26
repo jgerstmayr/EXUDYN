@@ -233,7 +233,7 @@ inline py::dict GetDictionaryWithTypeInfo(const SolutionFileSettings& data) {
     d["value"] = data.writePeriod;
     d["type"] = "UReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "time span (period), determines how often the solution file is written during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step by the state interpolated between its start and its end (#3286): the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities, the velocities by its derivative, the others linear, the data coordinates of the end of the step; 0 writes every step";
+    d["description"] = "time span (period), determines how often the solution file is written during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step by the state interpolated between its start and its end: the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities, the velocities by its derivative, the others linear, the data coordinates of the end of the step; 0 writes every step";
     structureDict["writePeriod"] = d;
 
     return structureDict;
@@ -313,7 +313,7 @@ inline py::dict GetDictionaryWithTypeInfo(const SolutionSensorsSettings& data) {
     d["value"] = data.writePeriod;
     d["type"] = "UReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "time span (period), determines how often the sensor output is written to file or internal storage during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step from the state interpolated as for solution.file.writePeriod (#3286); 0 writes every step";
+    d["description"] = "time span (period), determines how often the sensor output is written to file or internal storage during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step from the state interpolated as for solution.file.writePeriod; 0 writes every step";
     structureDict["writePeriod"] = d;
 
     return structureDict;
@@ -520,7 +520,7 @@ inline py::dict GetDictionaryWithTypeInfo(const NumericalDifferentiationSettings
     d["value"] = data.constraintReactionDerivative;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the derivative of the reaction forces \\Cm_{\\qv}\\tp \\tlambda of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint (#3201)";
+    d["description"] = "True: the derivative of the reaction forces \\Cm_{\\qv}\\tp \\tlambda of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint";
     structureDict["constraintReactionDerivative"] = d;
 
     d = py::dict(); //reset local dict
@@ -528,7 +528,7 @@ inline py::dict GetDictionaryWithTypeInfo(const NumericalDifferentiationSettings
     d["value"] = data.doSystemWideDifferentiation;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the whole Jacobian by numerical differentiation - the ABRV:ODE2, ABRV:ODE1 and algebraic equations by all coordinates -, for comparison and for dependencies outside the coordinates of the items, such as a user function reading a sensor; slow for larger systems; False: the Jacobian of each object, analytic, by automatic differentiation or numerical by its own coordinates (#3205)";
+    d["description"] = "True: the whole Jacobian by numerical differentiation - the ABRV:ODE2, ABRV:ODE1 and algebraic equations by all coordinates -, for comparison and for dependencies outside the coordinates of the items, such as a user function reading a sensor; slow for larger systems; False: the Jacobian of each object, analytic, by automatic differentiation or numerical by its own coordinates";
     structureDict["doSystemWideDifferentiation"] = d;
 
     d = py::dict(); //reset local dict
@@ -614,7 +614,7 @@ inline py::dict GetDictionaryWithTypeInfo(const DiscontinuousSettings& data) {
     d["value"] = data.updateJacobianAfterSwitch;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "if True, the modified Newton method updates the Jacobian for the next discontinuous iteration when an object - a contact, friction, a switching connector - reports that its state switched; False keeps the Jacobian of the previous state, which may need more iterations (#3574)";
+    d["description"] = "if True, the modified Newton method updates the Jacobian for the next discontinuous iteration when an object - a contact, friction, a switching connector - reports that its state switched; False keeps the Jacobian of the previous state, which may need more iterations";
     structureDict["updateJacobianAfterSwitch"] = d;
 
     d = py::dict(); //reset local dict
@@ -829,7 +829,7 @@ inline py::dict GetDictionaryWithTypeInfo(const GeneralizedAlphaSettings& data) 
     d["value"] = data.checkConstraintDrift;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: every constraintDriftCheckPeriod steps, the solver evaluates the position-level constraints - their drift, which grows with velocity-level (index 2) constraints, useIndex2Constraints and the solver TrapezoidalIndex2; a warning names the item once the drift exceeds 0.001 constraintDriftTolerance, the solver stops with an exception above constraintDriftTolerance, the largest drift is in the output of the solver; SolveDynamic switches it on for the solver TrapezoidalIndex2 (its argument index2CheckConstraints); see [](#sec-solver-constraintdrift) (#565)";
+    d["description"] = "True: every constraintDriftCheckPeriod steps, the solver evaluates the position-level constraints - their drift, which grows with velocity-level (index 2) constraints, useIndex2Constraints and the solver TrapezoidalIndex2; a warning names the item once the drift exceeds 0.001 constraintDriftTolerance, the solver stops with an exception above constraintDriftTolerance, the largest drift is in the output of the solver; SolveDynamic switches it on for the solver TrapezoidalIndex2 (its argument index2CheckConstraints); see [](#sec-solver-constraintdrift)";
     structureDict["checkConstraintDrift"] = d;
 
     d = py::dict(); //reset local dict
@@ -837,7 +837,7 @@ inline py::dict GetDictionaryWithTypeInfo(const GeneralizedAlphaSettings& data) 
     d["value"] = data.checkInitialConstraints;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: at the start of the time integration, the constraints are evaluated with the initial positions and with the initial velocities; if the largest residual exceeds initialConstraintsTolerance, a warning names the item - inconsistent initial conditions give large constraint forces and oscillations in the first steps; the residuals are in the output of the solver; False: no check and no warning; see [](#sec-solver-initialconstraints) (#2234)";
+    d["description"] = "True: at the start of the time integration, the constraints are evaluated with the initial positions and with the initial velocities; if the largest residual exceeds initialConstraintsTolerance, a warning names the item - inconsistent initial conditions give large constraint forces and oscillations in the first steps; the residuals are in the output of the solver; False: no check and no warning; see [](#sec-solver-initialconstraints)";
     structureDict["checkInitialConstraints"] = d;
 
     d = py::dict(); //reset local dict
@@ -909,7 +909,7 @@ inline py::dict GetDictionaryWithTypeInfo(const GeneralizedAlphaSettings& data) 
     d["value"] = data.projectInitialVelocities;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: initial velocities that do not fulfill the constraints are projected onto them, \\dot \\qv_0 \\leftarrow \\dot \\qv_0 + \\Delta \\dot \\qv with \\Mm \\Delta \\dot \\qv + \\Cm_q\\tp \\tmu = \\Null, \\Cm_q \\Delta \\dot \\qv = -\\gv_v, the change of least kinetic energy that makes the velocity-level constraints \\gv_v zero; the initial positions are not changed (#2234)";
+    d["description"] = "True: initial velocities that do not fulfill the constraints are projected onto them, \\dot \\qv_0 \\leftarrow \\dot \\qv_0 + \\Delta \\dot \\qv with \\Mm \\Delta \\dot \\qv + \\Cm_q\\tp \\tmu = \\Null, \\Cm_q \\Delta \\dot \\qv = -\\gv_v, the change of least kinetic energy that makes the velocity-level constraints \\gv_v zero; the initial positions are not changed";
     structureDict["projectInitialVelocities"] = d;
 
     d = py::dict(); //reset local dict
@@ -1023,7 +1023,7 @@ inline py::dict GetDictionaryWithTypeInfo(const ExplicitIntegrationSettings& dat
     d["value"] = data.eliminateConstraints;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models): the coordinate is set to the value of the constraint equation in every stage and step (#3240). False: incompatible constraints are ignored (BE CAREFUL)!";
+    d["description"] = "True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models): the coordinate is set to the value of the constraint equation in every stage and step. False: incompatible constraints are ignored (BE CAREFUL)!";
     structureDict["eliminateConstraints"] = d;
 
     d = py::dict(); //reset local dict
@@ -1208,7 +1208,7 @@ inline py::dict GetDictionaryWithTypeInfo(const TimeIntegrationSettings& data) {
     d["value"] = data.errorEstimate;
     d["type"] = "String";
     d["size"] = std::vector<int>{1};
-    d["description"] = "the error estimate of the automatic step size of the implicit Runge-Kutta solvers (TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3, Radau5): 'oneStep', against the trapezoidal rule of the first and the last stage, of order 3; 'twoSteps', the quadrature of the method against the polynomial through the stage velocities of the previous and this step, of the order of the method; 'default', twoSteps for the Runge-Kutta methods and oneStep for TrapezoidalGGL (#3287); the argument errorEstimate of the solvers of exudyn.symbolics.advancedSolvers";
+    d["description"] = "the error estimate of the automatic step size of the implicit Runge-Kutta solvers (TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3, Radau5): 'oneStep', against the trapezoidal rule of the first and the last stage, of order 3; 'twoSteps', the quadrature of the method against the polynomial through the stage velocities of the previous and this step, of the order of the method; 'default', twoSteps for the Runge-Kutta methods and oneStep for TrapezoidalGGL; the argument errorEstimate of the solvers of exudyn.symbolics.advancedSolvers";
     structureDict["errorEstimate"] = d;
 
     d = py::dict(); //reset local dict
@@ -1781,7 +1781,7 @@ inline py::dict GetDictionaryWithTypeInfo(const Parallel& data) {
     d["value"] = data.multithreadedLowerLimitResiduals;
     d["type"] = "PInt";
     d["size"] = std::vector<int>{1};
-    d["description"] = "compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads (#3494); flag is copied into MainSystem internal flag at InitializeSolverData(...)";
+    d["description"] = "compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads; flag is copied into MainSystem internal flag at InitializeSolverData(...)";
     structureDict["multithreadedLowerLimitResiduals"] = d;
 
     d = py::dict(); //reset local dict
@@ -2140,7 +2140,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
     d["value"] = data.iconBarAndControlsInImages;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes (#3400)";
+    d["description"] = "True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes";
     structureDict["iconBarAndControlsInImages"] = d;
 
     d = py::dict(); //reset local dict
@@ -2148,7 +2148,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
     d["value"] = data.iconBarFoldDistance;
     d["type"] = "UFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in (#3026)";
+    d["description"] = "distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in";
     structureDict["iconBarFoldDistance"] = d;
 
     d = py::dict(); //reset local dict
@@ -2156,7 +2156,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
     d["value"] = data.iconBarScaling;
     d["type"] = "PFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar (#3026)";
+    d["description"] = "size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar";
     structureDict["iconBarScaling"] = d;
 
     d = py::dict(); //reset local dict
@@ -2164,7 +2164,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
     d["value"] = data.iconBarStartTime;
     d["type"] = "UInt";
     d["size"] = std::vector<int>{1};
-    d["description"] = "time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True (#3396)";
+    d["description"] = "time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True";
     structureDict["iconBarStartTime"] = d;
 
     d = py::dict(); //reset local dict
@@ -2172,7 +2172,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
     d["value"] = data.iconBarTimeout;
     d["type"] = "UInt";
     d["size"] = std::vector<int>{1};
-    d["description"] = "time in milliseconds the icon bar stays after the mouse left it, before it folds out (#3026)";
+    d["description"] = "time in milliseconds the icon bar stays after the mouse left it, before it folds out";
     structureDict["iconBarTimeout"] = d;
 
     d = py::dict(); //reset local dict
@@ -3090,7 +3090,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsBodies& data) {
     d["value"] = data.deformationScaleFactor;
     d["type"] = "float";
     d["size"] = std::vector<int>{1};
-    d["description"] = "global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it (#1813); and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions";
+    d["description"] = "global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions";
     structureDict["deformationScaleFactor"] = d;
 
     d = py::dict(); //reset local dict
@@ -3674,7 +3674,7 @@ inline void SetDictionary(VSettingsTraces& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsScopes& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "The look of all scopes of all views, see VSettingsScope (#3237, #3251): their colors, line width and font size.";
+    structureDict["structureDescription"] = "The look of all scopes of all views, see VSettingsScope: their colors, line width and font size.";
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = EPyUtils::ToPythonMember(data.axesColor);
@@ -3816,7 +3816,7 @@ inline void SetDictionary(VSettingsSensors& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsContactShow& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True (#3340)";
+    structureDict["structureDescription"] = "Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True";
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.cones;
@@ -3884,7 +3884,7 @@ inline void SetDictionary(VSettingsContactShow& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsContactColor& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible (#3340)";
+    structureDict["structureDescription"] = "The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible";
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = EPyUtils::ToPythonMember(data.cones);
@@ -3984,7 +3984,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsContact& data) {
     d["value"] = data.contactForcesRadius;
     d["type"] = "UFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow (#3339)";
+    d["description"] = "radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow";
     structureDict["contactForcesRadius"] = d;
 
     d = py::dict(); //reset local dict
@@ -4254,7 +4254,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsScene& data) {
     d["value"] = EPyUtils::ToPythonMember(data.hideMbs);
     d["type"] = "IndexArray";
     d["size"] = std::vector<int>{-1};
-    d["description"] = "the numbers of the systems (as in SC.GetSystem(i), in the order of SC.AddSystem) whose graphics this view does not show: their faces, edges, lines, texts and shadows, the sensor traces of traces.sensorsMbsNumber, the zoom of this view and the raytracer image of this view leave them out; numbers without a system are ignored; e.g. [1] to show only mbs 0 in a view (#3442)";
+    d["description"] = "the numbers of the systems (as in SC.GetSystem(i), in the order of SC.AddSystem) whose graphics this view does not show: their faces, edges, lines, texts and shadows, the sensor traces of traces.sensorsMbsNumber, the zoom of this view and the raytracer image of this view leave them out; numbers without a system are ignored; e.g. [1] to show only mbs 0 in a view";
     structureDict["hideMbs"] = d;
 
     d = py::dict(); //reset local dict
@@ -4342,7 +4342,7 @@ inline void SetDictionary(VSettingsScene& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsScope& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with `window.showScopes` (#3237). The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with `storeInternal=True` have them. Colors, line width and font size are common to all scopes, in `sensors.scopes` (#3251).";
+    structureDict["structureDescription"] = "A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with `window.showScopes`. The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with `storeInternal=True` have them. Colors, line width and font size are common to all scopes, in `sensors.scopes`.";
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.location;
@@ -4525,7 +4525,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsWindow& data) {
     d["value"] = data.showIconBar;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout (#3026)";
+    d["description"] = "True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout";
     structureDict["showIconBar"] = d;
 
     d = py::dict(); //reset local dict
@@ -4549,7 +4549,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsWindow& data) {
     d["value"] = data.showRuler;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5' (#2244)";
+    d["description"] = "True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5'";
     structureDict["showRuler"] = d;
 
     d = py::dict(); //reset local dict
@@ -4557,7 +4557,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsWindow& data) {
     d["value"] = data.showScopes;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: show the scopes `scope0`, `scope1` and `scope2` of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar (#3237)";
+    d["description"] = "True: show the scopes `scope0`, `scope1` and `scope2` of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar";
     structureDict["showScopes"] = d;
 
     d = py::dict(); //reset local dict
@@ -4902,7 +4902,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsRaytracerAdvanced& data
     d["value"] = EPyUtils::ToPythonMember(data.backFaceColor);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{4};
-    d["description"] = "if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark (#3275); 0: drawn as the front";
+    d["description"] = "if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front";
     structureDict["backFaceColor"] = d;
 
     d = py::dict(); //reset local dict
@@ -5087,7 +5087,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsRaytracer& data) {
     d["value"] = data.numberOfThreads;
     d["type"] = "UInt";
     d["size"] = std::vector<int>{1};
-    d["description"] = "Number of CPU-threads (max: 256) used by the raytracer; 0: the number of logical processors of the computer, which is the fastest choice in general (#3445); the threads belong to the raytracer alone, so it renders in parallel also while a solver runs and from the renderer thread (#3438)";
+    d["description"] = "Number of CPU-threads (max: 256) used by the raytracer; 0: the number of logical processors of the computer, which is the fastest choice in general; the threads belong to the raytracer alone, so it renders in parallel also while a solver runs and from the renderer thread";
     structureDict["numberOfThreads"] = d;
 
     d = py::dict(); //reset local dict
@@ -5604,7 +5604,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGL& data) {
     d["value"] = data.showTextures;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the triangles of a TriangleList with a texture are drawn with it, by OpenGL and by the raytracer; False: with the colors of their points (#3032)";
+    d["description"] = "True: the triangles of a TriangleList with a texture are drawn with it, by OpenGL and by the raytracer; False: with the colors of their points";
     structureDict["showTextures"] = d;
 
     d = py::dict(); //reset local dict

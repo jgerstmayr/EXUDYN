@@ -3,7 +3,7 @@
 * @details      Details:
 *               - the surface (EGeometry::Surface) is built from the parameter patches when the parameters change
 *               - ComputeSurfaceData evaluates it at a patch and (u, v) and moves it with the marker underneath, whose
-*                 position, rotation, velocities and Jacobians it takes (surfaceMarkers.md section 2)
+*                 position, rotation, velocities and Jacobians it takes (internals/surfaces.md section 4)
 *               - the closest point in the frame of the marker underneath
 *
 * @author       Gerstmayr Johannes

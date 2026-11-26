@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-14  23:51:20 (last modified)
+* @date         2026-11-26  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -41,8 +41,8 @@ public: // AUTO:
     Index nodeNumber;                             //!< AUTO: node number (type NodeIndex) of GenericODE2 node containing the coordinates for the kinematic tree; \f$n\f$ being the number of minimal coordinates
     Vector3D gravity;                             //!< AUTO: gravity vector in inertial coordinates; used to simply apply gravity as LoadMassProportional is not available for KinematicTree
     Vector3D baseOffset;                          //!< AUTO: offset vector for base, in global coordinates; with a floating base in the coordinates of the base node
-    bool jacobianMassMatrixDerivative;            //!< AUTO: True: the ODE2 Jacobian of the tree contains the derivative of \f$\Mm(\qv)\,\ddot\qv\f$ by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items (#3211)
-    Index baseNodeNumber;                         //!< AUTO: node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame (#1549)
+    bool jacobianMassMatrixDerivative;            //!< AUTO: True: the ODE2 Jacobian of the tree contains the derivative of \f$\Mm(\qv)\,\ddot\qv\f$ by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items
+    Index baseNodeNumber;                         //!< AUTO: node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame
     JointTypeList jointTypes;                     //!< AUTO: joint types of kinematic Tree joints, using exu.JointType, like exu.JointType.RevoluteZ; must be always set
     ArrayIndex linkParents;                       //!< AUTO: index of parent joint/link; if no parent exists, the value is \f$-1\f$; by default, \f$p_0=-1\f$ because the \f$i\f$th parent index must always fulfill \f$p_i<i\f$; must be always set
     Matrix3DList jointTransformations;            //!< AUTO: list of constant joint transformations from parent joint coordinates \f$p_0\f$ to this joint coordinates \f$j_0\f$; this allows to adjust the orientation of the joint axes (but it does not affect the joint offset); if no parent exists (\f$-1\f$), the base coordinate system \f$0\f$ is used; must be always set

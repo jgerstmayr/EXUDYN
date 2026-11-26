@@ -10,15 +10,9 @@ commit workflow in [WORKFLOW.md](WORKFLOW.md), naming and file headers in
 
 ## Why it looks like this
 
-The C++ side follows four principles, in this order of priority:
-
-1. **developer-friendly**  — first, because a formulation that cannot be implemented without a
-   fight does not get implemented correctly;
-2. **error minimization**;
-3. **user-friendliness**;
-4. **efficiency**.
-
-What follows from that order: the basic libraries are slim and extensively tested rather than
+The C++ side follows the four principles of [CODING_STYLE.md](CODING_STYLE.md#1-general-rules), in their order of
+priority - developer-friendly, error minimization, user-friendliness, efficiency. What follows from that order: the
+basic libraries are slim and extensively tested rather than
 general; new program parts get unit tests while they are written (LEST for C++, the test models
 for everything above); parallelization classes exist, but the assumption behind them is a
 multi-core processor with one main memory, so the gain is in what stays inside the caches, and
@@ -33,12 +27,9 @@ Python builds a **dictionary**, the C++ side validates it and constructs an item
 string**. There is no per-class binding for items, which is why a new item needs no new pybind11
 code — and why compiled user plugins are possible at all.
 
-Stated design priorities, in order: **developer-friendly, error minimization, user-friendliness,
-efficiency**. Efficiency last is not an accident — see `introduction.tex`, "Focus of the C++ code".
-
 ## Items: the central abstraction
 
-An **item** is one of five kinds: **node, object, marker, load, sensor**.
+An **item** is one of six kinds: **node, object, marker, load, sensor, material**.
 
 - **Nodes** carry coordinates — the degrees of freedom. They have no mass and no stiffness.
 - **Objects** are everything with behaviour: *bodies* (ground = no node, simple body = one node,
@@ -48,6 +39,9 @@ An **item** is one of five kinds: **node, object, marker, load, sensor**.
   body. `Load → Marker → Node` and `Body1 → Marker1 → Joint → Marker2 → Body2`.
 - **Loads** apply forces/torques through markers.
 - **Sensors** observe, with only weak influence on the system.
+- **Materials** hold the density and the laws of a material - solid, damping, thermal expansion, plasticity,
+  viscoelasticity - for the finite elements that refer to them by a `MaterialIndex` (`mbs.AddMaterial`). They have
+  no coordinates, no equations and no graphics.
 
 Coordinates are **redundant** (not minimal), and constraints add Lagrange multipliers
 automatically. Index conventions — 0-based in both languages, 3D by default with a `2D` suffix for
@@ -55,7 +49,7 @@ planar items — are in [CODING_STYLE.md](CODING_STYLE.md#6-item-and-dimensional
 
 ## The three-fold split: `C` / `Main` / `Visualization`
 
-Every item kind exists three times, and this is the single most important structural fact:
+Every item kind exists three times - the materials twice, see below -, and this is the single most important structural fact:
 
 ```
                      ┌───────────────────────────────────────────────┐
@@ -76,8 +70,15 @@ Visible directly in `src/System/`:
 | marker | `CMarker.h` | `MainMarker.h` | `VisualizationMarker.h` |
 | load | `CLoad.h` | `MainLoad.h` | `VisualizationLoad.h` |
 | sensor | `CSensor.h` | `MainSensor.h` | `VisualizationSensor.h` |
+| material | `CMaterial.h` | `MainMaterial.h` | none |
 
 `CObject` has two specialisations: **`CObjectBody.h`** and **`CObjectConnector.h`**.
+
+**Materials differ** from the other kinds: there is one hand-written `CMaterial` and one `MainMaterial` for all
+material types, not a generated class per type, and no visualization. The material types are defined in
+`definitions/itemDefsMaterials.py`; `tools/generators/materialEmitter.py` writes their Python classes and reference
+pages only. `MainMaterial` converts the dictionary of a type into `CMaterial`, whose change counter lets an object
+that precomputes from the material see that it changed.
 
 **Why it matters:** the `C*` half is what runs inside the time-integration loop, so it holds no
 Python state and does no management work. Everything not needed during computation — Python
@@ -152,21 +153,10 @@ item invalidates the mapping.
 
 ## Solvers
 
-Structure is documented in [docs/manual/solver.md](../manual/solver.md) ("General solver
-structure"), not in the introduction. The shape is a template method:
-
-```
-SolveSystem()
-   ├── InitializeSolver()
-   │      PreInitializeSolverSpecific → InitializeSolverOutput → InitializeSolverPreChecks
-   │      → InitializeSolverData → InitializeSolverInitialConditions → PostInitializeSolverSpecific
-   ├── SolveSteps()          loop over time / load steps
-   │      └── Newton iteration, with a discontinuous-iteration outer loop for contact/friction
-   └── FinalizeSolver()
-```
-
-`CSolverBase` holds the common machinery; `CSolverStatic`, `CSolverExplicitTimeInt`,
-`CSolverImplicitSecondOrderTimeInt` and `CSolverImplicitRungeKutta` fill in the specifics.
+`CSolverBase` holds the common machinery - `SolveSystem()` as a template method of initialization, the step loop with
+Newton and the discontinuous iteration, and finalization - and the static, explicit, implicit second-order and
+implicit Runge-Kutta solvers fill in the specifics: [internals/solvers.md](internals/solvers.md); the flow charts are
+in the user manual, [solver.md](../manual/solver.md), *General solver structure*.
 
 ## Experimental features: `PyExperimental`
 
@@ -188,6 +178,6 @@ which is exactly the wrong conclusion.
 | understand the time loop | `src/Solver/CSolverImplicitSecondOrder.cpp` |
 | debug Python→C++ | VS2022, `Debug|x64`, breakpoint in a `ComputeODE2LHS` |
 
-Those four overview diagrams are in the user manual: the module overview and the C++ module in
-`docs/manual/introduction.md`, `systemData` and the interaction of items in the same chapter. They
-are TikZ in `docs/figures/tikz/`, compiled into a PDF and an SVG by `exudev figures`.
+Four overview diagrams of the code are in the user manual, `docs/manual/introduction.md`: the modules of Exudyn,
+the C++ module, `systemData` and the interaction of the items. They are TikZ in `docs/figures/tikz/`, compiled into
+a PDF and an SVG by `exudev figures`.

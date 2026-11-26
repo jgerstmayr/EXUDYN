@@ -3,7 +3,7 @@
 * @details      Details:
 *               - the curve parameter s is the start-of-step value of the data node plus the change in the step, the
 *                 algebraic coordinate 0, as ObjectJointSliding; the active segment is in the data node and is
-*                 switched only in PostNewtonStep (curveMarkers.md sections 4.4, 4.5)
+*                 switched only in PostNewtonStep (internals/curves.md section 5)
 *               - the reaction forces are those of the constraints, without the equation of s
 *
 * @author       Gerstmayr Johannes

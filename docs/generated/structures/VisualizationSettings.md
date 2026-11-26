@@ -31,11 +31,11 @@ VSettingsGeneral has the following items:
 | `cylinderTiling` | PInt | 16 | global number of segments for cylinders; if smaller than 2, 2 segments are used (flat); also around the rope of a reeving system and the wire of a spring drawn as a tube; the disc of ObjectJointRollingDisc and ObjectConnectorRollingDiscPenalty, large compared to the joint, takes 4 times as many; space curves use connectors.curveTiling |
 | `displayScaleFactor` | PFloat | 1. | factor on the texts of the render window, multiplied with the display scaling of the system (monitor scaling, e.g. 150 percent on Windows, fractional scaling on Linux), which GLFW reads (glfwGetWindowContentScale; on Linux from GLFW 3.3.6 on) and follows when it changes; acts while the renderer runs; the dialogs are scaled with dialogs.fontScaling |
 | `graphicsUpdateInterval` | UFloat | 0.1 | interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed |
-| `iconBarAndControlsInImages` | bool | False | True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes (#3400) |
-| `iconBarFoldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in (#3026) |
-| `iconBarScaling` | PFloat | 0.7 | size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar (#3026) |
-| `iconBarStartTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True (#3396) |
-| `iconBarTimeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out (#3026) |
+| `iconBarAndControlsInImages` | bool | False | True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes |
+| `iconBarFoldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in |
+| `iconBarScaling` | PFloat | 0.7 | size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar |
+| `iconBarStartTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True |
+| `iconBarTimeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out |
 | `limitWindowToScreenSize` | bool | True | True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize |
 | `minSceneSize` | PFloat | 0.01 | minimum scene size for initial scene size and for autoFitScene: a scene of points (drawn in pixels) and texts has no size; reduce it for models smaller than it, see [](#sec-renderer-modelsize); SET GREATER THAN ZERO |
 | `pointSize` | PFloat | 0.01 | global point size (absolute) |
@@ -234,7 +234,7 @@ VSettingsBodies has the following items:
 | `shells` | VSettingsShells |  | visualization settings for plates and shells |
 | `defaultColor` | Float4 | [0.3,0.3,1.,1.] | default RGBA color for bodies; 4th value is alpha-transparency |
 | `defaultSize` | Float3 | [1.,1.,1.] | global body size of xyz-cube |
-| `deformationScaleFactor` | float | 1 | global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it (#1813); and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions |
+| `deformationScaleFactor` | float | 1 | global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions |
 | `show` | bool | True | flag to decide, whether the bodies are shown |
 | `showNumbers` | bool | False | flag to decide, whether the body(=object) number is shown |
 
@@ -357,7 +357,7 @@ VSettingsTraces has the following items:
 (sec-vsettingsscopes)=
 ### VSettingsScopes
 
-The look of all scopes of all views, see VSettingsScope (#3237, #3251): their colors, line width and font size.
+The look of all scopes of all views, see VSettingsScope: their colors, line width and font size.
 
 Reached as `SC.visualizationSettings.sensors.scopes`.
 
@@ -390,7 +390,7 @@ VSettingsSensors has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `scopes` | VSettingsScopes |  | the look of all scopes: colors, line width and font size; what each scope plots and where is in `view0.window.scope0`, ... (#3251) |
+| `scopes` | VSettingsScopes |  | the look of all scopes: colors, line width and font size; what each scope plots and where is in `view0.window.scope0`, ... |
 | `traces` | VSettingsTraces |  | settings for showing (position/triad) sensor traces and vector plots in the render window |
 | `defaultColor` | Float4 | [0.6,0.6,0.1,1.] | default RGBA color for sensors; 4th value is alpha-transparency |
 | `defaultSize` | float | -1. | global sensor size; if -1.f, sensor size is relative to maxSceneSize |
@@ -403,7 +403,7 @@ VSettingsSensors has the following items:
 (sec-vsettingscontactshow)=
 ### VSettingsContactShow
 
-Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True (#3340).
+Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True.
 
 Reached as `SC.visualizationSettings.contact.contactShow`.
 
@@ -425,7 +425,7 @@ VSettingsContactShow has the following items:
 (sec-vsettingscontactcolor)=
 ### VSettingsContactColor
 
-The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible (#3340).
+The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible.
 
 Reached as `SC.visualizationSettings.contact.contactColor`.
 
@@ -458,12 +458,12 @@ VSettingsContact has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `color` | VSettingsContactColor |  | the colors of the shapes of the contacts (#3340) |
-| `show` | VSettingsContactShow |  | which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones (#3340) |
+| `color` | VSettingsContactColor |  | the colors of the shapes of the contacts |
+| `show` | VSettingsContactShow |  | which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones |
 | `colorBoundingBoxes` | Float4 | [0.9,0.1,0.1,1.] | RGBA color for boudnding boxes, see showBoundingBoxes |
 | `colorSearchTree` | Float4 | [0.1,0.1,0.9,1.] | RGBA color for search tree, see showSearchTree |
 | `contactForcesFactor` | float | 0.001 | factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N] |
-| `contactForcesRadius` | UFloat | 0.002 | radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow (#3339) |
+| `contactForcesRadius` | UFloat | 0.002 | radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow |
 | `contactPointsDefaultSize` | float | 0.001 | global contact points size; if -1.f, connector size is relative to maxSceneSize; used for some contacts, e.g., in ContactFrictionCircle |
 | `showBoundingBoxes` | bool | False | show computed bounding boxes of all GeneralContacts; Warning: avoid for large number of contact objects! |
 | `showContactForces` | bool | False | if True, contact forces are drawn for certain contact models; the contact items between spheres, cylinders, cones, triangles and polytopes and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force (#3339) |
@@ -520,7 +520,7 @@ VSettingsScene has the following items:
 | `drawCoordinateSystem` | UInt | 2 | 0 = no coordinate system shown, 1 = draw lines with text, 2 = draw arrows, 3 = draw arrows with text |
 | `drawWorldBasis` | bool | False | true = draw world basis coordinate system at (0,0,0) |
 | `facesTransparent` | bool | False | True: show faces transparent independent of transparency (A)-value in color of objects; allow to show otherwise hidden node/marker/object numbers |
-| `hideMbs` | ArrayIndex | [] | the numbers of the systems (as in SC.GetSystem(i), in the order of SC.AddSystem) whose graphics this view does not show: their faces, edges, lines, texts and shadows, the sensor traces of traces.sensorsMbsNumber, the zoom of this view and the raytracer image of this view leave them out; numbers without a system are ignored; e.g. [1] to show only mbs 0 in a view (#3442) |
+| `hideMbs` | ArrayIndex | [] | the numbers of the systems (as in SC.GetSystem(i), in the order of SC.AddSystem) whose graphics this view does not show: their faces, edges, lines, texts and shadows, the sensor traces of traces.sensorsMbsNumber, the zoom of this view and the raytracer image of this view leave them out; numbers without a system are ignored; e.g. [1] to show only mbs 0 in a view |
 | `showFaceEdges` | bool | False | True: show edges of triangles; using the options showFaces=false and showFaceEdges=true gives are wire frame representation |
 | `showFaces` | bool | True | True: show faces of triangles, etc.; using the options showFaces=false and showFaceEdges=true gives are wireframe representation |
 | `showLines` | bool | True | True: show lines (other lines than face and mesh edges) |
@@ -533,7 +533,7 @@ VSettingsScene has the following items:
 (sec-vsettingsscope)=
 ### VSettingsScope
 
-A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with `window.showScopes` (#3237). The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with `storeInternal=True` have them. Colors, line width and font size are common to all scopes, in `sensors.scopes` (#3251).
+A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with `window.showScopes`. The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with `storeInternal=True` have them. Colors, line width and font size are common to all scopes, in `sensors.scopes`.
 
 Reached as `SC.visualizationSettings.view0.window.scope`.
 
@@ -581,11 +581,11 @@ VSettingsWindow has the following items:
 | `renderWindowPosition` | Index2 | [-1,-1] | position of the top left corner of the render window of this view, in pixels; a NEGATIVE coordinate - which is the default - means that the window manager places the window, as it did before this setting existed. Set both to place the window, or store them in `~/.exudyn/config.json` to have every run start there, see Section [](#sec-usersettings). NOTE: this is the position of the OpenGL area, not of the title bar, so a small value hides part of the title bar and 0 hides it completely - which still leaves the escape key, and is a way to have a view without one. The position is only used while the window is created, and one that lies outside the screens you have now puts the window where you cannot reach it |
 | `renderWindowSize` | Index2 | [1024,768] | initial size of the render window of this view, in pixels |
 | `showComputationInfo` | bool | True | true = show (hide) all computation information including Exudyn and version |
-| `showIconBar` | bool | True | True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout (#3026) |
+| `showIconBar` | bool | True | True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout |
 | `showMouseCoordinates` | bool | False | True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections |
 | `showRenderStateInfo` | bool | False | True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with 'CTRL-F3' |
-| `showRuler` | bool | False | True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5' (#2244) |
-| `showScopes` | bool | False | True: show the scopes `scope0`, `scope1` and `scope2` of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar (#3237) |
+| `showRuler` | bool | False | True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5' |
+| `showScopes` | bool | False | True: show the scopes `scope0`, `scope1` and `scope2` of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar |
 | `showWindow` | bool | True | True: render window of respective view is shown when created; False: window will be iconified when created (e.g. if you are starting multiple computations automatically) |
 | `storeRenderWindowGeometry` | bool | False | True: when the render window of this view closes, where it was is written into `renderWindowSize` and `renderWindowPosition` - so that storing the settings keeps the window where you left it, see Section [](#sec-usersettings). False (default): the settings are only ever what you set, which is why *diff to default* does not report a window position after every run |
 
@@ -691,7 +691,7 @@ VSettingsRaytracerAdvanced has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `adaptiveShadowSamples` | UInt | 6 | if lightRadiusVariations is larger, this number of the samples of a light is traced first for each hit, the innermost and the outermost ones of its disk; if they agree (fully lit or fully in shadow), the other samples take their value without being traced, which saves most of the cost of soft shadows away from their edges; 0 traces all samples; details of a shadow smaller than the spacing of these samples may be missed; range=0..256 |
-| `backFaceColor` | Float4 | [0.,0.,0.,0.] | if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark (#3275); 0: drawn as the front |
+| `backFaceColor` | Float4 | [0.,0.,0.,0.] | if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front |
 | `backgroundColorReflections` | Float4 | [0.4,0.4,0.4,1.] | RGBA color of the background seen in reflections and through the last transparent face, also when maxReflectionDepth is reached; the background of the image (general.backgroundColor) is often black or white, which would make reflective objects black or very light, as the scenes are usually not inside a closed room |
 | `minimumShadowWeight` | UFloat | 0. | a hit of a reflected or refracted ray casts its shadow rays only if the weight of the ray, its share in the color of the pixel (the product of the reflectivities, 1 - alpha of the transparent faces, divided by the number of rays of a blurred reflection), is at least this value; otherwise it is lit; e.g. 0.2 saves the shadow rays of weak reflections, such as of a floor of reflectivity 0.12, at the cost of their missing shadows; 0 casts all shadow rays; the visible surfaces always cast theirs |
 | `searchTreeFactor` | PInt | 1 | multiplies the number of the cells of the search tree, the grid over the scene by which a ray finds the faces it may hit; a larger factor can be faster for scenes with many small faces in a part of a large scene; range=1..128 |
@@ -736,7 +736,7 @@ VSettingsRaytracer has the following items:
 | `maxReflectionDepth` | UInt | 2 | maximum number of reflections traced for one ray, range=0..32; each transparent face passed counts as well; 2 to 4 suffice usually, more cost time where mirrors face each other |
 | `maxTransparencyDepth` | UInt | 2 | maximum number of transparent faces a ray passes, range=0..32; a ray through a closed body passes two faces, so 2 shows the background through one body; each reflection counts as well; beyond it, the face is drawn opaque |
 | `multiSampling` | PInt | 1 | anti-aliasing: each pixel is the mean of multiSampling x multiSampling rays, which smooths edges, lines and text, and the grain of soft shadows and blurred reflections; the cost grows with its square (3: 9 times); range=1..4; this is the setting of the raytracer, not openGL.multiSampling |
-| `numberOfThreads` | UInt | 0 | Number of CPU-threads (max: 256) used by the raytracer; 0: the number of logical processors of the computer, which is the fastest choice in general (#3445); the threads belong to the raytracer alone, so it renders in parallel also while a solver runs and from the renderer thread (#3438) |
+| `numberOfThreads` | UInt | 0 | Number of CPU-threads (max: 256) used by the raytracer; 0: the number of logical processors of the computer, which is the fastest choice in general; the threads belong to the raytracer alone, so it renders in parallel also while a solver runs and from the renderer thread |
 | `reflectionSamples` | PInt | 8 | the number of reflected rays per pixel on a surface whose material has a roughness > 0, spread over its cone for blurred reflections (only for the faces seen directly; a reflection in a reflection is sharp); 1 turns the blur off and gives sharp reflections at the cost of one ray; fewer rays are faster in proportion but grainy: 2 to 3 suffice for a roughness up to about 0.02, or with multiSampling = 2; range=1..256 |
 | `verbose` | Index | 0 | 1: print the times and counters of each image; 2 and higher: further debug information |
 
@@ -836,7 +836,7 @@ VSettingsOpenGL has the following items:
 | `materialShininess` | float | 32. | shininess of material |
 | `materialSpecular` | Float4 | [0.6,0.6,0.6,1.] | RGBA specular color of material |
 | `multiSampling` | PInt | 1 | NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (<=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings! |
-| `showTextures` | bool | True | True: the triangles of a TriangleList with a texture are drawn with it, by OpenGL and by the raytracer; False: with the colors of their points (#3032) |
+| `showTextures` | bool | True | True: the triangles of a TriangleList with a texture are drawn with it, by OpenGL and by the raytracer; False: with the colors of their points |
 | `zMaxSceneFactor` | PFloat | 2. | factor multiplied with maxSceneSize to avoid clipping of modelview; larger values reduce clipping of near or far objects, but may lead to artifacts (so-called Z-fighting) |
 
 

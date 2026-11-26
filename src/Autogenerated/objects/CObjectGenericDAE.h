@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-11-26  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -34,8 +34,8 @@ public: // AUTO:
     ArrayIndex nodeNumbersODE2;                   //!< AUTO: the nodes of the ABRV:ODE2 coordinates \f$\qv\f$, any nodes with ABRV:ODE2 coordinates
     ArrayIndex nodeNumbersODE1;                   //!< AUTO: the NodeGenericODE1 of the ABRV:ODE1 coordinates \f$\yv\f$
     ArrayIndex nodeNumbersAE;                     //!< AUTO: the NodeGenericAE of the algebraic coordinates \f$\tlambda\f$; their number of coordinates is the number of algebraic equations
-    ArrayIndex nodeNumbersData;                   //!< AUTO: the NodeGenericData of the data coordinates \f$\xv\f$, which the user functions get and the postNewtonStepUserFunction updates (#3195)
-    Matrix massMatrix;                            //!< AUTO: the mass matrix; empty: zero, for an object that constrains the coordinates of other items (#3193)
+    ArrayIndex nodeNumbersData;                   //!< AUTO: the NodeGenericData of the data coordinates \f$\xv\f$, which the user functions get and the postNewtonStepUserFunction updates
+    Matrix massMatrix;                            //!< AUTO: the mass matrix; empty: zero, for an object that constrains the coordinates of other items
     Matrix dampingMatrix;                         //!< AUTO: the damping matrix
     Matrix stiffnessMatrix;                       //!< AUTO: the stiffness matrix
     Vector forceVector;                           //!< AUTO: the constant generalized forces
@@ -50,10 +50,10 @@ public: // AUTO:
     Vector parameters;                            //!< AUTO: the parameters of the object, passed to every user function; see exudyn.advancedUtilities.ParameterLayout; empty by default
     PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> > forceUserFunction;//!< AUTO: A Python user function which computes the nonlinear generalized forces of the ABRV:ODE2 equations
     PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> > rhsUserFunction;//!< AUTO: A Python user function which computes the nonlinear term of the right-hand side of the ABRV:ODE1 equations
-    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> > massMatrixUserFunction;//!< AUTO: A Python user function which computes the mass matrix instead of the constant massMatrix (#3191)
-    PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,bool,const StdVector&)> > constraintUserFunction;//!< AUTO: A Python user function which computes the nonlinear term of the algebraic equations (#3191)
-    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,Real,Real,Real,const StdVector&)> > jacobianUserFunction;//!< AUTO: A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below (#3191)
-    PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> > postNewtonStepUserFunction;//!< AUTO: A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData (#3195)
+    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> > massMatrixUserFunction;//!< AUTO: A Python user function which computes the mass matrix instead of the constant massMatrix
+    PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,bool,const StdVector&)> > constraintUserFunction;//!< AUTO: A Python user function which computes the nonlinear term of the algebraic equations
+    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,Real,Real,Real,const StdVector&)> > jacobianUserFunction;//!< AUTO: A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below
+    PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> > postNewtonStepUserFunction;//!< AUTO: A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData
     //! AUTO: default constructor with parameter initialization
     CObjectGenericDAEParameters()
     {

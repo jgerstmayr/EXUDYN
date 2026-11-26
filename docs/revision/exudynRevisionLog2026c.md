@@ -8082,6 +8082,40 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg1-5-1"></a>
+### RG1.5.1 to RG1.5.6 — what the review found, done (2026-11-26, #3759-#3764)
+
+- Maintainer 2026-11-26: the design notes whose work is finished are integrated into the documentation and moved to
+  the internals, cleaned up before the move; solutionStorage.md and warnings.md removed.
+- RG1.5.1 (#3759): 344 plain issue citations removed from the published texts of 19 definition files (item, structure,
+  enum and pybind descriptions, the user function docstrings); 46 kept, each for a limitation, an open problem or a
+  special case. The docstrings of python/exudyn hold about 530 more; not part of this step.
+- RG1.5.2 (#3760): new internals pages curves.md, surfaces.md, interfaceElements.md, materials.md (with the beam and
+  plate sections), femPackage.md, ancfBeam.md, diagnostics.md; solvers.md with the solution in memory and the Python
+  solvers of the symbolic system, symbolicSystem.md with the export; 31 source comments that cited sections of design
+  notes point to these pages.
+- RG1.5.3 (#3761): the design notes curveMarkers.md, surfaceMarkers.md, materials.md, FEMredesign.md,
+  systemExport.md and advancedSolvers.md trimmed to their open items, nonlinearFFRF.md corrected; solutionStorage.md
+  and warnings.md moved into internals/solvers.md and internals/diagnostics.md and removed. docs/dev: the priority
+  list in one place, materials as the sixth item kind, the regeneration in one paragraph of WORKFLOW.md, the triage
+  recipe with exudev, the mode switch by exudev issue mode, the sanitizer job a gate, D9 stated as what holds, the
+  history and the dated figures removed; condaEnvironments.md with the release group and the extras;
+  definitions/README.md with fromSection, htListOf, the materials and the deprecations of items, values and settings.
+- RG1.5.4 (#3762): AVX2ReferenceSolutionUpdate recorded again from a fast-module run of 1.13.961 (3 entries added,
+  16 removed, the drifts as they are); SlowTests the 15 slowest models of today; the comments of DeliberatelyNotRun
+  and UnresolvedOnMacOS without counts and line numbers. The fast-module suite: all 456 test models and 128 mini
+  examples within their tolerance.
+- RG1.5.5 (#3763): the deprecations warned in C++ are declared - exudyn.special.solver.multiThreadingLoadBalancing
+  (1.13.812, 2031), special.deprecations.userFunctionListArguments (1.13.104, 2031), symbolicStarProduct (1.13.115,
+  2029, the date of #3016), contactModel 0 of ObjectContactCurveCircles (1.13.815, 2031) - by deprecated= of
+  DefDataAccess and the new deprecatedValues of an ItemDefinition; deprecationModel.Problems, run by
+  checkDeprecations, fails for a warning of an item parameter or a setting in C++ that is not declared.
+- RG1.5.6 (#3764): solver.md, symbolicSolvers.md, GUI.md and performanceErrors.md say each thing once and link;
+  theorySolids.md links the internals of the solids; the fast module stated as setup.py builds it (Windows and Linux
+  x86-64).
+- Found and raised (RG1.5.7): the two names of the Lobatto IIIC4 method (#3765), two helpers of the elastic parameters
+  (#3766), mbs.DeleteMaterial of a material in use (#3767).
+
 <a id="rg1-5"></a>
 ### RG1.5 — the cleanup review before the release (2026-11-26)
 

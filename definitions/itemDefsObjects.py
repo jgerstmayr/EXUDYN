@@ -331,7 +331,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeBody',
             defaultValue=True,
-            description=r'flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527)'),
+            description=r'flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node'),
         ItemFunctionDef('IsActive',
             implementation='return parameters.activeBody;'),
         ItemFunctionDef('ComputeMassMatrix'),
@@ -1124,7 +1124,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeBody',
             defaultValue=True,
-            description=r'flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node (#3527)'),
+            description=r'flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node'),
         ItemFunctionDef('IsActive',
             implementation='return parameters.activeBody;'),
         ItemFunctionDef('ComputeMassMatrix'),
@@ -1895,7 +1895,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     CoordinateLoads are added for the respective ABRV:ODE1 coordinate on the RHS of the latter equation.
 
     The implicit solvers take the Jacobian of the right-hand side from the object, its system matrix, if no
-    rhsUserFunction is given; with a rhsUserFunction it is computed by numerical differentiation (#3167).
+    rhsUserFunction is given; with a rhsUserFunction it is computed by numerical differentiation.
 
     #### Marker interfaces
 
@@ -2209,8 +2209,8 @@ definitions.append(ItemDefinition(
     `velocityLevel=True`.
     $\Cm^{*}_{\qv} = \Cm_{\qv} + \partial\cv_u/\partial\qv$ and $\Cm^{*}_{\yv} = \Cm_{\yv} + \partial\cv_u/\partial\yv$ are
     the Jacobians of the algebraic equations, equal to $\Cm_{\qv}$ and $\Cm_{\yv}$ without a constraintUserFunction; the
-    solver adds the terms $\Cm^{*}_{\qv}\tp\tlambda$ and $\Cm^{*}_{\yv}\tp\tlambda$ from them, as for every constraint
-    (#3227). CoordinateLoads are added on the right-hand side of the respective coordinate.
+    solver adds the terms $\Cm^{*}_{\qv}\tp\tlambda$ and $\Cm^{*}_{\yv}\tp\tlambda$ from them, as for every constraint.
+    CoordinateLoads are added on the right-hand side of the respective coordinate.
 
     #### Data coordinates and the post-Newton step
 
@@ -2219,7 +2219,7 @@ definitions.append(ItemDefinition(
     `postNewtonStepUserFunction(mbs, t, itemNumber, q, q_t, y, z, x, x0, parameters)`, $\xv^0$ the data coordinates at
     the start of the step; it returns $[\varepsilon_{PN},\, \Delta t_{recom},\, \xv^{k}]$, the new data coordinates are
     stored and the step is iterated again while the error is above `discontinuous.iterationTolerance`, as for the
-    contacts (#3195). A held control value - computed at the sampling instants, constant in between - returns the
+    contacts. A held control value - computed at the sampling instants, constant in between - returns the
     error 0, so that it acts from the next step.
 
     #### Jacobians
@@ -2236,7 +2236,7 @@ definitions.append(ItemDefinition(
 
     with $-\fv_u$ as the term of the left-hand side of the ABRV:ODE2 equations,
     $\gv_u$ of the right-hand side of the ABRV:ODE1 equations; the object calls it with the factors of each block it
-    needs. Without it, a symbolic user function gives its derivatives in one pass over the recording (#3189); a Python
+    needs. Without it, a symbolic user function gives its derivatives in one pass over the recording; a Python
     forceUserFunction or rhsUserFunction is differentiated numerically, a Python constraintUserFunction needs the
     jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically (#3191). The
     derivative of $\Mm$ is not part of the Jacobian, as for the other bodies.
@@ -2297,11 +2297,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumbersData',
             defaultValue='ArrayIndex()',
-            description=r"""the NodeGenericData of the data coordinates $\xv$, which the user functions get and the postNewtonStepUserFunction updates (#3195)"""),
+            description=r"""the NodeGenericData of the data coordinates $\xv$, which the user functions get and the postNewtonStepUserFunction updates"""),
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='massMatrix',
             defaultValue='Matrix()',
-            description=r"""$\Mm \in \Rcal^{n_2 \times n_2}$the mass matrix; empty: zero, for an object that constrains the coordinates of other items (#3193)"""),
+            description=r"""$\Mm \in \Rcal^{n_2 \times n_2}$the mass matrix; empty: zero, for an object that constrains the coordinates of other items"""),
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='dampingMatrix',
             defaultValue='Matrix()',
@@ -2363,22 +2363,22 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='massMatrixUserFunction',
             defaultValue=0,
-            description=r"""$\Mm \in \Rcal^{n_2 \times n_2}$A Python user function which computes the mass matrix instead of the constant massMatrix (#3191)""",
+            description=r"""$\Mm \in \Rcal^{n_2 \times n_2}$A Python user function which computes the mass matrix instead of the constant massMatrix""",
             userFunction=ObjectGenericDAE_massMatrixUserFunction),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='constraintUserFunction',
             defaultValue=0,
-            description=r"""$\cv_u \in \Rcal^{n_a}$A Python user function which computes the nonlinear term of the algebraic equations (#3191)""",
+            description=r"""$\cv_u \in \Rcal^{n_a}$A Python user function which computes the nonlinear term of the algebraic equations""",
             userFunction=ObjectGenericDAE_constraintUserFunction),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='jacobianUserFunction',
             defaultValue=0,
-            description=r"""$\Jm_u \in \Rcal^{n \times n}$A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below (#3191)""",
+            description=r"""$\Jm_u \in \Rcal^{n \times n}$A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below""",
             userFunction=ObjectGenericDAE_jacobianUserFunction),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='postNewtonStepUserFunction',
             defaultValue=0,
-            description=r"""$\xv^{k}$A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData (#3195)""",
+            description=r"""$\xv^{k}$A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData""",
             userFunction=ObjectGenericDAE_postNewtonStepUserFunction),
         ItemParameter(type=TNumpyVector, destination=DestComp, cFlags=CFMutable+CFReadOnly,
             pythonName='tempCoordinates',
@@ -2649,7 +2649,7 @@ definitions.append(ItemDefinition(
     The object coordinates $\qv \in \Rcal^n$ are the ABRV:ODE2 coordinates of its nodes, in the order of
     `nodeNumbers`. Every user function gets the reference coordinates $\qv\cRef$ (`qRef`), the total coordinates
     $\qv_{tot} = \qv\cRef + \qv$ (`qTotal`, reference plus displacement coordinates) and the velocities $\dot\qv$
-    (`q_t`) of the configuration asked for, and the parameters $\pv_{par}$ of the body (#3056, #3062): a rigid body
+    (`q_t`) of the configuration asked for, and the parameters $\pv_{par}$ of the body: a rigid body
     computes with $\qv_{tot}$, a finite element with the displacements $\qv_{tot} - \qv\cRef$ and its reference
     geometry from $\qv\cRef$; a function may write `q = qTotal` to keep its expressions short. All of them are
     read-only numpy arrays, the local position as well.
@@ -2670,16 +2670,16 @@ definitions.append(ItemDefinition(
     \Mm(\qv)\, \ddot\qv = \fv(t, \qv, \dot\qv) + \fv_{loads} \, ,
     $$
 
-    with $\Mm$ from `massMatrixUserFunction` - called once and kept with `constantMassMatrix` (#3058) - and $\fv$ from `forceUserFunction` (zero without it). A static
-    problem needs no mass matrix (#3104); with `timeIntegration.explicit.computeMassMatrixInversePerBody`, the
-    explicit solvers take the inverse of the local mass matrix (#3120). The Jacobian of the left-hand side is computed numerically, as for every item
+    with $\Mm$ from `massMatrixUserFunction` - called once and kept with `constantMassMatrix` - and $\fv$ from `forceUserFunction` (zero without it). A static
+    problem needs no mass matrix; with `timeIntegration.explicit.computeMassMatrixInversePerBody`, the
+    explicit solvers take the inverse of the local mass matrix. The Jacobian of the left-hand side is computed numerically, as for every item
     without an analytic one.
 
     #### Mass-proportional loads
 
     With `massIntegralUserFunction`, the body provides the mass integral of the position Jacobian,
     $\Jm_m = \int_V \rho\, \Jm_{pos}\, dV$, so that MarkerBodyMass works on it and LoadMassProportional applies the
-    generalized force $\Jm_m\tp \bv$ of a load per unit mass $\bv$ (#3063); the marker and the load are drawn at
+    generalized force $\Jm_m\tp \bv$ of a load per unit mass $\bv$; the marker and the load are drawn at
     `centerOfMass`. For a rigid body with mass $m$ and center of mass $\pLocB_{COM}$ it is $m$ times the position
     Jacobian at $\pLocB_{COM}$, for a finite element the integral of the shape functions times $\rho$.
 
@@ -2696,7 +2696,7 @@ definitions.append(ItemDefinition(
     $\LU{0}{\tomega} = \Jm_{rot} \dot\qv$ and the local one $\LU{b}{\tomega} = \LU{b0}{\Rot}\LU{0}{\tomega}$; the derivative
     of $\Jm_{pos}\tp \fv + \Jm_{rot}\tp \mv$ with respect to $\qv$, which the Jacobians of connectors need, is computed
     by central differences of the Jacobian user functions. A connector or joint on a marker of the body needs the
-    position Jacobian function, and with the orientation the rotation Jacobian function, at Assemble (#3107); other
+    position Jacobian function, and with the orientation the rotation Jacobian function, at Assemble; other
     markers that need a function the body is not given raise when it is evaluated, so a body with markers only on its
     nodes needs none.
 
@@ -2707,13 +2707,13 @@ definitions.append(ItemDefinition(
     corners of the triangles, the end points of lines, the centers of spheres, circles and texts - is mapped with
     `positionUserFunction` in the visualization configuration, also by a nonlinear map, so that a deformable body is
     drawn deformed; the normals of the triangles are computed from the mapped corners, the radii of spheres and circles
-    are kept (#3064). A symbolic positionUserFunction draws without calling Python. `graphicsDataUserFunction` returns
+    are kept. A symbolic positionUserFunction draws without calling Python. `graphicsDataUserFunction` returns
     graphics data in global coordinates for anything else; both are drawn, and `show` switches the body off.
 
     #### User output variables
 
     With `outputVariableUserFunction`, the body provides at a local position every output variable it does not compute
-    itself (#3057): the strains, curvatures, stresses, forces and torques of a user element, its potential energy,
+    itself: the strains, curvatures, stresses, forces and torques of a user element, its potential energy,
     accelerations - the function gets `q_tt` -, directors, and the user types `UserType0` to `UserType3`; the list is
     that of the output variables below. The function returns an empty list for a type it does not provide, which
     raises when the type is asked for. A symbolic function distinguishes the types with
@@ -2790,7 +2790,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='massMatrixUserFunction',
             defaultValue=0,
-            description=r"""$\Mm(\qv) \in \Rcal^{n\times n}$A Python user function which computes the mass matrix; it is needed by a dynamic solver and the kinetic energy, not for a static problem (#3104)""",
+            description=r"""$\Mm(\qv) \in \Rcal^{n\times n}$A Python user function which computes the mass matrix; it is needed by a dynamic solver and the kinetic energy, not for a static problem""",
             userFunction=ObjectUserBody_massMatrixUserFunction),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='massIntegralUserFunction',
@@ -2930,7 +2930,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBodyGraphicsData, destination=DestVisu,
             pythonName='graphicsData',
             defaultValue=NoDefaultValue,
-            description=r'graphics data in the local coordinates of the body - the coordinates of localPosition -, drawn with every point mapped by positionUserFunction in the visualization configuration (#3064)'),
+            description=r'graphics data in the local coordinates of the body - the coordinates of localPosition -, drawn with every point mapped by positionUserFunction in the visualization configuration'),
         ItemParameter(destination=DestVisu,
             pythonName='graphicsDataUserFunction',
             defaultValue=0,
@@ -3196,7 +3196,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     (`jacobianMassMatrixDerivative`, True by default), which the Jacobians of the other items leave out. As the mass
     matrix of a tree depends strongly on its coordinates, this saves Newton iterations: a chain of 60 links with a
     spring-damper on each link needs 317 instead of 1591 iterations in 50 steps of generalized-alpha with full Newton,
-    20 links 571 instead of 664 in 200 steps (#3211). With a floating base or a `forceUserFunction` the Jacobian is that
+    20 links 571 instead of 664 in 200 steps. With a floating base or a `forceUserFunction` the Jacobian is that
     of the system, by numerical differentiation.
 
     #### Floating base
@@ -3223,7 +3223,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     `MarkerNodeCoordinate` on the `NodeGenericODE2` of the tree. The general body markers and the super
     element markers do **not** work on this object: `Assemble()` refuses them. The markers, sensors and output
     variables of the current configuration share the frames of the links, which the tree computes once per state
-    of its coordinates, also with several threads (#3229).
+    of its coordinates, also with several threads.
 
 """,
     mainParentClass=MainParentClassMainObjectBody,
@@ -3289,11 +3289,11 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='jacobianMassMatrixDerivative',
             defaultValue=True,
-            description=r"""True: the ODE2 Jacobian of the tree contains the derivative of $\Mm(\qv)\,\ddot\qv$ by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items (#3211)"""),
+            description=r"""True: the ODE2 Jacobian of the tree contains the derivative of $\Mm(\qv)\,\ddot\qv$ by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items"""),
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='baseNodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r"""$n_b$node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame (#1549)"""),
+            description=r"""$n_b$node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame"""),
         ItemParameter(type=TJointTypeList, destination=DestComp+DestParam,
             pythonName='jointTypes',
             defaultValue='JointTypeList()',
@@ -4584,7 +4584,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='precomputeMarkerModes',
             defaultValue=True,
-            description=r"""True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well (#3612)"""),
+            description=r"""True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well"""),
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='modeBasis',
             defaultValue='Matrix()',
@@ -6129,8 +6129,8 @@ definitions.append(ItemDefinition(
     #### Strains
 
     The frame of the cross section $\Am = [\tv_1,\, \tv_2,\, \tv_3]$ is the symmetric basis of the cross section
-    vectors $\rv_y$, $\rv_z$, the frame of `NodePointSlope23` and of the output variable `Rotation` (#2228); the strains
-    are measured in it (#2992):
+    vectors $\rv_y$, $\rv_z$, the frame of `NodePointSlope23` and of the output variable `Rotation`; the strains
+    are measured in it:
 
     | strain | definition | stiffness |
     |---|---|---|
@@ -6187,7 +6187,7 @@ definitions.append(ItemDefinition(
     The position Jacobian is the interpolation above at the local position, so a force may act at any
     point of the cross section. The rotation of the cross section is the frame of the slopes $\rv_{,y}$ and $\rv_{,z}$
     at $x$, as for `NodePointSlope23`: their symmetric basis, symmetric in the two slopes and independent of their
-    lengths (#2228; the output variable `Rotation`). The angular velocity $\tomega$ and the rotation Jacobian
+    lengths (the output variable `Rotation`). The angular velocity $\tomega$ and the rotation Jacobian
     $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame, so a torque or a rigid
     marker may act on the element. The position is linear in the coordinates; the derivative of the transposed
     rotation Jacobian times a torque is computed by automatic differentiation.
@@ -7012,7 +7012,7 @@ definitions.append(ItemDefinition(
 
     A mass-proportional load (`LoadMassProportional` on `MarkerBodyMass`) is the mass matrix times the rigid translation
     of the load vector, as the shape functions of the position sum to 1: the weight of the element exactly, also curved
-    and with a variable thickness (#3567).
+    and with a variable thickness.
 
     #### Outputs through the thickness
 
@@ -7767,7 +7767,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
             pythonName='elementsPerTask',
             defaultValue=64,
-            description=r'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task (#3530)'),
+            description=r'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task'),
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumbers',
             defaultValue='ArrayIndex()',
@@ -8454,7 +8454,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='velocityOffset',
             defaultValue=DVZeroVector3D,
-            description=r'$\vv_{\mathrm{v,off}}$velocity offset of the dampers, subtracted from the relative velocity, e.g. to drive a damper with a velocity instead of a user function (#1631)'),
+            description=r'$\vv_{\mathrm{v,off}}$velocity offset of the dampers, subtracted from the relative velocity, e.g. to drive a damper with a velocity instead of a user function'),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='springForceUserFunction',
             defaultValue=0,
@@ -8740,12 +8740,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)'),
+            description=r'local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)'),
+            description=r'local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
         ItemParameter(type=TVectorND(6), destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue='Vector6D({0.,0.,0.,0.,0.,0.})',
@@ -8753,7 +8753,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(6), destination=DestComp+DestParam,
             pythonName='velocityOffset',
             defaultValue='Vector6D({0.,0.,0.,0.,0.,0.})',
-            description=r'translational and angular velocity offset in joint 0 coordinates, subtracted from the relative velocities in the damper force; e.g. to drive a damper with a velocity instead of a user function (#1631)'),
+            description=r'translational and angular velocity offset in joint 0 coordinates, subtracted from the relative velocities in the damper force; e.g. to drive a damper with a velocity instead of a user function'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='useIntrinsicFormulation',
             defaultValue=False,
@@ -9631,12 +9631,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 0; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)'),
+            description=r'local rotation matrix for marker 0; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 1; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)'),
+            description=r'local rotation matrix for marker 1; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue=0.,
@@ -9901,7 +9901,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='velocityOffset',
             defaultValue=0.,
-            description=r"""$v_\mathrm{off}$velocity offset of the damper, subtracted from the relative velocity, see equation; e.g. to drive a damper with a velocity instead of a user function (#829)"""),
+            description=r"""$v_\mathrm{off}$velocity offset of the damper, subtracted from the relative velocity, see equation; e.g. to drive a damper with a velocity instead of a user function"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -11076,11 +11076,11 @@ definitions.append(ItemDefinition(
 
     `forceUserFunction(mbs, t, itemNumber, HT0, twist0, HT1, twist1, dataCoordinates, parameters)` gets the frame
     `HTi`, an `exudyn.HT` of the global position and the rotation matrix, and the twist `twisti`, an `exudyn.Twist` of
-    the global velocity and angular velocity, of each marker of `markerNumbers` (#3183), and returns the global forces
+    the global velocity and angular velocity, of each marker of `markerNumbers`, and returns the global forces
     $\fv_i$ acting on them, $[\fv_0,\, \fv_1]$; with `exu.MarkerType.Orientation` in `requestedMarkerType`, the frames
     have the rotations of the markers and the twists their angular velocities, and it returns also the torques $\mv_i$,
-    $[\fv_0,\, \mv_0,\, \fv_1,\, \mv_1]$; without, the rotations are unit matrices and the angular velocities zero
-    (#3119). `HT1.translation - HT0.translation` is the distance of the markers, `HT0.Relative(HT1)` the frame of marker
+    $[\fv_0,\, \mv_0,\, \fv_1,\, \mv_1]$; without, the rotations are unit matrices and the angular velocities zero.
+    `HT1.translation - HT0.translation` is the distance of the markers, `HT0.Relative(HT1)` the frame of marker
     1 seen from marker 0, `exudyn.symbolics.kinematics.RelativeTwist` its velocity. The connector applies them through the Jacobians of the markers,
 
     $$
@@ -11097,7 +11097,7 @@ definitions.append(ItemDefinition(
     #### Access to the markers
 
     `markerAccessUserFunction(mbs, t, itemNumber, markers, dataCoordinates, parameters)` gets `markers`, a list with one
-    `exudyn.ConnectorMarker` per entry of `markerNumbers`, in their order, for the configuration of the call (#2975); it
+    `exudyn.ConnectorMarker` per entry of `markerNumbers`, in their order, for the configuration of the call; it
     is for forces at points of a body that the function computes itself, e.g. the closest point of a contact on a
     flexible body, which the forces of the marker states cannot express; it cannot be recorded, as the forces are
     applied by calls of the markers and not returned. A ConnectorMarker gives what its marker provides:
@@ -11122,18 +11122,18 @@ definitions.append(ItemDefinition(
     A force and a torque act as a load does: on the marker, in global coordinates. A function that the marker does not
     provide raises a ValueError naming the marker. The ConnectorMarker is valid during the call only; kept and used
     later, it raises. With `requestedMarkerType`, e.g. `exu.MarkerType.Position | exu.MarkerType.Orientation`,
-    Assemble refuses a marker that does not provide all of these types, so that the user function can rely on them
-    (#3105); the default `exu.MarkerType._None` takes markers of any type.
+    Assemble refuses a marker that does not provide all of these types, so that the user function can rely on them;
+    the default `exu.MarkerType._None` takes markers of any type.
 
     #### Data coordinates and the post-Newton step
 
     With `nodeNumber`, a NodeGenericData, the user functions get its data coordinates $\dv$ - the state of a contact,
-    of friction or of any switch (#3102); without it, `dataCoordinates` is empty. During the Newton iterations of a step,
+    of friction or of any switch; without it, `dataCoordinates` is empty. During the Newton iterations of a step,
     $\dv$ is constant. After each iteration, the solver calls
     `postNewtonStepUserFunction(mbs, t, itemNumber, HT0, twist0, HT1, twist1, dataCoordinates,
     dataCoordinatesStartOfStep, parameters)`, with the frames and twists of the markers as the forceUserFunction; it
     returns the vector $[\varepsilon_{PN},\, \Delta t_{recom},\, \dv^{k}]$ of the error of the switch, the recommended
-    step size and the new data coordinates, so that it can be recorded as symbolic user function (#3194). The new
+    step size and the new data coordinates, so that it can be recorded as symbolic user function. The new
     $\dv$ is stored, and the step is iterated again while the error is above `discontinuous.iterationTolerance`; a
     recommended step size $\geq 0$ makes the solver reduce the step to it, as for the built-in contacts. A state that may not change during the iterations, such
     as the velocity at impact, is set back to `dataCoordinatesStartOfStep`.
@@ -11183,11 +11183,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TMarkerType, destination=DestComp+DestParam,
             pythonName='requestedMarkerType',
             defaultValue='Marker::_None',
-            description=r"""the types every marker must provide, checked at Assemble, e.g. exu.MarkerType.Position, or exu.MarkerType.Position | exu.MarkerType.Orientation for torques; exu.MarkerType._None: markers of any type (#3105)"""),
+            description=r"""the types every marker must provide, checked at Assemble, e.g. exu.MarkerType.Position, or exu.MarkerType.Position | exu.MarkerType.Orientation for torques; exu.MarkerType._None: markers of any type"""),
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r"""$n_d$node number of a NodeGenericData, whose data coordinates the user functions get, e.g. the state of a contact; optional, needed for a postNewtonStepUserFunction (#3102)"""),
+            description=r"""$n_d$node number of a NodeGenericData, whose data coordinates the user functions get, e.g. the state of a contact; optional, needed for a postNewtonStepUserFunction"""),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='parameters',
             defaultValue='Vector()',
@@ -11199,7 +11199,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='forceUserFunction',
             defaultValue=0,
-            description=r"""A Python or symbolic user function which returns the forces (and torques) on the two markers from their states (#3119); without it and without markerAccessUserFunction, the connector applies no forces""",
+            description=r"""A Python or symbolic user function which returns the forces (and torques) on the two markers from their states; without it and without markerAccessUserFunction, the connector applies no forces""",
             userFunction=ObjectConnectorUser_forceUserFunction),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='markerAccessUserFunction',
@@ -11209,7 +11209,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='postNewtonStepUserFunction',
             defaultValue=0,
-            description=r"""A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber (#3102, #3194)""",
+            description=r"""A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber""",
             userFunction=ObjectConnectorUser_postNewtonStepUserFunction),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
@@ -11291,7 +11291,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestVisu,
             pythonName='graphicsDataUserFunction',
             defaultValue=0,
-            description=r'A Python function which returns a list of graphics data in global coordinates, drawn for the connector, e.g. a spring as a line (#3119); it is called in the main thread and may slow down the visualization',
+            description=r'A Python function which returns a list of graphics data in global coordinates, drawn for the connector, e.g. a spring as a line; it is called in the main thread and may slow down the visualization',
             userFunction=ObjectConnectorUser_graphicsDataUserFunction),
         ],
     ))
@@ -11352,7 +11352,7 @@ definitions.append(ItemDefinition(
 
     The `constraintUserFunction(mbs, t, itemNumber, HT0, HT1, parameters)` gets the frames of the two markers as
     `exudyn.HT` - the global position $\LU{0}{\pv}_{mi}$ its translation, the rotation matrix $\LU{0,mi}{\Rot}$ its
-    rotation (#3183) - and returns the $n_c$ = `numberOfConstraints` equations at position level (#2976),
+    rotation - and returns the $n_c$ = `numberOfConstraints` equations at position level,
 
     $$
     \cv(\LU{0}{\pv}_{m0},\, \LU{0,m0}{\Rot},\, \LU{0}{\pv}_{m1},\, \LU{0,m1}{\Rot},\, t) = \Null .
@@ -11412,7 +11412,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVPosition, r'$\LU{0}{\pv}_{m0}$current global position of marker 0'),
         ItemOutputVariable(OVDisplacement, r'$\LU{0}{\pv}_{m1} - \LU{0}{\pv}_{m0}$the position of marker 1 relative to marker 0, global'),
         ItemOutputVariable(OVForce, r'$\tlambda$the Lagrange multipliers of the constraint equations; the generalized forces on the markers are $-\Cm_{m0}\tp\tlambda$ and $-\Cm_{m1}\tp\tlambda$, so for equations of marker m1 minus marker m0 the force on marker m0'),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
     members=[
@@ -11507,7 +11507,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestVisu,
             pythonName='graphicsDataUserFunction',
             defaultValue=0,
-            description=r'A Python function which returns a list of graphics data in global coordinates, drawn for the joint, e.g. a cylinder along the axis of a revolute joint (#3147); it is called in the main thread and may slow down the visualization',
+            description=r'A Python function which returns a list of graphics data in global coordinates, drawn for the joint, e.g. a cylinder along the axis of a revolute joint; it is called in the main thread and may slow down the visualization',
             userFunction=ObjectJointUser_graphicsDataUserFunction),
         ],
     ))
@@ -11904,8 +11904,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacement, r"""$\LU{0}{\Delta\pv}$relative displacement in global coordinates"""),
         ItemOutputVariable(OVVelocity, r"""$\LU{0}{\Delta\vv}$relative translational velocity in global coordinates"""),
         ItemOutputVariable(OVDistance, r"""$|\LU{0}{\Delta\pv}|$distance between markers (should stay constant; shows constraint deviation)"""),
-        ItemOutputVariable(OVForce, r'$\lambda_0$the tension of the constraint, the Lagrange multiplier: the force on marker m0 is $\lambda_0 \ev$, on marker m1 $-\lambda_0 \ev$, $\ev$ the unit vector from marker m0 to marker m1; independent of the order of the markers (#3554)'),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVForce, r'$\lambda_0$the tension of the constraint, the Lagrange multiplier: the force on marker m0 is $\lambda_0 \ev$, on marker m1 $-\lambda_0 \ev$, $\ev$ the unit vector from marker m0 to marker m1; independent of the order of the markers'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='DistanceConstraint',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -12113,7 +12113,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacement, r"""$\Delta q$relative scalar displacement of marker coordinates, not including factor1"""),
         ItemOutputVariable(OVVelocity, r"""$\Delta v$difference of scalar marker velocity coordinates, not including factor1"""),
         ItemOutputVariable(OVConstraintEquation, r'$\cv$(residuum of) constraint equation'),
-        ItemOutputVariable(OVForce, r'$\lambda_0$the Lagrange multiplier, the generalized force on the coordinate of marker m0; marker m1 gets $-k_{m1}\lambda_0$, $k_{m1}$ = factorValue1; with the ground as marker m0 the force that holds the coordinate is $-\lambda_0$ (#3553)'),
+        ItemOutputVariable(OVForce, r'$\lambda_0$the Lagrange multiplier, the generalized force on the coordinate of marker m0; marker m1 gets $-k_{m1}\lambda_0$, $k_{m1}$ = factorValue1; with the ground as marker m0 the force that holds the coordinate is $-\lambda_0$'),
         ],
     pythonShortName='CoordinateConstraint',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -12410,7 +12410,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacement, r"""$\Delta \qv$relative scalar displacement of marker coordinates, not including scaling matrices"""),
         ItemOutputVariable(OVVelocity, r"""$\Delta \vv$difference of scalar marker velocity coordinates, not including scaling matrices"""),
         ItemOutputVariable(OVConstraintEquation, r'$\cv$(residuum of) constraint equations'),
-        ItemOutputVariable(OVForce, r"""$\tlambda$the Lagrange multipliers; the generalized forces are $\Xm_{m0}\tp\tlambda$ on the coordinates of marker m0 and $-\Xm_{m1}\tp\tlambda$ on those of marker m1, plus the quadratic terms (#3553)"""),
+        ItemOutputVariable(OVForce, r"""$\tlambda$the Lagrange multipliers; the generalized forces are $\Xm_{m0}\tp\tlambda$ on the coordinates of marker m0 and $-\Xm_{m1}\tp\tlambda$ on those of marker m1, plus the quadratic terms"""),
         ],
     pythonShortName='CoordinateVectorConstraint',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -13318,7 +13318,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue=0.,
@@ -14175,7 +14175,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSphereSphere',
-    drawing=r'The two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.spheres', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'contact.tilingSpheres', 'general.cylinderTiling'],
     image='itemImages/ObjectContactSphereSphere.png', #the representative image of the page (#2830)
     addProtectedC=r"""    static constexpr Index nDataVariables = 4; //number of data variables for tangential and normal contact
@@ -14490,7 +14490,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -14563,7 +14563,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSphereTorus',
-    drawing=r'The sphere with `contact.show.spheres` and the center circle of the torus with `contact.show.tori`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The sphere with `contact.show.spheres` and the center circle of the torus with `contact.show.tori`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.spheres', 'contact.color.tori', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'contact.show.tori', 'contact.tilingSpheres', 'general.circleTiling', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 4; //number of data variables for tangential and normal contact
     static constexpr Index dataIndexGap = 0; //!< index in data node representing gap
@@ -14737,7 +14737,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingFriction',
             defaultValue=0.,
-            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$ (#3547)'),
+            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingViscousFriction',
             defaultValue=0.,
@@ -14757,7 +14757,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionStiffness',
             defaultValue=0.,
-            description=r'$k_t$the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#3547)'),
+            description=r'$k_t$the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionDamping',
             defaultValue=0.,
@@ -14785,7 +14785,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -14862,7 +14862,7 @@ def ObjectContactSphereTriangle_contactForceUserFunction(mbs: MainSystem, t: Rea
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    the contact state. It is called only in contact, as the data node of the last post Newton step says.
     The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
     penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives $-f_N\, \nv$; a
     friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
@@ -14884,7 +14884,7 @@ def ObjectContactSphereTriangle_contactForceUserFunction(mbs: MainSystem, t: Rea
 
 definitions.append(ItemDefinition(
     className='ObjectContactSphereTriangle',
-    drawing=r'The sphere with `contact.show.spheres` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The sphere with `contact.show.spheres` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.spheres', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'contact.show.triangles', 'general.cylinderTiling', 'general.sphereTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 4; //number of data variables for tangential and normal contact
     static constexpr Index dataIndexGap = 0; //!< index in data node representing gap
@@ -15060,7 +15060,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingFriction',
             defaultValue=0.,
-            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$ (#2131)'),
+            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is $\mu_\rho r_S$'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingViscousFriction',
             defaultValue=0.,
@@ -15080,7 +15080,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionStiffness',
             defaultValue=0.,
-            description=r'$k_t$the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates (#2097)'),
+            description=r'$k_t$the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionDamping',
             defaultValue=0.,
@@ -15108,7 +15108,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -15116,7 +15116,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below''',
             userFunction=ObjectContactSphereTriangle_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -15211,7 +15211,7 @@ def ObjectContactSphereCylinder_contactForceUserFunction(mbs: MainSystem, t: Rea
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called only in contact, as the data node of the last post Newton step says.
+    the contact state. It is called only in contact, as the data node of the last post Newton step says.
     The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
     penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives $-f_N\, \nv$; a
     friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
@@ -15234,7 +15234,7 @@ def ObjectContactSphereCylinder_contactForceUserFunction(mbs: MainSystem, t: Rea
 definitions.append(ItemDefinition(
     className='ObjectContactSphereCylinder',
     createFunctions=['CreateSphereCylinderContact'],
-    drawing=r'The sphere with `contact.show.spheres` and the cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The sphere with `contact.show.spheres` and the cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.cylinders', 'contact.color.spheres', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.spheres', 'general.cylinderTiling', 'general.sphereTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 3; //number of data variables for tangential and normal contact
     static constexpr Index dataIndexGap = 0; //!< index in data node representing gap
@@ -15381,7 +15381,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -15389,7 +15389,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below''',
             userFunction=ObjectContactSphereCylinder_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -16847,7 +16847,7 @@ def ObjectContactCylinderCylinder_contactForceUserFunction(mbs: MainSystem, t: R
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives
@@ -16869,7 +16869,7 @@ def ObjectContactCylinderCylinder_contactForceUserFunction(mbs: MainSystem, t: R
 definitions.append(ItemDefinition(
     className='ObjectContactCylinderCylinder',
     createFunctions=['CreateCylinderCylinderContact'],
-    drawing=r'Both cylinders with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'Both cylinders with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
     //! the effective radius of the rolling resistance: r0 r1/(r0 + r1), inside the hollow cylinder 1 r0 r1/(r1 - r0) (#3548)
@@ -16938,7 +16938,7 @@ definitions.append(ItemDefinition(
     $\LU{0}{\vv}_{m1} + \LU{0}{\tomega}_{m1} \times (\LU{0}{\pv}_{c,k} - \LU{0}{\pv}_{m1}) - \LU{0}{\vv}_{m0} -
     \LU{0}{\tomega}_{m0} \times (\LU{0}{\pv}_{c,k} - \LU{0}{\pv}_{m0})$.
 
-    With `isCapsule0 = True` or `isCapsule1 = True`, shape $i$ is a capsule (#3365): the segment of the length $L_i$ along the
+    With `isCapsule0 = True` or `isCapsule1 = True`, shape $i$ is a capsule: the segment of the length $L_i$ along the
     axis, between the centers of two half spheres of the radius $r_i$, its total length $L_i + 2 r_i$, with the
     marker at its middle. Two capsules are held by the closed form of the distance of their segments, minus $r_0 + r_1$:
     their sides by the points of the side on side case, clipped to the segments, so parallel capsules on two points and
@@ -17038,7 +17038,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='isHollowCylinder1',
             defaultValue=False,
-            description=r'if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1 (#3334); then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1'),
+            description=r'if True, cylinder 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cylinder 0 is inside it: the contact is with the inner wall of cylinder 1; then the data node needs 24 coordinates; checked at Assemble: the radius of cylinder 0 not larger than that of cylinder 1'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='isCapsule0',
             defaultValue=False,
@@ -17058,7 +17058,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingFriction',
             defaultValue=0.,
-            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is $\mu_\rho r^*$ with the effective radius $r^*$ (#3548)'),
+            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1] about the axes of the cylinders; the lever arm of the rolling resistance is $\mu_\rho r^*$ with the effective radius $r^*$'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingViscousFriction',
             defaultValue=0.,
@@ -17066,7 +17066,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionStiffness',
             defaultValue=0.,
-            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3548)'),
+            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionDamping',
             defaultValue=0.,
@@ -17086,7 +17086,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactPlasticityRatio',
             defaultValue=0.,
-            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336)"""),
+            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='adhesionCoefficient',
             defaultValue=0.,
@@ -17110,7 +17110,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -17118,7 +17118,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below''',
             userFunction=ObjectContactCylinderCylinder_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -17203,7 +17203,7 @@ def ObjectContactConeCone_contactForceUserFunction(mbs: MainSystem, t: Real, ite
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives
@@ -17225,7 +17225,7 @@ def ObjectContactConeCone_contactForceUserFunction(mbs: MainSystem, t: Real, ite
 definitions.append(ItemDefinition(
     className='ObjectContactConeCone',
     createFunctions=['CreateConeConeContact'],
-    drawing=r'Both truncated cones with `contact.show.cones`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'Both truncated cones with `contact.show.cones`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.cones', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.show.cones', 'contact.showContactForces', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
 """,
@@ -17347,7 +17347,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='isHollowCone1',
             defaultValue=False,
-            description=r'if True, cone 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cone 0 is inside it: the contact is with the inner wall of cone 1 (#3334); then the data node needs 24 coordinates; checked at Assemble: the radius of cone 0 not larger than that of cone 1'),
+            description=r'if True, cone 1 is hollow, a bore or a seat with its radii and its length, open at both ends, and cone 0 is inside it: the contact is with the inner wall of cone 1; then the data node needs 24 coordinates; checked at Assemble: the radius of cone 0 not larger than that of cone 1'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='dynamicFriction',
             defaultValue=0.,
@@ -17371,7 +17371,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactPlasticityRatio',
             defaultValue=0.,
-            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336)"""),
+            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='adhesionCoefficient',
             defaultValue=0.,
@@ -17395,7 +17395,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -17403,7 +17403,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below''',
             userFunction=ObjectContactConeCone_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -17488,7 +17488,7 @@ def ObjectContactConeTriangle_contactForceUserFunction(mbs: MainSystem, t: Real,
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0, the cone, at the contact point, the convention of the output variable Force;
     marker 1 gets its negative. A penetration $\delta = -g$ pushes marker 0 against the normal: the normal force
@@ -17510,7 +17510,7 @@ def ObjectContactConeTriangle_contactForceUserFunction(mbs: MainSystem, t: Real,
 definitions.append(ItemDefinition(
     className='ObjectContactConeTriangle',
     createFunctions=['CreateConeTriangleContact'],
-    drawing=r'The cone with `contact.show.cones` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The cone with `contact.show.cones` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.cones', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.show.cones', 'contact.showContactForces', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
 """,
@@ -17660,7 +17660,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactPlasticityRatio',
             defaultValue=0.,
-            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336)"""),
+            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='adhesionCoefficient',
             defaultValue=0.,
@@ -17684,7 +17684,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -17692,7 +17692,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below''',
             userFunction=ObjectContactConeTriangle_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -17778,7 +17778,7 @@ def ObjectContactConvexConvex_contactForceUserFunction(mbs: MainSystem, t: Real,
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives
@@ -17800,7 +17800,7 @@ def ObjectContactConvexConvex_contactForceUserFunction(mbs: MainSystem, t: Real,
 definitions.append(ItemDefinition(
     className='ObjectContactConvexConvex',
     createFunctions=['CreateConvexConvexContact'],
-    drawing=r'The triangles of both shapes with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The triangles of both shapes with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 24; //!< a block of 3 per contact point (8): gap, tangential velocity, impact velocity
 """,
@@ -17866,7 +17866,7 @@ definitions.append(ItemDefinition(
       a vertex on an edge.
 
     The points take the blocks of the data node deepest first, so that the points in contact keep the first blocks
-    whichever points of equal height are kept (#3349).
+    whichever points of equal height are kept.
 
     The contact point is the middle of the points on both shapes, $\LU{0}{\pv}_{c,k}$, and the relative velocity there
     is that of the body of marker 1 relative to that of marker 0.
@@ -17958,7 +17958,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionStiffness',
             defaultValue=0.,
-            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3549)'),
+            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionDamping',
             defaultValue=0.,
@@ -17978,7 +17978,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactPlasticityRatio',
             defaultValue=0.,
-            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336)"""),
+            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='adhesionCoefficient',
             defaultValue=0.,
@@ -18002,7 +18002,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -18010,7 +18010,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below''',
             userFunction=ObjectContactConvexConvex_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -18095,7 +18095,7 @@ def ObjectContactPrimitiveConvex_contactForceUserFunction(mbs: MainSystem, t: Re
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0 at the contact point, the convention of the output variable Force; marker 1 gets
     its negative. A penetration $\delta = -g$ pushes marker 0 against the normal: the normal force $f_N > 0$ gives
@@ -18117,7 +18117,7 @@ def ObjectContactPrimitiveConvex_contactForceUserFunction(mbs: MainSystem, t: Re
 definitions.append(ItemDefinition(
     className='ObjectContactPrimitiveConvex',
     createFunctions=['CreatePrimitiveConvexContact'],
-    drawing=r'The primitive with `contact.show.cylinders` and the triangles of the polytope with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The primitive with `contact.show.cylinders` and the triangles of the polytope with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
 """,
@@ -18263,7 +18263,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactPlasticityRatio',
             defaultValue=0.,
-            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336)"""),
+            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='adhesionCoefficient',
             defaultValue=0.,
@@ -18287,7 +18287,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -18295,7 +18295,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below''',
             userFunction=ObjectContactPrimitiveConvex_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -18380,7 +18380,7 @@ def ObjectContactCylinderTriangle_contactForceUserFunction(mbs: MainSystem, t: R
                                                 tangentialVelocity: Vector3D, impactVelocity: Real) -> Vector3D:
     r"""A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
     contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
-    the contact state (#3324). It is called for each contact point in contact, as its block of the data node from the
+    the contact state. It is called for each contact point in contact, as its block of the data node from the
     last post Newton step says, and returns the force of that point.
     The force is the one on marker 0, the cylinder, at the contact point, the convention of the output variable Force;
     marker 1 gets its negative. A penetration $\delta = -g$ pushes marker 0 against the normal: the normal force
@@ -18402,7 +18402,7 @@ def ObjectContactCylinderTriangle_contactForceUserFunction(mbs: MainSystem, t: R
 definitions.append(ItemDefinition(
     className='ObjectContactCylinderTriangle',
     createFunctions=['CreateCylinderTriangleContact'],
-    drawing=r'The cylinder with `contact.show.cylinders` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The cylinder with `contact.show.cylinders` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
     //! the data coordinates of a contact point: 3, 4 with the plastic overlap, 4 more with the bristle (#3546)
@@ -18574,7 +18574,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingFriction',
             defaultValue=0.,
-            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1] about the axis of the cylinder; the lever arm of the rolling resistance is $\mu_\rho r$ (#3546)'),
+            description=r'$\mu_\rho$dry rolling resistance coefficient [SI:1] about the axis of the cylinder; the lever arm of the rolling resistance is $\mu_\rho r$'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='rollingViscousFriction',
             defaultValue=0.,
@@ -18582,7 +18582,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionStiffness',
             defaultValue=0.,
-            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point (#3546)'),
+            description=r'$k_t$the bristle stiffness of the sliding friction of each contact point [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates per contact point'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='frictionDamping',
             defaultValue=0.,
@@ -18602,7 +18602,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactPlasticityRatio',
             defaultValue=0.,
-            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap (#3336)"""),
+            description=r"""$\lambda_\mathrm{P}$ratio of contact stiffness for first loading and unloading/reloading [SI:1] of the Edinburgh adhesive elasto-plastic model, as in ObjectContactSphereSphere, with impactModel Linear: unloading and reloading with $K_2 = k_c/(1-\lambda_\mathrm{P})$ from the plastic overlap $\lambda_\mathrm{P}\,\delta_{max}$ of the contact; 0: the elastic law; not 0: each contact point has a block of 4 data coordinates, the fourth the plastic overlap"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='adhesionCoefficient',
             defaultValue=0.,
@@ -18626,7 +18626,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
             pythonName='impactModel',
             defaultValue='ContactImpactModel::Linear',
-            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)'),
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -18634,7 +18634,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='contactForceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below (#3324)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used; see description below''',
             userFunction=ObjectContactCylinderTriangle_contactForceUserFunction,
             userFunctionExample=r'''
 #the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,
@@ -18720,7 +18720,7 @@ def ObjectJournalBearing_forceUserFunction(mbs: MainSystem, t: Real, itemNumber:
                                            angularVelocity: Real, axis: Vector3D) -> Vector3D:
     r"""A user function which replaces the force of the bearing model and of the contact: it computes the force of the
     film on the journal from the eccentricity, its rate and the angular velocity, while the item computes the
-    kinematics (#3335). The force is the one on marker 0, the journal, the convention of the output variable Force;
+    kinematics. The force is the one on marker 0, the journal, the convention of the output variable Force;
     marker 1 gets its negative on the same line of action.
 
     Args:
@@ -18737,7 +18737,7 @@ def ObjectJournalBearing_forceUserFunction(mbs: MainSystem, t: Real, itemNumber:
 
 definitions.append(ItemDefinition(
     className='ObjectJournalBearing',
-    drawing=r'The bearing as a tube and the journal as a cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point (#3339).',
+    drawing=r'The bearing as a tube and the journal as a cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
     drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
@@ -18799,7 +18799,7 @@ definitions.append(ItemDefinition(
 
     The film lies in the gap converging in the direction of rotation, on either side: the first term of $F_r$, which
     pulls the journal towards the center, takes $|\omega - 2\dot\gamma|$, and $F_t$ changes its sign with
-    $\omega - 2\dot\gamma$; a journal turning the other way floats at the mirrored eccentricity (#3345).
+    $\omega - 2\dot\gamma$; a journal turning the other way floats at the mirrored eccentricity.
 
     For a steady load ($\dot\varepsilon = \dot\gamma = 0$) the short bearing carries
     $W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2}$
@@ -18868,7 +18868,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='forceUserFunction',
             defaultValue=0,
-            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below (#3335)''',
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below''',
             userFunction=ObjectJournalBearing_forceUserFunction,
             userFunctionExample=r'''
 #the infinitely short bearing as a user function, the same as bearingModel=JournalBearingModel.Short
@@ -18946,6 +18946,7 @@ mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRa
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCurveCircles',
+    deprecatedValues={'contactModel': {0: Deprecated('1.13.815', 2031, advice='contactModel = 1, the integral model, as which 0 is computed, or 2, the point model')}},
     drawing=r'With `connectors.showContact`, the curve as lines with points at its segments, and the circles of the markers with `general.circleTiling` segments.',
     drawingSettings=['connectors.showContact', 'contact.contactPointsDefaultSize', 'contact.tilingCurves', 'general.circleTiling', 'general.sphereTiling'],
     addIncludesC=r"""#include "Pymodules/PyMatrixContainer.h"//for data matrices
@@ -19429,10 +19430,10 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVRotation, r"""$\LU{J0}{\ttheta}= [\theta_0,\theta_1,\theta_2]\tp$relative rotation parameters (Tait Bryan Rxyz); if all axes are fixed, this output represents the rotational drift; for a revolute joint with free Z-axis, it contains the rotation in the Z-component"""),
         ItemOutputVariable(OVAngularVelocityLocal, r"""$\LU{J0}{\Delta\tomega}$relative angular velocity in local joint0 coordinates; if all axes are fixed, this output represents the angular velocity constraint error; for a revolute joint, it contains the angular velocity of this axis"""),
         ItemOutputVariable(OVForceLocal, r'$\LU{J0}{\fv}$the joint force on marker m0, in the joint frame $J0$; marker m1 gets the negative'),
-        ItemOutputVariable(OVTorqueLocal, r'$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative (#3581)'),
+        ItemOutputVariable(OVTorqueLocal, r'$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative'),
         ItemOutputVariable(OVHomogeneousTransformation, OVDHomogeneousTransformationJoint),
         ItemOutputVariable(OVHomogeneousTransformationLocal, OVDHomogeneousTransformationLocalJoint),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='GenericJoint',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -19453,12 +19454,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)"""),
+            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)"""),
+            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -19675,10 +19676,10 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVRotation, r"""$\LU{J0}{\ttheta}= [\theta_0,\theta_1,\theta_2]\tp$relative rotation parameters (Tait Bryan Rxyz); Z component represents rotation of joint, other components represent constraint drift"""),
         ItemOutputVariable(OVAngularVelocityLocal, r"""$\LU{J0}{\Delta\tomega}$relative angular velocity in joint J0 coordinates, giving a vector with Z-component only"""),
         ItemOutputVariable(OVForceLocal, r'$\LU{J0}{\fv}$the joint force on marker m0, in the joint frame $J0$; marker m1 gets the negative'),
-        ItemOutputVariable(OVTorqueLocal, r'$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative; the torque about $z$ is zero (#3581)'),
+        ItemOutputVariable(OVTorqueLocal, r'$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative; the torque about $z$ is zero'),
         ItemOutputVariable(OVHomogeneousTransformation, OVDHomogeneousTransformationJoint),
         ItemOutputVariable(OVHomogeneousTransformationLocal, OVDHomogeneousTransformationLocalJoint),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='RevoluteJointZ',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -19695,12 +19696,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)"""),
+            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)"""),
+            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -19881,10 +19882,10 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVRotation, r"""$\LU{J0}{\ttheta}= [\theta_0,\theta_1,\theta_2]\tp$relative rotation parameters (Tait Bryan Rxyz); if all axes are fixed, this output represents the rotational drift; for a revolute joint, it contains the rotation of this axis"""),
         ItemOutputVariable(OVAngularVelocityLocal, r"""$\LU{J0}{\Delta\tomega}$relative angular velocity in local joint0 coordinates; if all axes are fixed, this output represents the angular velocity constraint error; for a revolute joint, it contains the angular velocity of this axis"""),
         ItemOutputVariable(OVForceLocal, r'$\LU{J0}{\fv}$the joint force on marker m0, in the joint frame $J0$; marker m1 gets the negative'),
-        ItemOutputVariable(OVTorqueLocal, r'$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative (#3581)'),
+        ItemOutputVariable(OVTorqueLocal, r'$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative'),
         ItemOutputVariable(OVHomogeneousTransformation, OVDHomogeneousTransformationJoint),
         ItemOutputVariable(OVHomogeneousTransformationLocal, OVDHomogeneousTransformationLocalJoint),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='PrismaticJointX',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -19901,12 +19902,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)"""),
+            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame (#3179)"""),
+            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -20071,10 +20072,10 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVRotation, r"""$\LU{J0}{\ttheta}= [\theta_0,\theta_1,\tilde\varphi]\tp$relative rotation parameters (Tait Bryan Rxyz) for the components 0 and 1, the constraint drift; the $z$ component is the continuous angle $\tilde\varphi$ for $h \neq 0$, which counts the turns, and the angle in $(-\pi, \pi]$ for $h = 0$"""),
         ItemOutputVariable(OVAngularVelocityLocal, r"""$\LU{J0}{\Delta\tomega}$relative angular velocity in joint J0 coordinates"""),
         ItemOutputVariable(OVForceLocal, r"""$\LU{J0}{\fv} = [\lambda_0,\,\lambda_1,\,\lambda_2]\tp$the joint force on marker m0, in the joint frame $J0$; the $z$ component is the axial force; marker m1 gets the negative"""),
-        ItemOutputVariable(OVTorqueLocal, r"""$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative; its $z$ component, $-h\lambda_2$, is the torque the axial force transmits by the thread (#3581)"""),
+        ItemOutputVariable(OVTorqueLocal, r"""$\LU{J0}{\ttau}$the joint torque on marker m0 about its point, in the joint frame $J0$, from the rows of the rotation equations; marker m1 gets the negative; its $z$ component, $-h\lambda_2$, is the torque the axial force transmits by the thread"""),
         ItemOutputVariable(OVHomogeneousTransformation, OVDHomogeneousTransformationJoint),
         ItemOutputVariable(OVHomogeneousTransformationLocal, OVDHomogeneousTransformationLocalJoint),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='HelicalJointZ',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -20285,8 +20286,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVPosition, OVDPositionMarker0),
         ItemOutputVariable(OVVelocity, OVDVelocityMarker0),
         ItemOutputVariable(OVDisplacement, r"""$\LU{0}{\Delta\pv}=\LU{0}{\pv}_{m1} - \LU{0}{\pv}_{m0}$constraint drift or relative motion, if not all axes fixed"""),
-        ItemOutputVariable(OVForce, r'$\LU{0}{\fv}$the joint force on marker m0, in global coordinates; marker m1 gets the negative; with the ground as marker m0 the force that holds the body is $-\LU{0}{\fv}$ (#3554)'),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv}$the joint force on marker m0, in global coordinates; marker m1 gets the negative; with the ground as marker m0 the force that holds the body is $-\LU{0}{\fv}$'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='SphericalJoint',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -20507,9 +20508,9 @@ definitions.append(ItemDefinition(
     outputVariables=[
         ItemOutputVariable(OVPosition, r"""$\LU{0}{\pv}_{G}$current global position of contact point between rolling disc and ground"""),
         ItemOutputVariable(OVVelocity, r"""$\LU{0}{\vv}_{trail}$current velocity of the trail (according to motion of the contact point along the trail!) in global coordinates; this is not the velocity of the contact point; needs further testing for general case of relative moving bodies"""),
-        ItemOutputVariable(OVForceLocal, r"""$\LU{J1}{\fv} = \LU{0}{[f_0,\, f_1,\, f_2]\tp}= [-\zv^T \LU{0}{\wv_{lat}}, \, -\zv^T \LU{0}{\wv_2}, \, -\zv^T \LU{0}{\vv_{PN}}]\tp$the contact forces on the disc, marker m1 - the one joint whose output is the force on marker m1, as for ObjectConnectorRollingDiscPenalty (#3557) -, in special $J1$ joint coordinates, $f_0$ being the lateral force (parallel to ground plane), $f_1$ being the longitudinal force and $f_2$ being the normal force"""),
+        ItemOutputVariable(OVForceLocal, r"""$\LU{J1}{\fv} = \LU{0}{[f_0,\, f_1,\, f_2]\tp}= [-\zv^T \LU{0}{\wv_{lat}}, \, -\zv^T \LU{0}{\wv_2}, \, -\zv^T \LU{0}{\vv_{PN}}]\tp$the contact forces on the disc, marker m1 - the one joint whose output is the force on marker m1, as for ObjectConnectorRollingDiscPenalty -, in special $J1$ joint coordinates, $f_0$ being the lateral force (parallel to ground plane), $f_1$ being the longitudinal force and $f_2$ being the normal force"""),
         ItemOutputVariable(OVRotationMatrix, r"""$\LU{0,J1}{\Am} = [\LU{0}{\wv_{lat}},\, \LU{0}{\wv}_2,\, \LU{0}{\vv_{PN}}]$transformation matrix of special joint coordinates $J1$ to global coordinates"""),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations: the position of the contact normal to the plane, and the velocity equations of rolling (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations: the position of the contact normal to the plane, and the velocity equations of rolling'),
         ],
     pythonShortName='RollingDiscJoint',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -20644,8 +20645,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacement, r'$\LU{0}{\pv}_{m1} - \LU{0}{\pv}_{m0}$ global vector from marker m0 to marker m1, zero up to the drift of the position on the velocity level'),
         ItemOutputVariable(OVPosition, OVDPositionMarker0),
         ItemOutputVariable(OVVelocity, OVDVelocityMarker0),
-        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = [\lambda_0,\,\lambda_1,\,0]\tp$the joint force on marker m0, global; marker m1 gets the negative (#3554)'),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = [\lambda_0,\,\lambda_1,\,0]\tp$the joint force on marker m0, global; marker m1 gets the negative'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     objectType=ObjectTypeJoint,
     pythonShortName='RevoluteJoint2D',
@@ -20776,10 +20777,10 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVVelocity, OVDVelocityMarker0),
         ItemOutputVariable(OVDisplacementLocal, r'$\LU{J0}{\Delta\pv} = \Am_0\tp(\pv_1-\pv_0)$relative position of marker m1 in the frame of marker m0, which is the joint frame $J0$; its component along $\tv_0$ is Distance times $|\tv_0|$'),
         ItemOutputVariable(OVForceLocal, r'$\LU{J0}{\fv} = \Am_0\tp \nv_1 \lambda_0$the joint force on marker m0 normal to the axis, in the joint frame $J0$; marker m1 gets the negative'),
-        ItemOutputVariable(OVTorque, r'$\LU{0}{\ttau} = -(\tv_0 \times \nv_1)\, \lambda_1$the joint torque on marker m0, global, about $z$ in the plane; zero with constrainRotation=False (#3583)'),
+        ItemOutputVariable(OVTorque, r'$\LU{0}{\ttau} = -(\tv_0 \times \nv_1)\, \lambda_1$the joint torque on marker m0, global, about $z$ in the plane; zero with constrainRotation=False'),
         ItemOutputVariable(OVHomogeneousTransformation, OVDHomogeneousTransformationJoint),
         ItemOutputVariable(OVHomogeneousTransformationLocal, OVDHomogeneousTransformationLocalJoint),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     objectType=ObjectTypeJoint,
     pythonShortName='PrismaticJoint2D',
@@ -21074,8 +21075,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVPosition, 'position vector of joint given by marker0'),
         ItemOutputVariable(OVVelocity, 'velocity vector of joint given by marker0'),
         ItemOutputVariable(OVSlidingCoordinate, 'global sliding coordinate along all elements; the maximum sliding coordinate is equivalent to the reference lengths of all sliding elements'),
-        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = \tlambda$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556)'),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = \tlambda$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='SlidingJoint',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -21975,9 +21976,9 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVPosition, 'position vector of joint given by marker0'),
         ItemOutputVariable(OVVelocity, 'velocity vector of joint given by marker0'),
         ItemOutputVariable(OVSlidingCoordinate, 'global sliding coordinate along all elements; the maximum sliding coordinate is equivalent to the reference lengths of all sliding elements'),
-        ItemOutputVariable(OVForce, r'$\LU{0}{\fv}$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556); $[\lambda_0,\,\lambda_1,\,0]\tp$ with useClassicalFormulation, otherwise $\lambda_1 [-r^\prime_y,\, r^\prime_x,\, 0]\tp$ with the slope $\mathbf{r}^\prime$ of the cable, the multiplier of the normal equation times its normal (#3603)'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv}$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position; $[\lambda_0,\,\lambda_1,\,0]\tp$ with useClassicalFormulation, otherwise $\lambda_1 [-r^\prime_y,\, r^\prime_x,\, 0]\tp$ with the slope $\mathbf{r}^\prime$ of the cable, the multiplier of the normal equation times its normal'),
         ItemOutputVariable(OVDisplacementLocal, r'$[\Delta\pv\tp\tv,\;\Delta\pv\tp\nv,\;0]\tp$position of the sliding point on the cable relative to marker m0, $\Delta\pv$, along the unit tangent $\tv$ and the unit normal $\nv$ of the cable there: the drift of the joint'),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='SlidingJoint2D',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -22278,8 +22279,8 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVSlidingCoordinate, r"""$s_g = q_{ALE} + s_\mathrm{off}$current value of the global sliding ALE coordinate, including offset; note that reference coordinate of $q_{ALE}$ is ignored!"""),
         ItemOutputVariable(OVCoordinates, r"""$[x_{data0},\,q_{ALE}]\tp$provides two values: [0] = current sliding marker index, [1] = ALE sliding coordinate"""),
         ItemOutputVariable(OVCoordinates_t, r'$[\dot q_{ALE}]\tp$provides ALE sliding velocity'),
-        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = \tlambda$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position (#3556)'),
-        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift (#565)'),
+        ItemOutputVariable(OVForce, r'$\LU{0}{\fv} = \tlambda$the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position'),
+        ItemOutputVariable(OVConstraintEquation, r'$\cv$residual of the constraint equations at position level, the drift'),
         ],
     pythonShortName='ALEMovingJoint2D',
     visuParentClass=VisuParentClassVisualizationObject,

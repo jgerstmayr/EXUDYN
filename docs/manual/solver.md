@@ -177,7 +177,9 @@ for a load whose user function reads other coordinates, e.g. a controller.
 
 **Not in the Jacobian**: the derivative of $\Mm(\qv)\ddot\qv$ by $\qv$, also not in the system-wide numerical one,
 except for `ObjectKinematicTree` (`jacobianMassMatrixDerivative`); it is zero for bodies with a constant mass matrix and
-changes the Newton iterations, not the solution. The derivative
+changes the Newton iterations, not the solution - three rigid bodies on Tait-Bryan angles spinning fast take 614
+instead of 417 Newton iterations in 200 steps with full Newton (test model `symbolicMassMatrixDerivativeTest.py`). The
+derivative
 of the reaction forces $\Cm_{\qv}\tp\tlambda$ by $\qv$ and $\dot\qv$ is added with
 `newton.numericalDifferentiation.constraintReactionDerivative = True`, by a numerical differentiation of the reaction
 forces of each constraint by its own coordinates, serially; it is off by default, as it seldom saves iterations and
@@ -257,7 +259,8 @@ $$
 $$
 
 which is exact at any state and includes, for `ObjectJointHelicalZ`, the torque of its thread. The static solver solves
-{eq}`eq-system-eom` with zero accelerations and gives the same multipliers; the explicit solvers compute none.
+{eq}`eq-system-eom` with zero accelerations and gives the multipliers and reaction forces with the same meaning and
+sign as the dynamic solvers; the explicit solvers compute none.
 What each constraint gives is listed in [](#sec-constraint-reactionforces).
 
 ## General solver structure
@@ -266,7 +269,7 @@ The description of solvers in this section follows the nomenclature given in {re
 Both in the static as well as in the dynamic case, the solvers run in a loop to solve a nonlinear system of (differential and/or algebraic) equations over a given time or load interval. Explicit solvers only perform a factorization of the mass matrix, but the `Newton` loop, see {numref}`fig-solver-newton-iteration`, is replaced by an explicit computation of the time step according to a given Runge-Kutta tableau.
 
 In case of an implicit time integration, {numref}`fig-solver-time-integration` shows the basic loops for the solution process. The inner loops are shown in {numref}`fig-solver-solve-steps` and {numref}`fig-solver-discontinuous-iteration`.
-The static solver behaves very similar, while no velocities or accelerations need to be solved and time is replaced by load steps. It solves {eq}`eq-system-eom` with the accelerations set to zero, so that its Lagrange multipliers - and the reaction forces of the constraints - have the same meaning and sign as those of the dynamic solvers.
+The static solver behaves very similar, while no velocities or accelerations need to be solved and time is replaced by load steps; its multipliers are those of {ref}`sec-constraintreactionforces`.
 
 Settings for the solver substructures, like timer, output, iterations, etc., are described in Sections {ref}`sec-csolvertimer` -- {ref}`sec-solveroutputdata`.
 The description of interfaces for solvers starts in {ref}`sec-mainsolverstatic`.
@@ -490,9 +493,7 @@ line is printed by the main thread after the step.
 A warning is printed at once, as `Python WARNING [file '...', line n] (event): message`, with the line of the script
 that caused it - for a warning of a function of the Python library, the line of the script that called the library;
 the tenth warning of a class says that further ones are only counted. `exudyn.config.suppressWarnings = True` stops
-the printing of all categories and of the deprecation warnings; they are still counted and stored. The test suite and
-the examples runner write the counts of each model into their logs and the totals at the end, and report the events
-that are new or grew against `python/testing/diagnosticsBaseline.json`.
+the printing of all categories and of the deprecation warnings; they are still counted and stored.
 
 ```python
 exu.diagnostics.Reset()
@@ -882,8 +883,7 @@ $$
                = \frac{\partial \gv}{\partial \tlambda}
 \end{aligned}
 $$
-Note that the derivative of the mass matrix term in $\Jm_{\SO\SO}$ is **neglected** - except in the Jacobian of
-ObjectKinematicTree (`jacobianMassMatrixDerivative`) -, and the derivative of the constraint Jacobian term unless `constraintReactionDerivative` is set; both are usually of minor influence. The first is zero for a constant mass matrix; three rigid bodies on Tait-Bryan angles spinning fast take 614 instead of 417 Newton iterations in 200 steps with full Newton, the same solution (test model `symbolicMassMatrixDerivativeTest.py`, #3228). Jacobians of state-dependent loads are included with `computeLoadsJacobian` in static or time integration solvers, see {ref}`sec-systemjacobian`.
+What $\Jm_{\SO\SO}$ leaves out - the derivative of the mass matrix term and, by default, that of the reaction forces - and how loads enter it is described in {ref}`sec-systemjacobian`.
 
 Once an update $\qv^\mathrm{Newton}_{k+1}$ has been computed, the interpolation formulas {eq}`eq-newmark-interpolation` need to be evaluated before the next residual and Jacobian can be computed.
 
@@ -893,10 +893,8 @@ This approach is similar to the previous approach and follows exactly the algori
 of the ODE1 coordinates at the initial state, their right-hand side minus the reaction terms of the initial algebraic
 coordinates, which keeps the ODE1 coordinates at order 2.
 
-**The linear solver** of the Newton iteration is `simulationSettings.linearSolver.solverType`: `EXUdense` (the default)
-for small systems, `EigenSparse` from about 50 coordinates; `PardisoMKL` (experimental, needs `pip install mkl`) may pay
-for large systems with full Newton and several threads - compare it with `EigenSparse` on the model; see
-{ref}`sec-overview-basics-speedup`.
+**The linear solver** of the Newton iteration is `simulationSettings.linearSolver.solverType`, `EXUdense` by default;
+which one fits which model is in {ref}`sec-overview-basics-speedup`.
 
 ### Initial accelerations
 

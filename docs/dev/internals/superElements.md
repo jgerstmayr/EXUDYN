@@ -4,7 +4,8 @@ How ObjectGenericODE2, ObjectFFRF and ObjectFFRFreducedOrder give their mass mat
 sparse triplets, how MarkerSuperElementPosition and MarkerSuperElementRigid reach their mesh nodes, and how
 MarkerSuperElementRigid computes its rotation. For whoever
 changes these items; how CSystem assembles the local Jacobians is {doc}`systemJacobians`, what a body gives the solver
-in general is {doc}`userItems`.
+in general is {doc}`userItems`. The interfaces with polynomial fields (FlexibleIE, PolynomialIE,
+MarkerSuperElementInterface) are in {doc}`interfaceElements`.
 
 ## 1. The objects
 

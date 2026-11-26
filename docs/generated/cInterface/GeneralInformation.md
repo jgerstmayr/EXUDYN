@@ -132,7 +132,7 @@ The state vectors of a system are copied by default, and referenced on request:
 written in place (`d['ODE2Coords'][:] = q`), and `mbs.systemData.GetODE2Coordinates(copy=False)` the ODE2 coordinates;
 such an array is valid only until the system is assembled again, which may allocate the vectors anew, a write into it
 is not checked, and the time is not among them (`SetTime`). A loop that writes a state in every step this way saves the conversion of `SetODE2Coordinates`, which
-costs about 18 microseconds for 300 coordinates against below one microsecond (#3173).
+costs about 18 microseconds for 300 coordinates against below one microsecond.
 The following code snippets and comments should explain this behavior:
 
 ```python
@@ -159,7 +159,7 @@ del SC                             #references to SystemContainer deleted; the c
 #at this point, mbs and SC are not available any more (data will be cleaned up by Python)
 ```
 
-In short (#1061); a function or member marked `returns a reference` in the following sections is one:
+In short; a function or member marked `returns a reference` in the following sections is one:
 
 | what | gives |
 |---|---|

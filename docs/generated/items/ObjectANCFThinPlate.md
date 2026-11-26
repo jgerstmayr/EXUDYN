@@ -132,7 +132,7 @@ the damping, the velocities.
 
 A mass-proportional load (`LoadMassProportional` on `MarkerBodyMass`) is the mass matrix times the rigid translation
 of the load vector, as the shape functions of the position sum to 1: the weight of the element exactly, also curved
-and with a variable thickness (#3567).
+and with a variable thickness.
 
 ### Outputs through the thickness
 

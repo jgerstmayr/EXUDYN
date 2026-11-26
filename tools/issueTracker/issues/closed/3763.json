@@ -2,10 +2,14 @@
   "number": 3763,
   "title": "Deprecations warned in C++ that are not declared",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "LOW",
   "description": "Four deprecations are warned in C++ but not declared, so docs/generated/deprecations.md and checkDeprecations miss them: contactModel 0 of ObjectContactCurveCircles (checkPreAssembleConsistenciesObjects.cpp), special.deprecations.userFunctionListArguments and special.deprecations.symbolicStarProduct (Symbolic.cpp), special.solver.multiThreadingLoadBalancing (Pybind_manual_classes.cpp); each needs its version and removal date declared, and the check should find such warnings.",
   "dateRaised": "2026-11-26",
-  "deadline": "2027-05-25"
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 23:42",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The deprecated settings of exudyn.special and the deprecated contactModel 0 of ObjectContactCurveCircles are declared (deprecated= of DefDataAccess, deprecatedValues of an item) and listed in the deprecations; checkDeprecations fails for a deprecation warned in C++ that is not declared.",
+  "resolvedInVersion": "1.13.966"
 }

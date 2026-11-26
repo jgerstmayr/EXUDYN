@@ -166,7 +166,7 @@ To activate the Exudyn C++ versions without range checks, which may be approx. 3
   import exudyn as exu
 ```
 
-The faster versions are available for all release versions, but only for some `.dev1` development versions (Python 3.10), which can be determined by trying `import exudyn.exudynCPPfast`.
+The fast module `exudynCPPfast` is built with AVX2 for Windows and Linux on x86-64: in the release versions for every Python version, in the `.dev1` development versions for Python 3.13 only; there is none on macOS and on Linux ARM. Without the module, or on a CPU without AVX2, Exudyn loads the regular module `exudynCPP`; `import exudyn.exudynCPPfast` tells whether it is installed.
 
  However, there are many **ways to speed up Exudyn in general**:
 

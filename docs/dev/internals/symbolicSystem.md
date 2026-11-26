@@ -1,8 +1,9 @@
 # The symbolic system: how it works inside
 
-`exudyn/symbolics/systemModel.py` - `SymbolicSystemBase`, `SymbolicSystem`, `NumpySystem`, `SystemVariables` - and
-the solvers of `exudyn/symbolics/solvers.py`. The user side is in the manual, *Symbolic system and user functions*;
-the recordings themselves are in [symbolic.md](symbolic.md), the user items in [userItems.md](userItems.md).
+`exudyn/symbolics/systemModel.py` - `SymbolicSystemBase`, `SymbolicSystem`, `NumpySystem`, `SystemVariables` -, the
+solvers of `exudyn/symbolics/solvers.py` and the export of `exudyn/symbolics/systemExport.py`. The user side is in the
+manual, *Symbolic system and user functions*; the recordings themselves are in [symbolic.md](symbolic.md), the user
+items in [userItems.md](userItems.md).
 
 ## 1. The representation
 
@@ -131,7 +132,67 @@ formulas), 200 steps of RK44 0.29 s on the symbolic system, 0.12 s as `NumpySyst
 generalized-alpha equal to `SolveDynamic` to the Newton tolerance; with joints (symbolicSystemJointsTest.py, 33
 unknowns) 0.44 s against 0.059 s of SolveDynamic.
 
-## 7. Decisions
+## 7. The export
+
+`SymbolicSystem.Export` calls `ExportSystem` of `exudyn/symbolics/systemExport.py` (#3520), which writes the equations
+in the **composed form**: one function of all requested results of `Equations()`, unrolled over all objects, so that
+the results share their intermediate values. What a user writes and runs is in the manual, *Export of the equations*.
+
+- **The program.** `Equations()` in the variables `q`, `q_t`, `t` (and `z`, `y` where the results need them) and the
+  parameters `p`; `codeExport.Scalarize` turns its flat program into scalar operations, each computed once, with the
+  zeros of the matrices found, and `codeExport.WriteScalarProgram` writes them (#3523): in C++ a function template on
+  the number type - so that an automatic differentiation type of the user differentiates it - and
+  `name_<results>_double` with C linkage, of the standard library only; in numpy the vector code of
+  `GetFlatProgram(format='numpy')` instead. A matrix is written as the values of its pattern; the header lists the
+  pattern as entries row by row (a list of coordinates).
+- **The Jacobians** `jacobians=[('ODE2RHS', 'q'), ('ODE2RHS', 'q_t')]`: `esym.Jacobian` of the force recordings, a
+  second function of the same arguments; **the outputs**: a third function, expressions of the `SystemVariables` the
+  equations are taken in, a `SensorMarker` of Position, Velocity, RotationMatrix or AngularVelocity converted to the
+  expression of its marker, other sensors refused with their number.
+- **The files**: `name.cpp`, `name.h` (sizes, initial state, reference coordinates, the parameter names and values,
+  the patterns, the declarations), `name.json` (the description `CompiledSystem` reads: sizes, patterns, the order of
+  arguments and parameters, the Euler parameter nodes), optionally `nameDriver.cpp`; or `name.py` and `name.json`.
+- **The steps in the generated C++**, for a system of ODE2 coordinates whose only algebraic equations are those of
+  nodes with Euler parameters and the results `ODE2RHS` and `massMatrix`: `name_Accelerations` solves
+  $[\Mm\; \Cm\tp; \Cm\; \Null][\av; \zv] = [\fv; -2\dot{\mathbf{p}}\tp\dot{\mathbf{p}}]$, $\Cm = 2\mathbf{p}\tp$, by
+  Gauss elimination with partial pivoting of the dense matrix; `name_Project` normalizes the Euler parameters and
+  projects their velocities after a step; `name_StepExplicitEuler`, `name_StepRK4`, `name_Simulate`; with both
+  Jacobians `name_StepGeneralizedAlpha` and `name_SimulateGeneralizedAlpha`: the predictor, Newton's method with the
+  residual and the scaling of `SolveGeneralizedAlpha`, the derivative of $\Mm(\qv)\ddot\qv$ by $\qv$ left out, the
+  Euler parameters by their constraint with multipliers. `Equations()` has no constraint of the Euler parameters:
+  their normalization belongs to the integrator, which is exported with them. A system with data coordinates is
+  refused.
+- **`CompileExport`** uses the compiler setuptools finds (`setuptools._distutils.ccompiler.new_compiler` with
+  `customize_compiler`: MSVC with `/O2 /EHsc`, gcc and clang with `-O2 -fPIC` and the C++ runtime named), so `exudyn`
+  adds no dependency; where no compiler is found, the message of setuptools. A library loaded by the process cannot be
+  linked again (on Windows the linker exit code 1104): a changed export is compiled under another name or directory.
+- **`CompiledSystem(files)`** is a `SymbolicSystemBase`: the C++ export through ctypes, the numpy export by its file;
+  one call computes all results, kept for the next call at the same state; the algebraic equation
+  $\mathbf{p}\tp\mathbf{p} - 1 = 0$ of a node with Euler parameters and its reaction $2\mathbf{p}z$ are added in Python,
+  as in `SymbolicSystem`; `Simulate` calls `name_Simulate` or `name_SimulateGeneralizedAlpha`.
+
+**Measured** (MSVC `/O2`; the Staubli TX2-90L, 6 coordinates, and ANYmal, 19 coordinates with a floating base on Euler
+parameters):
+
+| | TX2-90L | ANYmal |
+|---|---|---|
+| scalar operations of f and M; of f, M and both Jacobians | 1305; 7669 | 5071; 43312 |
+| f and M, compiled | 0.105 us | 0.71 us |
+| f and M, `SymbolicSystem` (the C++ flat program); `GetFlatProgram(format='numpy')` | 15 us; 52 us | 40 us; 205 us |
+| f and M of the native `ObjectKinematicTree` | 1.2 us | 3.7 us |
+| RK44 per step: `compiled.Simulate`; native `ObjectKinematicTree` | 2.2 us; 5.8 us | 12.8 us; 25 us |
+| generalized-alpha, 1000 steps: `compiled.Simulate`; native | 2.4 ms; 9 ms | 32.7 ms; 49 ms |
+| difference to the Python solvers on the `SymbolicSystem` | below 1e-15 | below 3e-14 |
+
+The compiled f and M are 60 to 140 times faster than the `SymbolicSystem` and 5 to 11 times faster than the native
+item: no loops over links, no virtual calls, no temporary vectors, the constants of the model folded in. The values are
+those of Exudyn to round-off, as the same operations run in the same order, only the scalarized matrix products sum in
+another. The symbolic Jacobian of a recursive tree is large - for ANYmal 8 times the operations of f and M, and slower
+per operation, as 2 MB of code leave the instruction cache -, which is why the compiled implicit step of ANYmal gains
+less than its explicit step; the dense elimination of $[\Mm\; \Cm\tp; \Cm\; \Null]$ per stage costs most of ANYmal's
+explicit step. An export compiles in about 2 s.
+
+## 8. Decisions
 
 - The residual for the implicit solvers and the sparse mass matrix, both available; exudyn.symbolic first, other
   formats by the export, Numba and CUDA for the GPU (#3137) (maintainer 2026-10-26).
@@ -152,3 +213,11 @@ unknowns) 0.44 s against 0.059 s of SolveDynamic.
 - No forward sensitivities of the solution in the Python solvers: beside adjoint methods, central differences of whole
   simulations are simpler and not much slower; the derivatives of the equations by the parameters are there for them
   (maintainer 2026-11-03).
+- The export in the composed form first, one function of all results unrolled over the objects, for systems of few,
+  different objects (robots, vehicles, mechanisms); the form per kind - a function per kind, the LTG and parameter
+  tables and the scatter, the CPU reference of the GPU stages - with the same writer (#3524).
+- The named parameters are inputs `p` of the exported functions, `parameters='numbers'` for a fixed model; both the
+  template for a user's automatic differentiation and `jacobians=` for symbolic Jacobians where they are small;
+  `SensorMarker` converted, other sensors refused; the numpy export keeps the vector code of `GetFlatProgram`, the
+  scalar Python form is the one for Numba; compiling is the user's step, with `CompileExport` on the compiler of
+  setuptools as a helper (maintainer 2026-11-15).

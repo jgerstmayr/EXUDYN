@@ -30,8 +30,8 @@ The parameters of the item; in a dictionary, its type is 'KinematicTree':
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_0 \in \Ncal^n$) node number (type NodeIndex) of GenericODE2 node containing the coordinates for the kinematic tree; $n$ being the number of minimal coordinates |
 | **gravity** | Vector3D | 3 | [0.,0.,0.] | (symbol: $\LU{0}{\gv} \in \Rcal^{3}$) gravity vector in inertial coordinates; used to simply apply gravity as LoadMassProportional is not available for KinematicTree |
 | **baseOffset** | Vector3D | 3 | [0.,0.,0.] | (symbol: $\LU{0}{\pv_b} \in \Rcal^{3}$) offset vector for base, in global coordinates; with a floating base in the coordinates of the base node |
-| **jacobianMassMatrixDerivative** | Bool |  | True | True: the ODE2 Jacobian of the tree contains the derivative of $\Mm(\qv)\,\ddot\qv$ by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items (#3211) |
-| **baseNodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_b$) node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame (#1549) |
+| **jacobianMassMatrixDerivative** | Bool |  | True | True: the ODE2 Jacobian of the tree contains the derivative of $\Mm(\qv)\,\ddot\qv$ by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items |
+| **baseNodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_b$) node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame |
 | **jointTypes** | JointTypeList |  | [] | (symbol: $\jv_T \in \Ncal^{n}$) joint types of kinematic Tree joints, using exu.JointType, like exu.JointType.RevoluteZ; must be always set |
 | **linkParents** | ArrayIndex |  | [] | (symbol: $\iv_p = [p_0,\, p_1,\, \ldots] \in \Ncal^{n}$) index of parent joint/link; if no parent exists, the value is $-1$; by default, $p_0=-1$ because the $i$th parent index must always fulfill $p_i<i$; must be always set |
 | **jointTransformations** | Matrix3DList |  | [] | (symbol: $\Tm = [\LU{p_0,j_0}{\Tm_0},\, \LU{p_1,j_1}{\Tm_1},\, \ldots ] \in [\Rcal^{3 \times 3}, ...]$) list of constant joint transformations from parent joint coordinates $p_0$ to this joint coordinates $j_0$; this allows to adjust the orientation of the joint axes (but it does not affect the joint offset); if no parent exists ($-1$), the base coordinate system $0$ is used; must be always set |
@@ -290,7 +290,7 @@ velocities, at the current accelerations, so that it contains the derivative of 
 (`jacobianMassMatrixDerivative`, True by default), which the Jacobians of the other items leave out. As the mass
 matrix of a tree depends strongly on its coordinates, this saves Newton iterations: a chain of 60 links with a
 spring-damper on each link needs 317 instead of 1591 iterations in 50 steps of generalized-alpha with full Newton,
-20 links 571 instead of 664 in 200 steps (#3211). With a floating base or a `forceUserFunction` the Jacobian is that
+20 links 571 instead of 664 in 200 steps. With a floating base or a `forceUserFunction` the Jacobian is that
 of the system, by numerical differentiation.
 
 ### Floating base
@@ -317,7 +317,7 @@ themselves are the object's own parameters. A joint coordinate can also be reach
 `MarkerNodeCoordinate` on the `NodeGenericODE2` of the tree. The general body markers and the super
 element markers do **not** work on this object: `Assemble()` refuses them. The markers, sensors and output
 variables of the current configuration share the frames of the links, which the tree computes once per state
-of its coordinates, also with several threads (#3229).
+of its coordinates, also with several threads.
 
 **Userfunction**: `forceUserFunction(mbs, t, itemNumber, q, q_t)`
 A user function, which computes a force vector applied to the joint coordinates depending on current time and states of object.

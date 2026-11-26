@@ -6,8 +6,9 @@ and the reference manual from it.
 
 A new item, step by step: [docs/dev/NEW_ITEM.md](../docs/dev/NEW_ITEM.md).
 
-To change an item or a structure, edit the file here and run `python tools/regenerate.py --check`
-(in `venvExuP313`): it validates the definitions and regenerates everything. The generators read
+To change an item or a structure, edit the file here and run `python tools/regenerate.py`
+(in `venvExuP313`): it validates the definitions and regenerates everything; `--check` makes it fail on a change of
+the API surface, for CI. The generators read
 these files through `tools/generators/definitionLoader.py`; the `pybind*.py` files are replayed
 by `tools/generators/pybindEmitter.py`.
 
@@ -56,6 +57,14 @@ ItemFunctionDef('GetNumberOfNodes', implementation='return 1;')
   three default to `CppValue(<C++ default>, 'None', ...)`: `None` is "not given"; the dictionary
   holds all three, and an HT and a part given together must agree (`EPyUtils::HTFromDictionary`,
   #2793).
+- **A list of frames** is one parameter of type `THomogeneousTransformationList` with
+  `htListOf=['<rotations>', '<translations>']`, the names of a `TMatrix3DList` and a `TVector3DList` parameter: those
+  two are stored, the list of HTs reads and writes them and defaults to `None`, "not given" (#2798; the joints of
+  `ObjectKinematicTree`).
+- **A section parameter** of a beam or plate has `fromSection='<member>'` - a member of the section
+  (`'massPerLength'`) or an entry of one of its matrices (`'stiffnessMatrix[5][5]'`), or a list of entries that must
+  be equal (the two bending stiffnesses of an isotropic cable): the item class takes the section as `sectionData`,
+  which is a parameter of the Python class only, and fills these parameters from it.
 - **A renamed parameter** keeps its old name as `ItemParameter(type=<as the new one>, destination=<as
   the new one>, pythonName='<old>', deprecated=Deprecated('<version>', <year>),
   defaultValue=NoDefaultValue, description=r'<new>')`. It is not stored: the dictionary,
@@ -65,8 +74,37 @@ ItemFunctionDef('GetNumberOfNodes', implementation='return 1;')
   definition and adds `deprecated=Deprecated('<version>', <year>, advice='<what to do instead>')`: it is stored and
   works as before, setting it other than its default warns, the page lists it below the table with the advice, and
   `exudev scripts` reports it (#2804, #2805).
+- **A deprecated item** - one that is removed after its expiry, as `MarkerBodyBeamShape` and `ObjectJointSliding` -
+  gets `deprecated=Deprecated('<version>', <year>, advice='<what to use instead>')` in its `ItemDefinition(...)`;
+  `advice` is required. Its description starts with `DEPRECATED since <version>: <advice>`, creating or changing the
+  item warns (`PyDeprecated`, source `items`), and the item is listed in `docs/generated/deprecations.md` (#3693).
+- **A deprecated value of a parameter** - a parameter that stays, but one of its values goes, as `contactModel = 0` of
+  `ObjectContactCurveCircles` - is declared by `deprecatedValues={'<parameter>': {<value>: Deprecated('<version>', <year>,
+  advice='<what to use instead>')}}` in its `ItemDefinition(...)`; the C++ warns with `PyDeprecated("items",
+  "<Item>.<parameter><value>", ...)`. A deprecated setting of the module (`exudyn.special.*`) is declared by
+  `deprecated=Deprecated(...)` of its `DefDataAccess` in `pybindModule.py`. `tools/checkDeprecations.py` fails for a
+  warning in C++ that is not declared (#3763).
 - A function with `implementation=None` is a declaration whose body is in the hand-written `.cpp`;
   `''` is an empty body. `isVirtual` defaults to `True`.
+
+## Materials (`itemDefsMaterials.py`)
+
+```python
+MaterialDefinition(className='MaterialSolidBasic', overallDescription=r'...', active=('any', ['youngsModulus']),
+    members=[MaterialParameter(pythonName='youngsModulus', type=TReal(minimum=0), defaultValue=0.,
+                               description=r"$E$ [SI:N/m^2] Young's modulus"), ...])
+MaterialDefinition(className='LawDampingRayleigh', group='damping', active=('any', ['alpha', 'beta']), ...)
+```
+
+- A class name starts with `Material` for a material type and with `Law` for a law of a group; a law names its
+  `group` (`damping`, `thermalExpansion`, `plasticity`, `viscoelasticity`), a material type has none.
+- `active=('any' | 'all', [parameter names])`: the solid law of a material type, or a law, is active when any or all
+  of these parameters are non-zero.
+- `MaterialParameter(..., group='<group>')` is a parameter that holds the law of that group: its type is the class
+  of the default law and its default that law with its defaults (`defaultValue='LawDampingRayleigh()'`).
+- `userFunction=` of a `MaterialParameter` works as for an `ItemParameter` (`MaterialSolidUser`).
+- The definitions give the Python classes of `exudyn.itemInterface` and the reference pages; the C++ side is
+  `CMaterial` and `MainMaterial`, by hand, and the test model `materialItemsTest.py` compares the two.
 
 ## The function library (`itemFunctions.py`)
 
@@ -245,8 +283,8 @@ not in the list below reaches the page as itself and is a defect.
 ### How to check what you wrote
 
 ```
-python tools/regenerate.py --check          # in venvExuP313: converts and regenerates
-exudev generate --all-checks                # the same, plus the eight checks
+python tools/regenerate.py                  # in venvExuP313: converts and regenerates
+exudev generate --all-checks                # the same, plus the checks of the repository
 exudev docs                                 # the HTML, strict: a reference to nothing fails
 ```
 

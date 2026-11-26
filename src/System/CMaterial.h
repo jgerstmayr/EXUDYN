@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @class        CMaterial
-* @brief        The computational material: one class for all material types (#3522, docs/dev/design/materials.md
+* @brief        The computational material: one class for all material types (#3522, docs/dev/internals/materials.md
 *               M12). It holds the density and, per group, the law type and the parameters of the laws of that group;
 *               MainMaterial converts the dictionary of a material type into it. A change counter is incremented by
 *               every change, so that an object that precomputes from the material can see that it changed (M5).

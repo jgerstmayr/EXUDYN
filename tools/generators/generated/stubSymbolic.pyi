@@ -9,7 +9,7 @@ class Real:
     def __init__(self, name: str, value: float, scope: Any=None) -> None: 
         """Construct a named Real, a variable of a scope: the variable of that name in the scope - a new one, or the one there, with its value set; one of another kind of that name is replaced.
         
-        scope None is exudyn.variables, a MainSystem its scope mbs.symbolicVariables, the only named variables its symbolic user functions read, or an esym.VariableSet. While a user function is recorded, a named variable cannot be created. Without recording (SetRecording(False)) it is a number, as before (#3208)
+        scope None is exudyn.variables, a MainSystem its scope mbs.symbolicVariables, the only named variables its symbolic user functions read, or an esym.VariableSet. While a user function is recorded, a named variable cannot be created. Without recording (SetRecording(False)) it is a number, as before
         
         Examples:
             k=esym.Real('k',100.,scope=mbs) #a variable of the model, read by its symbolic user functions
@@ -29,7 +29,7 @@ class Real:
         ...
     @overload
     def ToString(self, format: str='Python') -> str: 
-        """The expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport (#3088).
+        """The expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport.
         
         Examples:
             x=esym.Real('x',2)
@@ -43,7 +43,7 @@ class Real:
         ...
     @overload
     def Diff(self, var: Real) -> float: 
-        """Return the derivative of the stored expression with respect to the given named variable, at the current values; the variable may be changed hereafter with SetValue(...) only; Diff(vectorVariable, component) differentiates by a component of a named Vector (#3115).
+        """Return the derivative of the stored expression with respect to the given named variable, at the current values; the variable may be changed hereafter with SetValue(...) only; Diff(vectorVariable, component) differentiates by a component of a named Vector.
         
         round, ceil, floor, mod, min, max, isfinite, Not and the comparisons have no derivative and raise an error
         
@@ -55,7 +55,7 @@ class Real:
         ...
     @overload
     def GetStatistics(self, detailed: bool=False) -> dict: 
-        """The counts of the nodes of the expression, as esym.GetStatistics (#3142)."""
+        """The counts of the nodes of the expression, as esym.GetStatistics."""
         ...
     value:float
     """access to internal float value, which is used in case that Real has been built from a float (but without a name and without symbolic expression)."""
@@ -187,7 +187,7 @@ def pow(x: Real, y: Real) -> Real:
 def IfThenElse(condition: Real, ifTrue: Real, ifFalse: Real) -> Real: 
     """Symbolic function for conditional evaluation.
     
-    If the condition evaluates to True, the expression ifTrue is evaluated, while otherwise expression ifFalse is evaluated; the condition and the branches may be symbolic or numbers (#3072)
+    If the condition evaluates to True, the expression ifTrue is evaluated, while otherwise expression ifFalse is evaluated; the condition and the branches may be symbolic or numbers
     
     Examples:
         x=esym.Real(-1)
@@ -197,7 +197,7 @@ def IfThenElse(condition: Real, ifTrue: Real, ifFalse: Real) -> Real:
     ...
 @overload
 def cross(a: Vector, b: Vector) -> Vector: 
-    """The cross product of two vectors of 3 components, symbolic or one of them a list or numpy array, as numpy.cross (#3070).
+    """The cross product of two vectors of 3 components, symbolic or one of them a list or numpy array, as numpy.cross.
     
     Examples:
         a = esym.Vector([1,0,0])
@@ -206,7 +206,7 @@ def cross(a: Vector, b: Vector) -> Vector:
     """
     ...
 pi:float
-"""the float closest to pi, the same as math.pi, so that a function written with functions.pi works with exudyn.symbolic (#3071)."""
+"""the float closest to pi, the same as math.pi, so that a function written with functions.pi works with exudyn."""
 @overload
 def SetRecording(flag: bool) -> None: 
     """Set current (global / module-wide) status of expression recording.
@@ -221,7 +221,7 @@ def SetRecording(flag: bool) -> None:
 def Optimize(expressions: Any, level: int=1, mergeDuplicates: bool=True) -> Any: 
     """New expressions, built from one esym.Real, Vector or Matrix or a list of them, which share with them what does not change: mergeDuplicates=True makes equal subexpressions and leaves one node - the same class and the same operands, a number with the same bits, the same named variable - so that a value written twice is computed once; level=1 applies the rules that keep the result bit for bit (1*x, x/1, x+0, x**1, x**0 -> 1, -(-x), operations of numbers, IfThenElse of a number, a component of a vector or matrix of components), level=2 also 0*x, 0/x, x-x, x/x (which lose a nan or inf of x) and the combination of numbers, 2*(3*x) -> 6*x (which changes the rounding); level=0 merges only.
     
-    CreateSymbolicUserFunction optimizes with level=1 by default (#3085)
+    CreateSymbolicUserFunction optimizes with level=1 by default
     
     Examples:
         x=esym.Real('x',2)
@@ -230,7 +230,7 @@ def Optimize(expressions: Any, level: int=1, mergeDuplicates: bool=True) -> Any:
     ...
 @overload
 def GetFlatProgramData(expressions: Any, arguments: Any=None, resultNames: Any=None) -> dict: 
-    """The flat program of expressions as a Python structure, a dict of arguments, operations and results: entry k of operations is node k of the recording, the tK of GetFlatProgram(), its operands given by their numbers, which are smaller than k; arguments are the named variables, in the order given or of their first appearance, results named by resultNames, else result or result[i] (#3087).
+    """The flat program of expressions as a Python structure, a dict of arguments, operations and results: entry k of operations is node k of the recording, the tK of GetFlatProgram(), its operands given by their numbers, which are smaller than k; arguments are the named variables, in the order given or of their first appearance, results named by resultNames, else result or result[i].
     
     Examples:
         x=esym.Real('x',2)
@@ -242,7 +242,7 @@ def GetFlatProgramData(expressions: Any, arguments: Any=None, resultNames: Any=N
 def GetFlatProgram(expressions: Any, arguments: Any=None, resultNames: Any=None, format: str='Python', flatten: bool=True, name: str='F') -> str: 
     """The flat program of one expression or of a list of them as text; format 'Python': one line tK = ...
     
-    per operation, each node computed once, then the results, as UserFunction.GetFlatProgram(); 'symbolic', 'numpy', 'sympy': a Python function name(arguments) of that module, written by exudyn.symbolics.codeExport, which computes what Exudyn computes (#3088); 'C++': the scalar form, a function template and a function of double (#3523); flatten=False: each result as one expression; arguments and resultNames as in GetFlatProgramData (#3087)
+    per operation, each node computed once, then the results, as UserFunction.GetFlatProgram(); 'symbolic', 'numpy', 'sympy': a Python function name(arguments) of that module, written by exudyn.symbolics.codeExport, which computes what Exudyn computes; 'C++': the scalar form, a function template and a function of double; flatten=False: each result as one expression; arguments and resultNames as in GetFlatProgramData
     
     Examples:
         x=esym.Real('x',2)
@@ -261,7 +261,7 @@ def GetDepth(expressions: Any) -> Any:
     ...
 @overload
 def Function(result: Any, inputs: Any, name: str='Function') -> Any: 
-    """A recording of one esym.Real, Vector or Matrix in declared inputs, without an item (#3149): inputs is a list of named variables or a VariableSet, whose variables are the inputs in their order; the result is an esym.UserFunction whose Evaluate(*inputs), EvaluateJacobian(inputName, *inputs), GetFlatProgram and GetStatistics work as for a recorded user function, without MainSystem; the expressions may read variables of esym.variables, every other named variable must be an input.
+    """A recording of one esym.Real, Vector or Matrix in declared inputs, without an item: inputs is a list of named variables or a VariableSet, whose variables are the inputs in their order; the result is an esym.UserFunction whose Evaluate(*inputs), EvaluateJacobian(inputName, *inputs), GetFlatProgram and GetStatistics work as for a recorded user function, without MainSystem; the expressions may read variables of esym.variables, every other named variable must be an input.
     
     Examples:
         scope = esym.VariableSet()
@@ -286,7 +286,7 @@ def Jacobian(expression: Any, variable: Any, optimize: bool=True) -> Any:
     ...
 @overload
 def GetStatistics(expressions: Any, detailed: bool=False) -> dict: 
-    """The counts of the nodes of one esym.Real, Vector or Matrix, or of a list of them together, by one traversal of the graph, a dict: nodes (the distinct nodes of the graph), operations, leaves (numbers, variables, item outputs), shared (the nodes used by more than one operation), depth (as GetDepth), treeSize (the nodes counted once per path, as str() of a tree and the tree Diff walk them; a float), flatOperations (the operations the flat program writes, as GetFlatProgram() counts them), tableOperations (those of them computed by the table of operations, the scalar ones and those of vectors and matrices, #3160, #3176); detailed=True also byOperation (the count per operation of the flat program, '+', 'sin', 'number', 'variable', 'itemOutput', ...) and byKind (per Real, Vector and Matrix) (#3142).
+    """The counts of the nodes of one esym.Real, Vector or Matrix, or of a list of them together, by one traversal of the graph, a dict: nodes (the distinct nodes of the graph), operations, leaves (numbers, variables, item outputs), shared (the nodes used by more than one operation), depth (as GetDepth), treeSize (the nodes counted once per path, as str() of a tree and the tree Diff walk them; a float), flatOperations (the operations the flat program writes, as GetFlatProgram() counts them), tableOperations (those of them computed by the table of operations, the scalar ones and those of vectors and matrices); detailed=True also byOperation (the count per operation of the flat program, '+', 'sin', 'number', 'variable', 'itemOutput', ...) and byKind (per Real, Vector and Matrix).
     
     Examples:
         x=esym.Real('x',2)
@@ -312,11 +312,11 @@ class Vector:
         ...
     @overload
     def __init__(self, name: str, vector: List[float], scope: Any=None) -> None: 
-        """Construct a named Vector from name and a list or 1D numpy array of numbers, a variable of a scope as a named Real: scope None is exudyn.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced (#3208)."""
+        """Construct a named Vector from name and a list or 1D numpy array of numbers, a variable of a scope as a named Real: scope None is exudyn.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced."""
         ...
     @overload
     def ToString(self, format: str='Python') -> str: 
-        """The expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport (#3088).
+        """The expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport.
         
         Examples:
             x=esym.Real('x',2)
@@ -333,7 +333,7 @@ class Vector:
         ...
     @overload
     def Diff(self, var: Real) -> NDArray: 
-        """The derivative of the vector expression by a named Real, or by a component of a named Vector with Diff(vectorVariable, component), at the current values, as numpy array (#3115); a comparison and an output of an item have no derivative and raise.
+        """The derivative of the vector expression by a named Real, or by a component of a named Vector with Diff(vectorVariable, component), at the current values, as numpy array; a comparison and an output of an item have no derivative and raise.
         
         Examples:
             q=esym.Vector('q',[1,2,3])
@@ -343,7 +343,7 @@ class Vector:
         ...
     @overload
     def GetStatistics(self, detailed: bool=False) -> dict: 
-        """The counts of the nodes of the expression, as esym.GetStatistics (#3142)."""
+        """The counts of the nodes of the expression, as esym.GetStatistics."""
         ...
     @overload
     def SetVector(self, vector: Vector) -> None: 
@@ -379,7 +379,7 @@ class Vector:
         ...
     @overload
     def multiply(self, other: Vector) -> Vector: 
-        r"""The product of the components with another vector, symbolic or a list or numpy array, as numpy's multiply and the operator * of numpy arrays (#3015).
+        r"""The product of the components with another vector, symbolic or a list or numpy array, as numpy's multiply and the operator * of numpy arrays.
         
         Examples:
             v1 = esym.Vector([1,2,4])\v2 = esym.Vector([1,0.5,0.25])\v3 = v1.multiply(v2) #gives [1,1,1]
@@ -387,7 +387,7 @@ class Vector:
         ...
     @overload
     def dot(self, other: Vector) -> Real: 
-        r"""The scalar product with another vector, symbolic or a list or numpy array, as numpy's dot (#3011).
+        r"""The scalar product with another vector, symbolic or a list or numpy array, as numpy's dot.
         
         Examples:
             v1 = esym.Vector([1,2,4])\v2 = esym.Vector([1,0.5,0.25])\s = v1.dot(v2) #gives 3.
@@ -418,11 +418,11 @@ class Matrix:
         ...
     @overload
     def __init__(self, name: str, matrix: List[List[float]], scope: Any=None) -> None: 
-        """Construct a named Matrix from name and a list of lists or 2D numpy array of numbers, a variable of a scope as a named Real: scope None is exudyn.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced (#3208)."""
+        """Construct a named Matrix from name and a list of lists or 2D numpy array of numbers, a variable of a scope as a named Real: scope None is exudyn.variables, a MainSystem its mbs.symbolicVariables, or an esym.VariableSet; one of that name of another kind or size is replaced."""
         ...
     @overload
     def ToString(self, format: str='Python') -> str: 
-        """The expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport (#3088).
+        """The expression as text: format='Python' (default) the text of str(), with the functions by their bare names; 'symbolic', 'numpy' or 'sympy' an expression of that module, which Python can compute, written by exudyn.symbolics.codeExport.
         
         Examples:
             x=esym.Real('x',2)
@@ -439,11 +439,11 @@ class Matrix:
         ...
     @overload
     def Diff(self, var: Real) -> NDArray: 
-        """The derivative of the matrix expression by a named Real, or by a component of a named Vector with Diff(vectorVariable, component), at the current values, as numpy array (#3115)."""
+        """The derivative of the matrix expression by a named Real, or by a component of a named Vector with Diff(vectorVariable, component), at the current values, as numpy array."""
         ...
     @overload
     def GetStatistics(self, detailed: bool=False) -> dict: 
-        """The counts of the nodes of the expression, as esym.GetStatistics (#3142)."""
+        """The counts of the nodes of the expression, as esym.GetStatistics."""
         ...
     @overload
     def SetMatrix(self, matrix: NDArray[Any, float]) -> None: 
@@ -464,7 +464,7 @@ class Matrix:
     def __setitem__(self, row: Real, column: Real) -> Real: ...
     @overload
     def dot(self, other: Vector) -> Vector: 
-        r"""The product with a vector or a matrix, as numpy's dot (#3011).
+        r"""The product with a vector or a matrix, as numpy's dot.
         
         Examples:
             m = esym.Matrix([[1,2],[3,4]])\v = esym.Vector([1,0])\w = m.dot(v) #gives [1,3]
@@ -476,7 +476,7 @@ class Matrix:
     def __rmatmul__(self, other: numpy.ndarray) -> Matrix: ...
     @overload
     def transpose(self) -> Matrix: 
-        r"""The transposed matrix, recorded; the property T gives the same, as for numpy arrays (#3018).
+        r"""The transposed matrix, recorded; the property T gives the same, as for numpy arrays.
         
         Examples:
             m = esym.Matrix([[1,2],[3,4]])\mT = m.T #gives [[1,3],[2,4]]
@@ -493,7 +493,7 @@ class Matrix:
 class VariableSet:
     @overload
     def Add(self, name: str, value: Any) -> Any: 
-        """Add a variable with name and value, which may not exist, and return it: a number gives a named Real, a list or 1D array a named Vector, a 2D array a named Matrix (#3149).
+        """Add a variable with name and value, which may not exist, and return it: a number gives a named Real, a list or 1D array a named Vector, a 2D array a named Matrix.
         
         Examples:
             scope = esym.VariableSet()
@@ -546,7 +546,7 @@ class VariableSet:
 class UserFunction:
     @overload
     def EvaluateJacobian(self, argumentName: str) -> NDArray: 
-        """The Jacobian of the result by the argument named argumentName - e.g. 'qTotal' -, at the arguments given after it as for Evaluate, by Diff of the recording, one column per component of the argument: a vector for a scalar result, a matrix (result x argument) for a vector result, an array (rows x columns x argument) for a matrix result; slow, as Evaluate (#3115)."""
+        """The Jacobian of the result by the argument named argumentName - e.g. 'qTotal' -, at the arguments given after it as for Evaluate, by Diff of the recording, one column per component of the argument: a vector for a scalar result, a matrix (result x argument) for a vector result, an array (rows x columns x argument) for a matrix result; slow, as Evaluate."""
         ...
     @overload
     def SetUserFunctionFromDict(self, mainSystem: MainSystem, fcnDict: dict, itemIndex: ItemIndex, userFunctionName: str) -> None: 
@@ -556,19 +556,19 @@ class UserFunction:
     def GetFlatProgram(self, format: str='Python', flatten: bool=True) -> str: 
         """The list of operations by which the result is evaluated, as text: one operation tK = ...
         
-        per line, then the result; each number, vector or matrix that the recorded function uses several times is computed once per call (#3053, #3054); format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function, written by exudyn.symbolics.codeExport, the variables of exudyn.variables read from there (symbolic) or as keyword arguments (#3088); 'C++': the scalar form, a function template and a function of double (#3523); flatten=False: the result as one expression (#3087)
+        per line, then the result; each number, vector or matrix that the recorded function uses several times is computed once per call; format 'symbolic', 'numpy' or 'sympy': a Python function with the arguments of the user function, written by exudyn.symbolics.codeExport, the variables of exudyn.variables read from there (symbolic) or as keyword arguments; 'C++': the scalar form, a function template and a function of double; flatten=False: the result as one expression
         """
         ...
     @overload
     def GetFlatProgramData(self) -> dict: 
-        """The flat program as a Python structure, a dict: name, arguments (of the Python signature, with type and size), variables (of exudyn.variables that the recording reads), operations (entry k is node k, its operands by number) and results; exudyn.symbolics.codeExport writes it as code (#3087)."""
+        """The flat program as a Python structure, a dict: name, arguments (of the Python signature, with type and size), variables (of exudyn.variables that the recording reads), operations (entry k is node k, its operands by number) and results; exudyn.symbolics.codeExport writes it as code."""
         ...
     @overload
     def GetStatistics(self, detailed: bool=False) -> dict: 
-        """The counts of the nodes of the recorded result, as esym.GetStatistics (#3142)."""
+        """The counts of the nodes of the recorded result, as esym.GetStatistics."""
         ...
     flatEvaluation:bool
-    """True (default): the result is evaluated by the list of operations of GetFlatProgram(); False: as a tree, with the same results, for comparison (#3053, #3054)."""
+    """True (default): the result is evaluated by the list of operations of GetFlatProgram(); False: as a tree, with the same results, for comparison."""
     @overload
     def __repr__(self) -> str: ...
     @overload

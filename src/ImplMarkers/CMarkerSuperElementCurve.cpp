@@ -3,7 +3,7 @@
 * @details      Details:
 *               - the sample points are weighted mesh nodes, as MarkerSuperElementPosition; the curve is the cubic
 *                 B-spline of their positions with knots at their curve parameters and the quasi-interpolant of
-*                 EGeometry::Curve::BSplineSegmentWeights (curveMarkers.md sections 4.5, 4.6)
+*                 EGeometry::Curve::BSplineSegmentWeights (internals/curves.md section 4)
 *               - with referenceSegments the curve is the reference curve in the body frame plus the B-spline of the
 *                 displacements of the samples; the director is fixed in the body frame
 *               - the coordinates of a segment are those of the frame and of the mesh nodes of its samples where the

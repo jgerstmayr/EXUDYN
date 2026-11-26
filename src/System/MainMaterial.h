@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @class        MainMaterial
 * @brief        The material item of a MainSystem (#3522): its name, its material type and the dictionary interface,
-*               converted to and from the one computational class CMaterial (docs/dev/design/materials.md M9, M12).
+*               converted to and from the one computational class CMaterial (docs/dev/internals/materials.md M9, M12).
 * @details      The material types are named by their solid law: 'SolidBasic' (isotropic, St. Venant-Kirchhoff in a
 *               nonlinear element, Hooke's law in a linear one), 'SolidNeoHooke' (compressible Neo-Hooke) and
 *               'SolidMooneyRivlin', 'SolidUser' (a stressUserFunction, #3688); every type has the density and the groups

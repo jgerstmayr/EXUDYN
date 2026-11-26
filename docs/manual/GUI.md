@@ -477,7 +477,7 @@ A simple way is to reload the stored render state (model view) after simulating 
 ---
 
 Whenever `SC.renderer.Start()` is called, the renderState is reset (because it is assumed that the model has been changed and the previous view is invalid). However, you always can store and restore the renderstate manually.
-The `ZoomAll` and `SetModelView` also work without starting the renderer (using only the raytracer). However, note that `ZoomAll` and `SetModelView` have to be called before the raytracer call RedrawAndGetImage(True) or after renderer.Start() using regular OpenGL.
+`ZoomAll` and `SetModelView` also set the view without a running renderer, for the raytracer, see {ref}`sec-raytracer-usage`.
 
 If you wish to include all details of your view, like to rotation, you can obtain the current model view from the console after a simulation, e.g.,
 
@@ -594,9 +594,8 @@ If the renderer is active, you directly get a snapshot of the current view.
 
 #### Software rendering
 
-Setting the flag `useRaytracer=True` in `RedrawAndGetImage`, the software raytracer will be used -- see {ref}`sec-overview-basics-raytracing` for more details.
-If the renderer has not yet been started, you ONLY can use the raytracer for image retrieval, however, you should use `renderer.ZoomAll` and `renderer.SetModelView` to adjust the view previously.
-However, the pure raytracer capability allows to retrieve images without opening the render window, which may be annoying in automated image retrieval or on HPC environments where openGL may not be available.
+Setting the flag `useRaytracer=True` in `RedrawAndGetImage`, the software raytracer will be used; without a started renderer it is the only way to get an image, and the view is set before with `ZoomAll` or `SetModelView` - see {ref}`sec-raytracer-usage`.
+It retrieves images without opening the render window, as wanted in automated image retrieval or on HPC environments where OpenGL may not be available.
 
 Retrieved images can be conveniently used with `matplotlib` for further manipulation or storing, also see examples:
 

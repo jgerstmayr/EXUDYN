@@ -104,8 +104,8 @@ elements, or a curve of quadratic ones, continuous across the elements but not i
 ### Strains
 
 The frame of the cross section $\Am = [\tv_1,\, \tv_2,\, \tv_3]$ is the symmetric basis of the cross section
-vectors $\rv_y$, $\rv_z$, the frame of `NodePointSlope23` and of the output variable `Rotation` (#2228); the strains
-are measured in it (#2992):
+vectors $\rv_y$, $\rv_z$, the frame of `NodePointSlope23` and of the output variable `Rotation`; the strains
+are measured in it:
 
 | strain | definition | stiffness |
 |---|---|---|
@@ -162,7 +162,7 @@ objects.
 The position Jacobian is the interpolation above at the local position, so a force may act at any
 point of the cross section. The rotation of the cross section is the frame of the slopes $\rv_{,y}$ and $\rv_{,z}$
 at $x$, as for `NodePointSlope23`: their symmetric basis, symmetric in the two slopes and independent of their
-lengths (#2228; the output variable `Rotation`). The angular velocity $\tomega$ and the rotation Jacobian
+lengths (the output variable `Rotation`). The angular velocity $\tomega$ and the rotation Jacobian
 $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame, so a torque or a rigid
 marker may act on the element. The position is linear in the coordinates; the derivative of the transposed
 rotation Jacobian times a torque is computed by automatic differentiation.

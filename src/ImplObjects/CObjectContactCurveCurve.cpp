@@ -4,7 +4,7 @@
 *               - the closest points of the two curves by a local Newton iteration in both curve parameters, on the
 *                 active segments during the Newton iteration of a step, across the segments after it
 *               - point contact at the closest points, line contact by points along curve 0 projected on curve 1,
-*                 blended by the crossing angle (Meier, Wall, Popp, CMAME 315, 2017; curveMarkers.md section 4.4)
+*                 blended by the crossing angle (Meier, Wall, Popp, CMAME 315, 2017; internals/curves.md section 7)
 *               - the contact law of the primitive contacts with friction and impact models, or a user function; the
 *                 Jacobian numerically
 *
