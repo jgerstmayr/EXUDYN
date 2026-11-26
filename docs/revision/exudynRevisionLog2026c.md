@@ -8579,6 +8579,12 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   the section groups, a scalar given with a section, a tube geometry, a damping factor of the section,
   `KirchhoffMaterial`).
 - Found: `BeamSectionGeometry` is said to serve contact, but no contact reads it.
+- RG22.3.5.5 (2026-11-26, #3747): the drawing of the tube and circular sections (RG22.3.5.1) used
+  `BeamSectionGeometry` in the template `UpdateGraphicsBeam3D` of `VisualizationItemHelpers.h` without including its
+  header; MSVC resolves the name at instantiation, g++ at the definition, so the Linux build (a WSL build, the GitLab
+  sanitizer job) failed in `CSensor.cpp`. The header is included now; all 172 sources pass `g++ -fsyntax-only` in WSL
+  (MainSystem.cpp and Pybind_manual_classes.cpp only with the pinned `pybind11<3.0`: pybind11 3.1 of the WSL environment
+  fails a static assertion, as known from the pin in pyproject.toml).
 
 <a id="rg4-45-done"></a>
 ### RG4.45 — closed (2026-11-25)

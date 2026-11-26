@@ -6357,6 +6357,10 @@ materials.md section 5. 2026-11-25 (#3739): beamSection and beamType in Generate
 
 materials.md section 5. 2026-11-26 (#3740): BeamSectionFromMaterial, PlateSectionFromMaterial, PlaneStressMatrix, RectangularSection, CircularSection, TubeSection. [log](exudynRevisionLog2026c.md#rg22-3-5-4)
 
+##### **CLOSED_RG22.3.5.5** The Linux build: BeamSectionGeometry declared for the beam drawing of VisualizationItemHelpers.h (#3747)
+
+g++ needs the declaration of a non-dependent name where the template is defined (the Linux wheels and the GitLab sanitizer job of 2026-11-26 failed, a WSL build too); all sources checked with g++ -fsyntax-only.
+
 #### **CLOSED_RG22.3.6** FEMinterface taking a material, the old arguments defaulting to None; KirchhoffMaterial under its name in ngsolveInterface.py (D5)
 
 materials.md section 5; independent of the tetrahedra.

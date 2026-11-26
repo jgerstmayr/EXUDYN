@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 863 | 1.13.932 |
+| 1.13 | Newborn | 864 | 1.13.933 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.933** `FIX` `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Linux build fails: BeamSectionGeometry is not declared in VisualizationItemHelpers.h (#3747)
+  - description: g++ (the Linux wheels, the GitLab sanitizer job, a WSL build) stops in CSensor.cpp and CMarkerKinematicTreeRigid.cpp: UpdateGraphicsBeam3D uses BeamSectionGeometry, a name that does not depend on the template parameters, so g++ needs its declaration where the template is defined; MSVC looks it up only at instantiation. VisualizationItemHelpers.h now includes Main/StructuralElementsDataStructures.h; all 172 sources pass g++ -fsyntax-only in WSL.
+  - **notes:** The Linux build compiles again: the 3D beam drawing declared the section geometry only for MSVC.
+  - date resolved: **2026-11-26 14:54**, date raised: 2026-11-26
 - **1.13.932** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerRigidSurface and ObjectContactSphereSurface: the first surface marker and the contact of a sphere with it (#3746)
   - description: Marker::Surface with ComputeSurfaceData(patch, u, v) - the position, its derivatives, the normal and its derivatives, the velocities and the Jacobians -, the closest point and the coordinates of a surface marker; MarkerRigidSurface, the patches of exudyn.surfaces on a rigid marker, drawn as surfaces; ObjectContactSphereSurface, a penalty contact of a sphere with a surface marker on the side of its normal, the closest point on the active patch of a data node, the patch switched after a step, the contact law, friction and user function of the primitive contacts; mbs.GetMarkerSurfaceOutput. Tested: a ball on a plane, in a cylinder, on a sphere, over several patches.
   - **notes:** MarkerRigidSurface puts the patches of exudyn.surfaces on a rigid marker, and ObjectContactSphereSurface lets a sphere touch it on the side of its normal - a ball on a plate, in a bore, on a dome - with the contact law, friction and user function of the other primitive contacts; mbs.GetMarkerSurfaceOutput evaluates a surface marker; the manual page Surfaces in space. revision2026c step RG24.5

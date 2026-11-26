@@ -1,0 +1,18 @@
+{
+  "number": 3747,
+  "title": "The Linux build fails: BeamSectionGeometry is not declared in VisualizationItemHelpers.h",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "g++ (the Linux wheels, the GitLab sanitizer job, a WSL build) stops in CSensor.cpp and CMarkerKinematicTreeRigid.cpp: UpdateGraphicsBeam3D uses BeamSectionGeometry, a name that does not depend on the template parameters, so g++ needs its declaration where the template is defined; MSVC looks it up only at instantiation. VisualizationItemHelpers.h now includes Main/StructuralElementsDataStructures.h; all 172 sources pass g++ -fsyntax-only in WSL.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 14:54",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/VisualizationItemHelpers.h",
+  "line": "346",
+  "releaseNotes": "The Linux build compiles again: the 3D beam drawing declared the section geometry only for MSVC.",
+  "resolvedInVersion": "1.13.933"
+}
