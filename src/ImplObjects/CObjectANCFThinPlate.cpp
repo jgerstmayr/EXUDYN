@@ -2193,6 +2193,30 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 	std::array<Vector3D, 4> normals;
 	std::array<Float4, 4> colors;
 
+	//the geometry drawn with the displacements scaled by bodies.deformationScaleFactor: the mid surface and the slopes
+	//of the coordinates q_ref + scale*q, the normal of these slopes; the plain geometry for scale 1
+	const Real scale = visualizationSettings.bodies.deformationScaleFactor;
+	auto DrawNormal = [&](const Vector3D& localPosition) -> Vector3D {
+		if (scale == 1.) { return cObject->GetNormal(localPosition, ConfigurationType::Visualization); }
+		Vector3D slopeXref, slopeYref, slopeX, slopeY;
+		cObject->GetSlopes(localPosition, slopeXref, slopeYref, ConfigurationType::Reference);
+		cObject->GetSlopes(localPosition, slopeX, slopeY, ConfigurationType::Visualization);
+		Vector3D n = (slopeXref + scale * (slopeX - slopeXref)).CrossProduct(slopeYref + scale * (slopeY - slopeYref));
+		Real length = n.GetL2Norm();
+		return (length > 0.) ? n * (1. / length) : cObject->GetNormal(localPosition, ConfigurationType::Reference);
+	};
+	auto DrawPosition = [&](const Vector3D& localPosition) -> Vector3D {
+		if (scale == 1.) { return cObject->GetPosition(localPosition, ConfigurationType::Visualization); }
+		const Vector3D mid({ localPosition[0], localPosition[1], 0. });
+		Vector3D referencePosition = cObject->GetPosition(mid, ConfigurationType::Reference);
+		Vector3D position = referencePosition + scale * (cObject->GetPosition(mid, ConfigurationType::Visualization) - referencePosition);
+		if (localPosition[2] != 0.)
+		{
+			position += (0.5 * localPosition[2] * cObject->ComputeThicknessAtPoint(localPosition[0], localPosition[1])) * DrawNormal(mid);
+		}
+		return position;
+	};
+
 	const bool drawSolid = visualizationSettings.bodies.shells.drawSolid;
 	const Real zetaTop = drawSolid ? visualizationSettings.bodies.shells.thicknessFactor : 0.0;
 	const Real zetaBot = -visualizationSettings.bodies.shells.thicknessFactor; //zeta = +/- 1 returns the correct thickness, otherwise it is scaled.
@@ -2262,8 +2286,8 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 			};
 			for (Index k = 0; k < 4; k++)
 			{
-				points[k] = cObject->GetPosition(lp[k], ConfigurationType::Visualization);
-				normals[k] = cObject->GetNormal(Vector3D({ lp[k][0], lp[k][1], 0. }), ConfigurationType::Visualization);
+				points[k] = DrawPosition(lp[k]);
+				normals[k] = DrawNormal(Vector3D({ lp[k][0], lp[k][1], 0. }));
 				colors[k] = GetColor(lp[k][0], lp[k][1], zetaContour);
 			}
 			vSystem->graphicsData.AddQuad(points, normals, colors, itemID);
@@ -2296,8 +2320,8 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 				};
 				for (Index k = 0; k < 4; k++)
 				{
-					points[k] = cObject->GetPosition(lp[k], ConfigurationType::Visualization);
-					Vector3D n = cObject->GetNormal(Vector3D({ lp[k][0], lp[k][1], 0. }), ConfigurationType::Visualization);
+					points[k] = DrawPosition(lp[k]);
+					Vector3D n = DrawNormal(Vector3D({ lp[k][0], lp[k][1], 0. }));
 					n *= -1.;
 					normals[k] = n;
 					colors[k] = GetColor(lp[k][0], lp[k][1], -zetaContour);
@@ -2329,10 +2353,10 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 			};
 
 			// Left edge: xi = -1, eta = t0..t1
-			points[0] = cObject->GetPosition({ -1., t0, zetaBot }, ConfigurationType::Visualization);
-			points[1] = cObject->GetPosition({ -1., t1, zetaBot }, ConfigurationType::Visualization);
-			points[2] = cObject->GetPosition({ -1., t1, zetaTop }, ConfigurationType::Visualization);
-			points[3] = cObject->GetPosition({ -1., t0, zetaTop }, ConfigurationType::Visualization);
+			points[0] = DrawPosition({ -1., t0, zetaBot });
+			points[1] = DrawPosition({ -1., t1, zetaBot });
+			points[2] = DrawPosition({ -1., t1, zetaTop });
+			points[3] = DrawPosition({ -1., t0, zetaTop });
 			{ Vector3D n = faceNormal(points); for (auto& nk : normals) nk = n; }
 			setEdgeColors(-1., t0, -1., t1);
 			vSystem->graphicsData.AddQuad(points, normals, colors, itemID);
@@ -2343,10 +2367,10 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 			}
 
 			// Right edge: xi = +1, reversed winding for outward normal
-			points[0] = cObject->GetPosition({ 1., t1, zetaBot }, ConfigurationType::Visualization);
-			points[1] = cObject->GetPosition({ 1., t0, zetaBot }, ConfigurationType::Visualization);
-			points[2] = cObject->GetPosition({ 1., t0, zetaTop }, ConfigurationType::Visualization);
-			points[3] = cObject->GetPosition({ 1., t1, zetaTop }, ConfigurationType::Visualization);
+			points[0] = DrawPosition({ 1., t1, zetaBot });
+			points[1] = DrawPosition({ 1., t0, zetaBot });
+			points[2] = DrawPosition({ 1., t0, zetaTop });
+			points[3] = DrawPosition({ 1., t1, zetaTop });
 			{ Vector3D n = faceNormal(points); for (auto& nk : normals) nk = n; }
 			setEdgeColors(1., t1, 1., t0);
 			vSystem->graphicsData.AddQuad(points, normals, colors, itemID);
@@ -2357,10 +2381,10 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 			}
 
 			// Front edge: eta = -1, xi = t1..t0 (reversed winding)
-			points[0] = cObject->GetPosition({ t1, -1., zetaBot }, ConfigurationType::Visualization);
-			points[1] = cObject->GetPosition({ t0, -1., zetaBot }, ConfigurationType::Visualization);
-			points[2] = cObject->GetPosition({ t0, -1., zetaTop }, ConfigurationType::Visualization);
-			points[3] = cObject->GetPosition({ t1, -1., zetaTop }, ConfigurationType::Visualization);
+			points[0] = DrawPosition({ t1, -1., zetaBot });
+			points[1] = DrawPosition({ t0, -1., zetaBot });
+			points[2] = DrawPosition({ t0, -1., zetaTop });
+			points[3] = DrawPosition({ t1, -1., zetaTop });
 			{ Vector3D n = faceNormal(points); for (auto& nk : normals) nk = n; }
 			setEdgeColors(t1, -1., t0, -1.);
 			vSystem->graphicsData.AddQuad(points, normals, colors, itemID);
@@ -2371,10 +2395,10 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 			}
 
 			// Back edge: eta = +1, xi = t0..t1
-			points[0] = cObject->GetPosition({ t0, 1., zetaBot }, ConfigurationType::Visualization);
-			points[1] = cObject->GetPosition({ t1, 1., zetaBot }, ConfigurationType::Visualization);
-			points[2] = cObject->GetPosition({ t1, 1., zetaTop }, ConfigurationType::Visualization);
-			points[3] = cObject->GetPosition({ t0, 1., zetaTop }, ConfigurationType::Visualization);
+			points[0] = DrawPosition({ t0, 1., zetaBot });
+			points[1] = DrawPosition({ t1, 1., zetaBot });
+			points[2] = DrawPosition({ t1, 1., zetaTop });
+			points[3] = DrawPosition({ t0, 1., zetaTop });
 			{ Vector3D n = faceNormal(points); for (auto& nk : normals) nk = n; }
 			setEdgeColors(t0, 1., t1, 1.);
 			vSystem->graphicsData.AddQuad(points, normals, colors, itemID);
@@ -2403,8 +2427,8 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 				Real eta = 2. * (Real)j / (Real)tiling - 1.;
 				Float4 col = GetColor(xi, eta, visualizationSettings.bodies.shells.contourZeta);
 				Real value = (col[3] == VisualizationSystem::GetContourPlotFlag()) ? (Real)col[0] : 0.;
-				Vector3D p = cObject->GetPosition(Vector3D({ xi, eta, 0. }), ConfigurationType::Visualization);
-				Vector3D n = cObject->GetNormal(Vector3D({ xi, eta, 0. }), ConfigurationType::Visualization);
+				Vector3D p = DrawPosition(Vector3D({ xi, eta, 0. }));
+				Vector3D n = DrawNormal(Vector3D({ xi, eta, 0. }));
 				midPoints[i + j * nPoints] = p;
 				tips[i + j * nPoints] = p + (visualizationSettings.bodies.shells.drawNormalFactor * value) * n;
 			}
@@ -2421,6 +2445,6 @@ void VisualizationObjectANCFThinPlate::UpdateGraphics(const VisualizationSetting
 		}
 	}
 
-	Vector3D pos3D = cObject->GetPosition(Vector3D({ 0.,0.,0. }), ConfigurationType::Visualization);
+	Vector3D pos3D = DrawPosition(Vector3D({ 0.,0.,0. }));
 	if (visualizationSettings.bodies.showNumbers) { EXUvis::DrawItemNumber(pos3D, vSystem, itemID, "", currentColor); }
 }

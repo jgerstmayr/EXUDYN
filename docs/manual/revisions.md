@@ -255,6 +255,10 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
+**`ObjectANCFThinPlate` drawn with `deformationScaleFactor`** (#3756): the plates draw their displacements scaled by
+`visualizationSettings.bodies.deformationScaleFactor`, as the beams and the superelements: the mid surface and the
+slopes of the scaled displacements, the thickness along the normal of these slopes.
+
 **A contact switching at the start of a step** (#3755): a contact whose gap closes closer to the start of a step
 than `timeIntegration.minimumStepSize` - after the step was reduced to reach the contact, or with the contact at a
 step boundary - no longer stops the implicit solver: the state switches in a step of the minimum step size.

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 872 | 1.13.941 |
+| 1.13 | Newborn | 873 | 1.13.942 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.942** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFThinPlate ignores visualizationSettings.bodies.deformationScaleFactor (#3756)
+  - description: The plate draws its surfaces, edges and normals at the computed positions; the beams and the superelements draw their displacements scaled by bodies.deformationScaleFactor. The plate is drawn with the mid surface and the slopes of the scaled coordinates q\_ref + s q and the normal of these slopes, the thickness along it.
+  - **notes:** ObjectANCFThinPlate is drawn with its displacements scaled by visualizationSettings.bodies.deformationScaleFactor, as the beams and the superelements: the mid surface and the slopes of the scaled displacements, the thickness along their normal.
+  - date resolved: **2026-11-26 19:26**, date raised: 2026-11-26
 - **1.13.941** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereSphere: Newton fails at the start of a stiff contact with a sphere joined to an ObjectSolidFEM (#3755)
   - description: flexBodyDemoPlasticCantilever.py with contactStiffness=2e7 (the example uses 2e6): a ball of 0.88 kg at 8 m/s against a steel sphere joined rigidly (ObjectJointGeneric) to MarkerSuperElementRigid on the end face of an ObjectSolidFEM bar; the solver reduces the step size to its minimum at the first contact step (t = 0.0025 s, where the gap becomes zero at a step boundary), with modified and with full Newton, elastic or plastic, for h = 1e-4 and 2.5e-5. With a start gap that does not end at a step boundary it succeeds after many step reductions. The same two spheres without the bar (fixed or free) converge at 2e7. To find: the switching of the contact state in the discontinuous iteration, or the Jacobian through the joint and the RBE3 marker.
   - **notes:** A contact that switches closer to the start of a step than timeIntegration.minimumStepSize - with the gap closing just after a step boundary, or after the step was reduced to reach the contact - no longer stops the implicit solver: a step of the minimum size is not rejected for a recommended smaller one, the contact state switches in it.

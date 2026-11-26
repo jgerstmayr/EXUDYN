@@ -584,7 +584,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tfloat, 
             pythonName='deformationScaleFactor',
             defaultValue=1,
-            description=r'global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it (#1813); and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions'),
+            description=r'global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it (#1813); and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions'),
         StructureParameter(type='VSettingsBeams', 
             pythonName='beams',
             defaultValue=NoDefaultValue,

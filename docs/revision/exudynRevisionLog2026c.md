@@ -8082,6 +8082,22 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg4-20-7"></a>
+### RG4.20.7 — ObjectANCFThinPlate drawn with deformationScaleFactor (2026-11-26, #3756)
+
+- Maintainer 2026-11-26: the plate does not follow `bodies.deformationScaleFactor`; fix it if possible.
+- `VisualizationObjectANCFThinPlate::UpdateGraphics` draws all its points and normals through two functions: the mid
+  surface at $\mathbf{p}_{ref} + s(\mathbf{p} - \mathbf{p}_{ref})$, which is the mid surface of the coordinates
+  $\mathbf{q}_{ref} + s\,\mathbf{q}$ (linear in them), the slopes scaled the same way, the normal of the scaled slopes,
+  and a point at $\zeta$ along it at $\zeta h/2$ - the geometry of the scaled coordinates. For $s = 1$ the old calls,
+  so every drawing at the default is unchanged. This needs the slopes of the reference configuration, which #3750
+  corrected.
+- New test model `ANCFThinPlateDeformationScaleTest.py`: a strip of 4 x 2 elements clamped at one edge, bent by a force
+  at the other; the mid surface drawn with the scales 0, 1, 3 gives the reference, the computed and three times the
+  computed deflection (1e-5, single precision of the graphics data); drawn as a solid with the scale 3 the corner
+  points are the scaled mid surface plus and minus half the thickness along the normal of the scaled slopes (3e-8).
+  Raytraced with the scales 1 and 3 and looked at.
+
 <a id="rg22-1-28"></a>
 ### RG22.1.28 — a contact switching at the start of a step (2026-11-26, #3755)
 

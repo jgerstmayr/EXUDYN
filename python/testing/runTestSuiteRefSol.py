@@ -189,6 +189,7 @@ def TestExamplesReferenceSolution():
         'shellMeshSlopesScalingTest.py':0.0005808783959917463, #new 2026-10-14: the slope scaling of ShellMesh on a quarter cylinder and a flat trapezoid (#2226)
         'systemContainerComputeOnlyTest.py':5.0, #2026-11-18: SC.renderer.Start() attaches SC again (#3584), before 4.0; #new 2026-10-14: SystemContainer(attachToRenderer=False), the renderer stays with the container of the model, also for InverseKinematicsNumerical (#2259)
         'ANCFBeamGeometricallyExactComparisonTest.py':5.999425247486658, #2026-11-23: the inertia of the cross section vectors of ObjectANCFBeam (#3665); before 5.999501744103005; 2026-10-14: the strains of ObjectANCFBeam in the symmetric basis (#2992); before 5.9995017472560175; new 2026-10-13: ObjectANCFBeam against ObjectBeamGeometricallyExact, tip torque on node and element (#2228)
+        'ANCFThinPlateDeformationScaleTest.py':3.71658, #new 2026-11-26: the plate drawn with bodies.deformationScaleFactor (#3756)
         'ANCFThinPlateRotationTest.py':0.009394817004517305, #new 2026-10-13: the frame of ObjectANCFThinPlate and NodePointSlope12, torque on element and node (#2228)
         'multithreadingUserFunctionTest.py':0.04949999999999993, #new 2026-10-25: connectors with Python and symbolic user functions with 4 threads against 1 thread (#3093)
         'symbolicItemOutputTest.py':3.420794832400101, #new 2026-10-25: outputs of nodes, bodies, markers, sensors and connectors read by symbolic user functions at every call, against Python and 4 threads, the refusals (#2984)

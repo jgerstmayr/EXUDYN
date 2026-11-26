@@ -567,6 +567,12 @@ Found in RG24.6: GetSlopes doubles the slopes in the reference configuration (Di
 
 CLOSED 2026-11-26 (#3750, #3751): the total coordinates of the reference configuration in one helper of the plate; the slope rotation Jacobians of the slope nodes, the ANCF beam and the plate in fixed-size matrices - 1440 matrices in 20 steps of a clamped plate before, none now; ANCFThinPlateRotationTest.py checks both. [log](exudynRevisionLog2026c.md#rg4-20-6)
 
+#### **CLOSED_RG4.20.7** ObjectANCFThinPlate drawn with bodies.deformationScaleFactor
+
+#3756 (maintainer 2026-11-26: the plate ignores deformationScaleFactor; fix it if possible).
+
+CLOSED 2026-11-26 (#3756): the mid surface and the slopes of the scaled displacements, the thickness along their normal; ANCFThinPlateDeformationScaleTest.py. [log](exudynRevisionLog2026c.md#rg4-20-7)
+
 ### **CLOSED_RG4.21** Flag the constraints that depend on velocities or time, and add their term to the initial accelerations
 
 CLOSED 2026-11-06 (#303, #574): the initial accelerations with C_q v + C_t of the velocity-level constraints and 2 C_qt v + C_tt of those at position level, from the residuals of the constraints by central differences along the motion and in time; no flag needed, a constraint without time dependence gives zero; initialAccelerationsTest.py with a prescribed motion and a rolling coin; rollingCoinTest moved by 4.7e-3. [log](exudynRevisionLog2026c.md#rg4-21)

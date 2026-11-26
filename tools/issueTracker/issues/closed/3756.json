@@ -1,0 +1,16 @@
+{
+  "number": 3756,
+  "title": "ObjectANCFThinPlate ignores visualizationSettings.bodies.deformationScaleFactor",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The plate draws its surfaces, edges and normals at the computed positions; the beams and the superelements draw their displacements scaled by bodies.deformationScaleFactor. The plate is drawn with the mid surface and the slopes of the scaled coordinates q_ref + s q and the normal of these slopes, the thickness along it.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 19:26",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectANCFThinPlate.cpp",
+  "releaseNotes": "ObjectANCFThinPlate is drawn with its displacements scaled by visualizationSettings.bodies.deformationScaleFactor, as the beams and the superelements: the mid surface and the slopes of the scaled displacements, the thickness along their normal.",
+  "resolvedInVersion": "1.13.942"
+}
