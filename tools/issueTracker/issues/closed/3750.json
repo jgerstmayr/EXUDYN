@@ -2,13 +2,17 @@
   "number": 3750,
   "title": "ObjectANCFThinPlate: the slopes of the reference configuration are doubled",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "GetSlopes adds the reference coordinates to ComputeObjectCoordinates, which in the reference configuration gives the reference coordinates themselves, not zero: Director1 and Director2 of the reference configuration are twice the slopes (a plate in the plane: Director1 [2, 0, 0] against [1, 0, 0] of the current configuration); GetNormal is not affected, as it normalizes; GetPosition treats the reference configuration separately. Found with MarkerPlateSurface, whose ComputeSurfaceKinematics treats it as GetPosition.",
   "dateRaised": "2026-11-26",
   "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 17:42",
+  "resolvedAuthor": "Claude-JG",
   "file": "src/ImplObjects/CObjectANCFThinPlate.cpp",
-  "line": "1647"
+  "line": "1647",
+  "releaseNotes": "ObjectANCFThinPlate: the slopes (Director1, Director2) and the frame of the reference configuration are those of the reference geometry; before, the reference coordinates were counted twice.",
+  "resolvedInVersion": "1.13.938"
 }

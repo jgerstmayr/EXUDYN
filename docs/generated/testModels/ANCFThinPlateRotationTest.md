@@ -16,7 +16,9 @@ You can view and download this file on Github: [ANCFThinPlateRotationTest.py](ht
 #           through MarkerBodyRigid on the corner of the element: both give the same static solution, as the frame of
 #           the element at its corner is the frame of the node; (3) the third axis of the frame is the plate normal;
 #           (4) in a dynamic run, the angular velocity of the element frame is the time derivative of its rotation
-#           matrix (central differences of two stored states).
+#           matrix (central differences of two stored states), and the joints and the torque on the slopes allocate no
+#           memory in the steps; (5) the slopes (Director1, Director2) of the reference configuration are those of the
+#           reference geometry.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-13
@@ -70,6 +72,14 @@ checks = []
 solutions = []
 for torqueOnElement in [False, True]:
     (mbs, corner, element, local) = Strip(torqueOnElement)
+    if torqueOnElement: #before the solve: the reference and the current slopes at a point inside the element
+        localInside = [0.3, -0.2, 0]
+        slopesReference = [mbs.GetObjectOutputBody(element, ovt, localPosition=localInside, configuration=exu.ConfigurationType.Reference)
+                           for ovt in [OVT.Director1, OVT.Director2]]
+        slopesCurrent = [mbs.GetObjectOutputBody(element, ovt, localPosition=localInside) for ovt in [OVT.Director1, OVT.Director2]]
+        exu.Print('slopes of the reference configuration', slopesReference)
+        checks += [np.abs(np.array(slopesReference) - np.array(slopesCurrent)).max() < 1e-14,
+                   np.abs(np.array(slopesReference) - np.array([[1, 0, 0], [0, 1, 0]])).max() < 1e-14]
     mbs.SolveStatic(Settings())
     solutions += [np.array(mbs.systemData.GetODE2Coordinates())]
     if torqueOnElement:
@@ -93,7 +103,13 @@ localMid = [0.3, -0.2, 0]
 simulationSettings = Settings()
 simulationSettings.timeIntegration.numberOfSteps = 100
 simulationSettings.timeIntegration.endTime = 0.01
+mbs.SolveDynamic(simulationSettings) #a first run allocates the solver memory
+counts0 = exu.special.InfoStat(False)
 mbs.SolveDynamic(simulationSettings)
+counts1 = exu.special.InfoStat(False)
+newMatrices = counts1[4] - counts0[4] #index 4: the matrices allocated
+exu.Print('matrices allocated in 100 steps:', newMatrices)
+checks += [newMatrices < 20]
 R1 = mbs.GetObjectOutputBody(element, OVT.RotationMatrix, localPosition=localMid).reshape(3, 3)
 omega = mbs.GetObjectOutputBody(element, OVT.AngularVelocity, localPosition=localMid)
 q = np.array(mbs.systemData.GetODE2Coordinates())

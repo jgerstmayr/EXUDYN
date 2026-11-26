@@ -2,12 +2,16 @@
   "number": 3751,
   "title": "ObjectANCFThinPlate allocates two matrices per element in every residual",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "exu.special.InfoStat counts 32 new matrices per residual evaluation of a plate of 16 elements (2 per element), with or without other items; the dynamic solver then warns of memory allocations (solver.memoryAllocations) once a contact makes the Newton iterations frequent, as in contactSphereDeformableSurfaceTest.py (b).",
   "dateRaised": "2026-11-26",
   "deadline": "2027-05-25",
-  "file": "src/ImplObjects/CObjectANCFThinPlate.cpp"
+  "dateResolved": "2026-11-26 17:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectANCFThinPlate.cpp",
+  "releaseNotes": "The rotation Jacobians of the slopes (NodePointSlope12, NodePointSlope23, ObjectANCFBeam, ObjectANCFThinPlate) allocate no memory: a plate or beam held by joints on its slope nodes no longer triggers the memory allocation warning of the solver.",
+  "resolvedInVersion": "1.13.939"
 }

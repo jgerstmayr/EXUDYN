@@ -744,7 +744,7 @@ namespace ANCFBeamKernel {
 		Real s[6];
 		SlimVector<3 * NN> SVy, SVz;
 		CrossSectionSlopes<NN>(beam, localPosition, s, SVy, SVz);
-		Matrix slopesJacobian;
+		ConstSizeMatrix<18> slopesJacobian;
 		AccessFunctionsAD::SlopesRotationJacobian(s, slopesJacobian);
 		value.SetNumberOfRowsAndColumns(3, 9 * NN);
 		for (Index j = 0; j < 3 * NN; j++) //coordinate c of shape function j is j*3+c
@@ -767,7 +767,7 @@ namespace ANCFBeamKernel {
 		Real s[6];
 		SlimVector<3 * NN> SVy, SVz;
 		CrossSectionSlopes<NN>(beam, localPosition, s, SVy, SVz);
-		Matrix H; //by the slopes, 6 x 6
+		ConstSizeMatrix<36> H; //by the slopes, 6 x 6
 		AccessFunctionsAD::SlopesRotationJacobianTTimesTorqueDerivative(s, torque, H);
 		value.SetNumberOfRowsAndColumns(9 * NN, 9 * NN);
 		for (Index i = 0; i < 3 * NN; i++)

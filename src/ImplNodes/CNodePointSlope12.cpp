@@ -107,7 +107,7 @@ void CNodePointSlope12::GetRotationJacobian(Matrix& value) const
 {
 	Real s[6];
 	NodePointSlope12Slopes(*this, ConfigurationType::Current, s);
-	Matrix slopesJacobian;
+	ConstSizeMatrix<18> slopesJacobian;
 	AccessFunctionsAD::SlopesRotationJacobian(s, slopesJacobian);
 	value.SetNumberOfRowsAndColumns(3, nODE2coordinates);
 	value.SetAll(0.);
@@ -119,7 +119,7 @@ void CNodePointSlope12::GetRotationJacobianTTimesVector_q(const Vector3D& vector
 {
 	Real s[6];
 	NodePointSlope12Slopes(*this, ConfigurationType::Current, s);
-	Matrix slopesDerivative;
+	ConstSizeMatrix<36> slopesDerivative;
 	AccessFunctionsAD::SlopesRotationJacobianTTimesTorqueDerivative(s, vector, slopesDerivative);
 	jacobian_q.SetNumberOfRowsAndColumns(nODE2coordinates, nODE2coordinates);
 	jacobian_q.SetAll(0.);

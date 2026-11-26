@@ -8082,6 +8082,26 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg4-20-6"></a>
+### RG4.20.6 — ObjectANCFThinPlate: the slopes of the reference configuration, no matrices allocated in the steps (2026-11-26, #3750, #3751)
+
+- Maintainer 2026-11-26: do RG4.20.6 before the release.
+- #3750: `GetSlopes`, the slopes of the mid-surface point of `GetVelocity` and `GetAcceleration` away from the
+  mid-surface, and `ANCFThinPlateSlopes` (rotation, angular velocity and their Jacobians) added the reference
+  coordinates to the node coordinates of the configuration, which in the reference configuration are the reference
+  coordinates themselves: one helper `ANCFThinPlateTotalCoordinates` for all of them. Director1 of a flat plate in the
+  reference configuration [1, 0, 0] now, before [2, 0, 0].
+- #3751: the allocations were not the residual of the plate - measured per evaluation it allocates nothing - but the
+  rotation Jacobians on the slopes: `AccessFunctionsAD::SlopesRotationJacobian` and its derivative filled a `Matrix`,
+  in NodePointSlope12, NodePointSlope23, ObjectANCFBeam and ObjectANCFThinPlate, 2 per MarkerNodeRigid or
+  MarkerBodyRigid of a joint per evaluation (the issue text said 2 per element: the plate of 4 x 4 elements has 16
+  clamped boundary nodes). The helpers and `AccessFunctionsAD::Derivative` take any matrix type; the callers pass
+  `ConstSizeMatrix<18>` and `<36>`. The plate of 16 elements clamped by 16 generic joints, 20 steps: 1440 matrices
+  before, none now; the results to the bit (the test models of the plates, the beams and the slope nodes unchanged).
+- `ANCFThinPlateRotationTest.py`: the slopes of the reference configuration against the current ones and the reference
+  geometry, and fewer than 20 matrices allocated in 100 steps of the strip with its joints and the torque on the
+  element (11: the solver, independent of the steps).
+
 <a id="rg25-9-1"></a>
 ### RG25.9.1 — checkUserScripts fixes CSRtoScipySparseCSR again (2026-11-26, #3738)
 

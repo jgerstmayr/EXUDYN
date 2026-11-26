@@ -78,8 +78,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG1.6 Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
   - RG1.7 Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
   - RG1.8 The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 MultiContact), the closed ones in the log
-- **RG4** Implementation problems and bugs
-  - RG4.20 Port the revision of ObjectANCFThinPlate and complete the element (1 open sub-step)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -125,7 +123,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG1 | OPEN | 4 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
@@ -451,7 +449,7 @@ CLOSED 2026-11-19 (#3605): CODING_STYLE.md sections 1 and 10.2; log 2026 appendi
 
 CLOSED 2026-11-21 (#3620): the wide formulas of the contact theory and of five item pages on several lines, termC RGB 0 128 0, the baseline rewritten (581 findings, 0 new).
 
-## **OPEN_RG4** Implementation problems and bugs
+## **CLOSED_RG4** Implementation problems and bugs
 
 Real, reproducible problems that need a plan rather than a fix. Put off by a decision of the maintainer, not planned:
 `NodeGenericAE` as the owner of Lagrange multipliers (#2736, a case re-opens it).
@@ -529,11 +527,13 @@ undefined around the Eigen includes and the DenseBase plugin `Linalg/EigenPlugin
 `EIGEN_HAS_SINGLE_INSTRUCTION_MADD`; Eigen unchanged. `UnresolvedOnMacOS()` is unchanged until a Mac log shows which of
 its models now match. [log](exudynRevisionLog2026c.md#rg4-1-3-8-closed)
 
-### **OPEN_RG4.20** Port the revision of ObjectANCFThinPlate and complete the element
+### **CLOSED_RG4.20** Port the revision of ObjectANCFThinPlate and complete the element
 
 The port of a colleague's revision was done in revision2026b (#2857, #2858, #2859, #2864).
 
 CLOSED 2026-11-14 with RG4.20.5.
+
+Reopened by RG4.20.6, CLOSED again 2026-11-26 with it.
 
 #### **CLOSED_RG4.20.5** Resolve the open issues of ObjectANCFThinPlate: rotation, slopes, two test problems
 
@@ -562,9 +562,11 @@ GetRotationJacobianTTimesVector_q came with #2228 (RG11.8.8). [log](exudynRevisi
 
 CLOSED 2026-11-14 (#2229, #2230): ANCFThinPlateBenchmarkTest.py - the strip rolled into a quarter cylinder agrees with the analytic radius and ObjectANCFCable2D to 2e-5 (8 elements); the pinched hemisphere 0.0929 (12 x 12 quarter), 0.0935 (24 x 24) against 0.094 and 0.0924. [log](exudynRevisionLog2026c.md#rg4-20-5-3)
 
-#### **OPEN_RG4.20.6** ObjectANCFThinPlate: the slopes of the reference configuration (#3750) and the matrices allocated per residual (#3751)
+#### **CLOSED_RG4.20.6** ObjectANCFThinPlate: the slopes of the reference configuration (#3750), no matrices allocated by the slope rotation Jacobians (#3751)
 
 Found in RG24.6: GetSlopes doubles the slopes in the reference configuration (Director1/Director2 outputs); the element allocates 2 matrices in every residual, so that a plate with a contact triggers the memory allocation warning of the solver.
+
+CLOSED 2026-11-26 (#3750, #3751): the total coordinates of the reference configuration in one helper of the plate; the slope rotation Jacobians of the slope nodes, the ANCF beam and the plate in fixed-size matrices - 1440 matrices in 20 steps of a clamped plate before, none now; ANCFThinPlateRotationTest.py checks both. [log](exudynRevisionLog2026c.md#rg4-20-6)
 
 ### **CLOSED_RG4.21** Flag the constraints that depend on velocities or time, and add their term to the initial accelerations
 

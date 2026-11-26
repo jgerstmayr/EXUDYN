@@ -62,8 +62,8 @@ namespace AccessFunctionsAD {
 
 	//! the derivative dg/dq, m x n, of a vector function g(q) with m <= maxCoordinates components, in the columns of the
 	//! differentiated coordinates; function(q, g) computes g from the coordinates q, a generic lambda
-	template<int nDiff, class TFunction>
-	inline void Derivative(const Real* q, Index n, Index first, Index m, const TFunction& function, Matrix& value)
+	template<int nDiff, class TFunction, class TMatrix>
+	inline void Derivative(const Real* q, Index n, Index first, Index m, const TFunction& function, TMatrix& value)
 	{
 		DReal<nDiff> qAD[maxCoordinates];
 		Seed<nDiff>(q, n, first, qAD);
@@ -198,8 +198,10 @@ namespace AccessFunctionsAD {
 		return rotation;
 	}
 
-	//! d(omega)/d(s_t), 3 x 6, in closed form (RigidBodyMath::SymmetricBasisRotationJacobian)
-	inline void SlopesRotationJacobian(const Real* s, Matrix& value)
+	//! d(omega)/d(s_t), 3 x 6, in closed form (RigidBodyMath::SymmetricBasisRotationJacobian); value a Matrix or a
+	//! ConstSizeMatrix<18>, which needs no memory allocation
+	template<class TMatrix>
+	inline void SlopesRotationJacobian(const Real* s, TMatrix& value)
 	{
 		Real G[3][6];
 		RigidBodyMath::SymmetricBasisRotationJacobian(&s[0], &s[3], G);
@@ -223,8 +225,10 @@ namespace AccessFunctionsAD {
 		return omega;
 	}
 
-	//! d(G^T torque)/ds, 6 x 6, by automatic differentiation of the closed-form G
-	inline void SlopesRotationJacobianTTimesTorqueDerivative(const Real* s, const Vector3D& torque, Matrix& value)
+	//! d(G^T torque)/ds, 6 x 6, by automatic differentiation of the closed-form G; value a Matrix or a
+	//! ConstSizeMatrix<36>
+	template<class TMatrix>
+	inline void SlopesRotationJacobianTTimesTorqueDerivative(const Real* s, const Vector3D& torque, TMatrix& value)
 	{
 		Derivative<6>(s, 6, 0, 6, [&torque](const auto* ss, auto* g)
 		{

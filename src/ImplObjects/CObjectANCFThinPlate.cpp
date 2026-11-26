@@ -1635,17 +1635,26 @@ Real CObjectANCFThinPlate::ComputeElasticEnergy(ConfigurationType configuration)
     return energy;
 }
 
+//! the reference coordinates qRef and the total coordinates qTotal of the configuration: the node coordinates of the
+//! reference configuration are the reference coordinates themselves, not displacements
+static void ANCFThinPlateTotalCoordinates(const CObjectANCFThinPlate& plate, ConfigurationType configuration,
+    ConstSizeVector<36>& qRef, ConstSizeVector<36>& qTotal)
+{
+    plate.ComputeReferenceObjectCoordinates(qRef);
+    qTotal = qRef;
+    if (configuration != ConfigurationType::Reference)
+    {
+        ConstSizeVector<36> q;
+        plate.ComputeObjectCoordinates(q, configuration);
+        qTotal += q;
+    }
+}
+
 void CObjectANCFThinPlate::GetSlopes(const Vector3D& localPosition, Vector3D& slopeX, Vector3D& slopeY,
     ConfigurationType configuration) const
 {
-    ConstSizeVector<nODE2coordinates> qANCFref;
-    ComputeReferenceObjectCoordinates(qANCFref);
-
-    //Real jacDet = GetElementJacobian();
-
-    ConstSizeVector<nODE2coordinates> qANCFtotal;
-    ComputeObjectCoordinates(qANCFtotal, configuration);
-    qANCFtotal += qANCFref;
+    ConstSizeVector<nODE2coordinates> qANCFref, qANCFtotal;
+    ANCFThinPlateTotalCoordinates(*this, configuration, qANCFref, qANCFtotal);
 
     Vector12D sf_x, sf_y;
     ComputeShapeFunctions_xy(localPosition[0], localPosition[1], sf_x, sf_y);
@@ -1788,9 +1797,7 @@ Vector3D CObjectANCFThinPlate::GetVelocity(const Vector3D& localPosition,
         // CHANGED: use proper reference-config Jacobian (MP/JG, 2026)
         // OLD: simplified rectangular scaling dxi_dx = 2/slopesScalingX[0]
         ConstSizeVector<nODE2coordinates> qANCFref, qANCFtotal;
-        ComputeReferenceObjectCoordinates(qANCFref);
-        ComputeObjectCoordinates(qANCFtotal, configuration);
-        qANCFtotal += qANCFref;
+        ANCFThinPlateTotalCoordinates(*this, configuration, qANCFref, qANCFtotal);
 
         Vector12D sf_x, sf_y;
         ComputeShapeFunctions_xy(xi, eta, sf_x, sf_y);
@@ -1853,9 +1860,7 @@ Vector3D CObjectANCFThinPlate::GetAcceleration(const Vector3D& localPosition,
         // CHANGED: use proper reference-config Jacobian (MP/JG, 2026)
         // OLD: simplified rectangular scaling dxi_dx = 2/slopesScalingX[0]
         ConstSizeVector<nODE2coordinates> qANCFref, qANCFtotal;
-        ComputeReferenceObjectCoordinates(qANCFref);
-        ComputeObjectCoordinates(qANCFtotal, configuration);
-        qANCFtotal += qANCFref;
+        ANCFThinPlateTotalCoordinates(*this, configuration, qANCFref, qANCFtotal);
 
         Vector12D sf_x, sf_y;
         ComputeShapeFunctions_xy(xi, eta, sf_x, sf_y);
@@ -1902,9 +1907,7 @@ static void ANCFThinPlateSlopes(const CObjectANCFThinPlate& plate, const Vector3
     ConfigurationType configuration, Real* s, Vector12D& wX, Vector12D& wY)
 {
     ConstSizeVector<36> qANCFref, qANCFtotal; //the 4 x 9 coordinates of the element
-    plate.ComputeReferenceObjectCoordinates(qANCFref);
-    plate.ComputeObjectCoordinates(qANCFtotal, configuration);
-    qANCFtotal += qANCFref;
+    ANCFThinPlateTotalCoordinates(plate, configuration, qANCFref, qANCFtotal);
 
     Vector12D sf_x, sf_y;
     plate.ComputeShapeFunctions_xy(localPosition[0], localPosition[1], sf_x, sf_y);
@@ -1962,7 +1965,7 @@ void CObjectANCFThinPlate::GetRotationJacobian(const Vector3D& localPosition, Ma
     Real s[6];
     Vector12D wX, wY;
     ANCFThinPlateSlopes(*this, localPosition, ConfigurationType::Current, s, wX, wY);
-    Matrix slopesJacobian;
+    ConstSizeMatrix<18> slopesJacobian;
     AccessFunctionsAD::SlopesRotationJacobian(s, slopesJacobian);
     value.SetNumberOfRowsAndColumns(3, nODE2coordinates);
     for (Index j = 0; j < 12; j++)
@@ -1984,7 +1987,7 @@ bool CObjectANCFThinPlate::GetJacobianTransposedTimesVectorDerivative(const Vect
     Real s[6];
     Vector12D wX, wY;
     ANCFThinPlateSlopes(*this, localPosition, ConfigurationType::Current, s, wX, wY);
-    Matrix H; //by the slopes, 6 x 6
+    ConstSizeMatrix<36> H; //by the slopes, 6 x 6
     AccessFunctionsAD::SlopesRotationJacobianTTimesTorqueDerivative(s, torque, H);
     value.SetNumberOfRowsAndColumns(nODE2coordinates, nODE2coordinates);
     for (Index i = 0; i < 12; i++)

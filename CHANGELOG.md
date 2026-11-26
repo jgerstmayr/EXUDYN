@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 868 | 1.13.937 |
+| 1.13 | Newborn | 870 | 1.13.939 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.939** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFThinPlate allocates two matrices per element in every residual (#3751)
+  - description: exu.special.InfoStat counts 32 new matrices per residual evaluation of a plate of 16 elements (2 per element), with or without other items; the dynamic solver then warns of memory allocations (solver.memoryAllocations) once a contact makes the Newton iterations frequent, as in contactSphereDeformableSurfaceTest.py (b).
+  - **notes:** The rotation Jacobians of the slopes (NodePointSlope12, NodePointSlope23, ObjectANCFBeam, ObjectANCFThinPlate) allocate no memory: a plate or beam held by joints on its slope nodes no longer triggers the memory allocation warning of the solver.
+  - date resolved: **2026-11-26 17:42**, date raised: 2026-11-26
+- **1.13.938** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFThinPlate: the slopes of the reference configuration are doubled (#3750)
+  - description: GetSlopes adds the reference coordinates to ComputeObjectCoordinates, which in the reference configuration gives the reference coordinates themselves, not zero: Director1 and Director2 of the reference configuration are twice the slopes (a plate in the plane: Director1 \[2, 0, 0\] against \[1, 0, 0\] of the current configuration); GetNormal is not affected, as it normalizes; GetPosition treats the reference configuration separately. Found with MarkerPlateSurface, whose ComputeSurfaceKinematics treats it as GetPosition.
+  - **notes:** ObjectANCFThinPlate: the slopes (Director1, Director2) and the frame of the reference configuration are those of the reference geometry; before, the reference coordinates were counted twice.
+  - date resolved: **2026-11-26 17:42**, date raised: 2026-11-26
 - **1.13.937** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` checkUserScripts --fix no longer replaces CSRtoScipySparseCSR of a FEM matrix, since the function was removed from exudyn.FEM (#3738)
   - description: test\_checkUserScripts.py::testFixReplacesTheAddJointsAndTheOldSparseConversion fails: the fixer of CSRtoScipySparseCSR(fem.GetMassMatrix(sparse=True)) runs only for names in the table of deprecated library functions, which the removal of CSRtoScipySparseCSR from exudyn.FEM (\#3721) took the function out of. The checker needs the removed functions it still fixes, or the test the current rule.
   - **notes:** checkUserScripts reports the removed sparse helpers of exudyn.FEM (CSRtoScipySparseCSR, ScipySparseCSRtoCSR, ConvertDenseToCompressedRowMatrix, CSRtoRowsAndColumns) with what to write, and --fix replaces CSRtoScipySparseCSR of a matrix of the FEM interface by the matrix again.
