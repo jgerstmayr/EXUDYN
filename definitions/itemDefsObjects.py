@@ -15730,6 +15730,238 @@ mbs.AddObject(ObjectContactSphereCurve(markerNumbers=[mBall, mCurve], nodeNumber
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectContactSphereSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectContactSphereSurface',
+    drawing=r'The sphere with `contact.show.spheres` (the surface marker draws the surface itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
+    drawingSettings=['contact.color.spheres', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'general.cylinderTiling', 'general.sphereTiling'],
+    addProtectedC=r"""    static constexpr Index nDataVariables = 6; //!< the data variables of the node
+    static constexpr Index dataIndexPatch = 0; //!< the active patch of the surface
+    static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
+    static constexpr Index dataIndexV = 2; //!< the parameter v of the closest point
+    static constexpr Index dataIndexGap = 3; //!< the gap
+    static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
+    static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+""",
+    author=r'Gerstmayr Johannes',
+    cParentClass=ParentClassCObjectConnector,
+    overallDescription=r'A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch, the patch switched after a step; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.',
+    classType=ClassTypeObject,
+    miniExample=r"""    #a ball dropped onto a square plane patch of the ground, its normal along +z
+    import exudyn.surfaces as surfaces
+    patches = surfaces.SurfaceMatrix([surfaces.PlanePatch(corner=[-1,-1,0], edgeU=[2,0,0], edgeV=[0,2,0])])
+    mPlane = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)), patches=patches))
+    ball = mbs.CreateMassPoint(referencePosition=[0.2,0.1,0.3], mass=1, gravity=[0,0,-9.81],
+                               graphicsDataList=[graphics.Sphere(radius=0.1, color=graphics.color.red)])
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6, initialCoordinates=[-1, 0.5, 0.5, 0, 0, 0]))
+    mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=ball)), mPlane],
+                                             nodeNumber=nData, sphereRadius=0.1, contactStiffness=1e5, contactDamping=1e3))
+
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 1000
+    mbs.SolveDynamic(simulationSettings)
+
+    #at rest on the plane: 0.1 - m*g/k
+    exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[2] #0.0999019
+    """,
+    detailedDescription=r"""    How the patches are given, their normals and the closest point: [](#sec-theory-surfaces).
+
+    #### Definition of quantities
+
+    | intermediate variables | symbol | description |
+    |---|---|---|
+    | marker m0 position | $\LU{0}{\pv}_{m0}$ | the center of the sphere, of radius $r_S$ |
+    | surface of marker m1 | $\rv(u, v)$ | the surface at the parameters $(u, v)$ of a patch, with its unit normal $\nv_S(u, v)$ |
+    | closest point | $(u^*, v^*)$ | the parameters of the point of the active patch closest to the sphere center |
+    | data coordinates | $\xv=[x_0,\,\ldots,\,x_5]\tp$ | the active patch (0), the parameters $u^*$, $v^*$ (1, 2), the gap (3), the norm of the tangential velocity (4), the impact velocity (5) |
+
+    #### The closest point
+
+    The closest point is the root of $(\rv - \LU{0}{\pv}_{m0}) \cdot \rv_{,u} = 0$, $(\rv - \LU{0}{\pv}_{m0}) \cdot
+    \rv_{,v} = 0$, found by a Newton iteration in $(u, v)$ from the parameters of the data node and bounded to the
+    patch, as `Surface.ClosestPoint`. During the Newton iteration of a step, the closest point is that of the active
+    patch; after the step it is found again over the patches whose boxes are closer to the sphere center than the
+    point of the active patch, and the patch that gives a closer point becomes the active one. An active patch -1 in
+    the data node is found over all patches at the first evaluation. The closest point is followed from step to step,
+    so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
+    `exudyn.diagnostics.localIterations`.
+
+    With the distance vector $\dv = \LU{0}{\pv}_{m0} - \rv(u^*, v^*)$: if the closest point is inside the patch,
+    $\dv$ is parallel to the normal, the contact normal from the sphere to the surface is $\nv = -\nv_S$ and the gap
+    is
+
+    $$
+    g = \dv \cdot \nv_S - r_S ,
+    $$
+
+    so the surface acts on the side of its normal and a sphere that has passed the surface with its center is pushed
+    back; at an edge or a corner of the patch, $\nv = -\dv/|\dv|$ and $g = |\dv| - r_S$, a rounded edge. The contact
+    point is $\LU{0}{\pv}_{m0} + (r_S + g/2)\, \nv$. Its velocity on the surface is that of the surface point with the
+    rotation of the surface; on the sphere it includes the rotation of marker m0 only if friction is used, because only
+    then does marker m0 need an orientation.
+
+    #### Connector forces
+
+    The normal force and the regularized dry friction are computed as for `ObjectContactSphereSphere`, see
+    [](#sec-item-objectcontactspheresphere), with the normal $\nv$ and the relative velocity at the contact point. The
+    force on marker 0 is $\LU{0}{\fv}$ (the output Force); the surface gets $-\LU{0}{\fv}$ at the closest point, by
+    the position Jacobian of the surface there, and the torque of the friction force about it by the rotation Jacobian
+    of the surface. The data coordinates hold the gap, the tangential velocity and the impact velocity of the last post
+    Newton step, which decide on contact and on the friction regime during the Newton iterations (active set). The
+    Jacobian is computed numerically.
+
+    `contactForceUserFunction` replaces the contact law: it returns the force on the sphere from the gap, its rate, the
+    normal, the tangential relative velocity and the impact velocity, as the user function of ObjectContactSphereTriangle.
+    """,
+    mainParentClass=MainParentClassMainObjectConnector,
+    objectType=ObjectTypeContact,
+    outputVariables=[
+        ItemOutputVariable(OVDistance, r'the gap $g$ (< 0: penetration), from the current configuration, also with activeConnector = False'),
+        ItemOutputVariable(OVPosition, 'the contact point (also for a positive gap, when no contact occurs)'),
+        ItemOutputVariable(OVVelocity, 'the velocity of the contact point on the surface relative to that on the sphere'),
+        ItemOutputVariable(OVDirector1, r'the contact normal $\nv$, the unit vector from the sphere center (marker 0) towards the surface'),
+        ItemOutputVariable(OVForce, 'global contact force on marker 0, the sphere; the surface gets its negative'),
+        ItemOutputVariable(OVTorque, 'global torque of the friction force on marker 0 about the sphere center'),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"""connector's unique name"""),
+        ItemParameter(type=TArrayIndex(ItemMarker, size=2), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m0,m1]\tp$list of markers: the center of the sphere (marker 0), a rigid marker if dynamicFriction > 0, and a surface marker (marker 1)"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_d$node number of a NodeGenericData with numberOfDataCoordinates = 6: data[0] the active patch of the surface (-1: the patch of the closest point over all patches), data[1], data[2] the parameters (u, v) of the closest point, initially near the sphere, data[3] the gap, data[4] the norm of the tangential velocity, data[5] the impact velocity of the last post Newton step'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam, cFlags=CFMustBeGiven,
+            pythonName='sphereRadius',
+            defaultValue=0.,
+            description=r'$r_S$radius of the sphere [SI:m]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='dynamicFriction',
+            defaultValue=0.,
+            description=r"""$\mu_d$dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionProportionalZone',
+            defaultValue=0.001,
+            description=r"""$v_{reg}$limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactStiffness',
+            defaultValue=0.,
+            description=r"""$k_c$normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactDamping',
+            defaultValue=0.,
+            description=r'$d_c$linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='contactStiffnessExponent',
+            defaultValue=1.,
+            description=r'$n_\mathrm{exp}$exponent in normal contact model [SI:1]'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='restitutionCoefficient',
+            defaultValue=1.,
+            description=r"""$e_\mathrm{res}$coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='minimumImpactVelocity',
+            defaultValue=0.,
+            description=r"""$\dot\delta_\mathrm{-,min}$minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)"""),
+        ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
+            pythonName='impactModel',
+            defaultValue='ContactImpactModel::Linear',
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='contactForceUserFunction',
+            defaultValue=0,
+            description=r'''$\mathrm{UF} \in \Rcal^3$A Python function which replaces the contact law and returns the contact force on marker 0, the sphere, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; as the user function of ObjectContactSphereTriangle''',
+            userFunction=ObjectContactSphereTriangle_contactForceUserFunction,
+            userFunctionExample=r'''
+#a contact law with a cubic stiffening and without friction
+def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity):
+    k, d = 1e5, 1e3
+    fN = -k*gap*(1 + 100*gap**2) - d*gap_t      #normal force, > 0 in compression
+    return [-fN*normal[i] for i in range(3)]
+
+mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mBall, mSurface], nodeNumber=nData, sphereRadius=0.1,
+              contactForceUserFunction=UFcontact))
+'''),
+        ItemFunctionDef('HasUserFunction',
+            implementation='return (parameters.contactForceUserFunction!=0);'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateUserFunctionForce',
+            args='Vector3D& force, const MainSystemBase& mainSystem, Real t, Real gap, Real gap_t, const Vector3D& normal, const Vector3D& tangentialVelocity, Real impactVelocity',
+            description=r'call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='activePatch',
+            defaultValue=DVInvalidIndex,
+            description=r'the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;"""),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetDataVariablesSize',
+            implementation='return nDataVariables;'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return true;'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunctionDef('PostDiscontinuousIterationStep'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return true;'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeContact',
+            args='const MarkerDataStructure& markerData, const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface, Index& patch, Real& u, Real& v, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData',
+            description=r'the closest point and the surface there, the gap, the normal, the contact point, the relative velocity and the force on marker 0'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', [],
+            description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
+        ItemRequestedTypes('Node', ['GenericData']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "ContactSphereSurface";',
+            description=r"Get type name of object (without keyword 'Object'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the sphere; if R==-1, the color of contact.color.spheres is used'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   ObjectContactCircleCurve   ++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(

@@ -2807,6 +2807,102 @@ definitions.append(ItemDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerRigidSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerRigidSurface',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r"""A surface in 3D on a rigid marker: the surface, of rectangular patches - planes, parts of cylinders, spheres and ellipsoids, Bezier patches - as exudyn.cUtilities.Surface and the functions of exudyn.surfaces give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #a sphere of radius 0.5 in the frame of a rigid body at [1, 0, 0]; its poles turned to the x-axis
+    import exudyn.surfaces as surfaces
+    body = mbs.CreateRigidBody(inertia=InertiaSphere(mass=1, radius=0.5), referencePosition=[1, 0, 0], gravity=[0, 0, 0])
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
+    patches = surfaces.SurfaceMatrix([surfaces.SpherePatch([0, 0, 0], 0.5, rotationMatrix=RotationMatrixY(np.pi/2))])
+    mSurface = mbs.AddMarker(MarkerRigidSurface(markerNumber=mBody, patches=patches))
+
+    mbs.Assemble()
+    #the point at the longitude pi and the latitude 0 of the sphere: local [0, 0, 0.5], global [1, 0, 0.5]
+    surface = mbs.GetMarkerSurfaceOutput(mSurface, patch=0, u=0.5, v=0.5)
+    exu.sys['testResult'] = surface['position'][2] + surface['normal'][2] #1.5
+    """,
+    detailedDescription=r"""    How the patches are given, their normals and the closest point: [](#sec-theory-surfaces).
+
+    #### The surface on the marker
+
+    With the position $\LU{0}{\pv}_m$, the rotation matrix $\LU{0m}{\Rot}$, the velocity $\LU{0}{\vv}_m$, the
+    angular velocity $\LU{0}{\tomega}_m$ and the Jacobians $\LU{0}{\Jm_{pos}}$, $\LU{0}{\Jm_{rot}}$ of the marker
+    `markerNumber`, and a patch $\LU{m}{\rv}(u, v)$ with its unit normal $\LU{m}{\nv}(u, v)$ in the marker frame
+    (exudyn.cUtilities.Surface):
+
+    | quantity | as computed |
+    |---|---|
+    | position | $\LU{0}{\pv}_m + \LU{0m}{\Rot}\, \LU{m}{\rv}(u, v)$ |
+    | its derivatives by $u$ and $v$, to the second order | $\LU{0m}{\Rot}\, \LU{m}{\rv}_{,u}$, ..., $\LU{0m}{\Rot}\, \LU{m}{\rv}_{,vv}$ |
+    | normal and its derivatives | $\LU{0m}{\Rot}\, \LU{m}{\nv}$, $\LU{0m}{\Rot}\, \LU{m}{\nv}_{,u}$, $\LU{0m}{\Rot}\, \LU{m}{\nv}_{,v}$ |
+    | velocity at fixed $(u, v)$ | $\LU{0}{\vv}_m + \LU{0}{\tomega}_m \times \LU{0m}{\Rot}\, \LU{m}{\rv}$ |
+    | angular velocity | $\LU{0}{\tomega}_m$ |
+    | position Jacobian at fixed $(u, v)$ | $\LU{0}{\Jm_{pos}} - \widetilde{(\LU{0m}{\Rot}\, \LU{m}{\rv})}\, \LU{0}{\Jm_{rot}}$ |
+    | rotation Jacobian | $\LU{0}{\Jm_{rot}}$ |
+
+    The closest point of a global point is found in the marker frame, on the patch of the user started at its last
+    $(u, v)$, or over the patches whose boxes are in reach. The marker underneath must provide position and orientation
+    and must not be a curve or surface marker; this is checked at Assemble. A connector on the surface marker has the
+    coordinates of the marker underneath, and its marker data are those of that marker. The patches are drawn as
+    surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    addIncludesC='#include "Linalg/GeometrySurface.h" //the surface of the marker\n',
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'the rigid marker (position and orientation) whose frame carries the surface'),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='patches',
+            defaultValue='Matrix()',
+            description=r"""the patches of the surface in the frame of the marker markerNumber, one row per patch, as exudyn.cUtilities.Surface takes them and the functions of exudyn.surfaces write them"""),
+        ItemParameter(type=TSurface, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='surface',
+            defaultValue=CppValue('EGeometry::Surface()', 'None', 'None (built at Assemble)'),
+            description=r'the surface of the patches, built when the parameters change'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ParametersHaveChanged'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('ComputeSurfaceData'),
+        ItemFunctionDef('ClosestSurfacePoint'),
+        ItemFunctionDef('NumberOfSurfacePatches',
+            implementation='return surface.NumberOfPatches();'),
+        ItemFunctionDef('GetCarrierMarkerNumber',
+            implementation='return parameters.markerNumber;'),
+        ItemFunctionDef('GetSurfaceODE2Coordinates'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemTypes('Marker', ['Surface'],
+            description=r'return marker type'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 3;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerPatch',
+            defaultValue=12,
+            description=r'the number of quadrilaterals along u and along v of a drawn patch'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MarkerBeamCurve   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(

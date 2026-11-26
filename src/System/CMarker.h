@@ -302,6 +302,24 @@ public: //
 	virtual bool ComputeCurveJacobianDerivative(const CSystemData& cSystemData, Index segment, Real s, const Vector3D& force,
 		ResizableMatrix& forceJacobian_q, ResizableMatrix& velocity_q) const { return false; }
 
+	//! the surface of a surface marker (type Surface) at patch and (u, v), surfaceMarkers.md section 2; the Jacobians only
+	//! for the current configuration
+	virtual void ComputeSurfaceData(const CSystemData& cSystemData, Index patch, Real u, Real v, bool computeJacobian,
+		SurfaceMarkerData& surfaceData, ConfigurationType configuration) const {
+		CHECKandTHROWstring("Invalid call to CMarker::ComputeSurfaceData");
+	}
+	//! the closest point of a surface marker to the global point x: on patch, started at (u, v), or with allPatches over
+	//! the patches whose boxes are closer to x than searchDistance; returns false if the iteration did not converge
+	virtual bool ClosestSurfacePoint(const CSystemData& cSystemData, const Vector3D& x, Index& patch, Real& u, Real& v,
+		bool allPatches, Real searchDistance, ConfigurationType configuration) const {
+		CHECKandTHROWstring("Invalid call to CMarker::ClosestSurfacePoint"); return false;
+	}
+	//! the number of patches of a surface marker
+	virtual Index NumberOfSurfacePatches() const { CHECKandTHROWstring("Invalid call to CMarker::NumberOfSurfacePatches"); return 0; }
+	//! appends the ODE2 coordinates of a surface marker on which the surface at patch depends, in the order of the
+	//! columns of its Jacobians; patch = -1: all coordinates of the surface
+	virtual void GetSurfaceODE2Coordinates(const CSystemData& cSystemData, Index patch, ArrayIndex& ltgODE2) const { CHECKandTHROWstring("Invalid call to CMarker::GetSurfaceODE2Coordinates"); }
+
 	//! GetOutputVariable with type; writes values into value and returns true, if successful
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;
 

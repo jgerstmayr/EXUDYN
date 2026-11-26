@@ -82,6 +82,7 @@ contactPrimitivesTableTest
 contactSphereCurveTest
 contactSphereSphereTest
 contactSphereSphereTestEAPM
+contactSphereSurfaceTest
 contactSphereTorusMomentumTest
 contactSphereTorusRollingTest
 contactSphereTriangleRollingTest

@@ -300,6 +300,8 @@ class MarkerType(Enum):
     """access to 3D beam shape"""
     Curve = int
     """a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)"""
+    Surface = int
+    """a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)"""
     UserType0 = int
     """a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value"""
     UserType1 = int

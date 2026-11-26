@@ -16,4 +16,5 @@ theorySolids
 theoryModal
 theoryContact
 theoryCurves
+theorySurfaces
 ```

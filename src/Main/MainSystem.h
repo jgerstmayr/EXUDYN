@@ -325,6 +325,8 @@ public:
 	virtual py::object PyGetMarkerOutputVariable(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration = ConfigurationType::Current) const;
 	//! the curve of a curve marker at s (MarkerRigidCurve), as a dict
 	virtual py::dict PyGetMarkerCurveOutput(const py::object& itemIndex, Real s, Index segment, ConfigurationType configuration, bool jacobians) const;
+	//! the surface of a surface marker at a patch and (u, v) (MarkerRigidSurface), as a dict
+	virtual py::dict PyGetMarkerSurfaceOutput(const py::object& itemIndex, Index patch, Real u, Real v, ConfigurationType configuration, bool jacobians) const;
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//   LOAD

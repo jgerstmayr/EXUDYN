@@ -106,11 +106,12 @@ namespace Marker {
         Beam2DShape = 1 << 20,                 //!< access to 2D beam shape
         Beam3DShape = 1 << 21,                 //!< access to 3D beam shape
         Curve = 1 << 22,                       //!< a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)
-        UserType0 = 1 << 23,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-        UserType1 = 1 << 24,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-        UserType2 = 1 << 25,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-        UserType3 = 1 << 26,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-        EndOfEnumList = 1 << 27                //!< the (2^i) maximum of the list
+        Surface = 1 << 23,                     //!< a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)
+        UserType0 = 1 << 24,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+        UserType1 = 1 << 25,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+        UserType2 = 1 << 26,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+        UserType3 = 1 << 27,                   //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+        EndOfEnumList = 1 << 28                //!< the (2^i) maximum of the list
     };
 
     //! transform type into string (e.g. for error messages); this is slow and cannot be used during computation!
@@ -128,7 +129,7 @@ namespace Marker {
         if (var & Coordinate) { t += "Coordinate"; }
         if (var & Coordinates) { t += "Coordinates"; }
         if (var & BodyLine) { t += "Line"; }
-        if (var & BodySurface) { t += "Surface"; }
+        if (var & BodySurface) { t += "BodySurface"; }
         if (var & BodyVolume) { t += "Volume"; }
         if (var & BodyMass) { t += "Mass"; }
         if (var & BodySurfaceNormal) { t += "SurfaceNormal"; }
@@ -138,6 +139,7 @@ namespace Marker {
         if (var & Beam2DShape) { t += "Beam2DShape"; }
         if (var & Beam3DShape) { t += "Beam3DShape"; }
         if (var & Curve) { t += "Curve"; }
+        if (var & Surface) { t += "Surface"; }
         if (var & UserType0) { t += UserTypes::Name(UserTypes::Marker, 0); }
         if (var & UserType1) { t += UserTypes::Name(UserTypes::Marker, 1); }
         if (var & UserType2) { t += UserTypes::Name(UserTypes::Marker, 2); }

@@ -8082,6 +8082,29 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg24-5"></a>
+### RG24.5 — MarkerRigidSurface and ObjectContactSphereSurface (2026-11-26, #3746)
+
+- `Marker::Surface` (bit 23; the four user types moved to the bits 24-27, `BodySurface` written as such in the type
+  strings), `SurfaceMarkerData`, the virtual functions `ComputeSurfaceData(patch, u, v)`, `ClosestSurfacePoint`
+  (on the active patch, or over the patches in reach), `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`; the
+  coordinates of a surface marker in `ComputeMarkerODE2LTGarray`, its data coordinates by the carrier as for the curves.
+- `MarkerRigidSurface`: the patches in the frame of a rigid marker, the closest point in that frame, the Jacobians
+  $\mathbf{J}_{pos} - \widetilde{(\mathbf{A}\mathbf{r})}\mathbf{J}_{rot}$, drawn as triangles with the normals;
+  `mbs.GetMarkerSurfaceOutput`.
+- `ObjectContactSphereSurface`: data node [patch, u, v, gap, tangential velocity, impact velocity], patch -1 found
+  over all patches; inside a patch the normal of the surface decides the side ($g = \mathbf{d} \cdot \mathbf{n}_S - r_S$),
+  at an edge the distance (a rounded edge); the force at the contact point, its moment about the surface point by the
+  rotation Jacobian of the surface (friction and edges); after a step the closest point over the patches whose boxes
+  are closer than the point of the active patch, a closer patch switched. The contact law of ContactPrimitiveForce,
+  the user function of the sphere contacts, the Jacobian numerical.
+- Manual page theorySurfaces.md; the test model `contactSphereSurfaceTest.py`: at rest on a plane ($m g/k$ to 1e-6),
+  frictionless down an incline of a plane, a bilinear Bezier and a plane patch (the travel to 1e-10, patch 2 at the
+  end), rolling with friction ($5/7$, 3e-5), in a bore at a quarter of the pendulum period ($x$ 4e-6 of the
+  amplitude), off a sphere ($\cos\theta$ 0.67121 against $(2 + v_0^2/(g R'))/3 = 0.67176$, the gap crossing 0 with
+  $k = 10^7$; with the data gap 0 at the start the ball bounced off at 0.805 - a ball that starts in contact needs a
+  negative initial gap in the data node), the elastic impact on a free plate ($-0.5$, $0.5$ to 1e-9).
+
 <a id="rg24-4"></a>
 ### RG24.4 — the surface geometry: exudyn.cUtilities.Surface (2026-11-26, #3745)
 

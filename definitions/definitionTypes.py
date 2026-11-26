@@ -675,6 +675,7 @@ TJointTypeList                     = TypeSpec('JointTypeList')
 TSuperElementMarkerInterface       = TypeSpec('SuperElementMarkerInterface') #the interface of the superelement markers, C++ only (#3450)
 TCMarkerSuperElementRigid          = TypeSpec('CMarkerSuperElementRigid') #the pose of MarkerSuperElementInterface, C++ only
 TCurve                             = TypeSpec('EGeometry::Curve') #the curve of the curve markers, C++ only
+TSurface                           = TypeSpec('EGeometry::Surface') #the surface of the surface markers, C++ only
 TSTDstring                         = TypeSpec('STDstring')
 
 #--------------------------------------------------------------------- user-function signatures

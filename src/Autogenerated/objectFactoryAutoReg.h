@@ -792,6 +792,17 @@ bool MainObjectContactSphereCurveIsRegistered = ClassFactoryItemsSystemData<Main
 		return object;
 	});
 
+bool MainObjectContactSphereSurfaceIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ContactSphereSurface", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectContactSphereSurface();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectContactSphereSurface(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectContactSphereSurface* vObject = new VisualizationObjectContactSphereSurface();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectContactCircleCurveIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ContactCircleCurve", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectContactCircleCurve();
@@ -1262,6 +1273,16 @@ bool MainMarkerRigidCurveIsRegistered = ClassFactoryItem<MainMarker>::Get().Regi
 		MainMarker* item = new MainMarkerRigidCurve(); //new main item
 		item->SetCMarker(cItem);
 		VisualizationMarkerRigidCurve* vItem = new VisualizationMarkerRigidCurve();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
+bool MainMarkerRigidSurfaceIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("RigidSurface", []
+	{ //AUTO: 
+		CMarkerRigidSurface* cItem = new CMarkerRigidSurface();							//new point Marker
+		MainMarker* item = new MainMarkerRigidSurface(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerRigidSurface* vItem = new VisualizationMarkerRigidSurface();
 		item->SetVisualizationMarker(vItem);
 		return item;
 	});

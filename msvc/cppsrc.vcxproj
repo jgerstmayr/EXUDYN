@@ -151,6 +151,7 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerBodyPosition.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerBodyRigid.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidCurve.cpp" />
+    <ClCompile Include="..\src\ImplMarkers\CMarkerRigidSurface.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerBeamCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerKinematicTreeRigid.cpp" />
@@ -218,6 +219,7 @@
     <ClCompile Include="..\src\ImplObjects\CObjectContactSphereTriangle.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectContactSphereCylinder.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectContactSphereCurve.cpp" />
+    <ClCompile Include="..\src\ImplObjects\CObjectContactSphereSurface.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectContactCurveCurve.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectContactCircleCurve.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectContactCurveTriangle.cpp" />

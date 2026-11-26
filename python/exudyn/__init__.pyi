@@ -528,6 +528,8 @@ class MarkerType(Enum):
     """access to 3D beam shape"""
     Curve = int
     """a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)"""
+    Surface = int
+    """a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)"""
     UserType0 = int
     """a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value"""
     UserType1 = int
@@ -4377,6 +4379,14 @@ class MainSystem:
         
         Examples:
             mbs.GetMarkerCurveOutput(markerNumber=1, s=0.5)['position'][0]
+        """
+        ...
+    @overload
+    def GetMarkerSurfaceOutput(self, markerNumber: MarkerIndex, patch: int, u: float, v: float, configuration: ConfigurationType=ConfigurationType.Current, jacobians: bool=False) -> dict: 
+        """The surface of a surface marker (MarkerRigidSurface) at the parameters (u, v) of a patch, as a dict: 'position', 'r_u' and 'r_v' (its derivatives by u and v), 'r_uu', 'r_uv', 'r_vv' (the second derivatives), 'normal' (the unit normal), 'normal_u' and 'normal_v' (its derivatives), 'velocity' and 'angularVelocity' (of the surface point at fixed (u, v)), 'normalValid'; with jacobians=True also 'positionJacobian' and 'rotationJacobian', by the velocity coordinates the surface at the patch depends on, and 'coordinates', the global indices of these ODE2 coordinates, for the current configuration only; all global.
+        
+        Examples:
+            mbs.GetMarkerSurfaceOutput(markerNumber=1, patch=0, u=0.5, v=0.5)['normal']
         """
         ...
     @overload

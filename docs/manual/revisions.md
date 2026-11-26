@@ -255,6 +255,12 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
+**`MarkerRigidSurface` and `ObjectContactSphereSurface`** (#3746): the first surface marker puts the patches of
+`exudyn.surfaces` on a rigid marker, and a sphere touches it on the side of its normal - a ball on a plate, in a bore,
+on a dome -, the closest point on the active patch, the patch switched after a step, with the contact law, friction and
+user function of the other primitive contacts; `mbs.GetMarkerSurfaceOutput` evaluates a surface marker; see
+{ref}`sec-theory-surfaces`.
+
 **Surfaces in 3D: `exudyn.cUtilities.Surface` and `exudyn.surfaces`** (#3745): the surface of the coming surface
 markers, of rectangular patches - planes, parts of cylinders, spheres and ellipsoids, exact, and Bezier patches up to
 degree 5 -, with the position and its derivatives to the second order, the unit normal and its derivatives, boxes and

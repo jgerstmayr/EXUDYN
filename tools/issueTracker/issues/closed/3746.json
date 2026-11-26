@@ -1,0 +1,15 @@
+{
+  "number": 3746,
+  "title": "MarkerRigidSurface and ObjectContactSphereSurface: the first surface marker and the contact of a sphere with it",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Marker::Surface with ComputeSurfaceData(patch, u, v) - the position, its derivatives, the normal and its derivatives, the velocities and the Jacobians -, the closest point and the coordinates of a surface marker; MarkerRigidSurface, the patches of exudyn.surfaces on a rigid marker, drawn as surfaces; ObjectContactSphereSurface, a penalty contact of a sphere with a surface marker on the side of its normal, the closest point on the active patch of a data node, the patch switched after a step, the contact law, friction and user function of the primitive contacts; mbs.GetMarkerSurfaceOutput. Tested: a ball on a plane, in a cylinder, on a sphere, over several patches.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 12:32",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerRigidSurface puts the patches of exudyn.surfaces on a rigid marker, and ObjectContactSphereSurface lets a sphere touch it on the side of its normal - a ball on a plate, in a bore, on a dome - with the contact law, friction and user function of the other primitive contacts; mbs.GetMarkerSurfaceOutput evaluates a surface marker; the manual page Surfaces in space. revision2026c step RG24.5",
+  "resolvedInVersion": "1.13.932"
+}

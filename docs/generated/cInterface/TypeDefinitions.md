@@ -218,6 +218,7 @@ The class **MarkerType** has the following **functions and structures**:
 - **`Beam2DShape`**: access to 2D beam shape
 - **`Beam3DShape`**: access to 3D beam shape
 - **`Curve`**: a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)
+- **`Surface`**: a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)
 - **`UserType0`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 - **`UserType1`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 - **`UserType2`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value

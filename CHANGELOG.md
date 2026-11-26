@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 862 | 1.13.931 |
+| 1.13 | Newborn | 863 | 1.13.932 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.932** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerRigidSurface and ObjectContactSphereSurface: the first surface marker and the contact of a sphere with it (#3746)
+  - description: Marker::Surface with ComputeSurfaceData(patch, u, v) - the position, its derivatives, the normal and its derivatives, the velocities and the Jacobians -, the closest point and the coordinates of a surface marker; MarkerRigidSurface, the patches of exudyn.surfaces on a rigid marker, drawn as surfaces; ObjectContactSphereSurface, a penalty contact of a sphere with a surface marker on the side of its normal, the closest point on the active patch of a data node, the patch switched after a step, the contact law, friction and user function of the primitive contacts; mbs.GetMarkerSurfaceOutput. Tested: a ball on a plane, in a cylinder, on a sphere, over several patches.
+  - **notes:** MarkerRigidSurface puts the patches of exudyn.surfaces on a rigid marker, and ObjectContactSphereSurface lets a sphere touch it on the side of its normal - a ball on a plate, in a bore, on a dome - with the contact law, friction and user function of the other primitive contacts; mbs.GetMarkerSurfaceOutput evaluates a surface marker; the manual page Surfaces in space. revision2026c step RG24.5
+  - date resolved: **2026-11-26 12:32**, date raised: 2026-11-26
 - **1.13.931** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.cUtilities.Surface: surfaces of rectangular patches in C++ - plane, cylinder, ellipsoid and Bezier patches with derivatives, normals, boxes and the closest point (#3745)
   - description: The geometry of the coming surface markers (EGeometry::Surface, GeometrySurface.h), as the curves are for the curve markers: patches on (u, v) in \[0, 1\]^2 - a plane, a part of a cylinder or of an ellipsoid (sphere), exact, and tensor-product Bezier patches up to degree 5 -, the position and its derivatives to the second order, the unit normal and its derivatives, axis-aligned boxes containing a patch, the closest point on a patch by a Newton iteration bounded to the patch, the closest point over the patches whose boxes are in reach; bound as exudyn.cUtilities.Surface, with the constructors of the patches in exudyn.surfaces.
   - **notes:** exudyn.cUtilities.Surface: surfaces of rectangular patches - planes, parts of cylinders, spheres and ellipsoids, exact, and Bezier patches up to degree 5 - with the derivatives to the second order, the normal and its derivatives, boxes and the closest point; exudyn.surfaces writes the patches. revision2026c step RG24.4

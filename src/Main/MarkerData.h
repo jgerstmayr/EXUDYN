@@ -78,6 +78,25 @@ public:
 	ResizableMatrix curvatureJacobian;	//!< the derivative of the curvature vector by the coordinates, at fixed s
 };
 
+//! the data of a surface marker at the parameters (u, v) of a patch, all global (surfaceMarkers.md section 2): the
+//! position r, its derivatives by u and v to the second order, the unit normal and its derivatives, the velocity and
+//! the angular velocity of the surface point at fixed (u, v), and with the Jacobians their derivatives by the velocity
+//! coordinates of the marker
+class SurfaceMarkerData
+{
+public:
+	Vector3D position;				//!< r
+	Vector3D r_u, r_v;				//!< the tangents
+	Vector3D r_uu, r_uv, r_vv;		//!< the second derivatives
+	Vector3D normal;				//!< the unit normal
+	Vector3D normal_u, normal_v;	//!< the derivatives of the normal by u and v
+	Vector3D velocity;				//!< the velocity of the point at fixed (u, v)
+	Vector3D angularVelocity;		//!< the angular velocity of the surface at the point
+	bool normalValid;				//!< false where the tangents are parallel
+	ResizableMatrix positionJacobian;	//!< d(velocity)/d(q_t), at fixed (u, v)
+	ResizableMatrix rotationJacobian;	//!< d(angularVelocity)/d(q_t)
+};
+
 //this class contains several MarkerData structures ==> derive from this class for special connectors
 class MarkerDataStructure
 {

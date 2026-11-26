@@ -29,6 +29,7 @@ MarkerBodyBeamShape
 MarkerBodyUser
 MarkerNodeUser
 MarkerRigidCurve
+MarkerRigidSurface
 MarkerBeamCurve
 MarkerSuperElementCurve
 ```

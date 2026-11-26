@@ -910,6 +910,30 @@ markerFunctions = [
         args='',
         description='true if the coordinates of a curve marker depend on the segment'),
 
+    ItemFunctionLib(classType='Marker', pythonName='ComputeSurfaceData',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, Index patch, Real u, Real v, bool computeJacobian, SurfaceMarkerData& surfaceData, ConfigurationType configuration',
+        description='the surface of a surface marker at patch and (u, v): position and its derivatives, normal and its derivatives, velocities, and with computeJacobian the Jacobians (current configuration only)'),
+
+    ItemFunctionLib(classType='Marker', pythonName='ClosestSurfacePoint',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, const Vector3D& x, Index& patch, Real& u, Real& v, bool allPatches, Real searchDistance, ConfigurationType configuration',
+        description='the closest point of a surface marker to the global point x, on patch started at (u, v), or with allPatches over the patches whose boxes are closer than searchDistance; false if the iteration did not converge'),
+
+    ItemFunctionLib(classType='Marker', pythonName='NumberOfSurfacePatches',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        args='',
+        description='the number of patches of a surface marker'),
+
+    ItemFunctionLib(classType='Marker', pythonName='GetSurfaceODE2Coordinates',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, Index patch, ArrayIndex& ltgODE2',
+        description='appends the ODE2 coordinates on which the surface of a surface marker at patch depends, in the order of the columns of its Jacobians; patch = -1: all coordinates of the surface'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetCarrierMarkerNumber',
         type=TIndex, destination=DestComp,
         cFlags=CFConst,

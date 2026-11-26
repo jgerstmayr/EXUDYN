@@ -161,7 +161,7 @@ enumTypes = [
               EnumValue('Coordinate', 7, 'access any coordinate (always available)'),
               EnumValue('Coordinates', 8, 'access all coordinates (always available)'),
               EnumValue('BodyLine', 9, 'line load (vector load applied to line)', stringText='Line'),
-              EnumValue('BodySurface', 10, 'surface load / connector (e.g. for revolute joint with FE-mesh)', stringText='Surface'),
+              EnumValue('BodySurface', 10, 'surface load / connector (e.g. for revolute joint with FE-mesh)', stringText='BodySurface'),
               EnumValue('BodyVolume', 11, 'volume load, usually gravity', stringText='Volume'),
               EnumValue('BodyMass', 12, 'mass proportional load, usually gravity', stringText='Mass'),
               EnumValue('BodySurfaceNormal', 13, 'surface pressure (uses scalar load)', stringText='SurfaceNormal'),
@@ -174,8 +174,9 @@ enumTypes = [
               EnumValue('Beam2DShape', 20, 'access to 2D beam shape'),
               EnumValue('Beam3DShape', 21, 'access to 3D beam shape'),
               EnumValue('Curve', 22, 'a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)'),
-              ] + UserTypeValues(23) + [
-              EnumValue('EndOfEnumList', 27, 'the (2^i) maximum of the list', python=False, stringText=''),
+              EnumValue('Surface', 23, 'a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)'),
+              ] + UserTypeValues(24) + [
+              EnumValue('EndOfEnumList', 28, 'the (2^i) maximum of the list', python=False, stringText=''),
               ],
              bits=True, stringFunction='GetTypeString',
              cppNote='markers transfer observable and controllable quantities into object/node coordinates; available types are e.g. Node: 2+4+16, Body: 1+4+16; SuperElementAlternativeRotationMode of AccessFunctionType uses bit 31'),

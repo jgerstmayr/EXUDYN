@@ -96,6 +96,9 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidCurve.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\ImplMarkers\CMarkerRigidSurface.cpp">
+      <Filter>CPPitems</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\ImplMarkers\CMarkerBeamCurve.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
@@ -493,6 +496,9 @@
       <Filter>CPPitems</Filter>
     </ClCompile>
     <ClCompile Include="..\src\ImplObjects\CObjectContactSphereCurve.cpp">
+      <Filter>CPPitems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\ImplObjects\CObjectContactSphereSurface.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
     <ClCompile Include="..\src\ImplObjects\CObjectContactCylinderCylinder.cpp">

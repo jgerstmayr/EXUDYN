@@ -2096,6 +2096,61 @@ py::dict MainSystem::PyGetMarkerCurveOutput(const py::object& itemIndex, Real s,
 }
 
 
+//! the surface of a surface marker at a patch and (u, v), as a dict; with jacobians also the Jacobians, for the current
+//! configuration only
+py::dict MainSystem::PyGetMarkerSurfaceOutput(const py::object& itemIndex, Index patch, Real u, Real v, ConfigurationType configuration, bool jacobians) const
+{
+	Index itemNumber = EPyUtils::ItemIndexFromPython<MarkerIndex>(itemIndex);
+	if (!EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainMarkers().NumberOfItems()))
+	{
+		PyError(STDstring("MainSystem::GetMarkerSurfaceOutput: access to invalid marker number ") + EXUstd::ToString(itemNumber), PyErrorType::indexError);
+	}
+	GetMainSystemData().RaiseIfNotConsistentNorReference("GetMarkerSurfaceOutput", configuration, itemNumber, ItemType::Marker);
+	const CMarker& marker = *GetCSystem().GetSystemData().GetCMarkers()[itemNumber];
+	if (!EXUstd::IsOfType(marker.GetType(), Marker::Surface))
+	{
+		PyError("MainSystem::GetMarkerSurfaceOutput: marker " + EXUstd::ToString(itemNumber) + " is no surface marker", PyErrorType::typeError);
+	}
+	if (patch < 0 || patch >= marker.NumberOfSurfacePatches())
+	{
+		PyError("MainSystem::GetMarkerSurfaceOutput: patch must be in [0, " + EXUstd::ToString(marker.NumberOfSurfacePatches() - 1) + "], not "
+			+ EXUstd::ToString(patch), PyErrorType::indexError);
+	}
+	if (jacobians && configuration != ConfigurationType::Current)
+	{
+		PyError("MainSystem::GetMarkerSurfaceOutput: the Jacobians are available for the current configuration only", PyErrorType::valueError);
+	}
+	SurfaceMarkerData data;
+	marker.ComputeSurfaceData(GetCSystem().GetSystemData(), patch, u, v, jacobians, data, configuration);
+
+	auto Vector = [](const Vector3D& w) { return py::array_t<Real>(3, w.GetDataPointer()); };
+	auto Matrix = [](const ResizableMatrix& m) {
+		return py::array_t<Real>(std::vector<py::ssize_t>({ m.NumberOfRows(), m.NumberOfColumns() }), m.GetDataPointer()); };
+	py::dict d;
+	d["position"] = Vector(data.position);
+	d["r_u"] = Vector(data.r_u);
+	d["r_v"] = Vector(data.r_v);
+	d["r_uu"] = Vector(data.r_uu);
+	d["r_uv"] = Vector(data.r_uv);
+	d["r_vv"] = Vector(data.r_vv);
+	d["normal"] = Vector(data.normal);
+	d["normal_u"] = Vector(data.normal_u);
+	d["normal_v"] = Vector(data.normal_v);
+	d["velocity"] = Vector(data.velocity);
+	d["angularVelocity"] = Vector(data.angularVelocity);
+	d["normalValid"] = data.normalValid;
+	if (jacobians)
+	{
+		d["positionJacobian"] = Matrix(data.positionJacobian);
+		d["rotationJacobian"] = Matrix(data.rotationJacobian);
+		ArrayIndex coordinates;
+		marker.GetSurfaceODE2Coordinates(GetCSystem().GetSystemData(), patch, coordinates);
+		d["coordinates"] = std::vector<Index>(coordinates.begin(), coordinates.end());
+	}
+	return d;
+}
+
+
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //  LOAD

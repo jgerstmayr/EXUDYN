@@ -712,6 +712,15 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarkerCurveOutput', cName='Py
                                 returnType='dict',
                                 )
 
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarkerSurfaceOutput', cName='PyGetMarkerSurfaceOutput',
+                                description="the surface of a surface marker (MarkerRigidSurface) at the parameters (u, v) of a patch, as a dict: 'position', 'r_u' and 'r_v' (its derivatives by u and v), 'r_uu', 'r_uv', 'r_vv' (the second derivatives), 'normal' (the unit normal), 'normal_u' and 'normal_v' (its derivatives), 'velocity' and 'angularVelocity' (of the surface point at fixed (u, v)), 'normalValid'; with jacobians=True also 'positionJacobian' and 'rotationJacobian', by the velocity coordinates the surface at the patch depends on, and 'coordinates', the global indices of these ODE2 coordinates, for the current configuration only; all global",
+                                argList=['markerNumber','patch','u','v','configuration','jacobians'],
+                                defaultArgs=['','','','','exu.ConfigurationType::Current','false'],
+                                example = "mbs.GetMarkerSurfaceOutput(markerNumber=1, patch=0, u=0.5, v=0.5)['normal']",
+                                argTypes=['MarkerIndex','int','float','float','ConfigurationType','bool'],
+                                returnType='dict',
+                                )
+
 
 pb.DefFinishTable()
 
