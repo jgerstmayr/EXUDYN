@@ -28,7 +28,7 @@ __all__ = [
     'RotXYZ2RotationMatrix', 'RotationMatrix2RotXYZ', 'RotXYZ2G', 'RotXYZ2G_t', 'RotXYZ2GLocal', 'RotXYZ2GLocal_t',
     'AngularVelocity2RotXYZ_t', 'RotXYZ2EulerParameters', 'RotationMatrix2RotZYZ', 'RotationMatrixX',
     'RotationMatrixY', 'RotationMatrixZ', 'RotationMatrix2D', 'PointVelocity', 'LocalTwist', 'RelativeTwist',
-    'KinematicChain', 'ConvexShape', 'CollisionModel', 'Distance', 'Curve',
+    'KinematicChain', 'ConvexShape', 'CollisionModel', 'Distance', 'Curve', 'Surface',
     ]
 
 _cUtilities = _compiledModule._cUtilities
@@ -71,3 +71,4 @@ ConvexShape = _cUtilities.ConvexShape #convex shapes and their distance (#3317)
 CollisionModel = _cUtilities.CollisionModel #the collision check of a robot (#3380)
 Distance = _cUtilities.Distance
 Curve = _cUtilities.Curve #the curves of the curve markers (#3646)
+Surface = _cUtilities.Surface #the surfaces of the surface markers (#3745)

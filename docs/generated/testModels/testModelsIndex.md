@@ -363,6 +363,7 @@ standardMaterialsTest
 stiffFlyballGovernor
 stlFileImportTest
 superElementRigidJointTest
+surfacesTest
 SwitchingConstraintsTest
 symbolicDeepRecordingTest
 symbolicEulerParametersTest

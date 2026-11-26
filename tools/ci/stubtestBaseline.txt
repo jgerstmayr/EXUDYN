@@ -272,6 +272,7 @@ exudyn.cUtilities.CollisionModel
 exudyn.cUtilities.ConvexShape
 exudyn.cUtilities.Curve
 exudyn.cUtilities.KinematicChain
+exudyn.cUtilities.Surface
 exudyn.machines.i
 exudyn.machines.x
 exudyn.particles.SC

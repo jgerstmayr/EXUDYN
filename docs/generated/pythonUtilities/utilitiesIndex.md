@@ -26,6 +26,7 @@ artificialIntelligence
 basicUtilities
 beams
 curves
+surfaces
 demos
 FEM
 graphics

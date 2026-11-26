@@ -666,6 +666,7 @@
     <ClInclude Include="..\src\Linalg\Geometry.h" />
     <ClInclude Include="..\src\Linalg\GeometryConvex.h" />
     <ClInclude Include="..\src\Linalg\GeometryCurve.h" />
+    <ClInclude Include="..\src\Linalg\GeometrySurface.h" />
     <ClInclude Include="..\src\ImplObjects\ContactPrimitiveForce.h" />
     <ClInclude Include="..\src\Linalg\EigenPluginNoMadd.h" />
     <ClInclude Include="..\src\Linalg\LinearSolver.h" />

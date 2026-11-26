@@ -101,6 +101,7 @@ filesParsed=[
              'basicUtilities.py',
              'beams.py',
              'curves.py',
+             'surfaces.py',
              'demos.py',
              'FEM/', #a package: one page of all its files, the methods of the mixins under their class
              'graphics.py',

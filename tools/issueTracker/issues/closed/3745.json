@@ -1,0 +1,15 @@
+{
+  "number": 3745,
+  "title": "exudyn.cUtilities.Surface: surfaces of rectangular patches in C++ - plane, cylinder, ellipsoid and Bezier patches with derivatives, normals, boxes and the closest point",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The geometry of the coming surface markers (EGeometry::Surface, GeometrySurface.h), as the curves are for the curve markers: patches on (u, v) in [0, 1]^2 - a plane, a part of a cylinder or of an ellipsoid (sphere), exact, and tensor-product Bezier patches up to degree 5 -, the position and its derivatives to the second order, the unit normal and its derivatives, axis-aligned boxes containing a patch, the closest point on a patch by a Newton iteration bounded to the patch, the closest point over the patches whose boxes are in reach; bound as exudyn.cUtilities.Surface, with the constructors of the patches in exudyn.surfaces.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 12:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.cUtilities.Surface: surfaces of rectangular patches - planes, parts of cylinders, spheres and ellipsoids, exact, and Bezier patches up to degree 5 - with the derivatives to the second order, the normal and its derivatives, boxes and the closest point; exudyn.surfaces writes the patches. revision2026c step RG24.4",
+  "resolvedInVersion": "1.13.931"
+}

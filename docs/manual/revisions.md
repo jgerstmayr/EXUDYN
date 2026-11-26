@@ -255,6 +255,11 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
+**Surfaces in 3D: `exudyn.cUtilities.Surface` and `exudyn.surfaces`** (#3745): the surface of the coming surface
+markers, of rectangular patches - planes, parts of cylinders, spheres and ellipsoids, exact, and Bezier patches up to
+degree 5 -, with the position and its derivatives to the second order, the unit normal and its derivatives, boxes and
+the closest point on a patch and over the patches in reach; `exudyn.surfaces` writes the patches.
+
 **Reduced bodies joined at an interface** (#3733, #3741, #3743): `MarkerSuperElementInterface` gives the pose of an
 interface of an `ObjectFFRFreducedOrder` and the amplitudes of its fields, which it evaluates anywhere through their
 coefficients from `FEMinterface.GetInterface`, and `ObjectConnectorInterfaceSpringDamper` joins two such interfaces by

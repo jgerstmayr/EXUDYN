@@ -237,6 +237,40 @@ class Curve:
     def __repr__(self) -> str: 
         """The string representation of the Curve."""
         ...
+
+#stub information for class Surface functions
+class Surface:
+    """A Surface is a surface in 3D of rectangular patches, the surface of the surface markers in C++: each patch maps (u, v) in [0, 1]^2 to a point.
+
+    It is given by a matrix with one row per patch, [type, data...] (rows padded with zeros): type 1 a plane, the corner p0 and the edges a, b (3 values each), r = p0 + u a + v b; type 2 a part of a cylinder, the center c, the rotation matrix R0 (9 values, by rows) whose third column is the axis, the radius, the angles phi0, phi1, the heights z0, z1 and the orientation of the normal (1 outward, -1 inward), r = c + R0 [rho cos(phi), rho sin(phi), z] with phi from phi0 to phi1 along u and z from z0 to z1 along v; type 3 a part of an ellipsoid, the center c, R0, the semi-axes a, b, c, the longitudes phi0, phi1, the latitudes theta0, theta1 in [-pi/2, pi/2] and the orientation, r = c + R0 [a cos(theta) cos(phi), b cos(theta) sin(phi), c sin(theta)], a sphere for equal semi-axes; type 4 a Bezier patch, the degrees p and q in u and v (1 to 5) and the (p+1)(q+1) control points P_ij, i along u, j along v, in the order of the index i (q+1) + j
+    The normal of a plane and of a Bezier patch is r_u x r_v normalized, so the order of u and v decides its side; of a cylinder and an ellipsoid it is the normal of the exact surface times the orientation, also at the poles, where r_u vanishes
+    The functions of exudyn.surfaces write the matrix
+    A patch is evaluated at any (u, v), also outside [0, 1]^2, where its map continues; the closest point stays on the patch.
+    """
+    def NumberOfPatches(self) -> int: 
+        """The number of patches."""
+        ...
+    def Evaluate(self, patch: int, u: float, v: float) -> dict: 
+        """The surface at (u, v) of a patch, also outside [0, 1]^2, as a dict: 'position' r, 'r_u', 'r_v' its derivatives by u and v, 'r_uu', 'r_uv', 'r_vv' the second derivatives, 'normal' the unit normal n, 'normal_u', 'normal_v' its derivatives by u and v; parallel tangents of a plane or Bezier patch, where the normal is not defined, raise a ValueError."""
+        ...
+    def Position(self, patch: int, u: float, v: float) -> NDArray: 
+        """The position at (u, v) of a patch, without the derivatives."""
+        ...
+    def BoundingBox(self, patch: int) -> tuple[NDArray, NDArray]: 
+        """The corners (pMin, pMax) of an axis-aligned box that contains the patch on [0, 1]^2: of a plane the box of its corners, of a Bezier patch the box of its control points, whose convex hull contains it, of a cylinder or ellipsoid patch the box of the corners of its box in the local frame, which follows its angular ranges."""
+        ...
+    def ClosestPoint(self, point: ArrayLike, patch: int, u: float=0.5, v: float=0.5, tolerance: float=1e-12, maxIterations: int=20) -> tuple[float, float, int]: 
+        """The point of the patch closest to point, started at (u, v) (the result of the last call, for a point that moves): a Newton iteration on (r - point).
+        
+        r_u = 0 and (r - point) . r_v = 0, bounded to [0, 1]^2 (a parameter at a bound stays there while the distance decreases outward), the step limited to a quarter of the patch, converged when the step is below tolerance; a parameter on which r does not depend, at the pole of an ellipsoid, is kept; if it fails (the Hessian of the squared distance not positive, or not converged in maxIterations), it starts again from the closest of 9 x 9 points of the patch; returns (u, v, iterations), iterations -1 if it did not converge
+        """
+        ...
+    def FindClosestPoint(self, point: ArrayLike, searchDistance: float) -> tuple[int, float, float, float]: 
+        """The point of the surface closest to point, among the patches whose boxes are closer to point than searchDistance, each by ClosestPoint started in its middle; returns (patch, u, v, distance), or (-1, 0, 0, -1) if no box is in reach."""
+        ...
+    def __repr__(self) -> str: 
+        """The string representation of the Surface."""
+        ...
 def Distance(shape0: ConvexShape, HT0: HT, shape1: ConvexShape, HT1: HT, analytic: bool=True) -> tuple[float, NDArray, NDArray, NDArray]: 
     """The signed distance of two ConvexShape in the frames HT0 and HT1 (exu.HT or 4x4 matrix) as a tuple (distance, point0, point1, normal): distance negative for a penetration (minus the penetration depth), point0 and point1 the closest points of the shapes (the deepest points of a penetration), normal the unit vector from shape 0 to shape 1, all global; by GJK on the cores (the sphere a point, the capsule a segment, their radii subtracted) and EPA where the cores overlap, to the rounding for spheres, capsules, boxes, triangles and points; a cylinder, whose curved side GJK and EPA approach slowly, is refined by alternating projections of the closest points (separated) and by moving shape 1 out along the normal (penetrating), to about 1e-12 of the size of the shapes when they are apart and 1e-7 within about 1e-6 of contact; with analytic=True a sphere and a cylinder by the closed formula."""
     ...

@@ -8082,6 +8082,35 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg24-4"></a>
+### RG24.4 — the surface geometry: exudyn.cUtilities.Surface (2026-11-26, #3745)
+
+- `src/Linalg/GeometrySurface.h`, `EGeometry::Surface` of rectangular patches on $(u, v) \in [0, 1]^2$, one row per
+  patch as the curves: a plane (corner and two edges), a part of a cylinder (center, $\mathbf{R}_0$, radius, the angle
+  and the height ranges), a part of an ellipsoid (center, $\mathbf{R}_0$, semi-axes, the longitude and the latitude
+  ranges), each with an orientation of the normal ($\pm 1$, inward for a ball in a bore), and tensor-product Bezier
+  patches of the degrees 1 to 5 in $u$ and $v$. Evaluated: $\mathbf{r}$, $\mathbf{r}_u$, $\mathbf{r}_v$,
+  $\mathbf{r}_{uu}$, $\mathbf{r}_{uv}$, $\mathbf{r}_{vv}$, the unit normal and its derivatives (the Weingarten terms
+  for the contact Jacobians). The normal of the plane and of Bezier patches is $\mathbf{r}_u \times \mathbf{r}_v$
+  normalized; of the cylinder and the ellipsoid the normalized gradient of the implicit surface, so that it is defined
+  at the poles, where $\mathbf{r}_u = 0$.
+- Boxes: the corners of the plane, the control points of a Bezier patch, and for the cylinder and the ellipsoid the
+  eight corners of the local box from the exact ranges of $\cos$ and $\sin$ over the angular ranges (also across 0),
+  turned by $\mathbf{R}_0$ - tight in the local axes.
+- The closest point on a patch: Newton on $(\mathbf{r} - \mathbf{x}) \cdot \mathbf{r}_u = 0$,
+  $(\mathbf{r} - \mathbf{x}) \cdot \mathbf{r}_v = 0$, projected on $[0, 1]^2$ (a parameter at a bound with the gradient
+  outward is fixed), the step limited to a quarter of the patch, a parameter without a tangent (a pole) kept; the
+  fallback from the best of 9 x 9 samples, as on the curves. Over a surface: the patches whose boxes are within a
+  search distance, each from its middle. The patch switching of the contacts (RG24.5) builds on this.
+- `exudyn.cUtilities.Surface` (PySurface.h, pybindCUtilities.py) and `exudyn.surfaces` with `PlanePatch`,
+  `CylinderPatch`, `EllipsoidPatch`, `SpherePatch`, `BezierPatch`, `SurfaceMatrix`.
+- New test model `surfacesTest.py`, 25 checks: the exact forms (also the inward cylinder and the sphere at the poles),
+  a biquadratic Bezier patch that is the parabolic cylinder $z = u^2$ exactly, the derivatives of all five patch types
+  against differences of fourth order (1e-12; second order with $h = 10^{-5}$ gave 1e-8 on the quintic patch, its
+  truncation error), the boxes against 41 x 41 samples, the closest point exact on the cylinder and the sphere (1e-12)
+  and against 201 x 201 samples on the quintic patch and the ellipsoid, bounded at an edge and a corner, over the four
+  quarters of a cylinder, none out of reach; ten kinds of wrong data refused.
+
 <a id="rg24-3-5"></a>
 ### RG24.3.5 — exudyn.FEM.InterfaceQuadrature (2026-11-26, #3744)
 

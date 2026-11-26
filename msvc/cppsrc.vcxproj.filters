@@ -689,6 +689,9 @@
     <ClInclude Include="..\src\Linalg\GeometryCurve.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\Linalg\GeometrySurface.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\ImplObjects\ContactPrimitiveForce.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>

@@ -414,6 +414,7 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 #include "Pymodules/PyConvexShape.h"	//exudyn.cUtilities.ConvexShape and Distance (#3317)
 #include "Pymodules/PyCollisionModel.h"	//exudyn.cUtilities.CollisionModel (#3380)
 #include "Pymodules/PyCurve.h"	//exudyn.cUtilities.Curve (#3646)
+#include "Pymodules/PySurface.h"	//exudyn.cUtilities.Surface (#3745)
 #include "Linalg/Symbolic.h"	//exudyn.cMath with a symbolic argument (#3114)
 #include "Linalg/linalgBenchmark.h"	//exudyn.special.RunLinalgBenchmark (#3410)
 PyExperimental pyExperimental;	//! for experimental things, not to be used by common user

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 861 | 1.13.930 |
+| 1.13 | Newborn | 862 | 1.13.931 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.931** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.cUtilities.Surface: surfaces of rectangular patches in C++ - plane, cylinder, ellipsoid and Bezier patches with derivatives, normals, boxes and the closest point (#3745)
+  - description: The geometry of the coming surface markers (EGeometry::Surface, GeometrySurface.h), as the curves are for the curve markers: patches on (u, v) in \[0, 1\]^2 - a plane, a part of a cylinder or of an ellipsoid (sphere), exact, and tensor-product Bezier patches up to degree 5 -, the position and its derivatives to the second order, the unit normal and its derivatives, axis-aligned boxes containing a patch, the closest point on a patch by a Newton iteration bounded to the patch, the closest point over the patches whose boxes are in reach; bound as exudyn.cUtilities.Surface, with the constructors of the patches in exudyn.surfaces.
+  - **notes:** exudyn.cUtilities.Surface: surfaces of rectangular patches - planes, parts of cylinders, spheres and ellipsoids, exact, and Bezier patches up to degree 5 - with the derivatives to the second order, the normal and its derivatives, boxes and the closest point; exudyn.surfaces writes the patches. revision2026c step RG24.4
+  - date resolved: **2026-11-26 12:10**, date raised: 2026-11-26
 - **1.13.930** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM.InterfaceQuadrature: integration points of a simplified section for the interface layer (#3744)
   - description: InterfaceQuadrature(sectionGeometry, interface, order, subdivisions, normalize) gives the integration points (u, v) and weights of a BeamSectionGeometry - a polygon in triangles by ear clipping, a circle, ellipse or tube in polar Gauss points - in the coordinates of an interface of FEMinterface.GetInterface, for ObjectConnectorInterfaceSpringDamper.
   - **notes:** exudyn.FEM.InterfaceQuadrature gives the integration points and weights of a simplified section - polygon, circle, ellipse, tube - for the interface layer of ObjectConnectorInterfaceSpringDamper. revision2026c step RG24.3.5
