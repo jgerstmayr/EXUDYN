@@ -338,124 +338,124 @@ module. Times in seconds: of each test file the wall-clock time, of each single 
 
 | | 1.10.0 | 1.11.35.dev1 | 1.13.933.dev1 |
 |---|---:|---:|---:|
-| generalContactSpheresPerf.py |  |  | 5.175 |
+| generalContactSpheresPerf.py |  |  | 5.337 |
 | generalContactSpheresTest.py | 2.710 | 2.885 |  |
-| perf3DRigidBodies.py | 5.244 | 4.942 | 0.959 |
-| perfAccessFunctionsAD.py |  |  | 0.762 |
-| perfConnectorInterface.py |  |  | 0.807 |
-| perfLargeMassSpringChain.py |  |  | 7.179 |
-| perfObjectFFRFreducedOrder.py | 2.756 | 2.770 | 1.026 |
-| perfRigidPendulum.py | 4.546 | 4.218 | 4.003 |
-| perfSolidFEM.py |  |  | 26.744 |
-| perfSpringDamperExplicit.py | 2.666 | 2.841 | 3.967 |
-| perfSpringDamperUserFunction.py | 2.184 | 2.463 | 2.012 |
-| perfUserFunctions.py |  |  | 3.914 |
-| total | 20.105 | 20.118 | 56.548 |
+| perf3DRigidBodies.py | 5.244 | 4.942 | 0.953 |
+| perfAccessFunctionsAD.py |  |  | 0.773 |
+| perfConnectorInterface.py |  |  | 0.843 |
+| perfLargeMassSpringChain.py |  |  | 8.416 |
+| perfObjectFFRFreducedOrder.py | 2.756 | 2.770 | 0.926 |
+| perfRigidPendulum.py | 4.546 | 4.218 | 3.977 |
+| perfSolidFEM.py |  |  | 2.393 |
+| perfSpringDamperExplicit.py | 2.666 | 2.841 | 3.366 |
+| perfSpringDamperUserFunction.py | 2.184 | 2.463 | 2.015 |
+| perfUserFunctions.py |  |  | 3.995 |
+| total | 20.105 | 20.118 | 32.995 |
 
 ### Single runs, solver time
 
 | | 1.10.0 | 1.11.35.dev1 | 1.13.933.dev1 |
 |---|---:|---:|---:|
-| generalContactSpheresPerf:nt1 |  |  | 2.599 |
-| generalContactSpheresPerf:nt4 |  |  | 0.963 |
-| generalContactSpheresPerf:nt8 |  |  | 0.649 |
-| perf3DRigidBodies.py |  |  | 0.869 |
-| perfAccessFunctionsAD:cable-n200-implicit |  |  | 0.074 |
-| perfAccessFunctionsAD:rigid2D-n200-explicit |  |  | 0.254 |
-| perfAccessFunctionsAD:rigid2D-n200-implicit |  |  | 0.044 |
+| generalContactSpheresPerf:nt1 |  |  | 2.718 |
+| generalContactSpheresPerf:nt4 |  |  | 0.987 |
+| generalContactSpheresPerf:nt8 |  |  | 0.689 |
+| perf3DRigidBodies.py |  |  | 0.882 |
+| perfAccessFunctionsAD:cable-n200-implicit |  |  | 0.077 |
+| perfAccessFunctionsAD:rigid2D-n200-explicit |  |  | 0.262 |
+| perfAccessFunctionsAD:rigid2D-n200-implicit |  |  | 0.045 |
 | perfAccessFunctionsAD:rigidEP-n100-implicit |  |  | 0.018 |
-| perfAccessFunctionsAD:rigidRxyz-n100-explicit |  |  | 0.298 |
+| perfAccessFunctionsAD:rigidRxyz-n100-explicit |  |  | 0.296 |
 | perfAccessFunctionsAD:rigidRxyz-n100-implicit |  |  | 0.044 |
-| perfConnectorInterface:coordinate-n1000-explicit |  |  | 0.287 |
-| perfConnectorInterface:gravity-n200-implicit |  |  | 0.061 |
-| perfConnectorInterface:rigid-n100-explicit |  |  | 0.133 |
-| perfConnectorInterface:rigid-n100-implicit |  |  | 0.017 |
-| perfConnectorInterface:spring-n200-explicit |  |  | 0.176 |
-| perfConnectorInterface:spring-n200-implicit |  |  | 0.085 |
-| perfLargeMassSpringChain:rigid-n1000-explicit |  |  | 0.960 |
-| perfLargeMassSpringChain:rigid-n1000-implicit |  |  | 0.409 |
-| perfLargeMassSpringChain:rigid-n20000-explicit |  |  | 1.118 |
-| perfLargeMassSpringChain:rigid-n5000-explicit |  |  | 0.937 |
-| perfLargeMassSpringChain:rigid-n5000-implicit |  |  | 0.332 |
-| perfObjectFFRFreducedOrder.py |  |  | 0.821 |
-| perfRigidPendulum.py |  |  | 3.999 |
-| perfSolidFEM:tet10-threads1 |  |  | 1.213 |
-| perfSolidFEM:tet10-threads8 |  |  | 1.004 |
-| perfSolidFEM:tet4-threads1 |  |  | 1.563 |
-| perfSolidFEM:tet4-threads8 |  |  | 1.250 |
-| perfSpringDamperExplicit.py |  |  | 2.626 |
-| perfSpringDamperUserFunction.py |  |  | 2.001 |
-| perfUserFunctions:cartesian-python |  |  | 0.400 |
+| perfConnectorInterface:coordinate-n1000-explicit |  |  | 0.319 |
+| perfConnectorInterface:gravity-n200-implicit |  |  | 0.062 |
+| perfConnectorInterface:rigid-n100-explicit |  |  | 0.132 |
+| perfConnectorInterface:rigid-n100-implicit |  |  | 0.018 |
+| perfConnectorInterface:spring-n200-explicit |  |  | 0.177 |
+| perfConnectorInterface:spring-n200-implicit |  |  | 0.087 |
+| perfLargeMassSpringChain:rigid-n1000-explicit |  |  | 0.992 |
+| perfLargeMassSpringChain:rigid-n1000-implicit |  |  | 0.428 |
+| perfLargeMassSpringChain:rigid-n20000-explicit |  |  | 1.138 |
+| perfLargeMassSpringChain:rigid-n5000-explicit |  |  | 1.003 |
+| perfLargeMassSpringChain:rigid-n5000-implicit |  |  | 0.368 |
+| perfObjectFFRFreducedOrder.py |  |  | 0.839 |
+| perfRigidPendulum.py |  |  | 3.974 |
+| perfSolidFEM:tet10-threads1 |  |  | 0.140 |
+| perfSolidFEM:tet10-threads8 |  |  | 0.141 |
+| perfSolidFEM:tet4-threads1 |  |  | 0.209 |
+| perfSolidFEM:tet4-threads8 |  |  | 0.103 |
+| perfSpringDamperExplicit.py |  |  | 2.004 |
+| perfSpringDamperUserFunction.py |  |  | 2.009 |
+| perfUserFunctions:cartesian-python |  |  | 0.410 |
 | perfUserFunctions:cartesian-symbolic |  |  | 0.081 |
-| perfUserFunctions:generic10-python |  |  | 0.298 |
-| perfUserFunctions:generic10-symbolic |  |  | 0.061 |
-| perfUserFunctions:generic100-python |  |  | 0.186 |
-| perfUserFunctions:generic100-symbolic |  |  | 0.127 |
-| perfUserFunctions:generic6-python |  |  | 0.292 |
+| perfUserFunctions:generic10-python |  |  | 0.307 |
+| perfUserFunctions:generic10-symbolic |  |  | 0.063 |
+| perfUserFunctions:generic100-python |  |  | 0.189 |
+| perfUserFunctions:generic100-symbolic |  |  | 0.128 |
+| perfUserFunctions:generic6-python |  |  | 0.298 |
 | perfUserFunctions:generic6-symbolic |  |  | 0.058 |
-| perfUserFunctions:load-python |  |  | 0.204 |
+| perfUserFunctions:load-python |  |  | 0.213 |
 | perfUserFunctions:load-symbolic |  |  | 0.072 |
-| perfUserFunctions:mass6-python |  |  | 0.464 |
-| perfUserFunctions:mass6-symbolic |  |  | 0.109 |
-| perfUserFunctions:ode1x6-python |  |  | 0.171 |
+| perfUserFunctions:mass6-python |  |  | 0.484 |
+| perfUserFunctions:mass6-symbolic |  |  | 0.115 |
+| perfUserFunctions:ode1x6-python |  |  | 0.175 |
 | perfUserFunctions:ode1x6-symbolic |  |  | 0.059 |
-| perfUserFunctions:preStep-python |  |  | 0.108 |
-| perfUserFunctions:preStep-symbolic |  |  | 0.101 |
-| perfUserFunctions:rigid6-python |  |  | 0.763 |
+| perfUserFunctions:preStep-python |  |  | 0.111 |
+| perfUserFunctions:preStep-symbolic |  |  | 0.102 |
+| perfUserFunctions:rigid6-python |  |  | 0.767 |
 | perfUserFunctions:rigid6-symbolic |  |  | 0.203 |
 | perfUserFunctions:spring-python |  |  | 0.080 |
-| perfUserFunctions:spring-symbolic |  |  | 0.064 |
+| perfUserFunctions:spring-symbolic |  |  | 0.066 |
 
 ### Solver sub-timers of 1.13.933.dev1
 
 | run | total | ODE2RHS | massMatrix | totalJacobian | factorization | newtonIncrement | userFunctions |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| generalContactSpheresPerf:nt1 | 2.599 | 2.535 |  |  |  | 0.013 |  |
-| generalContactSpheresPerf:nt4 | 0.963 | 0.913 |  |  |  | 0.014 |  |
-| generalContactSpheresPerf:nt8 | 0.649 | 0.599 |  |  |  | 0.014 |  |
-| perf3DRigidBodies.py | 0.869 | 0.340 | 0.001 | 0.009 | 0.184 | 0.248 |  |
-| perfAccessFunctionsAD:cable-n200-implicit | 0.074 | 0.066 | 0.000 | 0.001 | 0.000 | 0.005 |  |
-| perfAccessFunctionsAD:rigid2D-n200-explicit | 0.254 | 0.245 |  |  |  | 0.005 |  |
-| perfAccessFunctionsAD:rigid2D-n200-implicit | 0.044 | 0.039 | 0.000 | 0.000 | 0.000 | 0.003 |  |
+| generalContactSpheresPerf:nt1 | 2.718 | 2.653 |  |  |  | 0.013 |  |
+| generalContactSpheresPerf:nt4 | 0.987 | 0.932 |  |  |  | 0.014 |  |
+| generalContactSpheresPerf:nt8 | 0.689 | 0.627 |  |  |  | 0.017 |  |
+| perf3DRigidBodies.py | 0.882 | 0.350 | 0.001 | 0.010 | 0.183 | 0.251 |  |
+| perfAccessFunctionsAD:cable-n200-implicit | 0.077 | 0.069 | 0.000 | 0.001 | 0.000 | 0.005 |  |
+| perfAccessFunctionsAD:rigid2D-n200-explicit | 0.262 | 0.252 |  |  |  | 0.006 |  |
+| perfAccessFunctionsAD:rigid2D-n200-implicit | 0.045 | 0.039 | 0.000 | 0.000 | 0.000 | 0.004 |  |
 | perfAccessFunctionsAD:rigidEP-n100-implicit | 0.018 | 0.011 | 0.000 | 0.000 | 0.000 | 0.003 |  |
-| perfAccessFunctionsAD:rigidRxyz-n100-explicit | 0.298 | 0.095 | 0.028 |  | 0.168 | 0.003 |  |
-| perfAccessFunctionsAD:rigidRxyz-n100-implicit | 0.044 | 0.029 | 0.000 | 0.004 | 0.005 | 0.005 |  |
-| perfConnectorInterface:coordinate-n1000-explicit | 0.287 | 0.270 |  |  |  | 0.010 |  |
-| perfConnectorInterface:gravity-n200-implicit | 0.061 | 0.048 | 0.000 | 0.000 | 0.000 | 0.009 |  |
-| perfConnectorInterface:rigid-n100-explicit | 0.133 | 0.101 |  |  |  | 0.005 |  |
-| perfConnectorInterface:rigid-n100-implicit | 0.017 | 0.011 | 0.000 | 0.000 | 0.000 | 0.003 |  |
-| perfConnectorInterface:spring-n200-explicit | 0.176 | 0.148 |  |  |  | 0.004 |  |
-| perfConnectorInterface:spring-n200-implicit | 0.085 | 0.062 | 0.000 | 0.001 | 0.002 | 0.012 |  |
-| perfLargeMassSpringChain:rigid-n1000-explicit | 0.960 | 0.661 | 0.283 |  |  | 0.006 |  |
-| perfLargeMassSpringChain:rigid-n1000-implicit | 0.409 | 0.371 | 0.000 | 0.005 | 0.001 | 0.024 |  |
-| perfLargeMassSpringChain:rigid-n20000-explicit | 1.118 | 0.831 | 0.268 |  |  | 0.006 |  |
-| perfLargeMassSpringChain:rigid-n5000-explicit | 0.937 | 0.647 | 0.275 |  |  | 0.005 |  |
-| perfLargeMassSpringChain:rigid-n5000-implicit | 0.332 | 0.275 | 0.001 | 0.027 | 0.006 | 0.017 |  |
-| perfObjectFFRFreducedOrder.py | 0.821 | 0.568 | 0.008 | 0.170 | 0.012 | 0.011 |  |
-| perfRigidPendulum.py | 3.999 | 0.749 | 0.002 | 0.034 | 0.016 | 0.148 |  |
-| perfSolidFEM:tet10-threads1 | 1.213 | 0.098 | 0.001 | 0.160 | 0.744 | 0.207 |  |
-| perfSolidFEM:tet10-threads8 | 1.004 | 0.037 | 0.001 | 0.047 | 0.715 | 0.203 |  |
-| perfSolidFEM:tet4-threads1 | 1.563 | 0.187 | 0.001 | 0.191 | 0.968 | 0.214 |  |
-| perfSolidFEM:tet4-threads8 | 1.250 | 0.057 | 0.001 | 0.064 | 0.916 | 0.211 |  |
-| perfSpringDamperExplicit.py | 2.626 | 0.627 |  |  |  | 0.145 |  |
-| perfSpringDamperUserFunction.py | 2.001 | 1.529 | 0.000 | 0.000 | 0.000 | 0.020 | 1.299 |
-| perfUserFunctions:cartesian-python | 0.400 | 0.368 |  |  |  | 0.005 | 0.341 |
+| perfAccessFunctionsAD:rigidRxyz-n100-explicit | 0.296 | 0.099 | 0.031 |  | 0.160 | 0.004 |  |
+| perfAccessFunctionsAD:rigidRxyz-n100-implicit | 0.044 | 0.029 | 0.000 | 0.004 | 0.004 | 0.005 |  |
+| perfConnectorInterface:coordinate-n1000-explicit | 0.319 | 0.301 |  |  |  | 0.010 |  |
+| perfConnectorInterface:gravity-n200-implicit | 0.062 | 0.048 | 0.000 | 0.000 | 0.000 | 0.009 |  |
+| perfConnectorInterface:rigid-n100-explicit | 0.132 | 0.100 |  |  |  | 0.005 |  |
+| perfConnectorInterface:rigid-n100-implicit | 0.018 | 0.011 | 0.000 | 0.000 | 0.000 | 0.003 |  |
+| perfConnectorInterface:spring-n200-explicit | 0.177 | 0.149 |  |  |  | 0.004 |  |
+| perfConnectorInterface:spring-n200-implicit | 0.087 | 0.063 | 0.000 | 0.001 | 0.001 | 0.012 |  |
+| perfLargeMassSpringChain:rigid-n1000-explicit | 0.992 | 0.685 | 0.291 |  |  | 0.006 |  |
+| perfLargeMassSpringChain:rigid-n1000-implicit | 0.428 | 0.387 | 0.000 | 0.005 | 0.001 | 0.025 |  |
+| perfLargeMassSpringChain:rigid-n20000-explicit | 1.138 | 0.830 | 0.291 |  |  | 0.006 |  |
+| perfLargeMassSpringChain:rigid-n5000-explicit | 1.003 | 0.703 | 0.283 |  |  | 0.006 |  |
+| perfLargeMassSpringChain:rigid-n5000-implicit | 0.368 | 0.305 | 0.000 | 0.031 | 0.007 | 0.019 |  |
+| perfObjectFFRFreducedOrder.py | 0.839 | 0.576 | 0.008 | 0.177 | 0.012 | 0.011 |  |
+| perfRigidPendulum.py | 3.974 | 0.738 | 0.002 | 0.035 | 0.016 | 0.147 |  |
+| perfSolidFEM:tet10-threads1 | 0.140 | 0.069 | 0.000 | 0.006 | 0.028 | 0.034 |  |
+| perfSolidFEM:tet10-threads8 | 0.141 | 0.074 | 0.000 | 0.007 | 0.025 | 0.033 |  |
+| perfSolidFEM:tet4-threads1 | 0.209 | 0.137 | 0.000 | 0.007 | 0.032 | 0.030 |  |
+| perfSolidFEM:tet4-threads8 | 0.103 | 0.035 | 0.000 | 0.005 | 0.035 | 0.027 |  |
+| perfSpringDamperExplicit.py | 2.004 | 0.636 |  |  |  | 0.148 |  |
+| perfSpringDamperUserFunction.py | 2.009 | 1.521 | 0.000 | 0.000 | 0.000 | 0.022 | 1.287 |
+| perfUserFunctions:cartesian-python | 0.410 | 0.376 |  |  |  | 0.005 | 0.349 |
 | perfUserFunctions:cartesian-symbolic | 0.081 | 0.052 |  |  |  | 0.005 | 0.030 |
-| perfUserFunctions:generic10-python | 0.298 | 0.262 |  |  |  | 0.008 | 0.242 |
-| perfUserFunctions:generic10-symbolic | 0.061 | 0.029 |  |  |  | 0.007 | 0.014 |
-| perfUserFunctions:generic100-python | 0.186 | 0.075 |  |  |  | 0.099 | 0.063 |
-| perfUserFunctions:generic100-symbolic | 0.127 | 0.017 |  |  |  | 0.099 | 0.007 |
-| perfUserFunctions:generic6-python | 0.292 | 0.259 |  |  |  | 0.006 | 0.241 |
-| perfUserFunctions:generic6-symbolic | 0.058 | 0.028 |  |  |  | 0.005 | 0.014 |
-| perfUserFunctions:load-python | 0.204 | 0.173 |  |  |  | 0.005 | 0.138 |
-| perfUserFunctions:load-symbolic | 0.072 | 0.042 |  |  |  | 0.005 | 0.015 |
-| perfUserFunctions:mass6-python | 0.464 | 0.018 | 0.382 |  | 0.023 | 0.005 | 0.363 |
-| perfUserFunctions:mass6-symbolic | 0.109 | 0.014 | 0.040 |  | 0.017 | 0.005 | 0.028 |
-| perfUserFunctions:ode1x6-python | 0.171 | 0.005 |  |  |  | 0.004 | 0.116 |
+| perfUserFunctions:generic10-python | 0.307 | 0.270 |  |  |  | 0.008 | 0.250 |
+| perfUserFunctions:generic10-symbolic | 0.063 | 0.030 |  |  |  | 0.007 | 0.014 |
+| perfUserFunctions:generic100-python | 0.189 | 0.077 |  |  |  | 0.100 | 0.065 |
+| perfUserFunctions:generic100-symbolic | 0.128 | 0.018 |  |  |  | 0.100 | 0.007 |
+| perfUserFunctions:generic6-python | 0.298 | 0.265 |  |  |  | 0.006 | 0.246 |
+| perfUserFunctions:generic6-symbolic | 0.058 | 0.028 |  |  |  | 0.005 | 0.013 |
+| perfUserFunctions:load-python | 0.213 | 0.182 |  |  |  | 0.005 | 0.145 |
+| perfUserFunctions:load-symbolic | 0.072 | 0.043 |  |  |  | 0.005 | 0.015 |
+| perfUserFunctions:mass6-python | 0.484 | 0.019 | 0.401 |  | 0.023 | 0.006 | 0.381 |
+| perfUserFunctions:mass6-symbolic | 0.115 | 0.014 | 0.043 |  | 0.018 | 0.005 | 0.030 |
+| perfUserFunctions:ode1x6-python | 0.175 | 0.005 |  |  |  | 0.004 | 0.121 |
 | perfUserFunctions:ode1x6-symbolic | 0.059 | 0.005 |  |  |  | 0.004 | 0.010 |
-| perfUserFunctions:preStep-python | 0.108 | 0.024 |  |  |  | 0.010 | 0.009 |
-| perfUserFunctions:preStep-symbolic | 0.101 | 0.023 |  |  |  | 0.010 | 0.003 |
-| perfUserFunctions:rigid6-python | 0.763 | 0.662 | 0.028 |  | 0.027 | 0.006 | 0.592 |
-| perfUserFunctions:rigid6-symbolic | 0.203 | 0.109 | 0.028 |  | 0.026 | 0.006 | 0.048 |
+| perfUserFunctions:preStep-python | 0.111 | 0.025 |  |  |  | 0.011 | 0.009 |
+| perfUserFunctions:preStep-symbolic | 0.102 | 0.023 |  |  |  | 0.010 | 0.003 |
+| perfUserFunctions:rigid6-python | 0.767 | 0.668 | 0.027 |  | 0.027 | 0.006 | 0.596 |
+| perfUserFunctions:rigid6-symbolic | 0.203 | 0.110 | 0.027 |  | 0.026 | 0.006 | 0.049 |
 | perfUserFunctions:spring-python | 0.080 | 0.049 |  |  |  | 0.005 | 0.033 |
-| perfUserFunctions:spring-symbolic | 0.064 | 0.035 |  |  |  | 0.004 | 0.021 |
+| perfUserFunctions:spring-symbolic | 0.066 | 0.036 |  |  |  | 0.005 | 0.021 |
