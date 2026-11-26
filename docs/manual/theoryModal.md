@@ -382,8 +382,19 @@ range and at a twist of 0.3 rad against the geometrically nonlinear tetrahedra (
 a moment step follows the one body to 7 percent of the largest twist, against 36 percent with RBE3 and no fields
 (`TestModels/interfaceSpringDamperFFRFTest.py`).
 
+`ObjectJointInterface` joins the same markers by Lagrange multipliers instead of a penalty: equal positions, the
+skew-symmetric part of the relative rotation zero and equal amplitudes, $6 + k$ equations for $k$ fields. Equal
+amplitudes make the displacements of the two interfaces equal in the space of the fields, weakly as a mortar method
+does, not node by node, which would over-constrain the reduced bodies. The joined C profile twists as with the stiff
+spring-damper to 1e-4, its joint carries the end moment in its multipliers, and a rigid body joined to a reduced end
+holds the fields of the interface at zero (`TestModels/interfaceJointFFRFTest.py`):
+
+```python
+mbs.AddObject(ObjectJointInterface(markerNumbers=[mA, mB]))
+```
+
 On `ObjectSolidFEM`, which has no frame, `MarkerSuperElementInterface` with `rotationMode` BestFit gives the amplitudes
-of the displacements relative to the best-fit rigid motion of the interface, so that the spring-damper joins a reduced body to the
+of the displacements relative to the best-fit rigid motion of the interface, so that the spring-damper or the joint joins a reduced body to the
 geometrically nonlinear part of a body: the C profile with its clamped half reduced and its loaded half as
 `ObjectSolidFEM` twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad.
 

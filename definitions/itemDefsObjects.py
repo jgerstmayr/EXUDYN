@@ -9006,6 +9006,9 @@ definitions.append(ItemDefinition(
             description=r"Get type name of object (without keyword 'Object')"),
         ItemFunctionDef('IsActive',
             implementation='return parameters.activeConnector;'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='NumberOfFields', args='Index side',
+            description=r'the number of fields of marker 0 or 1, 0 for a marker other than MarkerSuperElementInterface'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeRelativeMotion',
             args='const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t',
@@ -9022,6 +9025,146 @@ definitions.append(ItemDefinition(
             pythonName='drawSize',
             defaultValue=-1.,
             description=r'drawing size = diameter of the spheres; size == -1.f means that default connector size is used'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA connector color; if R==-1, use default color'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectJointInterface   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectJointInterface',
+    drawing=r'A sphere of diameter `drawSize` at each marker.',
+    drawingSettings=['general.sphereTiling'],
+    cParentClass=ParentClassCObjectConstraint,
+    overallDescription=r'A joint of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, by Lagrange multipliers, so that two reduced bodies cut at an interface deform as one body; with a rigid marker on one side, the fields of the other are held at zero. The constraint counterpart of ObjectConnectorInterfaceSpringDamper.',
+    classType=ClassTypeObject,
+    detailedDescription=r"""    #### The equations
+
+    With the positions $\pv_0$, $\pv_1$, the rotation matrices $\Rot_0 = [\av_{0x},\, \av_{0y},\, \av_{0z}]$,
+    $\Rot_1 = [\bv_{x},\, \bv_{y},\, \bv_{z}]$ and the field amplitudes $\av_0$, $\av_1$ of the two markers - a marker
+    without fields, e.g. a MarkerBodyRigid, has $\av = \Null$ -, the joint has the $6 + k$ algebraic equations, for $k$
+    fields,
+
+    $$
+    \pv_1 - \pv_0 = \Null , \quad
+    \frac{1}{2} \vr{\av_{0z}\tp \bv_y - \av_{0y}\tp \bv_z}{\av_{0x}\tp \bv_z - \av_{0z}\tp \bv_x}{\av_{0y}\tp \bv_x - \av_{0x}\tp \bv_y} = \Null , \quad
+    \av_1 - \av_0 = \Null ,
+    $$
+
+    the relative position in global coordinates, the skew-symmetric part of the relative rotation $\Rot_0\tp\Rot_1$,
+    which is the relative rotation vector to first order and regular up to a relative rotation of 90 degrees, and the
+    difference of the amplitudes. Their Jacobian follows from the Jacobians of the markers, with the variation
+    $\delta(\av_{0i}\tp \bv_j) = (\bv_j \times \av_{0i})\tp (\delta\ttheta_1 - \delta\ttheta_0)$ of the global
+    rotations; the derivative of the Jacobian of the fields of an ObjectSolidFEM by the rotation of the interface is
+    left out, as in the marker. At velocity level the equations are their time derivatives,
+    $\vv_1 - \vv_0$, the rows of the rotation equations times $\tomega_1 - \tomega_0$, and $\dot\av_1 - \dot\av_0$.
+
+    The Lagrange multipliers $\tlambda = [\tlambda_p,\, \tlambda_r,\, \tlambda_a]$ are the global force on marker 0, the
+    multipliers of the rotation equations - the global torque on marker 0 to first order - and the generalized forces of
+    the fields on marker 0, as the generalized forces are $-\Cm_q\tp\tlambda$ with the Jacobian $\Cm_q$ of the
+    equations; marker 1 gets the opposite.
+
+    Equal amplitudes make the displacements of the two interfaces equal in the space of the fields, in the inner product
+    weighted by the node weights - a weak, mortar-like equality, not one per node, which would over-constrain the reduced
+    bodies. Both markers with fields must have the same number of fields on the same parametrization of the interface,
+    as FEMinterface.GetInterface gives them for the two sides of a cut with the same nodes.
+
+    #### Use
+
+    As ObjectConnectorInterfaceSpringDamper, without the penalty factors: two ObjectFFRFreducedOrder of the parts of a
+    body cut at an interface, each with the modes of `HCBstaticModeSelection.FlexibleIE` and the same interfaceFields at
+    the cut, a MarkerSuperElementInterface at the cut each; with RBE3 modes and no fields it is a rigid joint of the
+    averaged interfaces. The joint adds $6 + k$ equations to the system, the spring-damper none; use the spring-damper
+    for an elastic layer or with an explicit solver.
+""",
+    mainParentClass=MainParentClassMainObjectConnector,
+    miniExample=r"""    #two rigid bodies joined at their frames: a rigid marker has no fields
+    b0 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0, 0, 0], gravity=[0, -9.81, 0])
+    b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
+    oGround = mbs.CreateGround()
+    mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
+    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
+    m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
+    oJoint = mbs.AddObject(ObjectJointInterface(markerNumbers=[m0, m1]))
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 100
+    simulationSettings.timeIntegration.endTime = 0.1
+    mbs.SolveDynamic(simulationSettings)
+    #the joined body hangs at the first: the force on marker 0 is its weight, -8 kg times g
+    exu.sys['testResult'] = mbs.GetObjectOutput(oJoint, exu.OutputVariableType.ForceLocal)[1]
+    """,
+    objectType=ObjectTypeConstraint,
+    outputVariables=[
+        ItemOutputVariable(OVDisplacement, r"""$\pv_1 - \pv_0$the relative position in global coordinates, the error of the first equations"""),
+        ItemOutputVariable(OVRotation, r"""$\Delta\ttheta$the rotation vector of the relative rotation $\Rot_0\tp\Rot_1$, in the frame of marker 0"""),
+        ItemOutputVariable(OVCoordinates, r"""$\av_1 - \av_0$the difference of the field amplitudes, marker 1 minus marker 0"""),
+        ItemOutputVariable(OVForceLocal, r"""$\Rot_0\tp \tlambda_p$the force on marker 0 in the frame of marker 0"""),
+        ItemOutputVariable(OVTorqueLocal, r"""$\Rot_0\tp \Cm\, \tlambda_r$the torque on marker 0 in the frame of marker 0, with the rows $\Cm\tp$ of the rotation equations by the global rotation of marker 1"""),
+        ItemOutputVariable(OVForce, r"""$\tlambda$the $6 + k$ Lagrange multipliers"""),
+        ItemOutputVariable(OVConstraintEquation, r'the residual of the $6 + k$ equations'),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"constraint's unique name"),
+        ItemParameter(type=TArrayIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r'the two markers: MarkerSuperElementInterface, or a rigid marker on one side'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return false;'),
+        ItemFunctionDef('IsTimeDependent',
+            implementation='return false;'),
+        ItemFunctionDef('UsesVelocityLevel',
+            implementation='return false;'),
+        ItemFunctionDef('ComputeAlgebraicEquations'),
+        ItemFunctionDef('ComputeJacobianAE'),
+        ItemFunctionDef('GetAvailableJacobians'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', ['Position', 'Orientation']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector + (Index)CObjectType::Constraint);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunctionDef('GetAlgebraicEquationsSize'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "JointInterface";',
+            description=r"Get type name of object (without keyword 'Object')"),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='NumberOfFields', args='Index side',
+            description=r'the number of fields of marker 0 or 1; the joint has the larger of the two field equations'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=Tfloat, destination=DestVisu,
+            pythonName='drawSize',
+            defaultValue=-1.,
+            description=r'drawing size = diameter of the spheres; size == -1.f means that default joint size is used'),
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,

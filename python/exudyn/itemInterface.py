@@ -100,11 +100,12 @@ __all__ = [
     'ObjectConnectorCartesianSpringDamper', 'CartesianSpringDamper', 'VCartesianSpringDamper',
     'VObjectConnectorRigidBodySpringDamper', 'ObjectConnectorRigidBodySpringDamper',
     'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorInterfaceSpringDamper',
-    'ObjectConnectorInterfaceSpringDamper', 'VObjectConnectorLinearSpringDamper',
-    'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper', 'VLinearSpringDamper',
-    'VObjectConnectorTorsionalSpringDamper', 'ObjectConnectorTorsionalSpringDamper',
-    'TorsionalSpringDamper', 'VTorsionalSpringDamper', 'VObjectConnectorCoordinateSpringDamper',
-    'ObjectConnectorCoordinateSpringDamper', 'CoordinateSpringDamper', 'VCoordinateSpringDamper',
+    'ObjectConnectorInterfaceSpringDamper', 'VObjectJointInterface', 'ObjectJointInterface',
+    'VObjectConnectorLinearSpringDamper', 'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper',
+    'VLinearSpringDamper', 'VObjectConnectorTorsionalSpringDamper',
+    'ObjectConnectorTorsionalSpringDamper', 'TorsionalSpringDamper', 'VTorsionalSpringDamper',
+    'VObjectConnectorCoordinateSpringDamper', 'ObjectConnectorCoordinateSpringDamper',
+    'CoordinateSpringDamper', 'VCoordinateSpringDamper',
     'VObjectConnectorCoordinateSpringDamperExt', 'ObjectConnectorCoordinateSpringDamperExt',
     'CoordinateSpringDamperExt', 'VCoordinateSpringDamperExt', 'VObjectConnectorGravity',
     'ObjectConnectorGravity', 'ConnectorGravity', 'VConnectorGravity',
@@ -6393,6 +6394,68 @@ class ObjectConnectorInterfaceSpringDamper:
         yield 'damping', self.damping
         yield 'rotationalDamping', self.rotationalDamping
         yield 'fieldDamping', self.fieldDamping
+        yield 'activeConnector', self.activeConnector
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VdrawSize', dict(self.visualization)["drawSize"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VObjectJointInterface:
+    """Visualization data for ObjectJointInterface.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        drawSize: drawing size = diameter of the spheres; size == -1.f means that default joint size is used; type: float
+
+        color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, drawSize = -1., color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.drawSize = drawSize
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'drawSize', self.drawSize
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectJointInterface:
+    """A joint of two interfaces: equal positions, equal rotations and equal amplitudes of the interface fields of two MarkerSuperElementInterface, by Lagrange multipliers, so that two reduced bodies cut at an interface deform as one body; with a rigid marker on one side, the fields of the other are held at zero.
+    
+    The constraint counterpart of ObjectConnectorInterfaceSpringDamper.
+    
+    Args:
+        name: constraint's unique name
+
+        markerNumbers: the two markers: MarkerSuperElementInterface, or a rigid marker on one side; type: ArrayMarkerIndex
+
+        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector; type: bool
+
+        visualization: visualization data, see VObjectJointInterface
+
+    Notes:
+        Object has/provides the following types: ``Connector``, ``Constraint``
+
+        Requested Marker type: ``Position`` + ``Orientation``
+
+    """
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], activeConnector = True, visualization = None):
+        self.name = name
+        self.markerNumbers = copy.copy(markerNumbers)
+        self.activeConnector = activeConnector
+        self.visualization = _ItemVisualization(visualization, VObjectJointInterface)
+
+    def __iter__(self):
+        yield 'objectType', 'JointInterface'
+        yield 'name', self.name
+        yield 'markerNumbers', self.markerNumbers
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VdrawSize', dict(self.visualization)["drawSize"]

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  08:05:15 (last modified)
+* @date         2026-11-26  08:27:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -131,6 +131,9 @@ public: // AUTO:
     {
         return parameters.activeConnector;
     }
+
+    //! AUTO:  the number of fields of marker 0 or 1, 0 for a marker other than MarkerSuperElementInterface
+    Index NumberOfFields(Index side) const;
 
     //! AUTO:  the relative displacement, rotation, velocity, angular velocity in the frame of marker 0 and the differences of the field amplitudes and of their rates
     void ComputeRelativeMotion(const MarkerDataStructure& markerData, Vector3D& displacementLocal, Vector3D& rotation, Vector3D& velocityLocal, Vector3D& angularVelocityLocal, Vector& fieldDifference, Vector& fieldDifference_t) const;

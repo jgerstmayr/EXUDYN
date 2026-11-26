@@ -1,0 +1,15 @@
+{
+  "number": 3742,
+  "title": "ObjectJointInterface: two interfaces joined by Lagrange multipliers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectJointInterface joins two MarkerSuperElementInterface (or an interface and a rigid marker) by algebraic equations: equal positions, the skew-symmetric part of the relative rotation zero, equal field amplitudes; 6 + k Lagrange multipliers, the force, the torque and the generalized forces of the fields. The constraint counterpart of ObjectConnectorInterfaceSpringDamper, for reduced bodies cut at an interface.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 08:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectJointInterface joins two MarkerSuperElementInterface, or an interface and a rigid marker, by Lagrange multipliers: equal positions, rotations and field amplitudes, the constraint counterpart of ObjectConnectorInterfaceSpringDamper; a rigid marker on one side of ObjectConnectorInterfaceSpringDamper no longer reads the amplitudes of another marker. revision2026c step RG24.3.3",
+  "resolvedInVersion": "1.13.928"
+}

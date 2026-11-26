@@ -8082,6 +8082,29 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg24-3-3"></a>
+### RG24.3.3 — ObjectJointInterface (2026-11-26, #3742)
+
+- `CObjectJointInterface.cpp`, on the path of the marker data (as ObjectConnectorCoordinateVector; the connector
+  interface has no chain for markers with a pose and coordinates): $\mathbf{p}_1 - \mathbf{p}_0$ global, the skew part
+  $\frac{1}{2}(\mathbf{R} - \mathbf{R}^\mathrm{T})^\vee$ of $\mathbf{R} = \mathbf{R}_0^\mathrm{T}\mathbf{R}_1$ (regular
+  up to 90 degrees, simpler rows than the logarithm), $\mathbf{a}_1 - \mathbf{a}_0$; the rows from the marker Jacobians
+  with $\delta(\mathbf{a}_{0i} \cdot \mathbf{b}_j) = (\mathbf{b}_j \times \mathbf{a}_{0i}) \cdot (\delta\boldsymbol{\theta}_1
+  - \delta\boldsymbol{\theta}_0)$; the velocity level as the same rows times the twists; the multipliers the force and
+  torque on marker 0, as the other joints (generalized forces $-\mathbf{C}_q^\mathrm{T}\boldsymbol{\lambda}$).
+- Found on the way: the vectorValue of a MarkerData is not reset by a marker without coordinates, so a rigid marker
+  showed the amplitudes of an interface marker computed before (in the output of an earlier model: 7.5e-4 instead of
+  0). `NumberOfInterfaceFields` (CMarkerSuperElementInterface.cpp) gives the fields by the type of the marker, used by
+  the joint and now by ObjectConnectorInterfaceSpringDamper, whose rigid side had the same exposure; the check of the
+  fields shared by both.
+- New test model `interfaceJointFFRFTest.py` (20 s): the C profile cut in two reduced halves (FlexibleIE, degree 3),
+  twist over the one body 1.00437 at 1e3 and at 4e5 (0.31 rad), the stiff spring-damper 1.00447; the reduced half
+  joined to the solid half 1.00437 and 1.00350; the torque of the joint about the axis the moment to 2e-7, the solid at
+  0.31 rad to 1.3e-4, the transverse components below 1 percent of it at 0.31 rad (the fields take a part, of the solid
+  also through its approximate Jacobian); a rigid body at the end of the reduced
+  half: the fields zero to 1e-32, the twist 0.60 of that with a free cut; dynamic: a moment step, 6.4 percent of the
+  largest twist from the one body (the spring-damper 7 percent).
+
 <a id="rg24-3-2"></a>
 ### RG24.3.2 — the tie renamed ObjectConnectorInterfaceSpringDamper (2026-11-26, #3741)
 

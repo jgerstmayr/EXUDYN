@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 858 | 1.13.927 |
+| 1.13 | Newborn | 859 | 1.13.928 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.928** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJointInterface: two interfaces joined by Lagrange multipliers (#3742)
+  - description: ObjectJointInterface joins two MarkerSuperElementInterface (or an interface and a rigid marker) by algebraic equations: equal positions, the skew-symmetric part of the relative rotation zero, equal field amplitudes; 6 + k Lagrange multipliers, the force, the torque and the generalized forces of the fields. The constraint counterpart of ObjectConnectorInterfaceSpringDamper, for reduced bodies cut at an interface.
+  - **notes:** ObjectJointInterface joins two MarkerSuperElementInterface, or an interface and a rigid marker, by Lagrange multipliers: equal positions, rotations and field amplitudes, the constraint counterpart of ObjectConnectorInterfaceSpringDamper; a rigid marker on one side of ObjectConnectorInterfaceSpringDamper no longer reads the amplitudes of another marker. revision2026c step RG24.3.3
+  - date resolved: **2026-11-26 08:38**, date raised: 2026-11-26
 - **1.13.927** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorInterfaceTie renamed ObjectConnectorInterfaceSpringDamper (#3741)
   - description: The connector of two interface markers is a spring-damper, not a tie (in FE codes a tie is a kinematic constraint): ObjectConnectorInterfaceTie is renamed ObjectConnectorInterfaceSpringDamper, without deprecation, as it was not released. The constraint is ObjectJointInterface.
   - **notes:** ObjectConnectorInterfaceTie is renamed ObjectConnectorInterfaceSpringDamper: it is a spring-damper of two interfaces; the name of a tie belongs to a constraint. revision2026c step RG24.3.2

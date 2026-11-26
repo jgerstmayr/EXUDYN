@@ -62,7 +62,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    dilatation, J2 plasticity (also at unloading), generalized Maxwell viscoelasticity, the surface pressure and a
    plasticity example exist, and MarkerSuperElementRigid on large rotations is decided and studied; the outputs,
    the distributed loads and the user material law MaterialSolidUser too; open: the rest of the
-   materials (RG22.3: the sections exist (classes, sectionData, generators, helpers of exudyn.materials), FEMinterface, the heat equation; the standard materials exist). The FEM module is done for 1.14: a package, the matrices from ObjectSolidFEM, the Tet10 interface weights, the material items; the interface elements FlexibleIE and PolynomialIE, the interface marker and the tie exist.
+   materials (RG22.3: the sections exist (classes, sectionData, generators, helpers of exudyn.materials), FEMinterface, the heat equation; the standard materials exist). The FEM module is done for 1.14: a package, the matrices from ObjectSolidFEM, the Tet10 interface weights, the material items; the interface elements FlexibleIE and PolynomialIE, the interface marker, its spring-damper and its joint exist.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
    MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one.
@@ -113,7 +113,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG23.7 Tube contact: a curve with a radius against spheres and circles, and two tubes
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
 - **RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
-  - RG24.3 The interface marker with the field amplitudes and the tie connector; the manual section on the interfaces (RBE2, RBE3, FlexibleIE, PolynomialIE) (3 open sub-steps)
+  - RG24.3 The interface marker with the field amplitudes and the tie connector; the manual section on the interfaces (RBE2, RBE3, FlexibleIE, PolynomialIE) (2 open sub-steps)
   - RG24.4 The surface geometry in C++ (EGeometry::Surface): rectangular patches of the analytic types and Bezier, derivatives to the second order, normals, boxes, the closest point; in cUtilities, tested
   - RG24.5 Marker::Surface with ComputeSurfaceData; MarkerRigidSurface and ObjectContactSphereSurface; a ball on a plane, in a cylinder, on a sphere
   - RG24.6 The element shape as surface: ObjectANCFThinPlate and the faces of ObjectSolidFEM; a ball on a plate against the plate as rigid
@@ -145,7 +145,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
 | RG22 | OPEN | 4 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 3 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
-| RG24 | OPEN | 9 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
+| RG24 | OPEN | 8 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | CLOSED | 0 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
 
@@ -6947,9 +6947,11 @@ docs/dev/design/surfaceMarkers.md sections 7.2, 7.7.
 
 CLOSED 2026-11-26 (#3741): the item, its implementation file, the mini example and the test model renamed, the references unchanged; the manual section with its anchor. [log](exudynRevisionLog2026c.md#rg24-3-2)
 
-#### **OPEN_RG24.3.3** ObjectJointInterface: the poses and the field amplitudes of two interfaces equal by Lagrange multipliers
+#### **CLOSED_RG24.3.3** ObjectJointInterface: the poses and the field amplitudes of two interfaces equal by Lagrange multipliers
 
 docs/dev/design/surfaceMarkers.md section 7.4; tested on the C profile against the spring-damper with a large stiffness and the one body.
+
+CLOSED 2026-11-26 (#3742): CObjectJointInterface.cpp, 6 + k equations with the rows from the marker Jacobians; NumberOfInterfaceFields for the joint and the spring-damper, whose rigid side could read the amplitudes of another marker; interfaceJointFFRFTest.py: the joined C profile as the stiff spring-damper to 1e-4, the multipliers the moment, a rigid end holds the fields at zero. [log](exudynRevisionLog2026c.md#rg24-3-3)
 
 #### **OPEN_RG24.3.4** The spring-damper as a layer integrated over the interface: the field coefficients in the marker, the interface nodes and weights or given points, the linear normal and tangential law, the traction user function per point
 

@@ -108,6 +108,7 @@
         "src/ImplObjects/CObjectJointCurve2D.cpp",
         "src/ImplObjects/CObjectJointGeneric.cpp",
         "src/ImplObjects/CObjectJointHelicalZ.cpp",
+        "src/ImplObjects/CObjectJointInterface.cpp",
         "src/ImplObjects/CObjectJointPrismatic2D.cpp",
         "src/ImplObjects/CObjectJointPrismaticX.cpp",
         "src/ImplObjects/CObjectJointRevolute2D.cpp",

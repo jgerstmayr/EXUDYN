@@ -16,8 +16,8 @@ objectSuperElementIndex
 objectObjectIndex
 objectFiniteElementIndex
 objectConnectorIndex
-objectJointIndex
 objectConstraintIndex
+objectJointIndex
 objectContactIndex
 markerIndex
 loadIndex

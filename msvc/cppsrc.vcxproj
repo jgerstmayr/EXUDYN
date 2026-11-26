@@ -202,6 +202,7 @@
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorReevingSystemSprings.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorUser.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorInterfaceSpringDamper.cpp" />
+    <ClCompile Include="..\src\ImplObjects\CObjectJointInterface.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectJointUser.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorRigidBodySpringDamper.cpp" />
     <ClCompile Include="..\src\ImplObjects\CObjectConnectorRollingDiscPenalty.cpp" />

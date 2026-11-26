@@ -45,6 +45,13 @@ void CMarkerSuperElementInterface::AssembleCoordinates(const CSystemData& cSyste
 	rigidMarker.AssembleCoordinates(cSystemData);
 }
 
+Index NumberOfInterfaceFields(const CSystemData& cSystemData, Index markerNumber)
+{
+	if (markerNumber < 0 || markerNumber >= cSystemData.GetCMarkers().NumberOfItems()) { return 0; }
+	const CMarkerSuperElementInterface* marker = dynamic_cast<const CMarkerSuperElementInterface*>(cSystemData.GetCMarkers()[markerNumber]);
+	return marker ? marker->GetParameters().interfaceFields.NumberOfColumns() : 0;
+}
+
 //! true on ObjectFFRFreducedOrder: the amplitudes from the modal coordinates; else from the mesh nodes (ObjectSolidFEM)
 static bool IsReducedOrder(const CSystemData& cSystemData, Index bodyNumber)
 {

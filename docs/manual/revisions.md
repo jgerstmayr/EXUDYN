@@ -251,6 +251,10 @@ names and defaults are unchanged.
 `Circular` section is drawn as a circle or an ellipse of its two radii instead of a line; both with
 `general.circleTiling` segments.
 
+**The interface joint** (#3742): `ObjectJointInterface` joins two `MarkerSuperElementInterface`, or an interface and
+a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
+of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
+
 **Reduced bodies joined at an interface** (#3733, #3741): `MarkerSuperElementInterface` gives the pose of an
 interface of an `ObjectFFRFreducedOrder` and the amplitudes of its fields, and `ObjectConnectorInterfaceSpringDamper`
 joins two such interfaces by their poses and amplitudes, so that the parts of a body, each reduced with the modes of

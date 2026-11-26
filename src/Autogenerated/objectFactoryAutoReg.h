@@ -539,6 +539,17 @@ bool MainObjectConnectorInterfaceSpringDamperIsRegistered = ClassFactoryItemsSys
 		return object;
 	});
 
+bool MainObjectJointInterfaceIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("JointInterface", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectJointInterface();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectJointInterface(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectJointInterface* vObject = new VisualizationObjectJointInterface();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectConnectorLinearSpringDamperIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ConnectorLinearSpringDamper", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectConnectorLinearSpringDamper();
