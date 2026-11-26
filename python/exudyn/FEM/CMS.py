@@ -87,6 +87,46 @@ class _Tet4:
 
 
 
+#the natural coordinates of the ten nodes of a Tet10 in the node order of Abaqus C3D10: the corners, then the middles
+#of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3
+_tet10Edges = [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]
+_tet10Corners = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+_tet10NaturalNodes = np.vstack([_tet10Corners] + [0.5*(_tet10Corners[i] + _tet10Corners[j]) for (i, j) in _tet10Edges])
+
+def _Tet10ShapeDerivatives(xi):
+    """the derivatives of the ten quadratic shape functions with respect to the natural coordinates xi, a 10x3 array"""
+    L = np.array([1. - xi[0] - xi[1] - xi[2], xi[0], xi[1], xi[2]]) #the volume coordinates
+    dL = np.array([[-1., -1., -1.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+    dN = np.zeros((10, 3))
+    for i in range(4):
+        dN[i] = (4.*L[i] - 1.)*dL[i]
+    for (k, (i, j)) in enumerate(_tet10Edges):
+        dN[4 + k] = 4.*(L[j]*dL[i] + L[i]*dL[j])
+    return dN
+
+def _Tet10NodalStrainModes(nodes, elements, modes, chunkSize=2000):
+    """the linearized strains (Voigt, engineering shear strains) of the modes at the mesh nodes of Tet10 elements,
+    evaluated at the ten nodes of each element from the quadratic shape functions and averaged over the elements of a
+    node; returns an array (nNodes, 6, nModes) and the number of elements per node"""
+    nNodes = len(nodes)
+    nModes = modes.shape[1]
+    U = modes.reshape(nNodes, 3, nModes)
+    dNnatural = np.array([_Tet10ShapeDerivatives(xi) for xi in _tet10NaturalNodes]) #(point p, shape node k, 3)
+    strains = np.zeros((nNodes, 6, nModes))
+    count = np.bincount(elements.ravel(), minlength=nNodes).astype(float)
+    for start in range(0, len(elements), chunkSize):
+        E = elements[start:start + chunkSize]
+        X = nodes[E]                                                     #(e, k, 3)
+        J = np.einsum('eka,pkb->epab', X, dNnatural)                     #dX_a/dxi_b at each point p
+        G = np.einsum('epba,pkb->epka', np.linalg.inv(J), dNnatural)     #dN_k/dX_a
+        H = np.einsum('ekam,epkb->epabm', U[E], G)                       #the displacement gradient
+        voigt = np.stack([H[:, :, 0, 0], H[:, :, 1, 1], H[:, :, 2, 2], H[:, :, 1, 2] + H[:, :, 2, 1],
+                          H[:, :, 0, 2] + H[:, :, 2, 0], H[:, :, 0, 1] + H[:, :, 1, 0]], axis=2) #(e, p, 6, m)
+        np.add.at(strains, E.ravel(), voigt.reshape(-1, 6, nModes))
+    strains /= np.maximum(count, 1.)[:, None, None]
+    return (strains, count)
+
+
 def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', nodeNumberList=()):
     """compute current (max, min, ...) value for chosen ObjectFFRFreducedOrder object (CMSobject) with exu.OutputVariableType. The function operates on nodal values. This is a helper function, which can be used to conveniently compute output quantities of the CMSobject efficiently and to use it in sensors
 
@@ -1415,11 +1455,13 @@ class _CMSMixin:
                                    outputVariableType='OutputVariableType.StressLocal',
                                    numberOfThreads=1):
         """compute special stress or strain modes in order to enable visualization of stresses and strains in ObjectFFRFreducedOrder;
+        the linearized strains at the mesh nodes, averaged over the elements of a node: constant in a Tet4, from the quadratic
+        shape functions at the ten nodes of a Tet10;
 
         Args:
             material: the material for the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; not needed for strains
             outputVariableType: specify either exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal as the desired output variables
-            numberOfThreads: if numberOfThreads=1, it uses single threaded computation; if numberOfThreads>1, it uses the multiprocessing pools functionality, which requires that all code in your main file must be encapsulated within an if clause "if __name__ == '__main__':", see examples; if numberOfThreads==-1, it uses all threads/CPUs available
+            numberOfThreads: for Tet4 only (Tet10 computes all modes at once); if numberOfThreads=1, it uses single threaded computation; if numberOfThreads>1, it uses the multiprocessing pools functionality, which requires that all code in your main file must be encapsulated within an if clause "if __name__ == '__main__':", see examples; if numberOfThreads==-1, it uses all threads/CPUs available
 
         Returns:
             post processing modes are stored in FEMinterface in local variable postProcessingModes as a dictionary, where 'matrix' represents the modes and 'outputVariableType' stores the type of mode as a OutputVariableType
@@ -1444,8 +1486,6 @@ class _CMSMixin:
         if 'matrix' not in self.modeBasis:
             raise ValueError('ComputePostProcessingModes(...): modeBasis needs to be computed in FEMinterface prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
             
-        #the linear tetrahedra of the corners; of a Tet10, its first four nodes (#3528)
-        elemList = self.elements[0]['Tet4'] if 'Tet4' in self.elements[0] else self.elements[0]['Tet10'][:, :4]
         modes = self.modeBasis['matrix']
         nModes = modes.shape[1]
         stressModes = np.zeros((nNodes, 6*nModes)) #add up nodal stresses
@@ -1455,6 +1495,19 @@ class _CMSMixin:
             if not computeStrains:
                 raise ValueError('ComputePostProcessingModes: if material=0, outputVariableType must be StrainLocal')
         material = _KirchhoffMaterialOf(material, 'ComputePostProcessingModes')
+
+        if 'Tet4' not in self.elements[0]: #Tet10: the quadratic shape functions at all ten nodes, all modes at once
+            (strains, count) = _Tet10NodalStrainModes(nodes, np.array(self.elements[0]['Tet10']), modes)
+            if np.any(count == 0):
+                exu.diagnostics.Warn('FEM.nodeAveraging', 'Compute stress/strain modes: ' + str(int(np.sum(count == 0)))
+                                     + ' nodes are not connected to elements; their stresses and strains are zero')
+            if not computeStrains:
+                strains = np.einsum('jk,nkm->njm', material.elasticityTensor, strains)
+            self.postProcessingModes = {'matrix': strains.transpose(0, 2, 1).reshape(nNodes, 6*nModes),
+                                        'outputVariableType': outputVariableType}
+            return
+
+        elemList = self.elements[0]['Tet4']
 
         showProgress = False
         if nModes*nNodes > 10000:

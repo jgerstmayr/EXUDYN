@@ -6967,6 +6967,10 @@ docs/dev/design/surfaceMarkers.md section 7.3 (B3).
 
 CLOSED 2026-11-26 (#3744): InterfaceQuadrature in FEM/CMS.py - polygons by ear clipping with a one- or three-point rule, circles, ellipses and tubes in polar Gauss points; in interfaceLayerTest.py the moments of a rectangle exact. [log](exudynRevisionLog2026c.md#rg24-3-5)
 
+#### **CLOSED_RG24.3.6** The stresses of the joined C profile: ComputePostProcessingModes for Tet10 from the quadratic shape functions; the viewer of interfaceJointFFRFTest at scale 1 (#3748)
+
+CLOSED 2026-11-26 (#3748): the Tet10 stress modes before used the corner tetrahedra (zero at the midside nodes, about half the stress in a one-element wall); now exact for quadratic fields, a reduced half against ObjectSolidFEM to 4-5 digits; the test checks the von Mises stresses at L/4 and 3L/4 against the one body (0.25 %). deformationScaleFactor scales the deformation of a reduced body relative to its frame, so the scaled viewer showed a shift at the cut. [log](exudynRevisionLog2026c.md#rg24-3-6)
+
 ### **CLOSED_RG24.4** The surface geometry in C++ (EGeometry::Surface): rectangular patches of the analytic types and Bezier, derivatives to the second order, normals, boxes, the closest point; in cUtilities, tested
 
 docs/dev/design/surfaceMarkers.md sections 4.3, 5.

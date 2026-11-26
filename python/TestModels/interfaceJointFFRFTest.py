@@ -7,9 +7,10 @@
 #           clamped half reduced and joined to the loaded half as geometrically nonlinear ObjectSolidFEM; and a rigid
 #           body joined to the end of the reduced half. Static: a small moment (linear range) and a large one (a twist
 #           of about 0.3 rad), the joint against the one body, the multipliers against the moment; dynamic: a moment
-#           step, the twist of the joined bodies against the one reduced body. The result is the sum of the twists over
-#           that of the one reduced body, of the dynamic difference and of the torques over the moment, plus the number
-#           of failed checks.
+#           step, the twist of the joined bodies against the one reduced body. The von Mises stresses inside both halves
+#           (stress modes of the reduced bodies, the stresses of ObjectSolidFEM) against those of the one body. The
+#           result is the sum of the twists and stresses over those of the one reduced body, of the dynamic difference
+#           and of the torques over the moment, plus the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-26
@@ -40,6 +41,7 @@ material = MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=
 nEigenModes = 8                      #per reduced body
 fields = 3                           #the degree of the interface fields of FlexibleIE
 FlexibleIE = HCBstaticModeSelection.FlexibleIE
+stressBodies = []                    #(body, fem) of the model at hand, for the stresses
 
 def CProfile(length, cellsX, x0=0.):
     """a C profile along x, open towards +y: the web y in [0, t], z in [0, 4t], the flanges z in [0, t] and [3t, 4t],
@@ -98,6 +100,7 @@ def Settings(endTime=1, steps=4):
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.show.statistics = False
     settings.solution.file.write = False
+    settings.solution.storeInternal = not testIsActive
     settings.solution.sensors.writePeriod = endTime/200
     return settings
 
@@ -108,9 +111,20 @@ def HalfA(mbs):
     cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
     femA.ComputeHurtyCraigBamptonModes([cutA], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False,
                                        boundaryNodesWeights=[femA.GetNodeWeightsFromSurfaceAreas(cutA)], interfaceFields=fields)
+    femA.ComputePostProcessingModes(material)
     bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
     FixFrame(mbs, bodyA)
+    stressBodies.append((bodyA['oFFRFreducedOrder'], femA))
     return InterfaceMarker(mbs, bodyA['oFFRFreducedOrder'], femA, cutA)
+
+def VonMisesInPlane(mbs, x):
+    """the mean von Mises stress at the mesh nodes in the plane x of the bodies of stressBodies"""
+    values = []
+    for (body, fem) in stressBodies:
+        for node in fem.GetNodesInPlane([x, 0, 0], [1, 0, 0]):
+            (xx, yy, zz, yz, xz, xy) = mbs.GetObjectOutputSuperElement(body, exu.OutputVariableType.StressLocal, node)
+            values.append(np.sqrt(0.5*((xx - yy)**2 + (yy - zz)**2 + (zz - xx)**2) + 3*(yz**2 + xz**2 + xy**2)))
+    return np.mean(values)
 
 #the one reduced body, or two reduced bodies joined at the cut ('joint' or 'springDamper'), or the reduced half joined
 #to the half as ObjectSolidFEM ('solid'); the end marker carries the moment
@@ -118,14 +132,17 @@ def Model(moment, kind, dynamic=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     oJoint = None
+    stressBodies.clear()
     if kind == 'one':
         fem = CProfile(L, cells)
         Clamped(fem)
         end = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
         fem.ComputeHurtyCraigBamptonModes([end], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False,
                                           boundaryNodesWeights=[fem.GetNodeWeightsFromSurfaceAreas(end)], interfaceFields=fields)
+        fem.ComputePostProcessingModes(material)
         body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, body)
+        stressBodies.append((body['oFFRFreducedOrder'], fem))
         mEnd = EndMarker(mbs, body['oFFRFreducedOrder'], fem, L)
     else:
         (mA, _) = HalfA(mbs)
@@ -133,13 +150,16 @@ def Model(moment, kind, dynamic=False):
         (cutB, endB) = (femB.GetNodesInPlane([L/2, 0, 0], [1, 0, 0]), femB.GetNodesInPlane([L, 0, 0], [1, 0, 0]))
         if kind == 'solid':
             [oSolid, _] = CreateSolidFEM(mbs, femB, material)
+            stressBodies.append((oSolid, femB))
             (mB, _) = InterfaceMarker(mbs, oSolid, femB, cutB, exu.MarkerRotationMode.BestFit)
             mEnd = EndMarker(mbs, oSolid, femB, L, exu.MarkerRotationMode.BestFit)
         else:
             femB.ComputeMassAndStiffnessMatrices(material)
             femB.ComputeHurtyCraigBamptonModes([cutB, endB], nEigenModes, computationMode=FlexibleIE, interfaceFields=fields,
                                                boundaryNodesWeights=[femB.GetNodeWeightsFromSurfaceAreas(cutB), femB.GetNodeWeightsFromSurfaceAreas(endB)])
+            femB.ComputePostProcessingModes(material)
             bodyB = ObjectFFRFreducedOrderInterface(femB).AddObjectFFRFreducedOrder(mbs)
+            stressBodies.append((bodyB['oFFRFreducedOrder'], femB))
             (mB, _) = InterfaceMarker(mbs, bodyB['oFFRFreducedOrder'], femB, cutB)
             mEnd = EndMarker(mbs, bodyB['oFFRFreducedOrder'], femB, L)
         if kind == 'springDamper':
@@ -152,15 +172,16 @@ def Model(moment, kind, dynamic=False):
     if not dynamic:
         mbs.SolveStatic(Settings(steps=10 if moment > 1e4 else 1))
         torque = mbs.GetObjectOutput(oJoint, exu.OutputVariableType.TorqueLocal) if oJoint is not None else None
-        return (TwistAngle(mbs, mEnd), torque)
+        if not testIsActive and moment > 1e4 and kind != 'springDamper': #the twist of 0.3 rad, drawn as computed: the
+            #deformationScaleFactor would scale the deformation of a reduced body relative to its frame, not the motion
+            #of the frame, so the halves would appear shifted against each other at the cut
+            SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
+            SC.visualizationSettings.contour.outputVariableComponent = -1 #von Mises
+            mbs.SolutionViewer()
+        return (TwistAngle(mbs, mEnd), torque, [VonMisesInPlane(mbs, x) for x in [L/4, 3*L/4]])
     sensor = mbs.AddSensor(SensorMarker(markerNumber=mEnd, outputVariableType=exu.OutputVariableType.Rotation, storeInternal=True))
     mbs.Assemble()
     mbs.SolveDynamic(Settings(endTime=0.02))
-    if not testIsActive and kind == 'joint': #the joined bodies, the deformation scaled
-        SC.visualizationSettings.bodies.deformationScaleFactor = 100
-        SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.DisplacementLocal
-        SC.visualizationSettings.contour.outputVariableComponent = -1
-        mbs.SolutionViewer()
     return mbs.GetSensorStoredData(sensor)[:, 1]
 
 #a rigid body joined to the end of the reduced half: the fields of the cut held at zero, so the half is stiffer than
@@ -179,14 +200,16 @@ def RigidEnd(moment):
             mbs.GetObjectOutput(oJoint, exu.OutputVariableType.Coordinates))
 
 results = {}
+stresses = {}
 torques = []
 for moment in [1e3, 4e5]:
-    (one, _) = Model(moment, 'one')
-    exu.Print('moment %.0e: the twist of the one reduced body %.6f' % (moment, one))
+    (one, _, stressOne) = Model(moment, 'one')
+    exu.Print('moment %.0e: the twist of the one reduced body %.6f, the von Mises stress at L/4 and 3L/4 %.4e, %.4e' % (moment, one, *stressOne))
     for kind in ['joint', 'springDamper', 'solid']:
-        (twist, torque) = Model(moment, kind)
+        (twist, torque, stress) = Model(moment, kind)
         results[(moment, kind)] = twist/one
-        exu.Print('  %-14s twist over the one body %.5f' % (kind, results[(moment, kind)]))
+        stresses[(moment, kind)] = np.array(stress)/stressOne
+        exu.Print('  %-14s twist over the one body %.5f, stresses over the one body %.5f, %.5f' % (kind, results[(moment, kind)], *stresses[(moment, kind)]))
         if torque is not None:
             torques.append(torque[0]/moment)
             #the torque of the rotation equations about x carries the moment; the fields take a little of it at large twist
@@ -198,6 +221,9 @@ for moment in [1e3, 4e5]:
     Check(abs(results[(moment, 'joint')] - 1) < 0.01, 'the joined bodies against the one body, moment ' + str(moment))
     Check(abs(results[(moment, 'joint')]/results[(moment, 'springDamper')] - 1) < 2e-3, 'the joint against the stiff spring-damper, moment ' + str(moment))
     Check(abs(results[(moment, 'solid')] - 1) < 0.01, 'the reduced half joined to the solid half, moment ' + str(moment))
+#the stresses inside both halves against those of the one body
+for (moment, kind) in stresses:
+    Check(np.max(np.abs(stresses[(moment, kind)] - 1)) < 0.01, 'the stresses of ' + kind + ', moment ' + str(moment))
 
 #the rigid end: zero fields at the cut, the torque of the joint the moment
 (twistRigid, torqueRigid, fieldsRigid) = RigidEnd(1e3)
@@ -214,7 +240,7 @@ exu.Print('dynamic: the twist of the joined bodies differs from the one body by 
 Check(difference < 0.1, 'the dynamic twist of the joined bodies')
 
 exu.Print('failed checks:', failed)
-u = sum(results.values()) + difference + sum(torques) + twistRigid/twistHalf + failed
+u = sum(results.values()) + sum(np.sum(s) for s in stresses.values()) + difference + sum(torques) + twistRigid/twistHalf + failed
 exu.Print('solution of interfaceJointFFRFTest=', u)
 exu.sys['testResult'] = u
 exu.sys['testTolerance'] = 1e-8 #stiff springs condition the solves

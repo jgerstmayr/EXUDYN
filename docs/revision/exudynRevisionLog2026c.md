@@ -8134,6 +8134,27 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   and against 201 x 201 samples on the quintic patch and the ellipsoid, bounded at an edge and a corner, over the four
   quarters of a cylinder, none out of reach; ten kinds of wrong data refused.
 
+<a id="rg24-3-6"></a>
+### RG24.3.6 — the stresses of the joined C profile (2026-11-26, #3748)
+
+- Maintainer: the SolutionViewer of `interfaceJointFFRFTest.py` needs `solution.storeInternal` (added); the static
+  solution showed a transverse shift between the bodies; stresses wanted, for validation.
+- The shift is the drawing, not the solution: the cut nodes of both halves agree in the real configuration to 9e-7 m
+  (1.5 percent of the displacement there). `bodies.deformationScaleFactor` (100 in the viewer) scales the deformation
+  of a reduced body relative to its frame, not the motion of the frame; the clamped half A has a fixed frame, the frame
+  of B moves 3.2e-5 m in $y$ with the twist (the shear centre of the C profile), so drawn scaled the halves part at the
+  cut. The viewer now shows the static twist of 0.3 rad at scale 1 with the von Mises stress, for the joint and the
+  solid half.
+- `ObjectSolidFEM` has its stresses; the reduced bodies need stress modes. `ComputePostProcessingModes` took the corner
+  tetrahedra of a Tet10 (#3528): zero at the mid nodes, constant in an element - in the one-element wall about half
+  the stress of the solid half (mean von Mises 2.45e6 against 4.66e6 at the corner nodes of $x = 0.9$). Now the
+  linearized strains of the quadratic shape functions at the ten nodes, averaged at the nodes, all modes in one
+  `einsum` per chunk of elements (0.0 s instead of 1.5 s for 38 modes); exact for a quadratic displacement field
+  (2e-15). The reduced half B and the solid half B agree to 4-5 digits; the level fits $\sqrt{3} M t/J$ = 5.2e6 Pa of
+  the thin-walled open section.
+- The test: the mean von Mises stress at the nodes of $x = L/4$ and $3L/4$ of the joint, the spring-damper and the
+  solid half against the one body, 1.0025 and 1.0021 (both moments; the solid half at the large twist 1.0024, 1.0012).
+
 <a id="rg24-3-5"></a>
 ### RG24.3.5 — exudyn.FEM.InterfaceQuadrature (2026-11-26, #3744)
 

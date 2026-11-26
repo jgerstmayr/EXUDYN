@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 864 | 1.13.933 |
+| 1.13 | Newborn | 865 | 1.13.934 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.934** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputePostProcessingModes: the stresses and strains of Tet10 meshes from the quadratic shape functions (#3748)
+  - description: For Tet10 meshes, FEMinterface.ComputePostProcessingModes used the corner tetrahedra only: the midside nodes got zero stress and the linear variation within an element was lost, so in the one-element wall of the C profile of interfaceJointFFRFTest.py the stresses of the reduced bodies were about half of those of ObjectSolidFEM. The Tet10 path evaluates the linearized strains of the quadratic shape functions at the ten nodes of each element, averaged at the nodes, for all modes at once (numpy only); exact for a quadratic displacement field, and the stresses of a reduced half agree with ObjectSolidFEM to 4-5 digits. interfaceJointFFRFTest.py computes the stress modes and checks the von Mises stresses inside both halves against the one body, and its SolutionViewer shows the large twist at scale 1 with the von Mises stress (bodies.deformationScaleFactor scales the deformation of a reduced body relative to its frame, not the motion of its frame, which made the halves look shifted at the cut); solution.storeInternal set for the viewer.
+  - **notes:** FEMinterface.ComputePostProcessingModes computes the stresses and strains of Tet10 meshes from the quadratic shape functions at the ten nodes of each element, averaged at the nodes, for all modes at once; before, the corner tetrahedra gave zero at the mid nodes and lost the variation within an element. The stresses of a reduced body agree with ObjectSolidFEM on the same mesh; interfaceJointFFRFTest.py checks the stresses of the joined C profile and shows the twist with the von Mises stress.
+  - date resolved: **2026-11-26 15:18**, date raised: 2026-11-26
 - **1.13.933** `FIX` `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Linux build fails: BeamSectionGeometry is not declared in VisualizationItemHelpers.h (#3747)
   - description: g++ (the Linux wheels, the GitLab sanitizer job, a WSL build) stops in CSensor.cpp and CMarkerKinematicTreeRigid.cpp: UpdateGraphicsBeam3D uses BeamSectionGeometry, a name that does not depend on the template parameters, so g++ needs its declaration where the template is defined; MSVC looks it up only at instantiation. VisualizationItemHelpers.h now includes Main/StructuralElementsDataStructures.h; all 172 sources pass g++ -fsyntax-only in WSL.
   - **notes:** The Linux build compiles again: the 3D beam drawing declared the section geometry only for MSVC.

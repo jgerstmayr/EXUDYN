@@ -1,0 +1,17 @@
+{
+  "number": 3748,
+  "title": "ComputePostProcessingModes: the stresses and strains of Tet10 meshes from the quadratic shape functions",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "For Tet10 meshes, FEMinterface.ComputePostProcessingModes used the corner tetrahedra only: the midside nodes got zero stress and the linear variation within an element was lost, so in the one-element wall of the C profile of interfaceJointFFRFTest.py the stresses of the reduced bodies were about half of those of ObjectSolidFEM. The Tet10 path evaluates the linearized strains of the quadratic shape functions at the ten nodes of each element, averaged at the nodes, for all modes at once (numpy only); exact for a quadratic displacement field, and the stresses of a reduced half agree with ObjectSolidFEM to 4-5 digits. interfaceJointFFRFTest.py computes the stress modes and checks the von Mises stresses inside both halves against the one body, and its SolutionViewer shows the large twist at scale 1 with the von Mises stress (bodies.deformationScaleFactor scales the deformation of a reduced body relative to its frame, not the motion of its frame, which made the halves look shifted at the cut); solution.storeInternal set for the viewer.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 15:18",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "FEMinterface.ComputePostProcessingModes computes the stresses and strains of Tet10 meshes from the quadratic shape functions at the ten nodes of each element, averaged at the nodes, for all modes at once; before, the corner tetrahedra gave zero at the mid nodes and lost the variation within an element. The stresses of a reduced body agree with ObjectSolidFEM on the same mesh; interfaceJointFFRFTest.py checks the stresses of the joined C profile and shows the twist with the von Mises stress.",
+  "resolvedInVersion": "1.13.934"
+}

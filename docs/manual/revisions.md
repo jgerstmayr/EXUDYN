@@ -298,6 +298,12 @@ NGsolve import $A/4$ of each face from its split into 4 flat triangles. Models w
 `MarkerSuperElementRigid` on a Tet10 interface change: a cantilever under an end moment by these weights rotates its
 end face as the beam to 0.2 percent instead of 5 percent.
 
+**The stresses of Tet10 meshes in reduced bodies** (#3748): `FEMinterface.ComputePostProcessingModes` evaluates the
+strains of the quadratic shape functions at the ten nodes of each Tet10, averaged at the nodes, and computes all modes
+at once. Before, it took the corner tetrahedra: the mid nodes had zero stress and the variation within an element was
+lost - in a wall of one element, about half the stress. The stresses of a reduced body now agree with those of
+`ObjectSolidFEM` on the same mesh; stress and strain contours of Tet10 models of `ObjectFFRFreducedOrder` change.
+
 **`ComputeHurtyCraigBamptonModes` checks its weights** (#3722): `boundaryNodesWeights` that do not fit
 `boundaryNodesList` raise a ValueError; the check never ran, and wrong weights failed later with an IndexError or gave
 wrong modes.
