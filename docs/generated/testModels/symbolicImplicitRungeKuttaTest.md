@@ -11,14 +11,14 @@ You can view and download this file on Github: [symbolicImplicitRungeKuttaTest.p
 # This is an EXUDYN example
 #
 # Details:  SolveImplicitRungeKutta of exudyn.symbolics.advancedSolvers (#3244, #3246, #3247), the Lobatto and Radau
-#           methods for index-3 constraints: on a pendulum, LobattoIIIA4 and LobattoIIIC4-GGL of order 4 in the
+#           methods for index-3 constraints: on a pendulum, LobattoIIIA4 and LobattoIIIC4GGL of order 4 in the
 #           positions and velocities, Radau3 of order 3, all of order 2 in the accelerations and the multiplier, Radau5
 #           of order 5 and 3 (#3318), the
 #           constraints on both levels kept; the methods agree with fine steps, and the 2-stage Lobatto IIIA with GGL is
 #           SolveTrapezoidalGGL; on a slider crank of rigid bodies on the joints of UserItemCreator, LobattoIIIA4 of order
 #           4 against mbs.SolveDynamic with fine steps, and the automatic step size by the error estimate of the order of
 #           the method, its error of the size of the tolerance; on a pendulum with a mass on a stiff spring at its bob,
-#           LobattoIIIC4-GGL and Radau3 damp the fast oscillation of the spring at a step of h omega = 70, LobattoIIIA4
+#           LobattoIIIC4GGL and Radau3 damp the fast oscillation of the spring at a step of h omega = 70, LobattoIIIA4
 #           keeps it and the energy at a smaller step. ODE1 coordinates beside the pendulum of the order of each method,
 #           data coordinates of a bouncing ball by the post-Newton step against SolveGeneralizedAlpha (#3253), and the
 #           simple error estimate errorEstimate='oneStep' with more steps.
@@ -70,7 +70,7 @@ difference = max(np.max(np.abs(SolveImplicitRungeKutta(pendulum, Settings(800 if
                  for method in implicitRungeKuttaMethods)
 Check(difference < 1e-7, 'the methods with fine steps (Radau3 of order 3): ' + str(difference))
 u = 0
-expected = {'LobattoIIIA4': [3.8, 3.8, 1.8, 1.8], 'LobattoIIIC4-GGL': [3.5, 3.8, 1.8, 1.8], 'Radau3': [2.8, 2.8, 1.8, 1.8],
+expected = {'LobattoIIIA4': [3.8, 3.8, 1.8, 1.8], 'LobattoIIIC4GGL': [3.5, 3.8, 1.8, 1.8], 'Radau3': [2.8, 2.8, 1.8, 1.8],
             'Radau5': [4.8, 4.8, 2.8, 2.8]}
 for variant in implicitRungeKuttaMethods:
     errors = []
@@ -170,7 +170,7 @@ energy0 = Energy(*stiff.InitialState())
 settings = Settings(40, 2.)
 settings.timeIntegration.newton.relativeTolerance = 1e-8 #the residual of the stiff spring is not below 1e-13
 settings.timeIntegration.newton.absoluteTolerance = 1e-10
-for method in ['LobattoIIIC4-GGL', 'Radau3']:
+for method in ['LobattoIIIC4GGL', 'Radau3']:
     result = SolveImplicitRungeKutta(stiff, settings, method) #h omega = 70
     stretch = cMath.norm(result['q'][-1][2:] - result['q'][-1][:2])
     energyLost = energy0 - Energy(result['q'][-1], result['q_t'][-1])

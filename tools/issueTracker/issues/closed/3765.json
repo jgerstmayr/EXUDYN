@@ -2,10 +2,14 @@
   "number": 3765,
   "title": "The Lobatto IIIC method of order 4 has two names",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "LOW",
   "description": "The same method is called LobattoIIIC4-GGL in Python (exudyn.symbolics advancedSolvers.implicitRungeKuttaMethods) and LobattoIIIC4GGL in C++; one name for both, the other accepted with a deprecation.",
   "dateRaised": "2026-11-26",
-  "deadline": "2027-05-25"
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-27 00:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "SolveImplicitRungeKutta of exudyn.symbolics.advancedSolvers takes the method LobattoIIIC4GGL, the name of the C++ solver DynamicSolverType.LobattoIIIC4GGL; LobattoIIIC4-GGL, in no release, is gone.",
+  "resolvedInVersion": "1.13.968"
 }

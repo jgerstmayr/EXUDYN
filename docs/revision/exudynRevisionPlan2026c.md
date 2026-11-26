@@ -53,19 +53,14 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 
 The title of each says what it does; the sentence after it, why it comes now.
 
-1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
-   release around the end of November 2026, before the removal date of #3361. **The way to the release and to the plan
-   1.15** (maintainer 2026-11-25): RG22, RG23 and RG24 resolved as far as possible, the FlexBodyDemo examples exist,
-   then the cleanup (RG1.5), the README (RG1.6), the closing of this plan with the revised revisions.md (RG1.7) and the
-   transition to exudynRevisionPlan1.15.md (RG1.8).
-2. **The next steps of RG22** - the materials, the single tetrahedron, the mesh object, thermal expansion, mean
-   dilatation, J2 plasticity (also at unloading), generalized Maxwell viscoelasticity, the surface pressure and a
-   plasticity example exist, and MarkerSuperElementRigid on large rotations is decided and studied; the outputs,
-   the distributed loads and the user material law MaterialSolidUser too; open: the rest of the
-   materials (RG22.3: the sections exist (classes, sectionData, generators, helpers of exudyn.materials), FEMinterface, the heat equation; the standard materials exist). The FEM module is done for 1.14: a package, the matrices from ObjectSolidFEM, the Tet10 interface weights, the material items; the interface elements FlexibleIE and PolynomialIE, the interface marker, its spring-damper and its joint exist.
-3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
-   after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one. The surfaces (RG24): the interface spring-damper and joint of reduced bodies, exudyn.cUtilities.Surface, MarkerRigidSurface and ObjectContactSphereSurface exist, and the sphere contact works on plates and meshes (MarkerPlateSurface, MarkerSuperElementSurface); RG24.7 and RG24.8 go to the plan 1.15.
+1. **The release 1.14** (maintainer 2026-11-25): the work of RG22, RG23 and RG24 for 1.14 and the FlexBodyDemo examples
+   are done, the cleanup review too; now the revised revisions.md (RG1.7), the README with the highlights of 1.14
+   (RG1.6), the minor version bump with the maintainer's approval, the release, then the closing of this plan into its
+   log together with the transition to exudynRevisionPlan1.15.md (RG1.7, RG1.8).
+2. **What goes to the plan 1.15**: the open steps of RG22, RG23 and RG24 to groups 15 and 17 (the design notes
+   materials.md, FEMredesign.md, curveMarkers.md and surfaceMarkers.md hold their open items), RG23.10.3 (the removal
+   of ObjectJointSliding and MarkerBodyBeamShape), RG11.15 (the ROS examples), the issues of the triage in RG1.8.
+3. **The removal date of #3361** (2027-01-01) - the release before it.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -74,7 +69,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 <!-- planManager: begin open steps - generated by docs/revision/planManager.py update, do not edit -->
 - **RG1** Release and publication
-  - RG1.5 Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools (1 open sub-step)
   - RG1.6 Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
   - RG1.7 Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
   - RG1.8 The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 MultiContact), the closed ones in the log
@@ -121,7 +115,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 <!-- planManager: begin groups table - generated by docs/revision/planManager.py update, do not edit -->
 | group | status | open steps | title |
 |---|---|---|---|
-| RG1 | OPEN | 5 | Release and publication |
+| RG1 | OPEN | 3 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
@@ -158,7 +152,7 @@ CLOSED 2026-11-09, not needed (maintainer 2026-11-09): the existing tags are suf
 CLOSED 2026-10-17, not needed (maintainer: the internal GitLab repository with the branch v2-dev is where the internal
 development happens).
 
-### **OPEN_RG1.5** Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools
+### **CLOSED_RG1.5** Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools
 
 Maintainer 2026-11-25: a general cleanup as a step of its own, just before the release - after the last feature
 commit, before the README (RG1.6) and the closing of the plan. What is found is fixed or raised as an issue; nothing new.
@@ -177,6 +171,16 @@ commit, before the README (RG1.6) and the closing of the plan. What is found is 
 - The deprecations with a removal date up to the release done (`git grep` the dates).
 
 Reviewed 2026-11-26: what was found is fixed or raised as RG1.5.1 to RG1.5.6 (#3759-#3764); the step stays open with them. [log](exudynRevisionLog2026c.md#rg1-5)
+
+CLOSED 2026-11-27: the review done, what it found fixed in RG1.5.1 to RG1.5.7. [log](exudynRevisionLog2026c.md#rg1-5)
+
+CLOSED 2026-11-27: the review done, what it found fixed in RG1.5.1 to RG1.5.7. [log](exudynRevisionLog2026c.md#rg1-5)
+
+CLOSED 2026-11-27: the review done, what it found fixed in RG1.5.1 to RG1.5.7. [log](exudynRevisionLog2026c.md#rg1-5)
+
+x
+
+CLOSED 2026-11-27: the review done, what it found fixed in RG1.5.1 to RG1.5.7. [log](exudynRevisionLog2026c.md#rg1-5)
 
 #### **CLOSED_RG1.5.1** Issue numbers out of the item and structure descriptions
 
@@ -214,9 +218,11 @@ CLOSED 2026-11-26 (#3763). [log](exudynRevisionLog2026c.md#rg1-5-1)
 
 CLOSED 2026-11-26 (#3764). [log](exudynRevisionLog2026c.md#rg1-5-1)
 
-#### **OPEN_RG1.5.7** Found in the review: the two names of the Lobatto IIIC4 method, the two helpers of the elastic parameters, mbs.DeleteMaterial of a used material
+#### **CLOSED_RG1.5.7** Found in the review: the two names of the Lobatto IIIC4 method, the two helpers of the elastic parameters, mbs.DeleteMaterial of a used material
 
 #3765, #3766, #3767: found while the design notes moved into the internals.
+
+CLOSED 2026-11-27 (#3765, #3766, #3767). [log](exudynRevisionLog2026c.md#rg1-5-7)
 
 ### **OPEN_RG1.6** Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
 
@@ -4124,6 +4130,8 @@ CLOSED 2026-11-08 (#3367): the analysis and the recommendation of a class FlatAr
 ### **OPEN_RG11.15** The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 
 #2511. Maintainer 2026-11-26: done under Misc in 1.14.
+
+Maintainer 2026-11-27: checked and possibly ported after 1.14; goes to group 11 of the plan 1.15 with RG1.8.
 
 ## **OPEN_RG12** Symbolic
 

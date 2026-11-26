@@ -2862,7 +2862,7 @@ The class **MainSystem** has the following **functions and structures** regardin
     'damping': {'lawType': 'DampingRayleigh', 'alpha': 0, 'beta': 1e-4}})
   ```
 
-- **`DeleteMaterial(materialNumber)`**: delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names follow
+- **`DeleteMaterial(materialNumber)`**: delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names and the objects that use them follow; a material that an object uses is not deleted (a ValueError)
 
   *Example*:
 

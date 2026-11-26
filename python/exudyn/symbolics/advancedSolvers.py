@@ -358,7 +358,7 @@ def _QuadratureError(points, b, stageValues):
 
 
 #the methods of SolveImplicitRungeKutta: (tableau, where the constraints are)
-implicitRungeKuttaMethods = {'LobattoIIIA4': ('LobattoIIIA', 'end'), 'LobattoIIIC4-GGL': ('LobattoIIIC', 'GGL'),
+implicitRungeKuttaMethods = {'LobattoIIIA4': ('LobattoIIIA', 'end'), 'LobattoIIIC4GGL': ('LobattoIIIC', 'GGL'),
                              'Radau3': ('RadauIIA', 'end'), 'Radau5': ('RadauIIA5', 'end')}
 
 
@@ -619,7 +619,7 @@ def SolveImplicitRungeKutta(system, simulationSettings=None, method='LobattoIIIA
       the velocity constraints at the end of the step only and a multiplier per stage after the start, the one of the
       start that of the end of the previous step; of order 4 in q and v, without numerical damping, it keeps the
       energy - the simplest form that solves index 3 directly;
-    - 'LobattoIIIC4-GGL': Lobatto IIIC, the stages at the same times, the first implicit as well, with the constraints
+    - 'LobattoIIIC4GGL': Lobatto IIIC, the stages at the same times, the first implicit as well, with the constraints
       and the velocity constraints at each stage and its positions moved onto the constraints by a multiplier mu (the
       GGL stabilization, as SolveTrapezoidalGGL); of order 4 in q and v, L-stable: it damps fast modes, also with steps
       of 70/omega of the mode;
@@ -651,7 +651,7 @@ def SolveImplicitRungeKutta(system, simulationSettings=None, method='LobattoIIIA
     Args:
         system: the system, a SymbolicSystemBase
         simulationSettings: exudyn.SimulationSettings; None: the defaults
-        method: 'LobattoIIIA4', 'LobattoIIIC4-GGL', 'Radau3' or 'Radau5'
+        method: 'LobattoIIIA4', 'LobattoIIIC4GGL', 'Radau3' or 'Radau5'
         errorEstimate: 'twoSteps' (the default) or 'oneStep', the error estimate of the automatic step size
 
     Returns:

@@ -1184,7 +1184,7 @@ class MainSystem:
         ...
     @overload
     def DeleteMaterial(self, materialNumber: MaterialIndex) -> None: 
-        """Delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names follow.
+        """Delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names and the objects that use them follow; a material that an object uses is not deleted (a ValueError).
         
         Examples:
             mbs.DeleteMaterial(materialNumber=0)

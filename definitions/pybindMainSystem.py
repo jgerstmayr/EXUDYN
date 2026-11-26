@@ -922,7 +922,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='AddMaterial', cName='PyAddMateri
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='DeleteMaterial', cName='PyDeleteMaterial',
-                                description="delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names follow",
+                                description="delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names and the objects that use them follow; a material that an object uses is not deleted (a ValueError)",
                                 argList=['materialNumber'],
                                 argTypes=['MaterialIndex'],
                                 example = "mbs.DeleteMaterial(materialNumber=0)",

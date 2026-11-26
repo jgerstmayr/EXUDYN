@@ -2790,6 +2790,19 @@ void MainSystem::PyDeleteMaterial(const py::object& materialNumber)
 {
 	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true);
 	Index n = MaterialNumber(materialNumber, "MainSystem::DeleteMaterial");
+	//a material that an object uses is not deleted; the objects on the materials after it take their new numbers
+	auto& mainObjects = mainSystemData.GetMainObjects();
+	ArrayIndex objectMaterials(mainObjects.NumberOfItems()); //the material number of each object, or InvalidIndex
+	for (Index i = 0; i < mainObjects.NumberOfItems(); i++)
+	{
+		objectMaterials[i] = EXUstd::InvalidIndex;
+		py::dict d = mainObjects[i]->GetDictionary();
+		if (!d.contains("materialNumber")) { continue; }
+		objectMaterials[i] = EPyUtils::ItemIndexFromPython<MaterialIndex>(d["materialNumber"]);
+		CHECKandTHROW(objectMaterials[i] != n, ("MainSystem::DeleteMaterial: material " + EXUstd::ToString(n)
+			+ " is used by object " + EXUstd::ToString(i) + " ('" + mainObjects[i]->GetName()
+			+ "'); give the object another material first, or delete it").c_str(), ExudynValueError);
+	}
 	SystemHasChanged();
 	auto& mainMaterials = mainSystemData.GetMainMaterials();
 	auto& cMaterials = GetCSystem().GetSystemData().GetCMaterials();
@@ -2802,6 +2815,13 @@ void MainSystem::PyDeleteMaterial(const py::object& materialNumber)
 		if (mainMaterials[i]->GetName() == "material" + EXUstd::ToString(i + 1))
 		{
 			mainMaterials[i]->SetName("material" + EXUstd::ToString(i));
+		}
+	}
+	for (Index i = 0; i < mainObjects.NumberOfItems(); i++)
+	{
+		if (objectMaterials[i] != EXUstd::InvalidIndex && objectMaterials[i] > n)
+		{
+			mainObjects[i]->SetParameter("materialNumber", py::cast(objectMaterials[i] - 1));
 		}
 	}
 	InteractiveModeActions();

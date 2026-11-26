@@ -17,6 +17,7 @@ from exudyn.advancedUtilities import IsValidURealInt
 from exudyn.rigidBodyUtilities import Skew
 import numpy as np
 from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
+from exudyn.materials import _MaterialValues #density, youngsModulus, poissonsRatio of a MaterialSolidBasic or its dict
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -135,7 +136,7 @@ class KirchhoffMaterial:
                     raise ValueError('KirchhoffMaterial: mesh contains material "'+mat+'" which could not be found in arg materials')
         
             for key, value in materials.items():
-                value = _ElasticParameters(value, 'KirchhoffMaterial')
+                value = _MaterialValues(value, 'KirchhoffMaterial')
                 densityDict[key] = value['density']
                 youngsModulusDict[key] = value['youngsModulus']
                 poissonsRatioDict[key] = value['poissonsRatio']
@@ -220,28 +221,13 @@ def _IsOneMaterial(material):
     {region: material}: False"""
     return not isinstance(material, dict) or 'materialType' in material or 'youngsModulus' in material
 
-def _ElasticParameters(material, functionName):
-    """the dict of density, youngsModulus and poissonsRatio of a linear elastic material: a MaterialSolidBasic item, its
-    dict, or a dict of these three values"""
-    try:
-        values = material if isinstance(material, dict) else dict(material)
-    except (TypeError, ValueError):
-        raise ValueError(functionName + ': the material must be a material item such as MaterialSolidBasic(...) or its dict, but is ' + str(material))
-    if values.get('materialType', 'SolidBasic') != 'SolidBasic':
-        raise ValueError(functionName + ': this function needs a linear elastic material, MaterialSolidBasic, but got Material'
-                         + values['materialType'])
-    missing = [key for key in ['density', 'youngsModulus', 'poissonsRatio'] if key not in values]
-    if missing:
-        raise ValueError(functionName + ': the material has no ' + ', '.join(missing))
-    return {key: values[key] for key in ['density', 'youngsModulus', 'poissonsRatio']}
-
 def _KirchhoffMaterialOf(material, functionName, fes=None):
-    """the KirchhoffMaterial of a KirchhoffMaterial, of one material (_ElasticParameters), or of {region: material} with
+    """the KirchhoffMaterial of a KirchhoffMaterial, of one material (_MaterialValues), or of {region: material} with
     the NGsolve space fes"""
     if isinstance(material, KirchhoffMaterial):
         return material
     if _IsOneMaterial(material):
-        values = _ElasticParameters(material, functionName)
+        values = _MaterialValues(material, functionName)
         return KirchhoffMaterial(values['youngsModulus'], values['poissonsRatio'], values['density'])
     if fes is None:
         raise ValueError(functionName + ': a material per region, {region: material}, needs the NGsolve space fes')
@@ -376,7 +362,7 @@ class _NGsolveMixin:
             if materials is not None or density is not None or youngsModulus is not None or poissonsRatio is not None:
                 raise ValueError('ImportMeshFromNGsolve: give either material, or materials, or density, youngsModulus and poissonsRatio')
             if _IsOneMaterial(material):
-                values = _ElasticParameters(material, 'ImportMeshFromNGsolve')
+                values = _MaterialValues(material, 'ImportMeshFromNGsolve')
                 (density, youngsModulus, poissonsRatio) = (values['density'], values['youngsModulus'], values['poissonsRatio'])
             else:
                 materials = material
@@ -395,7 +381,7 @@ class _NGsolveMixin:
                     raise ValueError('ImportMeshFromNGsolve: mesh contains material "'+mat+'" which could not be found in arg materials')
         
             for key, value in materials.items():
-                value = _ElasticParameters(value, 'ImportMeshFromNGsolve')
+                value = _MaterialValues(value, 'ImportMeshFromNGsolve')
                 densityDict[key] = value['density']
                 youngsModulusDict[key] = value['youngsModulus']
                 poissonsRatioDict[key] = value['poissonsRatio']
@@ -850,7 +836,7 @@ class _NGsolveMixin:
                 raise ValueError('CreateNonlinearFEMObjectGenericODE2NGsolve: give either material, or density, youngsModulus and poissonsRatio')
             if isinstance(material, (int, exu.MaterialIndex)):
                 material = mbs.GetMaterial(material)
-            values = _ElasticParameters(material, 'CreateNonlinearFEMObjectGenericODE2NGsolve')
+            values = _MaterialValues(material, 'CreateNonlinearFEMObjectGenericODE2NGsolve')
             (density, youngsModulus, poissonsRatio) = (values['density'], values['youngsModulus'], values['poissonsRatio'])
         elif density is None or youngsModulus is None or poissonsRatio is None:
             raise ValueError('CreateNonlinearFEMObjectGenericODE2NGsolve: give material, or density, youngsModulus and poissonsRatio')

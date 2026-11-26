@@ -2,10 +2,14 @@
   "number": 3766,
   "title": "Two helpers for the elastic parameters of a material",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "LOW",
   "description": "FEM/ngsolveInterface._ElasticParameters and materials._MaterialValues compute nearly the same from a material or from Young's modulus and Poisson's ratio; one of them should remain.",
   "dateRaised": "2026-11-26",
-  "deadline": "2027-05-25"
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-27 00:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The FEM package takes the elastic parameters of a material from one helper, that of exudyn.materials.",
+  "resolvedInVersion": "1.13.969"
 }

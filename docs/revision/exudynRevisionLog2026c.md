@@ -8082,6 +8082,17 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg1-5-7"></a>
+### RG1.5.7 — the three issues found in the review (2026-11-27, #3765-#3767)
+
+- #3765: the method key of SolveImplicitRungeKutta is LobattoIIIC4GGL, the name of the C++ solver; LobattoIIIC4-GGL
+  came after the release 1.13.6 (1.13.354) and is renamed without a deprecation.
+- #3766: FEM/ngsolveInterface.py takes materials._MaterialValues for the elastic parameters of a material; its own
+  _ElasticParameters is removed (the same checks and messages, the damping values in addition).
+- #3767: mbs.DeleteMaterial refuses a material that an object uses (ObjectSolidFEM, ObjectSolidTetrahedron: the
+  parameter materialNumber), with the object in the message, and renumbers the materialNumber of the objects on the
+  materials after it, as DeleteNode does for the nodes; materialItemsTest.py checks both.
+
 <a id="rg1-5-1"></a>
 ### RG1.5.1 to RG1.5.6 — what the review found, done (2026-11-26, #3759-#3764)
 

@@ -195,8 +195,8 @@ section 7 were measured here first.
 - **`SolveTrapezoidalGGL`** (#3242, #3243): Newton for $\ddot\qv_1$, the ODE1 velocities, $\zv_1$ and $\boldsymbol{\mu}$,
   the ODE2 rows scaled by $h^2/4$ and the algebraic columns by its inverse; of the second derivatives of the
   constraints only $(\Cm_q\dot\qv)_q$ in the Jacobian.
-- **`SolveImplicitRungeKutta`** with `implicitRungeKuttaMethods`: `'LobattoIIIA4'`, `'LobattoIIIC4-GGL'`, `'Radau3'`,
-  `'Radau5'` (in C++ `LobattoIIIC4GGL`), each a tableau and the place of its constraints, `'end'` or `'GGL'`; one stage
+- **`SolveImplicitRungeKutta`** with `implicitRungeKuttaMethods`: `'LobattoIIIA4'`, `'LobattoIIIC4GGL'`, `'Radau3'`,
+  `'Radau5'`, the names of the C++ solvers, each a tableau and the place of its constraints, `'end'` or `'GGL'`; one stage
   solver `_SolveRungeKutta` for all. A stage with a first row of zeros is the start of the step (Lobatto IIIA); with
   `'end'` a multiplier per stage after the start and the two constraint levels at the end of the step, the multiplier
   of a stage at the start that of the end of the previous step; Radau5 has the velocity constraint also at its middle

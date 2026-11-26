@@ -261,6 +261,14 @@ curve contacts, `ObjectJointCurve` on beam and superelement curves, the sliding 
 numerically; before, its Jacobian had the columns of the first patch, and Newton slowed down or failed once the body
 of the surface deformed, e.g. a heavy ball crossing the elements of a soft plate.
 
+**`mbs.DeleteMaterial` of a material in use** (#3767): a material that an object uses is not deleted (a ValueError
+names the object), and the objects on the materials after the deleted one take their new numbers; before, the object
+kept a number that pointed to another material or to none.
+
+**`SolveImplicitRungeKutta(method='LobattoIIIC4GGL')`** (#3765): the method of `exudyn.symbolics.advancedSolvers` has the
+name of the C++ solver, `DynamicSolverType.LobattoIIIC4GGL`; the name `'LobattoIIIC4-GGL'`, which no release had, is
+gone.
+
 **The surface of hexahedra points outward** (#3758): `FEMinterface.VolumeToSurfaceElements` orients the triangles of
 `Hex8` and `Hex20` elements by the sign of the volume of each element, as for the tetrahedra; before, all triangles of
 a hexahedral mesh in the node order of Abaqus C3D8 and C3D20 pointed inward, and the renderer lit their back side.

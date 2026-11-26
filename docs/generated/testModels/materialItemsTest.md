@@ -14,7 +14,7 @@ You can view and download this file on Github: [materialItemsTest.py](https://gi
 #           SolidNeoHooke, SolidMooneyRivlin, each with the density and the groups damping (DampingRayleigh) and
 #           thermalExpansion (ThermalExpansion) -,
 #           GetMaterial, GetMaterialNumber, GetMaterialDefaults, ModifyMaterial, GetMaterialParameter and
-#           SetMaterialParameter (by a path, 'damping.beta'), DeleteMaterial, the materials in a pickled system, and
+#           SetMaterialParameter (by a path, 'damping.beta'), DeleteMaterial (refused for a material in use), the materials in a pickled system, and
 #           the refusals: an unknown type, parameter or law, an invalid value, a name used twice, a changed type, an
 #           index of another kind; the classes of exudyn.itemInterface (MaterialSolidBasic, ..., LawDampingRayleigh)
 #           agree with the dictionaries of the C++ side.
@@ -28,7 +28,7 @@ You can view and download this file on Github: [materialItemsTest.py](https://gi
 
 import pickle
 import exudyn as exu
-from exudyn.itemInterface import MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh
+from exudyn.itemInterface import MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, LawDampingRayleigh, NodePoint, ObjectSolidTetrahedron
 
 failed = 0  #the number of failed checks
 def Check(condition, message):
@@ -98,6 +98,17 @@ Check(mbs.systemData.NumberOfMaterials() == 3, 'a refused material is not added'
 mbs.DeleteMaterial(steel)
 Check(mbs.systemData.NumberOfMaterials() == 2 and mbs.GetMaterial(0)['name'] == 'material0'
       and int(mbs.GetMaterialNumber('foam')) == 1, 'DeleteMaterial renumbers, the default names follow')
+
+#a material that an object uses is not deleted; an object on a material after a deleted one follows its number
+nodes = [mbs.AddNode(NodePoint(referenceCoordinates=p)) for p in [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]]
+tet = mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=nodes, materialNumber=mbs.GetMaterialNumber('foam')))
+try:
+    mbs.DeleteMaterial(mbs.GetMaterialNumber('foam'))
+except ValueError:
+    refused += 1
+mbs.DeleteMaterial(0)
+Check(mbs.systemData.NumberOfMaterials() == 1 and int(mbs.GetObjectParameter(tet, 'materialNumber')) == 0
+      and mbs.GetMaterial(0)['name'] == 'foam', 'DeleteMaterial refuses a used material, the objects follow the numbers')
 
 exu.Print('refused calls:', refused, ', failed checks:', failed)
 u = refused + failed

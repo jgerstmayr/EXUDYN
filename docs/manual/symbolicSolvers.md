@@ -36,7 +36,7 @@ Exudyn's C++ solvers, written in Python with numpy and scipy:
   stages. `'LobattoIIIA4'` (the default), Lobatto IIIA of order 4, enforces the constraints and
   the velocity constraints at the end of the step only, with a multiplier for each stage after the start: the
   simplest form that solves index-3 constraints directly; it has no numerical damping and keeps the energy.
-  `'LobattoIIIC4-GGL'`, Lobatto IIIC of order 4, enforces them at each stage, with a multiplier moving the positions
+  `'LobattoIIIC4GGL'`, Lobatto IIIC of order 4, enforces them at each stage, with a multiplier moving the positions
   onto the constraints; it damps fast modes, also where the step is 70 times longer than 1/omega of the mode.
   `'Radau3'`, Radau IIA of order 3, has the constraints as `'LobattoIIIA4'` and damps as well. These are of order 2 in
   the accelerations and multipliers. `'Radau5'`, Radau IIA with three stages, has also the velocity constraint at its

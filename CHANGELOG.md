@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 884 | 1.13.967 |
+| 1.13 | Newborn | 887 | 1.13.970 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.970** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` mbs.DeleteMaterial refuses no material that an object uses (#3767)
+  - description: mbs.DeleteMaterial deletes a material that an object still references; the object fails only at the next Assemble, with a message about an invalid material number. Deleting it should be refused with the objects that use it.
+  - **notes:** mbs.DeleteMaterial refuses a material that an object uses, naming the object, and renumbers the materialNumber of the objects on the materials after the deleted one.
+  - date resolved: **2026-11-27 00:12**, date raised: 2026-11-26
+- **1.13.969** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Two helpers for the elastic parameters of a material (#3766)
+  - description: FEM/ngsolveInterface.\_ElasticParameters and materials.\_MaterialValues compute nearly the same from a material or from Young's modulus and Poisson's ratio; one of them should remain.
+  - **notes:** The FEM package takes the elastic parameters of a material from one helper, that of exudyn.materials.
+  - date resolved: **2026-11-27 00:12**, date raised: 2026-11-26
+- **1.13.968** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Lobatto IIIC method of order 4 has two names (#3765)
+  - description: The same method is called LobattoIIIC4-GGL in Python (exudyn.symbolics advancedSolvers.implicitRungeKuttaMethods) and LobattoIIIC4GGL in C++; one name for both, the other accepted with a deprecation.
+  - **notes:** SolveImplicitRungeKutta of exudyn.symbolics.advancedSolvers takes the method LobattoIIIC4GGL, the name of the C++ solver DynamicSolverType.LobattoIIIC4GGL; LobattoIIIC4-GGL, in no release, is gone.
+  - date resolved: **2026-11-27 00:12**, date raised: 2026-11-26
 - **1.13.967** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Duplicated sections of the manual (#3764)
   - description: solver.md repeats the derivative of the mass matrix and constraintReactionDerivative (sec-systemjacobian and the Newton section), the static multipliers twice in one section, and the linear solver advice of performanceErrors.md; symbolicSolvers.md repeats the output interpolation of solver.md; GUI.md repeats twice the raytracer use without a renderer of introductionAdvanced.md; solver.md describes diagnosticsBaseline.json of the test suite, which belongs to docs/dev; theorySolids.md names the developer documentation of the solid elements without a link; performanceErrors.md says exudynCPPfast is available only for some development versions, against gettingStartedFAQ.md.
   - **notes:** The manual says each thing once: the Jacobian terms, the static multipliers, the linear solver advice, the output interpolation and the raytracer without a renderer are linked instead of repeated; the fast module is described as it is built.
