@@ -107,4 +107,4 @@ exu.sys['testResult'] = sum(abs(mbs.GetMarkerOutput(mTip, exu.OutputVariableType
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexBodyDemoTiedBodies.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoTiedBodies.py) (Ex), [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)

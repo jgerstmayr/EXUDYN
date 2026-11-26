@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.939.dev1
+- Exudyn version = 1.13.940.dev1
 - last change = 2026-11-26
-- Number of issues = 3754
-- Number of resolved issues = 3716 (939 in current version)
+- Number of issues = 3756
+- Number of resolved issues = 3717 (940 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9183,3 +9183,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereSphere: Newton fails at the start of a stiff contact with a sphere joined to an ObjectSolidFEM (#3755)
+  - description: flexBodyDemoPlasticCantilever.py with contactStiffness=2e7 (the example uses 2e6): a ball of 0.88 kg at 8 m/s against a steel sphere joined rigidly (ObjectJointGeneric) to MarkerSuperElementRigid on the end face of an ObjectSolidFEM bar; the solver reduces the step size to its minimum at the first contact step (t = 0.0025 s, where the gap becomes zero at a step boundary), with modified and with full Newton, elastic or plastic, for h = 1e-4 and 2.5e-5. With a start gap that does not end at a step boundary it succeeds after many step reductions. The same two spheres without the bar (fixed or free) converge at 2e7. To find: the switching of the contact state in the discontinuous iteration, or the Jacobian through the joint and the RBE3 marker.
+  - date raised: 2026-11-26

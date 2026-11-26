@@ -255,6 +255,12 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
+**Examples of flexible bodies** (#3754): `flexBodyDemoPlasticCantilever.py` - an elasto-plastic `ObjectSolidFEM`
+bar with a sphere on `MarkerSuperElementRigid`, hit by a ball and bent for good -, `flexBodyDemoSlidingRails.py` - a
+carriage on two flexible `ObjectFFRFreducedOrder` rails with `MarkerSuperElementCurve` and `ObjectJointCurve` -, and
+`flexBodyDemoTiedBodies.py` - a pendulum of two reduced pieces with the interface modes `FlexibleIE` and a rubber
+`ObjectSolidFEM` end, tied by `ObjectJointInterface`.
+
 **Contacts on deformable surfaces: `MarkerPlateSurface` and `MarkerSuperElementSurface`** (#3749): the elements of
 `ObjectANCFThinPlate` - the midsurface or a face - and the triangles of a mesh (3 or 6 mesh nodes, the faces of Tet4
 and Tet10) of `ObjectSolidFEM`, `ObjectFFRFreducedOrder` and the other superelements are surfaces for

@@ -8082,6 +8082,33 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg22-5"></a>
+### RG22.5 — FlexBodyDemo: three examples of the flexible bodies, raytraced GIFs (2026-11-26, #3754)
+
+- Maintainer 2026-11-26: do RG22.5 before the release.
+- `flexBodyDemoPlasticCantilever.py`: an aluminium bar 0.4 m x 20 mm x 20 mm of 480 TET10 with LawPlasticityJ2
+  (100 MPa, hardening 0.5 GPa), a steel sphere on MarkerSuperElementRigid (RBE3) of the end face by a rigid
+  ObjectJointGeneric, a steel ball of 0.88 kg at 10 m/s from the side (ObjectContactSphereSphere); the tip moves
+  sideways by up to 59 mm and stays bent by 52 mm, the equivalent plastic strain near the clamping up to 2.8 percent;
+  18 s. With contactStiffness 2e7 the solver failed at the first contact step whenever the gap closed at a step
+  boundary (any step size, modified and full Newton, elastic or plastic), and needed many step reductions otherwise;
+  the two spheres alone converge at 2e7 - raised as #3755; the example uses 2e6.
+- `flexBodyDemoSlidingRails.py`: two rails of 960 TET10 on an arc of radius 1.5 m over 120 degrees, a polymer of 1 GPa,
+  reduced by Hurty-Craig-Bampton modes (RBE2 end faces, 12 eigen modes), the frame on the first end face fixed, the
+  second end clamped by MarkerSuperElementRigid; a carriage of 40 kg with its load 0.12 m off the middle, two
+  ObjectJointCurve on MarkerSuperElementCurve along the top of the rails. Found on the way: with the director [0, 1, 0]
+  the normal of the curve frame is the director, so the pitch of the carriage is the rotation about the normal
+  (constrainRotations=[0, 1, 0]); locking the binormal locked the yaw, and the carriage turned over. The deflection at
+  the middle up to 24 mm under the load, 7 mm on the other rail; 2 s.
+- `flexBodyDemoTiedBodies.py`: a box section 60 mm with 15 mm walls in three pieces of 0.5 m, two of aluminium reduced
+  with FlexibleIE (fields of degree 3, 8 eigen modes), the first on stiff springs to its frame, which is hinged; the
+  third a rubber of 1 MPa as ObjectSolidFEM with BestFit; ObjectJointInterface between them; released
+  horizontally, the rubber end lags 61 mm behind the line of the bar at the lowest point; 40 s.
+- The GIFs (40 frames, 320 x 240, raytraced at twice the size and scaled down, 270-570 kB as the GIFs of the README)
+  in `docs/demo/screenshots/flexBodyDemo*.gif`; README.rst takes them with RG1.6. Looked at: start, end and the frames
+  in between of all three. The rows of `initialModelRotation` are the columns of a rotation from the model to the
+  view: my first cameras looked from below the ground.
+
 <a id="rg4-20-6"></a>
 ### RG4.20.6 — ObjectANCFThinPlate: the slopes of the reference configuration, no matrices allocated in the steps (2026-11-26, #3750, #3751)
 

@@ -1,0 +1,16 @@
+{
+  "number": 3754,
+  "title": "FlexBodyDemo: three examples of the flexible-body features of 1.14, raytraced, with GIFs for the README",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "Three short examples in python/Examples with SolutionViewer: an elasto-plastic ObjectSolidFEM cantilever with a tip sphere on MarkerSuperElementRigid hit by a ball (ObjectContactSphereSphere); a carriage sliding through a valley on two flexible ObjectFFRFreducedOrder rails (MarkerSuperElementCurve, ObjectJointCurve); a pendulum of two reduced pieces with FlexibleIE and a rubber ObjectSolidFEM end tied by ObjectJointInterface. Raytraced GIFs in docs/demo/screenshots for the README.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 18:12",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/flexBodyDemoPlasticCantilever.py",
+  "releaseNotes": "Three examples of the flexible bodies: flexBodyDemoPlasticCantilever.py (an elasto-plastic ObjectSolidFEM bar hit by a ball), flexBodyDemoSlidingRails.py (a carriage on flexible reduced rails with ObjectJointCurve) and flexBodyDemoTiedBodies.py (reduced pieces with FlexibleIE and a rubber end tied by ObjectJointInterface), with raytraced GIFs.",
+  "resolvedInVersion": "1.13.940"
+}

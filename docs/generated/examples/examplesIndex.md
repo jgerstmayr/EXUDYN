@@ -49,6 +49,9 @@ curveMarkersDemo
 dispyParameterVariationExample
 doublePendulum2D
 finiteSegmentMethod
+flexBodyDemoPlasticCantilever
+flexBodyDemoSlidingRails
+flexBodyDemoTiedBodies
 flexibleBeamsFalling
 flexiblePendulumANCF
 flexibleRotor3Dtest

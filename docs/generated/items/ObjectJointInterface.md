@@ -121,4 +121,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(oJoint, exu.OutputVariableType.Force
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexBodyDemoTiedBodies.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoTiedBodies.py) (Ex), [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM)

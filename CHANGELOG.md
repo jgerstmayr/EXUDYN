@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 870 | 1.13.939 |
+| 1.13 | Newborn | 871 | 1.13.940 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.940** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FlexBodyDemo: three examples of the flexible-body features of 1.14, raytraced, with GIFs for the README (#3754)
+  - description: Three short examples in python/Examples with SolutionViewer: an elasto-plastic ObjectSolidFEM cantilever with a tip sphere on MarkerSuperElementRigid hit by a ball (ObjectContactSphereSphere); a carriage sliding through a valley on two flexible ObjectFFRFreducedOrder rails (MarkerSuperElementCurve, ObjectJointCurve); a pendulum of two reduced pieces with FlexibleIE and a rubber ObjectSolidFEM end tied by ObjectJointInterface. Raytraced GIFs in docs/demo/screenshots for the README.
+  - **notes:** Three examples of the flexible bodies: flexBodyDemoPlasticCantilever.py (an elasto-plastic ObjectSolidFEM bar hit by a ball), flexBodyDemoSlidingRails.py (a carriage on flexible reduced rails with ObjectJointCurve) and flexBodyDemoTiedBodies.py (reduced pieces with FlexibleIE and a rubber end tied by ObjectJointInterface), with raytraced GIFs.
+  - date resolved: **2026-11-26 18:12**, date raised: 2026-11-26
 - **1.13.939** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectANCFThinPlate allocates two matrices per element in every residual (#3751)
   - description: exu.special.InfoStat counts 32 new matrices per residual evaluation of a plate of 16 elements (2 per element), with or without other items; the dynamic solver then warns of memory allocations (solver.memoryAllocations) once a contact makes the Newton iterations frequent, as in contactSphereDeformableSurfaceTest.py (b).
   - **notes:** The rotation Jacobians of the slopes (NodePointSlope12, NodePointSlope23, ObjectANCFBeam, ObjectANCFThinPlate) allocate no memory: a plate or beam held by joints on its slope nodes no longer triggers the memory allocation warning of the solver.

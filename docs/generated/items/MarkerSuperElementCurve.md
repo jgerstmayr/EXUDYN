@@ -99,4 +99,4 @@ exu.sys['testResult'] = curve['position'][0][0] #1.2
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuperElementCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerSuperElementCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexBodyDemoSlidingRails.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py) (Ex), [`markerSuperElementCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerSuperElementCurveTest.py) (TM)

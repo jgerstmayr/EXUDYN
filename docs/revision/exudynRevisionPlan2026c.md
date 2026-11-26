@@ -55,7 +55,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 
 1. **Finish the release rehearsal on `release/1.14`** (running since 2026-11-13) - the wheels of all 24 jobs, then the
    release around the end of November 2026, before the removal date of #3361. **The way to the release and to the plan
-   1.15** (maintainer 2026-11-25): RG22, RG23 and RG24 resolved as far as possible, the FlexBodyDemo examples (RG22.5),
+   1.15** (maintainer 2026-11-25): RG22, RG23 and RG24 resolved as far as possible, the FlexBodyDemo examples exist,
    then the cleanup (RG1.5), the README (RG1.6), the closing of this plan with the revised revisions.md (RG1.7) and the
    transition to exudynRevisionPlan1.15.md (RG1.8).
 2. **The next steps of RG22** - the materials, the single tetrahedron, the mesh object, thermal expansion, mean
@@ -105,9 +105,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG20** Advanced solvers
   - RG20.3 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
 - **RG22** Nonlinear finite elements: tetrahedra
-  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (1 open sub-step)
+  - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra (2 open sub-steps)
   - RG22.3 Materials as items: the sixth item category, with groups by physics (1 open sub-step)
-  - RG22.5 FlexBodyDemo: examples of the new flexible-body features - an elasto-plastic ObjectSolidFEM cantilever with an RBE3 tip sphere hit by a sphere, a body sliding on U-shaped reduced rails, tied reduced bodies with FlexibleIE - raytraced, GIFs for the README
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
 - **RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
@@ -6225,6 +6224,10 @@ CLOSED 2026-11-26 (#3752): meshes of 3087 coordinates (TET4 4320, TET10 540 elem
 
 #3753: the surface of 24 000 TET4 takes 14 s (CreateTetrahedralBlockMesh, the mesh imports); the faces in a dictionary of their sorted nodes, the order and orientation of the triangles kept.
 
+#### **OPEN_RG22.1.28** ObjectContactSphereSphere: Newton fails at the start of a stiff contact with a sphere joined to an ObjectSolidFEM
+
+#3755: found in RG22.5 (flexBodyDemoPlasticCantilever.py with contactStiffness 2e7); the two spheres alone converge.
+
 ### **CLOSED_RG22.2** MarkerSuperElementRigid: the tangent operator in the rotation Jacobian without useAlternativeApproach
 
 #3451, found in #3450 (RG5.4.2.1): the Jacobian of the rotation leaves out TexpSO3 with useAlternativeApproach = False, while the angular velocity applies it. Maintainer 2026-11-12: analyzed when the nonlinear tetrahedra exist (RG22.1), by comparing the fully nonlinear model with the reduced-order one; moved from RG5.4.5.
@@ -6419,7 +6422,7 @@ CLOSED 2026-11-25: not in the symbolic law - the built-in thermal law fails the 
 
 CLOSED 2026-11-19 (#3600): LoadDistributed with DistributedLoadType Acceleration, Centrifugal ([xA, omega]) and UserFunction (Python or symbolic, densityWeighted); on MarkerBodyMass integrated by ObjectSolidTetrahedron and ObjectSolidFEM at the points of the mass rule with the analytic Jacobian (central differences per point for a user function), on any marker with a position at the point with pointWeight (maintainer 2026-11-19: pointWeight, also MarkerBodyPosition); loadDistributedTest.py, the rotating disc 0.1 percent from the analytic solution. The parts not built are listed in loadDistributed.md section 9, since 2026-11-20 in internals/solidTetrahedra.md section 7 (the note removed, #3607). [log](exudynRevisionLog2026c.md#rg22-4)
 
-### **OPEN_RG22.5** FlexBodyDemo: examples of the new flexible-body features - an elasto-plastic ObjectSolidFEM cantilever with an RBE3 tip sphere hit by a sphere, a body sliding on U-shaped reduced rails, tied reduced bodies with FlexibleIE - raytraced, GIFs for the README
+### **CLOSED_RG22.5** FlexBodyDemo: examples of the new flexible-body features - an elasto-plastic ObjectSolidFEM cantilever with an RBE3 tip sphere hit by a sphere, a body sliding on U-shaped reduced rails, tied reduced bodies with FlexibleIE - raytraced, GIFs for the README
 
 Maintainer 2026-11-25: the last step of RG22, examples in `python/Examples/` that show the new features of the release,
 raytraced, and as animated GIFs for the root README (RG1.6):
@@ -6434,6 +6437,8 @@ raytraced, and as animated GIFs for the root README (RG1.6):
   with their quadratic surfaces.
 - Each example short, runnable in a few seconds to a minute, with `SolutionViewer`; the GIFs made from the images of
   the renderer (`SaveImage` frames, joined with Pillow, which the dev environment has) at the size of the README images.
+
+CLOSED 2026-11-26 (#3754): flexBodyDemoPlasticCantilever.py, flexBodyDemoSlidingRails.py (ObjectJointCurve on MarkerSuperElementCurve), flexBodyDemoTiedBodies.py (ObjectJointInterface, FlexibleIE, a rubber ObjectSolidFEM end), each 2-40 s with SolutionViewer; raytraced GIFs in docs/demo/screenshots for RG1.6; the stiff sphere contact on the solid raised as #3755 (RG22.1.28). [log](exudynRevisionLog2026c.md#rg22-5)
 
 ## **OPEN_RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
 
