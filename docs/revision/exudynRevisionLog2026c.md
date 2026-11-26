@@ -8082,6 +8082,32 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg1-6"></a>
+### RG1.6 — README.rst for 1.14 (2026-11-27)
+
+- The paragraphs on V1.12 and V1.9 replaced by "New in Exudyn V1.14": nine lines, the features from the introduction
+  of the revised revisions.md, each with a link to its manual page on Read the Docs and to the section of 1.14 in the
+  revisions chapter.
+- The GIFs of the three FlexBodyDemo examples (320 x 240, shown at 200 px as the others) as the first row of the
+  images, with one line on what they show. The version line stays the tracker's. docutils reports no warning for the
+  file.
+
+<a id="rg1-7"></a>
+### RG1.7 — revisions.md revised for 1.14 (2026-11-27)
+
+- The section "After version 1.13" (1576 lines, one entry per issue) is the section "Version 1.14" (1164 lines,
+  labels sec-revisions-1-14 and sec-revisions-after-1-13) in the structure of 1.13: an introduction with the main
+  features; What can break a script, by topic (FEM and solids, materials and sections, beams and plates, sliding joints
+  and curves, contact, joints and constraints, solvers, robotics, graphics and renderer, symbolic and user functions,
+  the Python library, tools) and a table of the deprecations with replacement and removal; What is new to use, by
+  topic, each feature in a few sentences with links to its items, manual sections, examples and test models; What is
+  new to read; What changed behind the scenes.
+- The changes made on the way to a feature new in 1.14 (ObjectSolidFEM and the tetrahedra, the tube contacts, the
+  symbolic system and the user items, the scopes) are not listed one by one; the feature is described as it is.
+- Every reference and label resolves; the names are checked against the definitions and the library (the removed
+  ones named on purpose). The html and the PDF documentation build.
+- Open in RG1.7: the plan into the log, done with the transition (RG1.8) at the release, as for revision2026b.
+
 <a id="rg1-5-7"></a>
 ### RG1.5.7 — the three issues found in the review (2026-11-27, #3765-#3767)
 
