@@ -1,0 +1,115 @@
+/** ***********************************************************************************************
+* @class        CMarkerPlateSurfaceParameters
+* @brief        Parameter class for CMarkerPlateSurface
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+* @date         2026-11-26  15:39:56 (last modified)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#ifndef CMARKERPLATESURFACEPARAMETERS__H
+#define CMARKERPLATESURFACEPARAMETERS__H
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+
+//! AUTO: Parameters for class CMarkerPlateSurfaceParameters
+class CMarkerPlateSurfaceParameters // AUTO:
+{
+public: // AUTO:
+    ArrayIndex bodyNumbers;                       //!< AUTO: the elements of ObjectANCFThinPlate, one patch each, e.g. the elementNumbers of exudyn.shells.ShellMesh
+    Real offset;                                  //!< AUTO: the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m]
+    //! AUTO: default constructor with parameter initialization
+    CMarkerPlateSurfaceParameters()
+    {
+        bodyNumbers = ArrayIndex();
+        offset = 0.;
+    };
+};
+
+
+/** ***********************************************************************************************
+* @class        CMarkerPlateSurface
+* @brief        A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+//! AUTO: CMarkerPlateSurface
+class CMarkerPlateSurface: public CMarker // AUTO:
+{
+protected: // AUTO:
+    CMarkerPlateSurfaceParameters parameters; //! AUTO: contains all parameters for CMarkerPlateSurface
+
+public: // AUTO:
+
+    // AUTO: access functions
+    //! AUTO: Write (Reference) access to parameters
+    virtual CMarkerPlateSurfaceParameters& GetParameters() { return parameters; }
+    //! AUTO: Read access to parameters
+    virtual const CMarkerPlateSurfaceParameters& GetParameters() const { return parameters; }
+
+    //! AUTO:  the surface of a surface marker at patch and (u, v): position and its derivatives, normal and its derivatives, velocities, and with computeJacobian the Jacobians (current configuration only)
+    virtual void ComputeSurfaceData(const CSystemData& cSystemData, Index patch, Real u, Real v, bool computeJacobian, SurfaceMarkerData& surfaceData, ConfigurationType configuration) const override;
+
+    //! AUTO:  the closest point of a surface marker to the global point x, on patch started at (u, v), or with allPatches over the patches whose boxes are closer than searchDistance; false if the iteration did not converge
+    virtual bool ClosestSurfacePoint(const CSystemData& cSystemData, const Vector3D& x, Index& patch, Real& u, Real& v, bool allPatches, Real searchDistance, ConfigurationType configuration) const override;
+
+    //! AUTO:  the number of patches of a surface marker
+    virtual Index NumberOfSurfacePatches() const override
+    {
+        return parameters.bodyNumbers.NumberOfItems();
+    }
+
+    //! AUTO:  appends the ODE2 coordinates on which the surface of a surface marker at patch depends, in the order of the columns of its Jacobians; patch = -1: all coordinates of the surface
+    virtual void GetSurfaceODE2Coordinates(const CSystemData& cSystemData, Index patch, ArrayIndex& ltgODE2) const override;
+
+    //! AUTO:  true if the coordinates of a surface marker depend on the patch
+    virtual bool SurfaceCoordinatesDependOnPatch() const override
+    {
+        return parameters.bodyNumbers.NumberOfItems() > 1;
+    }
+
+    //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker
+    virtual void ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const override;
+
+    //! AUTO:  return marker type
+    virtual Marker::Type GetType() const override
+    {
+        return Marker::Surface;
+    }
+
+    //! AUTO:  return dimension of connector, which an attached connector would have; for coordinate markers, it gives the number of coordinates used by the marker
+    virtual Index GetDimension(const CSystemData& cSystemData) const override
+    {
+        return 3;
+    }
+
+};
+
+
+
+#endif //#ifdef include once...

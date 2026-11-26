@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 865 | 1.13.934 |
+| 1.13 | Newborn | 866 | 1.13.935 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.935** `EXTENSION` `NORMAL` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerPlateSurface and MarkerSuperElementSurface: contacts on the surfaces of plates and meshes (#3749)
+  - description: The element shape as surface for ObjectContactSphereSurface: MarkerPlateSurface on elements of ObjectANCFThinPlate (each element a patch, the midsurface or the face at an offset along the normal) and MarkerSuperElementSurface on triangles of 3 or 6 mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ...), the square collapsed to the triangle; the normal, its rotation and the Jacobians of a deformable patch (DeformableSurface.h); the closest point iteration generic on the patch (EGeometry::ClosestPointOnPatch). A patch depends on the coordinates of its element: connectors take the coordinates of their patch (CObjectConnector::GetSurfacePatch, CMarker::SurfaceCoordinatesDependOnPatch) and update them after a switch; an initial patch -1 is found with the reference positions at Assemble. Tested against the same bodies under a point load, sliding across elements and triangles, and the momentum of an impact on a free reduced body.
+  - **notes:** MarkerPlateSurface and MarkerSuperElementSurface: ObjectContactSphereSurface works on the elements of ObjectANCFThinPlate (the midsurface or a face) and on triangles of 3 or 6 mesh nodes of ObjectSolidFEM, ObjectFFRFreducedOrder and the other superelements; the contact takes the coordinates of its active patch only and switches them with the patch; manual page Surfaces in space; test model contactSphereDeformableSurfaceTest.py.
+  - date resolved: **2026-11-26 16:17**, date raised: 2026-11-26
 - **1.13.934** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputePostProcessingModes: the stresses and strains of Tet10 meshes from the quadratic shape functions (#3748)
   - description: For Tet10 meshes, FEMinterface.ComputePostProcessingModes used the corner tetrahedra only: the midside nodes got zero stress and the linear variation within an element was lost, so in the one-element wall of the C profile of interfaceJointFFRFTest.py the stresses of the reduced bodies were about half of those of ObjectSolidFEM. The Tet10 path evaluates the linearized strains of the quadratic shape functions at the ten nodes of each element, averaged at the nodes, for all modes at once (numpy only); exact for a quadratic displacement field, and the stresses of a reduced half agree with ObjectSolidFEM to 4-5 digits. interfaceJointFFRFTest.py computes the stress modes and checks the von Mises stresses inside both halves against the one body, and its SolutionViewer shows the large twist at scale 1 with the von Mises stress (bodies.deformationScaleFactor scales the deformation of a reduced body relative to its frame, not the motion of its frame, which made the halves look shifted at the cut); solution.storeInternal set for the viewer.
   - **notes:** FEMinterface.ComputePostProcessingModes computes the stresses and strains of Tet10 meshes from the quadratic shape functions at the ten nodes of each element, averaged at the nodes, for all modes at once; before, the corner tetrahedra gave zero at the mid nodes and lost the variation within an element. The stresses of a reduced body agree with ObjectSolidFEM on the same mesh; interfaceJointFFRFTest.py checks the stresses of the joined C profile and shows the twist with the von Mises stress.

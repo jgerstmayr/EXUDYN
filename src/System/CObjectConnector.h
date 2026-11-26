@@ -236,6 +236,10 @@ public:
 	//! the segment of the curve marker localMarker that the connector uses, which selects its coordinates; invalid: all
 	virtual Index GetCurveSegment(Index localMarker) const { return EXUstd::InvalidIndex; }
 
+	//! the patch of the surface marker localMarker that the connector uses, if the coordinates of the marker depend on
+	//! the patch, which then selects its coordinates; invalid: all
+	virtual Index GetSurfacePatch(Index localMarker) const { return EXUstd::InvalidIndex; }
+
 };
 
 

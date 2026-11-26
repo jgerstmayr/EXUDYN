@@ -934,6 +934,12 @@ markerFunctions = [
         args='const CSystemData& cSystemData, Index patch, ArrayIndex& ltgODE2',
         description='appends the ODE2 coordinates on which the surface of a surface marker at patch depends, in the order of the columns of its Jacobians; patch = -1: all coordinates of the surface'),
 
+    ItemFunctionLib(classType='Marker', pythonName='SurfaceCoordinatesDependOnPatch',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        args='',
+        description='true if the coordinates of a surface marker depend on the patch'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetCarrierMarkerNumber',
         type=TIndex, destination=DestComp,
         cFlags=CFConst,

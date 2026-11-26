@@ -1287,6 +1287,26 @@ bool MainMarkerRigidSurfaceIsRegistered = ClassFactoryItem<MainMarker>::Get().Re
 		return item;
 	});
 
+bool MainMarkerPlateSurfaceIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("PlateSurface", []
+	{ //AUTO: 
+		CMarkerPlateSurface* cItem = new CMarkerPlateSurface();							//new point Marker
+		MainMarker* item = new MainMarkerPlateSurface(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerPlateSurface* vItem = new VisualizationMarkerPlateSurface();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
+bool MainMarkerSuperElementSurfaceIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("SuperElementSurface", []
+	{ //AUTO: 
+		CMarkerSuperElementSurface* cItem = new CMarkerSuperElementSurface();							//new point Marker
+		MainMarker* item = new MainMarkerSuperElementSurface(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerSuperElementSurface* vItem = new VisualizationMarkerSuperElementSurface();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
 bool MainMarkerBeamCurveIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("BeamCurve", []
 	{ //AUTO: 
 		CMarkerBeamCurve* cItem = new CMarkerBeamCurve();							//new point Marker

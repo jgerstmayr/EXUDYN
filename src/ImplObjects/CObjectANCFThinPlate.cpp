@@ -1675,6 +1675,37 @@ void CObjectANCFThinPlate::GetSlopes(const Vector3D& localPosition, Vector3D& sl
     slopeY = r_xi_cur * A(0, 1) + r_eta_cur * A(1, 1);
 }
 
+void CObjectANCFThinPlate::ComputeSurfaceKinematics(Real xi, Real eta, ConfigurationType configuration, Vector3D* r, Vector3D* v, Vector12D* sf) const
+{
+    ConstSizeVector<nODE2coordinates> qANCFtotal;
+    ComputeReferenceObjectCoordinates(qANCFtotal);
+    if (configuration != ConfigurationType::Reference) //the reference configuration has no displacements
+    {
+        ConstSizeVector<nODE2coordinates> qANCF;
+        ComputeObjectCoordinates(qANCF, configuration);
+        qANCFtotal += qANCF;
+    }
+
+    Vector12D sf_xx, sf_yy, sf_xy;
+    ComputeShapeFunctions(xi, eta, sf[0]);
+    ComputeShapeFunctions_xy(xi, eta, sf[1], sf[2]);
+    ComputeShapeFunctions_xxyy(xi, eta, sf_xx, sf_yy, sf_xy);
+    r[0] = MapCoordinates(sf[0], qANCFtotal);
+    r[1] = MapCoordinates(sf[1], qANCFtotal);
+    r[2] = MapCoordinates(sf[2], qANCFtotal);
+    r[3] = MapCoordinates(sf_xx, qANCFtotal);
+    r[4] = MapCoordinates(sf_xy, qANCFtotal);
+    r[5] = MapCoordinates(sf_yy, qANCFtotal);
+
+    for (Index k = 0; k < 3; k++) { v[k] = Vector3D(0.); }
+    if (configuration != ConfigurationType::Reference)
+    {
+        ConstSizeVector<nODE2coordinates> qANCF_t;
+        ComputeObjectVelocities(qANCF_t, configuration);
+        for (Index k = 0; k < 3; k++) { v[k] = MapCoordinates(sf[k], qANCF_t); }
+    }
+}
+
 Vector3D CObjectANCFThinPlate::GetNormal(const Vector3D& localPosition, ConfigurationType configuration) const
 {
     Vector3D slopeX, slopeY;

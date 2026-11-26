@@ -97,5 +97,7 @@ The settings: [`markers.show`](#sec-vsettingsmarkers), [`markers.defaultSize`](#
 | [](#sec-item-markernodeuser) | a node | `Coordinate` | 5 items |
 | [](#sec-item-markerrigidcurve) | a node | - | the items that name it |
 | [](#sec-item-markerrigidsurface) | a node | - | the items that name it |
+| [](#sec-item-markerplatesurface) | a node | - | the items that name it |
+| [](#sec-item-markersuperelementsurface) | a node | - | the items that name it |
 | [](#sec-item-markerbeamcurve) | a node | - | the items that name it |
 | [](#sec-item-markersuperelementcurve) | a node | - | the items that name it |

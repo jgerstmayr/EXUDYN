@@ -163,16 +163,17 @@ __all__ = [
     'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape', 'VMarkerBodyCable2DCoordinates',
     'MarkerBodyCable2DCoordinates', 'VMarkerBodyBeamShape', 'MarkerBodyBeamShape',
     'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve',
-    'MarkerRigidCurve', 'VMarkerRigidSurface', 'MarkerRigidSurface', 'VMarkerBeamCurve',
-    'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve', 'VLoadForceVector',
-    'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque',
-    'VTorque', 'VLoadMassProportional', 'LoadMassProportional', 'Gravity', 'VGravity',
-    'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed', 'LoadDistributed', 'VSensorNode',
-    'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody',
-    'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree',
-    'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction',
-    'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2',
-    'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'MarkerRigidCurve', 'VMarkerRigidSurface', 'MarkerRigidSurface', 'VMarkerPlateSurface',
+    'MarkerPlateSurface', 'VMarkerSuperElementSurface', 'MarkerSuperElementSurface',
+    'VMarkerBeamCurve', 'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve',
+    'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
+    'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
+    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed',
+    'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody',
+    'SensorBody', 'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree',
+    'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
+    'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
+    'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
     'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
     ]
 
@@ -12729,6 +12730,120 @@ class MarkerRigidSurface:
         yield 'name', self.name
         yield 'markerNumber', self.markerNumber
         yield 'patches', self.patches
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VMarkerPlateSurface:
+    """Visualization data for MarkerPlateSurface.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerPatch: the number of quadrilaterals along u and along v of a drawn patch; type: int
+
+        color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerPatch = 4, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerPatch = pointsPerPatch
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerPatch', self.pointsPerPatch
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MarkerPlateSurface:
+    """A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate.
+    
+    The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+    
+    Args:
+        name: marker's unique name; type: str
+
+        bodyNumbers: the elements of ObjectANCFThinPlate, one patch each, e.g. the elementNumbers of exudyn.shells.ShellMesh; type: ArrayObjectIndex
+
+        offset: the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m]; type: float
+
+        visualization: visualization data, see VMarkerPlateSurface
+
+    """
+    def __init__(self, name = '', bodyNumbers = [], offset = 0., visualization = None):
+        self.name = name
+        self.bodyNumbers = copy.copy(bodyNumbers)
+        self.offset = offset
+        self.visualization = _ItemVisualization(visualization, VMarkerPlateSurface)
+
+    def __iter__(self):
+        yield 'markerType', 'PlateSurface'
+        yield 'name', self.name
+        yield 'bodyNumbers', self.bodyNumbers
+        yield 'offset', self.offset
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VMarkerSuperElementSurface:
+    """Visualization data for MarkerSuperElementSurface.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerPatch: the number of quadrilaterals along u and along v of a drawn triangle; type: int
+
+        color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerPatch = 2, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerPatch = pointsPerPatch
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerPatch', self.pointsPerPatch
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class MarkerSuperElementSurface:
+    """A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, which deforms with the body.
+    
+    The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes of the triangle where the mesh nodes are nodes (ObjectSolidFEM), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+    
+    Args:
+        name: marker's unique name; type: str
+
+        bodyNumber: the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2; type: ObjectIndex
+
+        faces: one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them; type: array_like
+
+        visualization: visualization data, see VMarkerSuperElementSurface
+
+    """
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), faces = [], visualization = None):
+        self.name = name
+        self.bodyNumber = bodyNumber
+        self.faces = np.array(faces)
+        self.visualization = _ItemVisualization(visualization, VMarkerSuperElementSurface)
+
+    def __iter__(self):
+        yield 'markerType', 'SuperElementSurface'
+        yield 'name', self.name
+        yield 'bodyNumber', self.bodyNumber
+        yield 'faces', self.faces
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]

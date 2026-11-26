@@ -48,6 +48,86 @@ namespace EGeometry {
 		Vector3D normal_u, normal_v;	//!< the derivatives of n by u and v
 	};
 
+	//! the closest point to x of a patch on (u, v) in [0, 1]^2, which Evaluate(u, v, SurfacePoint&) evaluates (position,
+	//! first and second derivatives): started at (u, v), a Newton iteration on (r - x).r_u = 0, (r - x).r_v = 0
+	//! bounded to [0, 1]^2 - a parameter at a bound whose gradient points outward is kept there -, the step limited to
+	//! a quarter of the patch; a parameter on which r does not depend (the pole of an ellipsoid, the collapsed edge of
+	//! a triangle) is kept; if the iteration fails - the Hessian of the squared distance not positive, no convergence
+	//! in maxIterations - it starts again from the closest of (samples+1)^2 points of the patch; returns the number of
+	//! iterations, or -1 if it did not converge
+	template<class TEvaluate>
+	Index ClosestPointOnPatch(const TEvaluate& Evaluate, const Vector3D& x, Real& u, Real& v, Real tolerance = 1e-12,
+		Index maxIterations = 20, Index samples = 8)
+	{
+		auto Newton = [&](Real& u, Real& v)
+		{
+			SurfacePoint p;
+			for (Index it = 1; it <= maxIterations; it++)
+			{
+				Evaluate(u, v, p);
+				Vector3D d = p.position - x;
+				Real g[2] = { d * p.r_u, d * p.r_v };
+				Real H[2][2] = { { p.r_u * p.r_u + d * p.r_uu, p.r_u * p.r_v + d * p.r_uv },
+								 { 0., p.r_v * p.r_v + d * p.r_vv } };
+				H[1][0] = H[0][1];
+				const Real parameters[2] = { u, v };
+				Real scale = p.r_u * p.r_u + p.r_v * p.r_v;
+				bool free[2];
+				for (Index k = 0; k < 2; k++)
+				{
+					const Vector3D& tangent = (k == 0) ? p.r_u : p.r_v;
+					free[k] = !((parameters[k] <= 0. && g[k] > 0.) || (parameters[k] >= 1. && g[k] < 0.))
+						&& tangent * tangent > 1e-24 * scale; //r does not depend on a parameter at a pole
+				}
+				Real step[2] = { 0., 0. };
+				if (free[0] && free[1])
+				{
+					Real det = H[0][0] * H[1][1] - H[0][1] * H[1][0];
+					if (!(H[0][0] > 0. && det > 0.)) { return (Index)-1; }
+					step[0] = -(H[1][1] * g[0] - H[0][1] * g[1]) / det;
+					step[1] = -(-H[1][0] * g[0] + H[0][0] * g[1]) / det;
+				}
+				else
+				{
+					for (Index k = 0; k < 2; k++)
+					{
+						if (!free[k]) { continue; }
+						if (!(H[k][k] > 0.)) { return (Index)-1; }
+						step[k] = -g[k] / H[k][k];
+					}
+				}
+				Real largest = EXUstd::Maximum(fabs(step[0]), fabs(step[1]));
+				if (largest > 0.25) { step[0] *= 0.25 / largest; step[1] *= 0.25 / largest; }
+				Real uNew = EXUstd::Minimum(1., EXUstd::Maximum(0., u + step[0]));
+				Real vNew = EXUstd::Minimum(1., EXUstd::Maximum(0., v + step[1]));
+				Real change = EXUstd::Maximum(fabs(uNew - u), fabs(vNew - v));
+				u = uNew;
+				v = vNew;
+				if (change <= tolerance) { return it; }
+			}
+			return (Index)-1;
+		};
+
+		u = EXUstd::Minimum(1., EXUstd::Maximum(0., u));
+		v = EXUstd::Minimum(1., EXUstd::Maximum(0., v));
+		Index iterations = Newton(u, v);
+		if (iterations >= 0) { return iterations; }
+		Real best = EXUstd::MAXREAL;
+		SurfacePoint p;
+		for (Index i = 0; i <= samples; i++)
+		{
+			for (Index j = 0; j <= samples; j++)
+			{
+				Real ui = (Real)i / (Real)samples, vj = (Real)j / (Real)samples;
+				Evaluate(ui, vj, p);
+				Real distance = (p.position - x).GetL2NormSquared();
+				if (distance < best) { best = distance; u = ui; v = vj; }
+			}
+		}
+		iterations = Newton(u, v);
+		return iterations >= 0 ? iterations + maxIterations : -1;
+	}
+
 	//! one patch of a surface
 	class SurfacePatch
 	{
@@ -388,22 +468,8 @@ namespace EGeometry {
 		Index ClosestPoint(const Vector3D& x, Index patchIndex, Real& u, Real& v, Real tolerance = 1e-12, Index maxIterations = 20,
 			Index samples = 8) const
 		{
-			u = EXUstd::Minimum(1., EXUstd::Maximum(0., u));
-			v = EXUstd::Minimum(1., EXUstd::Maximum(0., v));
-			Index iterations = ClosestPointNewton(x, patchIndex, u, v, tolerance, maxIterations);
-			if (iterations >= 0) { return iterations; }
-			Real best = EXUstd::MAXREAL;
-			for (Index i = 0; i <= samples; i++)
-			{
-				for (Index j = 0; j <= samples; j++)
-				{
-					Real ui = (Real)i / (Real)samples, vj = (Real)j / (Real)samples;
-					Real distance = (Position(patchIndex, ui, vj) - x).GetL2NormSquared();
-					if (distance < best) { best = distance; u = ui; v = vj; }
-				}
-			}
-			iterations = ClosestPointNewton(x, patchIndex, u, v, tolerance, maxIterations);
-			return iterations >= 0 ? iterations + maxIterations : -1;
+			return ClosestPointOnPatch([&](Real ui, Real vi, SurfacePoint& p) { Evaluate(patchIndex, ui, vi, p); },
+				x, u, v, tolerance, maxIterations, samples);
 		}
 
 		//! the distance of x to the box [pMin, pMax], 0 inside
@@ -439,55 +505,6 @@ namespace EGeometry {
 			return best;
 		}
 
-	protected:
-		Index ClosestPointNewton(const Vector3D& x, Index patchIndex, Real& u, Real& v, Real tolerance, Index maxIterations) const
-		{
-			SurfacePoint p;
-			for (Index it = 1; it <= maxIterations; it++)
-			{
-				Evaluate(patchIndex, u, v, p);
-				Vector3D d = p.position - x;
-				Real g[2] = { d * p.r_u, d * p.r_v };
-				Real H[2][2] = { { p.r_u * p.r_u + d * p.r_uu, p.r_u * p.r_v + d * p.r_uv },
-								 { 0., p.r_v * p.r_v + d * p.r_vv } };
-				H[1][0] = H[0][1];
-				const Real parameters[2] = { u, v };
-				Real scale = p.r_u * p.r_u + p.r_v * p.r_v;
-				bool free[2];
-				for (Index k = 0; k < 2; k++)
-				{
-					const Vector3D& tangent = (k == 0) ? p.r_u : p.r_v;
-					free[k] = !((parameters[k] <= 0. && g[k] > 0.) || (parameters[k] >= 1. && g[k] < 0.))
-						&& tangent * tangent > 1e-24 * scale; //r does not depend on a parameter at a pole
-				}
-				Real step[2] = { 0., 0. };
-				if (free[0] && free[1])
-				{
-					Real det = H[0][0] * H[1][1] - H[0][1] * H[1][0];
-					if (!(H[0][0] > 0. && det > 0.)) { return -1; }
-					step[0] = -(H[1][1] * g[0] - H[0][1] * g[1]) / det;
-					step[1] = -(-H[1][0] * g[0] + H[0][0] * g[1]) / det;
-				}
-				else
-				{
-					for (Index k = 0; k < 2; k++)
-					{
-						if (!free[k]) { continue; }
-						if (!(H[k][k] > 0.)) { return -1; }
-						step[k] = -g[k] / H[k][k];
-					}
-				}
-				Real largest = EXUstd::Maximum(fabs(step[0]), fabs(step[1]));
-				if (largest > 0.25) { step[0] *= 0.25 / largest; step[1] *= 0.25 / largest; }
-				Real uNew = EXUstd::Minimum(1., EXUstd::Maximum(0., u + step[0]));
-				Real vNew = EXUstd::Minimum(1., EXUstd::Maximum(0., v + step[1]));
-				Real change = EXUstd::Maximum(fabs(uNew - u), fabs(vNew - v));
-				u = uNew;
-				v = vNew;
-				if (change <= tolerance) { return it; }
-			}
-			return -1;
-		}
 	};
 
 } //namespace EGeometry

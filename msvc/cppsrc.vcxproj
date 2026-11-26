@@ -152,6 +152,8 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerBodyRigid.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidSurface.cpp" />
+    <ClCompile Include="..\src\ImplMarkers\CMarkerPlateSurface.cpp" />
+    <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementSurface.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerBeamCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerKinematicTreeRigid.cpp" />
@@ -669,6 +671,7 @@
     <ClInclude Include="..\src\Linalg\GeometryConvex.h" />
     <ClInclude Include="..\src\Linalg\GeometryCurve.h" />
     <ClInclude Include="..\src\Linalg\GeometrySurface.h" />
+    <ClInclude Include="..\src\ImplMarkers\DeformableSurface.h" />
     <ClInclude Include="..\src\ImplObjects\ContactPrimitiveForce.h" />
     <ClInclude Include="..\src\Linalg\EigenPluginNoMadd.h" />
     <ClInclude Include="..\src\Linalg\LinearSolver.h" />

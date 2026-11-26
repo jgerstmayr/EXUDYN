@@ -80,6 +80,7 @@ contactFrictionCircleCable2DnoFrictionTest
 contactPlasticityTest
 contactPrimitivesTableTest
 contactSphereCurveTest
+contactSphereDeformableSurfaceTest
 contactSphereSphereTest
 contactSphereSphereTestEAPM
 contactSphereSurfaceTest

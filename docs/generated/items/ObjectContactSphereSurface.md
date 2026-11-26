@@ -88,8 +88,10 @@ The closest point is the root of $(\rv - \LU{0}{\pv}_{m0}) \cdot \rv_{,u} = 0$, 
 patch, as `Surface.ClosestPoint`. During the Newton iteration of a step, the closest point is that of the active
 patch; after the step it is found again over the patches whose boxes are closer to the sphere center than the
 point of the active patch, and the patch that gives a closer point becomes the active one. An active patch -1 in
-the data node is found over all patches at the first evaluation. The closest point is followed from step to step,
-so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
+the data node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
+(MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
+a surface the item has the coordinates of the active patch, which it takes after a switch. The closest point is
+followed from step to step, so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
 `exudyn.diagnostics.localIterations`.
 
 With the distance vector $\dv = \LU{0}{\pv}_{m0} - \rv(u^*, v^*)$: if the closest point is inside the patch,
@@ -181,4 +183,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM)

@@ -8082,6 +8082,40 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg24-6"></a>
+### RG24.6 — the element shape as surface: MarkerPlateSurface, MarkerSuperElementSurface (2026-11-26, #3749)
+
+- Maintainer 2026-11-26: RG24.6 as one dedicated step before the release.
+- `DeformableSurface.h`: a patch on natural coordinates $(\xi, \eta)$ mapped from $(u, v) \in [0, 1]^2$ - the plate
+  element $\xi = 2u - 1$, a triangle the collapsed square $\xi = u (1 - v)$, $\eta = v$, so that the contacts see only
+  rectangles; the normal from $\mathbf{r}_{,\xi} \times \mathbf{r}_{,\eta}$ (valid at the collapsed corner), its
+  derivatives, the angular velocity $\mathbf{n} \times \dot{\mathbf{n}}$, the position Jacobian plus the offset times
+  $\mathbf{J}_n$ and the rotation Jacobian $\tilde{\mathbf{n}} \mathbf{J}_n$ - a force at $\mathbf{r} + \delta \mathbf{n}$
+  then acts as on the rigid surfaces, ObjectContactSphereSurface unchanged in its forces. The closest point Newton of
+  GeometrySurface.h is the template `EGeometry::ClosestPointOnPatch` on any evaluator.
+- `MarkerPlateSurface` (the elements of ObjectANCFThinPlate, `offset` along the normal for a face;
+  `CObjectANCFThinPlate::ComputeSurfaceKinematics`) and `MarkerSuperElementSurface` (triangles of 3 or 6 mesh nodes;
+  per face the coordinates of InitializeMarkerCoordinates, per mesh node the interface of MarkerSuperElementPosition,
+  the Jacobian $\sum_k N_k \mathbf{J}_k$ with the frame columns of each node).
+- The coordinates follow the patch: `CObjectConnector::GetSurfacePatch` and `CMarker::SurfaceCoordinatesDependOnPatch`
+  as for the curve segments; the contact flags UpdateLTGLists when it switches; an initial patch -1 is found at the
+  LTG lists with the reference positions (`PatchOfCoordinates`). Found on the way: `ComputeObjectCoordinates` of the
+  plate in the reference configuration gives the reference coordinates, not zero - the reference search first doubled
+  them and started on a wrong patch; `GetSlopes` has the same error (Director1 in the reference configuration twice the
+  slope), raised separately.
+- Jacobians against central differences (random state): the plate with offset 7e-10, Tet4 and Tet10 faces 1e-10, the
+  reduced body exact in the frame translation and the modes, the Euler parameter columns differ by the virtual-work
+  form (as MarkerSuperElementPosition).
+- Test model `contactSphereDeformableSurfaceTest.py`: (a) a ball on a soft plate against the plate under the weight as
+  point load at the same element point, 1.2e-5 of the deflection 2.1e-4 m; (b) frictionless across the elements of a
+  stiff plate, the travel to 3.4e-6 of $g \sin\alpha\, t^2/2$ and of the rigid plane, patch 6 at the end; (c) across the
+  curved triangles of a stiff Tet10 block, 1e-9; (d) a ball on a soft block against the point load on the 6 nodes of the
+  triangle weighted by its shape functions, 6e-6 of the deflection; (e) an impact on a free reduced body, the momentum
+  with $\boldsymbol{\omega} \times \mathbf{r}_{com}$ of the frame at the corner to 1.8e-9. My first version fixed the ball
+  in x, y by CoordinateConstraint with the position as offset - the node coordinate is the displacement.
+- The solver warns of memory allocations in (b): ObjectANCFThinPlate allocates 2 matrices per element and residual,
+  also without contact (32 for 16 elements), raised separately.
+
 <a id="rg24-5"></a>
 ### RG24.5 — MarkerRigidSurface and ObjectContactSphereSurface (2026-11-26, #3746)
 

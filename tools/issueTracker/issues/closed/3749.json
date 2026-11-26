@@ -1,0 +1,17 @@
+{
+  "number": 3749,
+  "title": "MarkerPlateSurface and MarkerSuperElementSurface: contacts on the surfaces of plates and meshes",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "HIGH",
+  "description": "The element shape as surface for ObjectContactSphereSurface: MarkerPlateSurface on elements of ObjectANCFThinPlate (each element a patch, the midsurface or the face at an offset along the normal) and MarkerSuperElementSurface on triangles of 3 or 6 mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ...), the square collapsed to the triangle; the normal, its rotation and the Jacobians of a deformable patch (DeformableSurface.h); the closest point iteration generic on the patch (EGeometry::ClosestPointOnPatch). A patch depends on the coordinates of its element: connectors take the coordinates of their patch (CObjectConnector::GetSurfacePatch, CMarker::SurfaceCoordinatesDependOnPatch) and update them after a switch; an initial patch -1 is found with the reference positions at Assemble. Tested against the same bodies under a point load, sliding across elements and triangles, and the momentum of an impact on a free reduced body.",
+  "dateRaised": "2026-11-26",
+  "deadline": "2027-05-25",
+  "dateResolved": "2026-11-26 16:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplMarkers/CMarkerSuperElementSurface.cpp",
+  "releaseNotes": "MarkerPlateSurface and MarkerSuperElementSurface: ObjectContactSphereSurface works on the elements of ObjectANCFThinPlate (the midsurface or a face) and on triangles of 3 or 6 mesh nodes of ObjectSolidFEM, ObjectFFRFreducedOrder and the other superelements; the contact takes the coordinates of its active patch only and switches them with the patch; manual page Surfaces in space; test model contactSphereDeformableSurfaceTest.py.",
+  "resolvedInVersion": "1.13.935"
+}

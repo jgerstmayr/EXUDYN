@@ -1,0 +1,62 @@
+/** ***********************************************************************************************
+* @class        VisualizationMarkerPlateSurface
+* @brief        A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+*
+* @author       Gerstmayr Johannes
+* @date         2019-07-01 (generated)
+* @date         2026-11-26  15:39:56 (last modified)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#ifndef VISUALIZATIONMARKERPLATESURFACE__H
+#define VISUALIZATIONMARKERPLATESURFACE__H
+
+#include <ostream>
+
+#include "Utilities/ReleaseAssert.h"
+#include "Utilities/BasicDefinitions.h"
+#include "System/ItemIndices.h"
+
+class VisualizationMarkerPlateSurface: public VisualizationMarker // AUTO:
+{
+protected: // AUTO:
+    Index pointsPerPatch;                         //!< AUTO: must be > 0; the number of quadrilaterals along u and along v of a drawn patch
+    Float4 color;                                 //!< AUTO: RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+
+public: // AUTO:
+    //! AUTO: default constructor with parameter initialization
+    VisualizationMarkerPlateSurface()
+    {
+        show = true;
+        pointsPerPatch = 4;
+        color = Float4({-1.f,-1.f,-1.f,-1.f});
+    };
+
+    // AUTO: access functions
+    //! AUTO:  Write (Reference) access to:the number of quadrilaterals along u and along v of a drawn patch
+    void SetPointsPerPatch(const Index& value) { pointsPerPatch = value; }
+    //! AUTO:  Read (Reference) access to:the number of quadrilaterals along u and along v of a drawn patch
+    const Index& GetPointsPerPatch() const { return pointsPerPatch; }
+    //! AUTO:  Read (Reference) access to:the number of quadrilaterals along u and along v of a drawn patch
+    Index& GetPointsPerPatch() { return pointsPerPatch; }
+
+    //! AUTO:  Write (Reference) access to:RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+    void SetColor(const Float4& value) { color = value; }
+    //! AUTO:  Read (Reference) access to:RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+    const Float4& GetColor() const { return color; }
+    //! AUTO:  Read (Reference) access to:RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+    Float4& GetColor() { return color; }
+
+    //! AUTO:  Update visualizationSystem -> graphicsData for item; index shows item Number in CData
+    virtual void UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber) override;
+
+};
+
+
+
+#endif //#ifdef include once...

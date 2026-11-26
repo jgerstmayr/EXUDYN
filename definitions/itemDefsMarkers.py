@@ -2903,6 +2903,212 @@ definitions.append(ItemDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerPlateSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerPlateSurface',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r"""A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #the upper face of a square plate of 2x2 elements in the plane z = 0, of thickness 0.02
+    from exudyn.shells import ShellMesh
+    plate = ShellMesh(vertices=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]], numberOfElementsX=2, numberOfElementsY=2,
+                      youngsModulus=2e9, poissonsRatio=0.3, density=1000, thickness=0.02)
+    plate.CreateANCFThinPlateElements(mbs)
+    mSurface = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.01))
+
+    mbs.Assemble()
+    #the middle of the first element, at [0.25, 0.25, 0.01], its normal along z
+    surface = mbs.GetMarkerSurfaceOutput(mSurface, patch=0, u=0.5, v=0.5)
+    exu.sys['testResult'] = surface['position'][0] + surface['position'][2] + surface['normal'][2] #1.26
+    """,
+    detailedDescription=r"""    How the patches, their normals and the closest point are used by the contacts: [](#sec-theory-surfaces).
+
+    #### The surface of the elements
+
+    Patch $i$ is the element `bodyNumbers[i]` with its local coordinates $\xi = 2u - 1$, $\eta = 2v - 1$. With the
+    position $\rv(\xi, \eta) = \Sm(\xi, \eta)\, \qv$ of its midsurface - the shape functions of the element and its
+    coordinates, see [](#sec-item-objectancfthinplate) - and the unit normal $\nv = \av / |\av|$ of
+    $\av = \rv_{,\xi} \times \rv_{,\eta}$, the surface at the distance $c$ (`offset`) is
+
+    $$
+    \rv_S(u, v) = \rv(\xi, \eta) + c\, \nv(\xi, \eta) ,
+    $$
+
+    parallel to the midsurface with the same normal: $c = h/2$ is the face on the side of the normal, $c = -h/2$ the
+    other one, for the thickness $h$. The derivatives of $\rv_S$ by $u$ and $v$ follow from those by $\xi$ and $\eta$;
+    its second derivatives are those of the midsurface, which the closest point iteration uses for its Hessian.
+
+    #### Velocities and Jacobians
+
+    | quantity | as computed |
+    |---|---|
+    | velocity at fixed $(u, v)$ | $\Sm\, \dot\qv + c\, \dot\nv$, with $\dot\nv = (\Im - \nv \nv\tp)\, \dot\av / \vert \av \vert$ |
+    | angular velocity | $\nv \times \dot\nv$, the rotation of the normal |
+    | position Jacobian | $\Sm + c\, \Jm_n$, with $\Jm_n = \partial \nv / \partial \qv$ |
+    | rotation Jacobian | $\tilde\nv\, \Jm_n$ |
+
+    A force at the point $\rv_S + \delta \nv$ - the contact point of a contact - then acts on the coordinates as
+    $\Sm + (c + \delta) \Jm_n$, by the position and the rotation Jacobian as for a rigid surface. The coordinates of
+    patch $i$ are those of the four nodes of its element; a user takes the coordinates of its patch and updates them
+    when it switches the patch. The patches are drawn as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TArrayIndex(ItemObject), destination=DestComp+DestParam,
+            pythonName='bodyNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'the elements of ObjectANCFThinPlate, one patch each, e.g. the elementNumbers of exudyn.shells.ShellMesh'),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='offset',
+            defaultValue=0.,
+            description=r'$c$the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m]'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ComputeSurfaceData'),
+        ItemFunctionDef('ClosestSurfacePoint'),
+        ItemFunctionDef('NumberOfSurfacePatches',
+            implementation='return parameters.bodyNumbers.NumberOfItems();'),
+        ItemFunctionDef('GetSurfaceODE2Coordinates'),
+        ItemFunctionDef('SurfaceCoordinatesDependOnPatch',
+            implementation='return parameters.bodyNumbers.NumberOfItems() > 1;'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemTypes('Marker', ['Surface'],
+            description=r'return marker type'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 3;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerPatch',
+            defaultValue=4,
+            description=r'the number of quadrilaterals along u and along v of a drawn patch'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerSuperElementSurface   +++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerSuperElementSurface',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes of the triangle where the mesh nodes are nodes (ObjectSolidFEM), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #the surface of a cube of tetrahedra (ObjectSolidFEM), its triangles outward
+    from exudyn.FEM import FEMinterface
+    from exudyn.FEM.nonlinear import CreateSolidFEM
+    fem = FEMinterface()
+    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2])
+    fem.VolumeToSurfaceElements()
+    [body, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
+    mSurface = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=body, faces=fem.GetSurfaceTriangles()))
+
+    mbs.Assemble()
+    #the point of the surface closest to [0.3, 0.4, 2], on the top face z = 1, its normal along +z
+    patch = [i for i in range(len(fem.GetSurfaceTriangles())) if mbs.GetMarkerSurfaceOutput(mSurface, patch=i, u=0.5, v=0.5)['normal'][2] > 0.99][0]
+    surface = mbs.GetMarkerSurfaceOutput(mSurface, patch=patch, u=0.5, v=0.5)
+    exu.sys['testResult'] = surface['position'][2] + surface['normal'][2] #2
+    """,
+    detailedDescription=r"""    How the patches, their normals and the closest point are used by the contacts: [](#sec-theory-surfaces).
+
+    #### The triangles
+
+    Row $i$ of `faces` is patch $i$: the mesh nodes of a triangle, the corners counterclockwise seen from outside, so
+    that the normal points outward, and for 6 nodes the mid nodes of the edges 0-1, 1-2 and 2-0 - the rows of
+    `FEMinterface.GetSurfaceTriangles()` and `GetSurfaceTriangles6()` and of the `triangleMesh` of the superelements.
+    With the coordinates $\xi$, $\eta$ along the edges 0-1 and 0-2, the triangle is
+
+    $$
+    \rv(\xi, \eta) = \sum_k N_k(\xi, \eta)\, \pv_k ,
+    $$
+
+    with the global positions $\pv_k$ of its mesh nodes and the linear (3 nodes) or quadratic (6 nodes) shape functions
+    $N_k$ of the triangle. It is the square $(u, v) \in [0, 1]^2$ collapsed to the triangle, $\xi = u (1 - v)$,
+    $\eta = v$: the edge $v = 1$ is corner 2, where $u$ has no influence. The unit normal is $\nv = \av / |\av|$ of
+    $\av = \rv_{,\xi} \times \rv_{,\eta}$, also at corner 2; the derivatives by $u$ and $v$ follow from those by
+    $\xi$ and $\eta$. The triangles are continuous across their edges, with a kink of the normal.
+
+    #### Velocities and Jacobians
+
+    | quantity | as computed |
+    |---|---|
+    | velocity at fixed $(u, v)$ | $\sum_k N_k \vv_k$, with the velocities of the mesh nodes |
+    | angular velocity | $\nv \times \dot\nv$, the rotation of the normal |
+    | position Jacobian | $\sum_k N_k \Jm_k$, with the Jacobians $\Jm_k$ of the mesh nodes as in MarkerSuperElementPosition |
+    | rotation Jacobian | $\tilde\nv\, \Jm_n$, with $\Jm_n = \partial \nv / \partial \qv$ |
+
+    A force at the point $\rv + \delta \nv$ - the contact point of a contact - acts by the position and the rotation
+    Jacobian as for a rigid surface. The coordinates of a patch are those of the reference frame and of the mesh nodes
+    of its triangle where the mesh nodes are nodes, as on ObjectSolidFEM: a user takes the coordinates of its patch and
+    updates them when it switches the patch; on ObjectFFRFreducedOrder they are all coordinates of the body. The
+    triangles are drawn as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    addIncludesC='class CObjectSuperElement;\n#include <vector>\n#include "System/SuperElementMarkerInterface.h"\n',
+    addPublicC=r"""    mutable std::vector<SuperElementMarkerInterface> faceCoordinates;    //!< per face the coordinates of its mesh nodes (frame, then the mesh nodes); no subset: all coordinates of the superelement
+    mutable std::vector<SuperElementMarkerInterface> meshNodeInterfaces;    //!< per mesh node of the faces the interface of the node alone, as MarkerSuperElementPosition, after Assemble
+    mutable ArrayIndex meshNodeIndex;    //!< per mesh node of the superelement the index in meshNodeInterfaces, -1 if not on a face
+    mutable bool coordinatesDependOnPatch = false;    //!< a face has its own coordinates
+    //! the number of nodes per face, 3 or 6
+    Index NodesPerFace() const { return parameters.faces.NumberOfColumns(); }
+""",
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TIndex(ItemObject), destination=DestComp+DestParam,
+            pythonName='bodyNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2'),
+        ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
+            pythonName='faces',
+            defaultValue='MatrixI()',
+            description=r'one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('PostAssemble'),
+        ItemFunctionDef('ComputeSurfaceData'),
+        ItemFunctionDef('ClosestSurfacePoint'),
+        ItemFunctionDef('NumberOfSurfacePatches',
+            implementation='return parameters.faces.NumberOfRows();'),
+        ItemFunctionDef('GetSurfaceODE2Coordinates'),
+        ItemFunctionDef('SurfaceCoordinatesDependOnPatch',
+            implementation='return coordinatesDependOnPatch;'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemTypes('Marker', ['Surface'],
+            description=r'return marker type'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 3;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerPatch',
+            defaultValue=2,
+            description=r'the number of quadrilaterals along u and along v of a drawn triangle'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MarkerBeamCurve   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(

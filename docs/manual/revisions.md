@@ -255,6 +255,12 @@ names and defaults are unchanged.
 a rigid marker, by Lagrange multipliers - equal positions, rotations and field amplitudes -, the constraint counterpart
 of `ObjectConnectorInterfaceSpringDamper`; see {ref}`sec-theory-cms-interfacetie`.
 
+**Contacts on deformable surfaces: `MarkerPlateSurface` and `MarkerSuperElementSurface`** (#3749): the elements of
+`ObjectANCFThinPlate` - the midsurface or a face - and the triangles of a mesh (3 or 6 mesh nodes, the faces of Tet4
+and Tet10) of `ObjectSolidFEM`, `ObjectFFRFreducedOrder` and the other superelements are surfaces for
+`ObjectContactSphereSurface`: a ball on a plate or on a solid, as on a rigid surface; the contact takes the coordinates
+of its active patch only. See {ref}`sec-theory-surfaces`.
+
 **`MarkerRigidSurface` and `ObjectContactSphereSurface`** (#3746): the first surface marker puts the patches of
 `exudyn.surfaces` on a rigid marker, and a sphere touches it on the side of its normal - a ball on a plate, in a bore,
 on a dome -, the closest point on the active patch, the patch switched after a step, with the contact law, friction and

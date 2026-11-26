@@ -9,10 +9,14 @@ described on their pages:
 | item | what it is |
 |---|---|
 | [](#sec-item-markerrigidsurface) | a surface fixed in the frame of a rigid marker - rigid bodies, rigid nodes, links of a kinematic tree, the frame of a superelement |
+| [](#sec-item-markerplatesurface) | the surface of elements of `ObjectANCFThinPlate`, its midsurface or a face, which deforms with the plate |
+| [](#sec-item-markersuperelementsurface) | triangles on the mesh nodes of a superelement - the faces of the tetrahedra of `ObjectSolidFEM`, of `ObjectFFRFreducedOrder` |
 | [](#sec-item-objectcontactspheresurface) | a penalty contact of a sphere with a surface marker, with friction |
 
 The test model `contactSphereSurfaceTest.py` has a ball on a plane, on an incline of three patches, in a bore and on a
-sphere, and a ball hitting a free plate.
+sphere, and a ball hitting a free plate; `contactSphereDeformableSurfaceTest.py` a ball on a plate and on a solid
+block, compared with the same bodies under a point load, sliding across the elements of a plate and the triangles of a
+block, and hitting a free reduced body.
 
 ## Patches
 
@@ -31,6 +35,28 @@ The cylinder, the sphere and the ellipsoid are exact: a ball in a bore sees a ci
 evaluated with its derivatives $\rv_{,u}$, $\rv_{,v}$, $\rv_{,uu}$, $\rv_{,uv}$, $\rv_{,vv}$, its unit normal $\nv$ and the
 derivatives of the normal, which the contact Jacobians need; also outside $[0, 1]^2$, where its map continues.
 Neighbouring patches need not share their edges: the surface is the set of its patches, as a contact sees it.
+
+## Deformable surfaces
+
+On a deformable body a patch is the shape of an element, which moves with the coordinates of its nodes:
+
+| marker | patch | across the patches |
+|---|---|---|
+| `MarkerPlateSurface` | an element of `ObjectANCFThinPlate`, its local coordinates $\xi = 2u - 1$, $\eta = 2v - 1$; the midsurface, or the surface parallel to it at `offset` along the normal - a face of the plate | continuous with the tangent |
+| `MarkerSuperElementSurface` | a triangle of 3 mesh nodes (flat) or 6 (curved, with the mid nodes), as the faces of Tet4 and Tet10 meshes | continuous, with a kink of the normal |
+
+A triangle is the square $(u, v) \in [0, 1]^2$ collapsed to the triangle by $\xi = u (1 - v)$, $\eta = v$ along its
+edges 0-1 and 0-2, so that all patches are rectangles for the contacts; the edge $v = 1$ is its corner 2, where the
+closest point iteration keeps $u$. The normal is that of the element, $\rv_{,\xi} \times \rv_{,\eta}$ normalized,
+also at that corner. The surface carries the velocities and the Jacobians of the nodes: the position Jacobian is that
+of the nodes weighted by the shape functions, and the rotation of the normal gives the angular velocity and the
+rotation Jacobian, so that a contact acts on a deformable surface as on a rigid one.
+
+A patch of these markers depends on the coordinates of its element only - the four nodes of a plate element, the mesh
+nodes of a triangle of `ObjectSolidFEM` -, and a contact has the coordinates of its active patch: it takes those of
+the new patch when it switches, as the users of the curve markers do with their segments. On
+`ObjectFFRFreducedOrder` all patches have all coordinates of the body. The box of a patch is that of its nodes, of a
+curved one enlarged by a tenth of its size.
 
 ## The normal and the side of the surface
 
@@ -61,7 +87,8 @@ patch the contact is with the edge, a rounded edge, until the neighbouring patch
 
 ## Limits
 
-- The surface marker is rigid: `MarkerRigidSurface` on a rigid marker.
+- The deformable surfaces are the shapes of the elements: the normal of the triangles of a mesh jumps at their edges,
+  which a sliding contact feels on a curved mesh.
 - The closest point is local: a sphere that starts far from its closest point, or a surface with several points at
   the same distance (the center of a sphere patch), needs a sensible start, which the search over the patches at the
   first step gives.

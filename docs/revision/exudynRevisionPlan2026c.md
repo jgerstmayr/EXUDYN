@@ -65,7 +65,7 @@ The title of each says what it does; the sentence after it, why it comes now.
    materials (RG22.3: the sections exist (classes, sectionData, generators, helpers of exudyn.materials), FEMinterface, the heat equation; the standard materials exist). The FEM module is done for 1.14: a package, the matrices from ObjectSolidFEM, the Tet10 interface weights, the material items; the interface elements FlexibleIE and PolynomialIE, the interface marker, its spring-damper and its joint exist.
 3. **The last major work before 1.14** (maintainer 2026-11-21) - the markers for 3D curves (RG23) and surfaces (RG24),
    after ObjectContactCurveCircles and the roller chain drives were finished; the curve class and its constructors exist,
-   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one. The surfaces (RG24): the interface spring-damper and joint of reduced bodies, exudyn.cUtilities.Surface, MarkerRigidSurface and ObjectContactSphereSurface exist; RG24.7 and RG24.8 go to the plan 1.15.
+   MarkerRigidCurve, ObjectJointCurve, MarkerBeamCurve, MarkerSuperElementCurve and ObjectContactSphereCurve exist, with the manual page theoryCurves.md and curveMarkersDemo.py; ObjectContactCurveCurve for two tubes exists, ObjectContactCircleCurve for wheels and rollers on tubes too; ObjectANCFBeam has 3 nodes, MarkerBeamCurve works on it and on ObjectBeamGeometricallyExact; ObjectANCFBeam has a stress-free reference and reference strains; the tube contacts have friction and user functions; beams impact through them; rollerCoasterFlexible.py runs on a track of beams; flexibleBeamsFalling.py shows beams hitting each other; ObjectBeamGeometricallyExact has damping and beams are drawn with a deformation scale and contours on their sections; ObjectANCFBeam has the section quantities; GenerateBeamElementsAlongLine takes all beams, curves.CurveBuilder builds curves and GenerateBeamElementsAlongCurve beams along them; the car rolls on wheels on the flexible track; ObjectJointSliding and MarkerBodyBeamShape are deprecated, the circle-cable contacts share their code; MaterialSolidUser gives the stress of a user function, which reads the time and its integration point, keeps a history and switches it after the Newton solves, with a piezo patch and a manual section of laws; ObjectContactCurveTriangle is a floor for the tubes; MarkerBeamCurve works on the 2D geometrically exact beam and ObjectJointCurve2D guides 2D bodies on planar curves; ObjectContactCircleCurve has an analytic Jacobian and the coaster on wheels runs its 8 s in a minute; open: their removal in 1.15 (RG23.10.3); exudyn.diagnostics, which they report to, exists, and counts the warnings of the C++ core and of the library, also in the test logs; the solution is kept in memory and shown without a file, as the test models do, and the library raises where it printed ERROR and went on; ObjectANCFBeam has its own exact Jacobian, and a reduced step no longer starts from the state of the rejected one. The surfaces (RG24): the interface spring-damper and joint of reduced bodies, exudyn.cUtilities.Surface, MarkerRigidSurface and ObjectContactSphereSurface exist, and the sphere contact works on plates and meshes (MarkerPlateSurface, MarkerSuperElementSurface); RG24.7 and RG24.8 go to the plan 1.15.
 4. **The larger open work**, after the release: the plugin interface (RG8).
 5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
@@ -78,6 +78,8 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG1.6 Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
   - RG1.7 Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
   - RG1.8 The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 MultiContact), the closed ones in the log
+- **RG4** Implementation problems and bugs
+  - RG4.20 Port the revision of ObjectANCFThinPlate and complete the element (1 open sub-step)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -110,7 +112,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
   - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
 - **RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
-  - RG24.6 The element shape as surface: ObjectANCFThinPlate and the faces of ObjectSolidFEM; a ball on a plate against the plate as rigid
   - RG24.7 Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
   - RG24.8 The curve-surface and the surface-surface contact, single items
 <!-- planManager: end open steps - generated by docs/revision/planManager.py update, do not edit -->
@@ -123,7 +124,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG1 | OPEN | 4 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG3 | CLOSED | 0 | Docs |
-| RG4 | CLOSED | 0 | Implementation problems and bugs |
+| RG4 | OPEN | 2 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG7 | CLOSED | 0 | Python user items |
@@ -139,7 +140,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG21 | CLOSED | 0 | Path planning and navigation of robots |
 | RG22 | OPEN | 3 | Nonlinear finite elements: tetrahedra |
 | RG23 | OPEN | 2 | Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact |
-| RG24 | OPEN | 3 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
+| RG24 | OPEN | 2 | Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact |
 | RG25 | CLOSED | 0 | The FEM module as the package exudyn.FEM, before 1.14: the structure, the places of the 1.13.x additions, the materials, ObjectSolidFEM in the modes |
 <!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
 
@@ -449,7 +450,7 @@ CLOSED 2026-11-19 (#3605): CODING_STYLE.md sections 1 and 10.2; log 2026 appendi
 
 CLOSED 2026-11-21 (#3620): the wide formulas of the contact theory and of five item pages on several lines, termC RGB 0 128 0, the baseline rewritten (581 findings, 0 new).
 
-## **CLOSED_RG4** Implementation problems and bugs
+## **OPEN_RG4** Implementation problems and bugs
 
 Real, reproducible problems that need a plan rather than a fix. Put off by a decision of the maintainer, not planned:
 `NodeGenericAE` as the owner of Lagrange multipliers (#2736, a case re-opens it).
@@ -527,7 +528,7 @@ undefined around the Eigen includes and the DenseBase plugin `Linalg/EigenPlugin
 `EIGEN_HAS_SINGLE_INSTRUCTION_MADD`; Eigen unchanged. `UnresolvedOnMacOS()` is unchanged until a Mac log shows which of
 its models now match. [log](exudynRevisionLog2026c.md#rg4-1-3-8-closed)
 
-### **CLOSED_RG4.20** Port the revision of ObjectANCFThinPlate and complete the element
+### **OPEN_RG4.20** Port the revision of ObjectANCFThinPlate and complete the element
 
 The port of a colleague's revision was done in revision2026b (#2857, #2858, #2859, #2864).
 
@@ -559,6 +560,10 @@ GetRotationJacobianTTimesVector_q came with #2228 (RG11.8.8). [log](exudynRevisi
 #2229 (a cylindrical problem against ANCFCable2D), #2230 (the hemispherical problem against the literature). Maintainer 2026-11-14: resolve the open issues of ObjectANCFThinPlate now; #2218 and #2219 were already closed by RG4.20.5.2.
 
 CLOSED 2026-11-14 (#2229, #2230): ANCFThinPlateBenchmarkTest.py - the strip rolled into a quarter cylinder agrees with the analytic radius and ObjectANCFCable2D to 2e-5 (8 elements); the pinched hemisphere 0.0929 (12 x 12 quarter), 0.0935 (24 x 24) against 0.094 and 0.0924. [log](exudynRevisionLog2026c.md#rg4-20-5-3)
+
+#### **OPEN_RG4.20.6** ObjectANCFThinPlate: the slopes of the reference configuration (#3750) and the matrices allocated per residual (#3751)
+
+Found in RG24.6: GetSlopes doubles the slopes in the reference configuration (Director1/Director2 outputs); the element allocates 2 matrices in every residual, so that a plate with a contact triggers the memory allocation warning of the solver.
 
 ### **CLOSED_RG4.21** Flag the constraints that depend on velocities or time, and add their term to the initial accelerations
 
@@ -6983,9 +6988,11 @@ docs/dev/design/surfaceMarkers.md sections 2, 4.4.
 
 CLOSED 2026-11-26 (#3746): Marker::Surface, ComputeSurfaceData, the closest point and the coordinates of a surface marker; MarkerRigidSurface (drawn as surfaces), mbs.GetMarkerSurfaceOutput; ObjectContactSphereSurface on the side of the normal, the active patch in the data node, switched after a step; the manual page theorySurfaces.md; contactSphereSurfaceTest.py: a plane, an incline of three patches with and without friction, a bore, off a sphere, a free plate. [log](exudynRevisionLog2026c.md#rg24-5)
 
-### **OPEN_RG24.6** The element shape as surface: ObjectANCFThinPlate and the faces of ObjectSolidFEM; a ball on a plate against the plate as rigid
+### **CLOSED_RG24.6** The element shape as surface: ObjectANCFThinPlate and the faces of ObjectSolidFEM; a ball on a plate against the plate as rigid
 
 docs/dev/design/surfaceMarkers.md section 4.3; the triangles of the tetrahedral faces.
+
+CLOSED 2026-11-26 (#3749): MarkerPlateSurface (elements of ObjectANCFThinPlate, an offset for the faces) and MarkerSuperElementSurface (triangles of 3 or 6 mesh nodes of a superelement: ObjectSolidFEM, ObjectFFRFreducedOrder); the contact takes the coordinates of its patch (GetSurfacePatch); contactSphereDeformableSurfaceTest.py against the same bodies under a point load, sliding across elements and triangles, an impact on a free reduced body. [log](exudynRevisionLog2026c.md#rg24-6)
 
 ### **OPEN_RG24.7** Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
 

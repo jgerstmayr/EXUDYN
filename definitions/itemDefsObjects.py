@@ -7283,6 +7283,10 @@ definitions.append(ItemDefinition(
             pythonName='GetSlopes',
             args='const Vector3D& localPosition, Vector3D& slopeX, Vector3D& slopeY, ConfigurationType configuration = ConfigurationType::Current',
             description=r"compute the (global) slope vectors at 'localPosition' according to configuration type"),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputeSurfaceKinematics',
+            args='Real xi, Real eta, ConfigurationType configuration, Vector3D* r, Vector3D* v, Vector12D* sf',
+            description=r"the midsurface at (xi, eta) for MarkerPlateSurface: r[0..5] the position and its derivatives by xi, eta, xi xi, xi eta, eta eta; v[0..2] the velocity and its derivatives by xi and eta (zero in the reference configuration); sf[0..2] the shape functions and their derivatives by xi and eta, of the coordinates as in GetPositionJacobian"),
         ItemFunction(type='template<class TReal> ConstSizeMatrixBase<TReal, 4>', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GetElementJacobian',
             args='const SlimVectorBase<TReal, 3>& r_xi_ref, const SlimVectorBase<TReal, 3>& r_eta_ref, const SlimVectorBase<TReal, 3>& n0',
@@ -15784,8 +15788,10 @@ definitions.append(ItemDefinition(
     patch, as `Surface.ClosestPoint`. During the Newton iteration of a step, the closest point is that of the active
     patch; after the step it is found again over the patches whose boxes are closer to the sphere center than the
     point of the active patch, and the patch that gives a closer point becomes the active one. An active patch -1 in
-    the data node is found over all patches at the first evaluation. The closest point is followed from step to step,
-    so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
+    the data node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
+    (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
+    a surface the item has the coordinates of the active patch, which it takes after a switch. The closest point is
+    followed from step to step, so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
     `exudyn.diagnostics.localIterations`.
 
     With the distance vector $\dv = \LU{0}{\pv}_{m0} - \rv(u^*, v^*)$: if the closest point is inside the patch,
@@ -15904,6 +15910,15 @@ mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mBall, mSurface], nodeNu
             pythonName='activePatch',
             defaultValue=DVInvalidIndex,
             description=r'the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
+            pythonName='GetSurfacePatch',
+            args='Index localMarker',
+            implementation='return (localMarker == 1) ? PatchOfCoordinates() : EXUstd::InvalidIndex;',
+            description=r'the patch of the surface marker m1, which selects its coordinates if they depend on the patch'),
+        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='PatchOfCoordinates',
+            args='',
+            description=r'the active patch if the coordinates of the surface marker depend on it, else invalid; an active patch -1 is found over all patches with the reference positions'),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
             implementation='return parameters.markerNumbers;'),

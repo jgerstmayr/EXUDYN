@@ -99,6 +99,12 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidSurface.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\ImplMarkers\CMarkerPlateSurface.cpp">
+      <Filter>CPPitems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementSurface.cpp">
+      <Filter>CPPitems</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\ImplMarkers\CMarkerBeamCurve.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
@@ -696,6 +702,9 @@
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Linalg\GeometrySurface.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\ImplMarkers\DeformableSurface.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\ImplObjects\ContactPrimitiveForce.h">

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.934.dev1
+- Exudyn version = 1.13.935.dev1
 - last change = 2026-11-26
-- Number of issues = 3749
-- Number of resolved issues = 3711 (934 in current version)
+- Number of issues = 3752
+- Number of resolved issues = 3712 (935 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ObjectANCFThinPlate allocates two matrices per element in every residual (#3751)
+  - description: exu.special.InfoStat counts 32 new matrices per residual evaluation of a plate of 16 elements (2 per element), with or without other items; the dynamic solver then warns of memory allocations (solver.memoryAllocations) once a contact makes the Newton iterations frequent, as in contactSphereDeformableSurfaceTest.py (b).
+  - date raised: 2026-11-26
 - `FIX` `LOW EFF` `raised by: Claude-JG` checkUserScripts --fix no longer replaces CSRtoScipySparseCSR of a FEM matrix, since the function was removed from exudyn.FEM (#3738)
   - description: test\_checkUserScripts.py::testFixReplacesTheAddJointsAndTheOldSparseConversion fails: the fixer of CSRtoScipySparseCSR(fem.GetMassMatrix(sparse=True)) runs only for names in the table of deprecated library functions, which the removal of CSRtoScipySparseCSR from exudyn.FEM (\#3721) took the function out of. The checker needs the removed functions it still fixes, or the test the current rule.
   - date raised: 2026-11-25
@@ -9183,3 +9186,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ObjectANCFThinPlate: the slopes of the reference configuration are doubled (#3750)
+  - description: GetSlopes adds the reference coordinates to ComputeObjectCoordinates, which in the reference configuration gives the reference coordinates themselves, not zero: Director1 and Director2 of the reference configuration are twice the slopes (a plate in the plane: Director1 \[2, 0, 0\] against \[1, 0, 0\] of the current configuration); GetNormal is not affected, as it normalizes; GetPosition treats the reference configuration separately. Found with MarkerPlateSurface, whose ComputeSurfaceKinematics treats it as GetPosition.
+  - date raised: 2026-11-26

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  12:11:49 (last modified)
+* @date         2026-11-26  15:39:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -131,6 +131,15 @@ public: // AUTO:
     const Index& GetActivePatch() const { return activePatch; }
     //! AUTO:  Read (Reference) access to:the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
     Index& GetActivePatch() { return activePatch; }
+
+    //! AUTO:  the patch of the surface marker m1, which selects its coordinates if they depend on the patch
+    virtual Index GetSurfacePatch(Index localMarker) const override
+    {
+        return (localMarker == 1) ? PatchOfCoordinates() : EXUstd::InvalidIndex;
+    }
+
+    //! AUTO:  the active patch if the coordinates of the surface marker depend on it, else invalid; an active patch -1 is found over all patches with the reference positions
+    Index PatchOfCoordinates() const;
 
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override

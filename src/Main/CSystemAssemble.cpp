@@ -920,7 +920,9 @@ void CSystem::AssembleObjectLTGLists(Index objectIndex, ArrayIndex& ltgListODE2,
 		{
 			Index markerNumber = connector->GetMarkerNumbers()[k];
 			Index segment = connector->GetCurveSegment(k); //a curve marker: the coordinates of the segment
+			Index patch = connector->GetSurfacePatch(k); //a surface marker: the coordinates of the patch
 			if (segment != EXUstd::InvalidIndex) { cSystemData.GetCMarkers()[markerNumber]->GetCurveODE2Coordinates(cSystemData, segment, ltgListODE2); }
+			else if (patch != EXUstd::InvalidIndex) { cSystemData.GetCMarkers()[markerNumber]->GetSurfaceODE2Coordinates(cSystemData, patch, ltgListODE2); }
 			else { cSystemData.ComputeMarkerODE2LTGarray(markerNumber, ltgListODE2, false); }
 
 			cSystemData.ComputeMarkerODE1DataLTGarray(markerNumber, ltgListODE1, ltgListData, false);

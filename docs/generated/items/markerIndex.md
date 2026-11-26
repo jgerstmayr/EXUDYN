@@ -30,6 +30,8 @@ MarkerBodyUser
 MarkerNodeUser
 MarkerRigidCurve
 MarkerRigidSurface
+MarkerPlateSurface
+MarkerSuperElementSurface
 MarkerBeamCurve
 MarkerSuperElementCurve
 ```

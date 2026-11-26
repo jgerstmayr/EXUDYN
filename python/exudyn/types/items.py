@@ -2554,6 +2554,36 @@ items = {
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
     },
   },
+  'MarkerPlateSurface': {
+    'kind': 'Marker',
+    'types': ['Surface'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'bodyNumbers': {'type': 'ArrayObjectIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the elements of ObjectANCFThinPlate, one patch each, e.g. the elementNumbers of exudyn.shells.ShellMesh'},
+      'offset': {'type': 'Real', 'size': '', 'range': '', 'default': '0.', 'mustBeGiven': False, 'description': 'the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m]'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '4', 'mustBeGiven': False, 'description': 'the number of quadrilaterals along u and along v of a drawn patch'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
+    },
+  },
+  'MarkerSuperElementSurface': {
+    'kind': 'Marker',
+    'types': ['Surface'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2'},
+      'faces': {'type': 'NumpyMatrixI', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '2', 'mustBeGiven': False, 'description': 'the number of quadrilaterals along u and along v of a drawn triangle'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
+    },
+  },
   'MarkerBeamCurve': {
     'kind': 'Marker',
     'types': ['Curve'],
