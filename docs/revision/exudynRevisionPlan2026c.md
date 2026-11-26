@@ -94,6 +94,8 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.7 Replace the Cable2D markers by general markers for curves, surfaces and volumes
+- **RG11** Misc
+  - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -108,7 +110,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG22.1 Geometrically nonlinear 4- and 10-node tetrahedra
   - RG22.3 Materials as items: the sixth item category, with groups by physics (1 open sub-step)
 - **RG23** Markers for 3D curves: rigid and flexible curves, sliding joints, curve contact
-  - RG23.10 MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers (1 open sub-step)
+  - RG23.10 Deprecate ObjectJointSliding and MarkerBodyBeamShape after the 1.14 release, replaced by ObjectJointCurve on MarkerBeamCurve (1 open sub-step)
 - **RG24** Markers for 3D surfaces: interfaces of meshes with polynomial deformation, tied surfaces, surface contact
   - RG24.7 Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
   - RG24.8 The curve-surface and the surface-surface contact, single items
@@ -129,7 +131,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 1 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
-| RG11 | CLOSED | 0 | Misc |
+| RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | CLOSED | 0 | Total coordinates |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
@@ -300,6 +302,8 @@ as a step (or a remark) of that group; *with RGx*: goes along with the open step
 | #2980 | general markers instead of the Cable2D markers | with RG9.7, to 1.15 group 17 | |
 | #3168 | sparse matrices in the symbolic table of operations | 1.15 group 12 | an idea, after #3176 |
 | #3180 | a sample-and-hold sensor | 1.15 group 9 | kept as an idea without a step, as decided |
+
+**Decided 2026-11-26 (maintainer) on the triage:** the issues of RG8 (#1139, #1140, #1751, #1767, #1768, #1769) are closed as moved to new issues, which RG8 opens when it starts; #2511 is done in 1.14 under Misc (RG11.15); #3168 and #3180 get no step in the plan 1.15 and stay open as ideas; everything else as proposed - closed 2026-11-26: #0194, #0608, #0737, #1087, #1675, #1676, #1904, #2238; at the transition into the groups of the plan 1.15: #1032, #1415 (group 4), #2746 (group 5), #1989 (group 9), #1776, #1821, #1822, #2110 (group 13), #2980 (with RG9.7, group 17).
 
 ## **CLOSED_RG2** Testing and verification
 
@@ -2773,6 +2777,8 @@ revision2026 phase R9.
 `MainObjectFactory.h` keeps its singleton in a function-local static of a header-only template, so every binary
 has its own copy; the dispatch needs no change. #1140 (#1241, the registration of the items itself, is done by the generated `objectFactoryAutoReg.h`, closed 2026-11-16).
 
+Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
+
 ### **OPEN_RG8.2** Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
 
 Exudyn version, macro set, compiler and version, `__cplusplus`, on MSVC `_ITERATOR_DEBUG_LEVEL` and the runtime
@@ -2808,10 +2814,14 @@ C++ skeleton, Python dict-building class and `.pyi` stub, emitted into the user'
 Never unloaded or reloaded; built from source; its item class imported explicitly (`from myplugin import ...`); the
 member functions a C++ item must provide (#1139, checked when it compiles by RG9.6).
 
+Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
+
 ### **OPEN_RG8.10** Let an item take a user function compiled in C++
 
 #1767 (prototypes and registration), #1768 (a pybind object that holds them), #1769 (the capabilities of
 `PythonUserFunctionBase`), #1751 (the injection through the item); after RG8.1 to RG8.3.
+
+Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
 ## **OPEN_RG9** Structural core improvements
 
@@ -3687,7 +3697,7 @@ CLOSED 2026-11-13 (#3495): runTestSuite.py --other-compiler (testRunnerTools.Bas
 
 CLOSED 2026-11-13 (#3497): parameterConversionTest 30 -> 1.7 s (the probes on the structure that owns the leaf, 6326 outcomes unchanged), symbolicImplicitRungeKuttaTest 28 -> 17.5 s (references with fewer steps, Radau5 for the ODE1 reference, a solve not repeated; result unchanged), energiesFlexibleBodiesTest 12 -> 2.3 s (0.25 s simulated, reference moved); RunModelsInParallel starts SlowTests() first, longest first, and gives each model one BLAS thread (abaqusImportTest 1 s alone, 21 s in parallel before); SlowTests() updated (also --fast); --parallel 32: 29.5 s here. The remaining symbolic models are slow by #3498. [log](exudynRevisionLog2026c.md#rg10-37)
 
-## **CLOSED_RG11** Misc
+## **OPEN_RG11** Misc
 
 What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
 the maintainer: MiniExamples of the FFRF objects (#2732, with tetrahedral elements), the $\partial(\Cm_\qv\tp\lambdav)/
@@ -4094,6 +4104,10 @@ CLOSED 2026-11-08 (#3367): the analysis and the recommendation of a class FlatAr
 #### **CLOSED_RG11.14.3** The C++ unit-test build repaired
 
 #3378.
+
+### **OPEN_RG11.15** The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
+
+#2511. Maintainer 2026-11-26: done under Misc in 1.14.
 
 ## **OPEN_RG12** Symbolic
 
@@ -6797,7 +6811,7 @@ Measured (2026-11-24, for the maintainer's question whether circles are approxim
 
 CLOSED 2026-11-24: not done - the circles are approximated well enough (maintainer 2026-11-24: omitted if so).
 
-### **OPEN_RG23.10** MarkerBodyBeamShape and ObjectJointSliding on 3D beams: keep, or switch to the curve markers
+### **OPEN_RG23.10** Deprecate ObjectJointSliding and MarkerBodyBeamShape after the 1.14 release, replaced by ObjectJointCurve on MarkerBeamCurve
 
 Maintainer 2026-11-22: MarkerBodyBeamShape (one element of ObjectANCFCable or ObjectANCFBeam, used by the 3D sliding joints) may stay for now, but the 3D beams shall move to the new mode. Starts with an evaluation once RG23.4 and RG23.5 work: what ObjectJointCurve on MarkerBeamCurve covers of the sliding joints (the list of markers, the ALE option, the ends of the chain), the results and the cost against the existing test models of the sliding joints, the models and examples that use MarkerBodyBeamShape; then the decision (deprecate after 1.13, keep as a thin layer, or keep) and its sub-steps.
 

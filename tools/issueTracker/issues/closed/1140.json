@@ -1,0 +1,16 @@
+{
+  "number": 1140,
+  "title": "c++ user elements",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "HIGH",
+  "description": "add auto registration for C++ user items",
+  "dateRaised": "2022-06-12",
+  "deadline": "2022-08-11",
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "moved to new issues: the compiled C++ user items are defined in group RG8 when it starts, with new issues (maintainer 2026-11-26)",
+  "resolvedInVersion": "1.13.953"
+}

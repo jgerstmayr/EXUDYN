@@ -2,11 +2,14 @@
   "number": 2238,
   "title": "explicit solver",
   "author": "JG",
-  "status": "RAISED",
+  "status": "CLOSED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "add adaptive step refinement for case of divergence - define limit for velocities/solution increment to decide step refinement (+ nan/inf)",
   "dateRaised": "2026-01-27",
   "deadline": "2026-07-26",
-  "workingRemarks": "kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)"
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded by #3640 and #3641: with automatic step size a step with coordinates that are not finite is rejected and repeated with a tenth of the step (triage 2026-11-26)",
+  "resolvedInVersion": "1.13.961"
 }

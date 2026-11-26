@@ -2,11 +2,14 @@
   "number": 1676,
   "title": "ItemIndices",
   "author": "JG",
-  "status": "RAISED",
+  "status": "CLOSED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "consider overriding __getattr__ and __setattr__ methods through pybind (or in Python with patching); this should allow to access data directly mapped via the dictionary",
   "dateRaised": "2023-10-29",
   "deadline": "2024-04-26",
-  "workingRemarks": "kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)"
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "abandoned: as #1675; mbs.GetObject, ModifyObject and the item dicts do it (triage 2026-11-26)",
+  "resolvedInVersion": "1.13.955"
 }

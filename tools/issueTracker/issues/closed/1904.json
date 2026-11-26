@@ -2,11 +2,14 @@
   "number": 1904,
   "title": "Reference/link data",
   "author": "JG",
-  "status": "RAISED",
+  "status": "CLOSED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "evaluate further options to link to internal data, such as objects, nodes, etc.; possibly with GetObjectParameter(...) and similar functions possibly automated; this would highly speed up user functions as it reduces the number of exudyn function calls",
   "dateRaised": "2024-10-19",
   "deadline": "2025-04-17",
-  "workingRemarks": "kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)"
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: the symbolic user functions of exudyn.symbolic remove the Python calls, the compiled user functions of RG8 will too (triage 2026-11-26)",
+  "resolvedInVersion": "1.13.960"
 }

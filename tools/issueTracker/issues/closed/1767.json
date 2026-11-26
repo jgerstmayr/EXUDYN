@@ -1,0 +1,15 @@
+{
+  "number": 1767,
+  "title": "C++ user functions",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "add file for cpp user functions, registration mechanism like timers",
+  "dateRaised": "2024-02-02",
+  "deadline": "2024-07-31",
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "moved to new issues: the C++ user functions are defined in group RG8 when it starts, with new issues (maintainer 2026-11-26)",
+  "resolvedInVersion": "1.13.957"
+}

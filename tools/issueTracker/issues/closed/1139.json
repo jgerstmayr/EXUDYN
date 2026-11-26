@@ -2,12 +2,15 @@
   "number": 1139,
   "title": "c++ user elements",
   "author": "JG",
-  "status": "RAISED",
+  "status": "CLOSED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "add description regarding which functions are needed to add C++ user elements",
   "dateRaised": "2022-06-12",
   "deadline": "2022-08-11",
-  "workingRemarks": "planned as revision2026b step RG8.9 (triage 2026-10-07)"
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "moved to new issues: the compiled C++ user items are defined in group RG8 when it starts, with new issues (maintainer 2026-11-26)",
+  "resolvedInVersion": "1.13.952"
 }

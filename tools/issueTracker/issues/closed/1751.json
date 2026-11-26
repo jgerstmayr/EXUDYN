@@ -2,11 +2,14 @@
   "number": 1751,
   "title": "C++ user functions",
   "author": "JG",
-  "status": "RAISED",
+  "status": "CLOSED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "check injection of user functions with special item-function method, and separate cpp file holding prototypes of those functions, which may be injected accordingly; use mechanism to record user functions in exudyn.functions.userCpp.SpringDamper",
   "dateRaised": "2024-01-29",
   "deadline": "2024-07-27",
-  "workingRemarks": "planned as revision2026b step RG8.10 (triage 2026-10-07)"
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "moved to new issues: the C++ user functions are defined in group RG8 when it starts, with new issues (maintainer 2026-11-26)",
+  "resolvedInVersion": "1.13.956"
 }

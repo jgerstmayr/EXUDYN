@@ -1,0 +1,15 @@
+{
+  "number": 1675,
+  "title": "ItemIndices",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "consider adding MainSystem* to indices; this would allow to directly operate on Nodes",
+  "dateRaised": "2023-10-29",
+  "deadline": "2024-04-26",
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "abandoned: the item indices stay plain typed numbers, the access goes through mbs and the validated dicts (triage 2026-11-26)",
+  "resolvedInVersion": "1.13.954"
+}

@@ -1,0 +1,15 @@
+{
+  "number": 194,
+  "title": "Jacobians",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Make unique member function names for rotation/orientation jacobians in nodes and bodies",
+  "dateRaised": "2019-06-25",
+  "deadline": "2019-08-24",
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "superseded: the Jacobians of nodes and bodies were revised (revision2026c step RG9.11); a renaming alone gains nothing (triage 2026-11-26)",
+  "resolvedInVersion": "1.13.948"
+}

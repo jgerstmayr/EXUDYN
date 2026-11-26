@@ -1,0 +1,15 @@
+{
+  "number": 608,
+  "title": "recommendedStepSize",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "add recommendedStepSize to ContactCoordinate element",
+  "dateRaised": "2021-03-20",
+  "deadline": "2021-05-19",
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "no longer applies: ObjectContactCoordinate::PostNewtonStep recommends the step size to the switch (triage 2026-11-26)",
+  "resolvedInVersion": "1.13.949"
+}

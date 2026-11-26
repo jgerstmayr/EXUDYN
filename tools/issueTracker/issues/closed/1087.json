@@ -1,0 +1,15 @@
+{
+  "number": 1087,
+  "title": "ANCFBeam3D",
+  "author": "JG",
+  "status": "CLOSED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "complete implementation of all functions (rigid marker, etc.)",
+  "dateRaised": "2022-05-16",
+  "deadline": "2022-07-15",
+  "dateResolved": "2026-11-26 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "no longer applies: ObjectANCFBeam has the rigid markers, the curve markers and the mass-proportional loads; what is missing becomes a new issue (triage 2026-11-26)",
+  "resolvedInVersion": "1.13.951"
+}
