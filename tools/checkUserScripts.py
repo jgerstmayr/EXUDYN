@@ -92,7 +92,8 @@ utilitiesNames['GraphicsDataOrthoCubeLines'] = ('exudyn.graphicsDataUtilities', 
                                                 'z1, addFaces=False, addEdges=True, edgeColor=color)')
 
 #NAMES THAT ARE GONE, with what to write instead: the vector helpers removed from basicUtilities
-#(#2442) and the GraphicsData... aliases removed from exudyn.utilities (#2443)
+#(#2442), the GraphicsData... aliases removed from exudyn.utilities (#2443) and the old sparse format of exudyn.FEM
+#(#3721)
 removedNames = {
     'NormL2':         'np.linalg.norm(v)',
     'VSum':           'np.sum(v)',
@@ -109,6 +110,11 @@ removedNames = {
     'InitializeFromRestartFile': 'nothing yet: it never worked (it raised "not fully implemented"); a restart is #2850',
     'HT':             'HomogeneousTransformation(A, r) of exudyn.rigidBodyUtilities, the 4x4 matrix (the shortcut is '
                       'removed, #2781); exu.HT is the class of homogeneous transformations',
+    'CSRtoScipySparseCSR': 'the matrix itself: the sparse matrices of FEMinterface are SciPy CSR matrices; '
+                           'SparseTripletsToScipySparseCSR converts triplets',
+    'ScipySparseCSRtoCSR': 'the SciPy CSR matrix itself',
+    'ConvertDenseToCompressedRowMatrix': 'scipy.sparse.csr_matrix(m)',
+    'CSRtoRowsAndColumns': 'the .shape of the SciPy matrix',
     }
 for (alias, name) in [('GraphicsDataOrthoCubePoint', 'Brick'), ('GraphicsDataCube', 'Cuboid'),
                       ('GraphicsDataOrthoCube', 'BrickXYZ'), ('GraphicsDataSphere', 'Sphere'),
@@ -822,6 +828,8 @@ def CheckTree(tree, tables, fixes=None, source=None):
                 Import('np', 'import numpy as np')
             elif not set(starModules) & {'exudyn.utilities', 'exudyn.rigidBodyUtilities'}:
                 Import(removedNameRenames[name], 'from exudyn.rigidBodyUtilities import ' + removedNameRenames[name])
+        elif name == 'CSRtoScipySparseCSR' and call is not None:
+            FixCSRtoScipySparseCSR(call)
         elif call is not None and name in ['VAdd', 'VSub', 'ScalarMult', 'DiagonalMatrix'] \
                 and Arguments(call) is not None:
             a = Arguments(call)
@@ -995,8 +1003,6 @@ def CheckTree(tree, tables, fixes=None, source=None):
                     FixAddRigidBody(node)
                 elif className in ['AddRevoluteJoint', 'AddPrismaticJoint'] and fixes is not None:
                     FixAddJoint(node, className)
-                elif className == 'CSRtoScipySparseCSR' and fixes is not None:
-                    FixCSRtoScipySparseCSR(node)
             for (owner, argument, use, since, expires) in library['arguments']:
                 if owner in (None, className) and any(keyword.arg == argument for keyword in node.keywords):
                     Report(node.lineno, ('libraryArgument', className, argument), className + '(' + argument

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 867 | 1.13.936 |
+| 1.13 | Newborn | 868 | 1.13.937 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.937** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` checkUserScripts --fix no longer replaces CSRtoScipySparseCSR of a FEM matrix, since the function was removed from exudyn.FEM (#3738)
+  - description: test\_checkUserScripts.py::testFixReplacesTheAddJointsAndTheOldSparseConversion fails: the fixer of CSRtoScipySparseCSR(fem.GetMassMatrix(sparse=True)) runs only for names in the table of deprecated library functions, which the removal of CSRtoScipySparseCSR from exudyn.FEM (\#3721) took the function out of. The checker needs the removed functions it still fixes, or the test the current rule.
+  - **notes:** checkUserScripts reports the removed sparse helpers of exudyn.FEM (CSRtoScipySparseCSR, ScipySparseCSRtoCSR, ConvertDenseToCompressedRowMatrix, CSRtoRowsAndColumns) with what to write, and --fix replaces CSRtoScipySparseCSR of a matrix of the FEM interface by the matrix again.
+  - date resolved: **2026-11-26 17:20**, date raised: 2026-11-25
 - **1.13.936** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` perfSolidFEM.py takes half of the performance run (#3752)
   - description: The model built two TET4 meshes of 24 000 elements (14 s each, the surface generation of the mesh) and solved each mesh in its own system, 36 s of the run. Smaller meshes of 3087 coordinates (TET4 4320 elements, TET10 540 elements), one system per mesh solved on 1 and on 8 threads, 40 steps; new references.
   - **notes:** perfSolidFEM.py uses meshes of 3087 coordinates, each solved on 1 and on 8 threads in one system, 40 steps: about a ninth of its former time in the performance run.

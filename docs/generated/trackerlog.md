@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.936.dev1
+- Exudyn version = 1.13.937.dev1
 - last change = 2026-11-26
 - Number of issues = 3754
-- Number of resolved issues = 3713 (936 in current version)
+- Number of resolved issues = 3714 (937 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9045,9 +9045,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ObjectANCFThinPlate allocates two matrices per element in every residual (#3751)
   - description: exu.special.InfoStat counts 32 new matrices per residual evaluation of a plate of 16 elements (2 per element), with or without other items; the dynamic solver then warns of memory allocations (solver.memoryAllocations) once a contact makes the Newton iterations frequent, as in contactSphereDeformableSurfaceTest.py (b).
   - date raised: 2026-11-26
-- `FIX` `LOW EFF` `raised by: Claude-JG` checkUserScripts --fix no longer replaces CSRtoScipySparseCSR of a FEM matrix, since the function was removed from exudyn.FEM (#3738)
-  - description: test\_checkUserScripts.py::testFixReplacesTheAddJointsAndTheOldSparseConversion fails: the fixer of CSRtoScipySparseCSR(fem.GetMassMatrix(sparse=True)) runs only for names in the table of deprecated library functions, which the removal of CSRtoScipySparseCSR from exudyn.FEM (\#3721) took the function out of. The checker needs the removed functions it still fixes, or the test the current rule.
-  - date raised: 2026-11-25
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21

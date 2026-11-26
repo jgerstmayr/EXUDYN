@@ -8082,6 +8082,16 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   StandardMaterial against $FL^3/(3EI)$ (0.15 percent).
 - RG22.3.5 is complete with it.
 
+<a id="rg25-9-1"></a>
+### RG25.9.1 — checkUserScripts fixes CSRtoScipySparseCSR again (2026-11-26, #3738)
+
+- The fixer of `CSRtoScipySparseCSR(fem.GetMassMatrix(sparse=True))` ran for the deprecated library functions only,
+  which the function left when RG25.9 removed it. The removed sparse helpers with a replacement
+  (`CSRtoScipySparseCSR`, `ScipySparseCSRtoCSR`, `ConvertDenseToCompressedRowMatrix`, `CSRtoRowsAndColumns`) are now
+  in `removedNames` of the checker, reported with what to write, and `--fix` replaces `CSRtoScipySparseCSR` of a matrix
+  of the FEM interface by the matrix, as before; a function of that name the script defines is not touched.
+  `test_checkUserScripts.py` passes again.
+
 <a id="rg22-1-26"></a>
 ### RG22.1.26 — perfSolidFEM.py one sixth of its time (2026-11-26, #3752)
 

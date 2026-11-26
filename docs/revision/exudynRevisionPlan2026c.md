@@ -7079,6 +7079,12 @@ Maintainer 2026-11-25 (Q1, D11, D12): NumPy 2 is the standard; rely on SciPy in 
 
 CLOSED 2026-11-25: removed, SciPy imported at the top; the suite and the NGsolve examples unchanged. [log](exudynRevisionLog2026c.md#rg25-9)
 
+#### **CLOSED_RG25.9.1** checkUserScripts: the removed sparse helpers reported, CSRtoScipySparseCSR fixed again
+
+#3738: the fixer of CSRtoScipySparseCSR ran only for deprecated library functions, which the removal of RG25.9 took the function out of.
+
+CLOSED 2026-11-26 (#3738): the removed sparse helpers in removedNames of the checker, --fix of CSRtoScipySparseCSR from there; test_checkUserScripts.py passes. [log](exudynRevisionLog2026c.md#rg25-9-1)
+
 ### **CLOSED_RG25.10** The user-function path of the reduced-order FFRF decoupled: AddObjectFFRFreducedOrder on its own, the user functions as functions of FFRF.py, the method kept as a call
 
 Maintainer 2026-11-25 (D6): the path is kept - the community uses it, it extends the reduced body simply - but the main C++ path stays clean. docs/dev/design/FEMredesign.md section 4.7.
