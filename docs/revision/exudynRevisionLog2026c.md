@@ -8134,6 +8134,33 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   now `timeIntegration.realtime.active`. The other models of the check (nMassOscillatorEigenmodes, graphicsCurvedShapes,
   texturesExample) run without a warning.
 
+<a id="rg1-5-10"></a>
+### RG1.5.10 — the first GUI check of 1.14, Ubuntu and macOS (2026-11-27)
+
+- The reports of the maintainer (Ubuntu 22.04 up to Q2, macOS up to P1, 1.13.971). #3771:
+  - R1: the message on the font scaling, shown when the window was created, replaced the help hint; it is not shown
+    then any more. A message with a timeout stayed until the next graphics update, which does not come while the model
+    rests: clearing it requests one.
+  - K11: Q during the simulation also ended the `SC.renderer.DoIdleTasks()` after it, because the stop flag of the
+    renderer stayed set; a DoIdleTasks() after a finished simulation resets it.
+  - S1: the solution viewer did not reopen with the view of the renderer before: the zoom all that `Start()` requests
+    with `general.autoFitScene` ran after the view of `RestoreSavedState`. `SetState` with a zoom, center point or
+    rotation cancels the pending zoom all.
+  - S5: while an InteractiveDialog (the solution viewer) was stopped, nothing called DoIdleTasks, so V, X, H and Q of
+    the render window waited; a stopped dialog calls it every 0.1 s, with one chain of `after` calls.
+  - I3: the tooltip of an icon whose row of choices is open stands above the row.
+  - GUI_MANUAL_CHECK.md: V14, V15 name the button "store in config.json", S5 the keys while running and stopped and
+    SPACE in the dialog; macOS: CTRL+cursor is Mission Control (R8).
+- #3772, the crash after the question of a long running simulation (Q1, Q2): the crash report of macOS shows it - the
+  key callback of GLFW ran the tkinter question inside the key event (single-threaded renderer), Tk took over the text
+  input of the application, and after the dialog was gone the key event went on through `interpretKeyEvents` into the
+  destroyed Tk view (`setXEventPoint`, a null pointer). The key callback now queues the question and returns; the
+  answer is evaluated where the queue runs, which quits on Yes (`GlfwRenderer::QuitFromKey`); a second Q or ESCAPE
+  within 2 s quits without it. On Ubuntu (multi-threaded) the render thread waited in the key callback while Tk ran
+  in the Python thread and then closed the window; whether the X error BadWindow is gone with it is checked in the
+  next GUI check - the issue stays open until then.
+- macOS R11 ("0 does not set a new rotation center"): the key is the letter O; to be checked again.
+
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)
 

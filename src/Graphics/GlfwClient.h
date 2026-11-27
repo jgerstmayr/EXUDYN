@@ -318,6 +318,9 @@ private:
 
 	//static Raytracer raytracer;
 public:
+	//! the quit of Q (stop the simulation) or ESCAPE (also close the renderer); called by the key and by the answer of
+	//! the question in a long running simulation (#3772)
+	static void QuitFromKey(bool escape);
 	//! HOW MANY IDLE OPERATIONS ARE ON THE STACK (#2643). The
 	//! single-threaded renderer - which is what macOS always is - polls events and runs the
 	//! queued Python from inside DoIdleTasks(). A dialog opened by that queue can call
@@ -569,9 +572,9 @@ private: //to be called internally only!
 	static void window_content_scale_callback(GLFWwindow* window, float xscale, float yscale);
 
 	//! compute unified content scaling based on values provided by GLFW
-	static void SetContentScaling(Index viewID, float xScale, float yScale);
+	static void SetContentScaling(Index viewID, float xScale, float yScale, bool showMessage = true);
 	//! the font scaling of a view from the display scaling the system reported and the settings (#2893)
-	static void ApplyDisplayScaling(Index viewID);
+	static void ApplyDisplayScaling(Index viewID, bool showMessage = true);
 	static std::array<float, MAX_VIEWS_GLFW> contentScaling; //!< the display scaling the system reports, per view
 	static float GetFontScaling(Index viewID);
     static void SetFontScaling(Index viewID, float scaling);

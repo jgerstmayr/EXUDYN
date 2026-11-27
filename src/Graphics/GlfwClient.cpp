@@ -163,6 +163,17 @@ void GlfwRenderer::ShowMessage(const STDstring& str, Real timeout)
 	EXUstd::ReleaseSemaphore(showMessageSemaphore); 
 }
 
+//! the quit of Q (stop the simulation) or ESCAPE (also close the renderer) (#3772)
+void GlfwRenderer::QuitFromKey(bool escape)
+{
+	basicVisualizationSystemContainer->StopSimulation();		//stop solver if running
+	if (escape) //escape does more than Q
+	{
+		basicVisualizationSystemContainer->ForceQuitSimulation();	//if solver is not running, also tell that it shall be shut down if started
+		stopRenderer = true;
+	}
+}
+
 //! called when according key has been pressed to close window, etc.
 void GlfwRenderer::window_close_callback(GLFWwindow* window)
 {
@@ -226,79 +237,25 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 	{
 		if (viewID == mainViewID)
 		{
-			bool reallyQuit = true;
+			bool escape = (key == GLFW_KEY_ESCAPE);
 			//check long-time runs as key affects all windows (in fact the simulation):
 			if ((EXUstd::GetTimeInSeconds() - rendererStartTime > visSettings->general.reallyQuitTimeLimit))
 			{
-				if (verboseRenderer) { PrintDelayed("Long running simulation: requires additional action to quit!"); }
-				//result=-2: exception occured
-				//result=-1: undefined quit response
-				//result= 0: default result value: unused HERE
-				//result= 1: tkinter dialog opened
-				//result= 2: do not quit
-				//result= 3: quit
-
-				PyProcessSetResult(-1); //initialize as undefined
-				PyQueuePythonProcess(ProcessID::AskYesNo, 0);
-
-				if (!useMultiThreadedRendering) //if not multithreaded, we have to call the queue
+				//the question is queued and answered in the Python thread, which quits on Yes (QuitFromKey); the key
+				//callback does not wait for it: a tkinter dialog opened inside the key event of GLFW took over the text
+				//input of the window on macOS, and the next key crashed in Tk after the dialog was gone (#3772);
+				//a second key within 2 s quits without the question, also without tkinter
+				if (EXUstd::GetTimeInSeconds() - lastTryCloseWindow > 2 && !PyGetRendererPythonCommandLock()) //not while a dialog is open
 				{
-					PyProcessExecuteQueue(); //if still some elements open in queue; MAY ONLY BE DONE IN SINGLE-THREADED MODE
-					PyProcessExecuteQueue(); //if still some elements open in queue; MAY ONLY BE DONE IN SINGLE-THREADED MODE
-				}
-				//PrintDelayed("wait for askyesno process to be released");
-
-				//now wait if there is a response (at least tkinter dialog has opened ...)
-				if (useMultiThreadedRendering) //if not multithreaded, queue already processed and result is there
-				{
-					Index timeOut = 100;
-					Index i = 0;
-					while ((i++ < timeOut) && (PyProcessGetResult() == -1))
-					{
-						std::this_thread::sleep_for(std::chrono::milliseconds(20));
-					}
-					if (verboseRenderer) { PrintDelayed("QUIT renderer: waited for " + EXUstd::ToString(i * 20) + " milliseconds \n"); }
-					//PrintDelayed("wait for askyesno process to be finished");
-
-					while (PyProcessGetResult() == 1) //this signals that tkinter dialog opened; now wait what happens; result gets -2 in case of exception
-					{
-						std::this_thread::sleep_for(std::chrono::milliseconds(10));
-					}
-					if (verboseRenderer) { PrintDelayed("  Quit function=" + EXUstd::ToString(PyProcessGetResult())); }
-				}
-				//PrintDelayed("evaluate:");
-				if (PyProcessGetResult() <= -1) //no tkinter dialog opened or crashed
-				{
-					//PrintDelayed("no tkinter; result=" + EXUstd::ToString(PyProcessGetResult()) );
-					const Real timeOutMessage = 8;
-					if (EXUstd::GetTimeInSeconds() - lastTryCloseWindow > 1)
-					{
-						ShowMessage("To really close window, press Q or Escape second time!", timeOutMessage);
-						lastTryCloseWindow = EXUstd::GetTimeInSeconds();
-						PyProcessSetResult(2); //do not quit
-					}
-					else
-					{
-						PyProcessSetResult(3); //second trial ... now quit
-					}
-				}
-				if (verboseRenderer) { PrintDelayed("Quit action code=" + EXUstd::ToString(PyProcessGetResult())); }
-				reallyQuit = (PyProcessGetResult() == 3);
-				PyProcessSetResult(0); //default
-			}
-			if (reallyQuit)
-			{
-				basicVisualizationSystemContainer->StopSimulation();		//stop solver if running
-				if (key == GLFW_KEY_ESCAPE) //escape does more than Q
-				{
-					basicVisualizationSystemContainer->ForceQuitSimulation();	//if solver is not running, also tell that it shall be shut down if started
-
-					stopRenderer = true;
-					//glfwSetWindowShouldClose(window, GL_TRUE); //will be done later
-
+					lastTryCloseWindow = EXUstd::GetTimeInSeconds();
+					ShowMessage("To really quit, answer the question, or press Q or Escape a second time", 8);
+					UpdateGraphicsDataNow();
+					PyQueuePythonProcess(ProcessID::AskYesNo, escape ? 1 : 0);
 					return; //don't process keys or call user function
 				}
 			}
+			QuitFromKey(escape);
+			if (escape) { return; } //don't process keys or call user function
 		}
 		else
 		{
@@ -1851,7 +1808,7 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	glfwGetWindowContentScale(window, &xWindowScale, &yWindowScale);
 	if (verboseRenderer) { PrintDelayed("display scaling of the system (glfwGetWindowContentScale) = " + EXUstd::ToString(xWindowScale) + ", " + EXUstd::ToString(yWindowScale)); }
 #endif
-	SetContentScaling(viewID, xWindowScale, yWindowScale); //must be done before initialization of fonts
+	SetContentScaling(viewID, xWindowScale, yWindowScale, false); //must be done before initialization of fonts; no message, which would hide the help hint (#3771)
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//allow for very small windows, but never get 0 ...; x-size anyway limited due to windows buttons
@@ -1917,13 +1874,13 @@ void GlfwRenderer::CloseViewWindow(Index viewID)
 
 
 
-void GlfwRenderer::SetContentScaling(Index viewID, float xScale, float yScale)
+void GlfwRenderer::SetContentScaling(Index viewID, float xScale, float yScale, bool showMessage)
 {
 	if (viewID < MAX_VIEWS_GLFW) { contentScaling[viewID] = 0.5f*(xScale + yScale); } //simplified for now!
-	ApplyDisplayScaling(viewID);
+	ApplyDisplayScaling(viewID, showMessage);
 }
 
-void GlfwRenderer::ApplyDisplayScaling(Index viewID)
+void GlfwRenderer::ApplyDisplayScaling(Index viewID, bool showMessage)
 {
 	//called by every Render(), so that general.displayScaleFactor acts while the renderer runs (#2893);
 	//the display scaling of the system times displayScaleFactor (#2898)
@@ -1939,7 +1896,7 @@ void GlfwRenderer::ApplyDisplayScaling(Index viewID)
 	}
 	SetFontScaling(viewID, scaling);
 
-	if (GetFontScaling(viewID) != fontScaleOld)
+	if (showMessage && GetFontScaling(viewID) != fontScaleOld)
 	{
 		ShowMessage(STDstring("Font scaling of view ") + EXUstd::ToString(viewID) + ": " + EXUstd::ToString(GetFontScaling(viewID)), 3.);
 	}
@@ -2551,6 +2508,7 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 		stateMachine.rendererMessage.size())
 	{
 		stateMachine.rendererMessage = "";
+		UpdateGraphicsDataNow(); //the texts are drawn from the graphics data: without it, the message stays until the next update (#3771)
 	}
 
 	//the frame is read from the back buffer before the swap: after it the back buffer is undefined, and the

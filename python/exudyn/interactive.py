@@ -325,6 +325,7 @@ class InteractiveDialog:
         
         self.counter = 0 #counter for simulationFunction
         self.simulationStopped = True
+        self.afterID = None #the pending call of ContinuousRunFunction
         self.variableList = [] #list of tuples: (widget, mbs variable name); value obtained with widget.get()
 
         self.itemBorder = 2 #common border to items
@@ -527,6 +528,8 @@ class InteractiveDialog:
 
         if runOnStart:          #immediately activate run function on startup
             self.StartSimulation()
+        else:
+            self.ContinuousRunFunction() #the render window reacts while the dialog is stopped
         self.tkWindow.deiconify()
         # self.tkWindow.mainloop()
         tkinter.mainloop()
@@ -536,6 +539,9 @@ class InteractiveDialog:
         """
         self.simulationStopped = True
         self.RunButtonText.set('Stop')
+        if self.afterID is not None:
+            self.tkWindow.after_cancel(self.afterID)
+            self.afterID = None
         self.FinalizeSolver()
         #where it was, before it is gone: the geometry cannot be read
         #after the window is destroyed, which is what RememberWindowGeometry recorded it for
@@ -578,6 +584,9 @@ class InteractiveDialog:
         if self.userStartSimulation is not None:
             self.userStartSimulation(self.simulationStopped)
         #self.ProcessWidgetStates() #do this finally, to update states, which may have changed in last step (SolutionViewer!)
+        if self.afterID is not None: #one chain of ContinuousRunFunction only
+            self.tkWindow.after_cancel(self.afterID)
+            self.afterID = None
         self.ContinuousRunFunction()
 
     def ProcessWidgetStates(self):
@@ -597,9 +606,17 @@ class InteractiveDialog:
             self.userOnChange(self.mbs, self) #this user function is called every time a value has changed, within update period
 
     def ContinuousRunFunction(self, event=None):
-        """function which is repeatedly called when button 'Run' is pressed
+        """function which is repeatedly called when button 'Run' is pressed; while stopped, every 0.1 s for the render
+        window: its keys that open a dialog (V, X, H) and Q are processed in DoIdleTasks
         """
-        if not self.simulationStopped:
+        self.afterID = None
+        if self.simulationStopped:
+            self.SC.renderer.DoIdleTasks(0, pollEvents=_pollEventsInTkCallback)
+            if self.mbs.GetRenderEngineStopFlag() and self.checkRenderStop:
+                self.OnQuit()
+            else:
+                self.afterID = self.tkWindow.after(100, self.ContinuousRunFunction)
+        else:
             self.ProcessWidgetStates()
             self.SC.renderer.DoIdleTasks(0, pollEvents=_pollEventsInTkCallback) #for MacOS, but also to open visualization dialog, etc.
 
@@ -611,8 +628,10 @@ class InteractiveDialog:
                     self.currentTime.set('t = '+str(round(t,6)))
                 self.counter += 1
                 delay = max(1, int(self.period*1000/self.realtimeFactor))
-                self.tkWindow.after(delay, self.ContinuousRunFunction)
-                # self.Run.after(delay, self.ContinuousRunFunction)
+                #the period may have stopped the dialog (one cycle of the SolutionViewer), which then started the
+                #chain of the stopped dialog, or closed it
+                if self.afterID is None and self in openDialogs:
+                    self.afterID = self.tkWindow.after(delay, self.ContinuousRunFunction)
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def InitializePlots(self):

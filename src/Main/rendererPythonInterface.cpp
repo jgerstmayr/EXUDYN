@@ -283,7 +283,7 @@ void PyProcessPythonProcessQueue()
 			case ProcessID::ShowRightMouseSelectionDialog:
 				PyProcessShowRightMouseSelectionDialog(processInfo);  break;
             case ProcessID::AskYesNo:
-                PyProcessAskQuit(); break;
+                PyProcessAskQuit(processInfo); break;
             default:
 				break;
 			}
@@ -540,7 +540,8 @@ except ImportError:
 
 }
 
-void PyProcessAskQuit()
+//! the question whether a long running simulation shall really stop; on Yes the quit of the key, Q or ESCAPE (escape=1) (#3772)
+void PyProcessAskQuit(Index escape)
 {
 #ifdef USE_GLFW_GRAPHICS
     PyProcessSetResult(1);
@@ -571,6 +572,8 @@ except Exception:
     }
 
     if (PyProcessGetResult() == 1) { PyProcessSetResult(-2); } //this indicates that an exception occurred (tkinter not available, ...)
+    if (PyProcessGetResult() == 3) { GlfwRenderer::QuitFromKey(escape != 0); }
+    PyProcessSetResult(0); //default
 #endif // USE_GLFW_GRAPHICS
 }
 

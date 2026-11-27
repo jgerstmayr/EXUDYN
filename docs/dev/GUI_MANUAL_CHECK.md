@@ -100,8 +100,8 @@ Still in phase 3 of the model (after K11), or start the model again.
 | V11 | select a row, press **copy line**, paste into an editor | e.g. `SC.visualizationSettings.nodes.defaultSize = 0.2` |
 | V12 | **diff to default**, **changes since start** | each opens a window **in front of** the dialog, listing exactly the changes made so far as code lines |
 | V13 | **undo** (twice), **revert**, **reset** | undo steps back whole states; revert returns to the state when the dialog opened; reset to defaults - render window follows each |
-| V14 | change `general.backgroundColor` to `[0.9,0.9,1,1]`, press **store settings**; in the window that lists what will be written, press **store** | the list shows the change; console says *stored 1 setting(s) in ...config.json* |
-| V15 | move/resize the dialog, press **store positions**, then **store** in the list; close with ESCAPE; `V` again | the dialog reopens at the stored position and size |
+| V14 | change `general.backgroundColor` to `[0.9,0.9,1,1]`, press **store settings**; in the window that lists what will be written, press **store in config.json** (the buttons **→ CFG0** ... store a configuration instead, see I9) | the list shows the change; console says *stored 1 setting(s) in ...config.json* |
+| V15 | move/resize the dialog, press **store positions**, then **store in config.json** in the list; close with ESCAPE; `V` again | the dialog reopens at the stored position and size |
 | V16 | CTRL+mouse wheel over the tree | font size changes, row height and columns follow |
 | V17 | close the dialog with **close**, then `Q` / ESCAPE to leave phase 3 | render window closes; SolutionViewer (next section) starts |
 
@@ -118,7 +118,7 @@ The model continues with `mbs.SolutionViewer()` automatically.
 | S2 | let it run; then **Static**; drag the *Solution steps* slider | animation plays; in static mode the model follows the slider |
 | S3 | *Increment* to 10; *update period* to max | animation faster (skips frames) / slower |
 | S4 | **One cycle**, **Run** | plays once and stops |
-| S5 | keys in the render window during the viewer (`B`, `V`) | still work; `V` opens the settings dialog (SPACE pauses a simulation, not the viewer: use **Stop**) |
+| S5 | **Run**; keys in the render window (`B`, `V`); close the settings dialog, **Stop**, `V` again; SPACE in the dialog, twice | the keys work while the viewer runs and while it is stopped; `V` opens the settings dialog; SPACE in the dialog starts and stops the viewer (in the render window SPACE does nothing here) |
 | S6 | *Record frames*, run one cycle, *No recording* | images `frame00000.png`, ... appear in the subfolder `images` of the working directory, whose absolute path the first frame prints, and they show the scene (not black); a failed write is reported in the console and in the render window; (*Make mp4* only if ffmpeg is installed - optional, see the section *Generating animations* of the GUI chapter) |
 | S7 | close the dialog (window close button, or `q` / ESCAPE in the dialog) | dialog and renderer close, script continues |
 | P1 | PlotSensor windows | two matplotlib figures: tip position x/y/z with legend and axis labels, and the spring force; windows can be zoomed, panned and closed; the script ends after closing them |
@@ -138,7 +138,7 @@ The model continues with `mbs.SolutionViewer()` automatically.
 
 | ID | action | expected |
 |---|---|---|
-| Q1 | `python guiManualCheckModel.py quitdialog`, SPACE, wait > 10 s, **ESCAPE** | dialog *WARNING - long running simulation!* in front; **No** keeps running; ESCAPE again, **Yes** stops the solver and closes the window; the script continues (SolutionViewer) or ends without hanging |
+| Q1 | `python guiManualCheckModel.py quitdialog`, SPACE, wait > 10 s, **ESCAPE** | dialog *WARNING - long running simulation!* in front; **No** keeps running; ESCAPE again (more than 2 s later; twice within 2 s quits without the question), **Yes** stops the solver and closes the window; then keys in the next windows do not crash (#3772); the script continues (SolutionViewer) or ends without hanging |
 | Q2 | in the SolutionViewer of the same run: close the render window with the window close button | viewer stops, no hang, no crash of the Python process |
 
 ## 7. Icon bar, ruler, scopes, buttons and sliders, textures (20 min)
@@ -150,7 +150,7 @@ What the render window can do since 1.14 ({ref}`sec-gui-sec-iconbar`, {ref}`sec-
 |---|---|---|
 | I1 | move the mouse slowly to the right border of the window, no button pressed; then away | the icon bar folds in; it folds out shortly after the mouse left it; over an icon a tooltip says what it does and its key, readable |
 | I2 | click **zoom all**; then the icon of **zoom to a region** and two clicks into the window; then SHIFT + drag a rectangle with the left mouse button | zoom all; the region of the two clicks fills the window; the same for the rectangle |
-| I3 | rest 0.3 s on **views**; in the row that opens to its left, take XZ; then click the icon itself; SHIFT + a view of the row | the row of views opens at the height of the icon and closes when the mouse goes elsewhere; the view XZ; the icon takes the last view again; SHIFT: the plane from behind |
+| I3 | rest 0.3 s on **views**; in the row that opens to its left, take XZ; then click the icon itself; SHIFT + a view of the row | the row of views opens at the height of the icon, with the tooltip of the icon above it while the mouse stays on the icon, and closes when the mouse goes elsewhere; the view XZ; the icon takes the last view again; SHIFT: the plane from behind |
 | I4 | the **ruler** icon (F5); CTRL+1, then CTRL+7; the icon again | a ruler along the bottom and the left border, in model units: in the XY view with the coordinates of the view, in the 3D view with the distance from its end; off again |
 | I5 | rest on **display**: switch the faces, then the edges, then the **shadow** | each changes the scene at once; the icon of a switch that is on is drawn pressed; the shadow of the pendulum appears and goes |
 | I6 | rest on **contour plot**: take Displacement $u$; then the **contour component** icon a few times; then click the contour plot icon twice | the bodies get contour colors with a color bar; the component changes (norm, x, y, z) and the icon shows it; the contour plot off and on again with Displacement |
@@ -200,6 +200,8 @@ T1: `python texturesExample.py` - it simulates first, then the solution viewer o
 
 ## Platform notes
 
+- **macOS**: CTRL+cursor keys switch the desktops (Mission Control) unless that shortcut is off in the system
+  settings, so R8 is *n.a.* for CTRL there; CTRL+keypad (R9) gives the small steps.
 - **macOS** always renders single-threaded: dialogs run inside the renderer's idle loop, so the
   render window does **not** update while a dialog is open - that is expected. There is no keypad on
   most keyboards: R9 is *n.a.*, use SHIFT+cursor (R8). CTRL means the **control** key, not CMD.

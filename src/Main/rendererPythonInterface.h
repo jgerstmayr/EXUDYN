@@ -130,7 +130,7 @@ void PyProcessShowVisualizationSettingsDialog();
 void PyProcessShowHelpDialog();
 void PyProcessShowPythonCommandDialog();
 void PyProcessShowRightMouseSelectionDialog(Index itemID);
-void PyProcessAskQuit();
+void PyProcessAskQuit(Index escape);
 
 //! execute str as Python commands; lock Renderer during this time to prevent from further commands, Python conflicts and crashing!
 //! this function MAY BE ONLY CALLED FROM PYTHON THREAD, NOT from GLFW!!:

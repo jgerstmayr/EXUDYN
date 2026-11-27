@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 890 | 1.13.973 |
+| 1.13 | Newborn | 891 | 1.13.974 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.974** `FIX` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The first GUI check of 1.14 on Ubuntu: help hint, Q, the view of the solution viewer, keys of a stopped dialog, the tooltip of an open icon row (#3771)
+  - description: Found in the manual GUI check of 1.13.971 on Ubuntu 22.04 (maintainer 2026-11-27). R1: the message on the font scaling, shown when the window is created, hides the help hint, and a message with a timeout stays until the next graphics update, which does not come while the model rests. K11: Q during the simulation also ends the SC.renderer.DoIdleTasks() after it, because the stop flag of the renderer stays set. S1: the solution viewer does not reopen with the view of the renderer before, because the zoom all that SC.renderer.Start() requests with general.autoFitScene runs after the view that RestoreSavedState set. S5: while an InteractiveDialog (the solution viewer) is stopped, nothing calls DoIdleTasks, so V, X, H and Q of the render window are not processed. I3: the tooltip of an icon with a second layer disappears when its row opens. V14, V15, S5 of GUI\_MANUAL\_CHECK.md name the buttons and SPACE wrongly.
+  - **notes:** The render window after the first GUI check of 1.14: the help hint is no longer hidden by a message on the font scaling, and timed messages disappear while the model rests; Q stops the simulation but not the wait after it; the solution viewer reopens with the view of the renderer before; while a dialog such as the solution viewer is stopped, the keys V, X, H and Q of the render window work; the tooltip of an icon with an open row of choices stays above the row.
+  - date resolved: **2026-11-27 14:00**, date raised: 2026-11-27
 - **1.13.973** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The model of the manual GUI check stops with a drift of the constraints, and the scope examples use the deprecated simulateInRealtime (#3770)
   - description: guiManualCheckModel.py simulated its chaotic double pendulum for 120 s with TrapezoidalIndex2, whose drift of the position-level constraints the check of the constraint drift stops above 1e-5 (at t = 0.36 s, maintainer 2026-11-27); it uses the default solver, GeneralizedAlpha with position-level constraints, which runs the 120 s in about 1 s. scopeExample.py, renderWindowControls.py and scopeTest.py set timeIntegration.simulateInRealtime, deprecated for timeIntegration.realtime.active.
   - **notes:** The model of the manual GUI check runs its 120 s with the default solver instead of stopping on the drift of the constraints; scopeExample.py and renderWindowControls.py use timeIntegration.realtime.active.

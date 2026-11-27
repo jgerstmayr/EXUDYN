@@ -297,6 +297,11 @@ bool VisualizationSystemContainer::DoIdleTasks(Real waitSeconds, bool printPause
 		}
 
 	}
+	else if (waitSeconds == -1. && visualizationSystems[0]->postProcessData->simulationFinished)
+	{
+		//a Q that stopped the simulation before is used up: Q stops the simulation, not the wait after it (#3771)
+		stopSimulationFlagSC = false;
+	}
 	bool pauseFlag = simulationPaused;
 
 	while (DoSingleIdleOperation() 

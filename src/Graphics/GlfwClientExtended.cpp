@@ -1404,6 +1404,13 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 			if (ty + 0.64f*tipFont > (float)height) { ty = ry0 - 0.5f*gap - 0.64f*tipFont; } //above the row at the bottom of the window
 			Tooltip(choices[(size_t)choiceAt].tooltip, rx0 + gap + (float)(choiceAt + 1)*(iconSize + gap) - gap, ty);
 		}
+		else if (rowShown && hover == bar.openGroup) //the mouse on the icon of the open row: its tooltip above the row
+		{
+			float tipFont = GetSettingsView(viewID, *visSettings).window.globalFontSize*fontSmallFactor*GetFontScaling(viewID);
+			float ty = ry0 - 0.5f*gap - 0.64f*tipFont;
+			if (ty - 1.12f*tipFont < 0.f) { ty = ry1 + 0.5f*gap + 1.12f*tipFont; } //below the row at the top of the window
+			Tooltip(IconBarTooltip(hover), rx1, ty);
+		}
 		else if (hover >= 0 && !(rowShown && hover == bar.openGroup))
 		{
 			STDstring text = IconBarTooltip(hover);
