@@ -74,6 +74,22 @@ extern bool globalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; this flag is se
 
 GlfwRenderer glfwRenderer;
 
+//the error handler of Xlib is one for the whole process; GLFW 3.3 sets it to the default handler after its own
+//calls (XSetErrorHandler(NULL)), which removed the handler of tkinter: an X error that Tk expects and ignores -
+//BadWindow of XQueryTree when a dialog closes - then ended the process (#3772). The handler before a GLFW call
+//is restored after it; declared here, as X11/Xlib.h defines None, Bool, Status, ... as macros
+#if defined(__EXUDYN__LINUX__) && !defined(__EXUDYN__APPLE__)
+extern "C" { typedef int (*ExuXErrorHandler)(void*, void*); ExuXErrorHandler XSetErrorHandler(ExuXErrorHandler handler); }
+struct KeepXErrorHandler
+{
+	ExuXErrorHandler previous;
+	KeepXErrorHandler() { previous = XSetErrorHandler(nullptr); XSetErrorHandler(previous); }
+	~KeepXErrorHandler() { XSetErrorHandler(previous); }
+};
+#else
+struct KeepXErrorHandler {};
+#endif
+
 //++++++++++++++++++++++++++++++++++++++++++
 //define static variables:
 bool GlfwRenderer::rendererActive = false;
@@ -1733,6 +1749,7 @@ namespace
 
 bool GlfwRenderer::CreateViewWindow(Index viewID)
 {
+	KeepXErrorHandler keepXErrorHandler; //(#3772)
 	//NOTE: view 0 may only be called from InitCreateWindow!!!
 
 #ifndef __EXUDYN__APPLE__
@@ -1852,7 +1869,12 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	//+++++++++++++++++++++++++++++++++
 	//joystick
 	renderViews.State(viewID)->joystickAvailable = EXUstd::InvalidIndex; //this causes to search for new joystick and, if found, initialize stateMachine!
-	ResetStateMachine(); //on each new view, we reset state machine!
+	{
+		//the message and its timeout survive, so that the help hint of Start() goes away after its time (#3771)
+		Real messageTimeout = stateMachine.renderMessageTimeout;
+		ResetStateMachine(); //on each new view, we reset state machine!
+		stateMachine.renderMessageTimeout = messageTimeout;
+	}
 
 	return true;
 }
@@ -1922,6 +1944,7 @@ void GlfwRenderer::SetFontScaling(Index viewID, float scaling)
 //! this is the create function for window0/view0
 void GlfwRenderer::InitCreateWindow()
 {
+	KeepXErrorHandler keepXErrorHandler; //glfwInit, the window and its context (#3772)
 	try
 	{
 		Index viewID = mainViewID;
@@ -2138,6 +2161,7 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 
 void GlfwRenderer::FinishRunLoop()
 {
+	KeepXErrorHandler keepXErrorHandler; //the windows destroyed (#3772)
 	if (verboseRenderer) { outputBuffer.WriteVisualization("Finish renderer loop ...\n"); }
 
 	if (globalPyRuntimeErrorFlag)

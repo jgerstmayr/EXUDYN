@@ -240,6 +240,8 @@ CLOSED 2026-11-27: help hint, Q and DoIdleTasks, the view of the solution viewer
 
 2026-11-27: the cause on macOS from its crash report, the change in GlfwClient.cpp and rendererPythonInterface.cpp. [log](exudynRevisionLog2026c.md#rg1-5-10)
 
+2026-11-27: macOS passes; Ubuntu still aborted - the Xlib error handler of Tk reset by GLFW 3.3, kept around the GLFW calls now (KeepXErrorHandler); R1 fixed again (#3773). [log](exudynRevisionLog2026c.md#rg1-5-10)
+
 ### **CLOSED_RG1.6** Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
 
 Maintainer 2026-11-25: done before the transition to the plan 1.15. `README.rst` in the repository root (the landing
@@ -350,6 +352,8 @@ as a step (or a remark) of that group; *with RGx*: goes along with the open step
 | #3180 | a sample-and-hold sensor | 1.15 group 9 | kept as an idea without a step, as decided |
 
 **Decided 2026-11-26 (maintainer) on the triage:** the issues of RG8 (#1139, #1140, #1751, #1767, #1768, #1769) are closed as moved to new issues, which RG8 opens when it starts; #2511 is done in 1.14 under Misc (RG11.15); #3168 and #3180 get no step in the plan 1.15 and stay open as ideas; everything else as proposed - closed 2026-11-26: #0194, #0608, #0737, #1087, #1675, #1676, #1904, #2238; at the transition into the groups of the plan 1.15: #1032, #1415 (group 4), #2746 (group 5), #1989 (group 9), #1776, #1821, #1822, #2110 (group 13), #2980 (with RG9.7, group 17).
+
+2026-11-27: #3774 (the solution viewer keeps the view) goes to the plan 1.15 with the transition.
 
 ## **CLOSED_RG2** Testing and verification
 

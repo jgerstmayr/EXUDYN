@@ -1,0 +1,12 @@
+{
+  "number": 3774,
+  "title": "The solution viewer does not reopen with the view of the renderer before",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27).",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "file": "python/exudyn/interactive.py"
+}

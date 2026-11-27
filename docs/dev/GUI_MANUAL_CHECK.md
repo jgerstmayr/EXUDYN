@@ -114,7 +114,7 @@ The model continues with `mbs.SolutionViewer()` automatically.
 
 | ID | action | expected |
 |---|---|---|
-| S1 | look at the renderer and the dialog | renderer reopens **with the previous view** and the background color stored in V14; dialog with sliders *Solution steps*, *Increment*, *update period*, run modes, record, *Make mp4* |
+| S1 | look at the renderer and the dialog | renderer reopens with the background color stored in V14 (the previous view is not kept yet, #3774); dialog with sliders *Solution steps*, *Increment*, *update period*, run modes, record, *Make mp4* |
 | S2 | let it run; then **Static**; drag the *Solution steps* slider | animation plays; in static mode the model follows the slider |
 | S3 | *Increment* to 10; *update period* to max | animation faster (skips frames) / slower |
 | S4 | **One cycle**, **Run** | plays once and stops |
@@ -150,7 +150,7 @@ What the render window can do since 1.14 ({ref}`sec-gui-sec-iconbar`, {ref}`sec-
 |---|---|---|
 | I1 | move the mouse slowly to the right border of the window, no button pressed; then away | the icon bar folds in; it folds out shortly after the mouse left it; over an icon a tooltip says what it does and its key, readable |
 | I2 | click **zoom all**; then the icon of **zoom to a region** and two clicks into the window; then SHIFT + drag a rectangle with the left mouse button | zoom all; the region of the two clicks fills the window; the same for the rectangle |
-| I3 | rest 0.3 s on **views**; in the row that opens to its left, take XZ; then click the icon itself; SHIFT + a view of the row | the row of views opens at the height of the icon, with the tooltip of the icon above it while the mouse stays on the icon, and closes when the mouse goes elsewhere; the view XZ; the icon takes the last view again; SHIFT: the plane from behind |
+| I3 | rest 0.3 s on **views**; in the row that opens to its left, take XZ; rotate the model with the right mouse button, then click the icon itself; SHIFT + a view of the row | the row of views opens at the height of the icon, with the tooltip of the icon above it while the mouse stays on the icon, and closes when the mouse goes elsewhere; the view XZ; the icon takes the last view, XZ, again; SHIFT: the plane from behind |
 | I4 | the **ruler** icon (F5); CTRL+1, then CTRL+7; the icon again | a ruler along the bottom and the left border, in model units: in the XY view with the coordinates of the view, in the 3D view with the distance from its end; off again |
 | I5 | rest on **display**: switch the faces, then the edges, then the **shadow** | each changes the scene at once; the icon of a switch that is on is drawn pressed; the shadow of the pendulum appears and goes |
 | I6 | rest on **contour plot**: take Displacement $u$; then the **contour component** icon a few times; then click the contour plot icon twice | the bodies get contour colors with a color bar; the component changes (norm, x, y, z) and the icon shows it; the contour plot off and on again with Displacement |

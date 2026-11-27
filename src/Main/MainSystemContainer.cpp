@@ -1318,12 +1318,6 @@ void MainRenderer::SetState(py::dict renderState, bool waitForRendererFullStartu
 		{
 			state.mouseSelectionZdepth = py::cast<float>(renderState["mouseSelectionZdepth"]);
 		}
-		//a view set here wins over the zoom all that SC.renderer.Start() requested with general.autoFitScene and the
-		//renderer does later: else the solution viewer, which restores the view after Start(), shows the fitted scene (#3771)
-		if (renderState.contains("zoom") || renderState.contains("centerPoint") || renderState.contains("modelRotation"))
-		{
-			RVD.zoomAllRequest = false;
-		}
 
 	}
 	catch (const EXUexception& ex)

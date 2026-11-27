@@ -10,6 +10,6 @@
   "deadline": "2027-05-26",
   "dateResolved": "2026-11-27 14:00",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "The render window after the first GUI check of 1.14: the help hint is no longer hidden by a message on the font scaling, and timed messages disappear while the model rests; Q stops the simulation but not the wait after it; the solution viewer reopens with the view of the renderer before; while a dialog such as the solution viewer is stopped, the keys V, X, H and Q of the render window work; the tooltip of an icon with an open row of choices stays above the row.",
+  "releaseNotes": "The render window after the first GUI check of 1.14: the help hint is no longer hidden by a message on the font scaling, and timed messages disappear while the model rests; Q stops the simulation but not the wait after it; while a dialog such as the solution viewer is stopped, the keys V, X, H and Q of the render window work; the tooltip of an icon with an open row of choices stays above the row.",
   "resolvedInVersion": "1.13.974"
 }

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.974.dev1
+- Exudyn version = 1.13.975.dev1
 - last change = 2026-11-27
-- Number of issues = 3773
-- Number of resolved issues = 3751 (974 in current version)
+- Number of issues = 3775
+- Number of resolved issues = 3752 (975 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
@@ -9118,7 +9118,10 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The solution viewer does not reopen with the view of the renderer before (#3774)
+  - description: GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27).
+  - date raised: 2026-11-27
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Ubuntu: closing the render window in the solution viewer after the really-quit question aborts with an X error BadWindow (#3772)
   - description: Manual GUI check Q2 on Ubuntu 22.04 (X11), 1.13.971 (maintainer 2026-11-27): python guiManualCheckModel.py quitdialog; in the solution viewer, the render window closed with its close button and the quit confirmed: X Error of failed request BadWindow (X\_QueryTree), terminate called without an active exception, Aborted (core dumped). The cause is open - Tk and GLFW on one X display, a window destroyed while the other still queries it; needs a reproduction on Ubuntu.
-  - **remarks:** 2026-11-27: cause on macOS from the crash report (tkinter question run inside the GLFW key event); the key callback queues the question now (GlfwRenderer::QuitFromKey). Resolve after Q1/Q2 pass on macOS and Ubuntu (RG1.5.11).
+  - **remarks:** 2026-11-27: cause on macOS from the crash report (tkinter question run inside the GLFW key event); the key callback queues the question now (GlfwRenderer::QuitFromKey). Resolve after Q1/Q2 pass on macOS and Ubuntu (RG1.5.11).; 2026-11-27, second check: macOS Q1/Q2 pass; Ubuntu still X error BadWindow (X\_QueryTree) and abort. Cause assumed: GLFW 3.3 resets the process-wide Xlib error handler to the default one after its calls (XSetErrorHandler(NULL)), which removes the handler of Tk, so an X error that Tk ignores ends the process; GlfwClient.cpp keeps the handler around glfwInit, window creation and the end of the loop (KeepXErrorHandler), -lX11 in setup.py. To be checked on Ubuntu.
   - date raised: 2026-11-27

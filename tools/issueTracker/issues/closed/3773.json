@@ -1,0 +1,16 @@
+{
+  "number": 3773,
+  "title": "The help hint of the render window stays after its time",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "GUI check R1 on macOS, Ubuntu and Windows, 1.13.974 (maintainer 2026-11-27): 'press H for help ...' stays. SC.renderer.Start() shows it with the timeout general.showHelpOnStartup, and the creation of the window resets the state machine of the renderer afterwards, which sets the timeout to 0 (no timeout) but keeps the message. The timeout survives the reset.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "dateResolved": "2026-11-27 15:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/GlfwClient.cpp",
+  "releaseNotes": "The help hint of the render window ('press H for help ...') disappears after general.showHelpOnStartup seconds again.",
+  "resolvedInVersion": "1.13.975"
+}

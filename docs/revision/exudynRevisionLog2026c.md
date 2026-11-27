@@ -8143,9 +8143,9 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
     rests: clearing it requests one.
   - K11: Q during the simulation also ended the `SC.renderer.DoIdleTasks()` after it, because the stop flag of the
     renderer stayed set; a DoIdleTasks() after a finished simulation resets it.
-  - S1: the solution viewer did not reopen with the view of the renderer before: the zoom all that `Start()` requests
-    with `general.autoFitScene` ran after the view of `RestoreSavedState`. `SetState` with a zoom, center point or
-    rotation cancels the pending zoom all.
+  - S1: the solution viewer did not reopen with the view of the renderer before; cancelling the zoom all of `Start()`
+    in `SetState` did not fix it in the second check and was taken back - the behaviour of all earlier versions, for
+    the version after 1.14 (maintainer; #3774).
   - S5: while an InteractiveDialog (the solution viewer) was stopped, nothing called DoIdleTasks, so V, X, H and Q of
     the render window waited; a stopped dialog calls it every 0.1 s, with one chain of `after` calls.
   - I3: the tooltip of an icon whose row of choices is open stands above the row.
@@ -8160,6 +8160,18 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   in the Python thread and then closed the window; whether the X error BadWindow is gone with it is checked in the
   next GUI check - the issue stays open until then.
 - macOS R11 ("0 does not set a new rotation center"): the key is the letter O; to be checked again.
+- Second check with 1.13.974 (maintainer): macOS Q1, Q2, K11, S1, S5 pass, R11 passes with O. R1 failed on every
+  platform: the creation of the window reset the state machine of the renderer after `Start()` had shown the help
+  hint, which set its timeout to 0 (no timeout) and kept the message; the timeout survives the reset now (#3773). I3:
+  the view was XZ already when the icon took the last view, XZ, again - the check rotates the model first.
+- Ubuntu still aborted with the X error BadWindow (X_QueryTree) after the question (#3772). The message is the one of
+  the default error handler of Xlib, which ends the process; Tk has its own handler, which ignores such an error of
+  its windows. The handler is one for the whole process, and GLFW 3.3 (Ubuntu 22.04, EPEL) sets it to the default one
+  after its own calls (`XSetErrorHandler(NULL)`), so after the first window of GLFW the handler of Tk was gone.
+  GlfwClient.cpp keeps the handler that was set around glfwInit, the creation of a window and the end of the loop
+  (`KeepXErrorHandler`, XSetErrorHandler declared there, since X11/Xlib.h defines None, Bool, ... as macros);
+  setup.py links -lX11 on Linux. Not compiled here (Windows); to be built and checked on Ubuntu. The same abort
+  came on Ubuntu when the settings dialog (V) of a stopped solution viewer closed (S5) - the same cause.
 
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)
