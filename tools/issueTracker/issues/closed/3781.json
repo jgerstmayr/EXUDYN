@@ -1,0 +1,16 @@
+{
+  "number": 3781,
+  "title": "The PDF of the documentation contains the changelog and the issue tracker page again",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The PDF has the same pages as the HTML documentation: the changelog with the issues of the current release and the one before it, and the issue tracker page with the releases before them, the open issues and the known bugs. They had been left out of the PDF to remove the issues of 1.13 that stood twice; that duplication is removed by the changelog and the tracker page holding different releases, so leaving out the pages was not needed. pdfIndex.md lists CHANGELOG and docs/generated/trackerlog again, tools/checkTocs.py no longer counts them as pages of the HTML only.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "dateResolved": "2026-11-27 23:13",
+  "resolvedAuthor": "Claude-JG",
+  "file": "pdfIndex.md",
+  "releaseNotes": "The PDF of the documentation contains the changelog and the issue tracker page again, as the HTML documentation does; each issue stands in one of them.",
+  "resolvedInVersion": "1.14.6"
+}

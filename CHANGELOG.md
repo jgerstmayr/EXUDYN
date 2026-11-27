@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 6 | 1.14.5 |
+| 1.14 | Parker | 7 | 1.14.6 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.6** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The PDF of the documentation contains the changelog and the issue tracker page again (#3781)
+  - description: The PDF has the same pages as the HTML documentation: the changelog with the issues of the current release and the one before it, and the issue tracker page with the releases before them, the open issues and the known bugs. They had been left out of the PDF to remove the issues of 1.13 that stood twice; that duplication is removed by the changelog and the tracker page holding different releases, so leaving out the pages was not needed. pdfIndex.md lists CHANGELOG and docs/generated/trackerlog again, tools/checkTocs.py no longer counts them as pages of the HTML only.
+  - **notes:** The PDF of the documentation contains the changelog and the issue tracker page again, as the HTML documentation does; each issue stands in one of them.
+  - date resolved: **2026-11-27 23:13**, date raised: 2026-11-27
 - **1.14.5** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The question 'really quit' comes a second time after the simulation was stopped (#3779)
   - description: GUI check Q1 on Windows and Ubuntu, 1.14.3 (maintainer 2026-11-27): after general.reallyQuitTimeLimit seconds, Q asks whether to stop the simulation, and after it stopped, the Q that closes the window asks again. The question is about stopping a running simulation; it is asked only while a solver runs (PostProcessData::simulationRunning, from the initialization of the solver to its end), for Q, ESCAPE and the close button of the window alike.
   - **notes:** The question in a long running simulation comes only while a simulation runs: after Q and Yes the next Q closes the window without asking again.

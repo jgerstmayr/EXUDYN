@@ -8220,6 +8220,9 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   current release and the tracker page everything before 1.14, so 1.13 stood twice; the changelog prints the current
   release and the one before it, the tracker page the releases before them (#3777). The probe of exudev without %
   (#3775), two tracker tests with a release name (#3776). With #3772 the release is 1.14.4.
+- The PDF has the changelog and the tracker page again (#3781, maintainer: the same pages as the HTML): leaving them
+  out was not needed, since #3777 already removed the duplication of 1.13. The PDF of 1.14.0 had 2390 pages, that of
+  1.14.5 without the two pages 1607. The names of the releases 1.15-1.21 are planned in releases.json. The release is 1.14.6.
 
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)

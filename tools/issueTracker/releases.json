@@ -83,5 +83,13 @@
    "name": "Parker"
   }
  ],
- "plannedNames": {}
+ "plannedNames": {
+  "1.15": "Pastorius",
+  "1.16": "Peterson",
+  "1.17": "Reinhardt",
+  "1.18": "Scofield",
+  "1.19": "Thielemans",
+  "1.20": "Vai",
+  "1.21": "Vaughan"
+ }
 }

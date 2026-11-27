@@ -25,13 +25,10 @@ import sys
 
 #the pages only the HTML has: the landing page (README.rst holds web images LaTeX cannot include,
 #pdfIndex.md is the PDF's own front page) and the source listings of the examples and test models,
-#which a reader of the PDF finds in the repository; the changelog and the issue tracker, several hundred pages
-#of resolved issues, which the revisions chapter of the PDF links on Read the Docs
+#which a reader of the PDF finds in the repository
 ONLY_HTML = ['README',
              'docs/generated/examples/examplesIndex',
-             'docs/generated/testModels/testModelsIndex',
-             'CHANGELOG',
-             'docs/generated/trackerlog']
+             'docs/generated/testModels/testModelsIndex']
 
 #the pages only the PDF has
 ONLY_PDF = []
