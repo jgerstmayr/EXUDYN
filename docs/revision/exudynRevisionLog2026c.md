@@ -8178,6 +8178,12 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   handler, which ignores this error, was not installed. One libX11.so.6 serves Tk and GLFW. The guard of 1.13.975
   did not act, because `InitCreateWindow` runs `RunLoop()` in the thread of the renderer and the guard restored the
   handler only when the loop ended; it is now around `glfwInit` alone, and around the destruction of a view window.
+- Ubuntu with c0623c235 (maintainer): Q1 and S5 still abort. So the reset of the handler by GLFW is not the whole
+  story - Tk's handler is not active at the XQueryTree, by whatever removes it or never installs it. The guard and
+  -lX11 are taken back (untested code for Linux without effect), the fix of the question on macOS stays. #3772 stays
+  open and goes to the plan 1.15 (maintainer: the abort on Linux is older than 1.14); next: gdb with
+  `break XSetErrorHandler` to see who sets the handler, and `tk.Tk(sync=True)` for synchronous X errors. The backtrace
+  of c0623c235 (tmp report 2) is the same as before: XQueryTree in Tk_HandleEvent, straight into _XDefaultError.
 
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)
