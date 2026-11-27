@@ -367,6 +367,8 @@ as a step (or a remark) of that group; *with RGx*: goes along with the open step
 
 2026-11-27: before the rehearsal #3772, #3775, #3776, #3777 resolved, the changelog and the tracker page out of the PDF; the release is 1.14.4. [log](exudynRevisionLog2026c.md#rg1-8-release)
 
+2026-11-27: #3778 (the abort on Ubuntu over xrdp, also single-threaded) goes to the plan 1.15 with the transition.
+
 ## **CLOSED_RG2** Testing and verification
 
 What the test suite, the examples and pytest do not cover. Open without a step: #2511 (the ROS examples, last run 2023).

@@ -10,6 +10,6 @@
   "deadline": "2027-05-26",
   "dateResolved": "2026-11-27 19:43",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "Linux: closing a dialog of the renderer (the quit question, the visualization settings, the solution viewer) no longer ends the process with the X error BadWindow; on macOS the quit question no longer crashes on the next key.",
+  "releaseNotes": "macOS: the question in a long running simulation (Q or ESCAPE) no longer crashes on the next key. Linux: the error handler of Xlib that tkinter installs is no longer removed by the renderer, which ended the process with an X error BadWindow when a dialog of the renderer closed after the renderer had stopped.",
   "resolvedInVersion": "1.14.0"
 }

@@ -1,0 +1,12 @@
+{
+  "number": 3778,
+  "title": "Ubuntu over remote desktop: closing a tkinter dialog of the renderer still aborts with the X error BadWindow",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Manual GUI check with 1.14.3 on Ubuntu 22.04 over xrdp (maintainer 2026-11-27): the quit question, the visualization settings of a stopped solution viewer and the solution viewer itself end the process with 'X Error of failed request: BadWindow (X_QueryTree)' when they close, also with general.useMultiThreadedRendering = False. The backtrace: XQueryTree in Tk_HandleEvent, the default error handler of Xlib, exit. The restored error handler of #3772 fixed it on another Ubuntu system, not on this one; so the handler of Tk is missing here for another reason. Next: gdb with break XSetErrorHandler, tk.Tk(sync=True), and a check on a local X session without xrdp. For the version after 1.14.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "file": "src/Graphics/GlfwClient.cpp"
+}

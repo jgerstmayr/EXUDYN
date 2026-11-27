@@ -8192,6 +8192,10 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   which ends before `RunLoop()`; tested there with a script (renderer, Tk window, `Stop()`, a BadWindow of Tk). The
   test of c0623c235, whose guard was placed the same way, had most likely run with the module of before: its version
   was the same, 1.13.975, so that pip kept the installed one.
+- With 1.14.3, built on the maintainer's Ubuntu 22.04 over xrdp, the abort remains, also with
+  `useMultiThreadedRendering = False`; the fix holds on the colleague's system. So the handler of Tk is missing here
+  for another reason (the remote desktop is a candidate). #3772 keeps the fix and says only what it fixes; #3778 holds
+  the remaining abort, for the version after 1.14.
 
 <a id="rg1-8-release"></a>
 ### The release 1.14 (2026-11-27)

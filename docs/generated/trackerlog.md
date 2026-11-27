@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.3
 - last change = 2026-11-27
-- Number of issues = 3778
+- Number of issues = 3779
 - Number of resolved issues = 3756 (3 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9118,6 +9118,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Ubuntu over remote desktop: closing a tkinter dialog of the renderer still aborts with the X error BadWindow (#3778)
+  - description: Manual GUI check with 1.14.3 on Ubuntu 22.04 over xrdp (maintainer 2026-11-27): the quit question, the visualization settings of a stopped solution viewer and the solution viewer itself end the process with 'X Error of failed request: BadWindow (X\_QueryTree)' when they close, also with general.useMultiThreadedRendering = False. The backtrace: XQueryTree in Tk\_HandleEvent, the default error handler of Xlib, exit. The restored error handler of \#3772 fixed it on another Ubuntu system, not on this one; so the handler of Tk is missing here for another reason. Next: gdb with break XSetErrorHandler, tk.Tk(sync=True), and a check on a local X session without xrdp. For the version after 1.14.
+  - date raised: 2026-11-27
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The solution viewer does not reopen with the view of the renderer before (#3774)
   - description: GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27).
   - date raised: 2026-11-27

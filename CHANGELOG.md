@@ -45,7 +45,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-11-27 19:43**, date raised: 2026-11-27
 - **1.14.0** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Ubuntu: closing the render window in the solution viewer after the really-quit question aborts with an X error BadWindow (#3772)
   - description: Manual GUI check Q2 on Ubuntu 22.04 (X11), 1.13.971 (maintainer 2026-11-27): python guiManualCheckModel.py quitdialog; in the solution viewer, the render window closed with its close button and the quit confirmed: X Error of failed request BadWindow (X\_QueryTree), terminate called without an active exception, Aborted (core dumped). The cause is open - Tk and GLFW on one X display, a window destroyed while the other still queries it; needs a reproduction on Ubuntu.
-  - **notes:** Linux: closing a dialog of the renderer (the quit question, the visualization settings, the solution viewer) no longer ends the process with the X error BadWindow; on macOS the quit question no longer crashes on the next key.
+  - **notes:** macOS: the question in a long running simulation (Q or ESCAPE) no longer crashes on the next key. Linux: the error handler of Xlib that tkinter installs is no longer removed by the renderer, which ended the process with an X error BadWindow when a dialog of the renderer closed after the renderer had stopped.
   - date resolved: **2026-11-27 19:43**, date raised: 2026-11-27
 
 ## Version 1.13 - Newborn
