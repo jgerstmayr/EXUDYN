@@ -1856,7 +1856,7 @@ class VSettingsGeneral:
     pointSize: float
     """global point size (absolute)."""
     reallyQuitTimeLimit: float
-    """number of seconds after which user is asked a security question before stopping simulation and closing renderer; set to 0 in order to always get asked; set to 1e10 to (nearly) never get asked."""
+    """number of seconds after the start of the renderer from which Q, ESCAPE or the close button of the window ask a security question before stopping a running simulation (not when no simulation runs); set to 0 in order to always get asked; set to 1e10 to (nearly) never get asked."""
     rendererPrecision: int
     """precision of general floating point numbers shown in render window: total number of digits used  (max. 16)."""
     rendererStartupTimeout: int

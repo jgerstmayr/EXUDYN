@@ -368,6 +368,7 @@ bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const 
 	computationalSystem.GetPostProcessData()->stopSimulation = false;
 	computationalSystem.GetSolverData().Reset(); //e.g. set load factor to 1
 	computationalSystem.GetPostProcessData()->simulationFinished = false;
+	computationalSystem.GetPostProcessData()->simulationRunning = true;
 	computationalSystem.GetPostProcessData()->postProcessDataReady = false;
 
 	return true;
@@ -895,6 +896,7 @@ void CSolverBase::FinalizeSolver(CSystem& computationalSystem, const SimulationS
 	}
 
 	computationalSystem.GetPostProcessData()->simulationFinished = true; //signal that last step should be rendered
+	computationalSystem.GetPostProcessData()->simulationRunning = false;
 
 	//clean up memory of large matrices
 	if (simulationSettings.cleanUpMemory) { data.CleanUpMemory(); }

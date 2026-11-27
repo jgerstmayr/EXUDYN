@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 4 | 1.14.3 |
+| 1.14 | Parker | 6 | 1.14.5 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.5** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The question 'really quit' comes a second time after the simulation was stopped (#3779)
+  - description: GUI check Q1 on Windows and Ubuntu, 1.14.3 (maintainer 2026-11-27): after general.reallyQuitTimeLimit seconds, Q asks whether to stop the simulation, and after it stopped, the Q that closes the window asks again. The question is about stopping a running simulation; it is asked only while a solver runs (PostProcessData::simulationRunning, from the initialization of the solver to its end), for Q, ESCAPE and the close button of the window alike.
+  - **notes:** The question in a long running simulation comes only while a simulation runs: after Q and Yes the next Q closes the window without asking again.
+  - date resolved: **2026-11-27 21:29**, date raised: 2026-11-27
+- **1.14.4** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Ubuntu over remote desktop: closing a tkinter dialog of the renderer still aborts with the X error BadWindow (#3778)
+  - description: Manual GUI check with 1.14.3 on Ubuntu 22.04 over xrdp (maintainer 2026-11-27): the quit question, the visualization settings of a stopped solution viewer and the solution viewer itself end the process with 'X Error of failed request: BadWindow (X\_QueryTree)' when they close, also with general.useMultiThreadedRendering = False. The backtrace: XQueryTree in Tk\_HandleEvent, the default error handler of Xlib, exit. The restored error handler of \#3772 fixed it on another Ubuntu system, not on this one; so the handler of Tk is missing here for another reason. Next: gdb with break XSetErrorHandler, tk.Tk(sync=True), and a check on a local X session without xrdp. For the version after 1.14.
+  - **notes:** Linux: closing a tkinter dialog of the renderer (the quit question, the visualization settings, the solution viewer) no longer ends the process with the X error BadWindow; GLFW 3.3 had removed the error handler of tkinter in every frame.
+  - date resolved: **2026-11-27 21:29**, date raised: 2026-11-27
 - **1.14.3** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The changelog shows the current release and the one before it, the issue tracker page the releases before them (#3777)
   - description: After the bump to 1.14 the changelog printed 1.13 marked as current, and the issue tracker page listed everything before 1.14, so all 892 issues of 1.13 stood twice in the HTML documentation; both were also in the PDF, several hundred pages. The changelog prints the current release and the one before it (ChangelogReleases()), since the development versions of a release lead to the next one (1.13.7 to 1.13.975 became 1.14.0); the tracker page the releases before them; (current) marks the current release only. The PDF leaves out both pages (pdfIndex.md, tools/checkTocs.py), its revisions chapter links them on Read the Docs.
   - **notes:** The changelog lists the current release and the one before it, the issue tracker page the releases before them, so that no issue stands twice; the PDF of the documentation leaves out both pages and links them on Read the Docs.

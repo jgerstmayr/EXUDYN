@@ -138,7 +138,7 @@ The model continues with `mbs.SolutionViewer()` automatically.
 
 | ID | action | expected |
 |---|---|---|
-| Q1 | `python guiManualCheckModel.py quitdialog`, SPACE, wait > 10 s, **ESCAPE** | dialog *WARNING - long running simulation!* in front; **No** keeps running; ESCAPE again (more than 2 s later; twice within 2 s quits without the question), **Yes** stops the solver and closes the window; then keys in the next windows do not crash (#3772); the script continues (SolutionViewer) or ends without hanging |
+| Q1 | `python guiManualCheckModel.py quitdialog`, SPACE, wait > 10 s, **ESCAPE** | dialog *WARNING - long running simulation!* in front; **No** keeps running; ESCAPE again (more than 2 s later; twice within 2 s quits without the question), **Yes** stops the solver and closes the window; the same with **Q**: **Yes** stops the solver, the window stays, and the next Q closes it without a question (#3779); then keys in the next windows do not crash (#3772); the script continues (SolutionViewer) or ends without hanging |
 | Q2 | in the SolutionViewer of the same run: close the render window with the window close button | viewer stops, no hang, no crash of the Python process |
 
 ## 7. Icon bar, ruler, scopes, buttons and sliders, textures (20 min)

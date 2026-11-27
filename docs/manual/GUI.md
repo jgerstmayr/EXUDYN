@@ -27,7 +27,7 @@ The renderer is set up in a minimalistic way, just to ensure that you can check 
 - For closing the render window, press key 'Q' or Escape or just close the window.
 - There is no way to contruct models inside the renderer (no 'GUI').
 - Try to avoid huge number of triangles in STL files or by creating large number of complex objects, such as spheres or cylinders.
-- After `visualizationSettings.general.reallyQuitTimeLimit` seconds a 'do you really want to quit' dialog opens for safety on pressing 'Q' or Escape; pressing the key a second time within 2 seconds quits without it, also without tkinter. For closing the window, you need to click a second time on the close button of the window after `reallyQuitTimeLimit` seconds (usually 900 seconds).
+- After `visualizationSettings.general.reallyQuitTimeLimit` seconds a 'do you really want to quit' dialog opens for safety on pressing 'Q' or Escape while a simulation runs; pressing the key a second time within 2 seconds quits without it, also without tkinter. To close the window with its close button while a simulation runs, you need to click a second time after `reallyQuitTimeLimit` seconds (usually 900 seconds).
 
  Here are the **main features of the renderer**, using keyboard and mouse, for details see {ref}`sec-graphicsvisualization`:
 

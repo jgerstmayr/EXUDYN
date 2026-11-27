@@ -490,6 +490,7 @@ public:
 	virtual RendererControls::ControlList& GetRendererControls() = 0; //!< the buttons and sliders of the render window (#3400)
 	virtual uint64_t StateUpdateCounter() = 0; //!< the sum of the update counters of the states of the systems: it changes with every new state (#3401)
 	virtual bool SimulationIsPaused() = 0; //!< a system is paused (SPACE) (#3401)
+	virtual bool SimulationIsRunning() = 0; //!< a solver runs for a system (#3779)
 	virtual void CopyMaterialsFromVisualizationSettings() = 0;
 
 	//! added to directly access this data from GlfwClient

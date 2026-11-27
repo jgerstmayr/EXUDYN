@@ -48,6 +48,7 @@ void PostProcessData::Reset()
 	updateCounter = 1;				// must be larger than recordImageCounter, in order to avoid hang up in first UpdatePostProcessData(...) in CSystem
 	recordImageCounter = 0;
 	simulationFinished = false;
+	simulationRunning = false;
 	stopSimulation = false;
 	forceQuitSimulation = false;
 	simulationPaused = false;

@@ -189,6 +189,7 @@ void GlfwRenderer::window_close_callback(GLFWwindow* window)
 
 		const Real timeoutCloseWindow = 8;
 		if ((EXUstd::GetTimeInSeconds() - rendererStartTime > visSettings->general.reallyQuitTimeLimit) &&
+			basicVisualizationSystemContainer->SimulationIsRunning() && //only while a simulation runs (#3779)
 			(EXUstd::GetTimeInSeconds() - lastTryCloseWindow > 2)) //hardcoded, 2 seconds
 		{
 			reallyQuit = false;
@@ -238,8 +239,10 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 		if (viewID == mainViewID)
 		{
 			bool escape = (key == GLFW_KEY_ESCAPE);
-			//check long-time runs as key affects all windows (in fact the simulation):
-			if ((EXUstd::GetTimeInSeconds() - rendererStartTime > visSettings->general.reallyQuitTimeLimit))
+			//check long-time runs as key affects all windows (in fact the simulation); the question is about stopping
+			//a running simulation, so it is not asked when none runs (#3779):
+			if ((EXUstd::GetTimeInSeconds() - rendererStartTime > visSettings->general.reallyQuitTimeLimit) &&
+				basicVisualizationSystemContainer->SimulationIsRunning())
 			{
 				//the question is queued and answered in the Python thread, which quits on Yes (QuitFromKey); the key
 				//callback does not wait for it: a tkinter dialog opened inside the key event of GLFW took over the text

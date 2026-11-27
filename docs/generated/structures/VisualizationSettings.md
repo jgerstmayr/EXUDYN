@@ -39,7 +39,7 @@ VSettingsGeneral has the following items:
 | `limitWindowToScreenSize` | bool | True | True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize |
 | `minSceneSize` | PFloat | 0.01 | minimum scene size for initial scene size and for autoFitScene: a scene of points (drawn in pixels) and texts has no size; reduce it for models smaller than it, see [](#sec-renderer-modelsize); SET GREATER THAN ZERO |
 | `pointSize` | PFloat | 0.01 | global point size (absolute) |
-| `reallyQuitTimeLimit` | UReal | 900 | number of seconds after which user is asked a security question before stopping simulation and closing renderer; set to 0 in order to always get asked; set to 1e10 to (nearly) never get asked |
+| `reallyQuitTimeLimit` | UReal | 900 | number of seconds after the start of the renderer from which Q, ESCAPE or the close button of the window ask a security question before stopping a running simulation (not when no simulation runs); set to 0 in order to always get asked; set to 1e10 to (nearly) never get asked |
 | `rendererPrecision` | PInt | 4 | precision of general floating point numbers shown in render window: total number of digits used (max. 16) |
 | `rendererStartupTimeout` | PInt | 2500 | OpenGL render windows startup timeout in ms (change might be necessary if CPU is very slow) |
 | `renderWindowString` | String | '' | string shown in render window (use this, e.g., for debugging, etc.; written below EXUDYN, similar to information in simulationSettings.solution.file) |

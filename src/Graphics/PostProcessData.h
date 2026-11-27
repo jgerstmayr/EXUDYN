@@ -44,6 +44,7 @@ public:
 	uint64_t updateCounter;				//!< updateCounter is increased upon every update of state; can be used to judge graphics update; for 1 billion steps/second counter goes for 585 years before overflow
 	uint64_t recordImageCounter;		//!< updateCounter is increased upon every update of state; can be used to judge graphics update; for 1 billion steps/second counter goes for 585 years before overflow
 	bool simulationFinished;			//!< shows that computation has been finished ==> visualize last step
+	bool simulationRunning;				//!< a solver runs, from its initialization to its end; the question of a long running simulation is asked only then (#3779)
 	bool stopSimulation;				//!< renderer or GUI sends signal that simulation shall be interrupted
 	bool forceQuitSimulation;			//!< flag is set if user closes simulation window (but not if Escape pressed)
 	bool simulationPaused;				//!< true: simulation sends renderer or GUI that simulation is paused, waiting for user-input (SPACE)

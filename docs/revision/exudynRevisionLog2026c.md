@@ -8202,6 +8202,11 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   and `glfwPollEvents`; single-threaded alike. Those calls get the guard too (`KeepXErrorHandler`, now in
   GlfwClient.h), whose destructor keeps a handler installed meanwhile (Tk's first window) and replaces only the
   default one that GLFW set. To be checked on Ubuntu over xrdp.
+- Ubuntu over xrdp with 687c5a04c (maintainer): the probe and the GUI check run without an abort; #3778 resolved.
+  Q1 on Windows and Ubuntu: after Q and Yes the simulation stopped, and the Q that closed the window asked again; the
+  question is about stopping a running simulation, so it is asked only while a solver runs
+  (`PostProcessData::simulationRunning`, from the initialization of the solver to its end), for Q, ESCAPE and the close
+  button alike (#3779). The release is 1.14.5.
 
 <a id="rg1-8-release"></a>
 ### The release 1.14 (2026-11-27)

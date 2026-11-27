@@ -329,6 +329,11 @@ public:
 		for (auto item : visualizationSystems) { if (item->postProcessData && item->postProcessData->simulationPaused) { return true; } }
 		return false;
 	}
+	virtual bool SimulationIsRunning() override
+	{
+		for (auto item : visualizationSystems) { if (item->postProcessData && item->postProcessData->simulationRunning) { return true; } }
+		return false;
+	}
 	//! copy materials before using them in drawing
 	virtual void CopyMaterialsFromVisualizationSettings() override;
 
