@@ -40,7 +40,8 @@ upload touch a remote; each push to GitHub needs the 2FA.
    ```
    Regenerate, the four gates, commit.
 3. **Rehearse on GitHub** from that commit, see {ref}`below <rehearse-on-github>`. It runs the 24 wheel jobs before
-   anything is tagged or published.
+   anything is tagged or published. With its wheels, the manual check of the render window and the dialogs on
+   Windows, Ubuntu and macOS, {ref}`sec-dev-guimanualcheck`.
 
 ### 2. Build and tag
 4. The release notes - three lines that point to the revisions chapter and to the issues resolved since the last

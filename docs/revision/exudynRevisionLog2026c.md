@@ -8108,6 +8108,20 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   ones named on purpose). The html and the PDF documentation build.
 - Open in RG1.7: the plan into the log, done with the transition (RG1.8) at the release, as for revision2026b.
 
+<a id="rg1-5-8"></a>
+### RG1.5.8 — the manual GUI check of 1.14, the developer pages in the sidebar (2026-11-27)
+
+- #3769 (maintainer: WORKFLOW.md and RELEASE.md not in the sidebar; the renderer check for the wheels of the
+  rehearsal). The hidden toctrees of DEVELOPMENT.md and GETTING_STARTED.md stood in their last section, so that their
+  pages were at level 4 of the sidebar, below `navigation_depth` 3; before the first section, WORKFLOW, RELEASE,
+  GUI_MANUAL_CHECK and GIT are at level 3 (checked in the built html). The other toctrees inside a section
+  (introductionAdvanced.md, robotics.md) are at level 3 already.
+- GUI_MANUAL_CHECK.md: a section 7 for the render window of 1.14 - the icon bar with its second layers, zoom to a
+  region, the ruler, the display and contour icons, the stored configurations (I1-I9, guiManualCheckModel.py), the
+  scopes with zoom and drag (C1-C3, scopeExample.py), buttons and sliders (W1-W4, renderWindowControls.py), textures
+  and soft shadows in the raytracer (T1, texturesExample.py); the wheel is the one of the rehearsal. RELEASE.md names
+  the check in step 3, after the rehearsal.
+
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)
 

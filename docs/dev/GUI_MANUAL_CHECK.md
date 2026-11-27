@@ -12,18 +12,21 @@ mouse, tkinter windows, focus, fonts, window placement. That is this list.
 
 ## 0. Preparation (5 min)
 
-1. Install the release candidate wheel into a clean environment (`pip install exudyn-<version>-...whl`).
+1. Install the release candidate wheel into a clean environment (`pip install exudyn-<version>-...whl`): the wheel
+   of the rehearsal on GitHub (the artifacts of its run, {ref}`rehearse-on-github`) for the platform.
 2. Run `python -m exudyn info` and paste the output into the report.
 3. **Back up `~/.exudyn/config.json`** if it exists, then delete it, so that you test the defaults.
    Some checks below write this file; restore your backup at the end.
-4. Copy `python/testing/guiManualCheckModel.py`, `python/Examples/nMassOscillatorEigenmodes.py` and
-   `python/Examples/graphicsCurvedShapes.py` into an empty working directory, and run everything from there in a
-   terminal (not from an IDE): images and files are written relative to it.
+4. Copy `python/testing/guiManualCheckModel.py` and, from `python/Examples`, `nMassOscillatorEigenmodes.py`,
+   `graphicsCurvedShapes.py`, `scopeExample.py`, `renderWindowControls.py`, `texturesExample.py` and
+   `testData/hardwood_small.jpg` (into a subfolder `testData`) into an empty working directory, and run everything
+   from there in a terminal (not from an IDE): images and files are written relative to it.
 5. `python -m exudyn demo 2` - the renderer opens, the demo runs, the window closes (`demo` alone is demo 1,
    without graphics). If this fails, stop here and report it.
 
-**Which model**: sections 1 to 4 and 6 use `guiManualCheckModel.py`, K13 `graphicsCurvedShapes.py`,
-section 5 `nMassOscillatorEigenmodes.py`, O3 `mouseInteractionExample.py`; each section says it again.
+**Which model**: sections 1 to 4 and 6 and the icon bar of section 7 use `guiManualCheckModel.py`, K13
+`graphicsCurvedShapes.py`, section 5 `nMassOscillatorEigenmodes.py`, the rest of section 7 `scopeExample.py`,
+`renderWindowControls.py` and `texturesExample.py`, O3 `mouseInteractionExample.py`; each section says it again.
 
 **Model used**: `guiManualCheckModel.py` - a mass point with spring-damper and force, and a 3D double
 pendulum of two rigid bodies with revolute joints; it has at least one node, body, connector,
@@ -138,7 +141,47 @@ The model continues with `mbs.SolutionViewer()` automatically.
 | Q1 | `python guiManualCheckModel.py quitdialog`, SPACE, wait > 10 s, **ESCAPE** | dialog *WARNING - long running simulation!* in front; **No** keeps running; ESCAPE again, **Yes** stops the solver and closes the window; the script continues (SolutionViewer) or ends without hanging |
 | Q2 | in the SolutionViewer of the same run: close the render window with the window close button | viewer stops, no hang, no crash of the Python process |
 
-## 7. Optional, if time is left
+## 7. Icon bar, ruler, scopes, buttons and sliders, textures (20 min)
+
+What the render window can do since 1.14 ({ref}`sec-gui-sec-iconbar`, {ref}`sec-gui-scopes`,
+{ref}`sec-gui-controls`). I1 to I9: `python guiManualCheckModel.py`, the model not moving yet.
+
+| ID | action | expected |
+|---|---|---|
+| I1 | move the mouse slowly to the right border of the window, no button pressed; then away | the icon bar folds in; it folds out shortly after the mouse left it; over an icon a tooltip says what it does and its key, readable |
+| I2 | click **zoom all**; then the icon of **zoom to a region** and two clicks into the window; then SHIFT + drag a rectangle with the left mouse button | zoom all; the region of the two clicks fills the window; the same for the rectangle |
+| I3 | rest 0.3 s on **views**; in the row that opens to its left, take XZ; then click the icon itself; SHIFT + a view of the row | the row of views opens at the height of the icon and closes when the mouse goes elsewhere; the view XZ; the icon takes the last view again; SHIFT: the plane from behind |
+| I4 | the **ruler** icon (F5); CTRL+1, then CTRL+7; the icon again | a ruler along the bottom and the left border, in model units: in the XY view with the coordinates of the view, in the 3D view with the distance from its end; off again |
+| I5 | rest on **display**: switch the faces, then the edges, then the **shadow** | each changes the scene at once; the icon of a switch that is on is drawn pressed; the shadow of the pendulum appears and goes |
+| I6 | rest on **contour plot**: take Displacement $u$; then the **contour component** icon a few times; then click the contour plot icon twice | the bodies get contour colors with a color bar; the component changes (norm, x, y, z) and the icon shows it; the contour plot off and on again with Displacement |
+| I7 | the **graphics update interval** icon a few times; the **show** icons of nodes and bodies, then SHIFT + the icon of bodies | the icon shows the number of the interval, the tooltip the list; nodes and bodies go and come; SHIFT: the body numbers, the icon marked with # |
+| I8 | the **scopes** icon; SPACE, wait 5 s, SPACE | two scopes on the right of the window, one for each sensor of the model that stores its values (the spring force, the tip of the pendulum), with a legend; the plots grow with the simulation and stop with the pause |
+| I9 | CTRL + **CFG1**; change the view and switch the nodes off; then **CFG1** | the settings and the model view are stored in configuration 1 and come back with the click (the file was backed up in step 0) |
+
+C1 to C3: `python scopeExample.py`, a double pendulum with three scopes.
+
+| ID | action | expected |
+|---|---|---|
+| C1 | look at the window; SPACE | three scopes: the heights over the last 5 s, a velocity, the path of the second mass with the circle of the first, the reach and the pivot as static lines; with SPACE the plots of the heights scroll |
+| C2 | SPACE (pause); the mouse wheel over a scope, with SHIFT, with CTRL; drag its lines with the left mouse button; a double click on the scope | the scope zooms about the mouse, SHIFT only horizontally, CTRL only vertically; the lines move, the tick labels follow; the double click shows its ranges again; the model does not move meanwhile |
+| C3 | SPACE until the end, `Q`; in the solution viewer **Run** | the solution viewer shows the plots up to the time of its animation |
+
+W1 to W3: `python renderWindowControls.py`, a mass on a spring-damper.
+
+| ID | action | expected |
+|---|---|---|
+| W1 | look at the window; SPACE | a column at the left side with the sliders *stiffness* and *damping* with their values and the buttons *gravity* (pressed) and *push*; a scope of the height on the right; the mass oscillates |
+| W2 | drag the slider *stiffness*; the mouse wheel over *damping*, with CTRL | the value follows the mouse and the oscillation changes at once; the wheel changes damping in small, with CTRL in smaller steps |
+| W3 | the button *gravity* twice; then *push*; click and drag on the elements | gravity off (the mass rises) and on again; the mass gets a push down; a click or a drag on an element never moves or rotates the model |
+| W4 | `Q` | the console prints the stiffness set with the slider |
+
+T1: `python texturesExample.py` - it simulates first, then the solution viewer opens with the raytracer.
+
+| ID | action | expected |
+|---|---|---|
+| T1 | look at the window; **Run**; then CTRL+R | a wooden floor, a spinning cylinder with a painted pattern, a brick with the wood projected on it; soft shadows (blurred edges), and the icon bar appears at once at the border; CTRL+R: the same textures in OpenGL |
+
+## 8. Optional, if time is left
 
 | ID | action | expected |
 |---|---|---|
@@ -148,7 +191,7 @@ The model continues with `mbs.SolutionViewer()` automatically.
 | O4 | `python -m exudyn monitor --last` while a model writes sensor files | results monitor opens and updates |
 | O5 | display scaling 150-200 % (Windows) / HiDPI (Ubuntu, macOS Retina) | texts in the render window and the dialogs readable and not blurred; adjust `dialogs.fontScaling` in V |
 
-## 8. Finish
+## 9. Finish
 
 1. Delete `~/.exudyn/config.json` and restore your backup.
 2. Send the report: `python -m exudyn info` output, platform (OS version, X11/Wayland on Ubuntu,

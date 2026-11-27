@@ -1,0 +1,16 @@
+{
+  "number": 3769,
+  "title": "The manual GUI check covers the renderer of 1.14, RELEASE.md names it, and the developer pages under DEVELOPMENT.md and GETTING_STARTED.md show in the sidebar",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The manual GUI check before a release has no checks of the icon bar, the ruler, the scopes, the buttons and sliders and the textures; RELEASE.md does not say when it is done. It gets a section on them, done with the wheels of the rehearsal, and RELEASE.md names it after the rehearsal. WORKFLOW.md, RELEASE.md, GUI_MANUAL_CHECK.md and GIT.md are missing from the sidebar of the html documentation: their hidden toctree stands in the last section of DEVELOPMENT.md and GETTING_STARTED.md, one level below navigation_depth 3; it goes before the first section.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "dateResolved": "2026-11-27 10:56",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/dev/GUI_MANUAL_CHECK.md",
+  "releaseNotes": "The manual GUI check before a release covers the icon bar, the ruler, the scopes, the buttons and sliders and the textures, and is done with the wheels of the rehearsal; the release, workflow and GUI check pages and the git page show in the sidebar of the developer documentation.",
+  "resolvedInVersion": "1.13.972"
+}

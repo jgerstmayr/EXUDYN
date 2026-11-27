@@ -4,6 +4,15 @@ How a change is made and how it reaches a release: where things are in the repos
 versions and the gates of a commit ([WORKFLOW.md](WORKFLOW.md)), the release itself ([RELEASE.md](RELEASE.md)) and the
 manual check of the render window and the dialogs before it ([GUI_MANUAL_CHECK.md](GUI_MANUAL_CHECK.md)).
 
+```{toctree}
+:hidden:
+:maxdepth: 2
+
+/docs/dev/WORKFLOW
+/docs/dev/RELEASE
+/docs/dev/GUI_MANUAL_CHECK
+```
+
 ## Repository layout
 
 ```
@@ -30,13 +39,4 @@ docs/dev/                                 this developer documentation
 docs/howTo/                               the how-to notes
 tools/issueTracker/                       issue tracker and version source of truth
 tools/exudev/                             the dev driver: build, test, docs, release
-```
-
-```{toctree}
-:hidden:
-:maxdepth: 2
-
-/docs/dev/WORKFLOW
-/docs/dev/RELEASE
-/docs/dev/GUI_MANUAL_CHECK
 ```

@@ -223,6 +223,10 @@ CLOSED 2026-11-26 (#3764). [log](exudynRevisionLog2026c.md#rg1-5-1)
 
 CLOSED 2026-11-27 (#3765, #3766, #3767). [log](exudynRevisionLog2026c.md#rg1-5-7)
 
+#### **CLOSED_RG1.5.8** The manual GUI check covers the renderer of 1.14, RELEASE.md names it; the developer pages in the sidebar (#3769)
+
+CLOSED 2026-11-27: section 7 of GUI_MANUAL_CHECK.md, step 3 of RELEASE.md, the toctrees before the first section. [log](exudynRevisionLog2026c.md#rg1-5-8)
+
 ### **CLOSED_RG1.6** Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
 
 Maintainer 2026-11-25: done before the transition to the plan 1.15. `README.rst` in the repository root (the landing

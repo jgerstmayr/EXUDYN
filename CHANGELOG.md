@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 888 | 1.13.971 |
+| 1.13 | Newborn | 889 | 1.13.972 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.972** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The manual GUI check covers the renderer of 1.14, RELEASE.md names it, and the developer pages under DEVELOPMENT.md and GETTING\_STARTED.md show in the sidebar (#3769)
+  - description: The manual GUI check before a release has no checks of the icon bar, the ruler, the scopes, the buttons and sliders and the textures; RELEASE.md does not say when it is done. It gets a section on them, done with the wheels of the rehearsal, and RELEASE.md names it after the rehearsal. WORKFLOW.md, RELEASE.md, GUI\_MANUAL\_CHECK.md and GIT.md are missing from the sidebar of the html documentation: their hidden toctree stands in the last section of DEVELOPMENT.md and GETTING\_STARTED.md, one level below navigation\_depth 3; it goes before the first section.
+  - **notes:** The manual GUI check before a release covers the icon bar, the ruler, the scopes, the buttons and sliders and the textures, and is done with the wheels of the rehearsal; the release, workflow and GUI check pages and the git page show in the sidebar of the developer documentation.
+  - date resolved: **2026-11-27 10:56**, date raised: 2026-11-27
 - **1.13.971** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: rotationMode = Standard declared deprecated, removed in 2029 (#3768)
   - description: rotationMode = Standard (0) of MarkerSuperElementRigid, deprecated in its description since 1.13.796, is declared by deprecatedValues of the item with the removal in 2029 (maintainer 2026-11-27); the check before the assembly warns with PyDeprecated when it is used, the deprecation table of revisions.md lists it, and docs/generated/deprecations.md contains it.
   - **notes:** MarkerSuperElementRigid: rotationMode = Standard warns as deprecated, with the removal in 2029; use Alternative, or BestFit for large rotations of the interface.
