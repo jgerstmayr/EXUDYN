@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.5
 - last change = 2026-11-27
-- Number of issues = 3780
+- Number of issues = 3781
 - Number of resolved issues = 3758 (5 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
@@ -9039,6 +9039,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `FIX` `LOW EFF` `raised by: Claude-JG` The release notes link the issue tracker page for the issues of the release, which are in the changelog (#3780)
+  - description: ReleaseNotesText points to docs/generated/trackerlog.html for 'the issues resolved since' the previous release; since \#3777 those are in CHANGELOG.md, and the tracker page holds the releases before. The notes of 1.14.5 were corrected by hand before the tag; the generator links the changelog. To be resolved after the release.
+  - date raised: 2026-11-27
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21

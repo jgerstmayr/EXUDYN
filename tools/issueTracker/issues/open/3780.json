@@ -1,0 +1,12 @@
+{
+  "number": 3780,
+  "title": "The release notes link the issue tracker page for the issues of the release, which are in the changelog",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "ReleaseNotesText points to docs/generated/trackerlog.html for 'the issues resolved since' the previous release; since #3777 those are in CHANGELOG.md, and the tracker page holds the releases before. The notes of 1.14.5 were corrected by hand before the tag; the generator links the changelog. To be resolved after the release.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "file": "tools/exudev/commands.py"
+}
