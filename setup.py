@@ -323,7 +323,8 @@ if config['USEGLFW']:
     else:
         #unix: for graphics; libs (*.so) need to be installed on your linux system -> see setupToolsHowTo.txt:
         unixGLFWlibs = ['-lglfw', #GLFW
-                        '-lGL'] #OpenGL
+                        '-lGL', #OpenGL
+                        '-lX11'] #XSetErrorHandler, see GlfwClient.cpp (#3772)
 if config['useAVX512'] and not config['useAVX2']:
     raise ValueError('useAVX512 requires useAVX2; AVX-512 is built on top of it')
 

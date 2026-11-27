@@ -107,6 +107,13 @@ def CurrentRelease():
     return Releases()[-1]
 
 
+def ChangelogReleases():
+    """the releases CHANGELOG.md prints, newest first: the current one and the one before it, e.g. ['1.14', '1.13'].
+    The development versions of a release lead to the next one (1.13.7 ... 1.13.975 became 1.14.0), so the changes of
+    a published version are in both; the tracker page carries the releases before them (#3777)"""
+    return [release['version'] for release in reversed(Releases()[-2:])]
+
+
 def ReleaseOfClosedIndex(closedIndex):
     """which release the closedIndex-th closed issue belongs to (1-based over the whole history).
     The last release whose baseline it reaches: baseline 2073 means that the 2073rd closed issue
@@ -747,11 +754,12 @@ def MarkdownText():
              '- Number of resolved issues = ' + str(totalResolved)
              + ' (' + str(numberOfResolved) + ' in current version)\n\n')
 
-    #the current release is in CHANGELOG.md, in full and with its release notes; this page
-    #carries everything before it, so that no issue is printed twice
-    text += ('## Resolved issues and resolved bugs before version ' + releaseString + '\n\n'
+    #the releases of CHANGELOG.md are there, in full and with their release notes; this page
+    #carries everything before them, so that no issue is printed twice (#3777)
+    inChangelog = ChangelogReleases()
+    text += ('## Resolved issues and resolved bugs before version ' + inChangelog[-1] + '\n\n'
              'The following list contains the issues which have been **RESOLVED** in the '
-             'according version. The issues of the current release, ' + releaseString + ', are '
+             'according version. The issues of ' + ' and '.join(reversed(inChangelog)) + ' are '
              'in the {ref}`changelog <sec-changelog>`.\n\n')
 
     resolved = ''
@@ -777,13 +785,14 @@ def MarkdownText():
             [vIssueMinor, vIssueMicro] = ResolvedIssues2Version(resolvedCnt, totalResolved)
         rNew = (vIssueRelease, vIssueMinor) if vIssueMinor >= 0 else (0,1)
 
-        if (rNew[0] < previousRelease[0] or
-            (rNew[0] == previousRelease[0] and rNew[1] < previousRelease[1]) ):
+        if ((rNew[0] < previousRelease[0] or
+            (rNew[0] == previousRelease[0] and rNew[1] < previousRelease[1]))
+                and (str(rNew[0]) + '.' + str(rNew[1])) not in inChangelog):
             resolved += '\n### Version '+str(rNew[0])+'.'+str(rNew[1])+'\n\n'
             previousRelease = rNew
 
 
-        inCurrentRelease = (rNew == (majorCurrent, microCurrent))
+        inCurrentRelease = (str(rNew[0]) + '.' + str(rNew[1])) in inChangelog #printed in CHANGELOG.md
         if (issue['status'] == 'RESOLVED' and issue['type'] not in typesNotInReleaseNotes
                 and not inCurrentRelease):
             resolved += IssueEntry(issue, str(rNew[0]) + '.' + str(rNew[1]) + '.'
@@ -819,14 +828,13 @@ def MarkdownText():
 #(rule 10 of CLAUDE.md). So the current release is printed here and the earlier ones there -
 #in the SAME entry format (#2637), which is IssueEntry().
 changelogFile = 'CHANGELOG.md'
-changelogDetailedReleases = 1   #how many releases are printed with the sub-list of an entry -
+changelogDetailedReleases = 2   #how many releases are printed with the sub-list of an entry -
                                 #the description, the notes and the dates - and not the headline
                                 #alone
-changelogReleases = 1           #how many releases are printed AT ALL (#2599):
-                                #the earlier ones are on the tracker page in full, and
-                                #2370 of the 2440 lines of this file were a shorter rendering of
-                                #what that page says with the author, the description and both
-                                #dates. One list, in one place.
+#the releases printed AT ALL are ChangelogReleases(), the current one and the one before it (#2599, #3777):
+#the earlier ones are on the tracker page in full, and 2370 of the 2440 lines of this file were a
+#shorter rendering of what that page says with the author, the description and both dates. One
+#list, in one place.
 
 
 def ReleaseOfVersionString(version):
@@ -879,10 +887,12 @@ def ChangelogText():
     text += BadgeLegend()
     text += ('This file is generated; it is written by the tracker whenever an issue closes.'
              '\n\n'
-             '**Only the current release is below.** The issues resolved before it, in the '
-             'same form, are in the {ref}`issue tracker <sec-issuetracker>` of the '
-             'documentation, which also lists the open issues and the known bugs; the '
-             'table that follows is the whole history at a glance.\n\n')
+             '**Only the current release and the one before it are below** - the development '
+             'versions of a release lead to the next one, so the changes of a published version '
+             'are in both. The issues resolved before them, in the same form, are in the '
+             '{ref}`issue tracker <sec-issuetracker>` of the documentation, which also lists the '
+             'open issues and the known bugs; the table that follows is the whole history at a '
+             'glance.\n\n')
 
     #the overview: one row per release
     text += '| release | name | resolved issues | highest version |\n|---|---|---|---|\n'
@@ -893,10 +903,11 @@ def ChangelogText():
                  + str(len(perRelease[release])) + ' | ' + highest + ' |\n')
     text += '\n'
 
-    for (position, release) in enumerate(order[:changelogReleases]):
+    current = CurrentRelease()['version']
+    for (position, release) in enumerate([release for release in order if release in ChangelogReleases()]):
         name = ReleaseName(release)
         text += ('## Version ' + release + (' - ' + name if name else '')
-                 + (' (current)' if position == 0 else '') + '\n\n')
+                 + (' (current)' if release == current else '') + '\n\n')
 
         detailed = position < changelogDetailedReleases
         for issue in perRelease[release]:

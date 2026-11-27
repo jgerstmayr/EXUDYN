@@ -246,6 +246,8 @@ CLOSED 2026-11-27: help hint, Q and DoIdleTasks, the view of the solution viewer
 
 CLOSED 2026-11-27: macOS fixed; on Ubuntu Q1 and S5 still abort with c0623c235 - the Linux guard taken back, #3772 goes open to the plan 1.15 with RG1.8 (maintainer). [log](exudynRevisionLog2026c.md#rg1-5-10)
 
+Resolved before the release 1.14 after all: the guard inside the try block of InitCreateWindow, before RunLoop() - the fix of a colleague, tested on Ubuntu (#3772). [log](exudynRevisionLog2026c.md#rg1-5-10)
+
 ### **CLOSED_RG1.6** Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
 
 Maintainer 2026-11-25: done before the transition to the plan 1.15. `README.rst` in the repository root (the landing
@@ -362,6 +364,8 @@ as a step (or a remark) of that group; *with RGx*: goes along with the open step
 2026-11-27: #3772 (the abort on Linux when a tkinter dialog of the renderer closes) goes to the plan 1.15 with the transition.
 
 2026-11-27: release mode and the bump to 1.14.0 (Parker); the local release check green except the test suites of the conda environments venvP310-venvP313 (numpy 2.2 with MKL, older ngsolve), which differ from the reference values (venvExuP313, numpy 2.4.6, ngsolve 2607) by about 1e-13 in 7-8 models and by more in 3 models with ngsolve meshes; 3.14 and 3.15 (pip numpy) pass. #3775, #3776 (tools, tests) are resolved after the release.
+
+2026-11-27: before the rehearsal #3772, #3775, #3776, #3777 resolved, the changelog and the tracker page out of the PDF; the release is 1.14.4. [log](exudynRevisionLog2026c.md#rg1-8-release)
 
 ## **CLOSED_RG2** Testing and verification
 

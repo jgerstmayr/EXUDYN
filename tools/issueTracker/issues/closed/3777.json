@@ -1,0 +1,16 @@
+{
+  "number": 3777,
+  "title": "The changelog shows the current release and the one before it, the issue tracker page the releases before them",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "After the bump to 1.14 the changelog printed 1.13 marked as current, and the issue tracker page listed everything before 1.14, so all 892 issues of 1.13 stood twice in the HTML documentation; both were also in the PDF, several hundred pages. The changelog prints the current release and the one before it (ChangelogReleases()), since the development versions of a release lead to the next one (1.13.7 to 1.13.975 became 1.14.0); the tracker page the releases before them; (current) marks the current release only. The PDF leaves out both pages (pdfIndex.md, tools/checkTocs.py), its revisions chapter links them on Read the Docs.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "dateResolved": "2026-11-27 19:43",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/issueTracker/issueTracker.py",
+  "releaseNotes": "The changelog lists the current release and the one before it, the issue tracker page the releases before them, so that no issue stands twice; the PDF of the documentation leaves out both pages and links them on Read the Docs.",
+  "resolvedInVersion": "1.14.3"
+}

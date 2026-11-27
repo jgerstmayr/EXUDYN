@@ -1,0 +1,15 @@
+{
+  "number": 3772,
+  "title": "Ubuntu: closing the render window in the solution viewer after the really-quit question aborts with an X error BadWindow",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Manual GUI check Q2 on Ubuntu 22.04 (X11), 1.13.971 (maintainer 2026-11-27): python guiManualCheckModel.py quitdialog; in the solution viewer, the render window closed with its close button and the quit confirmed: X Error of failed request BadWindow (X_QueryTree), terminate called without an active exception, Aborted (core dumped). The cause is open - Tk and GLFW on one X display, a window destroyed while the other still queries it; needs a reproduction on Ubuntu.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "dateResolved": "2026-11-27 19:43",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Linux: closing a dialog of the renderer (the quit question, the visualization settings, the solution viewer) no longer ends the process with the X error BadWindow; on macOS the quit question no longer crashes on the next key.",
+  "resolvedInVersion": "1.14.0"
+}

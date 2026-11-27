@@ -1067,17 +1067,21 @@ def testTheChangelogLeavesOutWhatChangedNothing(tracker):
     assert '(#' + str(ideaNumber) + ')' not in text
 
 
-def testTheChangelogHoldsTheCurrentReleaseOnly(tracker):
-    """the earlier releases are on the tracker page (#2599), in
-    full, so the changelog is what somebody upgrading reads and nothing is printed twice"""
+def testTheChangelogHoldsTheCurrentReleaseAndTheOneBefore(tracker):
+    """the earlier releases are on the tracker page (#2599), in full, so the changelog is what somebody upgrading
+    reads and nothing is printed twice; the release before the current one is in it, since its development versions
+    lead to the current one (#3777)"""
     IntoTheRelease(tracker)     #a release with no closed issue has no section, and rightly so
     text = tracker.ChangelogText()
     current = tracker.CurrentRelease()
+    previous = tracker.Releases()[-2]
 
     assert '## Version ' + current['version'] in text
     assert '(current)' in text.split('## Version ' + current['version'])[1].split(chr(10))[0]
-    #exactly one release section, and the table above it still names them all
-    assert text.count(chr(10) + '## Version ') == 1
+    assert '## Version ' + previous['version'] in text
+    assert '(current)' not in text.split('## Version ' + previous['version'])[1].split(chr(10))[0]
+    #exactly these two release sections, and the table above them still names them all
+    assert text.count(chr(10) + '## Version ') == 2
     assert '| 1.10 |' in text, 'the overview table is the history at a glance and stays'
     assert chr(10) + '## Version 1.10' not in text
 
@@ -1133,21 +1137,22 @@ def testAnIssueCarriesItsPriorityAndEffortAsBadges(tracker):
     assert tracker.IssueBadges(issue) == '`FIX`'
 
 
-def testTheTrackerPageHoldsEverythingBeforeTheCurrentRelease(tracker):
-    """the other half of the split: no issue of the current release is on that page, and the
-    heading says which version it stops before"""
+def testTheTrackerPageHoldsEverythingBeforeTheChangelog(tracker):
+    """the other half of the split: no issue of the releases of the changelog is on that page, and the heading says
+    which version it stops before (#3777)"""
     IntoTheRelease(tracker)
     text = tracker.MarkdownText()
-    current = tracker.CurrentRelease()
+    inChangelog = tracker.ChangelogReleases()
 
-    assert ('## Resolved issues and resolved bugs before version ' + current['version']
+    assert ('## Resolved issues and resolved bugs before version ' + inChangelog[-1]
             in text)
-    assert '### Version ' + current['version'] + chr(10) not in text
-    #the entry of an issue is a LINE, and the descriptions quote every format this page ever
-    #had - searching the whole text finds the quotation (#2637)
-    entries = [line for line in text.split(chr(10))
-               if line.startswith('- **' + current['version'] + '.')]
-    assert entries == [], 'no issue of the current release is on this page'
+    for release in inChangelog:
+        assert '### Version ' + release + chr(10) not in text
+        #the entry of an issue is a LINE, and the descriptions quote every format this page ever
+        #had - searching the whole text finds the quotation (#2637)
+        entries = [line for line in text.split(chr(10))
+                   if line.startswith('- **' + release + '.')]
+        assert entries == [], 'no issue of the changelog is on this page'
     assert '### Version 1.10' in text, 'the earlier releases are still here, in full'
 
 

@@ -8184,6 +8184,27 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   open and goes to the plan 1.15 (maintainer: the abort on Linux is older than 1.14); next: gdb with
   `break XSetErrorHandler` to see who sets the handler, and `tk.Tk(sync=True)` for synchronous X errors. The backtrace
   of c0623c235 (tmp report 2) is the same as before: XQueryTree in Tk_HandleEvent, straight into _XDefaultError.
+- Resolved for the release after all (#3772): a colleague of the maintainer found the cause with an agent on Ubuntu
+  (S7, closing the solution viewer): the guard of ac353082c in `InitCreateWindow` spanned `RunLoop()` in the
+  multi-threaded renderer; it stored the default handler at the start, a dialog then installed the one of Tk, and
+  when the renderer thread ended after `renderer.Stop()` the guard restored the default handler, so the next BadWindow
+  of Tk ended the process (single-threaded: no error). The guard is now inside the `try` block of `InitCreateWindow`,
+  which ends before `RunLoop()`; tested there with a script (renderer, Tk window, `Stop()`, a BadWindow of Tk). The
+  test of c0623c235, whose guard was placed the same way, had most likely run with the module of before: its version
+  was the same, 1.13.975, so that pip kept the installed one.
+
+<a id="rg1-8-release"></a>
+### The release 1.14 (2026-11-27)
+
+- Release mode and the bump to 1.14.0 (Parker). The local check: all checks, the documentation, the wheels 3.10-3.15,
+  the performance tests, the examples and pytest green; the test suites of the conda environments venvP310-venvP313
+  (numpy 2.2 with MKL, older ngsolve) differ from the reference values of venvExuP313 (numpy 2.4.6, ngsolve 2607) by
+  about 1e-13 in 7-8 models and by more in 3 models with ngsolve meshes; 3.14 and 3.15 (numpy from pip) pass.
+- Before the rehearsal: the PDF had the changelog and the issue tracker, several hundred pages of resolved issues; they
+  are pages of the HTML only now (pdfIndex.md, tools/checkTocs.py). After the bump the changelog printed 1.13 as the
+  current release and the tracker page everything before 1.14, so 1.13 stood twice; the changelog prints the current
+  release and the one before it, the tracker page the releases before them (#3777). The probe of exudev without %
+  (#3775), two tracker tests with a release name (#3776). With #3772 the release is 1.14.4.
 
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)

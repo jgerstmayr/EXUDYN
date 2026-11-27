@@ -105,6 +105,4 @@ docs/howTo/misc
 
 docs/generated/abbreviations
 docs/manual/revisions
-CHANGELOG
-docs/generated/trackerlog
 ```

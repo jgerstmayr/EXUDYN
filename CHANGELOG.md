@@ -8,10 +8,11 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 This file is generated; it is written by the tracker whenever an issue closes.
 
-**Only the current release is below.** The issues resolved before it, in the same form, are in the {ref}`issue tracker <sec-issuetracker>` of the documentation, which also lists the open issues and the known bugs; the table that follows is the whole history at a glance.
+**Only the current release and the one before it are below** - the development versions of a release lead to the next one, so the changes of a published version are in both. The issues resolved before them, in the same form, are in the {ref}`issue tracker <sec-issuetracker>` of the documentation, which also lists the open issues and the known bugs; the table that follows is the whole history at a glance.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
+| 1.14 | Parker | 4 | 1.14.3 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -28,7 +29,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 | 1.0 | Abercrombie | 290 | 1.0.295 |
 | 0.1 | - | 359 | 0.1.367 |
 
-## Version 1.13 - Newborn (current)
+## Version 1.14 - Parker (current)
+
+- **1.14.3** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The changelog shows the current release and the one before it, the issue tracker page the releases before them (#3777)
+  - description: After the bump to 1.14 the changelog printed 1.13 marked as current, and the issue tracker page listed everything before 1.14, so all 892 issues of 1.13 stood twice in the HTML documentation; both were also in the PDF, several hundred pages. The changelog prints the current release and the one before it (ChangelogReleases()), since the development versions of a release lead to the next one (1.13.7 to 1.13.975 became 1.14.0); the tracker page the releases before them; (current) marks the current release only. The PDF leaves out both pages (pdfIndex.md, tools/checkTocs.py), its revisions chapter links them on Read the Docs.
+  - **notes:** The changelog lists the current release and the one before it, the issue tracker page the releases before them, so that no issue stands twice; the PDF of the documentation leaves out both pages and links them on Read the Docs.
+  - date resolved: **2026-11-27 19:43**, date raised: 2026-11-27
+- **1.14.2** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Two tests of the tracker bump without a name and fail once releases.json plans none (#3776)
+  - description: testBumpingTheMinorReleaseRestartsTheMicroVersion and testTheOldIssuesKeepTheirVersionAcrossABump call BumpRelease(kind='minor') without a name; after the bump to 1.14 releases.json plans no further name, and BumpRelease refuses (found by the release check of 1.14.0). They pass a name now; resolved after the release, as \#3775.
+  - **notes:** Two tests of the tracker bump with a release name.
+  - date resolved: **2026-11-27 19:43**, date raised: 2026-11-27
+- **1.14.1** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudev with conda.BAT: the probe of the Python version fails, because cmd expands %d% in its argument (#3775)
+  - description: PythonTagOfEnvironment runs python -c 'import sys;print(P%d%d % sys.version\_info\[:2\])' through conda run; when conda is conda.BAT (condabin first on PATH), cmd expands %d% and Python gets print(P 2\]), so every exudev step in a conda environment stops (seen with exudev build --env venvExuP313 before the release of 1.14). The probe is written without %.
+  - **notes:** exudev asks a conda environment for its Python version without a percent sign, which conda.BAT expanded.
+  - date resolved: **2026-11-27 19:43**, date raised: 2026-11-27
+- **1.14.0** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Ubuntu: closing the render window in the solution viewer after the really-quit question aborts with an X error BadWindow (#3772)
+  - description: Manual GUI check Q2 on Ubuntu 22.04 (X11), 1.13.971 (maintainer 2026-11-27): python guiManualCheckModel.py quitdialog; in the solution viewer, the render window closed with its close button and the quit confirmed: X Error of failed request BadWindow (X\_QueryTree), terminate called without an active exception, Aborted (core dumped). The cause is open - Tk and GLFW on one X display, a window destroyed while the other still queries it; needs a reproduction on Ubuntu.
+  - **notes:** Linux: closing a dialog of the renderer (the quit question, the visualization settings, the solution viewer) no longer ends the process with the X error BadWindow; on macOS the quit question no longer crashes on the next key.
+  - date resolved: **2026-11-27 19:43**, date raised: 2026-11-27
+
+## Version 1.13 - Newborn
 
 - **1.13.975** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The help hint of the render window stays after its time (#3773)
   - description: GUI check R1 on macOS, Ubuntu and Windows, 1.13.974 (maintainer 2026-11-27): 'press H for help ...' stays. SC.renderer.Start() shows it with the timeout general.showHelpOnStartup, and the creation of the window resets the state machine of the renderer afterwards, which sets the timeout to 0 (no timeout) but keeps the message. The timeout survives the reset.

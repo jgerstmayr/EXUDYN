@@ -2,11 +2,15 @@
   "number": 3775,
   "title": "exudev with conda.BAT: the probe of the Python version fails, because cmd expands %d% in its argument",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "PythonTagOfEnvironment runs python -c 'import sys;print(P%d%d % sys.version_info[:2])' through conda run; when conda is conda.BAT (condabin first on PATH), cmd expands %d% and Python gets print(P 2]), so every exudev step in a conda environment stops (seen with exudev build --env venvExuP313 before the release of 1.14). The probe is written without %.",
   "dateRaised": "2026-11-27",
   "deadline": "2027-05-26",
-  "file": "tools/exudev/runner.py"
+  "dateResolved": "2026-11-27 19:43",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/exudev/runner.py",
+  "releaseNotes": "exudev asks a conda environment for its Python version without a percent sign, which conda.BAT expanded.",
+  "resolvedInVersion": "1.14.1"
 }
