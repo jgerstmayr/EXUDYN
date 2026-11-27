@@ -1142,7 +1142,11 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 	IconBarGeometry(viewID, height, iconSize, gap, barWidth);
 	double x, y;
 	IconBarMouse(window, width, height, x, y);
-	bool hovered = glfwGetWindowAttrib(window, GLFW_HOVERED) != 0;
+	bool hovered = false;
+	{
+		KeepXErrorHandler keepXErrorHandler; //GLFW 3.3 resets the X error handler in it (#3778)
+		hovered = glfwGetWindowAttrib(window, GLFW_HOVERED) != 0;
+	}
 	bool buttonPressed = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS || glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
 	float foldDistance = visSettings->general.iconBarFoldDistance*(renderViews.State(viewID)->displayScaling > 0.f ? renderViews.State(viewID)->displayScaling : 1.f);
 	Index choiceAt = hovered ? IconBarChoiceAt(viewID, width, height, x, y) : -1; //the mouse on the open second layer keeps the bar

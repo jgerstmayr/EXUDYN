@@ -74,22 +74,6 @@ extern bool globalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; this flag is se
 
 GlfwRenderer glfwRenderer;
 
-//the error handler of Xlib is one for the whole process; GLFW 3.3 sets it to the default handler after its own
-//calls (XSetErrorHandler(NULL)), which removed the handler of tkinter: an X error that Tk expects and ignores -
-//BadWindow of XQueryTree when a dialog closes - then ended the process (#3772). The handler before a GLFW call
-//is restored after it; declared here, as X11/Xlib.h defines None, Bool, Status, ... as macros
-#if defined(__EXUDYN__LINUX__) && !defined(__EXUDYN__APPLE__)
-extern "C" { typedef int (*ExuXErrorHandler)(void*, void*); ExuXErrorHandler XSetErrorHandler(ExuXErrorHandler handler); }
-struct KeepXErrorHandler
-{
-	ExuXErrorHandler previous;
-	KeepXErrorHandler() { previous = XSetErrorHandler(nullptr); XSetErrorHandler(previous); }
-	~KeepXErrorHandler() { XSetErrorHandler(previous); }
-};
-#else
-struct KeepXErrorHandler {};
-#endif
-
 //++++++++++++++++++++++++++++++++++++++++++
 //define static variables:
 bool GlfwRenderer::rendererActive = false;
@@ -1277,7 +1261,12 @@ void GlfwRenderer::ProcessJoystick()
 		{
 			RenderState* state = renderViews.State(viewID);
 			GLFWwindow* window = renderViews.GetWindow(viewID);
-			if (glfwGetWindowAttrib(window, GLFW_FOCUSED))
+			bool focused = false;
+			{
+				KeepXErrorHandler keepXErrorHandler; //(#3778)
+				focused = glfwGetWindowAttrib(window, GLFW_FOCUSED);
+			}
+			if (focused)
 			{
 
 				if (visSettings->interactive.useJoystickInput &&
@@ -2084,7 +2073,7 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 		//settings dialog wants from it when dialogs.multiThreadedDialogs is set.
 		if (idleOperationDepth <= 1 && time >= lastEventUpdate + 0.01) //should be very responsive - 100Hz is ok
 		{
-			if (pollEventsInIdleTasks) { glfwPollEvents(); } //do not wait, just do tasks if they are there
+			if (pollEventsInIdleTasks) { KeepXErrorHandler keepXErrorHandler; glfwPollEvents(); } //do not wait, just do tasks if they are there; the X error handler kept (#3778)
 			lastEventUpdate = time;
 			PyProcessExecuteQueue(); //if still some elements open in queue; MAY ONLY BE DONE IN SINGLE-THREADED MODE
 			ProcessJoystick(); //done per view
@@ -2156,7 +2145,10 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 
 	if (useMultiThreadedRendering)
 	{
-		glfwWaitEventsTimeout((double)updateInterval); //wait x seconds for next event
+		{
+			KeepXErrorHandler keepXErrorHandler; //(#3778)
+			glfwWaitEventsTimeout((double)updateInterval); //wait x seconds for next event
+		}
 		ProcessJoystick();
     }
 	rendererTasksCount++;

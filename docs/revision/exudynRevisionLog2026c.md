@@ -8196,6 +8196,12 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   `useMultiThreadedRendering = False`; the fix holds on the colleague's system. So the handler of Tk is missing here
   for another reason (the remote desktop is a candidate). #3772 keeps the fix and says only what it fixes; #3778 holds
   the remaining abort, for the version after 1.14.
+- #3778, found with the probe tmp/GUI_CHECK/xErrorHandlerProbe.py and gdb on `XSetErrorHandler`: Tk's handler is
+  installed after `renderer.Start()` (the guard of #3772 acts), and GLFW 3.3 removes it again in the render loop -
+  in `glfwGetWindowAttrib(GLFW_HOVERED)`, which the icon bar of 1.14 asks every frame, in `glfwWaitEventsTimeout`
+  and `glfwPollEvents`; single-threaded alike. Those calls get the guard too (`KeepXErrorHandler`, now in
+  GlfwClient.h), whose destructor keeps a handler installed meanwhile (Tk's first window) and replaces only the
+  default one that GLFW set. To be checked on Ubuntu over xrdp.
 
 <a id="rg1-8-release"></a>
 ### The release 1.14 (2026-11-27)

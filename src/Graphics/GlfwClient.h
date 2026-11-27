@@ -35,6 +35,34 @@
 //DELETE: #define USE_TEXTURED_BITMAP_FONTS //!< textured based fonts with glLists are standard with no alternative
 #define NUMBER_OF_TEXTUREFONT_LISTS 2 //1 is standard; 2 are created to switch between transparent and font with background
 
+//the error handler of Xlib is one for the whole process; GLFW 3.3 sets it to the default handler after its own
+//calls (XSetErrorHandler(NULL)), which removed the handler of tkinter: an X error that Tk expects and ignores -
+//BadWindow of XQueryTree when a dialog closes - then ended the process (#3772). GLFW 3.3 does so also in the
+//render loop, in glfwGetWindowAttrib (GLFW_HOVERED) and in its event processing (#3778). The handler before a GLFW
+//call is restored after it; declared here, as X11/Xlib.h defines None, Bool, Status, ... as macros
+#if defined(__EXUDYN__LINUX__) && !defined(__EXUDYN__APPLE__)
+extern "C" { typedef int (*ExuXErrorHandler)(void*, void*); ExuXErrorHandler XSetErrorHandler(ExuXErrorHandler handler); }
+struct KeepXErrorHandler
+{
+	ExuXErrorHandler previous;
+	//! the default handler of Xlib, which XSetErrorHandler(NULL) installs
+	static ExuXErrorHandler DefaultHandler()
+	{
+		static ExuXErrorHandler defaultHandler = []() { ExuXErrorHandler current = XSetErrorHandler(nullptr); return XSetErrorHandler(current); }();
+		return defaultHandler;
+	}
+	KeepXErrorHandler() { DefaultHandler(); previous = XSetErrorHandler(nullptr); XSetErrorHandler(previous); }
+	//! a handler installed meanwhile, as the one of Tk at its first window, is kept; only the default handler that GLFW set is replaced
+	~KeepXErrorHandler()
+	{
+		ExuXErrorHandler now = XSetErrorHandler(previous);
+		if (now != DefaultHandler() && now != previous) { XSetErrorHandler(now); }
+	}
+};
+#else
+struct KeepXErrorHandler {};
+#endif
+
 #include "Graphics/GlfwClientText.h" //link to external library; include only if copyright is appropriate
 #include "Graphics/GlfwClientBitmapText.h"
 
