@@ -85,12 +85,13 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (82)
+## Item parameters (83)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
 | `MarkerBodyBeamShape` | 1.13.870 | 2027 | removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve | definitions (MarkerBodyBeamShape) |
 | `ObjectJointSliding` | 1.13.870 | 2027 | removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements | definitions (ObjectJointSliding) |
+| `MarkerSuperElementRigid.rotationMode = 0` | 1.13.796 | 2029 | rotationMode = Alternative, or BestFit for large rotations of the interface | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.offset` | 1.13.802 | 2031 | use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.useAlternativeApproach` | 1.13.796 | 2031 | rotationMode | definitions (MarkerSuperElementRigid) |

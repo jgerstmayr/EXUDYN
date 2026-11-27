@@ -1296,6 +1296,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='MarkerSuperElementRigid',
+    deprecatedValues={'rotationMode': {0: Deprecated('1.13.796', 2029, advice='rotationMode = Alternative, or BestFit for large rotations of the interface')}},
     drawing=r'At the weighted position of its mesh nodes, deformed with `bodies.deformationScaleFactor`, with its frame.',
     drawingSettings=['bodies.deformationScaleFactor'],
     cParentClass=ParentClassCMarker,

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 887 | 1.13.970 |
+| 1.13 | Newborn | 888 | 1.13.971 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.971** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementRigid: rotationMode = Standard declared deprecated, removed in 2029 (#3768)
+  - description: rotationMode = Standard (0) of MarkerSuperElementRigid, deprecated in its description since 1.13.796, is declared by deprecatedValues of the item with the removal in 2029 (maintainer 2026-11-27); the check before the assembly warns with PyDeprecated when it is used, the deprecation table of revisions.md lists it, and docs/generated/deprecations.md contains it.
+  - **notes:** MarkerSuperElementRigid: rotationMode = Standard warns as deprecated, with the removal in 2029; use Alternative, or BestFit for large rotations of the interface.
+  - date resolved: **2026-11-27 07:21**, date raised: 2026-11-27
 - **1.13.970** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` mbs.DeleteMaterial refuses no material that an object uses (#3767)
   - description: mbs.DeleteMaterial deletes a material that an object still references; the object fails only at the next Assemble, with a message about an invalid material number. Deleting it should be refused with the objects that use it.
   - **notes:** mbs.DeleteMaterial refuses a material that an object uses, naming the object, and renumbers the materialNumber of the objects on the materials after the deleted one.

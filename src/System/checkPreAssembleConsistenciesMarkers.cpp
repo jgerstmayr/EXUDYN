@@ -399,6 +399,11 @@ bool MainMarkerSuperElementRigid::CheckPreAssembleConsistency(const MainSystem& 
 		errorString = "MarkerSuperElementRigid: rotationMode must be Standard (0), Alternative (1) or BestFit (2), but it is " + EXUstd::ToString(rotationMode);
 		return false;
 	}
+	if (rotationMode == (Index)MarkerRotationMode::Standard) //deprecated, removed in 2029 (#3768)
+	{
+		PyDeprecated("items", "MarkerSuperElementRigid.rotationMode0", "MarkerSuperElementRigid: rotationMode = Standard is deprecated since 1.13.796 and removed in 2029; "
+			"use rotationMode = Alternative, or BestFit for large rotations of the interface");
+	}
 
 	if (true) //additional check for regularity of nodes providing rigid body motion
 	{

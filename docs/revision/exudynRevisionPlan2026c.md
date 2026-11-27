@@ -266,6 +266,10 @@ of 1.14, in the structure of the 1.13 section (*What can break a script*, *What 
 
 2026-11-27: revisions.md revised (the section Version 1.14), the html and PDF documentation built; the plan into the log follows with the transition (RG1.8) at the release. [log](exudynRevisionLog2026c.md#rg1-7)
 
+#### **CLOSED_RG1.7.1** rotationMode = Standard of MarkerSuperElementRigid declared deprecated, removed in 2029 (#3768)
+
+CLOSED 2026-11-27: declared by deprecatedValues, warned before the assembly, in the deprecation table. [log](exudynRevisionLog2026c.md#rg1-7-1)
+
 ### **OPEN_RG1.8** The transition to exudynRevisionPlan1.15.md: the open steps moved by the mapping of the groups (RG20 to group 13; the new groups 15 FEM, 16 FFRFnonlinear, 17 Surfaces and curves, 18 MultiContact), the closed ones in the log
 
 Maintainer 2026-11-25: the plans are named from now on after the release they lead to; the plan after the release 1.14

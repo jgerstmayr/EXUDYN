@@ -1,0 +1,15 @@
+{
+  "number": 3768,
+  "title": "MarkerSuperElementRigid: rotationMode = Standard declared deprecated, removed in 2029",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "rotationMode = Standard (0) of MarkerSuperElementRigid, deprecated in its description since 1.13.796, is declared by deprecatedValues of the item with the removal in 2029 (maintainer 2026-11-27); the check before the assembly warns with PyDeprecated when it is used, the deprecation table of revisions.md lists it, and docs/generated/deprecations.md contains it.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "dateResolved": "2026-11-27 07:21",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementRigid: rotationMode = Standard warns as deprecated, with the removal in 2029; use Alternative, or BestFit for large rotations of the interface.",
+  "resolvedInVersion": "1.13.971"
+}

@@ -8108,6 +8108,15 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   ones named on purpose). The html and the PDF documentation build.
 - Open in RG1.7: the plan into the log, done with the transition (RG1.8) at the release, as for revision2026b.
 
+<a id="rg1-7-1"></a>
+### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)
+
+- #3768: the removal year of `rotationMode = Standard` of MarkerSuperElementRigid is 2029 (maintainer). It is declared
+  by `deprecatedValues` of the item (since 1.13.796, when rotationMode came), the check before the assembly warns with
+  `PyDeprecated("items", "MarkerSuperElementRigid.rotationMode0", ...)`, the deprecation table of revisions.md and
+  docs/generated/deprecations.md list it. objectFFRFreducedOrderMarkerModesTest.py, which compares the three modes, gives
+  the warning and its result is unchanged; the full suite passes.
+
 <a id="rg1-5-7"></a>
 ### RG1.5.7 — the three issues found in the review (2026-11-27, #3765-#3767)
 

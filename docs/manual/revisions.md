@@ -566,14 +566,14 @@ list, with those of earlier releases, is {ref}`sec-dev-deprecations`.
 | `exudyn.special.deprecations.userFunctionListArguments` (#3008) | the read-only numpy arrays of the arguments; copy one to change it | 2031 |
 | `MarkerSuperElementRigid.offset` (#3621) | `localHT`, e.g. `localHT=HTtranslate(offset)`; its translation turns with the interface | 2031 |
 | `MarkerSuperElementRigid.useAlternativeApproach`, `rotationsExponentialMap` (#3613) | `rotationMode`; leave `rotationsExponentialMap` out | 2031 |
+| `MarkerSuperElementRigid.rotationMode = Standard` (#3768) | `rotationMode = Alternative`, or `BestFit` for large rotations of the interface | 2029 |
 | `ObjectContactCurveCircles.contactModel = 0` (#3634) | `contactModel = 1`, the integral model, as which 0 is computed, or 2, the point model | 2031 |
 | `newton.numericalDifferentiation.forAE`, `forODE2`, `forODE2Connectors` (#3205) | nothing: they have no effect | 2031 |
 | `visualizationSettings.contact.showSpheres`, `showTriangles`, `showTori`, `colorSpheres`, `colorTriangles`, `colorTori` (#3340) | `contact.show.spheres`, ..., `contact.color.spheres`, ... | 2031 |
 | `exudyn.special.solver.multiThreadingLoadBalancing` (#3627) | `simulationSettings.parallel.useLoadBalancing` | 2031 |
 
 `localPosition` of `MarkerBodyRigid` and `MarkerKinematicTreeRigid` is documented as deprecated in favour of `localHT`
-of the rigid body markers; it works as before and gives no warning yet (#3179). `rotationMode = Standard` of `MarkerSuperElementRigid` is
-deprecated in its description, in favour of `Alternative` or `BestFit` (#3606).
+of the rigid body markers; it works as before and gives no warning yet (#3179).
 
 ### What is new to use
 
