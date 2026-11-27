@@ -76,7 +76,7 @@ SC.renderer.scopes.SetGraphics([
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.endTime = 20
 simulationSettings.timeIntegration.numberOfSteps = 10000
-simulationSettings.timeIntegration.simulateInRealtime = not exu.special.userInterface.suppressRenderer #without a window as fast as possible
+simulationSettings.timeIntegration.realtime.active = not exu.special.userInterface.suppressRenderer #without a window as fast as possible
 simulationSettings.solution.sensors.writePeriod = 0.01
 simulationSettings.timeIntegration.verboseMode = 1
 

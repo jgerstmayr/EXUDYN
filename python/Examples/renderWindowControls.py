@@ -64,7 +64,7 @@ SC.visualizationSettings.general.graphicsUpdateInterval = 0.025
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.endTime = 60 if not exu.special.userInterface.suppressRenderer else 1
 simulationSettings.timeIntegration.numberOfSteps = int(simulationSettings.timeIntegration.endTime*1000)
-simulationSettings.timeIntegration.simulateInRealtime = not exu.special.userInterface.suppressRenderer #without a window as fast as possible
+simulationSettings.timeIntegration.realtime.active = not exu.special.userInterface.suppressRenderer #without a window as fast as possible
 simulationSettings.solution.sensors.writePeriod = 0.01
 simulationSettings.timeIntegration.verboseMode = 1
 

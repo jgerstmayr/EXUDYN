@@ -8122,6 +8122,18 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   and soft shadows in the raytracer (T1, texturesExample.py); the wheel is the one of the rehearsal. RELEASE.md names
   the check in step 3, after the rehearsal.
 
+<a id="rg1-5-9"></a>
+### RG1.5.9 — the model of the GUI check runs again (2026-11-27)
+
+- #3770 (maintainer, first run of the GUI check for 1.14): guiManualCheckModel.py stopped at t = 0.36 s with a
+  SolverError - its chaotic double pendulum, 120 s with TrapezoidalIndex2, drifts in the position-level constraints, and
+  the check of the constraint drift, which SolveDynamic switches on for that solver, stops above 1e-5. No runner runs
+  the model, so the check had not seen it. It uses the default solver (GeneralizedAlpha, position-level constraints):
+  120 s in 1.1 s without the real-time wait, 7.3 iterations per step.
+- scopeExample.py, renderWindowControls.py and scopeTest.py set the deprecated `timeIntegration.simulateInRealtime`;
+  now `timeIntegration.realtime.active`. The other models of the check (nMassOscillatorEigenmodes, graphicsCurvedShapes,
+  texturesExample) run without a warning.
+
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)
 

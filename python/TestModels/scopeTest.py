@@ -195,7 +195,7 @@ if not testIsActive:
     v.nodes.drawNodesAsPoint = False
     simulationSettings.timeIntegration.endTime = 10
     simulationSettings.timeIntegration.numberOfSteps = 10000
-    simulationSettings.timeIntegration.simulateInRealtime = not exu.special.userInterface.suppressRenderer
+    simulationSettings.timeIntegration.realtime.active = not exu.special.userInterface.suppressRenderer
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
     mbs.SolveDynamic(simulationSettings)

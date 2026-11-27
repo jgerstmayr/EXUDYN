@@ -1,0 +1,16 @@
+{
+  "number": 3770,
+  "title": "The model of the manual GUI check stops with a drift of the constraints, and the scope examples use the deprecated simulateInRealtime",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "guiManualCheckModel.py simulated its chaotic double pendulum for 120 s with TrapezoidalIndex2, whose drift of the position-level constraints the check of the constraint drift stops above 1e-5 (at t = 0.36 s, maintainer 2026-11-27); it uses the default solver, GeneralizedAlpha with position-level constraints, which runs the 120 s in about 1 s. scopeExample.py, renderWindowControls.py and scopeTest.py set timeIntegration.simulateInRealtime, deprecated for timeIntegration.realtime.active.",
+  "dateRaised": "2026-11-27",
+  "deadline": "2027-05-26",
+  "dateResolved": "2026-11-27 11:44",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/guiManualCheckModel.py",
+  "releaseNotes": "The model of the manual GUI check runs its 120 s with the default solver instead of stopping on the drift of the constraints; scopeExample.py and renderWindowControls.py use timeIntegration.realtime.active.",
+  "resolvedInVersion": "1.13.973"
+}

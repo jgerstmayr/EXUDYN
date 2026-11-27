@@ -227,6 +227,10 @@ CLOSED 2026-11-27 (#3765, #3766, #3767). [log](exudynRevisionLog2026c.md#rg1-5-7
 
 CLOSED 2026-11-27: section 7 of GUI_MANUAL_CHECK.md, step 3 of RELEASE.md, the toctrees before the first section. [log](exudynRevisionLog2026c.md#rg1-5-8)
 
+#### **CLOSED_RG1.5.9** The model of the manual GUI check runs with the default solver; the scope examples without the deprecated simulateInRealtime (#3770)
+
+CLOSED 2026-11-27: the drift check stopped TrapezoidalIndex2 at t = 0.36 s. [log](exudynRevisionLog2026c.md#rg1-5-9)
+
 ### **CLOSED_RG1.6** Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
 
 Maintainer 2026-11-25: done before the transition to the plan 1.15. `README.rst` in the repository root (the landing

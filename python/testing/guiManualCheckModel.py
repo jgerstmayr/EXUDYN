@@ -100,7 +100,7 @@ simulationSettings.solution.sensors.writePeriod = 0.01
 print('\n*** GUI check: press SPACE in the render window to start, Q to stop the simulation ***\n')
 SC.renderer.Start()
 SC.renderer.DoIdleTasks()      #phase 1: interact, then SPACE
-mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.TrapezoidalIndex2)
+mbs.SolveDynamic(simulationSettings)
 print('\n*** simulation finished: press Q (or ESCAPE) to continue with the SolutionViewer ***\n')
 SC.renderer.DoIdleTasks()      #phase 3
 SC.renderer.Stop()

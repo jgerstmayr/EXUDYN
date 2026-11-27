@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.13 | Newborn | 889 | 1.13.972 |
+| 1.13 | Newborn | 890 | 1.13.973 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
 | 1.10 | Lagrene | 160 | 1.10.160 |
@@ -30,6 +30,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.13 - Newborn (current)
 
+- **1.13.973** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The model of the manual GUI check stops with a drift of the constraints, and the scope examples use the deprecated simulateInRealtime (#3770)
+  - description: guiManualCheckModel.py simulated its chaotic double pendulum for 120 s with TrapezoidalIndex2, whose drift of the position-level constraints the check of the constraint drift stops above 1e-5 (at t = 0.36 s, maintainer 2026-11-27); it uses the default solver, GeneralizedAlpha with position-level constraints, which runs the 120 s in about 1 s. scopeExample.py, renderWindowControls.py and scopeTest.py set timeIntegration.simulateInRealtime, deprecated for timeIntegration.realtime.active.
+  - **notes:** The model of the manual GUI check runs its 120 s with the default solver instead of stopping on the drift of the constraints; scopeExample.py and renderWindowControls.py use timeIntegration.realtime.active.
+  - date resolved: **2026-11-27 11:44**, date raised: 2026-11-27
 - **1.13.972** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The manual GUI check covers the renderer of 1.14, RELEASE.md names it, and the developer pages under DEVELOPMENT.md and GETTING\_STARTED.md show in the sidebar (#3769)
   - description: The manual GUI check before a release has no checks of the icon bar, the ruler, the scopes, the buttons and sliders and the textures; RELEASE.md does not say when it is done. It gets a section on them, done with the wheels of the rehearsal, and RELEASE.md names it after the rehearsal. WORKFLOW.md, RELEASE.md, GUI\_MANUAL\_CHECK.md and GIT.md are missing from the sidebar of the html documentation: their hidden toctree stands in the last section of DEVELOPMENT.md and GETTING\_STARTED.md, one level below navigation\_depth 3; it goes before the first section.
   - **notes:** The manual GUI check before a release covers the icon bar, the ruler, the scopes, the buttons and sliders and the textures, and is done with the wheels of the rehearsal; the release, workflow and GUI check pages and the git page show in the sidebar of the developer documentation.
