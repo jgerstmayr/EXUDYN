@@ -8172,6 +8172,12 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   (`KeepXErrorHandler`, XSetErrorHandler declared there, since X11/Xlib.h defines None, Bool, ... as macros);
   setup.py links -lX11 on Linux. Not compiled here (Windows); to be built and checked on Ubuntu. The same abort
   came on Ubuntu when the settings dialog (V) of a stopped solution viewer closed (S5) - the same cause.
+- The backtrace of the abort with 1.13.975 (maintainer, gdb on Ubuntu) confirms the mechanism: `XQueryTree` from
+  `Tk_HandleEvent` (the window of the question, already destroyed, in its mainloop), then `_XError` straight into
+  `_XDefaultError` and `exit`, whose destruction of the joinable renderer thread calls `std::terminate`; Tk's own
+  handler, which ignores this error, was not installed. One libX11.so.6 serves Tk and GLFW. The guard of 1.13.975
+  did not act, because `InitCreateWindow` runs `RunLoop()` in the thread of the renderer and the guard restored the
+  handler only when the loop ended; it is now around `glfwInit` alone, and around the destruction of a view window.
 
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)

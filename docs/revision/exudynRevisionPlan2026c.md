@@ -242,6 +242,8 @@ CLOSED 2026-11-27: help hint, Q and DoIdleTasks, the view of the solution viewer
 
 2026-11-27: macOS passes; Ubuntu still aborted - the Xlib error handler of Tk reset by GLFW 3.3, kept around the GLFW calls now (KeepXErrorHandler); R1 fixed again (#3773). [log](exudynRevisionLog2026c.md#rg1-5-10)
 
+2026-11-27: R1, K11, I3 pass on Ubuntu (maintainer); Q1 and S5 still aborted with 1.13.975 - the guard is now where it acts; this is the last try before 1.14, otherwise #3772 moves to the plan 1.15 (maintainer: the abort on Linux is old).
+
 ### **CLOSED_RG1.6** Before the transition: README.rst with the highlights of 1.14 and the GIFs of the FlexBodyDemo examples, the highlights of 1.13 removed
 
 Maintainer 2026-11-25: done before the transition to the plan 1.15. `README.rst` in the repository root (the landing

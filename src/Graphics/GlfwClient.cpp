@@ -1944,7 +1944,6 @@ void GlfwRenderer::SetFontScaling(Index viewID, float scaling)
 //! this is the create function for window0/view0
 void GlfwRenderer::InitCreateWindow()
 {
-	KeepXErrorHandler keepXErrorHandler; //glfwInit, the window and its context (#3772)
 	try
 	{
 		Index viewID = mainViewID;
@@ -1956,7 +1955,12 @@ void GlfwRenderer::InitCreateWindow()
 		if (verboseRenderer) { PrintDelayed("InitCreateWindow"); }
 		glfwSetErrorCallback(error_callback);
 
-		if (!glfwInit())
+		bool initialized = false;
+		{
+			KeepXErrorHandler keepXErrorHandler; //only around the call: this function runs RunLoop() in the thread of the renderer (#3772)
+			initialized = glfwInit();
+		}
+		if (!initialized)
 		{
 			if (verboseRenderer) { PrintDelayed("glfwInit failed"); }
 
@@ -2094,7 +2098,10 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 		if (renderViews.IsValidWindow(viewID) && glfwWindowShouldClose(renderViews.GetWindow(viewID)))
 		{
 			RecordWindowGeometry(viewID); //before it is gone, see above
-			glfwDestroyWindow(renderViews.GetWindow(viewID)); //should be called from main thread, but also works this way!
+			{
+				KeepXErrorHandler keepXErrorHandler; //(#3772)
+				glfwDestroyWindow(renderViews.GetWindow(viewID)); //should be called from main thread, but also works this way!
+			}
 			renderViews.SetWindow(viewID, nullptr);
 			renderViews.State(viewID)->windowOpen = false;
 			//now we still can use the view, similarly to main view after renderer.Stop(); DON'T SET: renderViews.State(viewID)->viewEnabled = false;
