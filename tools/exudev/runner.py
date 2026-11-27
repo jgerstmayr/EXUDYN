@@ -211,7 +211,7 @@ def PythonTagOfEnvironment(environment, options):
         return environmentPythonTags[environment]
 
     argv = InEnvironment(environment,
-                         ['python', '-c', 'import sys;print("P%d%d" % sys.version_info[:2])'],
+                         ['python', '-c', 'import sys;print("P"+str(sys.version_info[0])+str(sys.version_info[1]))'], #no %: conda.BAT expands %d% (#3775)
                          options)
     try:
         completed = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,

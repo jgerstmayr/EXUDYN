@@ -840,7 +840,7 @@ def testAnOpenIssueMayNotCarryAVersion(tracker):
 def testBumpingTheMinorReleaseRestartsTheMicroVersion(tracker):
     IntoTheRelease(tracker)
     before = tracker.CurrentRelease()
-    tracker.BumpRelease(kind='minor')
+    tracker.BumpRelease(kind='minor', name='Test') #named: releases.json plans no name after a release (#3776)
 
     [major, minor, micro] = tracker.GetMajorMinorMicroVersion()
     assert [major, minor] == [int(before['version'].split('.')[0]),
@@ -887,7 +887,7 @@ def testTheOldIssuesKeepTheirVersionAcrossABump(tracker):
     before = {issue['number']: issue['resolvedInVersion'] for issue in tracker.GetIssues()
               if issue['status'] in tracker.closedStatuses}
 
-    tracker.BumpRelease(kind='minor')
+    tracker.BumpRelease(kind='minor', name='Test') #named: releases.json plans no name after a release (#3776)
 
     after = {issue['number']: issue['resolvedInVersion'] for issue in tracker.GetIssues()
              if issue['status'] in tracker.closedStatuses}

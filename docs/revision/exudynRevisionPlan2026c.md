@@ -361,6 +361,8 @@ as a step (or a remark) of that group; *with RGx*: goes along with the open step
 
 2026-11-27: #3772 (the abort on Linux when a tkinter dialog of the renderer closes) goes to the plan 1.15 with the transition.
 
+2026-11-27: release mode and the bump to 1.14.0 (Parker); the local release check green except the test suites of the conda environments venvP310-venvP313 (numpy 2.2 with MKL, older ngsolve), which differ from the reference values (venvExuP313, numpy 2.4.6, ngsolve 2607) by about 1e-13 in 7-8 models and by more in 3 models with ngsolve meshes; 3.14 and 3.15 (pip numpy) pass. #3775, #3776 (tools, tests) are resolved after the release.
+
 ## **CLOSED_RG2** Testing and verification
 
 What the test suite, the examples and pytest do not cover. Open without a step: #2511 (the ROS examples, last run 2023).

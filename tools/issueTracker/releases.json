@@ -76,9 +76,12 @@
    "version": "1.13",
    "baseline": 2777,
    "name": "Newborn"
+  },
+  {
+   "version": "1.14",
+   "baseline": 3753,
+   "name": "Parker"
   }
  ],
- "plannedNames": {
-  "1.14": "Parker"
- }
+ "plannedNames": {}
 }
